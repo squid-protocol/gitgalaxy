@@ -1800,6 +1800,45 @@ def _swift_class_fields(parsed_files: list[dict[str, Any]]) -> dict[str, dict[st
     return found
 
 
+def _swift_type_names(parsed_files: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
+    """#11127: type key ("" the file level) -> name -> what a `typealias` names, "" for a type parameter or where
+    two declarations differ."""
+    found: dict[str, dict[str, str]] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "swift":
+            continue
+        for alias, to in (f.get("namespace_imports") or {}).items():
+            if alias.startswith(_SWIFT_TYPE_PREFIX):
+                scope, _, name = alias[len(_SWIFT_TYPE_PREFIX) :].partition(" ")
+                held = found.setdefault("" if scope == "-" else _key(scope, "swift"), {})
+                held[name] = to if held.get(name, to) == to else ""
+    return found
+
+
+def _swift_declared_type(
+    name: str,
+    names: dict[str, dict[str, str]],
+    lineage: list[str],
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+) -> str:
+    """#11127: the type a written Swift name stands for in the caller's class: through aliases, "" for a type
+    parameter. The class's own declarations hide a repo type of the same name, a file-level alias does not."""
+    for _ in range(4):  # an alias of an alias; a cycle stops here
+        to = next((held[name] for k in lineage if name in (held := names.get(k, {}))), None)
+        if to is None:
+            to = None if _is_class(index, group, name, "swift") else names.get("", {}).get(name)
+        if to is None:
+            break
+        head, _, leaf = to.rpartition(".")
+        if head and not _is_class(index, group, head.rsplit(".", 1)[-1], "swift"):
+            return to  # `Foundation.Data`: a module's type, no repo class of the leaf name
+        if leaf == name:
+            break
+        name = leaf
+    return name
+
+
 def _swift_self_fields(
     fields: dict[str, dict[str, str]],
     receiver_types: dict[str, str],
@@ -1834,6 +1873,7 @@ def _swift_library_receiver(
     group: str,
     parents: "_Parents",
     owners: set[str],
+    parameter: bool = False,
 ) -> bool:
     """#11127: True when `qualifier.callee()` is a library object's call that `target` cannot answer.
 
@@ -1841,7 +1881,7 @@ def _swift_library_receiver(
     adds to it, to a type it conforms to, or to another library type (a superclass or protocol the scan cannot
     see). A receiver with no readable type is refused the standard library's member names only.
     """
-    held = held or (qualifier if qualifier[:1].isupper() and "." not in qualifier else "")
+    held = held or (qualifier if not parameter and qualifier[:1].isupper() and "." not in qualifier else "")
     if held == "Self":
         return False
     if not held:
@@ -2799,6 +2839,7 @@ def _ladder(cset: _Set, caller: _File, visible_only: bool, cache: _Cache) -> tup
 
 # #11127: the alias-key prefix of a Swift `extension X: P` (network_risk_sensor.SWIFT_CONFORMANCE_PREFIX)
 _SWIFT_CONFORMANCE_PREFIX = "extension conforms "
+_SWIFT_TYPE_PREFIX = "swift type "  # network_risk_sensor.SWIFT_TYPE_PREFIX
 # #8161 (G3): the alias-key prefix of a Go dot import (network_risk_sensor.GO_DOT_IMPORT_PREFIX)
 _GO_DOT_IMPORT_PREFIX = ". "
 # #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
@@ -4485,6 +4526,7 @@ def resolve_calls(
                         bucket_f[fname] = resolved_ft
     chain_fields = {lang: _class_fields(parsed_files, lang) for lang in _FIELD_CHAIN_LANGS}
     swift_fields = _swift_class_fields(parsed_files)
+    swift_names = _swift_type_names(parsed_files)
     # #11127: the types whose members some swift file writes; a library one (`extension String`) has no class row
     swift_owners = {
         _key(_leaf(str(u["parent_class_name"]))[0], "swift")
@@ -4787,9 +4829,25 @@ def resolve_calls(
                         # in another) types the name "": the caller's own class knows which field it means
                         if not receiver_types.get(fname):
                             receiver_types[fname] = ftype
-            if lang == "swift" and lineage:
-                written = (q for qs in qualifier_map.values() for q in qs if q)
-                receiver_types = _swift_self_fields(swift_fields, receiver_types, written, lineage)
+            swift_parameters: frozenset[str] = frozenset()  # qualifiers that are a type parameter
+            swift_aliases: dict[str, str] = {}  # type-name qualifier -> the type a `typealias` names
+            if lang == "swift":
+                written = {q for qs in qualifier_map.values() for q in qs if q}
+                unit_types = func.get("calls_out_receiver_types") or {}
+                if lineage:
+                    receiver_types = _swift_self_fields(swift_fields, receiver_types, written, lineage)
+                named = {
+                    q: _swift_declared_type(q, swift_names, lineage, index, group)
+                    for q in written
+                    if q[:1].isupper() and "." not in q and q != "Self"
+                }
+                receiver_types = {
+                    q: _swift_declared_type(str(c), swift_names, lineage, index, group) if c else c
+                    for q, c in receiver_types.items()
+                }
+                # `Engine.make()` under `typealias Engine = Motor` is `Motor.make()`, a type's call, not an instance's
+                swift_aliases = {q: c for q, c in named.items() if c and c != q and not receiver_types.get(q)}
+                swift_parameters = frozenset(q for q, c in named.items() if not c or unit_types.get(q) == "")
             if lang == "cpp" and class_alias_targets:
                 receiver_types = {q: class_alias_targets.get(str(c), c) if c else c for q, c in receiver_types.items()}
             if lang in ("python", "embedded_python"):
@@ -5084,6 +5142,8 @@ def resolve_calls(
                     _lineage: list[str] = own_lineage if callee in main_defs else lineage,
                     _typed: dict[str, list[str]] = typed,
                     _typed_scope: dict[str, set[str]] = typed_scope,
+                    _swift_parameters: frozenset[str] = swift_parameters,
+                    _swift_aliases: dict[str, str] = swift_aliases,
                     _expr_chains: dict[str, list[str]] = expr_chains,
                     _callee: str = callee,
                     _kind: str = kind,
@@ -5263,8 +5323,9 @@ def resolve_calls(
 
                         if (imported_bare := _js_imported_bare(_named, _caller, _callee)) is not None:
                             return imported_bare[0], imported_bare[1], q
+                    written_q = _swift_aliases.get(q, q) if q else q
                     st, d = _resolve_one(
-                        _bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage, external_base
+                        _bucket, _caller, _lineage, written_q, cache, _typed, _typed_scope, _qual_lineage, external_base
                     )
                     # #11127: a superclass outside the repo (`UITableViewController`) may inherit what an
                     # extension adds to a library type above it (`extension UIViewController`)
@@ -5293,7 +5354,15 @@ def resolve_calls(
                         and st not in ("typed", "qualified", "class")
                         and not (q == "<expr>" and st == "file")  # `.count(min:)`: a leading-dot sibling
                         and _swift_library_receiver(
-                            q, _callee, d, str(_receiver_types.get(q) or ""), index, _group, parents, swift_owners
+                            q,
+                            _callee,
+                            d,
+                            _swift_aliases.get(q) or str(_receiver_types.get(q) or ""),
+                            index,
+                            _group,
+                            parents,
+                            swift_owners,
+                            q in _swift_parameters,
                         )
                     ):
                         return "none", None, q

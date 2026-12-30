@@ -1012,6 +1012,7 @@ expect = ["main.pl:run -> main.pl:helper"]
 id = "CALL-PL-043"
 kind = "call"
 title = "bit-and with a bareword operand is not a call"
+decoy = "name"
 status = "supported"
 expect = []
 [case.files]

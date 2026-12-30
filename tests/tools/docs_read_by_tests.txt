@@ -113,7 +113,7 @@
 /a	tests/cobol_mainframe
 /a.c	tests/core_engine,tests/tools/test_evolution_facts.py,tests/tools/test_evolution_scans.py
 /a.h	tests/tools/test_evolution_scans.py
-/a.py	tests/core_engine,tests/tools/test_graph_shape_coverage.py,tests/tools/test_graph_shapes.py
+/a.py	tests/core_engine,tests/security_auditing,tests/tools/test_graph_shape_coverage.py,tests/tools/test_graph_shapes.py
 /action.yml	tests/core_engine
 /api_v1	tests/security_auditing
 /api_v2	tests/security_auditing
@@ -226,9 +226,11 @@
 /r.xml	tests/tools/test_review_controls.py
 /readme.txt	tests/cobol_mainframe
 /real.jpg	tests/security_auditing
+/requirements.txt	tests/security_auditing
 /rexx	tests/tools/test_job_class.py
 /routes.php	tests/security_auditing
 /routes.rb	tests/security_auditing
+/run.sh	tests/security_auditing
 /safe.txt	tests/security_auditing
 /scan	tests/cobol_mainframe
 /seed	tests/tools/unicode_gauntlet.py

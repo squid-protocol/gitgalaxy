@@ -122,6 +122,33 @@ _JVM_SYNC_CALLS = (
     r"|\.[ \t]*(?:signal|signalAll|countDown)[ \t]*\([ \t]*\)|(?<!void )(?<!fun )\bnotify(?:All)?[ \t]*\([ \t]*\)"
 )
 
+# #12170: the socket opens and sends, RMI, the native bridges (FFM, JNA, `System.loadLibrary`) and gRPC channels and servers.
+# Shared by java and groovy (kotlin and scala write their own forms of these).
+_JVM_SOCKET_CALLS = (
+    r"\bnew[ \t]+(?:java\.net\.)?(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
+    r"|\bnative[ \t]+[\w.<>\[\]]{1,80}[ \t]+\w{1,80}[ \t]*\([^()\n]{0,200}\)[^;{}\n]{0,80};"  # ruling 2026-12-29: a JNI declaration
+    r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
+    r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
+    r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("
+    r"|\.downcallHandle[ \t]*\(|\.upcallStub[ \t]*\(|\bNative\.load(?:Library)?[ \t]*\(|\bSystem\.load(?:Library)?[ \t]*\("
+    r"|\b(?:ManagedChannelBuilder|NettyChannelBuilder|OkHttpChannelBuilder)\.for(?:Address|Target)[ \t]*\("
+    r"|\b(?:NettyServerBuilder|ServerBuilder)\.for(?:Port|Address)[ \t]*\("
+)
+
+# #12204: more bridge forms every JVM language writes the same way -- a child process and its stdin pipe, socket factories and
+# ZeroMQ, asynchronous and local sockets, a pipe, a WebSocket send, gRPC stubs, JMX, and native libraries.
+_JVM_BRIDGE_CALLS = (
+    r"\bRuntime\.(?:getRuntime\(\)\.|runtime\.)?(?:exec|load|loadLibrary)[ \t]*\(|(?<![\w.])runtime\.(?:exec|load|loadLibrary)[ \t]*\("
+    r"|\.[ \t]*create(?:Server)?Socket[ \t]*\(|\.socket\([ \t]*(?:ZMQ|SocketType)\."
+    r"|\bAsynchronous(?:Server)?SocketChannel\.open[ \t]*\(|\bPipe\.open[ \t]*\("
+    r"|\bnew[ \t]+(?:android\.net\.)?Local(?:Server)?Socket[ \t]*\("
+    r"|[pP]roc(?:ess)?\.(?:getOutputStream[ \t]*\(|outputStream\b)"
+    r"|(?:\bws(?:[A-Z_]\w{0,20})?|(?:[sS]ocket|[rR]emote)(?:\(\))?)\.send(?:Text|Binary)[ \t]*\("
+    r"|Grpc\.new(?:Blocking(?:V2)?|Future)?Stub[ \t]*\(|\bGrpc\.new(?:Channel|Server)Builder(?:ForPort|ForAddress)?[ \t]*\("
+    r"|\bJMXConnector(?:Server)?Factory\.(?:connect|newJMXConnector(?:Server)?)[ \t]*\("
+    r"|\bSymbolLookup\.libraryLookup[ \t]*\(|\bNative\.register[ \t]*\("
+)
+
 # #12170: ends a process, starts a program, runs script text, loads native code or jars, rewrites a loaded class, or wipes a store.
 _JVM_RISK_CALLS = (
     r"\b(?:Runtime\.getRuntime\(\)\.(?:exec|halt|exit|load|loadLibrary)|System\.(?:exit|load|loadLibrary)|URLClassLoader\.newInstance|DefaultExecutor\(\)\.execute)[ \t]*\("
@@ -300,6 +327,7 @@ DEFINITION: dict[str, Any] = {
                     "Timestamp",
                 )
             },
+            "high_risk_execution": {"r_thread": ("Thread",)},
             "events": {
                 "r_producer": (
                     "Producer",
@@ -328,6 +356,7 @@ DEFINITION: dict[str, Any] = {
             "concurrency": "outside_literals+typed_receiver",
             "events": "outside_literals+typed_receiver",
             "time_date_logic": "outside_literals+typed_receiver",
+            "high_risk_execution": "outside_literals+typed_receiver",
             # #11121: `assertX(` / `verify(` of a name the file declares as its own method is not a framework call
             "test": "outside_literals+java_test_declared",
         },
@@ -546,7 +575,12 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C2: `ProcessBuilder builder;` declares a variable; `new ProcessBuilder(`
         # is the site.
         # #12170: `Unsafe` moved to `safety_bypasses` (owner ruling 2026-12-26).
-        "high_risk_execution": re.compile(_JVM_RISK_CALLS + r"|\bnew\s+(?:ProcessBuilder|URLClassLoader)\b"),
+        "high_risk_execution": re.compile(
+            _JVM_RISK_CALLS + r"|\bnew\s+(?:ProcessBuilder|URLClassLoader)\b"
+            # #12189: a forced stop on any other name, counted when the file declares it a Thread (`_typed_receivers`).
+            # Java only: the shared JVM arms keep to names and nearby declarations.
+            r"|(?:(?<![\w.$])|(?<=\bthis\.))(?P<r_thread>[A-Za-z_$][\w$]{0,40})\.(?:stop|suspend)[ \t]*\([ \t]*\)"
+        ),
         # 9. io (I/O & Network Boundaries)
         # The det port's runtime (cobolrt) is the I/O boundary of a translated COBOL program: its calls
         # stand where the COBOL had READ / WRITE / EXEC SQL, and the program itself names no File or
@@ -1140,15 +1174,7 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"\b(ProcessBuilder|KafkaTemplate|RabbitTemplate|JmsTemplate|java\.rmi)\b"
             r"|\btask\.(?:link|xctl|returnTransid)\("
-            # #12170: the socket opens and sends, RMI, the native bridges (FFM, JNA, `System.loadLibrary`) and gRPC channels and servers.
-            r"|\bnew[ \t]+(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
-            r"|\bnative[ \t]+[\w.<>\[\]]{1,80}[ \t]+\w{1,80}[ \t]*\([^()\n]{0,200}\)[^;{}\n]{0,80};"  # ruling 2026-12-29: a JNI declaration
-            r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
-            r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
-            r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("
-            r"|\.downcallHandle[ \t]*\(|\.upcallStub[ \t]*\(|\bNative\.load(?:Library)?[ \t]*\(|\bSystem\.load(?:Library)?[ \t]*\("
-            r"|\b(?:ManagedChannelBuilder|NettyChannelBuilder|OkHttpChannelBuilder)\.for(?:Address|Target)[ \t]*\("
-            r"|\b(?:NettyServerBuilder|ServerBuilder)\.for(?:Port|Address)[ \t]*\("
+            r"|" + _JVM_SOCKET_CALLS + r"|" + _JVM_BRIDGE_CALLS
         ),
         # system_config_mutation (#3084): contract-level absence. no host-config
         # primitive; java.util.prefs writes the app's own preference tree

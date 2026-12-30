@@ -64,6 +64,22 @@
    }
   },
   {
+   "name": "enter-lists-in-december",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COTRN0A": {}
+   },
+   "clock": "2026/12/18 10:30:15.00",
+   "why": "#12394: a two-digit month on the screen header's date."
+  },
+  {
    "name": "enter-lists-from-an-id",
    "aid": "DFHENTER",
    "commarea": {

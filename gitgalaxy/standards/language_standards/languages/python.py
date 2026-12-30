@@ -158,6 +158,39 @@ _PY_BYTES_TEXT = (
 )
 
 
+# The `high_risk_execution` arms, shared with embedded_python (#12189).
+# A receiver named for a process: `proc`, `child2`, `process_handle`, `proc_obj`.
+_PY_PROC_NAME = r"(?:[pP]roc(?:ess)?|[cC]hild)\d{0,3}(?:_?(?:[hH]andle|[oO]bj))?"
+_PY_RISK = (
+    r"\b(eval|exec|shell=True)\b"
+    # #12189: the call, not the name: `runner = subprocess.run` hands nothing over (C2)
+    r"|\b(?:subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|sys\.exit|os\._exit|os\.abort)[ \t]*\("
+    r"|(?<![.\w])(?<!def )breakpoint[ \t]*\(|\bi?pdb\.set_trace[ \t]*\(|\bsignal\.(?:raise_signal|pthread_kill)[ \t]*\("
+    r"|" + _PY_PROC_NAME + r"\.(?:kill|terminate|send_signal)[ \t]*\("
+    r"|\bimportlib\.reload[ \t]*\(|\.loader\.exec_module[ \t]*\("
+    # privilege change and a world-writable mode
+    r"|\bos\.(?:set(?:e|re|res)?[ug]id|setgroups|initgroups|chroot)[ \t]*\(|\bos\.umask[ \t]*\([ \t]*0[ \t]*\)"
+    r"|\bchmod[ \t]*\([^()\n]{0,120}?(?:\b0o[0-7]{0,3}[2367]\b|\bS_IWOTH\b|\bS_IRWXO\b)"
+    # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
+    r"|(?<![.\w])(?<!def )exit(?=[ \t]*\()"
+    r"|(?<![.\w])(?<!def )(?:Popen|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("
+    r"|\bos\.(?:kill|killpg|popen|startfile|posix_spawnp?|fork|forkpty)[ \t]*\(|\brunpy\.run_(?:path|module)[ \t]*\(|\bpty\.spawn[ \t]*\(|\bmmap\.mmap[ \t]*\([^;{}]{0,200}?PROT_EXEC"
+    r"|\bcreate_subprocess_(?:exec|shell)[ \t]*\(|\.(?:flushall|flushdb|drop_database)[ \t]*\("
+    # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+    r"|(?<!\w)(?<!def )rmtree[ \t]*\(|(?<!def )\bremove_tree[ \t]*\("
+    r"|\.(?:rm|delete|rmdir|remove)[ \t]*\(" + ARGS + r"\brecursive[ \t]*=[ \t]*True\b"
+    r"|"
+    + SETID_CALL
+    # #12189: a kill on any other receiver, counted when the file binds that name to a process (`_typed_receivers`).
+    # The lookahead leaves the name arm above its own spellings.
+    + r"|(?:(?<![\w.])|(?<=\bself\.))(?![A-Za-z_]\w{0,40}?"
+    + _PY_PROC_NAME
+    + r"\.)"
+    r"(?P<r_proc>[A-Za-z_]\w{0,40})\.(?:kill|terminate|send_signal)[ \t]*\("
+)
+# What a `kill` / `terminate` receiver must be bound to (detector `typed_receiver`).
+_PY_PROCESS_TYPES = ("Popen", "Process", "create_subprocess_exec", "create_subprocess_shell")
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Python 3.14",
@@ -432,26 +465,7 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C1a: sys.exit/os._exit/os.abort end the process (embedded_python twin
         # parity); os.exec*/os.spawn* replace or spawn one (C1b).
         # #8865: subprocess.check_call/check_output/getoutput/getstatusoutput spawn a process like call/run.
-        "high_risk_execution": re.compile(
-            r"\b(eval|exec|shell=True)\b"
-            # #12189: the call, not the name: `runner = subprocess.run` hands nothing over (C2)
-            r"|\b(?:subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|sys\.exit|os\._exit|os\.abort)[ \t]*\("
-            r"|(?<![.\w])(?<!def )breakpoint[ \t]*\(|\bi?pdb\.set_trace[ \t]*\(|\bsignal\.(?:raise_signal|pthread_kill)[ \t]*\("
-            r"|(?:[pP]roc(?:ess)?|[cC]hild)\d{0,3}\.(?:kill|terminate|send_signal)[ \t]*\("
-            r"|\bimportlib\.reload[ \t]*\(|\.loader\.exec_module[ \t]*\("
-            # privilege change and a world-writable mode
-            r"|\bos\.(?:set(?:e|re|res)?[ug]id|setgroups|initgroups|chroot)[ \t]*\(|\bos\.umask[ \t]*\([ \t]*0[ \t]*\)"
-            r"|\bchmod[ \t]*\([^()\n]{0,120}?(?:\b0o[0-7]{0,3}[2367]\b|\bS_IWOTH\b|\bS_IRWXO\b)"
-            # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
-            r"|(?<![.\w])(?<!def )exit(?=[ \t]*\()"
-            r"|(?<![.\w])(?<!def )(?:Popen|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("
-            r"|\bos\.(?:kill|killpg|popen|startfile|posix_spawnp?|fork|forkpty)[ \t]*\(|\brunpy\.run_(?:path|module)[ \t]*\(|\bpty\.spawn[ \t]*\(|\bmmap\.mmap[ \t]*\([^;{}]{0,200}?PROT_EXEC"
-            r"|\bcreate_subprocess_(?:exec|shell)[ \t]*\(|\.(?:flushall|flushdb|drop_database)[ \t]*\("
-            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
-            r"|(?<!\w)(?<!def )rmtree[ \t]*\(|(?<!def )\bremove_tree[ \t]*\("
-            r"|\.(?:rm|delete|rmdir|remove)[ \t]*\(" + ARGS + r"\brecursive[ \t]*=[ \t]*True\b"
-            r"|" + SETID_CALL
-        ),
+        "high_risk_execution": re.compile(_PY_RISK),
         # 9. io (I/O & Network Boundaries)
         # #8860: I/O is a boundary crossing. The `os.`/`sys.` alternatives name the I/O members
         # only (path string work like `os.path.join` and `sys.exit` are not I/O; `os.environ`,
@@ -963,7 +977,9 @@ DEFINITION: dict[str, Any] = {
             "test": "outside_literals+own_test_helper",
             "vectorized_math": "outside_literals",
             "bitwise_ops": "outside_literals+python_bitwise_per_operator",
+            "high_risk_execution": "outside_literals+typed_receiver",
         },
+        "_typed_receivers": {"high_risk_execution": {"r_proc": _PY_PROCESS_TYPES}},
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Python Specifics) ---
         # auth_middleware (#3004): django/flask's gate decorators, the permission
         # query on a user object, and the credential-verification and session
@@ -1053,7 +1069,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bgrpc\.(?:aio\.)?(?:insecure_channel|secure_channel|server)[ \t]*\("
             r"|\bctypes\.(?:C|Win|Ole|Py)DLL[ \t]*\(|\b(?:cdll|windll|oledll)\.LoadLibrary[ \t]*\(|\bffi\.dlopen[ \t]*\("
             r"|\bsocket\.create_(?:connection|server)[ \t]*\("  # ruling 2026-12-29: a TCP socket opened
-            r"|\bos\.(?:fork|pipe2?|mkfifo)[ \t]*\("
+            r"|\bos\.(?:fork|pipe2?|mkfifo|system|popen|spawn[lv]p?e?)[ \t]*\("
+            # A raw socket, a bare CDLL, a cffi declaration, asyncio streams and subprocesses, ZeroMQ, gRPC stubs, rpyc, websockets and shared memory.
+            r"|\bsocket\.socket[ \t]*\(|(?<![\w.])(?<!class )(?<!def )CDLL[ \t]*\(|\bffi\.cdef[ \t]*\("
+            r"|\basyncio\.(?:open_(?:unix_)?connection|start_(?:unix_)?server|create_subprocess_(?:exec|shell))[ \t]*\("
+            r"|\.socket\([ \t]*zmq\.|\b\w{1,60}_pb2_grpc\.\w{1,60}Stub[ \t]*\(|\brpyc\.(?:classic\.|ssl_)?connect[ \t]*\("
+            r"|\bwebsockets\.(?:connect|serve)[ \t]*\(|\.ws_connect[ \t]*\(|\bshared_memory\.SharedMemory[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg
         # exists but crucible incidence is 0; host config is otherwise file I/O

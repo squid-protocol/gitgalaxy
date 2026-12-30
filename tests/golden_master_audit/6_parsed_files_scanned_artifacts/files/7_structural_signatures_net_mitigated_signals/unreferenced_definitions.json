@@ -4163,7 +4163,7 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 1,
-      "scala/kafka/KafkaApis.scala": 1,
+      "scala/kafka/KafkaApis.scala": 0,
       "scala/kafka/KafkaRaftManager.scala": 2,
       "scala/kafka/LogManager.scala": 21,
       "scala/kafka/Partition.scala": 35,

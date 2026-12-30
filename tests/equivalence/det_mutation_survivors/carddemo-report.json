@@ -92,6 +92,22 @@
    ]
   },
   {
+   "id": "041c2ccb2d",
+   "op": "DEL",
+   "line": 115,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), f23_WS_DATE_FMT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), f23_WS_DATE_FMT, CS); */",
+   "verdict": "equivalent",
+   "reason": "the deleted WS-DATE-FMT store fills bytes 66-75 of the message, and CORPT00C reads only bytes 0-3 and 15-18 of the result",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
+   ]
+  },
+  {
    "id": "6d5688ccd1",
    "op": "DEL",
    "line": 134,
@@ -123,6 +139,70 @@
     "custom-start-year-zero",
     "no-commarea-pf3",
     "receive-invreq"
+   ]
+  },
+  {
+   "id": "10071f5d31",
+   "op": "DEL",
+   "line": 140,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+   "after": "/* Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO); */",
+   "verdict": "equivalent",
+   "reason": "the MSG-NO bytes packed before the CALL are zeroed and written again by CEEDAYS before anything reads them",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
+   ]
+  },
+  {
+   "id": "02a7f68672",
+   "op": "CON",
+   "line": 142,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 6, 3, false), f35_FACILITY_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "FEEDBACK-CODE is packed just before CEEDAYS, which zeroes and rewrites all 12 bytes, so the shifted FACILITY-ID never survives the call",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
+   ]
+  },
+  {
+   "id": "089495fa1c",
+   "op": "CON",
+   "line": 149,
+   "before": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue();",
+   "after": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 5, 0, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "SEVERITY read over 4 bytes is severity*65536+msg: still 0000 when both are zero and never 0000 for a CEEDAYS error number, which is all the caller tests",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
+   ]
+  },
+  {
+   "id": "0625245e8c",
+   "op": "CON",
+   "line": 158,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+   "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 5, 0, true, false), f29_SEVERITY);",
+   "verdict": "equivalent",
+   "reason": "a wider SEVERITY store only spoils the token compared for the WS-RESULT wording; SEV-CD comes from the field itself, and WS-RESULT is unread",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
    ]
   },
   {
@@ -478,6 +558,22 @@
    ]
   },
   {
+   "id": "069a0993e5",
+   "op": "CON",
+   "line": 341,
+   "before": "f23_WS_DATE_FMT = Cobol.moveText(f38_LS_DATE_FORMAT, 10, CS);",
+   "after": "f23_WS_DATE_FMT = Cobol.moveText(f38_LS_DATE_FORMAT, 11, CS);",
+   "verdict": "equivalent",
+   "reason": "an eleventh byte on WS-DATE-FMT is cut off when the field is packed into its 10 bytes of WS-MESSAGE",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
+   ]
+  },
+  {
    "id": "89fe5acfd0",
    "op": "ROR",
    "line": 346,
@@ -546,6 +642,22 @@
    ]
   },
   {
+   "id": "0e18b941ff",
+   "op": "LIT",
+   "line": 360,
+   "before": "f17_WS_RESULT = \"Date is valid  \";",
+   "after": "f17_WS_RESULT = \"Xate is valid  \";",
+   "verdict": "equivalent",
+   "reason": "'Date is valid' is written to WS-RESULT, and CORPT00C decides on CSUTLDTC-RESULT-SEV-CD and -MSG-NUM alone",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
+   ]
+  },
+  {
    "id": "3267d373eb",
    "op": "LIT",
    "line": 361,
@@ -580,6 +692,22 @@
    ]
   },
   {
+   "id": "0130016bec",
+   "op": "LIT",
+   "line": 372,
+   "before": "f17_WS_RESULT = \"Unsupp. Range  \";",
+   "after": "f17_WS_RESULT = \"Xnsupp. Range  \";",
+   "verdict": "equivalent",
+   "reason": "'Unsupp. Range' lands in the WS-RESULT bytes of LS-RESULT, which the only caller never tests, moves or displays",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
+   ]
+  },
+  {
    "id": "87c61b9b1e",
    "op": "LIT",
    "line": 383,
@@ -611,6 +739,38 @@
     "custom-start-year-zero",
     "no-commarea-pf3",
     "receive-invreq"
+   ]
+  },
+  {
+   "id": "000b464426",
+   "op": "LIT",
+   "line": 387,
+   "before": "f17_WS_RESULT = \"Date is invalid\";",
+   "after": "f17_WS_RESULT = \"Xate is invalid\";",
+   "verdict": "equivalent",
+   "reason": "the 'Date is invalid' text goes to WS-RESULT inside LS-RESULT, and CORPT00C reads only the severity and message number there",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
+   ]
+  },
+  {
+   "id": "0e4147af0d",
+   "op": "LIT",
+   "line": 417,
+   "before": "private boolean isFcBadPicString() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"\\000\\003\\011\\326Y\\303\\305\\305\", CS), CS) == 0; }",
+   "after": "private boolean isFcBadPicString() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"X00\\003\\011\\326Y\\303\\305\\305\", CS), CS) == 0; }",
+   "verdict": "equivalent",
+   "reason": "a wrong FC-BAD-PIC-STRING value only changes which WS-RESULT wording is picked, and the caller never reads WS-RESULT",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
    ]
   },
   {
@@ -912,6 +1072,30 @@
    ]
   },
   {
+   "id": "10bb69c95c",
+   "op": "DEL",
+   "line": 771,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f314_WS_CURTIME_HOURS, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f314_WS_CURTIME_HOURS, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f307_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "10fe63acb8",
+   "op": "CON",
+   "line": 798,
+   "before": "f20_WS_START_DATE_DD = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 134, 2, false), CS);",
+   "after": "f20_WS_START_DATE_DD = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 135, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f15_WS_START_DATE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "6671ff7ced",
    "op": "AOR",
    "line": 807,
@@ -943,6 +1127,18 @@
     "custom-start-year-zero",
     "no-commarea-pf3",
     "receive-invreq"
+   ]
+  },
+  {
+   "id": "05efab78df",
+   "op": "CON",
+   "line": 819,
+   "before": "Cobol.putText(Field.alphanumeric(s_CSUTLDTC_PARM, 35, 4, false), f70_CSUTLDTC_RESULT_MSG_NUM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CSUTLDTC_PARM, 35, 5, false), f70_CSUTLDTC_RESULT_MSG_NUM, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f67_CSUTLDTC_RESULT: bytes 39-39 of s_CSUTLDTC_PARM the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -1178,6 +1374,22 @@
     "custom-start-year-zero",
     "no-commarea-pf3",
     "receive-invreq"
+   ]
+  },
+  {
+   "id": "03dedd2b27",
+   "op": "CON",
+   "line": 1368,
+   "before": "f26_WS_END_DATE_DD = Cobol.moveText(f311_WS_CURDATE_DAY, 2, CS);",
+   "after": "f26_WS_END_DATE_DD = Cobol.moveText(f311_WS_CURDATE_DAY, 3, CS);",
+   "verdict": "equivalent",
+   "reason": "a third character on WS-END-DATE-DD is dropped when the 2-byte field is packed into WS-VARIABLES, its only use",
+   "tried": [
+    "rp-before-gregorian",
+    "rp-end-not-a-date",
+    "rp-monthly-mid-month",
+    "rp-start-not-a-date",
+    "rp-valid-range"
    ]
   },
   {

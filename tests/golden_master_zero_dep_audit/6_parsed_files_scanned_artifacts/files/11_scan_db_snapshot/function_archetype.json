@@ -35240,7 +35240,7 @@
         "deserialize@45": "Callbacks & Closures",
         "deserialize@73": "Test Methods",
         "serialize@36": "Generic / Templated Code",
-        "serialize@50": "C Struct Operations",
+        "serialize@50": "Parameter Forwarders",
         "serialize@80": "Test Methods",
         "setUp@63": "Test Methods"
       },
@@ -35249,7 +35249,7 @@
         "deserialize@45": "Callbacks & Closures",
         "deserialize@73": "Test Methods",
         "serialize@36": "Generic / Templated Code",
-        "serialize@50": "C Struct Operations",
+        "serialize@50": "Parameter Forwarders",
         "serialize@80": "Test Methods",
         "setUp@63": "Test Methods"
       },
@@ -47911,7 +47911,7 @@
         "c_across_missing_cols_deprecate_warn@868": "Parameter Forwarders",
         "c_across_setup@546": "State Mutators",
         "data_mask_top@530": "Compute Cores",
-        "df_unpack@879": "State Mutators",
+        "df_unpack@879": "Many-Argument Workhorses",
         "dplyr_quosure_name@571": "Compute Cores",
         "dplyr_quosures@581": "Many-Argument Workhorses",
         "error@333": "Parameter Forwarders",
@@ -47966,7 +47966,7 @@
       },
       "r/dplyr_package/case-when.R": {
         ".f@534": "Parameter Forwarders",
-        "case_when@288": "State Mutators",
+        "case_when@288": "Many-Argument Workhorses",
         "case_when_size_common@385": "Many-Argument Workhorses",
         "error@570": "Parameter Forwarders",
         "eval_formulas@505": "Many-Argument Workhorses",
@@ -51143,7 +51143,7 @@
     "scala/cobrix_scala": {
       "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": {
         "create@135": "Generic / Templated Code",
-        "foreach@146": "Test Methods",
+        "foreach@146": "Generic / Templated Code",
         "toSeq@142": "Generic / Templated Code"
       },
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": {
@@ -51377,7 +51377,7 @@
         "checkpointLogStartOffsetsInDir@868": "Callbacks & Closures",
         "checkpointRecoveryOffsetsInDir@835": "Encapsulated Accessors",
         "checkpointRecoveryOffsetsInDir@845": "Callbacks & Closures",
-        "cleaner@163": "Callbacks & Closures",
+        "cleaner@163": "Encapsulated Accessors",
         "cleanupLogs@1410": "Callbacks & Closures",
         "cordonedLogDirs@136": "Generic / Templated Code",
         "createAndValidateLogDirs@185": "Defensive Guards",
@@ -51499,7 +51499,7 @@
         "lowWatermarkIfLeader@1060": "Callbacks & Closures",
         "makeFollower@694": "Many-Argument Workhorses",
         "makeLeader@588": "Many-Argument Workhorses",
-        "markFailed@110": "Interface Declarations",
+        "markFailed@110": "State Mutators",
         "markIsrExpand@102": "State Mutators",
         "markIsrShrink@106": "State Mutators",
         "markOffline@548": "Callbacks & Closures",
@@ -51514,9 +51514,9 @@
         "needsExpandIsr@896": "Encapsulated Accessors",
         "needsIsrUpdate@1090": "Callbacks & Closures",
         "needsShrinkIsr@1129": "Callbacks & Closures",
-        "numDelayedDelete@78": "Encapsulated Accessors",
+        "numDelayedDelete@78": "State Mutators",
         "onHighWatermarkUpdated@210": "Callbacks & Closures",
-        "partitionId@178": "Generic / Templated Code",
+        "partitionId@178": "State Mutators",
         "prepareIsrExpand@1609": "Type Conversions",
         "prepareIsrShrink@1636": "Callbacks & Closures",
         "producerIdCount@262": "Callbacks & Closures",
@@ -51596,7 +51596,7 @@
         "getPartitionOrException@499": "Defensive Guards",
         "handleLogDirFailure@2157": "Callbacks & Closures",
         "handleOffsetOutOfRangeError@1895": "Many-Argument Workhorses",
-        "handleProduceAppend@697": "Many-Argument Workhorses",
+        "handleProduceAppend@697": "Callbacks & Closures",
         "hasConsistentTopicId@2039": "Branch-Dense Kernels",
         "initialFetchOffset@2093": "Encapsulated Accessors",
         "invokeCallback@1044": "Generic / Templated Code",

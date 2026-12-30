@@ -147,10 +147,16 @@ DEFINITION: dict[str, Any] = {
             r"|Resto\w*\.\w+|Httpaf\.\w+|H2\.\w+)\b"
         ),
         "state_mutation": re.compile(
-            # #12170: also queue, stack and atomic-cell writes.
+            # #12170: also queue, stack and atomic-cell writes. #11125: the in-place functions of those stdlib
+            # modules in full, with the `Labels` twins of Array and Bytes.
             r"<-(?![-<])|:=(?!=)|\b(?:incr|decr)\b"
-            r"|\b(?:Hashtbl\.(?:add|replace|remove|reset|clear|filter_map_inplace)|Array\.(?:set|fill|blit|sort|stable_sort|fast_sort)|Bytes\.(?:set|fill|blit)"
-            r"|Buffer\.(?:add_\w+|clear|reset|truncate)|Queue\.(?:push|add|pop|take|take_opt|clear|transfer)|Stack\.(?:push|pop|pop_opt|clear)"
+            r"|\b(?:Hashtbl\.(?:add|add_seq|replace|replace_seq|remove|reset|clear|filter_map_inplace)"
+            r"|Array(?:Labels)?\.(?:set|unsafe_set|fill|blit|sort|stable_sort|fast_sort|map_inplace|mapi_inplace|shuffle)"
+            r"|Bytes(?:Labels)?\.(?:set|unsafe_set|fill|unsafe_fill|blit|unsafe_blit|blit_string|unsafe_blit_string"
+            r"|set_(?:u?int(?:8|16_[lbn]e)|int(?:32|64)_[lbn]e|utf_(?:8|16[bl]e)_uchar))"
+            r"|Buffer\.(?:add_\w+|blit|clear|reset|truncate)"
+            r"|Queue\.(?:push|add|add_seq|pop|take|take_opt|drop|clear|transfer)"
+            r"|Stack\.(?:push|add_seq|pop|pop_opt|drop|clear)"
             r"|Atomic\.(?:set|exchange|compare_and_set|fetch_and_add|incr|decr))\b"
         ),
         "dead_code": re.compile(r"^[ \t]*\(\*[ \t]*(?:let|open|module|include|type|print_\w+|Printf\.printf)\b", re.M),
@@ -264,8 +270,11 @@ DEFINITION: dict[str, Any] = {
         ),
         "bitwise_ops": re.compile(r"\b(?:land|lor|lxor|lnot|lsl|lsr|asr)\b"),
         "sync_locks": re.compile(
-            r"\b(?:Mutex\.(?:lock|unlock|protect|try_lock)|Condition\.(?:wait|signal|broadcast)|Semaphore\.\w+"
-            r"|Lwt_mutex\.\w+|Eio\.Mutex\.\w+)\b"
+            # #12202: mutex, condition, semaphore and atomic operations of the stdlib, Lwt and Eio. `.create` / `.make` build one, no site.
+            r"\b(?:Mutex\.(?:lock|unlock|protect|try_lock|use_rw|use_ro)|Condition\.(?:wait|signal|broadcast|await(?:_no_mutex)?|loop_no_mutex)"
+            r"|Semaphore\.(?:(?:Counting|Binary)\.)?(?:acquire|release|try_acquire)"
+            r"|Atomic\.(?:get|set|exchange|compare_and_set|fetch_and_add|incr|decr)"
+            r"|Lwt_mutex\.(?:lock|unlock|with_lock)|Lwt_condition\.(?:wait|signal|broadcast(?:_exn)?))\b"
         ),
         "immutability_locks": None,  # #11125 C4: ocaml bindings, records and strings are immutable by default (`mutable` / `ref` / `Bytes` opt in); `private` restricts construction and `Bytes.to_string` is a copy. Stated absence.
         "cleanup": re.compile(

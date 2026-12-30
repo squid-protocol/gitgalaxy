@@ -502,7 +502,9 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C1: unreachable! aborts like panic!; Command::new spawns (C1b).
         "high_risk_execution": re.compile(
             # #12189: the call, not the name: a function pointer to `process::exit` ends nothing (C2)
-            r"panic!|todo!|unimplemented!|unreachable!|\b(?:process::(?:exit|abort)|abort(?:::<[^<>()\n]{0,60}>)?|Command::new)[ \t]*\("
+            r"panic!|todo!|unimplemented!|unreachable!|\b(?:process::(?:exit|abort)|intrinsics::abort|Command::new)[ \t]*\("
+            # #12189: a bare `abort(` only. `handle.abort()` and `JoinHandle::abort(&h)` stop a task, `fn abort` declares
+            r"|(?<![.\w:])(?<!fn )abort(?:::<[^<>()\n]{0,60}>)?[ \t]*\("
             r"|\b(?:libc|nix::unistd|unistd)::(?:set(?:e|re|res)?[ug]id|setgroups|chroot|execv\w{0,3})[ \t]*\(|\bcmd!\("
             r"|\b(?:from_mode|set_mode)[ \t]*\([ \t]*0o[0-7]{0,3}[2367]\b"
             r"|\blibc::(?:kill|raise|_?exit|abort|fork|exec[lv][pe]{0,2}|system|dlopen|syscall|ptrace)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|\bCommandExt::exec\b|\.exec\(\)"
@@ -894,10 +896,14 @@ DEFINITION: dict[str, Any] = {
         # non-keyword word, `)` or `]`; a keyword before `&` (`return &x`, `in &v`, `mut`, `as`) is a reference, never an
         # operand. rustfmt writes a closure's closing pipe with no space before it (`|x| x`) and a binary `|` with spaces,
         # so a space before the `|` keeps closure parameters out; a `>>` right after `)` or `]` closes a generic (`Poll<Result<()>>`), a shift has a space before it; a `|` with a `=>` later on the line is an or-pattern.
+        # #12200: `!` is a complement only where the operand is visibly an integer: a literal, an integer `MAX` / `MIN`, or
+        # an `as` cast. `!flag` stays a logical not.
         "bitwise_ops": re.compile(
             r"<<|(?:(?<=\s)>>|(?<=\w)>>(?=\w))|\^|&=|\|="
             r"|\b(?!(?:return|in|match|if|else|while|mut|move|let|for|as|dyn|impl|where|await|break|ref)\b)\w+[ \t]*&(?![&=])"
             r"|[)\]][ \t]*&(?![&=])[ \t]"
+            r"|(?<![\w!)\]])!(?=\d|(?:[iu](?:8|16|32|64|128|size))::(?:MAX|MIN)\b(?!\.)"
+            r"|\([^()<>=!&|\n]{0,60}?\bas[ \t]{1,8}[iu](?:8|16|32|64|128|size)\))"
             r"|(?:\b(?!(?:return|in|match|if|else|while|mut|move|let|for|as|dyn|impl|where|await|break|ref)\b)\w+|[)\]])"
             r"[ \t]+\|(?![|=])[ \t](?![^\n]*=>)"
         ),

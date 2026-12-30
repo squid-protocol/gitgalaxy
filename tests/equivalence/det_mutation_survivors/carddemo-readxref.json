@@ -24,6 +24,18 @@
    ]
   },
   {
+   "id": "df6640ff5b",
+   "op": "LIT",
+   "line": 53,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "4a91752874",
    "op": "LIT",
    "line": 54,
@@ -121,6 +133,22 @@
    ]
   },
   {
+   "id": "d93d9930cc",
+   "op": "CON",
+   "line": 86,
+   "before": "private final Field f16_TWO_BYTES_ALPHA = Field.group(s_TWO_BYTES_BINARY, 0, 2);",
+   "after": "private final Field f16_TWO_BYTES_ALPHA = Field.group(s_TWO_BYTES_BINARY, 1, 2);",
+   "verdict": "equivalent",
+   "reason": "No caller uses the Field that the TWO-BYTES-ALPHA pack method returns, so shifting that group view to offset 1 changes neither TWO-BYTES-BINARY nor any typed byte",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "cdfe5da50c",
    "op": "CON",
    "line": 99,
@@ -171,6 +199,62 @@
    ]
   },
   {
+   "id": "ba03e149f0",
+   "op": "CON",
+   "line": 109,
+   "before": "f5_XREF_CARD_NUM = Cobol.text(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 16, false), CS);",
+   "after": "f5_XREF_CARD_NUM = Cobol.text(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f5_XREF_CARD_NUM is read only by putText into 16-byte items, which copy its first 16 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "2eb47dc827",
+   "op": "DEL",
+   "line": 114,
+   "before": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 1, false), f10_XREFFILE_STAT1, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 1, false), f10_XREFFILE_STAT1, CS); */",
+   "verdict": "equivalent",
+   "reason": "one byte of XREFFILE-STATUS in XREFFILE-STATUS already holds exactly the bytes this putText writes, because every statement that changes XREFFILE-STATUS is followed by the unpack that reads one byte of XREFFILE-STATUS back; so compares, moves and displays of the status are unchanged",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "cd7e7a7026",
+   "op": "CON",
+   "line": 114,
+   "before": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 1, false), f10_XREFFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 2, false), f10_XREFFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f9_XREFFILE_STATUS: bytes 1-1 of s_XREFFILE_STATUS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "de24b1e33a",
+   "op": "CON",
+   "line": 115,
+   "before": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 1, 1, false), f11_XREFFILE_STAT2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 1, 2, false), f11_XREFFILE_STAT2, CS);",
+   "verdict": "equivalent",
+   "reason": "XREFFILE-STAT2 is one character and putText copies only as many bytes as the string has, so the 2-wide destination still gets exactly the byte at offset 1",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "d5d58127ab",
    "op": "DEL",
    "line": 118,
@@ -213,6 +297,18 @@
    ]
   },
   {
+   "id": "5d633167b2",
+   "op": "CON",
+   "line": 121,
+   "before": "f10_XREFFILE_STAT1 = Cobol.text(Field.alphanumeric(s_XREFFILE_STATUS, 0, 1, false), CS);",
+   "after": "f10_XREFFILE_STAT1 = Cobol.text(Field.alphanumeric(s_XREFFILE_STATUS, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f10_XREFFILE_STAT1 is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "6934795f17",
    "op": "DEL",
    "line": 123,
@@ -224,6 +320,38 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "0a64db0548",
+   "op": "DEL",
+   "line": 128,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f14_IO_STAT2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f14_IO_STAT2, CS); */",
+   "verdict": "equivalent",
+   "reason": "The IO-STATUS byte no longer written is replaced by the whole-item MOVE XREFFILE-STATUS TO IO-STATUS, or already equals what the last unpack read",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "863b24f890",
+   "op": "CON",
+   "line": 128,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f14_IO_STAT2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 2, false), f14_IO_STAT2, CS);",
+   "verdict": "equivalent",
+   "reason": "IO-STAT2 is one character, so putText moves a single byte into IO-STATUS even when the destination at offset 1 is declared 2 wide",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
    ]
   },
   {
@@ -269,6 +397,82 @@
    ]
   },
   {
+   "id": "08aab55f44",
+   "op": "CON",
+   "line": 140,
+   "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f17_TWO_BYTES_LEFT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), f17_TWO_BYTES_LEFT, CS);",
+   "verdict": "equivalent",
+   "reason": "MOVE 0 TO TWO-BYTES-BINARY leaves both bytes X'00' just before this in 9910-DISPLAY-IO-STATUS, so writing TWO-BYTES-LEFT into byte 1, which the TWO-BYTES-RIGHT write then overwrites, leaves byte 0 at the same X'00'",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "2d77c71c29",
+   "op": "CON",
+   "line": 140,
+   "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f17_TWO_BYTES_LEFT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 2, false), f17_TWO_BYTES_LEFT, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f16_TWO_BYTES_ALPHA: bytes 1-1 of s_TWO_BYTES_BINARY the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3831df993a",
+   "op": "DEL",
+   "line": 140,
+   "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f17_TWO_BYTES_LEFT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f17_TWO_BYTES_LEFT, CS); */",
+   "verdict": "equivalent",
+   "reason": "MOVE 0 TO TWO-BYTES-BINARY leaves both bytes X'00' just before this in 9910-DISPLAY-IO-STATUS, so not copying TWO-BYTES-LEFT into byte 0 leaves that byte with the same X'00'",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "b1232d035d",
+   "op": "DEL",
+   "line": 147,
+   "before": "f17_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS);",
+   "after": "/* f17_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-LEFT starts as X'00' and the only unpack of it follows MOVE 0 TO TWO-BYTES-BINARY, so skipping that unpack leaves the same value",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "6c95795321",
+   "op": "DEL",
+   "line": 148,
+   "before": "f18_TWO_BYTES_RIGHT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS);",
+   "after": "/* f18_TWO_BYTES_RIGHT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The TWO-BYTES-RIGHT value read back after MOVE 0 is immediately replaced by MOVE IO-STAT2 TO TWO-BYTES-RIGHT in 9910",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "80e2e5f5e9",
    "op": "CON",
    "line": 155,
@@ -297,6 +501,38 @@
    ]
   },
   {
+   "id": "8fb9189c34",
+   "op": "DEL",
+   "line": 177,
+   "before": "System.arraycopy(IMAGE_s_TWO_BYTES_BINARY, 0, s_TWO_BYTES_BINARY.bytes, 0, IMAGE_s_TWO_BYTES_BINARY.length);",
+   "after": "/* System.arraycopy(IMAGE_s_TWO_BYTES_BINARY, 0, s_TWO_BYTES_BINARY.bytes, 0, IMAGE_s_TWO_BYTES_BINARY.length); */",
+   "verdict": "equivalent",
+   "reason": "MOVE 0 TO TWO-BYTES-BINARY leaves both bytes X'00' just before this in 9910-DISPLAY-IO-STATUS, so not restoring the initial image of TWO-BYTES-BINARY at start-up cannot affect the bytes later shown",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "4144cfd1e3",
+   "op": "LIT",
+   "line": 180,
+   "before": "f5_XREF_CARD_NUM = \"                \";",
+   "after": "f5_XREF_CARD_NUM = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to XREF-CARD-NUM is never observed: a successful READ overwrites the whole CARD-XREF-RECORD before DISPLAY shows it, and on end of file or a read error the program never displays the record",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "98d0bef7fb",
    "op": "LIT",
    "line": 180,
@@ -308,6 +544,102 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "c4ce709029",
+   "op": "LIT",
+   "line": 181,
+   "before": "f10_XREFFILE_STAT1 = \" \";",
+   "after": "f10_XREFFILE_STAT1 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to XREFFILE-STAT1 is never observed: 0000-XREFFILE-OPEN moves the returned status over both bytes of XREFFILE-STATUS before the program looks at it",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "ab7e5be829",
+   "op": "LIT",
+   "line": 182,
+   "before": "f11_XREFFILE_STAT2 = \" \";",
+   "after": "f11_XREFFILE_STAT2 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to XREFFILE-STAT2 is never observed: the file status returned by OPEN replaces the whole two-byte item ahead of the first compare",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "74492e1228",
+   "op": "LIT",
+   "line": 183,
+   "before": "f13_IO_STAT1 = \" \";",
+   "after": "f13_IO_STAT1 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to IO-STAT1 is never observed: IO-STATUS is used only after MOVE XREFFILE-STATUS TO IO-STATUS on an error path has set both bytes",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "6cc14833d3",
+   "op": "LIT",
+   "line": 184,
+   "before": "f14_IO_STAT2 = \" \";",
+   "after": "f14_IO_STAT2 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to IO-STAT2 is never observed: each route to 9910-DISPLAY-IO-STATUS moves XREFFILE-STATUS over the whole of IO-STATUS first",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "0b65c4b44e",
+   "op": "LIT",
+   "line": 185,
+   "before": "f17_TWO_BYTES_LEFT = \"\\000\";",
+   "after": "f17_TWO_BYTES_LEFT = \"X00\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to TWO-BYTES-LEFT is never observed: 9910 moves 0 to TWO-BYTES-BINARY and unpacks the byte before the pair is moved to IO-STATUS-0403",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "cd1f9e8dae",
+   "op": "LIT",
+   "line": 186,
+   "before": "f18_TWO_BYTES_RIGHT = \"\\000\";",
+   "after": "f18_TWO_BYTES_RIGHT = \"X00\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to TWO-BYTES-RIGHT is never observed: IO-STAT2 is moved into it inside 9910 before TWO-BYTES-BINARY is read",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
    ]
   },
   {
@@ -383,6 +715,22 @@
    ]
   },
   {
+   "id": "03c0693a56",
+   "op": "CON",
+   "line": 199,
+   "before": "perform(0, 5);",
+   "after": "perform(1, 5);",
+   "verdict": "unreachable",
+   "reason": "This PERFORM is in the standalone runProgram entry; CBACT03C runs as a JCL batch step through runBatch, and nothing calls runProgram",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "73cb52bec1",
    "op": "ROR",
    "line": 199,
@@ -404,6 +752,22 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d175940634",
+   "op": "DEL",
+   "line": 199,
+   "before": "perform(0, 5);",
+   "after": "/* perform(0, 5); */",
+   "verdict": "unreachable",
+   "reason": "Deleting the driver call of the standalone runProgram entry has no effect on the job: the batch step enters at runBatch and no code invokes this method",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
    ]
   },
   {
@@ -440,6 +804,22 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "bd4a00280a",
+   "op": "CON",
+   "line": 217,
+   "before": "XREFFILE_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "after": "XREFFILE_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 17, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "verdict": "equivalent",
+   "reason": "The first 16 key bytes are already unique, so a 17-byte key keeps the same sequential order, and CBACT03C never reads XREFFILE by key",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
    ]
   },
   {
@@ -525,6 +905,22 @@
    ]
   },
   {
+   "id": "2ad053042a",
+   "op": "DEL",
+   "line": 293,
+   "before": "pack_f4_CARD_XREF_RECORD();",
+   "after": "/* pack_f4_CARD_XREF_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "CARD-XREF-RECORD was unpacked after the READ with no later change to its fields, so the DISPLAY shows the same record without repacking",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "c022c84fa0",
    "op": "BDM",
    "line": 295,
@@ -550,6 +946,38 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "db61dccd25",
+   "op": "CON",
+   "line": 328,
+   "before": "return 2;",
+   "after": "return 3;",
+   "verdict": "equivalent",
+   "reason": "1000-XREFFILE-GET-NEXT is only performed as PERFORM of that one paragraph, and the performer returns when paragraph 1 ends whatever index it hands back, so the changed next-paragraph number is never followed",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "46edba34ea",
+   "op": "DEL",
+   "line": 334,
+   "before": "f22_APPL_RESULT = 8L;",
+   "after": "/* f22_APPL_RESULT = 8L; */",
+   "verdict": "equivalent",
+   "reason": "A failed OPEN leaves APPL-RESULT at the 8 set beforehand instead of 12; both fail APPL-AOK and the abend follows without the number being shown",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
    ]
   },
   {
@@ -595,6 +1023,22 @@
    ]
   },
   {
+   "id": "12fb3be2b3",
+   "op": "DEL",
+   "line": 356,
+   "before": "pack_f9_XREFFILE_STATUS();",
+   "after": "/* pack_f9_XREFFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "XREFFILE-STATUS already holds the OPEN status that was just unpacked from it, so the open error path moves the same bytes without this pack",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "58a8623136",
    "op": "DEL",
    "line": 372,
@@ -604,6 +1048,86 @@
    "reason": "every read of f25_TIMING follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9af66d080d",
+   "op": "DEL",
+   "line": 372,
+   "before": "f22_APPL_RESULT = Cobol.binary(v3, 9, true, false, CS);",
+   "after": "/* f22_APPL_RESULT = Cobol.binary(v3, 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "9000-XREFFILE-CLOSE sets APPL-RESULT in both branches after the CLOSE, and the subtract of itself gives 0 from any start, so the initial 8 is dead",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "d656f9d8c3",
+   "op": "CON",
+   "line": 372,
+   "before": "f22_APPL_RESULT = Cobol.binary(v3, 9, true, false, CS);",
+   "after": "f22_APPL_RESULT = Cobol.binary(v3, 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The value of ADD 8 TO ZERO is far below either truncation limit, so storing APPL-RESULT with 10 digits instead of 9 keeps 8",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "30b561e3b8",
+   "op": "CON",
+   "line": 382,
+   "before": "f22_APPL_RESULT = Cobol.binary(BigDecimal.valueOf(f22_APPL_RESULT).subtract(t5), 9, true, false, CS);",
+   "after": "f22_APPL_RESULT = Cobol.binary(BigDecimal.valueOf(f22_APPL_RESULT).subtract(t5), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "SUBTRACT APPL-RESULT FROM APPL-RESULT always yields zero, which is stored the same under a 9 or a 10 digit limit",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "c947ee1e67",
+   "op": "CON",
+   "line": 402,
+   "before": "perform(4, 4);",
+   "after": "perform(4, 5);",
+   "verdict": "equivalent",
+   "reason": "9999-ABEND-PROGRAM throws the abend inside itself, so extending the PERFORM range to the following paragraph is never acted on",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "2146c01192",
+   "op": "CON",
+   "line": 448,
+   "before": "return 6;",
+   "after": "return 7;",
+   "verdict": "equivalent",
+   "reason": "9910-DISPLAY-IO-STATUS is only performed as PERFORM of that one paragraph, and the performer returns when paragraph 5 ends whatever index it hands back, so the changed next-paragraph number is never followed",
+   "tried": [
+    "close-92",
+    "full-width-xref",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
    ]
   }
  ]

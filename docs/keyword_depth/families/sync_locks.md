@@ -19,6 +19,8 @@ Group taxonomy: not yet fixed (V1).
 | 2026-12-26 | hidden | gemini-4-neon-high | 122/134 (91%) | 48/134 (35%) | #12175 |
 | 2026-12-29 | hidden | claude-opus | 8/10 (80%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 84/85 (98%) | 56/85 (65%) | 12484 |
+| 2026-12-30 | hidden | gemini-4-neon-high | 40/40 (100%) | 13/40 (32%) | 12527 |
+| 2026-12-30 | hidden | gemini-4-neon-high | 50/50 (100%) | 17/50 (34%) | 12533 |
 
 ## Cells
 
@@ -27,7 +29,7 @@ Group taxonomy: not yet fixed (V1).
 | language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
 | abap | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| ada | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| ada | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
 | agc_assembly | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -41,29 +43,29 @@ Group taxonomy: not yet fixed (V1).
 | dockerfile | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | elixir | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | embedded_python | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
 | fortran | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| fsharp | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
 | go | 1 | V4~ | family | - | 13 | 17 | 20 | 10 | 1 |
 | groovy | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
-| haskell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| haskell | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 20 | 9 | 1 |
 | hlasm | 2 | V4~ | 7/7 | 0/3 | 14 | 10 | 17 | 7 | 0 |
 | java | 1 | V4~ | family | - | 13 | 17 | 21 | 9 | 1 |
 | javascript | 1 | V4~ | family | - | 12 | 16 | 19 | 9 | 0 |
 | jcl | 2 | V4~ | 2/2 | 0/4 | 12 | 12 | 8 | 16 | 4 |
-| julia | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| julia | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
 | kotlin | 1 | V4~ | family | - | 13 | 17 | 22 | 8 | 0 |
 | lua | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | makefile | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | matlab | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| nim | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| nim | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
 | objective-c | 3 | V4~ | 10/10 | 0/3 | 14 | 13 | 20 | 7 | 0 |
-| ocaml | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| perl | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| ocaml | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
+| perl | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
 | php | 1 | V4~ | family | - | 10 | 11 | 12 | 9 | 0 |
 | pli | 2 | V4~ | 9/10 | 0/3 | 13 | 13 | 19 | 7 | 1 |
 | postgresql | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| powershell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| powershell | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
 | python | 1 | V4~ | family | - | 13 | 15 | 17 | 11 | 0 |
 | r | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V4~ | family | - | 13 | 16 | 19 | 10 | 0 |
@@ -501,4 +503,4 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-sync_locks-holdout-17` | holdout | other | NSCache lookup | left alone |
 
 
-291 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/sync_locks.json`.
+551 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/sync_locks.json`.

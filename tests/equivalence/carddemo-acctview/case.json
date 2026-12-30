@@ -5,7 +5,7 @@
   "program_source": "app/cbl/COACTVWC.cbl",
   "copy_dirs": ["app/cpy", "app/cpy-bms"],
   "transid": "CAVW",
-  "clock": "2022/07/18 10:30:15.00",
+  "clock": "2022/11/18 10:30:15.00",
   "datasets": {
     "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS": {"input": "app/data/ASCII/acctdata.txt", "entity": "AccountRecord",
                                            "copybook": "app/cpy/CVACT01Y.cpy", "record": "ACCOUNT-RECORD",
@@ -141,7 +141,25 @@
       "link_entry": true,
       "dto_entry": true,
       "why": "#11415: the same LINK with the typed request and no area: lastLinkBytes() must answer null."
+    },
+    {
+      "name": "program-name-typed",
+      "aid": "DFHENTER",
+      "commarea": {
+        "CDEMO-FROM-TRANID": "CAVW",
+        "CDEMO-FROM-PROGRAM": "COACTVWC",
+        "CDEMO-USER-ID": "USER0001",
+        "CDEMO-USER-TYPE": "U",
+        "CDEMO-PGM-CONTEXT": 1
+      },
+      "receive": {
+        "CACTVWA": {
+          "ACCTSIDI": "00000000001",
+          "PGMNAMEI": "ZZZZZZZZ"
+        }
+      },
+      "why": "#12394: view-account with the program name field typed over: the program moves its own name back before the SEND"
     }
   ],
-  "notes": "CardDemo's account view (transaction CAVW), pseudo-conversational: entered from the menu it sends the empty screen; re-entered with an account id it reads the card cross-reference (through the CXACAIX alternate index), the account and the customer, and sends them; PF3 returns to the menu. Every file is the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own. #4049: *-4049.txt are records appended to CardDemo's own files (a copy of its first account, customer and card cross-reference with the key and a few fields changed: account 51, a group id, a balance of 1,234,567.89; #4443: accounts 52-62 are copies of account 51 whose card cross-reference holds an odd card number), derived from CardDemo's data under the same licence."
+  "notes": "CardDemo's account view (transaction CAVW), pseudo-conversational: entered from the menu it sends the empty screen; re-entered with an account id it reads the card cross-reference (through the CXACAIX alternate index), the account and the customer, and sends them; PF3 returns to the menu. Every file is the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own. #4049: *-4049.txt are records appended to CardDemo's own files (a copy of its first account, customer and card cross-reference with the key and a few fields changed: account 51, a group id, a balance of 1,234,567.89; #4443: accounts 52-62 are copies of account 51 whose card cross-reference holds an odd card number), derived from CardDemo's data under the same licence. #12394: the clock is in November, so the header date shows a two-digit month."
 }

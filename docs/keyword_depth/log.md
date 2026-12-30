@@ -82,6 +82,8 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-29 | `io` | hidden | gemini-4-neon-high | 54/60 (90%) | 36/60 (60%) | 7b019685bf | 1e514549c49e257218ef00c1ba6283ccd2056800bd4bb949379281790c96a8e5 | 12473 |
 | 2026-12-29 | `io` | hidden | claude-opus | 13/17 (76%) | - | 54c787199e | 8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72 | 12484 |
 | 2026-12-29 | `io` | hidden | gemini-4-neon-high | 320/370 (86%) | 196/370 (52%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
+| 2026-12-29 | `io` | first | gemini-4-neon-high | 29/29 (100%) | - | 003c6246b7 | 36c03893c40238ce8040ca66a53695eadee24a5609ca48c384fe684e7927f112 | - |
+| 2026-12-29 | `io` | hidden | gemini-4-neon-high | 26/26 (100%) | 26/26 (100%) | bc8cc76fe6 | 5022cd84749443c76c343734e9f5f2631fe5adeb50f564187c4eaa801f3d11f7 | - |
 | 2026-12-29 | `ipc_rpc_bridges` | hidden | claude-opus | 10/10 (100%) | - | 54c787199e | 8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72 | 12484 |
 | 2026-12-29 | `ipc_rpc_bridges` | hidden | gemini-4-neon-high | 166/185 (89%) | 31/185 (16%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
 | 2026-12-29 | `lazy_evaluation` | hidden | gemini-4-neon-high | 26/27 (96%) | 18/27 (66%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
@@ -99,6 +101,7 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-29 | `rce_funnel` | hidden | claude-opus | 8/10 (80%) | 0/10 (0%) | f665f4b239 | d98bf14e6b4b59570977ae9406c7aab6edacae3750443f8d84587805e93bee24 | 12484 |
 | 2026-12-29 | `rce_funnel` | hidden | gemini-4-neon-high | 10/10 (100%) | 0/10 (0%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
 | 2026-12-29 | `reflection_metaprogramming` | hidden | gemini-4-neon-high | 231/297 (77%) | 108/297 (36%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
+| 2026-12-29 | `reflection_metaprogramming` | hidden | gemini-helium-medium | 23/30 (76%) | 5/30 (16%) | e610fe779f | 2d91ae9262d7f40068c3fb4ba785b022b2e3103dd69d91156925c6b4fbb1e235 | 12524 |
 | 2026-12-29 | `regex_execution` | hidden | claude-opus | 103/104 (99%) | 73/104 (70%) | f665f4b239 | d98bf14e6b4b59570977ae9406c7aab6edacae3750443f8d84587805e93bee24 | 12484 |
 | 2026-12-29 | `regex_execution` | hidden | gemini-4-neon-high | 38/39 (97%) | 27/39 (69%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
 | 2026-12-29 | `safety` | hidden | claude-opus | 13/18 (72%) | - | 54c787199e | 8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72 | 12484 |
@@ -132,3 +135,6 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-29 | `ui_framework` | hidden | claude-opus | 80/105 (76%) | 16/105 (15%) | f665f4b239 | d98bf14e6b4b59570977ae9406c7aab6edacae3750443f8d84587805e93bee24 | 12484 |
 | 2026-12-29 | `ui_framework` | hidden | gemini-4-neon-high | 100/106 (94%) | 48/106 (45%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
 | 2026-12-29 | `vectorized_math` | hidden | gemini-4-neon-high | 19/20 (95%) | 18/20 (90%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
+| 2026-12-30 | `listeners` | hidden | gemini-4-neon-high | 27/30 (90%) | 10/30 (33%) | d57d7d2da7 | ceaa22b203b994d0f56dd5270dd79e0def4851cda799544a9c81c073a53d83b1 | 12558 |
+| 2026-12-30 | `sync_locks` | hidden | gemini-4-neon-high | 40/40 (100%) | 13/40 (32%) | cd44a16b91 | e8c16b3c526c569d2d326b90032c2ebfcf65127424fe9c26a762bd51bf2b49d3 | 12527 |
+| 2026-12-30 | `sync_locks` | hidden | gemini-4-neon-high | 50/50 (100%) | 17/50 (34%) | eb0a27d8ac | 9e1a46abec56bf181606855b8ae0b2a0f891481b594de8ea59121283caa65198 | 12533 |

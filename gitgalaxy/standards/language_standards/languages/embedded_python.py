@@ -19,8 +19,15 @@ from .._shared_patterns import (
     PY_CRYPTOGRAPHY,
     commented_keyword_statement,
 )
-from .._tree_and_bytes import SETID_CALL
-from .python import _PY_BYTES_TEXT, _PY_CONCURRENCY, _PY_OPT_OUTS, _PY_RAW_SUPPRESSIONS, _PY_TEST_SKIPS
+from .python import (
+    _PY_BYTES_TEXT,
+    _PY_CONCURRENCY,
+    _PY_OPT_OUTS,
+    _PY_PROCESS_TYPES,
+    _PY_RAW_SUPPRESSIONS,
+    _PY_RISK,
+    _PY_TEST_SKIPS,
+)
 
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
 # One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
@@ -182,11 +189,12 @@ DEFINITION: dict[str, Any] = {
         # 8. danger (High-Risk Execution / System Calls)
         # Hardware resets and raw memory pokes. EXCLUDES TODO (debt) and print (print_hits).
         # #2878 contract C1a: the os-level exits join (python twin parity).
+        # #12189: python's vocabulary (`_PY_RISK`) plus the `machine` calls.
         "high_risk_execution": re.compile(
-            r"\b(machine\.reset|machine\.deepsleep|machine\.bootloader|machine\.disable_irq|eval|exec|sys\.exit|os\._exit|os\.abort)\b"
-            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
-            r"|(?<!\w)(?<!def )rmtree[ \t]*\(|" + SETID_CALL
+            r"\b(machine\.reset|machine\.deepsleep|machine\.bootloader|machine\.disable_irq)\b|" + _PY_RISK
         ),
+        "_scope_filters": {"high_risk_execution": "outside_literals+typed_receiver"},
+        "_typed_receivers": {"high_risk_execution": {"r_proc": _PY_PROCESS_TYPES}},
         # 9. io (I/O & Network Boundaries)
         # Hardware Peripherals (I2C, SPI, UART, Pin) and Networking.
         "io": re.compile(

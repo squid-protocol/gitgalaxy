@@ -1,0 +1,8 @@
+A200      ccccccccccccccccccccccccAccccc
+9100      nnnnnnnnnnnnnnnnnnnnnnnnAnnnnn
+A100      aaaaaaaaaaaaaaaaaaaaaaaaBaaaaa
+B050      bbbbbbbbbbbbbbbbbbbbbbbbAbbbbb
+A900      zzzzzzzzzzzzzzzzzzzzzzzzAzzzzz
+7000      ssssssssssssssssssssssssBsssss
+C300      ttttttttttttttttttttttttBttttt
+5000      uuuuuuuuuuuuuuuuuuuuuuuuAuuuuu

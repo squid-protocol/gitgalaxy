@@ -118,6 +118,8 @@ A job that builds a Db2 schema with DSNTIAD (GenApp GENADB2; `assumed` too) is o
 `equivalence_dsntiad.py`): the tables, keys, privileges and rows the generated Spring job leaves, against Db2's own.
 A job that sends a data set with the batch FTP client (CardDemo FTPJCLS; `assumed` too) is one `"ftp"` step (#10493,
 `equivalence_ftp.py`): the file the generated Spring job leaves on a test FTP server, byte for byte.
+IEBUPDTE, IEBPTPCH and IEBCOMPR steps of one JCL job (BDLDUT3; `assumed` too) are one `"ieb"` step (#12139,
+`equivalence_iebutil.py`): the model's members, print and return codes against the generated Spring job's.
 """
 
 from __future__ import annotations
@@ -322,6 +324,11 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
         if "dsntiad" in step:  # it leaves Db2 tables, no dataset
             out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"),
                          "makes": step["dsntiad"].get("leaves", []), "datasets": {}}  # fmt: skip
+            continue
+        if "ieb" in step:  # the data sets it reads, by name
+            held = spec.get("datasets") if isinstance(spec := step["ieb"], dict) else None
+            out[name] = {"kind": "ieb", "program": "IEB utilities", "corpus": job.get("corpus"), "datasets": {
+                dsn: {"organization": "sequential", "reclen": n} for dsn, n in (held or {}).items()}}  # fmt: skip
             continue
         if "ftp" in step:  # it leaves a file on a server, no dataset
             out[name] = {"kind": "ftp", "program": "FTP", "corpus": job.get("corpus"), "datasets": {}}
@@ -1100,7 +1107,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     # a one-step program job whose case is that JCL job's own step (READXREF: STEP05 is its only program step, #10497)
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
     one_unload = len(steps) == 1 and bool(
-        {"dsntiaul", "dsntep2", "dsntiad", "txt2pdf", "ftp"} & set(steps[0])
+        {"dsntiaul", "dsntep2", "dsntiad", "txt2pdf", "ftp", "ieb"} & set(steps[0])
     )  # a whole JCL job in one step
     if len(steps) < 2 and not (program_less or one_sort or one_read or one_unload):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
@@ -1179,6 +1186,11 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             import equivalence_dsntiad as build  # (it imports this module)
 
             build.check(job, step)
+            what = "batch"
+        elif "ieb" in step:
+            import equivalence_iebutil as ieb  # (it imports this module)
+
+            ieb.check(job, step)
             what = "batch"
         elif "ftp" in step:
             import equivalence_ftp as ftp  # (it imports this module)
@@ -1260,6 +1272,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "txt2pdf",
         "ftp",
         "dsntiad",
+        "ieb",
         "forged_job",
         "parm",
         "made_up",
@@ -1347,10 +1360,14 @@ def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
                 f"step {name}: idcams assume needs a deck file beside the case, no generations or gdg_out"
             )
     for dd, rel in step.get("inputs", {}).items():  # #10497: a shipped fixed-block file, read byte for byte
+        # #12139: a cluster takes starting records only when its DD says it is "preloaded" before the step
         d = spec["dds"].get(dd)
         if (
             d is None
-            or "cluster" in d
+            or (
+                "cluster" in d
+                and (d.get("preloaded") is not True or "organization" in d or dd in step.get("feeds", {}))
+            )
             or "path" in d
             or dd in step.get("gdg_in", {})
             or not isinstance(rel, str)
@@ -1713,6 +1730,11 @@ def run_case(
             ok &= build.run(
                 job, step, report, utility_corpus, work, cobol_only, outputs, **({"chain": chain} if chain else {})
             )
+            continue
+        if "ieb" in step:
+            import equivalence_iebutil as ieb  # (it imports this module)
+
+            ok &= ieb.run(api, job, step, case, outputs, report, utility_corpus, work, cobol_only)
             continue
         if "ftp" in step:
             import equivalence_ftp as ftp  # (it imports this module)
@@ -2503,6 +2525,16 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     seed = sorted((data[k : k + n] for k in range(0, len(data), n)),
                                   key=lambda r: r[key["offset"] : key["offset"] + key["length"]])  # fmt: skip
                     fed[dd] = f"{feed['step']}.{feed['dd']} ({len(seed)} records)"
+                elif dd in step.get("inputs", {}):  # #12139: records the cluster holds before the job (BDLDUT2)
+                    rel, n = step["inputs"][dd], d["reclen"]
+                    data = (
+                        corpus / rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else JOBS / rel
+                    ).read_bytes()
+                    if len(data) % n:
+                        raise Unsupported(f"an input of {len(data)} bytes is not whole records of {n}")
+                    seed = sorted((data[k : k + n] for k in range(0, len(data), n)),
+                                  key=lambda r: r[key["offset"] : key["offset"] + key["length"]])  # fmt: skip
+                    fed[dd] = f"{rel} ({len(seed)} records)"
                 catalog[d["cluster"]] = idc.Cluster(
                     d["cluster"], True, key["length"], key["offset"], d["reclen"], d["reclen"], seed
                 )
@@ -2583,7 +2615,9 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
         if _dd_name(k) in r.datasets
     }
     entry.update(fed=fed, rc=res.rc, log=[line for r in results for line in r.log])
-    held = {dd: res.catalog.get(d["cluster"]) for dd, d in spec["dds"].items() if "cluster" in d}
+    # #12139: `renamed_to` is the name the step's ALTER NEWNAME leaves the DD's cluster under (BDLDUT2)
+    named = {dd: d.get("renamed_to", d["cluster"]) for dd, d in spec["dds"].items() if "cluster" in d}
+    held = {dd: res.catalog.get(entry_name) for dd, entry_name in named.items()}
     if clusters := {dd: c for dd, c in held.items() if isinstance(c, idc.Cluster)}:
         import equivalence_java as ej
 
@@ -2613,10 +2647,13 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                 entry["stopped"] = f"the IDCAMS model refuses: {e}"
                 return False
         else:
-            if "organization" in d and (wrong := _check_organization(d, res.catalog.get(d["cluster"]))):
+            if "organization" in d and (wrong := _check_organization(d, held.get(dd))):
                 entry["stopped"] = wrong
                 return False
-            recs = res.catalog[d["cluster"]].records if "cluster" in d else datasets[dd].records
+            if "renamed_to" in d and (held[dd] is None or d["cluster"] in res.catalog):
+                entry["stopped"] = f"DD {dd}: {d['cluster']} was not renamed to {d['renamed_to']}"
+                return False
+            recs = res.catalog[named[dd]].records if "cluster" in d else datasets[dd].records
         outputs[name][dd] = b"".join(recs)
         entry.setdefault("records", {})[dd] = len(recs)
     if res.rc and not _rc_is_assumed(res):  # COND=(0,NE) on the next step: it is bypassed, the job's chain stops

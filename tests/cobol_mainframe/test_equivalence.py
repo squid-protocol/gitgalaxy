@@ -195,9 +195,10 @@ def test_carddemo_intcalc_is_equivalent_end_to_end(tmp_path):
                            str(tmp_path)], capture_output=True, text=True, check=False)  # fmt: skip
     assert proc.returncode == 0, proc.stdout[-3000:] + proc.stderr[-3000:]
     report = json.loads((tmp_path / "report.json").read_text())
-    # #4079 appended the #4049 loop's records to the case (account 51, ...): 52 accounts, 53 interest transactions
+    # #4079 appended the #4049 loop's records to the case (account 51, ...): 52 accounts, 53 interest transactions;
+    # #12394 added account 1's category 0010 (a second interest), so 54
     assert {dd: (o["equal"], o["records"]) for dd, o in report["outputs"].items()} == {
-        "ACCTFILE": (52, 52), "TRANSACT": (53, 53)}  # fmt: skip
+        "ACCTFILE": (52, 52), "TRANSACT": (54, 54)}  # fmt: skip
     # #4023 follow-up: every injected file fault is proven too -- the port takes the COBOL's error path
     # #11193 added five READ status faults (ACCTFILE 21, XREFFILE 21/22, DISCGRP 21/24)
     assert len(report["faults"]) == 25 and all(f["ok"] for f in report["faults"]), report["faults"]

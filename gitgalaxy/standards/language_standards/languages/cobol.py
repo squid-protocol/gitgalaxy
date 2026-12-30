@@ -607,12 +607,21 @@ DEFINITION: dict[str, Any] = {
             r"\b(READ|WRITE|REWRITE|OPEN|(?<!CICS\s)START(?!\s+(?:TRANSID|BREXIT|CHANNEL|AFTER)\b)|DELETE|EXEC\s+(?:SQL(?!\s+(?:INCLUDE|DECLARE)\b)|DLI)"
             r"|EXEC\s+CICS\s+WEB\s+(?:CONVERSE|SEND|RECEIVE)|EXEC\s+CICS\s+(?:READQ|WRITEQ|DELETEQ)\s+(?:TS|TD)"
             r"|EXEC\s+CICS\s+(?:READ|WRITE|REWRITE|DELETE|UNLOCK|STARTBR|READNEXT|READPREV|ENDBR|RESETBR"
-            r"|SPOOL(?:OPEN|READ|WRITE|CLOSE)|(?:DEFINE|GET|QUERY|UPDATE|REWIND|DELETE)\s+D?COUNTER))\b"
-            r"|CALL\s+'(?:CBLTDLI|AIBTDLI)'"
+            r"|SPOOL(?:OPEN|READ|WRITE|CLOSE)|(?:DEFINE|GET|QUERY|UPDATE|REWIND|DELETE)\s+D?COUNTER"
+            r"|JOURNAL(?=\s+JFILEID\b)))\b"
+            # #12184: a SORT / MERGE that reads USING or writes GIVING files (not SQL's MERGE INTO, not a table SORT).
+            r"|(?<![-\w])(?:SORT|MERGE)\s++(?!INTO\b|FIELDS\b)[\w-]++"
+            # The clause must be the sort's own: stop at a period or the next statement that takes USING / GIVING.
+            r"(?:(?!\.|(?<![-\w])(?:CALL|EXEC|INVOKE|ADD|SUBTRACT|MULTIPLY|DIVIDE|SORT|MERGE)(?![-\w]))[\s\S]){0,400}?"
+            r"(?<![-\w])(?:USING|GIVING)(?![-\w])"
+            # The sort procedures' record transfers: RELEASE writes the sort file, RETURN reads it.
+            r"|(?<![-\w])RELEASE\s++(?!(?:PROGRAM|SAVEPOINT|CONNECTION|TO|ALL|CURRENT)\b)(?=[\d-]*+[^\W\d])[\w-]++(?=\s++FROM\b|[ \t]*+(?:\.|(?![^\n])))"
+            r"|(?<![-\w])RETURN\s++[\w-]++(?:\s++RECORD)?\s++(?:INTO|(?:AT\s++)?END)(?![-\w])"
+            r"|CALL\s+'(?:CBLTDLI|AIBTDLI|CEETDLI)'"
             # #12170: MQ queues and TCP sockets are outside systems; ACCEPT reads standard input unless it names a clock or environment source.
-            r"|\bCALL\s+['\"](?:MQPUT1?|MQGET|EZASOKET)['\"]"
+            r"|\bCALL\s+['\"](?:MQOPEN|MQPUT1?|MQGET|EZASOKET|BPX[14](?:OPN|RED|WRT|RDV|WRV))['\"]"
             r"|(?<![-\w])ACCEPT\s++(?!(?:AND|FROM)\b)[^\W\d_][\w$#@-]{0,30}+(?!\s+FROM\s+(?:DATE|DAY|DAY-OF-WEEK|TIME|ENVIRONMENT|ARGUMENT|COMMAND)\b)",
-            re.I,
+            re.I | re.M,
         ),
         # 10. api (Public / Exported Surface). Exposed linkage points and external entries.
         # BUG FIX #2730 (api contract): `CALL`/`INVOKE` are call SITES -- a
@@ -775,7 +784,16 @@ DEFINITION: dict[str, Any] = {
         "reflection_metaprogramming": re.compile(
             # #2990: the EXEC blanket also covers EXEC DLI (IMS); docs/cobol_semantic_coverage.md
             # records which verbs this blanket is the semantic owner of (ASSIGN, INQUIRE ...).
-            r"\b(REDEFINES|RENAMES|OCCURS\s+DEPENDING\s+ON|EVALUATE\s+TRUE|EXEC\s+(?:CICS|SQL|DLI))\b",
+            r"\b(REDEFINES|RENAMES|OCCURS\s+DEPENDING\s+ON|EVALUATE\s+TRUE|EXEC\s+(?:CICS|SQL|DLI))\b"
+            # #12192: run-time introspection. The functions that report this program's own module, source and
+            # position, the LE traceback service, and an INVOKE whose method name is in a data item.
+            r"|\bFUNCTION\s{1,40}(?:MODULE-(?:CALLER-ID|DATE|FORMATTED-DATE|ID|NAME|PATH|SOURCE|TIME)"
+            r"|EXCEPTION-(?:LOCATION|STATEMENT))(?![-\w])"
+            r"|\bCALL\s{1,40}['\"]CEETBCK['\"]"
+            r"|(?<![-\w])INVOKE\s{1,40}[A-Z" + NATIONAL + WIDE_DIGITS + r"0-9]"
+            r"[A-Z" + NATIONAL + WIDE_DIGITS + WIDE_HYPHENS + r"0-9-]{0,62}\s{1,40}"
+            r"(?!(?:NEW|USING|RETURNING)(?![-\w]))[A-Z" + NATIONAL + r"]"
+            r"[A-Z" + NATIONAL + WIDE_DIGITS + WIDE_HYPHENS + r"0-9-]{0,62}",
             re.I,
         ),
         # 24. import (Dependency Inclusions)

@@ -1,12 +1,18 @@
 """#9330: Kotlin keyword-family validity on the pinned crucible: `closures` (a lambda opens at its `{`, with or without a
 named parameter) and `doc` (a KDoc block documents the declaration directly below it, not a function further down)."""
 
+import sys
+from pathlib import Path
+
 import pytest
 
 from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.core.prism import Prism
 from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from _timing import assert_scales_linearly  # noqa: E402
 
 _PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
 _CLOSURES = LANGUAGE_DEFINITIONS["kotlin"]["rules"]["closures"]
@@ -198,3 +204,112 @@ def test_okhttp_family_rules_count_the_named_construct(family):
         assert _rule_fires(family, src), (family, src)
     for src in no:
         assert not _rule_fires(family, src), (family, src)
+
+
+def _count(family: str, src: str) -> int:
+    code = _PRISM.split_streams(src, "kotlin")["code_stream"]
+    return len(LANGUAGE_DEFINITIONS["kotlin"]["rules"][family].findall(code))
+
+
+def _writes(src: str) -> int:
+    """`state_mutation` as the engine counts it, through the language's scope filter (#11125)."""
+    code = _PRISM.split_streams(src, "kotlin")["code_stream"]
+    detector = StructuralExtractor("kotlin", LANGUAGE_DEFINITIONS)
+    rules = LANGUAGE_DEFINITIONS["kotlin"]["rules"]
+    name = detector._effective_scope_filters("kotlin", rules)["state_mutation"]
+    matches = list(rules["state_mutation"].finditer(code))
+    return len(detector._apply_scope_filter(name, "kotlin", "state_mutation", code, matches, {}))
+
+
+def _spans(src):
+    """Function name -> (start line, end line), through the real splitter (#11125)."""
+    streams = _PRISM.split_streams(src, "kotlin")
+    out = StructuralExtractor("kotlin", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"],
+        comment_stream=streams["comment_stream"],
+        raw_content=src,
+        positional_comment_stream=_PRISM.split_positional_comment_stream(src, "kotlin"),
+    )
+    return {f["name"]: (f["start_line"], f["end_line"]) for f in out["functions"]}
+
+
+@pytest.mark.parametrize(
+    ("src", "lines"),
+    [
+        ("fun f() = g()\nprivate val cache = Cache()\n", 1),
+        ("fun f() =\n    g()\n\nvar count = 0\n", 2),
+        ('fun f() = "text"\nprivate var last = 0\n', 1),
+        ('fun f() = """\n    a\n    """.trimIndent()\nvar x = 0\n', 3),
+        ("fun f() = items\n    .map { it + 1 }\n    ?: emptyList()\nvar x = 0\n", 3),
+        ("fun f() = if (a) b\nelse c\nvar x = 0\n", 2),
+        ("fun f() = run {\n    n += 1\n    n\n}\nvar x = 0\n", 4),
+        ("fun f() = g() // why\n\n/** next */\nprivate data class A(var x: Int)\n", 1),
+        ("class C {\n    fun f() = g()\n}\nvar x = 0\n", 1),
+        ("fun f(\n    a: Int,\n): String = a.toString()\n@Volatile\nprivate var x = 0\n", 3),
+    ],
+)
+def test_expression_body_ends_with_its_expression(src, lines):
+    start, end = _spans(src + "\nfun later() {\n    g()\n}\n")["f"]
+    assert end - start + 1 == lines
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "val r = Foo(\n    a,\n    name = value)",
+        "call(\n    name = value\n)",
+        "copy(\n    size = items.size)",
+        "Config(\n    a,\n    port = parse(text))",
+        "Config(\n    port = parse(text),\n)",
+        "val r = Foo(\n    name = value,\n    b)",
+        "Foo(\n    a = 1, b = 2\n)",
+        "f(a = 1, b = g(x), c = 3)",
+        "Foo(\n    a = listOf(\n        1),\n    b)",
+        "Foo(a = f(g(h(1))), b)",
+        '@Deprecated(message = "old (", level = DeprecationLevel.ERROR)',
+        "Foo(\n    cb = { x -> x },\n    n = if (a) b else c\n)",
+    ],
+)
+def test_a_named_argument_is_not_a_write(src):
+    assert _writes(src) == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "total = 0",
+        "total = f(a)",
+        "items[i] = v",
+        "run { total = 1 })",
+        "size = f(\n)",
+        "n = a; g(n)",
+        "total += f(a))",
+        "f(x = { total = 1 })",
+        "f(a, block = {\n    total = 1\n})",
+        "f(run {\n    total = 1\n})",
+        "if (c) {\n    total = 1\n}",
+        'x = "a)"',
+        'x = ")"',
+        "x = '('",
+        "f(total += 1, b)",
+        "fun g() {\n    f(\n}\nfun h() {\n    total = 1\n}",
+    ],
+)
+def test_a_plain_or_compound_write_is_still_counted(src):
+    assert _writes(src) == 1
+
+
+def test_named_argument_and_span_scans_are_linear():
+    assert_scales_linearly(
+        lambda n: _writes("a = f(x)" + "(y) " * n + "\n" + "b = v(w) \n" * n + "f(\n" + "c = 1,\n" * n),
+        5000,
+        40000,
+        what="named argument",
+    )
+    detector = StructuralExtractor("kotlin", LANGUAGE_DEFINITIONS)
+
+    def span(n):
+        src = "fun f() = g(\n" + "    h(),\n" * n + ")\n"
+        return detector._expression_body_end(src, src, 0, src.index("="), len(src))
+
+    assert_scales_linearly(span, 5000, 40000, what="expression body span")

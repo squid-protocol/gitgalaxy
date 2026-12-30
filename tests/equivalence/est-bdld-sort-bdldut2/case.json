@@ -1,0 +1,35 @@
+{
+ "corpus": "estate-crucible",
+ "program": "DFSORTST",
+ "program_source": "@case/DFSORTST.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDUT2",
+ "step": "JNK030",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SORTJNF1": {
+   "input": "@case/sortjnf1.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "SORTJNF2": {
+   "input": "@case/sortjnf2.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "OUT1": {
+   "organization": "sequential",
+   "reclen": 50,
+   "compare": true
+  },
+  "OUT2": {
+   "organization": "sequential",
+   "reclen": 50,
+   "compare": true
+  }
+ },
+ "notes": "#12139: BDLDUT2 JNK030, DFSORT JOINKEYS / REFORMAT / OUTFIL, both inputs 40 bytes (register X95, ASSUMED). The inputs are MADE-UP: the estate ships no data. The oracle is GnuCOBOL running the lowered program, not DFSORT on z/OS. This is a step proof only: the job's CPY020 IEBCOPY is assumed (X93), so BDLDUT2 is not a proven job."
+}

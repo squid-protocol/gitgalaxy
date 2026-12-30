@@ -22,6 +22,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .java import (
+    _JVM_BRIDGE_CALLS,
     _JVM_BYTES_TEXT,
     _JVM_COLLECTION,
     _JVM_LISTENER_CALLS,
@@ -342,8 +343,10 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {
             "branch": "outside_literals",
             "short_circuit": "outside_literals",
-            "args": "outside_literals",
-        },  # #9784
+            "args": "outside_literals",  # #9784
+            # #11125: a plain `=` directly inside `(` names an argument, over any number of lines
+            "state_mutation": "outside_literals+named_argument",
+        },
         # Epic #3264 / ledger: `@Name(` is an annotation (C1); `f[T](...)` and `new pkg.T[A]` are calls
         "calls_out": CALLS_OUT_SCALA,
         "_calls_out_rewrite": _blank_scala_patterns,
@@ -916,6 +919,11 @@ DEFINITION: dict[str, Any] = {
             r"|[sS]ocket\.(?:send|receive)[ \t]*\(|(?:Server)?[sS]ocketChannel\.(?:open|write|read|connect|bind)\b"
             r"|\bLocateRegistry\.\w{1,30}[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\.(?:downcallHandle|upcallStub)[ \t]*\("
             r"|\b(?:Netty)?(?:ManagedChannelBuilder|ServerBuilder|ChannelBuilder)\.for\w{1,12}[ \t]*\("
+            # #12204: JNA and JNI, Scala Native's extern, ScalaPB stubs, and `scala.sys.process` run operators on a command.
+            r"|\bNative\.load(?:Library)?(?:\[[^\]\n]{1,80}\])?[ \t]*\(|\bSystem\.load(?:Library)?[ \t]*\("
+            r"|@native\b|@extern\b|Grpc\.(?:blockingStub|stub)[ \t]*\("
+            r"|(?<=\")\.(?:!{1,2}(?![=\w])|(?:lazyLines|lineStream)\b)|\b(?:Seq|List)\([^()\n]{0,200}\)\.!{1,2}(?![=\w])"
+            r"|" + _JVM_BRIDGE_CALLS
         ),
         # system_config_mutation (#3084): contract-level absence. JVM app layer;
         # same reasoning as java -- no host-config primitive of its own.

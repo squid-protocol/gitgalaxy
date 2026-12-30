@@ -1121,12 +1121,18 @@ DEFINITION: dict[str, Any] = {
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation. A bare `<<` / `>>` is a stream insertion or a template close far more often than a
         # shift, so (#9335) a shift counts only beside a numeric or ALL_CAPS operand with no string literal against the
-        # operator; `&` / `|` count only against a numeric mask or an ALL_CAPS flag (a bare `T &x` is a reference, `a | b`
-        # between lowercase names is not told from a lambda or a stream). `~` is a complement only after an operator, never a
-        # destructor name. `^` and the compound assignments are unambiguous.
+        # operator; `&` / `|` count against a numeric mask or an ALL_CAPS flag, and (#12200) spaced between any names in a
+        # value: after `=` or `return`, with no `<`, `[`, quote or call paren between (`const T & x` is a reference). A
+        # chain counts once on that arm, and `| views::f` or `| f(x)` is a range pipe. `~` is a complement only after an
+        # operator, never a destructor name. `^` and the compound assignments are unambiguous.
         "bitwise_ops": re.compile(
             r"\^"
+            r"|(?:(?<!operator)(?<![=!<>+\-*/&|^%])=(?!=)|\breturn\b)[ \t]{0,8}\(?[ \t]{0,8}"
+            r"(?:[\w.: \t*+/\-]|->|\(\)|\[\w{1,40}\]){0,80}?(?:\w|\(\)|\[\w{1,40}\])[ \t]{1,8}"
+            r"(?:&(?![&=])|\|(?![|=])(?![ \t]{0,8}(?:\w{1,40}::){0,4}(?:(?:views?|ranges)\b|\w{1,40}[ \t]{0,4}\()))"
+            r"(?=[ \t]{1,8}[\w(~!])"
             r"|(?:(?<![-:])[=(,&|^+*/%<>?!]|\breturn\b)[ \t]*~"
+            r"|(?<=[\w)\]] [&|] )~"  # #12200: `a & ~b`, where the arm above took the `&`
             r"|<<=|>>=|&=|\|="
             r"|\b\d[\w']{0,20}[ \t]*<<(?![=<])"
             r"|<<(?![=<])[ \t]*(?:\d|[A-Z][A-Z0-9_]{2,}\b)"
@@ -1250,8 +1256,16 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.>\w])(?<!\w::)(?:socket|bind|accept4?)[ \t]*\((?:[^,;(){}]{1,80},){2}|(?<![.>\w])(?<!\w::)send[ \t]*\((?:[^,;{}]{1,80},){3}[ \t\n]{0,40}(?:0|MSG_|\w{0,20}[fF]lags)"
             r"|\b(?:dbus_connection_send(?:_with_reply(?:_and_block)?)?|dbus_bus_get(?:_private)?)[ \t]*\("
             r"|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
-            r"|(?:\.|->)(?:async_)?send_to[ \t]*\(|\bnew[ \t]+QLocal(?:Server|Socket)\b|\bQLocal(?:Server|Socket)[ \t]+\w{1,60}[ \t]*[;({]"
+            r"|(?:\.|->)(?:async_)?send_to[ \t]*\(|\bnew[ \t]+Q(?:Local(?:Server|Socket)|Tcp(?:Server|Socket)|UdpSocket)\b|\bQ(?:Local(?:Server|Socket)|Tcp(?:Server|Socket)|UdpSocket)[ \t]+\w{1,60}[ \t]*[;({]"
             r"|\bQDBus(?:Interface[ \t]+\w{1,60}[ \t]*[({]|Connection::(?:session|system)Bus[ \t]*\()|\benv->Call(?:Static|Nonvirtual)?[A-Z][a-z]{2,7}Method[AV]?[ \t]*\("
+            # RPC clients, a foreign call or library load, a spawned process, message-library sockets. A `*` or return type before the name is a prototype.
+            r"|(?<![.>\w*])(?<!int )(?<!void )(?:clnt_create(?:_timed)?|clnt_call|svc_create|svc_register|ffi_call|dlm?open|dlsym|LoadLibrary(?:Ex)?[AW]?"
+            r"|GetProcAddress|posix_spawnp?|zmq_socket|zmq_(?:msg_)?send|nn_socket|nn_send|ConnectNamedPipe)[ \t]*\("
+            # Cap'n Proto, gRPC's server start and stub, an Asio or ZeroMQ socket constructed, and C linkage (not a header's `#ifdef __cplusplus` wrapper).
+            r"|\bcapnp::EzRpc(?:Client|Server)(?:[ \t]+\w{1,60})?[ \t]*>?[ \t]*[({]|(?:\.|->)BuildAndStart[ \t]*\("
+            r"|(?:=|[(,{]|\breturn\b)[ \t]*(?:\w{1,60}::){1,5}NewStub[ \t]*\("
+            r"|\b(?:asio::(?:ip::(?:tcp|udp)|local::(?:stream|datagram)_protocol)::(?:socket|acceptor)|zmq::socket_t)[ \t]+\w{1,60}[ \t]*[({]"
+            r"|\bextern[ \t]+\"C\"(?![ \t\r\n]{0,10}(?:\{[ \t\r\n]{0,10})?#)"
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- same file-I/O reasoning as c.

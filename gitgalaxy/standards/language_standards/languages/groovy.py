@@ -20,10 +20,12 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .java import (
+    _JVM_BRIDGE_CALLS,
     _JVM_BYTES_TEXT,
     _JVM_LISTENER_CALLS,
     _JVM_RISK_CALLS,
     _JVM_SCIENTIFIC_LIBS,
+    _JVM_SOCKET_CALLS,
     _JVM_SYNC_CALLS,
     _JVM_TELEMETRY,
     _JVM_TEST_SKIPS,
@@ -373,6 +375,13 @@ DEFINITION: dict[str, Any] = {
             # #12170: a script compiled or run, a process built, and java's arms with Groovy's `Runtime.runtime`
             r"|\bnew[ \t]+(?:[a-z]\w*\.){0,4}(?:GroovyClassLoader|GroovyScriptEngine|ProcessBuilder|URLClassLoader)[ \t]*\("
             r"|\bRuntime\.runtime\.(?:exec|halt|exit|load|loadLibrary)[ \t]*\(|" + _JVM_RISK_CALLS
+        ),
+        # #12204: java's bridge forms, a built process, the GDK spawn (`.execute()` on a string or list literal) and a JNI
+        # declaration, which needs no `;` here.
+        "ipc_rpc_bridges": re.compile(
+            r"\bnew[ \t]+(?:java\.lang\.)?ProcessBuilder\b|(?<=[\"'\]])\.execute[ \t]*\("
+            r"|\bnative[ \t]+(?:def|void|int|long|boolean|byte|double|float|char|short|String)(?:\[\])?[ \t]+\w{1,80}[ \t]*\("
+            r"|" + _JVM_SOCKET_CALLS + r"|" + _JVM_BRIDGE_CALLS
         ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(

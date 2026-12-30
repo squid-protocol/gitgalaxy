@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -145,6 +145,28 @@
    ]
   },
   {
+   "id": "7eb01ef084",
+   "op": "CON",
+   "line": 129,
+   "before": "private final Field f16_ARR_ARRAY_REC = Field.group(s_ARR_ARRAY_REC, 0, 110);",
+   "after": "private final Field f16_ARR_ARRAY_REC = Field.group(s_ARR_ARRAY_REC, 0, 111);",
+   "verdict": "equivalent",
+   "reason": "Only the storage and offset of the ARR-ARRAY-REC group are used, by INITIALIZE; its declared length of 111 never takes part in a move, and the write passes 110 itself",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
    "id": "1079e4f2de",
    "op": "DEL",
    "line": 191,
@@ -199,6 +221,62 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "1d9f70c5bb",
+   "op": "CON",
+   "line": 248,
+   "before": "Cobol.putText(Field.alphanumeric(s_VBRC_REC1, 11, 1, false), f98_VB1_ACCT_ACTIVE_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_VBRC_REC1, 11, 2, false), f98_VB1_ACCT_ACTIVE_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "VB1-ACCT-ACTIVE-STATUS is one character and putText copies no more than the string holds, so widening its destination to 2 writes the same single byte",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "5c6c546aad",
+   "op": "DEL",
+   "line": 255,
+   "before": "f98_VB1_ACCT_ACTIVE_STATUS = Cobol.text(Field.alphanumeric(s_VBRC_REC1, 11, 1, false), CS);",
+   "after": "/* f98_VB1_ACCT_ACTIVE_STATUS = Cobol.text(Field.alphanumeric(s_VBRC_REC1, 11, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The value unpacked into VB1-ACCT-ACTIVE-STATUS after INITIALIZE is replaced by MOVE ACCT-ACTIVE-STATUS in 1500-POPUL-VBRC-RECORD before anything reads it",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "7dad814b31",
+   "op": "DEL",
+   "line": 284,
+   "before": "f106_WS_FILLER_1 = Cobol.text(Field.alphanumeric(s_WS_ACCT_REISSUE_DATE, 4, 1, false), CS);",
+   "after": "/* f106_WS_FILLER_1 = Cobol.text(Field.alphanumeric(s_WS_ACCT_REISSUE_DATE, 4, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "branch_solver: no reachable statement uses WS-FILLER-1 (WS-ACCT-REISSUE-DATE); this line is its group-typing glue (solver-unread)",
+   "tried": [
+    "solver-unread"
    ]
   },
   {
@@ -274,6 +352,28 @@
    ]
   },
   {
+   "id": "4fd1882635",
+   "op": "DEL",
+   "line": 296,
+   "before": "Cobol.putText(Field.alphanumeric(s_CODATECN_REC, 42, 38, false), f68_CODATECN_ERROR_MSG, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CODATECN_REC, 42, 38, false), f68_CODATECN_ERROR_MSG, CS); */",
+   "verdict": "equivalent",
+   "reason": "CODATECN-ERROR-MSG is not read by CBACT01C or by the date conversion it calls, so not copying it into CODATECN-REC changes no file or SYSOUT line",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
    "id": "5444efed8d",
    "op": "ROR",
    "line": 298,
@@ -340,6 +440,50 @@
    ]
   },
   {
+   "id": "048cf576b8",
+   "op": "DEL",
+   "line": 350,
+   "before": "Cobol.putText(Field.alphanumeric(s_VBRCFILE_STATUS, 1, 1, false), f80_VBRCFILE_STAT2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_VBRCFILE_STATUS, 1, 1, false), f80_VBRCFILE_STAT2, CS); */",
+   "verdict": "equivalent",
+   "reason": "VBRCFILE-STAT2 in VBRCFILE-STATUS already holds exactly the bytes this putText writes, because every statement that changes VBRCFILE-STATUS is followed by the unpack that reads VBRCFILE-STAT2 back; the compare and the error DISPLAY see the same second status byte",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "f74cd88554",
+   "op": "CON",
+   "line": 350,
+   "before": "Cobol.putText(Field.alphanumeric(s_VBRCFILE_STATUS, 1, 1, false), f80_VBRCFILE_STAT2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_VBRCFILE_STATUS, 1, 2, false), f80_VBRCFILE_STAT2, CS);",
+   "verdict": "equivalent",
+   "reason": "VBRCFILE-STAT2 is a single character, and putText copies no more bytes than it holds, so declaring the destination 2 wide still writes one byte at offset 1",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
    "id": "defb570c8a",
    "op": "CON",
    "line": 352,
@@ -400,6 +544,150 @@
    ]
   },
   {
+   "id": "a57322c6f2",
+   "op": "DEL",
+   "line": 370,
+   "before": "f87_TWO_BYTES_RIGHT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS);",
+   "after": "/* f87_TWO_BYTES_RIGHT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-RIGHT is assigned IO-STAT2 on the next lines of 9910, so the value this unpack would have read back after MOVE 0 is never used",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "073a6ae92e",
+   "op": "LIT",
+   "line": 419,
+   "before": "f34_ACCT_ADDR_ZIP = \"          \";",
+   "after": "f34_ACCT_ADDR_ZIP = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to ACCT-ADDR-ZIP is never observed: a successful READ overwrites the whole ACCOUNT-RECORD before the record DISPLAY shows it, and on end of file or a read error the program never displays the record",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "a9d5899ed4",
+   "op": "LIT",
+   "line": 420,
+   "before": "f35_ACCT_GROUP_ID = \"          \";",
+   "after": "f35_ACCT_GROUP_ID = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to ACCT-GROUP-ID is never observed: a successful READ overwrites the whole ACCOUNT-RECORD before 1100-DISPLAY-ACCT-RECORD shows it, and on end of file or a read error the program never displays the record",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "610d8758dd",
+   "op": "LIT",
+   "line": 423,
+   "before": "f54_CODATECN_OUTTYPE = \" \";",
+   "after": "f54_CODATECN_OUTTYPE = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to CODATECN-OUTTYPE is never observed: 1300-POPUL-ACCT-RECORD moves '2' to it before CODATECN-REC is passed to COBDATFT, which is its only reader",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "748966c0af",
+   "op": "LIT",
+   "line": 425,
+   "before": "f68_CODATECN_ERROR_MSG = \"                                      \";",
+   "after": "f68_CODATECN_ERROR_MSG = \"X                                     \";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to CODATECN-ERROR-MSG is never observed: CBACT01C never tests, displays or moves that message after the COBDATFT call, so its bytes reach no output",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "5c85d4bdc0",
+   "op": "LIT",
+   "line": 432,
+   "before": "f79_VBRCFILE_STAT1 = \" \";",
+   "after": "f79_VBRCFILE_STAT1 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to VBRCFILE-STAT1 is never observed: the OPEN of VBRC-FILE moves its two-byte status over the whole of VBRCFILE-STATUS before the first compare",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "a503b28d60",
+   "op": "LIT",
+   "line": 451,
+   "before": "f109_WS_ACCT_REISSUE_DD = \"  \";",
+   "after": "f109_WS_ACCT_REISSUE_DD = \"X \";",
+   "verdict": "equivalent",
+   "reason": "branch_solver: no reachable statement uses WS-ACCT-REISSUE-DD (WS-ACCT-REISSUE-DATE); this line is its group-typing glue (solver-unread)",
+   "tried": [
+    "solver-unread"
+   ]
+  },
+  {
    "id": "106a1f061d",
    "op": "CON",
    "line": 491,
@@ -412,6 +700,72 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "fce7d7b970",
+   "op": "DEL",
+   "line": 542,
+   "before": "pack_f23_ACCOUNT_RECORD();",
+   "after": "/* pack_f23_ACCOUNT_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "ACCOUNT-RECORD was unpacked right after the READ and nothing in the program changes its fields, so the DISPLAY prints the same bytes without repacking",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "3be74dee5b",
+   "op": "CON",
+   "line": 576,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f16_ARR_ARRAY_REC.storage(), f16_ARR_ARRAY_REC.offset() + 23, 12, 2, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f16_ARR_ARRAY_REC.storage(), f16_ARR_ARRAY_REC.offset() + 23, 13, 2, true), CS);",
+   "verdict": "equivalent",
+   "reason": "A packed field of 12 digits and one of 13 both occupy 7 bytes, and moving figurative ZEROS into either stores the same positive packed zero",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "3ea087b49c",
+   "op": "CON",
+   "line": 598,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f96_VBRC_REC1.storage(), f96_VBRC_REC1.offset() + 0, 11, 0, false, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f96_VBRC_REC1.storage(), f96_VBRC_REC1.offset() + 0, 12, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "A 12-digit zero also writes '0' over VB1-ACCT-ACTIVE-STATUS in byte 11, but the INITIALIZE move of SPACES to that byte follows immediately",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
    ]
   },
   {
@@ -487,6 +841,160 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "a679a7cdaa",
+   "op": "DEL",
+   "line": 828,
+   "before": "pack_f78_VBRCFILE_STATUS();",
+   "after": "/* pack_f78_VBRCFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "VBRCFILE-STATUS already matches its typed fields after the WRITE was unpacked, so the error path moves the same two bytes to IO-STATUS without this pack",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "92f5c559ad",
+   "op": "DEL",
+   "line": 900,
+   "before": "pack_f69_ACCTFILE_STATUS();",
+   "after": "/* pack_f69_ACCTFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "ACCTFILE-STATUS was unpacked straight after the OPEN, so its storage already holds the status that the open error path moves to IO-STATUS",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "665f228456",
+   "op": "DEL",
+   "line": 917,
+   "before": "pack_f72_OUTFILE_STATUS();",
+   "after": "/* pack_f72_OUTFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "The pack of OUTFILE-STATUS before OPEN is dead because the status returned by OPEN is moved over the whole item on the next statement but one",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "67acd367d4",
+   "op": "DEL",
+   "line": 937,
+   "before": "pack_f81_IO_STATUS();",
+   "after": "/* pack_f81_IO_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "The IO-STATUS pack on the OUTFILE open error path is dead: MOVE OUTFILE-STATUS TO IO-STATUS two lines on replaces both bytes",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "1f563b4b50",
+   "op": "DEL",
+   "line": 972,
+   "before": "pack_f75_ARRYFILE_STATUS();",
+   "after": "/* pack_f75_ARRYFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "ARRYFILE-STATUS storage already equals the status just unpacked from the OPEN, so the error path moves the same value without packing it again",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "7be01db5ae",
+   "op": "LIT",
+   "line": 994,
+   "before": "String st9 = VBRC_FILE.open(\"OUTPUT\");",
+   "after": "String st9 = VBRC_FILE.open(\"XUTPUT\");",
+   "verdict": "equivalent",
+   "reason": "VBRC-FILE is opened for output only; the file runtime treats any mode other than INPUT, I-O and EXTEND as output, so XUTPUT creates the same new file",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
+   ]
+  },
+  {
+   "id": "936242e95e",
+   "op": "DEL",
+   "line": 1013,
+   "before": "pack_f81_IO_STATUS();",
+   "after": "/* pack_f81_IO_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "The IO-STATUS pack on the VBRCFILE open error path is overwritten in full by the MOVE of VBRCFILE-STATUS that follows it",
+   "tried": [
+    "close-92",
+    "full-width-acct",
+    "open-92",
+    "open-92-arryfile",
+    "open-92-outfile",
+    "open-92-vbrcfile",
+    "read-first-92",
+    "read-first-eof",
+    "write-92-arryfile",
+    "write-92-outfile",
+    "write-92-vbrcfile"
    ]
   }
  ]

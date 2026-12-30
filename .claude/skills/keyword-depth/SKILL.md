@@ -29,6 +29,8 @@ python tests/tools/keyword_depth.py score first-a.json first-b.json
 ```
 
 Sort each miss: a real gap, a form another family owns, or a bad case. Record the scores before changing a rule.
+- A blind set can score 100% on the old rules: before the freeze, probe neighbouring forms from the construct inventory
+  that the set did not try (#12498).
 - Say in the brief that a lookalike (fake-out) must not contain a guarded-region opener: a "catch-all except" one carries a `try:` that the `safety` contract counts.
 
 - A language outside the twelve of round 1 (scala, groovy, yacc and the like) needs a `WRAP` entry in
@@ -45,6 +47,8 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - `python tests/tools/keyword_depth.py real FAMILY --base origin/main` for each family. Read the gained and lost lines. Fix what is wrong.
 - `real` shows a random sample of 10 lines per direction by default: before the rule freeze, run it with a high `--show`
   so every lost line is read (#12452).
+- `real` runs the bare regex and ignores the language's `_scope_filters`: confirm a gain or loss with a detector run
+  (a real scan) (#12516).
 - A C-family write rule: look in `real` for aliases of stderr (`err`, `errstream`) as `fprintf`'s first argument
   (#12473).
 - A `debug_prints` change can move `io`: score `python tests/tools/keyword_depth.py real io` too (#12391).
@@ -59,7 +63,15 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 
 1. Commit the rules. Note the hash.
 2. Have the hidden set written from the same brief plus the new rulings. It may be written earlier, but nobody opens it before the commit.
-3. `python tests/tools/keyword_depth.py score hidden-a.json hidden-b.json --base origin/main`.
+3. Score the hidden files as totals only. `keyword_depth.py score` also prints the code of every miss, which shows you
+   the hidden set (#12524). Run this from the worktree root:
+   ```bash
+   python -c 'import sys; sys.path.insert(0, "tests/tools"); import keyword_depth as k
+   cases = k.load_cases(sys.argv[1:])
+   for hits in ([k.count_hits(c) for c in cases], k.base_hits("origin/main", cases)):
+       print(k.summarise(cases, hits)[0])' hidden-a.json hidden-b.json
+   ```
+   The first line is this checkout, the second `origin/main`; each pair is [right, total].
 4. Write down both numbers now. If the set comes in two halves, change no rule between them.
 
 ## 5. Finish
@@ -86,3 +98,19 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - If the cell has a predicted rating (`keyword_depth.py ledger predictions`), record its score on the old rules under `outcomes` in
   `ledger/predictions.json`, before rendering (SOP-007, `docs/agents/predicted-rating-protocol.md`).
 - Say which model wrote the cases. A hidden set from a different writer than the first set is an extra independence check, not a replacement.
+## Scoring and oracle traps
+
+- `family_oracle_sweep.py --write` rewrites cells, declaration cells included, for every language, the ones your change
+  cannot reach too: merge back only your own (#11808, #12407).
+- `--write --db <earlier sweep db>` can give a different cell from a fresh scan of the same tree (Rust `generics` 0.904
+  vs 0.999): take committed cells from a fresh scan (#11816).
+- Without `--write` the sweep prints only match counts: score with `family_oracle.score` to see a family's cells before
+  changing a rule (#11854).
+- `tests/family_validity_baseline.json` is written with `indent=1, sort_keys=True`: another indent reflows the whole file
+  (#11854).
+- C#, PHP and several other languages count in their own walkers (`OracleA.count`, `BOracle.count`), not
+  `TreeSitterOracle.count`: a new tree-sitter oracle family needs a hook in each, and C# also needs its family row in
+  `OracleA.__init__` (#12273).
+- A family's first parser cell can read dead on a language whose contract table says "agrees" (C++ encapsulation, #12273).
+- Name a new oracle language by its registry id in `docs/family_oracle_readings.md`, and list it in
+  `test_every_spec_lists_families_the_tool_can_score` (#12407).

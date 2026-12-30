@@ -1,0 +1,25 @@
+{
+ "corpus": "estate-crucible",
+ "program": "DFSORTST",
+ "program_source": "@case/DFSORTST.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDUT3",
+ "step": "SRT020",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SORTIN": {
+   "input": "@case/sortin.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "SORTOUT": {
+   "organization": "sequential",
+   "reclen": 40,
+   "compare": true
+  }
+ },
+ "notes": "estate-crucible Batch Badlands: job BDLDUT3 step SRT020, DFSORT SORT with INREC IFTHEN OVERLAY past the end of the record (cut to the 40-byte LRECL, register X96, ASSUMED), lowered by det/dfsort.py. Records that repeat a key are byte-identical, so their order (unspecified without EQUALS, register F4) cannot change the output. The estate ships no data: PROD.BDLD.XREFIN is MADE-UP 40-byte records (#12139). The oracle is GnuCOBOL, not z/OS."
+}

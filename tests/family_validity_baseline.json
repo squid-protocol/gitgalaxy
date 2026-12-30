@@ -1182,6 +1182,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "encapsulation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 268,
+    "n_family": 25,
+    "n_oracle": 25,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 22,
@@ -1202,6 +1212,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 268,
+    "n_family": 15,
+    "n_oracle": 15,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "go": {
@@ -2187,10 +2207,10 @@
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 246,
-    "n_family": 69,
+    "n_family": 67,
     "n_oracle": 67,
     "pinned": true,
-    "precision": 0.971,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
@@ -2207,10 +2227,10 @@
    "decorators": {
     "corpus": "language-crucible v1.9.0",
     "functions": 246,
-    "n_family": 167,
+    "n_family": 163,
     "n_oracle": 158,
     "pinned": true,
-    "precision": 0.94,
+    "precision": 0.963,
     "recall": 0.994,
     "status": "ok"
    },
@@ -2227,10 +2247,10 @@
    "encapsulation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 246,
-    "n_family": 11,
+    "n_family": 9,
     "n_oracle": 9,
     "pinned": true,
-    "precision": 0.818,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
@@ -2338,12 +2358,12 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 246,
-    "n_family": 18,
+    "n_family": 13,
     "n_oracle": 13,
     "pinned": true,
-    "precision": 0.722,
+    "precision": 1.0,
     "recall": 1.0,
-    "status": "over-counts"
+    "status": "ok"
    },
    "test": {
     "corpus": "language-crucible v1.9.0",
@@ -2511,12 +2531,12 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 741,
-    "n_family": 370,
+    "n_family": 319,
     "n_oracle": 299,
     "pinned": true,
-    "precision": 0.797,
+    "precision": 0.925,
     "recall": 0.987,
-    "status": "over-counts"
+    "status": "ok"
    },
    "thread_sleeps": {
     "corpus": "language-crucible v1.9.0",
@@ -2703,6 +2723,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 272,
+    "n_family": 27,
+    "n_oracle": 27,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "perl": {
@@ -3415,12 +3445,12 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 442,
-    "n_family": 129,
+    "n_family": 161,
     "n_oracle": 157,
     "pinned": true,
-    "precision": 0.969,
-    "recall": 0.796,
-    "status": "misses"
+    "precision": 0.975,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "rexx": {
@@ -3879,10 +3909,10 @@
    "args": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
-    "n_family": 449,
+    "n_family": 447,
     "n_oracle": 434,
     "pinned": true,
-    "precision": 0.967,
+    "precision": 0.971,
     "recall": 1.0,
     "status": "ok"
    },
@@ -3899,10 +3929,10 @@
    "branch": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
-    "n_family": 324,
+    "n_family": 323,
     "n_oracle": 304,
     "pinned": true,
-    "precision": 0.938,
+    "precision": 0.941,
     "recall": 1.0,
     "status": "ok"
    },
@@ -3920,10 +3950,10 @@
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
-    "n_family": 274,
+    "n_family": 272,
     "n_oracle": 278,
     "pinned": true,
-    "precision": 0.989,
+    "precision": 0.996,
     "recall": 0.975,
     "status": "ok"
    },
@@ -3960,10 +3990,10 @@
    "encapsulation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
-    "n_family": 189,
+    "n_family": 187,
     "n_oracle": 187,
     "pinned": true,
-    "precision": 0.989,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
@@ -4041,10 +4071,10 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
-    "n_family": 160,
+    "n_family": 153,
     "n_oracle": 152,
     "pinned": true,
-    "precision": 0.95,
+    "precision": 0.993,
     "recall": 1.0,
     "status": "ok"
    },
@@ -12936,6 +12966,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "ipc_rpc_bridges": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "SocketChannel.open()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "listeners": {
     "block_comment": "pass",
     "comment": "pass",
@@ -16016,7 +16057,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ReentrantLock()",
+    "keyword": "lock()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21564,9 +21605,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "lock",
+    "keyword": "Lock-Object",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

@@ -352,6 +352,52 @@
     ]
    },
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 10 of 152 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "reflection_metaprogramming-hidden-2026-12-29-mainframe",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-helium-medium",
+   "found": 23,
+   "total": 30,
+   "old_found": 5,
+   "old_total": 30,
+   "pr": 12524,
+   "rules_sha": "e610fe779f",
+   "set_sha256": "2d91ae9262d7f40068c3fb4ba785b022b2e3103dd69d91156925c6b4fbb1e235",
+   "note": "A second blind round for cobol, pli, hlasm, rexx and db2_sql, after #12484 spent its sets: the rules were frozen at rules_sha before this look. The writer was told that compile-time forms and EXEC CICS/SQL/DLI are not items.",
+   "cells": {
+    "cobol": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "db2_sql": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "hlasm": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "pli": [
+     5,
+     8,
+     0,
+     4
+    ],
+    "rexx": [
+     7,
+     10,
+     0,
+     4
+    ]
+   }
   }
  ],
  "cells": {}

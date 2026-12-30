@@ -328,8 +328,12 @@ DEFINITION: dict[str, Any] = {
             + _L
             + r"PUT(?=[^;]{0,300}?\bFILE[ \t]*\((?![ \t]*SYSPRINT[ \t]*\)))"
             # #12170: MQ queues, TCP sockets and z/OS UNIX files are outside systems (cobol's).
-            + r"|\bCALL[ \t]+(?:MQPUT1?|MQGET|EZASOKET|BPX[14](?:OPN|RED|WRT|RDV|WRV))"
-            + _R,
+            + r"|\bCALL[ \t]+(?:MQOPEN|MQPUT1?|MQGET|EZASOKET|BPX[14](?:OPN|RED|WRT|RDV|WRV)|PLISRT[A-D])"
+            + _R
+            # #12184: DISPLAY ... REPLY reads the operator's answer (a DISPLAY alone is debug_prints').
+            + r"|"
+            + _L
+            + r"DISPLAY[ \t]*\([^;]{0,200}?\)[ \t\r\n]*REPLY[ \t]*\(",
             re.I,
         ),
         # api (#2730): the explicit publishing markers PL/I has. An external procedure is
@@ -489,7 +493,14 @@ DEFINITION: dict[str, Any] = {
         # variable onto another's storage (cobol's REDEFINES) -- plus cobol's EXEC blanket
         # verbatim (#2990: the EXEC CICS/SQL/DLI surface the per-verb rules do not own).
         "reflection_metaprogramming": re.compile(
-            _L + r"DEFINED" + _R + r"|\bEXEC\s+(?:CICS|SQL|DLI)\b",
+            _L
+            + r"DEFINED"
+            + _R
+            + r"|\bEXEC\s+(?:CICS|SQL|DLI)\b|"
+            # #12192: the built-ins that report the running block, package and source position. The "(" keeps
+            # out `DCL PROCNAME BUILTIN`.
+            + _L
+            + r"(?:PROCNAME|PROCEDURENAME|PACKAGENAME|ONLOC|SOURCEFILE|SOURCELINE)[ \t]{0,8}\(",
             re.I,
         ),
         # import (#2875): %INCLUDE (and %XINCLUDE, include-once) in every member form --

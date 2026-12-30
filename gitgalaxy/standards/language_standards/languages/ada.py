@@ -772,8 +772,17 @@ DEFINITION: dict[str, Any] = {
         # sync_locks: protected objects/types are Ada's built-in
         # monitor/mutex primitive. Intentionally overlaps concurrency.
         "sync_locks": re.compile(
-            # #12170: waiting on or signalling a suspension object or a barrier (rulings 2026-12-26).
-            r"\bprotected\b|\bSuspension_Object\b|" + _ada_call(r"Suspend_Until_True|Wait_For_Release"),
+            # #12170: waiting on or signalling a suspension object or a barrier, and the atomic operations and lock calls. A
+            # lock's type and an `Atomic` aspect or pragma are declarations, not sites (rulings 2026-12-26).
+            r"\bprotected\b|"
+            + _ada_call(
+                r"Suspend_Until_True|Wait_For_Release|Set_True|Set_False"
+                r"|Atomic_(?:Test_And_Set|Clear|Load|Store|Exchange|Compare_And_Exchange)"
+                r"|Atomic_(?:(?:Fetch_And_)?(?:Add|Subtract)|(?:Add|Subtract)_And_Fetch|Increment|Decrement)"
+            )
+            # `GNAT.Task_Lock` and the `GNAT.Semaphores` objects take no argument, so there is no `(`.
+            + r"|\bTask_Lock\.(?:Lock|Unlock)\b|\.Seize\b"
+            r"|(?:semaphore|mutex|(?<![a-z])(?:sem|lock))\w{0,30}\.Release\b",
             re.I,
         ),
         # immutability_locks (Immutability): the `constant` keyword.

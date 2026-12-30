@@ -9,6 +9,9 @@ pattern alternative, a `stripMargin` bar and text such as `[a|b]`.
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _RULES = LANGUAGE_DEFINITIONS["scala"]["rules"]
@@ -189,3 +192,89 @@ def test_regex_execution_counts_a_regex_call(src):
 @pytest.mark.parametrize("src", ["val pattern = 3", "val m = matcher", "def compile(x: Int) = x"])
 def test_regex_execution_ignores_names(src):
     assert _count("regex_execution", src) == 0
+
+
+def _writes(src: str) -> int:
+    """`state_mutation` as the engine counts it, through the language's scope filter (#11125)."""
+    prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+    code = prism.split_streams(src, "scala")["code_stream"]
+    detector = StructuralExtractor("scala", LANGUAGE_DEFINITIONS)
+    rules = LANGUAGE_DEFINITIONS["scala"]["rules"]
+    name = detector._effective_scope_filters("scala", rules)["state_mutation"]
+    matches = list(rules["state_mutation"].finditer(code))
+    return len(detector._apply_scope_filter(name, "scala", "state_mutation", code, matches, {}))
+
+
+def _spans(src: str) -> dict:
+    """Function name -> (start line, end line), through the real splitter (#11125)."""
+    prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+    streams = prism.split_streams(src, "scala")
+    out = StructuralExtractor("scala", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"],
+        comment_stream=streams["comment_stream"],
+        raw_content=src,
+        positional_comment_stream=prism.split_positional_comment_stream(src, "scala"),
+    )
+    return {f["name"]: (f["start_line"], f["end_line"]) for f in out["functions"]}
+
+
+@pytest.mark.parametrize(
+    ("src", "lines"),
+    [
+        ("  def f = g()\n  private val cache = new Cache\n", 1),
+        ("  def f(a: Int = 1,\n        b: Int = 2): Int = a + b\n  var count = 0\n", 2),
+        ("  def f: Int =\n    a +\n      b\n\n  var count = 0\n", 3),
+        ("  def f = xs\n    .map(_ + 1)\n  var count = 0\n", 2),
+        ("  def f = x\n  match {\n    case _ => 1\n  }\n  var count = 0\n", 4),
+        ("  def f = g()\n  private val xs = ys.map { y => y }\n", 1),
+        ("  def f = xs.map { y => y }\n    .sum\n  var count = 0\n", 2),
+        ("  def f: Unit =\n  {\n    g()\n  }\n  var count = 0\n", 4),
+        # a nested def is the next func_start, and must not cut the body it sits in
+        ("  def f: Unit = {\n    def g = 1\n    g\n  }\n  var count = 0\n", 4),
+        ("  def f = x match {\n    case _ =>\n      def g = 1\n      g\n  }\n  var count = 0\n", 5),
+    ],
+)
+def test_expression_body_ends_with_its_expression(src: str, lines: int):
+    start, end = _spans("object O {\n" + src + "  def later(): Unit = {\n    g()\n  }\n}\n")["f"]
+    assert end - start + 1 == lines
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "call(\n  name = value)",
+        "call(\n  name = value\n)",
+        "copy(\n  size = f(a),\n)",
+        "A(\n  b,\n  n = xs.size)",
+        "f(a = 1, b = g(x), c = 3)",
+        "A(\n  n = Seq(\n    1),\n  b)",
+        "A(a = f(g(h(1))), b)",
+        "for (x <- xs; y = x) yield y",
+        "for {\n  x <- xs\n  y = x\n} yield y",
+    ],
+)
+def test_a_named_argument_is_not_a_write(src: str):
+    assert _writes(src) == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "total = f(a)",
+        "locally { total = 1 })",
+        "arr(i) = v",
+        "total += f(a))",
+        "f(x => { total = 1 })",
+        "xs.foreach(x => {\n  total = x\n})",
+        "for (x <- xs) {\n  total = x\n}",
+        "for { x <- xs } { total = x }",
+        "platform {\n  total = 1\n}",
+        'x = "a)"',
+        'x = ")"',
+        "def g = {\n  f(\n}\ndef h = {\n  total = 1\n}",
+        # a quote nested in an interpolation can leave the shielded copy with unclosed brackets
+        'log.info(s"a " +\n  s"b ${xs.mkString("[", ",", "]")}, c ${ys.mkString("[", ",", "]")} " +\n  s"d $e.")\ntotal = 1',
+    ],
+)
+def test_a_plain_or_compound_write_is_still_counted(src: str):
+    assert _writes(src) == 1

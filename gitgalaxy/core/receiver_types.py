@@ -29,6 +29,7 @@ import re
 from collections.abc import Callable, Iterable, Iterator
 from typing import NamedTuple
 
+from gitgalaxy.core.return_types import extract_return_type
 from gitgalaxy.standards.language_standards.identifiers import NAME
 
 TYPED_LANGS = frozenset({"cpp", "go", "rust", "typescript", "javascript", "zig"})
@@ -625,10 +626,26 @@ def _rust_element(
     return None
 
 
+# #11127: a literal whose type is written in it. An unsuffixed number's is not (`{integer}`), so it is left out
+_RS_LITERAL_END = re.compile(
+    r"(?<![\w.'])(?:"
+    r"(?:0x[0-9a-fA-F_]{1,32}+(?P<hex>u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize)"
+    r"|(?:0[ob])?+[0-9][0-9_]{0,32}+(?:\.[0-9][0-9_]{0,32}+)?+(?:[eE][+-]?[0-9]{1,4}+)?+_?+"
+    r"(?P<num>u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64))"
+    r"|(?P<bool>true|false))\Z"
+)
+
+
+def _rust_literal_type(m: re.Match[str]) -> str:
+    if suffix := m.group("hex") or m.group("num"):
+        return suffix
+    return "bool"
+
+
 def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None = None) -> str | None:
     """A name for the Rust receiver that is an expression, before the method name at `pos`, or None.
 
-    `(*p).f(` / `(&p).f(` is `p`; `"s".f(` is `str`; `xs[i].f(` and `xs.first().unwrap().f(` are `xs[]`, only
+    `(*p).f(` / `(&p).f(` is `p`; `"s".f(` is `str`; `1u32.f(` and `(true).f(` are their primitive type; `xs[i].f(` and `xs.first().unwrap().f(` are `xs[]`, only
     when the elements of `xs` (or of the field `self.xs`, from `fields`) are typed.
     """
     j = pos
@@ -657,6 +674,8 @@ def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None =
         while k > 0 and (text[k - 1].isalnum() or text[k - 1] == "_") and start - k < 4:
             k -= 1
         return "str" if start >= 0 and text[k:start] in ("", "r") else None  # `b"..."` is bytes, not `str`
+    if literal := _RS_LITERAL_END.search(text, max(0, j - 48), j):
+        return _rust_literal_type(literal)
     if closer not in (")", "]"):
         return None
     opener = "(" if closer == ")" else "["
@@ -669,6 +688,10 @@ def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None =
         return None
     inner = text[p + 1 : j - 1]
     head = text[max(0, p - 80) : p]
+    if closer == ")" and (literal := _RS_LITERAL_END.search(inner.strip(" \t\r\n-"))) and literal.start() == 0:
+        before = head.rstrip()
+        if not (before and (before[-1].isalnum() or before[-1] in "_)]!?>")):
+            return _rust_literal_type(literal)  # `(1u32).f(`, not a call's argument `g(1u32).f(`
     if closer == "]":
         if ".." in inner:
             return None  # a range index is a slice, not an element
@@ -2904,8 +2927,51 @@ _PHP_NO_CLASS = frozenset(
 
 # `@var T`, `@var T $x` in a comment: the type is written for a name that carries none
 _PHP_VAR_DOC = re.compile(
-    r"(?:/\*|^[ \t]{0,80}\*)[^\n]{0,200}?@var[ \t]{1,8}(?P<t>[^\s*$]{1,200})(?:[ \t]{1,8}&?\$(?P<n>\w+))?", re.M
+    r"(?:/\*|^[ \t]{0,80}\*)[^\n]{0,200}?@var[ \t]{1,8}(?P<t>[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>(?:\|[^\s*$<]{1,100})?)?)"
+    r"(?:[ \t]{1,8}&?\$(?P<n>\w+))?",
+    re.M,
 )
+# `@param T $x` / `@param T ...$x`, and `@return T`, of the docblock above a function
+_PHP_PARAM_DOC = re.compile(
+    r"@param[ \t]{1,8}(?P<t>[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>(?:\|[^\s*$<]{1,100})?)?)[ \t]{1,8}&?(?P<dots>\.\.\.)?\$(?P<n>\w+)"
+)
+_PHP_RETURN_DOC = re.compile(
+    r"@return[ \t]{1,8}(?P<t>\$this\b|[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>(?:\|[^\s*$<]{1,100})?)?)"
+)
+# a docblock's own names (`@template T`, `@phpstan-type Row`) are no classes
+_PHP_TEMPLATE = re.compile(
+    r"@(?:phpstan-|psalm-)?(?:template(?:-covariant|-contravariant)?|type|import-type)[ \t]{1,8}(?P<n>\w+)"
+)
+_PHP_GENERIC = re.compile(r"\\?(?P<name>[\w\\-]{1,200})<(?P<args>[^<>]{1,150})>")
+# the generics a `foreach` walks by value, with any `*Collection`; another generic says nothing about its elements
+_PHP_ITERABLES = frozenset(
+    "array list non-empty-array non-empty-list iterable Traversable Iterator IteratorAggregate ArrayIterator "  # noqa: SIM905
+    "ArrayObject Enumerable".split()
+)
+_PHP_DOC_HEADER = re.compile(r"\bfunction[ \t\r\n]{1,8}&?[ \t]{0,8}(?P<n>\w+)[ \t\r\n]{0,8}\(")
+_PHP_BETWEEN = re.compile(r"#\[[^\n#]{0,300}\]|\b(?:public|protected|private|static|final|abstract)\b")
+# `foreach ($xs as $x)` / `foreach ($this->xs as $k => $x)` / `foreach ($this->xs() as $x)`: the element of a
+# collection whose element is written
+_PHP_FOREACH = re.compile(
+    r"\bforeach[ \t\r\n]{0,8}\([ \t\r\n]{0,8}(?:(?:\$this[ \t]{0,8}->|self::\$|static::\$)[ \t]{0,8}"
+    r"(?P<prop>\w+)|(?:\$this[ \t]{0,8}->|self::|static::)[ \t]{0,8}(?P<call>\w+)\([^()\n]{0,200}\)|\$(?P<src>\w+))[ \t\r\n]{1,8}as[ \t\r\n]{1,8}(?:&?\$\w+[ \t]{0,8}=>[ \t]{0,8})?&?\$(?P<v>\w+)"
+)
+# a variable, `$this->x` or `self::$x` under an `instanceof`
+_PHP_INSTANCEOF = re.compile(
+    r"\$(?P<n>(?:this[ \t]{0,8}->[ \t]{0,8})?\w+)[ \t\r\n]{1,8}instanceof[ \t\r\n]{1,8}(?P<t>\\?[A-Za-z_][\w\\]{0,200})"
+)
+_PHP_STATIC_PREFIX = re.compile(r"(?:self|static)::\Z")
+# `match (true) {` / `switch (true) {`: each arm is its own condition
+_PHP_ARMS = re.compile(
+    r"\b(?P<kind>match|switch)[ \t\r\n]{0,8}\([ \t\r\n]{0,8}true[ \t\r\n]{0,8}\)[ \t\r\n]{0,8}\{", re.I
+)
+_PHP_NEXT_CASE = re.compile(r"\b(?:case|default)\b")
+_PHP_CONDITION = re.compile(r"\b(?:if|elseif|while|assert)[ \t\r\n]{0,8}\(")
+_PHP_LEAVES = re.compile(r"(?:\A|[;{}])\s{0,200}(?:return|throw|continue|break|exit|die)\b[^;{}]{0,500};\s{0,200}\Z")
+# a property assigned a call on the class itself: its type is that method's return type
+_PHP_OWN_FACTORY = re.compile(r"(?:\$this->|self::|static::)(?P<n>\w+)\(")
+# a property assigned another class's static call: the resolver reads that method's return type
+_PHP_STATIC_FACTORY = re.compile(r"\s{0,40}(?P<c>\\?[A-Za-z_][\w\\]{0,200})::(?P<m>\w+)\(")
 # what a docblock with no name is written for: the property or the local after it
 _PHP_ATTRIBUTE = re.compile(r"\s{0,200}#\[[^\n#]{0,300}\]")  # skipped one at a time: a repeated group times ReDoS out
 _PHP_DOCUMENTED = re.compile(
@@ -2922,11 +2988,13 @@ class PhpClass(NamedTuple):
     start: int
     end: int
     fields: dict[str, str]  # property -> `Class` / `Class|use\Path`, "" when the text does not say
+    elements: dict[str, str]  # collection property (or `method()` returning one) -> the class of its elements
 
 
 class PhpIndex(NamedTuple):
     classes: list[PhpClass]
     uses: dict[str, str]  # local class name -> the path its `use` line writes
+    templates: frozenset[str]
 
 
 def _php_uses(text: str) -> dict[str, str]:
@@ -2966,8 +3034,113 @@ def _php_type(written: str, owner: str, uses: dict[str, str]) -> str:
     return f"{used.rsplit(chr(92), 1)[-1]}|{used}" if used else name
 
 
-def _php_params(text: str, opened: int, owner: str, uses: dict[str, str]) -> Iterator[tuple[str, str, bool]]:
-    """(name, class, promoted) for each parameter of the list opening at `opened`."""
+def _php_union(written: str) -> list[str]:
+    """The `|` members of a docblock type outside its `<..>`, without `null`."""
+    parts, depth, last = [], 0, 0
+    for i, c in enumerate(written):
+        depth += (c == "<") - (c == ">")
+        if c == "|" and not depth:
+            parts.append(written[last:i])
+            last = i + 1
+    parts.append(written[last:])
+    return [p for p in parts if p.lower() != "null"]
+
+
+def _php_wrapper(name: str) -> bool:
+    leaf = name.rsplit("\\", 1)[-1]
+    return leaf in _PHP_ITERABLES or leaf == "Generator" or leaf.endswith("Collection")
+
+
+def _php_element(written: str) -> str:
+    """The element type a docblock writes for a collection (`T[]`, `array<K, T>`, `Collection<int, T>`,
+    `Collection|T[]`), else "". Every member of a union is a collection, and those that name an element agree."""
+    found = set()
+    for part in _php_union(written.lstrip("?")):
+        generic = _PHP_GENERIC.fullmatch(part)
+        if part.endswith("[]"):
+            inner = part[:-2]
+        elif generic and _php_wrapper(generic.group("name")):
+            args = [a.strip() for a in generic.group("args").split(",")]
+            if generic.group("name").rsplit("\\", 1)[-1] == "Generator":
+                inner = args[1] if 1 < len(args) <= 4 else ""  # `Generator<K, V, S, R>` yields `V`
+            else:
+                inner = args[-1] if len(args) <= 2 else ""
+            if not inner:
+                return ""
+        elif _php_wrapper(part):
+            continue
+        else:
+            return ""
+        found.add(inner)
+    inner = found.pop() if len(found) == 1 else ""
+    return "" if any(c in inner for c in "<>[]{}()") or inner.lower() in _PHP_DOC_NO_CLASS else inner
+
+
+def _php_scalar(written: str, owner: str, uses: dict[str, str]) -> str:
+    """The class of a docblock type that names one object, else ""."""
+    if any(c in written for c in "<[{(") or written.lower() in _PHP_DOC_NO_CLASS:
+        return ""
+    return _php_type(written, owner, uses)
+
+
+def php_docblock(raw: str, name: str, start: int = 0) -> str:
+    """The `/** .. */` written above the first `function <name>` at or after `start`, else ""."""
+    for m in _PHP_DOC_HEADER.finditer(raw, start):
+        if m.group("n") != name:
+            continue
+        return _php_doc_above(raw, m.start())
+    return ""
+
+
+def _php_doc_above(raw: str, at: int) -> str:
+    head = raw[max(0, at - 4000) : at]
+    close = head.rfind("*/")
+    if close < 0 or _PHP_BETWEEN.sub("", head[close + 2 :]).strip():
+        return ""
+    opened = head.rfind("/**", 0, close)
+    return head[opened : close + 2] if opened >= 0 else ""
+
+
+def _php_method_elements(raw: str, owner: str, uses: dict[str, str]) -> dict[str, str]:
+    """`method()` -> the element class its `@return` names, "" for a method that names none."""
+    found: _Found = {}
+    for m in _PHP_DOC_HEADER.finditer(raw):
+        returned = _PHP_RETURN_DOC.search(_php_doc_above(raw, m.start()))
+        element = _php_type(_php_element(returned.group("t")), owner, uses) if returned else ""
+        _note(found, m.group("n") + "()", element)
+    return {n: t or "" for n, t in found.items()}
+
+
+def php_doc_return(doc: str, templates: frozenset[str] = frozenset()) -> str:
+    """The one class a docblock's `@return` names (`self` for `self` / `static` / `$this`), else ""."""
+    m = _PHP_RETURN_DOC.search(doc)
+    if not m:
+        return ""
+    written = "self" if m.group("t") == "$this" else m.group("t")
+    name = _php_scalar(written, "self", {}).rsplit("\\", 1)[-1]
+    return "" if name in templates else name
+
+
+def _php_doc_params(doc: str, owner: str, uses: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
+    """(param -> class, param -> element class) of a docblock's `@param` lines."""
+    scalars: dict[str, str] = {}
+    elements: dict[str, str] = {}
+    for m in _PHP_PARAM_DOC.finditer(doc):
+        written, name = m.group("t"), m.group("n")
+        if m.group("dots"):
+            element = _php_scalar(written, owner, uses)
+        else:
+            scalars[name] = _php_scalar(written, owner, uses)
+            element = _php_type(_php_element(written), owner, uses)
+        if element:
+            elements[name] = element
+    return scalars, elements
+
+
+def _php_params(
+    text: str, opened: int, owner: str, uses: dict[str, str]
+) -> Iterator[tuple[str, str, bool, str | None]]:
+    """(name, class, promoted, variadic element class or None) for each parameter of the list at `opened`."""
     end = _close(text, opened)
     if end < 0:
         return
@@ -2984,10 +3157,12 @@ def _php_params(text: str, opened: int, owner: str, uses: dict[str, str]) -> Ite
                 written = _PHP_MODIFIERS.sub(" ", head).strip()
                 variadic = written.endswith("...")
                 written = written.rstrip(".& \t\r\n")
+                cls = _php_type(written.rstrip(".& \t\r\n"), owner, uses)
                 yield (
                     v.group("n"),
-                    "" if variadic else _php_type(written, owner, uses),
+                    "" if variadic else cls,
                     bool(_PHP_MODIFIERS.search(head)),
+                    cls if variadic else None,
                 )
 
 
@@ -3004,13 +3179,51 @@ def _php_value(text: str, pos: int, owner: str, uses: dict[str, str]) -> str | N
     return _php_type(m.group("t"), owner, uses)
 
 
-def _php_doc_vars(raw: str, owner: str, uses: dict[str, str]) -> Iterator[tuple[bool, str, str]]:
-    """(is a property, name, class) for each `@var` of `raw` naming one class."""
+def _php_factory(body: str, pos: int, owner: str, uses: dict[str, str], raw: str) -> str:
+    """The class `$this->make(..)` / `self::make(..)` at `pos` returns, by `make`'s own declaration, else ""."""
+    ahead = body[pos : pos + 200]
+    pos += len(ahead) - len(ahead.lstrip())
+    call = _PHP_OWN_FACTORY.match(body, pos)
+    if not call:
+        return ""
+    end = _close(body, call.end() - 1)
+    if end < 0 or not body[end : end + 40].lstrip().startswith(";"):
+        return ""  # `$this->make()->users`: the value is a member's
+    header = re.search(rf"\bfunction[ \t\r\n]{{1,8}}&?[ \t]{{0,8}}{call.group('n')}[ \t\r\n]{{0,8}}\(", body)
+    if not header:
+        return ""  # an inherited or magic method
+    closed = _close(body, header.end() - 1)
+    opened = body.find("{", closed) if closed >= 0 else -1
+    stop = _close(body, opened, limit=20000) if opened >= 0 else -1
+    method = body[header.start() : stop if stop >= 0 else closed + 200]
+    made = extract_return_type("php", method, owner) or php_doc_return(php_docblock(raw, call.group("n")))
+    return _php_type(made, owner, uses) if made else ""
+
+
+def _php_static_factory(body: str, pos: int, owner: str, uses: dict[str, str]) -> str:
+    """`Class.make()` (or `Class.make()|use\\Path`) for `Class::make(..)` assigned at `pos`, else "". The class is
+    another file's, so the resolver reads `make`'s return type."""
+    call = _PHP_STATIC_FACTORY.match(body, pos)
+    if not call or call.group("c").lower() in ("self", "static", "parent"):
+        return ""
+    end = _close(body, call.end() - 1)
+    if end < 0 or not body[end : end + 40].lstrip().startswith(";"):
+        return ""  # `Repo::make()->users`: the value is a member's
+    cls, _, path = _php_type(call.group("c"), owner, uses).partition("|")
+    if not cls or "\\" in cls:
+        return ""
+    return f"{cls}.{call.group('m')}()" + (f"|{path}" if path else "")
+
+
+def _php_doc_vars(
+    raw: str, owner: str, uses: dict[str, str], elements: bool = False
+) -> Iterator[tuple[bool, str, str]]:
+    """(is a property, name, class) for each `@var` of `raw` naming one class, or with `elements` a collection of one.
+
+    A generic, an array or a shape names no object of the written class, only (perhaps) its elements'."""
     for m in _PHP_VAR_DOC.finditer(raw):
         written = m.group("t")
-        if any(c in written for c in "<[{(") or written.lower() in _PHP_DOC_NO_CLASS:
-            continue  # a generic, an array or a shape: the name holds no object of the written class
-        cls = _php_type(written, owner, uses)
+        cls = _php_type(_php_element(written), owner, uses) if elements else _php_scalar(written, owner, uses)
         close = raw.find("*/", m.end(), m.end() + 2000)
         pos = close + 2
         for _ in range(8 if close >= 0 else 0):
@@ -3058,8 +3271,14 @@ def php_new_receiver(text: str, pos: int) -> str:
 
 
 def php_class_field_types(index: PhpIndex) -> dict[str, dict[str, str]]:
-    """#11127: class -> property -> type, for the subclasses, trait users and field chains that read it."""
-    return {c.name: c.fields for c in index.classes if c.name and c.fields}
+    """#11127: class -> property -> type, for the subclasses, trait users and field chains that read it.
+    `<property>[]` is the element type of a collection property, `<method>()[]` of what a method returns."""
+    found: dict[str, dict[str, str]] = {}
+    for c in index.classes:
+        elements = {f"{n}[]": t for n, t in c.elements.items() if t and t.partition("|")[0] not in index.templates}
+        if c.name and (c.fields or elements):
+            found[c.name] = {**c.fields, **elements}
+    return found
 
 
 def index_php_file(text: str, raw: str = "") -> PhpIndex:
@@ -3080,13 +3299,25 @@ def index_php_file(text: str, raw: str = "") -> PhpIndex:
             p.group("n"): _php_type(_PHP_MODIFIERS.sub(" ", p.group("t")), name, uses)
             for p in _PHP_PROPERTY.finditer(members)
         }
+        first = text.count("\n", 0, m.start())
+        written = "\n".join(raw_lines[first : first + text.count("\n", m.start(), end) + 1]) if raw else ""
         ctor, ctor_span = {}, range(0)
+        ctor_elements: dict[str, str] = {}
+        elements: dict[str, str] = {}
         for s in _PHP_SIGNATURE.finditer(body):
             if "__construct" in s.group(0):
-                for param, cls, promoted in _php_params(body, s.end() - 1, name, uses):
-                    ctor[param] = cls
+                docs, doc_elements = _php_doc_params(php_docblock(written, "__construct"), name, uses)
+                for param, cls, promoted, variadic in _php_params(body, s.end() - 1, name, uses):
+                    ctor[param] = cls or ("" if variadic is not None else docs.get(param, ""))
+                    element = variadic or doc_elements.get(param, "")
+                    if element:
+                        ctor_elements[param] = element
                     if promoted:
                         declared[param] = cls
+                        if not cls and ctor[param]:
+                            declared[param] = ctor[param]
+                        if element:
+                            elements[param] = element
                 opened = body.find("{", s.end())
                 ctor_span = range(opened, closes.get(m.end() + opened, 0) - m.end())
                 break
@@ -3096,27 +3327,154 @@ def index_php_file(text: str, raw: str = "") -> PhpIndex:
             forwarded = _PHP_FORWARDED.match(body, a.end())
             if forwarded and a.start() in ctor_span and forwarded.group("n") in ctor:
                 value = ctor[forwarded.group("n")]
+                if forwarded.group("n") in ctor_elements:
+                    elements[a.group("n")] = ctor_elements[forwarded.group("n")]
             else:
                 value = _php_value(body, a.end(), name, uses)
+                if value == "":
+                    value = _php_factory(body, a.end(), name, uses, written) or _php_static_factory(
+                        body, a.end(), name, uses
+                    )
             if value is not None:
                 _note(assigned, a.group("n"), value)
         fields = {n: t or "" for n, t in assigned.items()}
         fields.update({n: t for n, t in declared.items() if t or n not in fields})  # a declared type wins
         if raw:
-            first = text.count("\n", 0, m.start())
             documented: _Found = {}
-            for is_prop, prop, cls in _php_doc_vars(
-                "\n".join(raw_lines[first : first + text.count("\n", m.start(), end) + 1]), name, uses
-            ):
+            for is_prop, prop, cls in _php_doc_vars(written, name, uses):
                 if is_prop:
                     _note(documented, prop, cls)
             # a native type wins over the comment, the comment over what an assignment suggests
             fields.update({n: t for n, t in documented.items() if t and not declared.get(n)})
-        classes.append(PhpClass(name, m.start(), end, fields))
-    return PhpIndex(classes, uses)
+            elements.update({n: t for is_prop, n, t in _php_doc_vars(written, name, uses, elements=True) if is_prop})
+            elements.update(_php_method_elements(written, name, uses))
+        classes.append(PhpClass(name, m.start(), end, fields, elements))
+    templates = frozenset(t.group("n") for t in _PHP_TEMPLATE.finditer(raw))
+    return PhpIndex(classes, uses, templates)
 
 
-def php_receiver_types(text: str, receivers: set[str], index: PhpIndex, start: int, raw: str = "") -> dict[str, str]:
+def _php_written(receiver: str) -> str:
+    """The pattern a receiver (`x`, `this.x`, `self.x`) is written as."""
+    head, _, prop = receiver.partition(".")
+    if not prop:
+        return rf"(?<!::)\${head}(?!\w)"
+    if head == "this":
+        return rf"\$this[ \t]{{0,8}}->[ \t]{{0,8}}{prop}(?!\w)"
+    return rf"(?:self|static)::\${prop}(?!\w)"
+
+
+def _php_subject_start(text: str, pos: int, receiver: str) -> int:
+    """Where `self::$x` begins, for the `$x` at `pos`."""
+    if receiver.startswith(("self.", "static.")):
+        prefix = _PHP_STATIC_PREFIX.search(text, max(0, pos - 8), pos)
+        return prefix.start() if prefix else pos
+    return pos
+
+
+def _php_arm(text: str, begin: int, after_test: int, blocks: list[tuple[re.Match, int]]) -> tuple[int, int] | None:
+    """The span a `match (true)` arm or `switch (true)` case runs under the test at `begin`..`after_test`, when
+    that test is its whole condition and no earlier case falls into it. `blocks` is each `_PHP_ARMS` and its end."""
+    held = next(((m, end) for m, end in reversed(blocks) if m.end() <= begin and end > after_test), None)
+    if not held:
+        return None
+    m, end = held
+    head = begin
+    while head > m.end() and text[head - 1].isspace():
+        head -= 1
+    start = after_test
+    while start < end - 1 and text[start].isspace():
+        start += 1
+    if m.group("kind").lower() == "match":
+        if not text.startswith("=>", start) or (head > m.end() and text[head - 1] != ","):
+            return None
+        depth = 0
+        for i in range(start + 2, min(end - 1, start + 4000)):
+            depth += 1 if text[i] in "([{" else -1 if text[i] in ")]}" else 0
+            if text[i] == "," and depth == 0:
+                return after_test, i
+        return (after_test, end - 1) if end - 1 <= start + 4000 else None  # an arm too long to bound
+    if text[start : start + 1] not in (":", ";") or text.startswith("::", start):
+        return None
+    if not text.endswith("case", m.end(), head):
+        return None
+    before = text[max(m.end(), head - 800) : head - 4].rstrip()
+    if before and not _PHP_LEAVES.search(before):
+        return None
+    stop = _PHP_NEXT_CASE.search(text, start, end - 1)
+    return after_test, stop.start() if stop else end - 1
+
+
+def _php_narrowed(text: str, receiver: str, owner: str, uses: dict[str, str]) -> str:
+    """The class `instanceof` proves for `receiver` (`x`, `this.x`, `self.x`), when every `->` use of it in the unit
+    is under that proof: inside `if ($x instanceof T) {..}` or after `&&`, after a guard
+    `if (!$x instanceof T) return;`, after `assert($x instanceof T)`, or in its `match (true)` / `switch (true)` arm.
+    Two classes, or a later assignment, prove nothing."""
+    written = _php_written(receiver)
+    subject = re.compile(written)
+    tests = [
+        m
+        for m in _PHP_INSTANCEOF.finditer(text)
+        if subject.fullmatch(text, _php_subject_start(text, m.start(), receiver), m.end("n"))
+    ]
+    if not tests or len({m.group("t") for m in tests}) != 1:
+        return ""
+    used = [m.start() for m in re.finditer(written + r"[ \t\r\n]{0,40}\??->", text)]
+    assigned = re.compile(written + r"\s{0,40}(?:\?\?|[-+*/.%|&^])?=(?![=>])")
+    if not used or assigned.search(text, tests[0].start()):
+        return ""
+    conditions = []
+    for c in _PHP_CONDITION.finditer(text):
+        end = _close(text, c.end() - 1)
+        if end >= 0:
+            conditions.append((c, end))
+    closes = _brace_closes(text)
+    arms = [(m, closes[m.end() - 1]) for m in _PHP_ARMS.finditer(text) if closes.get(m.end() - 1, -1) > 0]
+    proven: list[tuple[int, int]] = []
+    for test in tests:
+        begin = _php_subject_start(text, test.start(), receiver)
+        held = next(((c, end) for c, end in reversed(conditions) if c.end() <= begin < end), None)
+        before = text[held[0].end() if held else max(0, begin - 200) : begin].rstrip()
+        negated = before.endswith(("!", "!("))
+        after = text[test.end() : held[1] - 1 if held else test.end() + 200].lstrip(" \t\r\n)")
+        if not held:
+            if arm := _php_arm(text, begin, test.end(), arms):
+                proven.append(arm)
+            elif not negated and after.startswith(("&&", "?")):  # `$x instanceof T && $x->ok()`, a ternary
+                stop = re.compile(r"[;{]|(?<!:):(?!:)").search(text, test.end())
+                proven.append((test.end(), stop.start() if stop else len(text)))
+            continue
+        condition, end = held
+        inside = text[condition.end() : end - 1]
+        outer = min(
+            (close for opened, close in closes.items() if opened < condition.start() < close), default=len(text)
+        )
+        body = end
+        while body < len(text) and text[body].isspace():
+            body += 1
+        if text[body : body + 1] == "{":
+            stop_at = closes.get(body, -1)
+            block = text[body + 1 : stop_at - 1] if stop_at >= 0 else ""
+        else:
+            stop_at = text.find(";", body) + 1
+            block = text[body:stop_at]
+        if condition.group(0).startswith("assert"):
+            if not negated and "||" not in inside:
+                proven.append((test.end(), outer))
+        elif negated:
+            if "&&" not in inside:
+                proven.append((test.end(), end))  # `!$x instanceof T || !$x->ok()`
+                if stop_at > 0 and _PHP_LEAVES.search(block):
+                    proven.append((stop_at, outer))
+        elif "||" not in inside:
+            proven.append((test.end(), stop_at if stop_at > 0 else end))
+    if not all(any(a <= u < b for a, b in proven) for u in used):
+        return ""
+    return _php_type(tests[0].group("t"), owner, uses)
+
+
+def php_receiver_types(
+    text: str, receivers: set[str], index: PhpIndex, start: int, raw: str = "", doc: str = ""
+) -> dict[str, str]:
     """#11127: receiver -> class for the unit `text` (shielded) beginning at `start` of the indexed file.
 
     A name the unit binds with no single readable class maps to "". A class a `use` line names also gets
@@ -3124,17 +3482,35 @@ def php_receiver_types(text: str, receivers: set[str], index: PhpIndex, start: i
     around = next((c for c in reversed(index.classes) if c.start <= start < c.end), None)
     owner = around.name if around else ""
     local: _Found = {}
+    doc_params, collections = _php_doc_params(doc, owner, index.uses)
     for s in _PHP_SIGNATURE.finditer(text):
-        for name, cls, _ in _php_params(text, s.end() - 1, owner, index.uses):
-            _note(local, name, cls)
+        for name, cls, _, variadic in _php_params(text, s.end() - 1, owner, index.uses):
+            _note(local, name, cls or ("" if variadic is not None else doc_params.get(name, "")))
+            if variadic:
+                collections[name] = variadic
     for m in _PHP_CATCH.finditer(text):
         _note(local, m.group("n"), _php_type(m.group("t"), owner, index.uses))
     for m in _PHP_ASSIGNED.finditer(text):
         value = _php_value(text, m.end(), owner, index.uses)
         if value is not None:
             _note(local, m.group("n"), value)
+            collections.pop(m.group("n"), None)  # a reassigned collection no longer holds what `@param` says
+    for _, name, cls in _php_doc_vars(raw, owner, index.uses, elements=True):
+        collections[name] = cls
+    looped: dict[int, str] = {}  # where a `foreach` binds its element -> that element's class
+    for m in _PHP_FOREACH.finditer(text):
+        source = m.group("src")
+        prop = m.group("prop")
+        call = m.group("call")
+        member = prop or (f"{call}()" if call else "")
+        element = collections.get(source) if source else around.elements.get(member) if around else None
+        declared = around and (member in around.elements or prop in around.fields)
+        if not element and around and member and not declared:
+            element = "[]" + member  # a parent's (or trait's) member: the resolver reads its element type
+        looped[m.start("v")] = element or ""
     for m in _PHP_LOOPED.finditer(text):
-        _note(local, m.group("n") or m.group("m"), "")
+        group = "n" if m.group("n") else "m"
+        _note(local, m.group(group), looped.get(m.start(group), ""))
     for m in _PHP_DESTRUCTURED.finditer(text):
         for v in _PHP_VARIABLE.finditer(m.group("in")):
             _note(local, v.group("n"), "")
@@ -3142,22 +3518,30 @@ def php_receiver_types(text: str, receivers: set[str], index: PhpIndex, start: i
     for is_prop, name, cls in _php_doc_vars(raw, owner, index.uses):
         if not is_prop:
             _note(documented, name, cls)
-    for name, doc in documented.items():
-        if doc and not local.get(name):  # the code's own class wins: the comment fills what it leaves unread
-            local[name] = doc
+    for name, noted in documented.items():
+        if noted and (
+            not local.get(name) or str(local[name]).startswith("[]")
+        ):  # the code's own class wins: the comment fills what it leaves unread
+            local[name] = noted
     out: dict[str, str] = {}
     for r in receivers:
         head, _, prop = r.partition(".")
         if r.startswith("new "):
             value = _php_type(r[4:], owner, index.uses)
         elif prop and head in ("this", "self", "static"):
-            if not around or prop not in around.fields:
-                continue
-            value = around.fields[prop]
+            value = _php_narrowed(text, r, owner, index.uses) if prop.isidentifier() else ""
+            if not value:
+                if not around or prop not in around.fields:
+                    continue
+                value = around.fields[prop]
+        elif narrowed := _php_narrowed(text, r, owner, index.uses) if r.isidentifier() else "":
+            value = narrowed
         elif r in local:
             value = local[r]
         else:
             continue
+        if value and value.partition("|")[0] in index.templates:
+            value = ""
         cls, _, path = (value or "").partition("|")
         out[r] = cls
         if path:

@@ -135,6 +135,12 @@ packed before a READ) is not a COMMAREA value: attack it with a record or a `fau
 A mutant on a record's filler or type pack / unpack needs a record whose filler is not blank, committed in the case's
 dataset file (#12447).
 
+A generated READ packs the typed fields into storage before reading, so a failed first read with no INVALID KEY shows
+the fields' initial literals. A mutant of such an initial literal is killable with a first-read fault: do not state it
+`equivalent` (#12501). This needs a VALUE literal; an item with no VALUE clause falls under "After a kill" below.
+
+A scale mutant on a corpus field that is zero in every record needs an added record, not another fault (#12511).
+
 ## After a kill
 
 Do not add a scenario for a kill that needs the initial content of an item with no VALUE clause: it rests on register L3
@@ -171,6 +177,9 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 - `survived` with `0/0 events equal` in `attacks/*/baseline.log` is no attack: both sides stopped at once (#11984).
 - `det_mutation.py rejudge` skips a case whose ledger entry is stale, a changed `case.json` included: attack the new input
   with `try` under a scenario name the case does not have yet (#12339).
+  Or run `det_mutation.py refresh <case>` first: it drops the survivors that now die (#11954).
+- `det_mutation.account` / `orphaned` need `det_mutation.py fetch` first and entries from `det_mutation.load`: a raw
+  ledger file reads as empty (#12308).
 - "`ID` is not a mutant of this port" means the translator changed since the published run: find the matching mutant in
   the freshly translated port (`--work`'s `det/<case>/port`) by its Java line (#12345).
 - An IMS checkpoint drops the database position (CBPAUP0C): an input that checkpoints inside the loop needs a fault on

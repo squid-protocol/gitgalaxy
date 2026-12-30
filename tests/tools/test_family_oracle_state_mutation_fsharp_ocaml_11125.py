@@ -27,6 +27,10 @@ def _hits(language, src, key="mutation"):
         ("    incr r\n    0\n", "incr"),
         ("    ctx.Items.Add(key, v)\n    0\n", "Add"),
         ("    ctx.Items.Remove key |> ignore\n    0\n", "Remove"),
+        ("    Array.Reverse arr\n    arr\n", "Reverse"),
+        ("    System.Array.Sort(arr)\n    arr\n", "Sort"),
+        ("    Buffer.BlockCopy(a, 0, b, 0, 4)\n    b\n", "BlockCopy"),
+        ("    let v = Interlocked.Increment(&n)\n    v\n", "Increment"),
     ],
 )
 def test_fsharp_writes(body, token):
@@ -72,6 +76,10 @@ def test_fsharp_public_function_is_not_hidden():
         ("  incr r", "incr"),
         ("  Hashtbl.replace t k v", "Hashtbl.replace"),
         ("  Queue.push v q", "Queue.push"),
+        ("  Bytes.set_int32_le k 0 v", "Bytes.set_int32_le"),
+        ("  ArrayLabels.fill a ~pos:0 ~len:1 v", "ArrayLabels.fill"),
+        ("  MoreLabels.Hashtbl.add t ~key:k ~data:v", "MoreLabels.Hashtbl.add"),
+        ("  Atomic.set r v", "Atomic.set"),
     ],
 )
 def test_ocaml_writes(body, token):

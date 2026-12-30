@@ -356,3 +356,11 @@ paths:
 * **`det_mutation.py fetch` leaves ignored runs that change the evidence levels and `evidence_report.py --deltas`,** so
   `test_evidence_report.py` (e.g. `test_deltas_are_advisory_and_name_the_level_changes`) fails locally (#12467): move `tests/equivalence/det_mutation/` and
   `det_mutation_auto/` aside before `pr_gates --fast`, never the committed `det_mutation_survivors/` (#12389).
+* **Don't read `.flags` while sweeping `LANGUAGE_DEFINITIONS` in a test or tool:** it compiles the `LazyPattern` (about
+  3 s of CPU over all rules). Send `.pattern` and `_flags` to the process that needs the regex (#12517).
+- After adding a field to a `det/copy` copybook, run `tests/tools/feature_inventory.py --all-burned --check`: it counts
+  copybook fields per program, and `pr_gates --fast` / `--ratchets` do not flag the stale fixture (#11740).
+- redos-recheck can fail on CI with `2nd degree polynomial (fuzz)` for a changed pattern whose predecessor gets the same
+  verdict locally. A rerun passed once; the cause is not confirmed (#11886).
+- An A/B scan against an exported `origin/main` tree must run from inside that tree: `python -m` puts the current
+  directory ahead of `PYTHONPATH`, so from your worktree both scans run the branch and the diff is falsely empty (#12468).

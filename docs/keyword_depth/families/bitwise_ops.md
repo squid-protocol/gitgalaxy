@@ -36,7 +36,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed se
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | cobol | 2 | V1 | - | - | 8 | 8 | 0 | 16 | 0 |
-| cpp | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
+| cpp | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | crystal | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | csharp | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | dart | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
@@ -61,7 +61,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed se
 | objective-c | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | ocaml | 3 | V4~ | 6/6 | 0/4 | 11 | 10 | 13 | 8 | 0 |
 | perl | 3 | V4~ | 10/10 | 1/4 | 14 | 14 | 20 | 8 | 1 |
-| php | 1 | V4 | 10/10 | 1/4 | 14 | 14 | 20 | 8 | 1 |
+| php | 1 | V4 | 10/10 | 1/4 | 14 | 14 | 20 | 8 | 0 |
 | pli | 2 | V4~ | 4/6 | 1/4 | 10 | 10 | 12 | 8 | 5 |
 | postgresql | 3 | V4~ | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 0 |
 | powershell | 3 | V4~ | 5/5 | 0/4 | 10 | 9 | 11 | 8 | 0 |
@@ -69,13 +69,13 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed se
 | r | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 1 |
 | rexx | 2 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
 | ruby | 1 | V4 | 10/10 | 1/4 | 14 | 14 | 20 | 8 | 1 |
-| rust | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 2 |
+| rust | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | scala | 3 | V4~ | 10/10 | 2/4 | 14 | 14 | 20 | 8 | 2 |
 | scheme | 3 | V4~ | 8/8 | 0/2 | 14 | 10 | 18 | 6 | 0 |
 | shell | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | solidity | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | sqlite | 3 | V4~ | 5/5 | 0/3 | 9 | 8 | 10 | 7 | 0 |
-| swift | 1 | V4 | 6/10 | 0/4 | 14 | 14 | 20 | 8 | 8 |
+| swift | 1 | V4 | 6/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | tcl | 3 | V4~ | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 0 |
 | typescript | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | yacc | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -142,8 +142,8 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `cpp-bitwise_ops-first-01` | first | and | bitwise AND | missed |
-| `cpp-bitwise_ops-first-02` | first | or | bitwise OR | missed |
+| `cpp-bitwise_ops-first-01` | first | and | bitwise AND | counted |
+| `cpp-bitwise_ops-first-02` | first | or | bitwise OR | counted |
 | `cpp-bitwise_ops-first-03` | first | xor | bitwise XOR | counted |
 | `cpp-bitwise_ops-first-04` | first | not | bitwise unary complement | counted |
 | `cpp-bitwise_ops-first-05` | first | lshift | bitwise left shift | counted |
@@ -313,7 +313,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-bitwise_ops-first-01` | first | and | bitwise AND mask | counted |
 | `rust-bitwise_ops-first-02` | first | or | bitwise OR flag combination | counted |
 | `rust-bitwise_ops-first-03` | first | xor | bitwise XOR parity | counted |
-| `rust-bitwise_ops-first-04` | first | complement | unary integer bitwise complement | missed |
+| `rust-bitwise_ops-first-04` | first | complement | unary integer bitwise complement | counted |
 | `rust-bitwise_ops-first-05` | first | lshift | bitwise left shift | counted |
 | `rust-bitwise_ops-first-06` | first | rshift | bitwise right shift | counted |
 | `rust-bitwise_ops-first-07` | first | iand | bitwise AND compound assignment | counted |
@@ -329,14 +329,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `swift-bitwise_ops-first-01` | first | and | bitwise AND | missed |
-| `swift-bitwise_ops-first-02` | first | or | bitwise OR | missed |
+| `swift-bitwise_ops-first-01` | first | and | bitwise AND | counted |
+| `swift-bitwise_ops-first-02` | first | or | bitwise OR | counted |
 | `swift-bitwise_ops-first-03` | first | xor | bitwise XOR | counted |
 | `swift-bitwise_ops-first-04` | first | not | bitwise unary complement | counted |
 | `swift-bitwise_ops-first-05` | first | lshift | bitwise left shift | counted |
 | `swift-bitwise_ops-first-06` | first | rshift | bitwise right shift | counted |
-| `swift-bitwise_ops-first-07` | first | andassign | compound bitwise AND assignment | missed |
-| `swift-bitwise_ops-first-08` | first | orassign | compound bitwise OR assignment | missed |
+| `swift-bitwise_ops-first-07` | first | andassign | compound bitwise AND assignment | counted |
+| `swift-bitwise_ops-first-08` | first | orassign | compound bitwise OR assignment | counted |
 | `swift-bitwise_ops-first-09` | first | xorassign | compound bitwise XOR assignment | counted |
 | `swift-bitwise_ops-first-10` | first | shiftassign | compound left shift assignment | counted |
 | `swift-bitwise_ops-first-11` | first | logical | logical AND in condition | left alone |

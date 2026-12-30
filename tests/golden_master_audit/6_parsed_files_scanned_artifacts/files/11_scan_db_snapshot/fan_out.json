@@ -41516,7 +41516,7 @@
         "preventsAccessingMissingAttributes@2620": 0,
         "preventsLazyLoading@2590": 0,
         "preventsSilentlyDiscardingAttributes@2610": 0,
-        "push@1304": 1,
+        "push@1304": 2,
         "pushQuietly@1335": 1,
         "qualifyColumn@739": 1,
         "qualifyColumns@754": 2,
@@ -41957,7 +41957,7 @@
         "addCommands@578": 1,
         "all@860": 4,
         "areExceptionsCaught@472": 0,
-        "complete@427": 3,
+        "complete@427": 2,
         "configureIO@1002": 0,
         "doRenderThrowable@927": 1,
         "doRun@282": 6,
@@ -41982,7 +41982,7 @@
         "getHelperSet@400": 1,
         "getLongVersion@544": 2,
         "getName@512": 0,
-        "getNamespaces@674": 3,
+        "getNamespaces@674": 2,
         "getSignalRegistry@141": 0,
         "getVersion@528": 0,
         "has@660": 2,
@@ -51143,7 +51143,7 @@
     "scala/cobrix_scala": {
       "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": {
         "create@135": 0,
-        "foreach@146": 1,
+        "foreach@146": 0,
         "toSeq@142": 0
       },
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": {
@@ -51230,7 +51230,7 @@
         "createResponseCallback@1526": 0,
         "describeShareGroupAllOffsetsForGroup@3791": 1,
         "describeShareGroupOffsetsForGroup@3817": 1,
-        "eligible@2345": 1,
+        "eligible@2345": 0,
         "fetchAllOffsetsForGroup@1055": 1,
         "fetchOffsetsForGroup@1108": 2,
         "forwardToController@132": 0,
@@ -51377,7 +51377,7 @@
         "checkpointLogStartOffsetsInDir@868": 1,
         "checkpointRecoveryOffsetsInDir@835": 1,
         "checkpointRecoveryOffsetsInDir@845": 1,
-        "cleaner@163": 1,
+        "cleaner@163": 0,
         "cleanupLogs@1410": 2,
         "cordonedLogDirs@136": 0,
         "createAndValidateLogDirs@185": 0,

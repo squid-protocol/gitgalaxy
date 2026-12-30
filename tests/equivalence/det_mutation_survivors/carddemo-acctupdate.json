@@ -44,6 +44,23 @@
    ]
   },
   {
+   "id": "e829e07e29",
+   "op": "DEL",
+   "line": 123,
+   "before": "f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), CS);",
+   "after": "/* f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f10_WS_MESSAGE is followed by an unconditional assignment of WS-DATE-FMT in CSUTLDTC before any read.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
    "id": "3fd58991c2",
    "op": "LIT",
    "line": 166,
@@ -58,6 +75,23 @@
     "search-with-other-card-held",
     "ssn2-only-zero",
     "unknown-change-action"
+   ]
+  },
+  {
+   "id": "621808bd8d",
+   "op": "LIT",
+   "line": 248,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "DFHCOMMAREA is read only when EIBCALEN > 0, and the commarea binding then overwrites it from byte 0, so this image byte is never read.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
    ]
   },
   {
@@ -239,6 +273,23 @@
    ]
   },
   {
+   "id": "24a9624c0d",
+   "op": "CON",
+   "line": 1350,
+   "before": "f113_WS_EDIT_EXPIRY_DAY = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 516, 1, false), CS);",
+   "after": "f113_WS_EDIT_EXPIRY_DAY = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 517, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack_f1 runs only right after INITIALIZE, where bytes 516 and 517 are both spaces.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
    "id": "b04353d97f",
    "op": "CON",
    "line": 1353,
@@ -262,6 +313,23 @@
    "tried": [
     "dto-only-confirm-rewrites-country-code",
     "dto-only-search-returns-old-status"
+   ]
+  },
+  {
+   "id": "90f399d9ed",
+   "op": "DEL",
+   "line": 1399,
+   "before": "f198_CUST_UPDATE_ADDR_STATE_CD = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 1315, 2, false), CS);",
+   "after": "/* f198_CUST_UPDATE_ADDR_STATE_CD = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 1315, 2, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f1 runs only right after INITIALIZE, when the typed CUST-UPDATE-ADDR-STATE-CD still holds its two spaces; it is assigned only on the write path.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
    ]
   },
   {
@@ -591,6 +659,57 @@
    ]
   },
   {
+   "id": "34d20d2334",
+   "op": "CON",
+   "line": 3195,
+   "before": "Cobol.move(d.getAcupNewCustAddrZip() == null ? \"\" : d.getAcupNewCustAddrZip(), Field.alphanumeric(s, base + 782, 10, false), CS);",
+   "after": "Cobol.move(d.getAcupNewCustAddrZip() == null ? \"\" : d.getAcupNewCustAddrZip(), Field.alphanumeric(s, base + 782, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The one extra byte, 792, is overwritten by the PhoneNum1 move that follows.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "ddcfa8da85",
+   "op": "DEL",
+   "line": 3257,
+   "before": "d.setAcupNewCustAddrStateCd(Cobol.text(Field.alphanumeric(s, base + 777, 2, false), CS));",
+   "after": "/* d.setAcupNewCustAddrStateCd(Cobol.text(Field.alphanumeric(s, base + 777, 2, false), CS)); */",
+   "verdict": "equivalent",
+   "reason": "RETURN passes LENGTH 2000, above the 1033-byte DTO, so DetCics.commareaOut ignores the DTO and returns the packed bytes; the only other write-back runs on GOBACK without RETURN, which this program's paths do not take.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "c6c0fb2757",
+   "op": "LIT",
+   "line": 3420,
+   "before": "f183_ACCT_UPDATE_OPEN_DATE = \"          \";",
+   "after": "f183_ACCT_UPDATE_OPEN_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE ACCT-UPDATE-RECORD (COACTUPC line 3956) overwrites the open date before any use.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
    "id": "37b7c56b09",
    "op": "CON",
    "line": 3461,
@@ -622,6 +741,40 @@
     "search-with-other-card-held",
     "ssn2-only-zero",
     "unknown-change-action"
+   ]
+  },
+  {
+   "id": "848273292a",
+   "op": "LIT",
+   "line": 3602,
+   "before": "f1240_ACUP_NEW_EXP_MON = \"  \";",
+   "after": "f1240_ACUP_NEW_EXP_MON = \"X \";",
+   "verdict": "equivalent",
+   "reason": "Both paths overwrite this reset literal before a read: INITIALIZE WS-THIS-PROGCOMMAREA on first entry, or the unpack from DFHCOMMAREA.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "704adb24b2",
+   "op": "LIT",
+   "line": 3604,
+   "before": "f1244_ACUP_NEW_REISSUE_YEAR = \"    \";",
+   "after": "f1244_ACUP_NEW_REISSUE_YEAR = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "Both paths overwrite this reset literal before a read: INITIALIZE WS-THIS-PROGCOMMAREA on first entry, or the unpack from DFHCOMMAREA.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
    ]
   },
   {
@@ -669,6 +822,125 @@
    ]
   },
   {
+   "id": "cd0e331395",
+   "op": "DEL",
+   "line": 3962,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 337, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 337, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "Byte 337 of WS-MISC-STORAGE is a space in the task-start image, which is restored every task, so the deleted MOVE SPACES changes nothing.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "58b51cdc67",
+   "op": "DEL",
+   "line": 4082,
+   "before": "unpack_f245_CC_WORK_AREA();",
+   "after": "/* unpack_f245_CC_WORK_AREA(); */",
+   "verdict": "equivalent",
+   "reason": "All seven CC-WORK-AREA fields' task-start values equal what INITIALIZE leaves, so the deleted unpack changes no field.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "99f4a0beb8",
+   "op": "DEL",
+   "line": 4083,
+   "before": "unpack_f1_WS_MISC_STORAGE();",
+   "after": "/* unpack_f1_WS_MISC_STORAGE(); */",
+   "verdict": "equivalent",
+   "reason": "The only WS-MISC-STORAGE fields whose reset value differs from the INITIALIZE result (f12, f16, f46-48, f71, f155, f157, f178, f191, f203, f208) are each written before they are read.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "bece02be87",
+   "op": "CON",
+   "line": 4139,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 423, 10, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 424, 10, false), CS);",
+   "verdict": "equivalent",
+   "reason": "On first entry pack_f1145_WS_THIS_PROGCOMMAREA has just written the task-start values into the storage, spaces at this offset in the image, so the deleted or shifted INITIALIZE space move writes what is already there; any spill byte is re-set by the next field's move.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "a2ce980a84",
+   "op": "DEL",
+   "line": 4142,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 437, 11, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 437, 11, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "On first entry pack_f1145_WS_THIS_PROGCOMMAREA has just written the task-start values into the storage, spaces at this offset in the image, so the deleted or shifted INITIALIZE space move writes what is already there; any spill byte is re-set by the next field's move.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "c7b5842b1a",
+   "op": "CON",
+   "line": 4146,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 473, 12, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 474, 12, false), CS);",
+   "verdict": "equivalent",
+   "reason": "On first entry pack_f1145_WS_THIS_PROGCOMMAREA has just written the task-start values into the storage, spaces at this offset in the image, so the deleted or shifted INITIALIZE space move writes what is already there; any spill byte is re-set by the next field's move.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "356b6845e7",
+   "op": "CON",
+   "line": 4493,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 588, 16, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 589, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "After ACUP-CHANGES-OKAYED-AND-DONE or -FAILED nothing on this path has written the skipped bytes since task start, where the WS-MISC-STORAGE image holds spaces, so the re-INITIALIZE leaves the same bytes.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
    "id": "dcfcb6047d",
    "op": "DEL",
    "line": 4508,
@@ -683,6 +955,23 @@
     "search-with-other-card-held",
     "ssn2-only-zero",
     "unknown-change-action"
+   ]
+  },
+  {
+   "id": "837cb72518",
+   "op": "CON",
+   "line": 4536,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 1581, 500, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 1582, 500, false), CS);",
+   "verdict": "equivalent",
+   "reason": "After ACUP-CHANGES-OKAYED-AND-DONE or -FAILED nothing on this path has written the skipped bytes since task start, where the WS-MISC-STORAGE image holds spaces, so the re-INITIALIZE leaves the same bytes.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
    ]
   },
   {
@@ -720,6 +1009,40 @@
    ]
   },
   {
+   "id": "e2727a03ab",
+   "op": "ROR",
+   "line": 5925,
+   "before": "if (((Cobol.compareText(Cobol.partText(f11_WS_EDIT_ALPHANUM_ONLY, 1, f12_WS_EDIT_ALPHANUM_LENGTH.intValue()), \"\\000\".repeat(Cobol.partText(f11_WS_EDIT_ALPHANUM_ONLY, 1, f12_WS_EDIT_ALPHANUM_LENGTH.intValue()).length()), CS) == 0 || Cobol.compareText(Cobol.partText(f11_WS_EDIT_ALPHANUM_ONLY, 1, f12_WS_EDIT_ALPHANUM_LENGTH.intValue()), \" \", CS) == 0) || BigDecimal.valueOf(Funcs.trim(Cobol.partText(f11_WS_EDIT_ALPHANUM_ONLY, 1, f12_WS_EDIT_ALPHANUM_LENGTH.intValue())).length()).compareTo(D0) == 0)) {",
+   "after": "if (((Cobol.compareText(Cobol.partText(f11_WS_EDIT_ALPHANUM_ONLY, 1, f12_WS_EDIT_ALPHANUM_LENGTH.intValue()), \"\\000\".repeat(Cobol.partText(f11_WS_EDIT_ALPHANUM_ONLY, 1, f12_WS_EDIT_ALPHANUM_LENGTH.intValue()).length()), CS) == 0 || Cobol.compareText(Cobol.partText(f11_WS_EDIT_ALPHANUM_ONLY, 1, f12_WS_EDIT_ALPHANUM_LENGTH.intValue()), \" \", CS) != 0) || BigDecimal.valueOf(Funcs.trim(Cobol.partText(f11_WS_EDIT_ALPHANUM_ONLY, 1, f12_WS_EDIT_ALPHANUM_LENGTH.intValue())).length()).compareTo(D0) == 0)) {",
+   "verdict": "unreachable",
+   "reason": "It sits in 1240-EDIT-ALPHANUM-OPT, which no statement PERFORMs.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "e12d8a8b00",
+   "op": "DEL",
+   "line": 6101,
+   "before": "pack_f29_WS_EDIT_US_PHONE_NUM_FLGS();",
+   "after": "/* pack_f29_WS_EDIT_US_PHONE_NUM_FLGS(); */",
+   "verdict": "equivalent",
+   "reason": "The next statement moves LOW-VALUES over the whole phone flags group and the unpack reads only after it, so the deleted pack is overwritten.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
    "id": "fac28adbe5",
    "op": "NEG",
    "line": 6726,
@@ -752,6 +1075,40 @@
    ]
   },
   {
+   "id": "3357b76145",
+   "op": "CON",
+   "line": 8057,
+   "before": "f212_WS_RETURN_MSG = Cobol.moveText(f161_WS_FILE_ERROR_MESSAGE, 75, CS);",
+   "after": "f212_WS_RETURN_MSG = Cobol.moveText(f161_WS_FILE_ERROR_MESSAGE, 76, CS);",
+   "verdict": "equivalent",
+   "reason": "Byte 76 of the 80-byte WS-FILE-ERROR-MESSAGE is in its trailing space filler, and the screen field pads with spaces.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "9f90ef0ee9",
+   "op": "CON",
+   "line": 8227,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1148_ACUP_OLD_DETAILS.storage(), f1148_ACUP_OLD_DETAILS.offset() + 72, 12, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1148_ACUP_OLD_DETAILS.storage(), f1148_ACUP_OLD_DETAILS.offset() + 73, 12, false), CS);",
+   "verdict": "equivalent",
+   "reason": "9500-STORE-FETCHED-DATA moves ACCT-CURR-CYC-CREDIT into ACUP-OLD-CURR-CYC-CREDIT unconditionally (COACTUPC line 3827), overwriting what the INITIALIZE left.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
    "id": "a38a594123",
    "op": "AOR",
    "line": 8462,
@@ -761,6 +1118,40 @@
    "reason": "`.offset() + 0` became `.offset() - 0`: the same offset (zero-offset)",
    "tried": [
     "zero-offset"
+   ]
+  },
+  {
+   "id": "5eac184757",
+   "op": "DEL",
+   "line": 8466,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f177_ACCT_UPDATE_RECORD.storage(), f177_ACCT_UPDATE_RECORD.offset() + 36, 12, 2, true, false, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f177_ACCT_UPDATE_RECORD.storage(), f177_ACCT_UPDATE_RECORD.offset() + 36, 12, 2, true, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "9600-WRITE-PROCESSING moves the cash credit limit into ACCT-UPDATE-RECORD unconditionally (COACTUPC line 3968), overwriting the deleted ZEROS.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "695bad7ee3",
+   "op": "LIT",
+   "line": 9294,
+   "before": "private boolean isValidUsStateZipCd2Combo() { return (f261_US_STATE_AND_FIRST_ZIP2.equals(\"AA34\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE90\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE91\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE92\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE93\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE94\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE95\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE97\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE98\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AK99\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AL35\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AL36\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AP96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AR71\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AR72\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AS96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AZ85\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AZ86\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA90\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA91\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA92\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA93\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA94\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA95\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CO80\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CO81\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT60\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT61\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT62\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT63\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT64\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT65\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT66\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT67\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT68\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT69\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"DC20\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"DC56\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"DC88\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"DE19\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"FL32\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"FL33\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"FL34\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"FM96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"GA30\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"GA31\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"GA39\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"GU96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"HI96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IA50\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IA51\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IA52\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ID83\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IL60\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IL61\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IL62\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IN46\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IN47\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"KS66\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"KS67\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"KY40\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"KY41\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"KY42\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"LA70\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"LA71\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA10\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA11\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA12\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA13\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA14\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA15\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA16\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA17\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA18\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA19\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA20\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA21\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA22\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA23\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA24\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA25\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA26\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA27\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA55\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MD20\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MD21\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME39\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME40\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME41\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME42\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME43\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME44\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME45\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME46\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME47\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME48\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME49\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MH96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MI48\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MI49\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MN55\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MN56\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MO63\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MO64\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MO65\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MO72\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MP96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MS38\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MS39\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MT59\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NC27\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NC28\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ND58\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NE68\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NE69\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH30\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH31\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH32\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH33\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH34\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH35\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH36\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH37\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH38\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ70\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ71\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ72\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ73\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ74\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ75\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ76\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ77\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ78\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ79\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ80\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ81\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ82\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ83\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ84\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ85\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ86\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ87\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ88\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ89\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NM87\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NM88\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NV88\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NV89\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY50\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY54\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY63\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY10\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY11\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY12\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY13\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY14\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OH43\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OH44\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OH45\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OK73\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OK74\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OR97\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PA15\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PA16\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PA17\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PA18\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PA19\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR60\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR61\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR62\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR63\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR64\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR65\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR66\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR67\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR68\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR69\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR70\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR71\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR72\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR73\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR74\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR75\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR76\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR77\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR78\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR79\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR90\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR91\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR92\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR93\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR94\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR95\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR97\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR98\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PW96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"RI28\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"RI29\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"SC29\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"SD57\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TN37\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TN38\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX73\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX75\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX76\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX77\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX78\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX79\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX88\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"UT84\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VA20\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VA22\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VA23\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VA24\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VI80\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VI82\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VI83\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VI84\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VI85\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT50\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT51\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT52\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT53\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT54\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT56\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT57\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT58\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT59\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WA98\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WA99\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WI53\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WI54\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WV24\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WV25\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WV26\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WY82\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WY83\")); }",
+   "after": "private boolean isValidUsStateZipCd2Combo() { return (f261_US_STATE_AND_FIRST_ZIP2.equals(\"AA34\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE90\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE91\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE92\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE93\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE94\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE95\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE97\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AE98\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AK99\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AL35\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AL36\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AP96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AR71\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AR72\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AS96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AZ85\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"AZ86\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA90\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA91\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA92\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA93\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA94\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA95\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CA96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CO80\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CO81\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT60\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT61\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT62\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT63\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT64\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT65\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT66\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT67\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT68\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"CT69\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"DC20\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"DC56\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"DC88\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"DE19\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"FL32\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"FL33\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"FL34\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"FM96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"GA30\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"GA31\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"GA39\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"GU96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"HI96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IA50\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IA51\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IA52\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ID83\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IL60\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IL61\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IL62\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IN46\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"IN47\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"KS66\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"KS67\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"KY40\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"KY41\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"KY42\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"LA70\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"LA71\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA10\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA11\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA12\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA13\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA14\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA15\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA16\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA17\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA18\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA19\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA20\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA21\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA22\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA23\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA24\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA25\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA26\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA27\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MA55\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MD20\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MD21\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME39\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME40\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME41\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME42\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME43\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME44\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME45\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME46\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME47\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME48\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ME49\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MH96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MI48\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MI49\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MN55\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MN56\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MO63\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MO64\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MO65\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MO72\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MP96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MS38\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MS39\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"MT59\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NC27\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NC28\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"ND58\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NE68\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NE69\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH30\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH31\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH32\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH33\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH34\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH35\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH36\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH37\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NH38\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ70\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ71\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ72\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ73\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ74\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ75\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ76\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ77\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ78\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ79\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ80\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ81\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ82\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ83\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ84\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ85\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ86\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ87\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ88\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NJ89\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NM87\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NM88\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NV88\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NV89\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY50\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY54\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY63\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY10\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY11\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY12\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY13\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"NY14\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OH43\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OH44\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OH45\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OK73\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OK74\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"OR97\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PA15\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PA16\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PA17\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PA18\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PA19\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR60\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR61\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR62\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR63\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR64\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR65\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR66\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR67\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR68\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR69\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR70\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR71\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR72\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR73\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR74\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR75\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR76\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR77\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR78\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR79\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR90\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR91\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR92\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR93\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR94\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR95\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR97\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"PR98\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"XW96\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"RI28\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"RI29\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"SC29\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"SD57\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TN37\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TN38\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX73\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX75\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX76\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX77\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX78\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX79\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"TX88\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"UT84\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VA20\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VA22\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VA23\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VA24\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VI80\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VI82\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VI83\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VI84\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VI85\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT50\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT51\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT52\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT53\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT54\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT56\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT57\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT58\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"VT59\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WA98\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WA99\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WI53\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WI54\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WV24\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WV25\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WV26\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WY82\") || f261_US_STATE_AND_FIRST_ZIP2.equals(\"WY83\")); }",
+   "verdict": "unreachable",
+   "reason": "isValidUsStateCode's list has no PW (AL..WY, DC, AS, GU, MP, PR, VI), and the state-zip check runs only for a valid state, so the PW96 comparison is never true.",
+   "tried": [
+    "account-read-ioerr",
+    "card-list-entry-again",
+    "done-full-details-starts-over",
+    "middle-name-all-digits",
+    "pf21-acts-as-enter",
+    "pf22-acts-as-enter"
    ]
   }
  ]

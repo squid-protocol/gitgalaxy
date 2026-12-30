@@ -19,6 +19,12 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
 )
 
+# #12571: page text is code to the literal shield, so an attribute rule must check that it sits inside an open tag.
+# Goes between the attribute's name and its `=`: from there the tag's `>` must come before any `<`. A quoted value is
+# skipped whole (it may hold either), and a template's `<%`/`<?` does not end the tag. Possessive and bounded: linear.
+# Limit: text followed by a bare `>` (`&lt;script src="x">`) still reads as a tag.
+_IN_OPEN_TAG = r"(?=(?:[^<>=]++|=[ \t\n\r\f]*+(?:\"[^\"]*\"|'[^']*')?|<[%?]){0,400}+>)"
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Modern HTML Living Standard (2025) & Web Components",
@@ -148,7 +154,9 @@ DEFINITION: dict[str, Any] = {
         # (self-delimiting on the closing quote).
         # #12170: a bare `sandbox` is the strictest form; an `onerror=` handler is an installed failure handler. `sandbox` stays off prose.
         "safety": re.compile(
-            r"<iframe\b[^>]{0,1000}?[ \t\n\r\f]sandbox(?=[ \t\n\r\f/>])|\bonerror=(?:\"[^\"]*\"|'[^']*')|\b(?:required|readonly|disabled)\b|pattern=(?:\"[^\"]*\"|'[^']*')|sandbox=(?:\"[^\"]*\"|'[^']*')|rel=(?:\"noopener(?: noreferrer)?\"|'noopener(?: noreferrer)?')"
+            r"<iframe\b[^>]{0,1000}?[ \t\n\r\f]sandbox(?=[ \t\n\r\f/>])|\bonerror"
+            + _IN_OPEN_TAG
+            + r"=(?:\"[^\"]*\"|'[^']*')|\b(?:required|readonly|disabled)\b|pattern=(?:\"[^\"]*\"|'[^']*')|sandbox=(?:\"[^\"]*\"|'[^']*')|rel=(?:\"noopener(?: noreferrer)?\"|'noopener(?: noreferrer)?')"
             r"|integrity=(?:\"[^\"]*\"|'[^']*')|<meta\s+http-equiv=(?:\"Content-Security-Policy\"|'Content-Security-Policy')",
             re.I,
         ),
@@ -159,7 +167,11 @@ DEFINITION: dict[str, Any] = {
             r"<form\b[^>]{0,1000}?[ \t\n\r\f]novalidate(?=[ \t\n\r\f/>=])"
             r"|<(?:button|input)\b[^>]{0,1000}?[ \t\n\r\f]formnovalidate(?=[ \t\n\r\f/>=])"
             r"|\{\{[^{}\n]{1,300}?\|[ \t]*safe[ \t]*(?=[|}-])|\{%-?[ \t]*autoescape[ \t]+(?:off|false)\b|\bv-html=|\[innerHTML\]="
-            r"|target=(?:\"_blank\"|'_blank')(?!\s+rel=(?:\"noopener\"|'noopener'))|href=(?:\"javascript:[^\"]*\"|'javascript:[^']*')|on[a-z]+=(?:\"[^\"]*(?:eval\(|document\.write\()|'[^']*(?:eval\(|document\.write\()')",
+            r"|target=(?:\"_blank\"|'_blank')(?!\s+rel=(?:\"noopener\"|'noopener'))|href"
+            + _IN_OPEN_TAG
+            + r"=(?:\"javascript:[^\"]*\"|'javascript:[^']*')|on[a-z]+"
+            + _IN_OPEN_TAG
+            + r"=(?:\"[^\"]*(?:eval\(|document\.write\()|'[^']*(?:eval\(|document\.write\()')",
             re.I,
         ),
         # 8. danger (High-Risk Execution / System Calls)
@@ -179,7 +191,7 @@ DEFINITION: dict[str, Any] = {
         # separately (and correctly) counts the enclosing `<iframe>` itself -- an iframe
         # carrying `srcdoc` is legitimately both an I/O boundary AND a high-risk
         # execution surface, not a double-count of the same thing.
-        "high_risk_execution": re.compile(r"\bsrcdoc=(?:\"[^\"]*\"|'[^']*')", re.I),
+        "high_risk_execution": re.compile(r"\bsrcdoc" + _IN_OPEN_TAG + r"=(?:\"[^\"]*\"|'[^']*')", re.I),
         # 9. io (I/O & Network Boundaries)
         # Hyperlink navigation and resource fetching. (The core of the Web).
         # BUG FIX (#2645 follow-on): an <iframe> carrying `srcdoc` fetches
@@ -191,7 +203,7 @@ DEFINITION: dict[str, Any] = {
         # (`<iframe src=...>`) is unaffected, and an explicit src= attribute
         # still counts through the attribute alternative either way.
         "io": re.compile(
-            r"\b(?:src|href|action|poster|data)=(?:\"[^\"]*\"|'[^']*')"
+            r"\b(?:src|href|action|poster|data)" + _IN_OPEN_TAG + r"=(?:\"[^\"]*\"|'[^']*')"
             r"|<(?:a|form|audio|video|object|embed|source|track|img)(?=[ \t\n\r\f/>])"
             r"|<iframe(?![^>]*\bsrcdoc=)(?=[ \t\n\r\f/>])",
             re.I,
@@ -283,7 +295,7 @@ DEFINITION: dict[str, Any] = {
         # old pattern. Dropped the semicolon requirement; presence of
         # any inline style attribute is the actual intent here.
         "reflection_metaprogramming": re.compile(
-            r"style=(?:\"[^\"]*\"|'[^']*')|\bon[a-z]+=(?:\"[^\"]*\"|'[^']*')", re.I
+            r"style=(?:\"[^\"]*\"|'[^']*')|\bon[a-z]+" + _IN_OPEN_TAG + r"=(?:\"[^\"]*\"|'[^']*')", re.I
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(
@@ -353,7 +365,9 @@ DEFINITION: dict[str, Any] = {
         # Ad-hoc debug statements in scripts.
         # #12170: an inline handler's value is a string to the literal mask, so that arm opens at the attribute.
         "debug_prints": re.compile(
-            r"\bon[a-z]{1,30}=[\"'][^\"'<>]{0,200}?\b(?:alert|confirm|prompt|console\.(?:log|error|warn|dir|trace|info))\s*\("
+            r"\bon[a-z]{1,30}"
+            + _IN_OPEN_TAG
+            + r"=[\"'][^\"'<>]{0,200}?\b(?:alert|confirm|prompt|console\.(?:log|error|warn|dir|trace|info))\s*\("
             r"|\b(?:document\.write|alert|confirm|prompt|console\.(?:log|error|warn|dir|trace|info))\s*\(",
             re.I,
         ),
@@ -391,7 +405,9 @@ DEFINITION: dict[str, Any] = {
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
         # Event sinks waiting for state broadcast.
-        "listeners": re.compile(r"\b(?:hx-trigger|v-on:|addEventListener)\b|@[a-z]+=|\bon[a-z]+=", re.I),
+        "listeners": re.compile(
+            r"\b(?:hx-trigger|v-on:|addEventListener)\b|@[a-z]+=|\bon[a-z]+" + _IN_OPEN_TAG + r"=", re.I
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(?:data-skip|data-ignore|test-skip)\b", re.I),
     },

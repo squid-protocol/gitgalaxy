@@ -210,7 +210,7 @@
       "assembly/bootos/os.asm": 2.103
     },
     "assembly/cosmopolitan": {
-      "assembly/cosmopolitan/BUILD.mk": -0.466,
+      "assembly/cosmopolitan/BUILD.mk": 0.139,
       "assembly/cosmopolitan/ape.S": 0.218,
       "assembly/cosmopolitan/loader.c": 0.088,
       "assembly/cosmopolitan/notice.inc": 0.0,
@@ -528,7 +528,7 @@
       "c/cosmopolitan_intrin/countbits.c": -1.177
     },
     "c/cpython": {
-      "c/cpython/Makefile.pre.in": 0.958,
+      "c/cpython/Makefile.pre.in": 0.945,
       "c/cpython/ceval.c": -0.922,
       "c/cpython/compile.c": -2.062,
       "c/cpython/dictobject.c": -0.635,
@@ -3007,24 +3007,24 @@
       "makefile/SOURCES.md": 0.0
     },
     "makefile/cosmopolitan_build_mk": {
-      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": -0.491,
-      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": -0.021,
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 0.099,
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": -0.121,
       "makefile/cosmopolitan_build_mk/net_BUILD.mk": 0.0,
-      "makefile/cosmopolitan_build_mk/test_BUILD.mk": -0.338,
-      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": -0.433,
-      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": -0.425
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": -0.412,
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": -0.441,
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": -0.472
     },
     "makefile/freebsd": {
       "makefile/freebsd/COPYRIGHT": 0.0,
-      "makefile/freebsd/Makefile": -0.384
+      "makefile/freebsd/Makefile": -0.21
     },
     "makefile/micropython_make": {
       "makefile/micropython_make/docs_Makefile": 0.0,
-      "makefile/micropython_make/extmod_extmod.mk": 0.168,
-      "makefile/micropython_make/py_dynruntime.mk": 1.608,
+      "makefile/micropython_make/extmod_extmod.mk": -0.008,
+      "makefile/micropython_make/py_dynruntime.mk": -0.219,
       "makefile/micropython_make/py_mkenv.mk": -1.018,
-      "makefile/micropython_make/py_mkrules.mk": 2.622,
-      "makefile/micropython_make/py_py.mk": -0.455
+      "makefile/micropython_make/py_mkrules.mk": 1.096,
+      "makefile/micropython_make/py_py.mk": 1.027
     },
     "markdown": {
       "markdown/SOURCES.md": 0.0

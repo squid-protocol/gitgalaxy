@@ -1261,6 +1261,39 @@ def _objc_is_no_type_declaration(node: Any) -> bool:
     return node.child_by_field_name("body") is None
 
 
+# Make's special targets that configure make itself and open no recipe of their own (GNU make manual, "Special Built-in
+# Target Names"; the last five are BSD make's). `.PHONY: clean` declares something about `clean`; it defines nothing.
+_MAKE_DECLARATION_TARGETS = frozenset(
+    (
+        ".PHONY .POSIX .SECONDARY .PRECIOUS .DELETE_ON_ERROR .KEEP_STATE .NOTPARALLEL .WAIT .SILENT "
+        ".EXPORT_ALL_VARIABLES .IGNORE .SUFFIXES .DEFAULT .INTERMEDIATE .NOTINTERMEDIATE .LOW_RESOLUTION_TIME "
+        ".ONESHELL .SECONDEXPANSION .PATH .MAIN .ORDER .OBJDIR .NOPATH"
+    ).split()
+)
+_MAKE_TARGET_VARIABLE = re.compile(
+    r"\s*::?(?:\s|\\\n)*(?:(?:private|override|export)(?:\s|\\\n)+)*[\w.-]+[ \t]*(?:[+?!]|:{1,3})?="
+)
+
+
+def _make_rule_name(node: Any) -> str | None:
+    """The first target of a make rule, as written: a literal, or one built from variables (`$(BUILD)/%.o`).
+
+    None for a declaration target (`.PHONY:`), and for a target-specific variable the grammar misreads as a rule
+    (`x.o: private CFLAGS += -Os`; without `private` it parses as the variable_assignment it is)."""
+    targets = next((c for c in node.children if c.type == "targets"), None)
+    if targets is None or not targets.named_children:
+        return None
+    name = targets.named_children[0].text.decode("utf8")
+    if name in _MAKE_DECLARATION_TARGETS:
+        return None
+    # The misread can end the rule node before the `=`, so read on to the end of the logical line.
+    root = node
+    while root.parent is not None:
+        root = root.parent
+    after = root.text[targets.end_byte - root.start_byte :][:2000].decode("utf8", "replace")
+    return None if _MAKE_TARGET_VARIABLE.match(after) else name
+
+
 def _get_node_name(node: Any) -> str | None:
     if node.type == "primaryTypeDef":
         return _nim_type_name(node)
@@ -1488,16 +1521,9 @@ def _get_node_name(node: Any) -> str | None:
             if child.type == "type_name":
                 return child.text.decode("utf8")
 
-    # tree-sitter-make's "rule" node has no name field at all -- a rule can list multiple
-    # space-separated targets ("a b c: deps"), so take the first the same way GitGalaxy's own
-    # regex only captures the first target in a multi-target rule line.
+    # tree-sitter-make's "rule" node has no name field: see _make_rule_name.
     if node.type == "rule":
-        for child in node.children:
-            if child.type == "targets":
-                for grandchild in child.children:
-                    if grandchild.type == "word":
-                        return grandchild.text.decode("utf8")
-                break
+        return _make_rule_name(node)
 
     # #1313: css's at-rule statement nodes (media_statement/supports_statement/
     # keyframes_statement/the generic "at_rule" bucket) have no "name" field -- the closest

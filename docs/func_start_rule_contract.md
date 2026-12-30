@@ -151,3 +151,15 @@ runs to the next called label or EOF, because `goto :eof` is not in the shared
 terminator vocabulary. A label reached only from another script
 (`call other.bat :label` trampolines) is not a unit.
 
+## Update: makefile — 2026-12-29
+
+A make rule is counted once, under its first target, whether the name is literal (`clean:`) or built from variables
+(`$(BUILD)/%.o: %.c`). Not counted, because none of them defines a recipe:
+
+- a declaration target (`.PHONY:`, `.SUFFIXES:`, BSD's `.PATH:`);
+- a target-specific variable (`x.o: CFLAGS += -Os`);
+- a `define` template's placeholder (`$(1): $(2)`).
+
+The tree-sitter reader in `tree_sitter_accuracy_audit.py` follows the same definition. Before, it dropped every
+variable-named rule and counted `.PHONY`, so the published 42.9% recall (12 of 28) compared two wrong counts. Against the
+corrected 68 rules the old engine found 11; it now finds 68, and Universal Ctags finds the same 68.

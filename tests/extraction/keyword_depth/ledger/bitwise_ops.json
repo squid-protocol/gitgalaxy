@@ -329,7 +329,7 @@
    "writer": "gemini-4-neon-high",
    "found": 11,
    "total": 19,
-   "pr": 0,
+   "pr": 12566,
    "rules_sha": "321e356468",
    "set_sha256": "5da2613e1dea232e893f0d5ffe561856a115146181cfe0381817144561615b78",
    "note": "COBOL, Db2 SQL and REXX. Score of the rules as on main; 22 of 22 lookalikes left alone. 19 of 19 after the rule changes, no lookalike counted. The author labelled 10 library routine calls (CBL_*, CEESI*, UTL_RAW) as sites; the 2026-12-28 ruling (operator position only) makes them lookalikes. The V2 inventory was committed before the set was opened; the ARexx single-bit built-ins were added to it from the misses, after checking their documentation."

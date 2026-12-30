@@ -207,6 +207,10 @@ def test_the_hub_column_and_panel_render(tmp_path):
     assert "| java | 100.0% / 100.0%" in md and md.count("| not measured |") >= 1
     svg = gcc.render_svg(data, languages, hubs=hubs)
     assert "Hub agreement" in svg and "hubs 2 of 3 languages" in svg and ">overlap@10<" in svg
+    assert ">packages<" not in svg
+    by_package = {"go": gcc.HubCell(1.0, 1.0, 1, "packages")}
+    assert "(repos=1, small n, packages)" in gcc.render_markdown(data, languages, by_package)
+    assert ">packages<" in gcc.render_svg(data, languages, hubs=by_package)
     assert "Hub agreement" not in gcc.render_svg(data, languages)  # without hubs the chart is as before
 
 

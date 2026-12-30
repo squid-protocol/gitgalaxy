@@ -10,12 +10,18 @@ Group taxonomy: not yet fixed (V1).
 
 ## Rounds
 
-None yet.
+| date | kind | writer | score | rules before | PR |
+|---|---|---|---|---|---|
+| 2026-12-29 | hidden | gemini-4-neon-high | 5/25 (20%) | 5/25 (20%) | 12484 |
 
 ## Cells
 
-| language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
-|---|---:|---|---:|---:|---:|---:|---:|
-| javascript | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| typescript | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+`hidden look` is the cell's own first look: forms found, and lookalikes wrongly counted. `family` means only the family's total was kept.
+
+| language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| javascript | 1 | V4~ | 1/9 | 0/4 | 14 | 13 | 19 | 8 | 16 |
+| python | 1 | V4~ | 1/8 | 0/4 | 14 | 12 | 18 | 8 | 15 |
+| typescript | 3 | V4~ | 3/8 | 0/3 | 14 | 11 | 18 | 7 | 13 |
+
+78 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/llm_api.json`.

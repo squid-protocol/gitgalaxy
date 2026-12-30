@@ -14,9 +14,11 @@ None yet.
 
 ## Cells
 
-| language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
-|---|---:|---|---:|---:|---:|---:|---:|
-| ada | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| easytrieve | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| solidity | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| yaml | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+`hidden look` is the cell's own first look: forms found, and lookalikes wrongly counted. `family` means only the family's total was kept.
+
+| language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| ada | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| easytrieve | 2 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| solidity | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| yaml | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |

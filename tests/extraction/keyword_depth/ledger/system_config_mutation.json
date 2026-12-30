@@ -2,6 +2,55 @@
  "family": "system_config_mutation",
  "child_issue": 12215,
  "taxonomy": null,
- "rounds": [],
+ "rounds": [
+  {
+   "id": "system_config_mutation-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 2,
+   "total": 10,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "jcl": [
+     2,
+     10,
+     0,
+     3
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 3 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "system_config_mutation-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 11,
+   "total": 19,
+   "old_found": 5,
+   "old_total": 19,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "csd": [
+     6,
+     9,
+     0,
+     4
+    ],
+    "jcl": [
+     5,
+     10,
+     1,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 1 of 8 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  }
+ ],
  "cells": {}
 }

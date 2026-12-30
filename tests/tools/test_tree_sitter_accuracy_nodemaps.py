@@ -15,7 +15,7 @@ ts = pytest.importorskip("tree_sitter_language_pack")
 
 def _functions(lang, source: str):
     """[(name, params)] for every node the language's map treats as a function and that has a name."""
-    tree = ts.get_parser(lang).parse(source.encode())
+    tree = ts.get_parser(audit.NODE_MAPS[lang]["ts_lang"]).parse(source.encode())
     types = audit.NODE_MAPS[lang]["func_node_types"]
     out = []
 
@@ -40,6 +40,15 @@ def test_every_new_language_is_mapped_and_no_longer_gitgalaxy_only():
     for lang in ("crystal", "erlang", "nim", "julia", "r", "fsharp"):
         assert lang in audit.NODE_MAPS
         assert lang not in audit._gg_only_langs()
+
+
+def test_make_names_rules_and_skips_declarations_and_target_variables():
+    src = (
+        ".PHONY: all\n.DELETE_ON_ERROR:\nall: x\n$(B)/%.o: %.c\n\tcc\nlib $(B)/l.a: y\n"
+        "$(addprefix $(B)/, a): h\nx.o: CFLAGS += -O\ny.o: private \\\n  CFLAGS += -O\nz: a\n"
+    )
+    names = [n for n, _ in _functions("makefile", src)]
+    assert names == ["all", "$(B)/%.o", "lib", "$(addprefix $(B)/, a)", "z"]
 
 
 def test_crystal_counts_def_not_abstract_and_counts_every_parameter_kind():

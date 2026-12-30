@@ -344,9 +344,9 @@
         "jobs": 17,
         "not_measured": 0,
         "tested": 17,
-        "no_hole": 13,
+        "no_hole": 14,
         "holes_by_kind": {
-          "build": 2,
+          "build": 1,
           "utility": 2
         },
         "flow_matches": 17,
@@ -354,7 +354,7 @@
           "modelled_tests": 2,
           "modelled_no_tests": 15
         },
-        "wired_both": 13
+        "wired_both": 14
       },
       "census_jobs": [
         "BDLDADD",
@@ -388,6 +388,7 @@
         "BDLDRST",
         "BDLDSET",
         "BDLDSYS",
+        "BDLDUT2",
         "BDLDUTIL"
       ],
       "wired_keys": [
@@ -403,6 +404,7 @@
         "estate/apps/BDLD/jcl/BDLDRST.jcl#0",
         "estate/apps/BDLD/jcl/BDLDSET.jcl#0",
         "estate/apps/BDLD/jcl/BDLDSYS.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDUT2.jcl#0",
         "estate/apps/BDLD/jcl/BDLDUTIL.jcl#0"
       ]
     },

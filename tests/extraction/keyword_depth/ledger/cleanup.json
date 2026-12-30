@@ -25,7 +25,21 @@
    "pr": "#12175",
    "rules_sha": null,
    "set_sha256": null,
-   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept.",
+   "langs": [
+    "python",
+    "javascript",
+    "java",
+    "go",
+    "rust",
+    "csharp",
+    "cpp",
+    "ruby",
+    "php",
+    "kotlin",
+    "swift",
+    "c"
+   ]
   },
   {
    "id": "cleanup-first-2026-12-28",
@@ -51,7 +65,333 @@
    "old_total": 49,
    "set_sha256": "ec504a8d3e4e5504fe6044c4b6866755e47f410ffe70353d7a4e475fca150d2b",
    "note": "One look after the freeze. Lookalikes left alone 19 of 20, new and old; the one counted is cleaner.register, which the committed case java-cleanup-first-09 expects to count.",
-   "pr": "#12442"
+   "pr": "#12442",
+   "cells": {
+    "csharp": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "go": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "java": [
+     10,
+     10,
+     1,
+     4
+    ],
+    "python": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "rust": [
+     9,
+     9,
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "id": "cleanup-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 11,
+   "total": 16,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     5,
+     6,
+     0,
+     2
+    ],
+    "jcl": [
+     6,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 6 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "cleanup-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 219,
+   "total": 251,
+   "old_found": 94,
+   "old_total": 251,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "abap": [
+     4,
+     5,
+     0,
+     2
+    ],
+    "ada": [
+     9,
+     9,
+     0,
+     3
+    ],
+    "apex": [
+     3,
+     5,
+     0,
+     4
+    ],
+    "clist": [
+     4,
+     6,
+     0,
+     3
+    ],
+    "cobol": [
+     7,
+     8,
+     0,
+     3
+    ],
+    "crystal": [
+     3,
+     4,
+     0,
+     4
+    ],
+    "dart": [
+     6,
+     7,
+     1,
+     3
+    ],
+    "db2_sql": [
+     3,
+     4,
+     0,
+     3
+    ],
+    "dockerfile": [
+     5,
+     5,
+     0,
+     3
+    ],
+    "elixir": [
+     8,
+     8,
+     0,
+     2
+    ],
+    "erlang": [
+     7,
+     7,
+     0,
+     3
+    ],
+    "fortran": [
+     4,
+     4,
+     0,
+     3
+    ],
+    "fsharp": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "groovy": [
+     5,
+     7,
+     0,
+     4
+    ],
+    "haskell": [
+     6,
+     7,
+     0,
+     3
+    ],
+    "hcl": [
+     0,
+     0,
+     2,
+     3
+    ],
+    "hlasm": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "html": [
+     5,
+     7,
+     0,
+     3
+    ],
+    "jcl": [
+     5,
+     6,
+     0,
+     3
+    ],
+    "julia": [
+     5,
+     6,
+     1,
+     2
+    ],
+    "livecode": [
+     5,
+     6,
+     0,
+     3
+    ],
+    "lua": [
+     3,
+     3,
+     1,
+     2
+    ],
+    "makefile": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "matlab": [
+     7,
+     7,
+     1,
+     4
+    ],
+    "nim": [
+     7,
+     7,
+     1,
+     2
+    ],
+    "objective-c": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "ocaml": [
+     6,
+     6,
+     0,
+     2
+    ],
+    "perl": [
+     5,
+     5,
+     0,
+     3
+    ],
+    "pli": [
+     5,
+     6,
+     0,
+     3
+    ],
+    "postgresql": [
+     6,
+     7,
+     0,
+     3
+    ],
+    "powershell": [
+     4,
+     6,
+     0,
+     3
+    ],
+    "r": [
+     5,
+     5,
+     0,
+     4
+    ],
+    "rexx": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "scala": [
+     4,
+     5,
+     0,
+     3
+    ],
+    "scheme": [
+     3,
+     5,
+     0,
+     4
+    ],
+    "shell": [
+     1,
+     2,
+     0,
+     2
+    ],
+    "solidity": [
+     1,
+     1,
+     0,
+     4
+    ],
+    "sqlite": [
+     3,
+     5,
+     0,
+     4
+    ],
+    "tcl": [
+     6,
+     6,
+     0,
+     3
+    ],
+    "typescript": [
+     7,
+     7,
+     0,
+     3
+    ],
+    "yaml": [
+     6,
+     8,
+     0,
+     4
+    ],
+    "zig": [
+     9,
+     9,
+     0,
+     3
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 7 of 132 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
  "cells": {}

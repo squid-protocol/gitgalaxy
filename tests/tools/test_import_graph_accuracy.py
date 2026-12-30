@@ -401,6 +401,46 @@ def test_score_group_records_hubs_with_one_edge_per_file_of_a_statement(tmp_path
     assert 0.0 <= r["hubs"]["overlap_at_k"] <= 1.0
 
 
+def _go_repo(tmp_path):
+    """12 two-file packages; package i is imported by every later package's a.go."""
+    files = {"go.mod": "module ex.com/m\n"}
+    for i in range(12):
+        imports = "".join(f'import "ex.com/m/p{j:02}"\n' for j in range(i))
+        files[f"p{i:02}/a.go"] = f"package p{i:02}\n{imports}"
+        files[f"p{i:02}/b.go"] = f"package p{i:02}\n"
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text)
+    return {rel: "go" for rel in files if rel.endswith(".go")}
+
+
+def test_go_hubs_are_ranked_over_packages_not_the_representative_file(tmp_path):
+    langs = _go_repo(tmp_path)
+    engine = {(f"p{i:02}/a.go", f"p{j:02}/b.go") for i in range(12) for j in range(i)}  # one file per package
+    r = iga.score_group(tmp_path, langs, engine, ("go",))["go"]
+    assert (r["correct"], r["found"]) == (r["edges"], r["imports"])
+    assert r["hubs"] == {"overlap_at_k": 1.0, "spearman": 1.0, "k": 10, "n": 12}
+    # the per-file graph reads the same correct edges as a disagreement
+    truth = {(s, d.replace("b.go", x)) for s, d in engine for x in ("a.go", "b.go")}
+    assert iga.hub_agreement(engine, truth, langs)["spearman"] < 0.9
+
+
+def test_go_hubs_still_drop_when_the_engine_links_the_wrong_package(tmp_path):
+    langs = _go_repo(tmp_path)
+    wrong = {(f"p{i:02}/a.go", f"p{11 - j:02}/b.go") for i in range(12) for j in range(i) if 11 - j != i}
+    assert iga.score_group(tmp_path, langs, wrong, ("go",))["go"]["hubs"]["spearman"] < 0.5
+
+
+def test_ocaml_hubs_join_an_interface_to_its_implementation():
+    nodes = [f"src/m{i:02}{ext}" for i in range(12) for ext in (".ml", ".mli")]
+    engine = {(f"src/m{i:02}.ml", f"src/m{j:02}.ml") for i in range(12) for j in range(i)}
+    truth = engine | {(s, d + "i") for s, d in engine}
+    h = iga.hub_agreement(engine, truth, nodes, lang="ocaml")
+    assert h == {"overlap_at_k": 1.0, "spearman": 1.0, "k": 10, "n": 12}
+    assert iga._hub_means([h], "ocaml")["hub_unit"] == "modules"
+    assert "hub_unit" not in iga._hub_means([h], "python")
+
+
 def test_regressions_ignore_hub_fields_and_old_baselines_still_load():
     base = {"python": {"imports": 100, "engine_edges": 90, "precision_pct": 90.0, "recall_pct": 60.0}}
     cur = {"python": {"precision_pct": 90.0, "recall_pct": 60.0, "hub_overlap_at_10": 0.0, "hub_spearman": -1.0}}

@@ -84,7 +84,8 @@ def test_bins_are_fixed_and_ordered():
 
 def test_cell_states():
     assert fvc.cell_state("go", "branch", DEFINED, CELLS, DECOYS)[0] == "scored"
-    assert fvc.cell_state("go", "telemetry", DEFINED, CELLS, DECOYS)[0] == "empty"  # scored, nothing to see
+    assert fvc.cell_state("go", "telemetry", DEFINED, CELLS)[0] == "empty"  # scored, nothing to see
+    assert fvc.cell_state("go", "telemetry", DEFINED, CELLS, DECOYS)[0] == "decoy"  # a parser with no score gives way
     assert fvc.cell_state("c", "io", DEFINED, CELLS, DECOYS)[0] == "decoy"  # no parser result, a decoy result
     assert fvc.cell_state("c", "io", DEFINED, CELLS)[0] == "untested"  # without the decoy section it is untested
     assert fvc.cell_state("zig", "io", DEFINED, CELLS, DECOYS)[0] == "na"  # the language has no rule for it
@@ -92,7 +93,7 @@ def test_cell_states():
 
 def test_summary_counts_every_cell_once_and_separates_the_evidence():
     s = fvc.summary(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS)
-    assert (s["scored"], s["empty"], s["decoy"], s["untested"], s["na"]) == (3, 1, 2, 0, 3)
+    assert (s["scored"], s["empty"], s["decoy"], s["untested"], s["na"]) == (3, 0, 3, 0, 3)
     assert s["scored"] + s["empty"] + s["decoy"] + s["untested"] + s["na"] == len(FAMILIES) * len(LANGUAGES)
     assert s["defined"] == 6
     assert s["decoy_only"] == 3  # c/io and zig/branch, plus go/telemetry (parser saw nothing, the decoy test ran)
@@ -113,11 +114,11 @@ def test_summary_figure_says_how_much_and_how_well_in_numbers():
     assert svg.startswith("<svg") and svg.rstrip().endswith("</svg>")
     assert "Keyword families: how much is checked, and how well" in svg
     assert (
-        "6 rules defined: 3 measured against a parser (2 languages), 0 planted test (SOP-004), 0 decoy test only (SOP-002), 3 untested or first-pass."
+        "6 rules defined: 3 measured against a parser (2 languages), 0 planted test (SOP-004), 0 blind set (SOP-003), 0 decoy test only (SOP-002), 3 untested or first-pass."
         in svg
     )
     assert (
-        "In a comment: ignored" not in svg and "Test rigor, lowest to highest:" in svg
+        "In a comment: ignored" not in svg and "What a cell shows, lowest to highest" in svg
     )  # decoy rates left the README figure (2026-11-27)
     assert "In a string literal: counted" not in svg and "Grey, SOP-002 decoy test" in svg
     assert "family_validity_matrix.svg" in svg  # points at the maintainer matrix
@@ -157,8 +158,8 @@ def test_matrix_has_no_dots_no_rainbow_and_names_every_state():
         "decoy test only (SOP-001 first-pass, SOP-002 spec-grade): grey",
         "parser: construct never seen",
         "N/A: no rule",
-        "planted-construct test (SOP-004), more rigorous: light green",
-        "Light green, SOP-004 planted-construct test (more rigorous)",
+        "planted-construct test (SOP-004), light green",
+        "Light green, SOP-004 planted-construct test:",
     ):
         assert label in svg
     assert 'class="dg"' not in svg and "green dot" not in svg
@@ -281,7 +282,7 @@ def test_the_readme_figure_shows_no_decoy_rates_only_the_ladder_key():
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, decoys)
     assert "In a comment: ignored" not in svg and "In a string literal: counted" not in svg
     assert "Grey, SOP-002 decoy test: a keyword planted in a comment, string or identifier is handled" in svg
-    assert "Light green, SOP-004 planted-construct test (more rigorous)" in svg
+    assert "Light green, SOP-004 planted-construct test:" in svg
     assert "Blue, parser: scored against a real parser" in svg
 
 
@@ -375,8 +376,8 @@ def test_a_planted_cell_ranks_between_the_parser_and_the_decoy():
 def test_summary_counts_planted_cells_once_and_apart_from_the_decoys():
     s = fvc.summary(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)
     assert (
-        s["planted"] == 1 and s["planted_only"] == 1 and s["decoy"] == 1
-    )  # c/io is planted, zig/branch is still decoy
+        s["planted"] == 1 and s["planted_only"] == 1 and s["decoy"] == 2
+    )  # c/io is planted, zig/branch and go/telemetry are decoy
     assert s["decoy_only"] == 2  # zig/branch and go/telemetry
     assert s["scored"] + s["decoy_only"] + s["planted_only"] + s["untested_any"] == s["defined"]
     assert s["scored"] + s["empty"] + s["decoy"] + s["untested"] + s["na"] + s["planted"] == len(FAMILIES) * len(
@@ -426,15 +427,12 @@ def test_the_matrix_draws_planted_cells_and_names_the_tier():
     assert f'fill="{PLANTED_COLOR}"' in svg and "SOP-004" in svg and "1 planted-construct test (SOP-004)" in svg
 
 
-def test_a_parser_cell_with_a_planted_score_shows_both_numbers_the_planted_one_starred():
+def test_a_parser_cell_shows_only_the_parser_number():
     planted = {"go": {"branch": {**PLANTED["c"]["io"], "score": 0.77, "side": "R"}}}
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, planted)
-    assert ">98</text>" in svg and ">77*</text>" in svg  # the parser number, then the planted number with its asterisk
-    assert 'class="plantd"' in svg and "Green strip with * under a parser number" in svg
-    plain = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS)
     assert (
-        "*</text>" not in plain and 'class="plantd"' not in plain.split("</style>")[1]
-    )  # no planted score, no strip, rows keep their height
+        ">98</text>" in svg and ">77" not in svg
+    )  # owner ruling 2026-12-29: one result per cell; the matrix card keeps the rest
     assert (
         fvc.cell_state("go", "branch", DEFINED, CELLS, DECOYS, planted)[0] == "scored"
     )  # the parser still owns the cell
@@ -487,7 +485,7 @@ def test_the_readme_figure_does_not_carry_hover_css():
     assert "hover" not in svg.lower() and 'class="card"' not in svg
 
 
-def test_model_judged_cells_rank_under_a_planted_test_and_stay_grey_until_quotable():
+def test_model_judged_cells_rank_under_a_parser_and_stay_grey_until_quotable():
     lang, fam = LANGUAGES[-1], FAMILIES[-1].key
     thin = {"n": 12, "real": 3, "corrected_precision": 0.29, "range95": [0.09, 0.53], "audit": "run"}
     full = thin | {"n": 30, "real": 27, "corrected_precision": 0.86, "audit": "language"}
@@ -496,14 +494,20 @@ def test_model_judged_cells_rank_under_a_planted_test_and_stay_grey_until_quotab
     assert (fvc.model_pct(thin), fvc.model_pct(full)) == (25, 86)  # raw share when thin, audit-corrected when quotable
     model = {lang: {fam: thin}}
     assert fvc.cell_state(lang, fam, DEFINED, {}, {}, {}, model)[0] == "model"
-    assert fvc.cell_state(lang, fam, DEFINED, {}, {}, {lang: {fam: {}}}, model)[0] == "planted"
+    assert fvc.cell_state(lang, fam, DEFINED, {}, {}, {lang: {fam: {}}}, model)[0] == "model"
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, model=model)
     assert ">3/12</text>" in svg and "indicative only" in svg
     assert (
         fvc.summary(FAMILIES, LANGUAGES, DEFINED, {}, model=model)["model_only"] == 0
     )  # thin: shown, not counted as tested
     dec = {lang: {fam: {}}}
-    assert fvc.cell_state(lang, fam, DEFINED, {}, dec, {}, model)[0] == "decoy"  # thin never replaces a decoy result
+    assert fvc.cell_state(lang, fam, DEFINED, {}, dec, {}, model)[0] == "model"
+    s = fvc.summary(FAMILIES, [lang], {lang: {fam}}, {}, dec, model=model)
+    assert (s["decoy_only"], s["model_only"], s["tested"]) == (
+        1,
+        0,
+        1,
+    )  # thin: shown, but counted as the decoy test it also has
     assert fvc.cell_state(lang, fam, DEFINED, {}, dec, {}, {lang: {fam: full}})[0] == "model"
     assert "model-judged" in fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, model=model)
 
@@ -537,6 +541,48 @@ def test_a_predicted_rating_gives_way_to_a_planted_test():
     assert svg.count('class="pm"') == 2  # only the legend
 
 
+def _blind(found, total, false=0, counts=True):
+    row = {"found": found, "total": total, "date": "2026-12-29", "writer": "w"}
+    return {**row, "counts": [found, total, false, 4] if counts else None}
+
+
+def test_a_cell_shows_the_first_result_it_has():
+    # owner ruling 2026-12-29: parser, SOP-005, SOP-004, SOP-003, SOP-002, then nothing
+    tiers = [{"c": {"io": {}}} for _ in range(4)]  # model, planted, blind, decoys
+    names = ["model", "planted", "blind", "decoy"]
+    for k, name in enumerate(names):
+        model, planted, blind, decoys = [row if i >= k else {} for i, row in enumerate(tiers)]
+        assert fvc.cell_state("c", "io", DEFINED, {}, decoys, planted, model, blind)[0] == name
+    model, planted, blind, decoys = tiers
+    parser = {"c": {"io": _cell(0.9, 0.9)}}
+    assert fvc.cell_state("c", "io", DEFINED, parser, decoys, planted, model, blind)[0] == "scored"
+    never_seen = {"c": {"io": _cell(None, None, "no-instances", n_oracle=0, n_family=0)}}
+    assert (
+        fvc.cell_state("c", "io", DEFINED, never_seen, {}, {}, {}, blind)[0] == "blind"
+    )  # a parser with no score gives way
+
+
+def test_a_blind_score_is_the_weaker_side():
+    assert fvc.blind_score(_blind(6, 8)) == 0.75
+    assert fvc.blind_score(_blind(6, 6, false=2)) == 0.75
+    assert fvc.blind_score(_blind(0, 6)) == 0.0
+    assert fvc.blind_score(_blind(9, 10, counts=False)) == 0.9
+
+
+def test_blind_cells_are_drawn_and_counted():
+    blind = {"c": {"io": _blind(3, 4)}}
+    svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, blind=blind)
+    assert (
+        ">75</text>" in svg
+        and "3 of 4 forms found, 0 of 4 lookalikes counted" in svg
+        and "1 blind set (SOP-003)" in svg
+    )
+    assert 'font-style="italic">75' not in svg
+    total = {"c": {"io": _blind(3, 4, counts=False)}}
+    assert 'font-style="italic">75' in fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, blind=total)
+    assert "BLIND SET" in fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, blind=blind)
+
+
 def test_the_published_charts_carry_every_sop():
     """The page builder must pass the planted, model-judged and predicted rows: SOP-004 and SOP-005 were once left out of the published charts."""
     import generated_docs
@@ -546,6 +592,8 @@ def test_the_published_charts_carry_every_sop():
     matrix = generated_docs.PAGES["docs/self_scan/family_validity_matrix.svg"]()
     if baseline.get("planted"):
         assert "planted-construct test (SOP-004): recall" in summary
+    assert "blind set (SOP-003):" in summary and "BLIND SET" in matrix
+    if baseline.get("planted"):
         assert "PLANTED TEST" in matrix
     if baseline.get("model_judged"):
         assert "model-judged audit (SOP-005)" in summary

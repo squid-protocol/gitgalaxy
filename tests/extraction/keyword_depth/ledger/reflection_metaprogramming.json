@@ -362,7 +362,7 @@
    "total": 30,
    "old_found": 5,
    "old_total": 30,
-   "pr": 0,
+   "pr": 12524,
    "rules_sha": "e610fe779f",
    "set_sha256": "2d91ae9262d7f40068c3fb4ba785b022b2e3103dd69d91156925c6b4fbb1e235",
    "note": "A second blind round for cobol, pli, hlasm, rexx and db2_sql, after #12484 spent its sets: the rules were frozen at rules_sha before this look. The writer was told that compile-time forms and EXEC CICS/SQL/DLI are not items.",

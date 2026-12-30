@@ -14,7 +14,7 @@ Group taxonomy: not yet fixed (V1).
 |---|---|---|---|---|---|
 | 2026-12-26 | hidden | gemini-4-neon-high | 98/110 (89%) | 43/110 (39%) | #12178 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 231/297 (77%) | 108/297 (36%) | 12484 |
-| 2026-12-29 | hidden | gemini-helium-medium | 23/30 (76%) | 5/30 (16%) | - |
+| 2026-12-29 | hidden | gemini-helium-medium | 23/30 (76%) | 5/30 (16%) | 12524 |
 
 ## Cells
 

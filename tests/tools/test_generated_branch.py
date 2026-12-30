@@ -261,7 +261,7 @@ def test_the_generated_docs_job_publishes_the_evidence_reports_its_chart_reads()
     """progress.md is drawn from the recomputed reports: published alone, it disagreed with them (L5 43 against 41)."""
     publish = _code("generated-docs.yml").split("\n  publish:", 1)[1]
     recompute = publish.split("id: evidence", 1)[1].split("- name:", 1)[0]
-    assert 'EVIDENCE_REPORT_WRITE_INDEX: "1"' in recompute and "evidence_report.py --refresh" in recompute
+    assert 'EVIDENCE_REPORT_WRITE_INDEX: "1"' in recompute and "evidence_report.py --refresh --live" in recompute
     step = publish.split("Publish the evidence reports the chart was drawn from", 1)[1]
     assert "steps.evidence.outputs.recomputed == 'true'" in step  # never the stored copy after a failed recompute
     assert "generated_branch.py publish" in step and "docs/language_status/evidence_report" in step

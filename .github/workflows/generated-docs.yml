@@ -260,7 +260,9 @@ jobs:
         env:
           EVIDENCE_REPORT_WRITE_INDEX: "1"  # the index carries the totals; without it the publish below would send the stub
         run: |
-          if python tests/tools/evidence_report.py --refresh; then
+          # --live: read the coverage ledgers as committed now. Without it a program kept its old branch count beside its
+          # new list of unreachable branches: CSUTLDTC showed L3 (4 of 8) when its ledger said 8 of 8 (2026-12-30, #12601).
+          if python tests/tools/evidence_report.py --refresh --live; then
             echo "recomputed=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning title=Generated docs::the evidence reports could not be recomputed: the chart keeps the stored levels"

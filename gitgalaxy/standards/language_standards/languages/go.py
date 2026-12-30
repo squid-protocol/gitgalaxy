@@ -1027,6 +1027,11 @@ DEFINITION: dict[str, Any] = {
             # `d.UTC()`, `e.Created.Format(..)`) are read by core/go_bound_calls.py from the receiver's declared type
             r"\b(?:time\.(?:Parse(?:InLocation|Duration)?|Since|Until|Date|Unix(?:Milli|Micro)?|LoadLocation|FixedZone))\b"
             r"|time\.Now\(\)|time\.Duration\("
+            # #12205: where the receiver's type is not declared, the call that only a time or duration value takes
+            r"|\.(?:AddDate|AppendFormat)[ \t]*\("
+            r"|\.(?:Format[ \t]*\([ \t]*|Add[ \t]*\([^()\n]{0,40}?\b)time\.(?:RFC\w{1,12}|ANSIC|UnixDate|Kitchen|Stamp\w{0,5}"
+            r"|DateTime|DateOnly|TimeOnly|Layout|Nanosecond|Microsecond|Millisecond|Second|Minute|Hour)\b"
+            r"|\.Format[ \t]*\([ \t]*\"[^\"\n]{0,40}(?:2006|15:04)"
         ),
         # #12170: net/rpc and its JSON codec, an RPC client's `Call("Service.Method", ...)`, the net package's sockets, a datagram send, gRPC's
         # `NewClient`, and a cgo call (`C.int(x)` converts and `C.CString` / `C.free` manage memory: none of them is the call).

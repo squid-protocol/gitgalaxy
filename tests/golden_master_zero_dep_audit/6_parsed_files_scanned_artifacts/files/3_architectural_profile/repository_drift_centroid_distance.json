@@ -1323,9 +1323,9 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 3.612,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 4.396,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 7.711,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 6.804,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 6.763,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 2.875,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 4.906
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 5.005
     },
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 3.162,
@@ -1584,10 +1584,10 @@
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0.0,
       "elixir/phoenix_framework/channel.ex": 5.56,
-      "elixir/phoenix_framework/channel_server.ex": 6.177,
+      "elixir/phoenix_framework/channel_server.ex": 6.219,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 6.736,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 7.149,
-      "elixir/phoenix_framework/code_reloader_server.ex": 5.678,
+      "elixir/phoenix_framework/code_reloader_server.ex": 5.693,
       "elixir/phoenix_framework/config.ex": 5.661,
       "elixir/phoenix_framework/controller_pipeline.ex": 6.976,
       "elixir/phoenix_framework/debug.ex": 6.664,
@@ -1639,17 +1639,17 @@
     },
     "erlang/ranch_socket_pool": {
       "erlang/ranch_socket_pool/ranch.erl": 6.387,
-      "erlang/ranch_socket_pool/ranch_acceptor.erl": 7.988,
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": 8.055,
       "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 7.98,
       "erlang/ranch_socket_pool/ranch_app.erl": 7.071,
-      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 7.008,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 7.016,
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 7.003,
       "erlang/ranch_socket_pool/ranch_crc32c.erl": 7.034,
       "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 7.175,
       "erlang/ranch_socket_pool/ranch_listener_sup.erl": 7.067,
       "erlang/ranch_socket_pool/ranch_protocol.erl": 3.835,
       "erlang/ranch_socket_pool/ranch_proxy_header.erl": 7.611,
-      "erlang/ranch_socket_pool/ranch_server.erl": 7.911
+      "erlang/ranch_socket_pool/ranch_server.erl": 7.939
     },
     "fortran": {
       "fortran/SOURCES.md": 0.0
@@ -3320,8 +3320,8 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 3.29,
       "php/wordpress/class-wp-query.php": 6.271,
-      "php/wordpress/formatting.php": 6.938,
-      "php/wordpress/functions.php": 4.972,
+      "php/wordpress/formatting.php": 6.943,
+      "php/wordpress/functions.php": 4.977,
       "php/wordpress/license.txt": 0.0,
       "php/wordpress/plugin.php": 5.307,
       "php/wordpress/wp-login.php": 7.95,
@@ -4035,7 +4035,7 @@
       "ruby/rails/base.rb": 5.235,
       "ruby/rails/blob.rb": 6.635,
       "ruby/rails/generator.rb": 7.029,
-      "ruby/rails/inbound_emails_controller.rb": 6.418,
+      "ruby/rails/inbound_emails_controller.rb": 6.514,
       "ruby/rails/metal.rb": 6.515,
       "ruby/rails/routing.rb": 5.312
     },
@@ -4075,11 +4075,11 @@
       "rust/bevy_asset_examples/LICENSE-APACHE": 0.0,
       "rust/bevy_asset_examples/LICENSE-MIT": 0.0,
       "rust/bevy_asset_examples/image_node.rs": 3.749,
-      "rust/bevy_asset_examples/rotation.rs": 5.718
+      "rust/bevy_asset_examples/rotation.rs": 5.742
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 4.793,
-      "rust/holylang/compile.rs": 7.04,
+      "rust/holylang/compile.rs": 7.222,
       "rust/holylang/error.rs": 3.701,
       "rust/holylang/main.rs": 6.631,
       "rust/holylang/parser.rs": 7.719,
@@ -4114,7 +4114,7 @@
       "rust/tokio/builder.rs": 5.279,
       "rust/tokio/config.rs": 6.294,
       "rust/tokio/fuzz.rs": 3.614,
-      "rust/tokio/interval.rs": 6.348,
+      "rust/tokio/interval.rs": 6.403,
       "rust/tokio/lib.rs": 6.472,
       "rust/tokio/maybe_done.rs": 4.969,
       "rust/tokio/tests.rs": 6.924,
@@ -4538,7 +4538,7 @@
       "sql/SOURCES.md": 0.0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 8.8
+      "sql/baseline/schema.php": 8.798
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0.0,

@@ -73,6 +73,24 @@ def test_each_committed_sort_is_the_lowering_of_its_jobs_card(case, card, inputs
     assert sorted(keys, key=lambda k: k.encode("cp037")) != sorted(keys)
 
 
+def test_the_committed_join_is_the_lowering_of_bdldut2s_cards():
+    """#12139: BDLDUT2's JNK030. A step proof only: the job's IEBCOPY step is assumed (X93), so no job case."""
+    directory = ROOT / "tests/equivalence/est-bdld-sort-bdldut2"
+    cards = (
+        " JOINKEYS F1=SORTJNF1,FIELDS=(1,10,A)\n JOINKEYS F2=SORTJNF2,FIELDS=(1,10,A)\n"
+        " REFORMAT FIELDS=(F1:1,40,F2:11,10)\n SORT FIELDS=COPY\n"
+        " OUTFIL FNAMES=OUT1,INCLUDE=(35,1,CH,EQ,C'A')\n OUTFIL FNAMES=OUT2,SAVE\n"
+    )
+    lowered = dfsort.join_program(dfsort.parse(cards), (40, 40))
+    assert (directory / "DFSORTST.cbl").read_text(encoding="utf-8") == lowered
+    for name in ("sortjnf1", "sortjnf2"):
+        rows = (directory / f"{name}.txt").read_text(encoding="utf-8").splitlines()
+        keys = [r[:10] for r in rows]
+        assert {len(r) for r in rows} == {40}
+        assert len(set(keys)) == len(keys), "equal keys have no promised order (register F4)"
+        assert sorted(keys, key=lambda k: k.encode("cp037")) != sorted(keys)
+
+
 def test_bdldnites_sort_input_has_records_the_include_drops():
     statuses = [r[34] for r in (ROOT / "tests/equivalence/est-bdld-sort-bdldnite/sortin.txt").read_text().splitlines()]
     assert "A" in statuses and set(statuses) - {"A"}, "position 35, the byte the JCL reads"

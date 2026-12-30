@@ -82,6 +82,8 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-29 | `io` | hidden | gemini-4-neon-high | 54/60 (90%) | 36/60 (60%) | 7b019685bf | 1e514549c49e257218ef00c1ba6283ccd2056800bd4bb949379281790c96a8e5 | 12473 |
 | 2026-12-29 | `io` | hidden | claude-opus | 13/17 (76%) | - | 54c787199e | 8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72 | 12484 |
 | 2026-12-29 | `io` | hidden | gemini-4-neon-high | 320/370 (86%) | 196/370 (52%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
+| 2026-12-29 | `io` | first | gemini-4-neon-high | 29/29 (100%) | - | 003c6246b7 | 36c03893c40238ce8040ca66a53695eadee24a5609ca48c384fe684e7927f112 | - |
+| 2026-12-29 | `io` | hidden | gemini-4-neon-high | 26/26 (100%) | 26/26 (100%) | bc8cc76fe6 | 5022cd84749443c76c343734e9f5f2631fe5adeb50f564187c4eaa801f3d11f7 | - |
 | 2026-12-29 | `ipc_rpc_bridges` | hidden | claude-opus | 10/10 (100%) | - | 54c787199e | 8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72 | 12484 |
 | 2026-12-29 | `ipc_rpc_bridges` | hidden | gemini-4-neon-high | 166/185 (89%) | 31/185 (16%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
 | 2026-12-29 | `lazy_evaluation` | hidden | gemini-4-neon-high | 26/27 (96%) | 18/27 (66%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |

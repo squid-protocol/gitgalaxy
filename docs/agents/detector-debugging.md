@@ -59,6 +59,11 @@ few minutes this way, instead of hours of pure static reading):
   shift (#10057).
 - Suspected scan non-determinism: rerun with `GALAXYSCOPE_MAX_WORKERS=1` (serial extraction)
   before assuming a race (#2988).
+- One `StructuralExtractor` scans every file of a language in a worker, so reset per-file state on it in `splice`. A
+  DOOM-rosetta `calls_hash` diff that moves between runs of one commit points to carried state (#12497).
+- `_classify_function` searches the raw function block with the `high_risk_execution` and `io` rules: a rule arm that
+  depends on a scope filter must be handled there too, or function type tags drift while per-file counts stay identical
+  (#12516).
 - A `keyword(?:..)*\Z` search rescans the line once per keyword: search only past the last disqualifying character
   (#10480).
 - `literal_mask` treats yaml block scalars and Dockerfile `RUN` heredocs as code on purpose: a test sample must not expect

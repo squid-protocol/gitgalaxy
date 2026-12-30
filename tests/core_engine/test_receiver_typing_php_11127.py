@@ -7,7 +7,13 @@ import pytest
 
 from gitgalaxy.core.call_resolver import resolve_calls
 from gitgalaxy.core.detector import StructuralExtractor
-from gitgalaxy.core.receiver_types import index_php_file, php_new_receiver, php_receiver_types
+from gitgalaxy.core.receiver_types import (
+    index_php_file,
+    php_doc_return,
+    php_docblock,
+    php_new_receiver,
+    php_receiver_types,
+)
 from gitgalaxy.core.return_types import extract_call_assigns, extract_return_type
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
@@ -218,3 +224,87 @@ def test_php_comment_and_value_scans_are_linear(make):
         php_new_receiver(text + "->f(", len(text) + 2)
 
     assert_linear(scan, 6000, 12000)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "if ($x instanceof A) { $x->m(); }",
+        "if (!$x instanceof A) { return; } $x->m();",
+        "if (!($x instanceof A)) throw new E(); $x->m();",
+        "assert($x instanceof A); $x->m();",
+        "$x instanceof A && $x->m();",
+        "return $x instanceof A ? $x->m() : null;",
+        "if ($x instanceof A && $x->ok()) $x->m();",
+    ],
+)
+def test_instanceof_narrows_a_receiver_used_only_under_the_proof(body):
+    assert _types("<?php function go($x) { %s }" % body, {"x"}) == {"x": "A"}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "if ($x instanceof A) { $x->m(); } else { $x->n(); }",
+        "if (!$x instanceof A) { log_it(); } $x->m();",
+        "if ($x instanceof A || $y) { $x->m(); }",
+        "if ($x instanceof A) {} $x->m();",
+        "if ($y) { if (!$x instanceof A) return; } $x->m();",
+        "if ($x instanceof A) { $x->m(); } if ($x instanceof B) { $x->m(); }",
+        "if ($x instanceof A) { $x = other(); $x->m(); }",
+    ],
+)
+def test_instanceof_proves_nothing_for_a_use_outside_it(body):
+    assert _types("<?php function go($x, $y) { %s }" % body, {"x"}).get("x", "") == ""
+
+
+def test_param_docblock_types_parameters_and_foreach_elements():
+    code = """<?php
+    function go($p, $ms, $ts, Pump ...$vs) {
+        foreach ($ms as $m) {}
+        foreach ($ts as $key => &$t) {}
+        foreach ($vs as $v) {}
+    }
+    """
+    doc = "/** @param Pump|null $p\n * @param Motor[] $ms\n * @param array<int, \\A\\Tank> $ts */"
+    index = index_php_file(code, code)
+    got = php_receiver_types(code, {"p", "ms", "m", "t", "v"}, index, code.index("function go"), code, doc)
+    assert got == {"p": "Pump", "ms": "", "m": "Motor", "t": "Tank", "@from:t": "A\\Tank", "v": "Pump"}
+
+
+def test_a_reassigned_collection_types_no_element():
+    code = "<?php function go($ms) { $ms = load(); foreach ($ms as $m) {} }"
+    doc = "/** @param Motor[] $ms */"
+    got = php_receiver_types(code, {"m"}, index_php_file(code), code.index("function go"), "", doc)
+    assert got == {"m": ""}
+
+
+def test_property_collection_and_own_factory():
+    code = """<?php
+    class M {
+        /** @var list<Pump> */
+        private array $ps;
+        private $f;
+        private $g;
+        public function __construct() { $this->f = $this->make(); $this->g = self::make()->child; }
+        private static function make(): Box {}
+        public function go() { foreach ($this->ps as $p) {} }
+    }
+    """
+    got = php_receiver_types(code, {"p", "this.f", "this.g"}, index_php_file(code, code), code.index("function go"))
+    assert got == {"p": "Pump", "this.f": "Box", "this.g": ""}
+
+
+def test_a_template_name_is_no_class():
+    code = "<?php function go($p) {}"
+    raw = "/**\n * @template T\n * @param T $p\n */\n" + code
+    index = index_php_file(code, raw)
+    assert php_receiver_types(code, {"p"}, index, code.index("function go"), "", raw) == {"p": ""}
+    assert php_doc_return("/** @return T */", index.templates) == ""
+
+
+def test_docblock_and_return_of_the_unit_own_function():
+    raw = "/** @return Old */\nfunction make() {}\n/**\n * @return $this\n */\n#[Foo]\npublic static function make() {}"
+    doc = php_docblock(raw, "make", raw.index("#[Foo]"))
+    assert php_doc_return(doc) == "self"
+    assert php_doc_return("/** @return Pump[] */") == ""

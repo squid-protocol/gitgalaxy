@@ -442,6 +442,30 @@
     ]
    },
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 7 of 149 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "io-first-wave2-2026-12-29",
+   "date": "2026-12-29",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 29,
+   "total": 29,
+   "rules_sha": "003c6246b7",
+   "set_sha256": "36c03893c40238ce8040ca66a53695eadee24a5609ca48c384fe684e7927f112",
+   "note": "COBOL, JCL and PL/I, scored on the unchanged rules: 29 of 29 found, 0 of 12 lookalikes counted."
+  },
+  {
+   "id": "io-hidden-wave2-2026-12-29",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 26,
+   "total": 26,
+   "old_found": 26,
+   "old_total": 26,
+   "rules_sha": "bc8cc76fe6",
+   "set_sha256": "5022cd84749443c76c343734e9f5f2631fe5adeb50f564187c4eaa801f3d11f7",
+   "note": "COBOL, JCL and PL/I, written after the rule freeze. One look: 26 of 26 on main and with the frozen rules; 0 of 12 lookalikes counted on both. The set holds none of the forms the freeze added, so it gives them no evidence. No rule changed after it."
   }
  ],
  "cells": {
@@ -1210,6 +1234,198 @@
        "Pipe()"
       ]
      }
+    }
+   }
+  },
+  "cobol": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-29",
+     "authority": [
+      "https://www.ibm.com/docs/en/cobol-zos/6.4?topic=statements-accept-statement",
+      "https://www.ibm.com/docs/en/cobol-zos/6.4?topic=statements-open-statement",
+      "https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-read",
+      "https://www.ibm.com/docs/en/ibm-mq/9.3?topic=reference-calls"
+     ],
+     "forms": {
+      "open": [
+       "OPEN"
+      ],
+      "read": [
+       "READ",
+       "ACCEPT (standard input)"
+      ],
+      "write": [
+       "WRITE",
+       "REWRITE",
+       "RELEASE/RETURN (SORT procedures)"
+      ],
+      "filesystem": [
+       "DELETE",
+       "START",
+       "SORT/MERGE USING/GIVING",
+       "CALL 'BPX1OPN'/'BPX1RED'/'BPX1WRT'"
+      ],
+      "network": [
+       "CALL 'EZASOKET'",
+       "EXEC CICS WEB SEND/RECEIVE/CONVERSE"
+      ],
+      "data_store": [
+       "EXEC SQL",
+       "EXEC DLI",
+       "CALL 'CBLTDLI'/'AIBTDLI'",
+       "CALL 'MQPUT'/'MQPUT1'/'MQGET'",
+       "CALL 'CEETDLI'",
+       "CALL 'MQOPEN'"
+      ],
+      "device_ipc": [
+       "EXEC CICS READ",
+       "WRITE",
+       "REWRITE",
+       "DELETE",
+       "UNLOCK",
+       "STARTBR",
+       "READNEXT",
+       "READPREV",
+       "ENDBR",
+       "RESETBR",
+       "READQ TS/TD",
+       "WRITEQ TS/TD",
+       "DELETEQ TS/TD",
+       "SPOOLOPEN/SPOOLREAD/SPOOLWRITE/SPOOLCLOSE",
+       "DEFINE/GET/QUERY/UPDATE/REWIND/DELETE COUNTER",
+       "WEB SEND/RECEIVE/CONVERSE",
+       "EXEC CICS WRITE JOURNALNAME / JOURNAL JFILEID"
+      ]
+     },
+     "borders": [
+      "DISPLAY is debug_prints'",
+      "CLOSE is cleanup's",
+      "EXEC CICS LINK/XCTL is ipc_rpc_bridges'",
+      "EXEC CICS START is concurrency",
+      "EXEC CICS SEND/RECEIVE to a terminal is claimed by ui_framework/listeners; no io ruling, open",
+      "Report Writer GENERATE is not counted: open",
+      "EXEC CICS GET/PUT CONTAINER, DOCUMENT and TRANSFORM stay in the region: no io ruling, open"
+     ]
+    }
+   }
+  },
+  "jcl": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-29",
+     "authority": [
+      "https://www.ibm.com/docs/en/zos/3.1.0?topic=statements-dd-statement",
+      "https://www.ibm.com/docs/en/zos/3.1.0?topic=services-access-method-commands"
+     ],
+     "forms": {
+      "open": [
+       "DD DSN=",
+       "DD DSNAME=",
+       "DD PATH="
+      ],
+      "read": [
+       "DD with a data set read by the step",
+       "IDCAMS REPRO",
+       "FTP GET/MGET"
+      ],
+      "write": [
+       "DD SYSOUT=",
+       "IDCAMS EXPORT",
+       "FTP PUT/MPUT"
+      ],
+      "filesystem": [
+       "IDCAMS IMPORT"
+      ],
+      "network": [
+       "FTP GET/PUT"
+      ],
+      "data_store": [
+       "Db2 LOAD DATA",
+       "Db2 UNLOAD"
+      ],
+      "device_ipc": [
+       "DD SYSOUT=(,INTRDR)"
+      ]
+     },
+     "borders": [
+      "one DD is one hit",
+      "DSN=&& temporaries are not io",
+      "DD DUMMY allocates nothing",
+      "EXEC PGM= is not io",
+      "IDCAMS DEFINE/PRINT/LISTCAT and DFSMSdss/IEBCOPY control statements are not counted: open"
+     ]
+    }
+   }
+  },
+  "pli": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-29",
+     "authority": [
+      "https://www.ibm.com/docs/en/pli-for-zos/6.1?topic=statements-get-statement",
+      "https://www.ibm.com/docs/en/pli-for-zos/6.1?topic=statements-put-statement",
+      "https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-read",
+      "https://www.ibm.com/docs/en/ibm-mq/9.3?topic=reference-calls"
+     ],
+     "forms": {
+      "open": [
+       "OPEN FILE"
+      ],
+      "read": [
+       "READ FILE",
+       "GET FILE",
+       "GET LIST/EDIT/DATA",
+       "DISPLAY ... REPLY"
+      ],
+      "write": [
+       "WRITE FILE",
+       "REWRITE FILE",
+       "LOCATE FILE",
+       "PUT FILE (not SYSPRINT)"
+      ],
+      "filesystem": [
+       "DELETE FILE",
+       "CALL PLISRTA/B/C/D"
+      ],
+      "network": [
+       "CALL EZASOKET",
+       "EXEC CICS WEB SEND/RECEIVE/CONVERSE"
+      ],
+      "data_store": [
+       "EXEC SQL",
+       "EXEC DLI",
+       "CALL PLITDLI/AIBTDLI/CEETDLI",
+       "CALL MQPUT/MQPUT1/MQGET",
+       "CALL BPX1WRT/BPX1RED/BPX1OPN",
+       "CALL MQOPEN"
+      ],
+      "device_ipc": [
+       "EXEC CICS READ",
+       "WRITE",
+       "REWRITE",
+       "DELETE",
+       "UNLOCK",
+       "STARTBR",
+       "READNEXT",
+       "READPREV",
+       "ENDBR",
+       "RESETBR",
+       "READQ TS/TD",
+       "WRITEQ TS/TD",
+       "DELETEQ TS/TD",
+       "SPOOLOPEN/SPOOLREAD/SPOOLWRITE/SPOOLCLOSE",
+       "DEFINE/GET/QUERY/UPDATE/REWIND/DELETE COUNTER",
+       "WEB SEND/RECEIVE/CONVERSE"
+      ]
+     },
+     "borders": [
+      "PUT without FILE or to SYSPRINT is debug_prints'",
+      "CLOSE is cleanup's",
+      "DCL FILE is a declaration",
+      "EXEC SQL INCLUDE/DECLARE/WHENEVER is not io",
+      "EXEC CICS SEND/RECEIVE to a terminal: no io ruling, open"
+     ]
     }
    }
   }

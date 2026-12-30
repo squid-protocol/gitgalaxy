@@ -29,6 +29,8 @@ python tests/tools/keyword_depth.py score first-a.json first-b.json
 ```
 
 Sort each miss: a real gap, a form another family owns, or a bad case. Record the scores before changing a rule.
+- A blind set can score 100% on the old rules: before the freeze, probe neighbouring forms from the construct inventory
+  that the set did not try (#12498).
 - Say in the brief that a lookalike (fake-out) must not contain a guarded-region opener: a "catch-all except" one carries a `try:` that the `safety` contract counts.
 
 - A language outside the twelve of round 1 (scala, groovy, yacc and the like) needs a `WRAP` entry in
@@ -45,6 +47,8 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - `python tests/tools/keyword_depth.py real FAMILY --base origin/main` for each family. Read the gained and lost lines. Fix what is wrong.
 - `real` shows a random sample of 10 lines per direction by default: before the rule freeze, run it with a high `--show`
   so every lost line is read (#12452).
+- `real` runs the bare regex and ignores the language's `_scope_filters`: confirm a gain or loss with a detector run
+  (a real scan) (#12516).
 - A C-family write rule: look in `real` for aliases of stderr (`err`, `errstream`) as `fprintf`'s first argument
   (#12473).
 - A `debug_prints` change can move `io`: score `python tests/tools/keyword_depth.py real io` too (#12391).

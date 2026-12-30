@@ -2522,8 +2522,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     n = d["reclen"]
                     if len(data) % n:
                         raise Unsupported(f"an output of {len(data)} bytes is not whole records of {n}")
-                    seed = sorted((data[k : k + n] for k in range(0, len(data), n)),
-                                  key=lambda r: r[key["offset"] : key["offset"] + key["length"]])  # fmt: skip
+                    seed = _in_key_order([data[k : k + n] for k in range(0, len(data), n)], key)
                     fed[dd] = f"{feed['step']}.{feed['dd']} ({len(seed)} records)"
                 elif dd in step.get("inputs", {}):  # #12139: records the cluster holds before the job (BDLDUT2)
                     rel, n = step["inputs"][dd], d["reclen"]
@@ -2532,8 +2531,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     ).read_bytes()
                     if len(data) % n:
                         raise Unsupported(f"an input of {len(data)} bytes is not whole records of {n}")
-                    seed = sorted((data[k : k + n] for k in range(0, len(data), n)),
-                                  key=lambda r: r[key["offset"] : key["offset"] + key["length"]])  # fmt: skip
+                    seed = _in_key_order([data[k : k + n] for k in range(0, len(data), n)], key)
                     fed[dd] = f"{rel} ({len(seed)} records)"
                 catalog[d["cluster"]] = idc.Cluster(
                     d["cluster"], True, key["length"], key["offset"], d["reclen"], d["reclen"], seed
@@ -2677,6 +2675,16 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
         entry["submitted"] = submitted
     entry["ok"] = True
     return True
+
+
+def _in_key_order(recs: list[bytes], key: dict[str, int]) -> list[bytes]:
+    """A KSDS's records in VSAM's key order (`idcams_model.key_order`)."""
+
+    def of(r: bytes) -> bytes:
+        return r[key["offset"] : key["offset"] + key["length"]]
+
+    order = idc.key_order(map(of, recs))
+    return sorted(recs, key=lambda r: order(of(r)))
 
 
 def _rc_is_assumed(res: Any) -> bool:

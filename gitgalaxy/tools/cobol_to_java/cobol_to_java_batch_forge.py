@@ -4133,8 +4133,10 @@ public class JclSteps {
                     recs.add(java.util.Arrays.copyOfRange(all, i, i + c.avg));
                 }
                 if (c.indexed) {
-                    recs.sort((a, b) -> java.util.Arrays.compareUnsigned(a, c.keyOff, c.keyOff + c.keyLen,
-                        b, c.keyOff, c.keyOff + c.keyLen));
+                    java.util.function.Function<byte[], byte[]> key =
+                        r -> java.util.Arrays.copyOfRange(r, c.keyOff, c.keyOff + c.keyLen);
+                    java.util.Comparator<byte[]> order = Idcams.keyOrder(recs.stream().map(key).toList());
+                    recs.sort((a, b) -> order.compare(key.apply(a), key.apply(b)));
                 }
                 c.records = recs;
             } catch (IOException ex) {

@@ -24,7 +24,7 @@ The caveats in section 3 are about reading one mark as a test result, not about 
 "Bad" means the rule finds under half of a cell's blind planted forms.
 
 A mark is drawn on the keyword-family charts and on the keyword-depth matrix. It has no fill, because a fill on those charts means a
-test was run. It is not drawn where a parser, a planted test (`SOP-004`) or a model-judged audit (`SOP-005`) has a result, or once
+test was run. It is not drawn where a parser, a blind set (`SOP-003`), a planted test (`SOP-004`) or a model-judged audit (`SOP-005`) has a result, or once
 the cell has been scored. It never changes a cell's V level.
 
 ## 2. How the estimate is made

@@ -64,6 +64,7 @@ from gitgalaxy.core.network_risk_sensor import (
     PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
     SWIFT_CONFORMANCE_PREFIX,
+    SWIFT_TYPE_PREFIX,
     NetworkRiskSensor,
 )
 from gitgalaxy.core.prefetch import start_prefetch
@@ -1652,11 +1653,14 @@ def _zig_namespace_imports(code: str) -> dict[str, str]:
     return found
 
 
-def _swift_conformances(code: str) -> dict[str, str]:
-    """#11127: each `extension X: P` of a file, empty ones included, carried (and persisted) with the aliases."""
+def _swift_type_facts(code: str) -> dict[str, str]:
+    """#11127: each `extension X: P` of a file (empty ones included), `typealias` and type parameter, carried (and
+    persisted) with the aliases."""
     from gitgalaxy.core.detector import swift_extensions
+    from gitgalaxy.core.receiver_types import swift_type_names
 
-    return {
+    names = {f"{SWIFT_TYPE_PREFIX}{scope or '-'} {name}": to for (scope, name), to in swift_type_names(code).items()}
+    return names | {
         f"{SWIFT_CONFORMANCE_PREFIX}{extended} {parent}": parent
         for *_, extended, conforms in swift_extensions(code)
         for parent in conforms
@@ -1701,7 +1705,9 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     if lang_id in PY_IMPORT_LANGS:
         return _python_namespace_imports(code) if "import" in code else {}
     if lang_id == "swift":
-        return _swift_conformances(code) if "extension" in code else {}
+        return (
+            _swift_type_facts(code) if any(w in code for w in ("extension", "typealias", "<", "associatedtype")) else {}
+        )
     if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
     code = blank_import_text(code)  # #10124: an alias spelled in a string binds nothing

@@ -11042,6 +11042,29 @@
     },
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": {
+        "o/$(MODE)/ape/aarch64.lds@46": [],
+        "o/$(MODE)/ape/ape-copy-self.o@184": [],
+        "o/$(MODE)/ape/ape-no-modify-self.o@158": [],
+        "o/$(MODE)/ape/ape.elf.dbg@236": [],
+        "o/$(MODE)/ape/ape.elf.dbg@86": [],
+        "o/$(MODE)/ape/ape.elf@222": [],
+        "o/$(MODE)/ape/ape.elf@82": [],
+        "o/$(MODE)/ape/ape.lds@275": [],
+        "o/$(MODE)/ape/ape.macho@225": [],
+        "o/$(MODE)/ape/ape.o@255": [],
+        "o/$(MODE)/ape/launch.o@97": [],
+        "o/$(MODE)/ape/loader-clang.asm@212": [],
+        "o/$(MODE)/ape/loader-gcc.asm@210": [],
+        "o/$(MODE)/ape/loader-xnu-clang.asm@219": [],
+        "o/$(MODE)/ape/loader-xnu-gcc.asm@217": [],
+        "o/$(MODE)/ape/loader-xnu.o@215": [],
+        "o/$(MODE)/ape/loader.o@208": [],
+        "o/$(MODE)/ape/loader.o@93": [],
+        "o/$(MODE)/ape/start.o@95": [],
+        "o/$(MODE)/ape/systemcall.o@99": [],
+        "o/$(MODE)/ape@103": [],
+        "o/$(MODE)/ape@246": [],
+        "o/$(MODE)/ape@44": [],
         "o/ape/idata.inc@154": []
       },
       "assembly/cosmopolitan/ape.S": {
@@ -13204,6 +13227,29 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": {
+        "$(BUILDPYTHON)-gdb.py@1056": [],
+        "$(BUILDPYTHON)@992": [],
+        "$(DLLLIBRARY)@1097": [],
+        "$(IO_OBJS)@1989": [],
+        "$(LIBEXPAT_A)@1527": [],
+        "$(LIBHACL_BLAKE2_LIB_STATIC)@1583": [],
+        "$(LIBHACL_HMAC_LIB_STATIC)@1593": [],
+        "$(LIBHACL_MD5_LIB_STATIC)@1549": [],
+        "$(LIBHACL_SHA1_LIB_STATIC)@1555": [],
+        "$(LIBHACL_SHA2_LIB_STATIC)@1561": [],
+        "$(LIBHACL_SHA3_LIB_STATIC)@1567": [],
+        "$(LIBMPDEC_A)@1510": [],
+        "$(LIBRARY)@1018": [],
+        "$(LIBRARY_OBJS)@2295": [],
+        "$(PYTHONFRAMEWORKDIR)/$(PYTHONFRAMEWORK)@1083": [],
+        "$(PYTHONFRAMEWORKDIR)/Versions/$(VERSION)/$(PYTHONFRAMEWORK)@1062": [],
+        "$(SCRIPT_IDLE)@2907": [],
+        "$(SCRIPT_PYDOC)@2912": [],
+        "$(WEBEX2)/$(ZIP_STDLIB)@1163": [],
+        "$(WEBEX2)/index.html@1155": [],
+        "$(WEBEX2)/python.mjs@1146": [],
+        "$(WEBEX2)/src.mjs@1159": [],
+        "$(ZIP_STDLIB)@1110": [],
         ".c.o@3196": [],
         "Include/pydtrace_probes.h@2270": [],
         "Makefile.pre@3159": [],
@@ -13375,8 +13421,12 @@
         "help@784": [],
         "inclinstall@2924": [],
         "install@2406": [],
+        "jit_stencils.h@3185": [],
         "libainstall@2984": [],
         "libinstall@2798": [],
+        "libpython$(LDVERSION).dylib@1036": [],
+        "libpython$(LDVERSION).so@1022": [],
+        "libpython$(VERSION).sl@1040": [],
         "libpython3.so@1033": [],
         "list-targets@803": [],
         "maninstall@2583": [],
@@ -13442,6 +13492,7 @@
         "testios@2342": [],
         "testuniversal@2327": [],
         "update-config@3413": [],
+        "web_example/$(ZIP_STDLIB)@1128": [],
         "web_example/index.html@1116": [],
         "web_example/python.mjs@1132": [],
         "web_example/python.worker.mjs@1120": [],
@@ -140853,13 +140904,52 @@
         ]
       }
     },
-    "makefile/freebsd": {
-      "makefile/freebsd/Makefile": {
-        ".PATH@4": []
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": {
+        "$(CTL_A).pkg@35": [],
+        "$(CTL_A)@31": [],
+        "$(CTL_OBJS)@52": [],
+        "o/$(MODE)/ctl@55": []
+      },
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": {
+        "$(EXAMPLES_OBJS)@171": [],
+        "o/$(MODE)/examples/%.dbg@118": [],
+        "o/$(MODE)/examples/examples.pkg@109": [],
+        "o/$(MODE)/examples/hellolua.dbg@125": [],
+        "o/$(MODE)/examples/ispell.dbg@133": [],
+        "o/$(MODE)/examples/nesemu1.dbg@141": [],
+        "o/$(MODE)/examples/picol.dbg@159": [],
+        "o/$(MODE)/examples@181": [],
+        "o/$(MODE)/usr/share/dict/words@173": []
+      },
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": {
+        "o/$(MODE)/net@5": []
+      },
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": {
+        "o/$(MODE)/test@5": []
+      },
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": {
+        "o/$(MODE)/third_party@5": []
+      },
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": {
+        "o/$(MODE)/tool@5": []
       }
     },
     "makefile/micropython_make": {
+      "makefile/micropython_make/extmod_extmod.mk": {
+        "$(ESP_HOSTED_OBJS)@528": [],
+        "$(PROTO_GEN_SRC)@523": [],
+        "$(addprefix $(BUILD)/, $(SRC_OPENAMP_C:.c=.o))@622": []
+      },
       "makefile/micropython_make/py_dynruntime.mk": {
+        "$(BUILD)/$(MOD).native.mpy@240": [],
+        "$(BUILD)/%.mpy@235": [],
+        "$(BUILD)/%.o@225": [],
+        "$(BUILD)/%.o@230": [],
+        "$(BUILD_DIRS)@216": [],
+        "$(CONFIG_H)@215": [],
+        "$(CONFIG_H)@220": [],
+        "$(MOD).mpy@245": [],
         "all@208": [],
         "clean@210": []
       },
@@ -140867,15 +140957,50 @@
         "all@56": []
       },
       "makefile/micropython_make/py_mkrules.mk": {
+        "$(BUILD)/$(PROG)@246": [],
+        "$(BUILD)/%.o@100": [
+          "compile_c"
+        ],
+        "$(BUILD)/%.o@104": [
+          "compile_cxx"
+        ],
+        "$(BUILD)/%.o@116": [
+          "compile_c"
+        ],
+        "$(BUILD)/%.o@66": [],
+        "$(BUILD)/%.o@71": [],
+        "$(BUILD)/%.pp@107": [],
+        "$(BUILD)/%.sz@112": [],
+        "$(BUILD)/frozen_content.c@229": [],
+        "$(HEADER_BUILD)/compressed.collected@174": [],
+        "$(HEADER_BUILD)/compressed.split@169": [],
+        "$(HEADER_BUILD)/moduledefs.collected@154": [],
+        "$(HEADER_BUILD)/moduledefs.split@149": [],
+        "$(HEADER_BUILD)/qstr.i.last@135": [],
+        "$(HEADER_BUILD)/qstr.split@139": [],
+        "$(HEADER_BUILD)/root_pointers.collected@164": [],
+        "$(HEADER_BUILD)/root_pointers.split@159": [],
+        "$(HEADER_BUILD)@188": [],
+        "$(MICROPY_MPYCROSS_DEPENDENCY)@193": [],
+        "$(OBJ)@128": [],
+        "$(OBJ)@184": [],
+        "$(OBJ_DIRS)@185": [],
+        "$(QSTR_DEFS_COLLECTED)@144": [],
         "all@244": [],
         "clean-prog@259": [],
         "clean@258": [],
         "clean@291": [],
+        "lib@287": [],
         "print-cfg@295": [],
         "print-def@301": [],
         "submodules@271": []
       },
       "makefile/micropython_make/py_py.mk": {
+        "$(HEADER_BUILD)/compressed.data.h@253": [],
+        "$(HEADER_BUILD)/moduledefs.h@258": [],
+        "$(HEADER_BUILD)/mpversion.h@235": [],
+        "$(HEADER_BUILD)/qstrdefs.generated.h@248": [],
+        "$(HEADER_BUILD)/root_pointers.h@263": [],
         "FORCE@232": []
       }
     },

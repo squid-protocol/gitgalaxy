@@ -350,7 +350,7 @@
       "avg_exposures": {
         "api_exposure": 2.58,
         "churn": 0.0,
-        "cognitive_load": 17.3,
+        "cognitive_load": 17.39,
         "concurrency": 0.0,
         "dead_code": 79.38,
         "documentation": 76.28,
@@ -360,10 +360,10 @@
         "stability": 50.0,
         "state_flux": 28.08,
         "tech_debt": 22.01,
-        "verification": 33.39
+        "verification": 33.41
       },
       "file_count": 5,
-      "total_mass": 1549.52
+      "total_mass": 1582.22
     },
     "assembly/cosmopolitan_runtime": {
       "avg_exposures": {
@@ -473,7 +473,7 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 0.0,
-        "tech_debt": 52.94,
+        "tech_debt": 43.5,
         "verification": 2.36
       },
       "file_count": 4,
@@ -846,18 +846,18 @@
         "churn": 0.0,
         "cognitive_load": 45.14,
         "concurrency": 0.0,
-        "dead_code": 33.78,
+        "dead_code": 34.05,
         "documentation": 100.0,
         "safety_score": 61.71,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 87.28,
-        "tech_debt": 37.02,
+        "tech_debt": 37.14,
         "verification": 80.0
       },
       "file_count": 8,
-      "total_mass": 22591.14
+      "total_mass": 22617.34
     },
     "c/doom": {
       "avg_exposures": {
@@ -4228,18 +4228,18 @@
         "churn": 0.0,
         "cognitive_load": 1.1,
         "concurrency": 0.0,
-        "dead_code": 0.0,
-        "documentation": 0.0,
+        "dead_code": 86.08,
+        "documentation": 100.0,
         "safety_score": 22.51,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 13.25,
         "tech_debt": 0.0,
-        "verification": 2.3
+        "verification": 2.32
       },
       "file_count": 6,
-      "total_mass": 107.52
+      "total_mass": 43.52
     },
     "makefile/freebsd": {
       "avg_exposures": {
@@ -4247,37 +4247,37 @@
         "churn": 0.0,
         "cognitive_load": 0.0,
         "concurrency": 0.0,
-        "dead_code": 49.99,
-        "documentation": 50.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
         "safety_score": 26.43,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 25.0,
         "state_flux": 34.5,
-        "tech_debt": 18.88,
-        "verification": 1.16
+        "tech_debt": 0.0,
+        "verification": 1.15
       },
       "file_count": 2,
-      "total_mass": 8.82
+      "total_mass": 21.82
     },
     "makefile/micropython_make": {
       "avg_exposures": {
         "api_exposure": 3.41,
         "churn": 0.0,
-        "cognitive_load": 23.26,
+        "cognitive_load": 23.55,
         "concurrency": 0.0,
-        "dead_code": 1.49,
-        "documentation": 66.67,
+        "dead_code": 49.55,
+        "documentation": 83.33,
         "safety_score": 45.12,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 41.67,
         "state_flux": 66.42,
         "tech_debt": 2.06,
-        "verification": 1.93
+        "verification": 14.88
       },
       "file_count": 6,
-      "total_mass": 395.62
+      "total_mass": 456.42
     },
     "markdown": {
       "avg_exposures": {

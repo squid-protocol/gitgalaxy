@@ -23,7 +23,79 @@
    "pr": "#12178",
    "rules_sha": null,
    "set_sha256": null,
-   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept.",
+   "langs": [
+    "python",
+    "javascript",
+    "java",
+    "go",
+    "rust",
+    "csharp",
+    "cpp",
+    "ruby",
+    "php",
+    "kotlin",
+    "swift",
+    "c"
+   ]
+  },
+  {
+   "id": "test_skip-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 46,
+   "total": 49,
+   "old_found": 21,
+   "old_total": 49,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "cobol": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "dart": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "groovy": [
+     9,
+     9,
+     1,
+     4
+    ],
+    "objective-c": [
+     7,
+     7,
+     0,
+     4
+    ],
+    "scala": [
+     7,
+     10,
+     0,
+     4
+    ],
+    "typescript": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "zig": [
+     5,
+     5,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 1 of 28 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
  "cells": {

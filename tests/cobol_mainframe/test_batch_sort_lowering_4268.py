@@ -197,6 +197,7 @@ def test_an_outrec_shorter_than_a_fixed_sortout_lrecl_ends_the_step_with_rc_16()
     assert not st.sort_service and "no pad is guessed" in st.ice043a
     line = _line(f)
     assert "steps.ended(" in line and ", 16, " in line and "steps.utility" not in line
+    assert "DDS_" in line  # #12139: a normal end, so the DDs' dispositions apply
     assert "0 utility steps to port" in f.audit_line()  # IBM's stop is not a step left to port
 
 

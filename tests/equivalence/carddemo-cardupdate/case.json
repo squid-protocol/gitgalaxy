@@ -1877,6 +1877,165 @@
    "dto_entry": true,
    "plain_entry": true,
    "why": "#11415: changes entered with only the typed request object, every part of both COMMAREA records filled; what the program leaves alone must come back to the caller's object byte for byte"
+  },
+  {
+   "name": "edit-year-zero",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 50,
+    "CDEMO-CARD-NUM": "0500024453765740",
+    "CCUP-CHANGE-ACTION": "S",
+    "CCUP-OLD-ACCTID": "00000000050",
+    "CCUP-OLD-CARDID": "0500024453765740",
+    "CCUP-OLD-CVV-CD": "747",
+    "CCUP-OLD-CRDNAME": "ANIYA VON",
+    "CCUP-OLD-EXPYEAR": "2023",
+    "CCUP-OLD-EXPMON": "03",
+    "CCUP-OLD-EXPDAY": "09",
+    "CCUP-OLD-CRDSTCD": "Y"
+   },
+   "receive": {
+    "CCRDUPA": {
+     "ACCTSIDI": "00000000050",
+     "CARDSIDI": "0500024453765740",
+     "CRDNAMEI": "ANIYA VON",
+     "CRDSTCDI": "Y",
+     "EXPMONI": "03",
+     "EXPYEARI": "0000",
+     "EXPDAYI": "09"
+    }
+   },
+   "why": "#12394: expiry year 0000 is refused as not supplied, not as out of range"
+  },
+  {
+   "name": "edit-year-lowest-valid",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 50,
+    "CDEMO-CARD-NUM": "0500024453765740",
+    "CCUP-CHANGE-ACTION": "S",
+    "CCUP-OLD-ACCTID": "00000000050",
+    "CCUP-OLD-CARDID": "0500024453765740",
+    "CCUP-OLD-CVV-CD": "747",
+    "CCUP-OLD-CRDNAME": "ANIYA VON",
+    "CCUP-OLD-EXPYEAR": "2023",
+    "CCUP-OLD-EXPMON": "03",
+    "CCUP-OLD-EXPDAY": "09",
+    "CCUP-OLD-CRDSTCD": "Y"
+   },
+   "receive": {
+    "CCRDUPA": {
+     "ACCTSIDI": "00000000050",
+     "CARDSIDI": "0500024453765740",
+     "CRDNAMEI": "ANIYA VON",
+     "CRDSTCDI": "Y",
+     "EXPMONI": "03",
+     "EXPYEARI": "1950",
+     "EXPDAYI": "09"
+    }
+   },
+   "why": "#12394: 1950 is the lowest expiry year the edit accepts"
+  },
+  {
+   "name": "edit-year-highest-valid",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 50,
+    "CDEMO-CARD-NUM": "0500024453765740",
+    "CCUP-CHANGE-ACTION": "S",
+    "CCUP-OLD-ACCTID": "00000000050",
+    "CCUP-OLD-CARDID": "0500024453765740",
+    "CCUP-OLD-CVV-CD": "747",
+    "CCUP-OLD-CRDNAME": "ANIYA VON",
+    "CCUP-OLD-EXPYEAR": "2023",
+    "CCUP-OLD-EXPMON": "03",
+    "CCUP-OLD-EXPDAY": "09",
+    "CCUP-OLD-CRDSTCD": "Y"
+   },
+   "receive": {
+    "CCRDUPA": {
+     "ACCTSIDI": "00000000050",
+     "CARDSIDI": "0500024453765740",
+     "CRDNAMEI": "ANIYA VON",
+     "CRDSTCDI": "Y",
+     "EXPMONI": "03",
+     "EXPYEARI": "2099",
+     "EXPDAYI": "09"
+    }
+   },
+   "why": "#12394: 2099 is the highest expiry year the edit accepts"
+  },
+  {
+   "name": "search-entry-clears-update-record",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CCUP",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-TO-TRANID": "CC00",
+    "CDEMO-TO-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ANIYA",
+    "CDEMO-CUST-MNAME": "Q",
+    "CDEMO-CUST-LNAME": "VONTEXT",
+    "CDEMO-ACCT-ID": 50,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": "0500024453765740",
+    "CDEMO-LAST-MAP": "CCRDUPA",
+    "CDEMO-LAST-MAPSET": "COCRDUP",
+    "CCUP-CHANGE-ACTION": " ",
+    "CCUP-OLD-ACCTID": "00000000050",
+    "CCUP-OLD-CARDID": "0500024453765740",
+    "CCUP-OLD-CVV-CD": "747",
+    "CCUP-OLD-CRDNAME": "ANIYA VON",
+    "CCUP-OLD-EXPYEAR": "2023",
+    "CCUP-OLD-EXPMON": "03",
+    "CCUP-OLD-EXPDAY": "09",
+    "CCUP-OLD-CRDSTCD": "Y",
+    "CCUP-NEW-ACCTID": "00000000050",
+    "CCUP-NEW-CARDID": "0500024453765740",
+    "CCUP-NEW-CVV-CD": "747",
+    "CCUP-NEW-CRDNAME": "ANIYA VONNE",
+    "CCUP-NEW-EXPYEAR": "2024",
+    "CCUP-NEW-EXPMON": "11",
+    "CCUP-NEW-EXPDAY": "21",
+    "CCUP-NEW-CRDSTCD": "N",
+    "CARD-UPDATE-NUM": "4111111111111111",
+    "CARD-UPDATE-ACCT-ID": 50,
+    "CARD-UPDATE-CVV-CD": 747,
+    "CARD-UPDATE-EMBOSSED-NAME": "STALE NAME",
+    "CARD-UPDATE-EXPIRAION-DATE": "2030-12-31",
+    "CARD-UPDATE-ACTIVE-STATUS": "Y"
+   },
+   "why": "#12394: a first entry with a stale update record in the COMMAREA initialises it",
+   "receive": {
+    "CCRDUPA": {
+     "ACCTSIDI": "00000000050",
+     "CARDSIDI": "0500024453765740",
+     "CRDNAMEI": "ANIYA VONNE",
+     "CRDSTCDI": "N",
+     "EXPMONI": "11",
+     "EXPYEARI": "2024",
+     "EXPDAYI": "21"
+    }
+   }
   }
  ],
  "notes": "CardDemo's card update (transaction CCUP, program COCRDUPC), a conversation over several tasks whose state travels in the COMMAREA (CCUP-CHANGE-ACTION and the details last shown): a search reads the card; an edit validates the name (alphabetic), status (Y/N), expiry month (1-12) and year (1950-2099) and asks for PF5; PF5 reads the card FOR UPDATE, refuses if it changed since it was shown, and REWRITEs it; PF3 SYNCPOINTs and returns. Each scenario's card file is compared after the task. The scenarios that start mid-conversation set that state as the program itself leaves it. Every file is the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own. A defect of the original the proof shows: the REWRITE record takes its CVV from CCUP-NEW-CVV-CD, which no input sets, so a confirmed update replaces the card's CVV (747) with blanks -- in a PIC 9(3) field, invalid numeric data whose bytes are GnuCOBOL's (IBM's MOVE may repair the sign nibble)."

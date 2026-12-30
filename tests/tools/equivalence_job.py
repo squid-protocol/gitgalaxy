@@ -118,6 +118,8 @@ A job that builds a Db2 schema with DSNTIAD (GenApp GENADB2; `assumed` too) is o
 `equivalence_dsntiad.py`): the tables, keys, privileges and rows the generated Spring job leaves, against Db2's own.
 A job that sends a data set with the batch FTP client (CardDemo FTPJCLS; `assumed` too) is one `"ftp"` step (#10493,
 `equivalence_ftp.py`): the file the generated Spring job leaves on a test FTP server, byte for byte.
+IEBUPDTE, IEBPTPCH and IEBCOMPR steps of one JCL job (BDLDUT3; `assumed` too) are one `"ieb"` step (#12139,
+`equivalence_iebutil.py`): the model's members, print and return codes against the generated Spring job's.
 """
 
 from __future__ import annotations
@@ -322,6 +324,11 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
         if "dsntiad" in step:  # it leaves Db2 tables, no dataset
             out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"),
                          "makes": step["dsntiad"].get("leaves", []), "datasets": {}}  # fmt: skip
+            continue
+        if "ieb" in step:  # the data sets it reads, by name
+            held = spec.get("datasets") if isinstance(spec := step["ieb"], dict) else None
+            out[name] = {"kind": "ieb", "program": "IEB utilities", "corpus": job.get("corpus"), "datasets": {
+                dsn: {"organization": "sequential", "reclen": n} for dsn, n in (held or {}).items()}}  # fmt: skip
             continue
         if "ftp" in step:  # it leaves a file on a server, no dataset
             out[name] = {"kind": "ftp", "program": "FTP", "corpus": job.get("corpus"), "datasets": {}}
@@ -1100,7 +1107,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     # a one-step program job whose case is that JCL job's own step (READXREF: STEP05 is its only program step, #10497)
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
     one_unload = len(steps) == 1 and bool(
-        {"dsntiaul", "dsntep2", "dsntiad", "txt2pdf", "ftp"} & set(steps[0])
+        {"dsntiaul", "dsntep2", "dsntiad", "txt2pdf", "ftp", "ieb"} & set(steps[0])
     )  # a whole JCL job in one step
     if len(steps) < 2 and not (program_less or one_sort or one_read or one_unload):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
@@ -1179,6 +1186,11 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             import equivalence_dsntiad as build  # (it imports this module)
 
             build.check(job, step)
+            what = "batch"
+        elif "ieb" in step:
+            import equivalence_iebutil as ieb  # (it imports this module)
+
+            ieb.check(job, step)
             what = "batch"
         elif "ftp" in step:
             import equivalence_ftp as ftp  # (it imports this module)
@@ -1260,6 +1272,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "txt2pdf",
         "ftp",
         "dsntiad",
+        "ieb",
         "forged_job",
         "parm",
         "made_up",
@@ -1713,6 +1726,11 @@ def run_case(
             ok &= build.run(
                 job, step, report, utility_corpus, work, cobol_only, outputs, **({"chain": chain} if chain else {})
             )
+            continue
+        if "ieb" in step:
+            import equivalence_iebutil as ieb  # (it imports this module)
+
+            ok &= ieb.run(api, job, step, case, outputs, report, utility_corpus, work, cobol_only)
             continue
         if "ftp" in step:
             import equivalence_ftp as ftp  # (it imports this module)

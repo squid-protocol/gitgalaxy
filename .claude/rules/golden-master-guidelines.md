@@ -75,6 +75,8 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * That same venv can carry an old `tree-sitter-language-pack` (1.15.8 where CI had 1.29.0), and a DOOM-rosetta bless from
   it adds false `callgraph_precision` / `unscored` summary diffs: bless that one from a scratch venv built from
   `ci/requirements` (#12320).
+* A Kotlin extraction change (code shared with Scala included) also moves DOOM-rosetta, where `kocoa-doom` is Kotlin,
+  and `crucible_check.py` does not cover it: run `doom_rosetta_check.py --only kocoa-doom` from such a venv (#12500).
 * `git commit` / `fetch` can take minutes and print `task gc failed` (a stale `HEAD.lock` under the primary's
   `.git/worktrees` breaks auto-gc); the command still succeeds. Never remove another session's lock (#10457).
 * `git diff` shows the golden JSON parts as binary: use `git diff --text` to attribute a bless (#11275).

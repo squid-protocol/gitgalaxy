@@ -1,0 +1,30 @@
+{
+ "corpus": "estate-crucible",
+ "program": "DFSORTST",
+ "program_source": "@case/DFSORTST.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDUT3",
+ "step": "ICE010",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "IN": {
+   "input": "@case/in.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "OUT": {
+   "organization": "sequential",
+   "reclen": 40,
+   "compare": true
+  },
+  "RPT": {
+   "organization": "sequential",
+   "reclen": 121,
+   "compare": true
+  }
+ },
+ "notes": "estate-crucible Batch Badlands: job BDLDUT3 step ICE010, ICETOOL COUNT / SELECT ALLDUPS / OCCUR / STATS in one step, lowered by det/dfsort.py (`parse_icetool_report`, register X98, ASSUMED parts stated there). The estate ships no data: PROD.BDLD.XREFIN is MADE-UP 40-byte records with duplicate keys (#12139). The oracle is GnuCOBOL, not z/OS."
+}

@@ -7614,20 +7614,20 @@
     "kotlin/okhttp": {
       "Average Risk Exposures": {
         "API Exposure": "0.54%",
-        "Cognitive Load Exposure": "7.5%",
+        "Cognitive Load Exposure": "7.16%",
         "Commented Logic Exposure": "4.15%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "7.67%",
-        "Error & Exception Exposure": "23.67%",
+        "Error & Exception Exposure": "23.57%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "42.86%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "35.45%",
+        "State Flux Exposure": "35.36%",
         "Tech Debt Exposure": "32.1%",
         "Testing Exposure": "13.1%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 239.66,
+      "Directory Group Magnitude": 236.66,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "14.3%",
         "Closure/Test-Heavy Files": "14.3%",
@@ -12285,20 +12285,20 @@
     "scala/kafka": {
       "Average Risk Exposures": {
         "API Exposure": "4.85%",
-        "Cognitive Load Exposure": "14.04%",
+        "Cognitive Load Exposure": "14.02%",
         "Commented Logic Exposure": "21.31%",
         "Concurrency Exposure": "3.85%",
         "Documentation Exposure": "78.05%",
-        "Error & Exception Exposure": "51.02%",
+        "Error & Exception Exposure": "51.01%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "53.97%",
+        "State Flux Exposure": "53.85%",
         "Tech Debt Exposure": "42.49%",
         "Testing Exposure": "57.82%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 5965.04,
+      "Directory Group Magnitude": 5963.04,
       "Ecosystem Fingerprint (Archetypes)": {
         "Const/Guard-Heavy Files": "14.3%",
         "Const/Pointer-Heavy Modules": "14.3%",

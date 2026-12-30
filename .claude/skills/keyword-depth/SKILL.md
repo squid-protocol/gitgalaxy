@@ -63,7 +63,15 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 
 1. Commit the rules. Note the hash.
 2. Have the hidden set written from the same brief plus the new rulings. It may be written earlier, but nobody opens it before the commit.
-3. `python tests/tools/keyword_depth.py score hidden-a.json hidden-b.json --base origin/main`.
+3. Score the hidden files as totals only. `keyword_depth.py score` also prints the code of every miss, which shows you
+   the hidden set (#12524). Run this from the worktree root:
+   ```bash
+   python -c 'import sys; sys.path.insert(0, "tests/tools"); import keyword_depth as k
+   cases = k.load_cases(sys.argv[1:])
+   for hits in ([k.count_hits(c) for c in cases], k.base_hits("origin/main", cases)):
+       print(k.summarise(cases, hits)[0])' hidden-a.json hidden-b.json
+   ```
+   The first line is this checkout, the second `origin/main`; each pair is [right, total].
 4. Write down both numbers now. If the set comes in two halves, change no rule between them.
 
 ## 5. Finish

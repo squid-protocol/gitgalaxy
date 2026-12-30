@@ -1197,7 +1197,7 @@
       "cobol/zopeneditor-sample/TRANREC.cpy": -7894.8
     },
     "cpp": {
-      "cpp/SOURCES.md": 13360.86
+      "cpp/SOURCES.md": 13359.84
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 5494.62,
@@ -1414,7 +1414,7 @@
       "css/threejs_app_ui/threejs-lessons.css": 6334.41
     },
     "css/wordpress": {
-      "css/wordpress/LICENSE.txt": -10502.26
+      "css/wordpress/LICENSE.txt": -10502.25
     },
     "dart": {
       "dart/SOURCES.md": -4929.45
@@ -1768,7 +1768,7 @@
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 11990.8
     },
     "groovy": {
-      "groovy/SOURCES.md": -9810.5
+      "groovy/SOURCES.md": -9810.48
     },
     "groovy/fineract_gradle_plugin": {
       "groovy/fineract_gradle_plugin/LICENSE_RELEASE": -9947.75,
@@ -2363,8 +2363,8 @@
       "java/jenkins_cli/SetBuildDescriptionCommand.java": -11571.02
     },
     "java/selenium_grid_session_queue": {
-      "java/selenium_grid_session_queue/NOTICE": -9429.46,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": -9655.36
+      "java/selenium_grid_session_queue/NOTICE": -9429.45,
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": -9655.35
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": -5466.09,
@@ -2429,9 +2429,9 @@
       "jcl/SOURCES.md": -10912.16
     },
     "jcl/cash-account-cobol": {
-      "jcl/cash-account-cobol/DB2BIND.jcl": 13088.75,
-      "jcl/cash-account-cobol/DB2DDL.jcl": 12853.94,
-      "jcl/cash-account-cobol/DEFKSDS.jcl": 12428.34
+      "jcl/cash-account-cobol/DB2BIND.jcl": 13087.71,
+      "jcl/cash-account-cobol/DB2DDL.jcl": 12852.9,
+      "jcl/cash-account-cobol/DEFKSDS.jcl": 12427.3
     },
     "jcl/cics-banking-sample-application-cbsa": {
       "jcl/cics-banking-sample-application-cbsa/ABNDPROC.jcl": -2610.97,
@@ -2677,13 +2677,13 @@
       "kotlin/SOURCES.md": 4776.37
     },
     "kotlin/okhttp": {
-      "kotlin/okhttp/Call.kt": 11944.07,
-      "kotlin/okhttp/Dispatcher.kt": 12093.96,
-      "kotlin/okhttp/LICENSE.txt": 12682.66,
-      "kotlin/okhttp/OkHttp.android.kt": 11813.88,
-      "kotlin/okhttp/OkHttp.jvm.kt": 12671.5,
-      "kotlin/okhttp/OkHttp.kt": 12205.31,
-      "kotlin/okhttp/build.gradle.kts": 12581.72
+      "kotlin/okhttp/Call.kt": 11944.08,
+      "kotlin/okhttp/Dispatcher.kt": 12093.7,
+      "kotlin/okhttp/LICENSE.txt": 12682.14,
+      "kotlin/okhttp/OkHttp.android.kt": 11813.76,
+      "kotlin/okhttp/OkHttp.jvm.kt": 12671.03,
+      "kotlin/okhttp/OkHttp.kt": 12205.1,
+      "kotlin/okhttp/build.gradle.kts": 12581.27
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": -1998.87,
@@ -3080,8 +3080,8 @@
       "mlir/SOURCES.md": 12079.2
     },
     "mlir/tensorflow/compiler/mlir/tfrt/tests": {
-      "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": 13051.12,
-      "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": 13082.42
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": 13050.52,
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": 13081.82
     },
     "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt": {
       "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": -11603.33
@@ -4163,12 +4163,12 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": -8676.13,
-      "scala/kafka/KafkaApis.scala": -9354.2,
-      "scala/kafka/KafkaRaftManager.scala": -9426.19,
-      "scala/kafka/LogManager.scala": -8810.11,
-      "scala/kafka/Partition.scala": -9749.81,
+      "scala/kafka/KafkaApis.scala": -9354.19,
+      "scala/kafka/KafkaRaftManager.scala": -9426.18,
+      "scala/kafka/LogManager.scala": -8810.12,
+      "scala/kafka/Partition.scala": -9749.8,
       "scala/kafka/ReplicaManager.scala": -9215.35,
-      "scala/kafka/SocketServer.scala": -9266.13
+      "scala/kafka/SocketServer.scala": -9266.12
     },
     "scheme": {
       "scheme/SOURCES.md": -10969.69
@@ -4553,10 +4553,10 @@
       "sql/spamassassin_mysql/neural_mysql.sql": 7990.36
     },
     "sql/sqlite": {
-      "sql/sqlite/000-mandelbrot.sql": -10578.19,
-      "sql/sqlite/001-sudoku.sql": -9886.54,
-      "sql/sqlite/LICENSE.md": -10006.37,
-      "sql/sqlite/dotcmd01.sql": -10082.83
+      "sql/sqlite/000-mandelbrot.sql": -10578.17,
+      "sql/sqlite/001-sudoku.sql": -9886.53,
+      "sql/sqlite/LICENSE.md": -10006.35,
+      "sql/sqlite/dotcmd01.sql": -10082.81
     },
     "sql/sqlmap_postgresql": {
       "sql/sqlmap_postgresql/dns_request.sql": 8932.55

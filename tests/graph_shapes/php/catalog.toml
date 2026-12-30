@@ -1182,3 +1182,70 @@ class Main {
     }
 }
 """
+
+[[case]]
+id = "CALL-PHP-059"
+kind = "call"
+title = "foreach over a property with a generic Collection<int, T> docblock"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start@3"]
+
+[case.files]
+"lib/Pump.php" = """
+<?php
+class Pump {
+    public function start() { return 1; }
+}
+class Valve {
+    public function start() { return 2; }
+}
+"""
+"app/Main.php" = """
+<?php
+class Main {
+    /** @var Collection<int, Pump>|null */
+    private $pumps;
+    public function go() {
+        foreach ($this->pumps as $pump) {
+            $pump->start();
+        }
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PHP-060"
+kind = "call"
+title = "foreach over an inherited method whose @return names the element type"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> app/Base.php:pumps", "app/Main.php:go -> lib/Pump.php:start@3"]
+
+[case.files]
+"lib/Pump.php" = """
+<?php
+class Pump {
+    public function start() { return 1; }
+}
+class Valve {
+    public function start() { return 2; }
+}
+"""
+"app/Base.php" = """
+<?php
+class Base {
+    /** @return iterable<Pump> */
+    public function pumps() { return []; }
+}
+"""
+"app/Main.php" = """
+<?php
+class Main extends Base {
+    public function go() {
+        foreach ($this->pumps() as $pump) {
+            $pump->start();
+        }
+    }
+}
+"""

@@ -222,7 +222,15 @@ _C_SYNC_CALLS = (
 _C_RISK_CALLS = (
     r"(?<![\w.>:*])(?:(?<![\w*][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t]))(?:(?<!\w)::|std::)?(?:system|abort|exit|_exit|_Exit|quick_exit|longjmp|siglongjmp|raise|kill|killpg"
     r"|popen|_popen|fork|vfork|exec[lv][pe]{0,2}|execvpe|fexecve|posix_spawnp?|syscall|ptrace|dlopen|dlmopen"
-    r"|LoadLibrary(?:Ex)?[AW]?|CreateProcess[AW]?|ShellExecute(?:Ex)?[AW]?|WinExec|TerminateProcess|ExitProcess)[ \t]*\("
+    r"|LoadLibrary(?:Ex)?[AW]?|CreateProcess[AW]?|ShellExecute(?:Ex)?[AW]?|WinExec|TerminateProcess|ExitProcess"
+    # #12189: a trap, a privilege change, a forced thread stop, and program text handed to an embedded interpreter.
+    r"|__builtin_(?:trap|abort)|__debugbreak|DebugBreak|set(?:e|re|res)?[ug]id|setgroups|chroot|pthread_cancel|TerminateThread"
+    r"|PyRun_(?:Simple|Any|Interactive)?(?:String|File)(?:Ex|Flags|ExFlags)?|luaL_do(?:string|file)|Tcl_Eval(?:Ex|File|ObjEx)?"
+    r"|JS_Eval|duk_p?eval(?:_string|_file)?)[ \t]*\("
+    # #12189: the BSD `err` family with an exit status, a kernel panic, and a mode that lets anyone write.
+    r"|(?<![\w.>:*])(?<![\w*][ \t])v?errx?[ \t]*\([ \t]*(?:EXIT_FAILURE|EX_[A-Z]{1,20}|[1-9]\d{0,2})[ \t]*,"
+    r"|(?<![\w.>:*])(?<![\w*][ \t])(?:panic[ \t]*\([ \t]*\"|BUG[ \t]*\([ \t]*\))"
+    r"|(?<![\w.>:*])(?<![\w*][ \t])(?:f|l)?chmod(?:at)?[ \t]*\([^;{}]{0,200}?(?:\b0[0-7]{2}[2367]\b|(?<!~)(?<!~ )\bS_IWOTH\b)"
     r"|\bmemcached_flush[ \t]*\(|\b(?:mprotect|mmap|VirtualProtect|VirtualAlloc)[ \t]*\([^;{}]{0,200}?(?:PROT_EXEC|PAGE_EXECUTE)"
     # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
     r"|" + SETID_CALL

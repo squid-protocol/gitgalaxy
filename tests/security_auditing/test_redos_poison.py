@@ -53,7 +53,9 @@ def _fuzz_chunk(tasks_chunk, status_queue):
 def _fuzz(tasks, hang_seconds=HANG_SECONDS, num_workers=None):
     """Run every (lang, rule, pattern, flags) task over EVIL_STRINGS in spawned workers.
     Returns (hung task or None, tasks completed, stalled)."""
-    num_workers = num_workers or min(8, os.cpu_count() or 4)
+    # Two: a worker's start (it imports the whole rule registry) costs more CPU than its share of the ~4 s of regex work.
+    # Eight of them on a 4-core runner, beside 3 other xdist workers, took the sweep past the 15 s per-test limit.
+    num_workers = num_workers or min(2, os.cpu_count() or 2)
     chunks = [tasks[i::num_workers] for i in range(num_workers)]
     # 'spawn' avoids the OS fork() deadlock warning in the pytest logs
     ctx = mp.get_context("spawn")

@@ -2,20 +2,17 @@
 """Test-time ratchet: the suite must not get slower over time (#5166 part B).
 
     python tests/tools/time_ratchet.py check  [--times FILE]            # per-test gate (every PR): fails, warns
-    python tests/tools/time_ratchet.py over   --times FILE... [--enforce]  # nightly: the tests over 10 s, for one issue
-    python tests/tools/time_ratchet.py budget --times FILE... [--enforce]  # whole-suite budget
-    python tests/tools/time_ratchet.py update --times FILE...           # shrink-only baseline + budget
-    python tests/tools/time_ratchet.py seed   --times FILE... --budget SECONDS   # one time
+    python tests/tools/time_ratchet.py update --times FILE...           # shrink-only baseline
+    python tests/tools/time_ratchet.py seed   --times FILE...           # one time
 
 A times file is either pytest-split's `.test_durations` ({nodeid: seconds}) or the file `tests/conftest.py` writes when
 GITGALAXY_TEST_TIMES is set ({"seconds": {nodeid: s}, "slow": {nodeid: reason}}). `tests/test_time_baseline.json`
-holds the tests over THRESHOLD_S with their recorded seconds and the suite budget.
+holds the tests over THRESHOLD_S with their recorded seconds. The time of the whole suite, of each test file and of each
+CI job is ci_time_watch.py's (tests/ci_time_baseline.json).
 
 Per test (runner noise is +-20-30%, so one timing at a hard 10 s edge was a coin flip, #5166): an unmarked, unbaselined
 test fails only over 15 s (FAIL_S); between 10 s and 15 s it is a warning, written to the job summary. A baselined test
-fails over 2.5x its recorded seconds. `slow` (with a reason) excuses an unbaselined test of any time. `over` lists every
-test over 10 s that has neither (the nightly's one tracked issue). Suite: total over the budget by more than 10% fails
-when --enforce (nightly main); a PR only reports.
+fails over 2.5x its recorded seconds. `slow` (with a reason) excuses an unbaselined test of any time.
 A test over its limit is re-run once, alone (#5955): it fails only if the re-measure is over the same limit too, so a
 loaded runner's one slow timing no longer costs the PR a CI round. `--no-remeasure` keeps the single-timing verdict.
 Updates only lower: an entry drops to the new seconds, one at or under the threshold is removed, nothing is added or raised.
@@ -35,10 +32,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 BASELINE = REPO / "tests" / "test_time_baseline.json"
 DURATIONS = REPO / ".test_durations"
-THRESHOLD_S = 10.0  # a test over this is tracked: warned about on a PR, listed by the nightly, baselined if it stays
+THRESHOLD_S = 10.0  # a test over this is tracked: warned about, baselined if it stays
 FAIL_S = 15.0  # an unmarked, unbaselined test over this fails the PR check
 FACTOR = 2.5
-BUDGET_TOLERANCE = 0.10
 # the full-suite parts ignore this file (mainframe-ground-truth.yml runs it, #5162), so it is not in the suite's time
 IGNORED = ("tests/cobol_mainframe/test_evidence_components.py",)
 
@@ -213,15 +209,6 @@ def shrink_tests(baseline: dict[str, float], seconds: dict[str, float]) -> dict[
     return out
 
 
-def budget_delta(total: float, budget: float) -> float:
-    """total / budget - 1 (positive: over budget)."""
-    return total / budget - 1.0
-
-
-def shrink_budget(budget: float, total: float) -> float:
-    return round(min(budget, total), 1)
-
-
 def _write(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -263,37 +250,6 @@ def _summary(title: str, lines: list[str]) -> None:
             f.write("\n".join([title, "", *lines, ""]) + "\n")
 
 
-def cmd_over(args: argparse.Namespace) -> int:
-    seconds, slow = load_many(args.times)
-    if not seconds:
-        print("no test times read: refusing to report on nothing", file=sys.stderr)
-        return 2
-    rows = tests_over_threshold(seconds, load_baseline()["tests"], slow)
-    for nodeid, s in rows:
-        print(f"{s:6.1f}s  {nodeid}")
-    print(f"{len(rows)} tests over {THRESHOLD_S:g}s with no slow marker or baseline entry")
-    return 1 if rows and args.enforce else 0
-
-
-def cmd_budget(args: argparse.Namespace) -> int:
-    seconds, _ = load_many(args.times)
-    if not seconds:
-        print("no test times read: refusing to report on nothing", file=sys.stderr)
-        return 2
-    budget = float(load_baseline()["suite_budget_s"])
-    total = sum(seconds.values())
-    delta = budget_delta(total, budget)
-    over = total > budget * (1 + BUDGET_TOLERANCE) + 1e-9
-    print(
-        f"Suite serial test time: {total:.0f}s ({len(seconds)} tests) against a budget of {budget:.0f}s: "
-        f"{delta:+.1%} (limit +{BUDGET_TOLERANCE:.0%}, {'enforced' if args.enforce else 'report-only'})"
-    )
-    if over and args.enforce:
-        print("FAIL the suite is over its time budget")
-        return 1
-    return 0
-
-
 def cmd_update(args: argparse.Namespace) -> int:
     seconds, _ = load_many(args.times)
     if not seconds:
@@ -301,9 +257,8 @@ def cmd_update(args: argparse.Namespace) -> int:
         return 2
     base = load_baseline()
     base["tests"] = shrink_tests(base["tests"], seconds)
-    base["suite_budget_s"] = shrink_budget(float(base["suite_budget_s"]), sum(seconds.values()))
     _write(BASELINE, base)
-    print(f"baseline: {len(base['tests'])} tests, budget {base['suite_budget_s']}s")
+    print(f"baseline: {len(base['tests'])} tests")
     return 0
 
 
@@ -312,9 +267,9 @@ def cmd_seed(args: argparse.Namespace) -> int:
     tests = {k: round(v, 2) for k, v in sorted(seconds.items()) if v > THRESHOLD_S}
     _write(
         BASELINE,
-        {"threshold_s": THRESHOLD_S, "factor": FACTOR, "fail_s": FAIL_S, "suite_budget_s": args.budget, "tests": tests},
+        {"threshold_s": THRESHOLD_S, "factor": FACTOR, "fail_s": FAIL_S, "tests": tests},
     )
-    print(f"seeded {len(tests)} tests, budget {args.budget}s")
+    print(f"seeded {len(tests)} tests")
     return 0
 
 
@@ -323,8 +278,6 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, fn in (
         ("check", cmd_check),
-        ("over", cmd_over),
-        ("budget", cmd_budget),
         ("update", cmd_update),
         ("seed", cmd_seed),
     ):
@@ -333,12 +286,8 @@ def main(argv: list[str] | None = None) -> int:
         p.set_defaults(fn=fn)
         if name == "check":
             p.add_argument("--no-remeasure", action="store_true")
-        if name in ("budget", "over"):
-            p.add_argument("--enforce", action="store_true")
-        if name == "seed":
-            p.add_argument("--budget", type=float, required=True)
     args = ap.parse_args(argv)
-    if args.cmd in ("budget", "over", "update", "seed") and not args.times:
+    if args.cmd in ("update", "seed") and not args.times:
         ap.error(f"{args.cmd} needs --times")
     return args.fn(args)
 

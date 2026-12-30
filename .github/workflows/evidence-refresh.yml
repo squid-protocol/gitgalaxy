@@ -235,6 +235,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           python3 tests/tools/job_cap_plan.py --workflow evidence-refresh.yml --job det-mutation --floor 150 --ceiling 240 \
             --fallback 150 --step-margin 12 --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -230,8 +230,6 @@ def test_the_workflow_wires_the_plan_to_skip_select_and_full():
     agg = jobs["full-suite"]
     assert "suite-plan" in agg["needs"]
     assert 'test "$PLAN" = "skip"' in agg["steps"][0]["run"]
-    # the suite-time budget never totals a select / skip run's partial times
-    assert "suite-plan.outputs.mode == 'full'" in jobs["suite-time"]["if"]
 
 
 def test_the_pull_request_trigger_no_longer_ignores_docs():

@@ -219,7 +219,13 @@ DEFINITION: dict[str, Any] = {
             r"|(?:->|::)[ \t]*(?:deleteDirectory|deleteDir|cleanDirectory)[ \t]*\(|\$wp_filesystem->(?:delete|rmdir)[ \t]*\("
             + ARGS
             + r",[ \t]*true\b"
-            r"|" + SETID_CALL,
+            r"|" + SETID_CALL +
+            # #12189: privilege change, a world-writable mode, a debugger trap, process libraries, a whole-schema drop.
+            r"|(?<![\w>:$])(?<!function )(?:posix_(?:setuid|seteuid|setgid|setegid)|chroot|xdebug_break)[ \t]*\("
+            r"|(?<![\w>:$])(?<!function )chmod[ \t]*\([^;{}\n]{0,200}?,[ \t]*0[0-7]{2}[2367]\b"
+            r"|\bnew[ \t]+(?:\\?Symfony\\Component\\Process\\)?Process[ \t]*\("
+            r"|\bProcess::(?:run|start|pipe|pool|concurrently|fromShellCommandline)[ \t]*\("
+            r"|(?:->|::)[ \t]*(?:dropAllTables|dropAllViews|dropDatabaseIfExists)[ \t]*\(",
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)

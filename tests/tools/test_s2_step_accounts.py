@@ -12,6 +12,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import mainframe_corpus
+import s1_wired
 import s2_job_proofs as s2
 import s2_step_accounts as acct
 
@@ -82,10 +84,23 @@ def test_commands_names_what_each_idcams_command_acts_on():
     assert acct.commands(deck) == ["DELETE A.B", "DEFINE CLUSTER A.B"]
 
 
-def test_the_fixture_matches_the_corpora():
+def _corpora_or_skip() -> Path:
+    """The burned corpora, the level estate's checkout among them; skips on a machine without them."""
     corpora = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA") or "not-set")
-    if not all((corpora / corpus).is_dir() for corpus in acct.wanted_jobs(CASES)):
+    wanted = set(acct.wanted_jobs(CASES))
+    if not all((corpora / corpus).is_dir() for corpus in wanted - {s1_wired.LEVEL_ESTATE}):
         pytest.skip("needs the burned corpora (GITGALAXY_MAINFRAME_CORPORA)")
+    if s1_wired.LEVEL_ESTATE in wanted:
+        entry = mainframe_corpus.select([s1_wired.LEVEL_ESTATE])[0]
+        try:
+            mainframe_corpus.require_clone(entry)
+        except SystemExit as missing:
+            pytest.skip(str(missing))
+    return corpora
+
+
+def test_the_fixture_matches_the_corpora():
+    corpora = _corpora_or_skip()
     names = {(c["corpus"], n) for c in CASES for n in acct.NO_JCL.get(c["case"], ())}
     with_jcl = {(corpus, job) for corpus, jobs in acct.jcl_steps(CASES, corpora).items() for job in jobs}
     assert not names & with_jcl

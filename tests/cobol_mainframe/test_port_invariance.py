@@ -15,6 +15,9 @@ sys.path.insert(0, str(ROOT / "tests" / "tools"))
 
 import port_invariance as pi  # noqa: E402
 
+# Every consumer of `measured` pays for the scan when it is the first of them in a CI split part (#5269), so each one is
+# marked (#12575). The time is the scan itself: a warm second pass in one process costs nearly as much as the first.
+
 
 @pytest.fixture(scope="module")
 def measured():
@@ -40,6 +43,7 @@ def test_fixture_is_the_contracted_pairs_with_their_sources():
         assert (pi.FIXTURE_DIR / p["estate"] / "SOURCE.md").is_file()
 
 
+@pytest.mark.slow(reason="#12575: the module fixture runs the engine over every committed pair")
 def test_contract_holds_on_the_committed_pairs(measured):
     report, problems = pi.evaluate(measured, "fixture")
     assert problems == []
@@ -48,6 +52,7 @@ def test_contract_holds_on_the_committed_pairs(measured):
         assert r["rho"] >= pi.CONTRACT[col][2], col
 
 
+@pytest.mark.slow(reason="#12575: the module fixture runs the engine over every committed pair")
 def test_a_reading_that_depends_on_the_language_is_caught(measured):
     # a scanner change that stops seeing the port's I/O breaks both the rank and the presence check
     broken = copy.deepcopy(measured)
@@ -70,6 +75,7 @@ def test_a_reading_that_depends_on_the_language_is_caught(measured):
     assert any("methods <" in p for p in problems)
 
 
+@pytest.mark.slow(reason="#12575: the module fixture runs the engine over every committed pair")
 def test_drift_check_is_green_on_every_committed_pair_and_catches_io_and_globals_drift(measured):
     assert pi.drift_problems(measured) == []
     carddemo = [m for m in measured if m["estate"].startswith("aws-")]

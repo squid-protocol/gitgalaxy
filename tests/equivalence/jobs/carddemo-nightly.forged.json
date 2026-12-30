@@ -33,7 +33,7 @@
     }
   },
   "unmodelled": {
-    "CREASTMT": ["DELDEF01", "STEP030"]
+    "CREASTMT": ["STEP030"]
   },
   "final_outputs": [
     {"case": "combtran-step10-idcams", "dd": "TRANVSAM", "job": "COMBTRAN", "dataset": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"}
@@ -51,6 +51,7 @@
     {"case": "carddemo-sort-combtran", "job": "COMBTRAN", "jcl_steps": ["STEP05R"],
      "dd_alias": {"SORTIN1": "SORTIN", "SORTIN2": "SORTIN#2"}},
     {"case": "combtran-step10-idcams", "job": "COMBTRAN", "jcl_steps": ["STEP10"]},
+    {"case": "creastmt-deldef01", "job": "CREASTMT", "jcl_steps": ["DELDEF01"]},
     {"case": "carddemo-sort-creastmt", "job": "CREASTMT", "jcl_steps": ["STEP010"]},
     {"case": "creastmt-step020", "job": "CREASTMT", "jcl_steps": ["STEP020"]},
     {"case": "carddemo-cbstm03a", "job": "CREASTMT", "jcl_steps": ["STEP040"]},

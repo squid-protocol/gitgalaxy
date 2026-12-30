@@ -372,7 +372,7 @@
 <text class="numd" x="434.0" y="273">100</text>
 <text class="sided" x="417" y="268">P</text>
 <rect x="456" y="260" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="476.0" y="273">82</text>
+<text class="thin" x="476.0" y="273">100</text>
 <rect x="498" y="260" width="40" height="28" fill="#4f9be8"/>
 <text class="num" x="518.0" y="273">98</text>
 <text class="side" x="501" y="268">P</text>
@@ -388,7 +388,7 @@
 <rect x="666.5" y="260.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>ruby / encapsulation: model-judged audit (SOP-005): 2 of 2 sampled lines (one per file) right (95% range on that share 34-100%), 94% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
 <text class="modelt" x="686.0" y="273">2/2</text>
 <rect x="708" y="260" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="273">99</text>
+<text class="numd" x="728.0" y="273">100</text>
 <text class="sided" x="711" y="268">P</text>
 <rect x="750.5" y="260.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>javascript / encapsulation: model-judged audit (SOP-005): 8 of 8 sampled lines (one per file) right (95% range on that share 68-100%), 96% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
 <text class="modelt" x="770.0" y="273">8/8</text>
@@ -1494,273 +1494,273 @@
 <text class="dim" x="1862.0" y="633">·</text>
 <rect x="1884" y="620" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>postgresql / generics: decoy test (spec-grade) with &#x27;anyelement&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="1904.0" y="633">100</text>
-<text class="fam" x="16" y="663">io</text>
-<rect x="204" y="650" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="224.0" y="663">84</text>
-<text class="side" x="207" y="658">P</text>
+<text class="fam" x="16" y="663">state_mutation</text>
+<rect x="204" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="224.0" y="663">99</text>
+<text class="sided" x="207" y="658">R</text>
 <rect x="246" y="650" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="266.0" y="663">100†</text>
+<text class="numd" x="266.0" y="663">100</text>
 <text class="sided" x="249" y="658">P</text>
 <rect x="288" y="650" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="308.0" y="663">98</text>
 <text class="sided" x="291" y="658">P</text>
-<rect x="330" y="650" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="350.0" y="663">97</text>
-<text class="side" x="333" y="658">P</text>
-<rect x="372" y="650" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="392.0" y="663">100</text>
-<rect x="414" y="650" width="40" height="28" fill="#8fd694"><title>java / io: planted-construct test (SOP-004): recall 1.00, precision 1.00, score 100% (weaker side P); 8 planted constructs and 8 fake-outs; no parser result</title></rect>
+<rect x="330" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="350.0" y="663">99</text>
+<text class="sided" x="333" y="658">P</text>
+<rect x="372" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="392.0" y="663">99</text>
+<text class="sided" x="375" y="658">R</text>
+<rect x="414" y="650" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="434.0" y="663">100</text>
-<text class="sided" x="417" y="658">P</text>
-<rect x="456" y="650" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="476.0" y="663">95†</text>
-<text class="side" x="459" y="658">P</text>
-<rect x="498" y="650" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="518.0" y="663">93</text>
-<text class="side" x="501" y="658">P</text>
+<text class="sided" x="417" y="658">R</text>
+<rect x="456" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="476.0" y="663">100</text>
+<text class="sided" x="459" y="658">P</text>
+<rect x="498" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="518.0" y="663">100</text>
+<text class="sided" x="501" y="658">P</text>
 <rect x="540" y="650" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="560.0" y="663">100</text>
-<text class="sided" x="543" y="658">P</text>
-<rect x="582" y="650" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="602.0" y="663">83</text>
+<text class="sided" x="543" y="658">R</text>
+<rect x="582" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="602.0" y="663">99</text>
+<text class="sided" x="585" y="658">P</text>
 <rect x="624" y="650" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="644.0" y="663">100†</text>
+<text class="numd" x="644.0" y="663">99</text>
 <text class="sided" x="627" y="658">P</text>
 <rect x="666" y="650" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="686.0" y="663">100</text>
 <text class="sided" x="669" y="658">P</text>
-<rect x="708" y="650" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="728.0" y="663">89†</text>
-<text class="side" x="711" y="658">P</text>
-<rect x="750" y="650" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="770.0" y="663">100</text>
-<rect x="792" y="650" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="812.0" y="663">100</text>
-<rect x="834" y="650" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="854.0" y="663">94</text>
-<text class="side" x="837" y="658">R</text>
+<rect x="708" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="728.0" y="663">99</text>
+<text class="sided" x="711" y="658">P</text>
+<rect x="750" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="770.0" y="663">99</text>
+<text class="sided" x="753" y="658">P</text>
+<rect x="792" y="650" width="40" height="28" fill="#1f3b5c"/>
+<text class="num" x="812.0" y="663">80</text>
+<text class="side" x="795" y="658">P</text>
+<rect x="834" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="854.0" y="663">100</text>
+<text class="sided" x="837" y="658">P</text>
 <rect x="876" y="650" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="896.0" y="663">100</text>
-<rect x="918" y="650" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="938.0" y="663">100</text>
-<text class="sided" x="921" y="658">P</text>
+<rect x="918" y="650" width="40" height="28" fill="#b9a3e3" stroke="#e5534b" stroke-width="1.6"><title>jcl / state_mutation: blind set (SOP-003): 2 of 8 forms found, 0 of 4 lookalikes counted, score 25%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="938.0" y="663">25</text>
 <rect x="960" y="650" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="980.0" y="663">99</text>
+<text class="numd" x="980.0" y="663">100</text>
 <text class="sided" x="963" y="658">P</text>
-<rect x="1002" y="650" width="40" height="28" fill="#b9a3e3"><title>dart / io: blind set (SOP-003): 5 of 9 forms found, 1 of 4 lookalikes counted, score 56%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1022.0" y="663">56</text>
-<rect x="1044" y="650" width="40" height="28" fill="#b9a3e3"><title>ada / io: blind set (SOP-003): 10 of 10 forms found, 1 of 3 lookalikes counted, score 91%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1064.0" y="663">91</text>
-<rect x="1086" y="650" width="40" height="28" fill="#b9a3e3"><title>crystal / io: blind set (SOP-003): 9 of 9 forms found, 0 of 3 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<rect x="1002" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1022.0" y="663">100</text>
+<text class="sided" x="1005" y="658">P</text>
+<rect x="1044" y="650" width="40" height="28" fill="#2f6aa8"/>
+<text class="num" x="1064.0" y="663">88</text>
+<text class="side" x="1047" y="658">R</text>
+<rect x="1086" y="650" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="1106.0" y="663">100</text>
-<rect x="1128" y="650" width="40" height="28" fill="#b9a3e3"><title>fortran / io: blind set (SOP-003): 8 of 8 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1148.0" y="663">100</text>
-<rect x="1170" y="650" width="40" height="28" fill="#b9a3e3"><title>nim / io: blind set (SOP-003): 9 of 10 forms found, 0 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1190.0" y="663">90</text>
-<rect x="1212" y="650" width="40" height="28" fill="#b9a3e3"><title>apex / io: blind set (SOP-003): 7 of 9 forms found, 0 of 3 lookalikes counted, score 78%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1232.0" y="663">78</text>
-<rect x="1254" y="650" width="40" height="28" fill="#b9a3e3"><title>haskell / io: blind set (SOP-003): 8 of 9 forms found, 0 of 4 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1274.0" y="663">89</text>
-<rect x="1296" y="650" width="40" height="28" fill="#b9a3e3"><title>objective-c / io: blind set (SOP-003): 10 of 10 forms found, 0 of 2 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="sided" x="1089" y="658">P</text>
+<rect x="1128" y="650" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1148.0" y="663">96</text>
+<text class="side" x="1131" y="658">P</text>
+<rect x="1170" y="650" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1190.0" y="663">93</text>
+<text class="side" x="1173" y="658">R</text>
+<rect x="1212" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1232.0" y="663">98</text>
+<text class="sided" x="1215" y="658">P</text>
+<rect x="1254" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1274.0" y="663">100</text>
+<text class="sided" x="1257" y="658">P</text>
+<rect x="1296" y="650" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="1316.0" y="663">100</text>
-<rect x="1338" y="650" width="40" height="28" fill="#b9a3e3"><title>powershell / io: blind set (SOP-003): 9 of 10 forms found, 0 of 3 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1358.0" y="663">90</text>
-<rect x="1422" y="650" width="40" height="28" fill="#b9a3e3"><title>zig / io: blind set (SOP-003): 9 of 9 forms found, 1 of 3 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1442.0" y="663">90</text>
-<rect x="1464" y="650" width="40" height="28" fill="#b9a3e3"><title>julia / io: blind set (SOP-003): 8 of 9 forms found, 0 of 4 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1484.0" y="663">89</text>
-<rect x="1506" y="650" width="40" height="28" fill="#b9a3e3"><title>perl / io: blind set (SOP-003): 5 of 9 forms found, 1 of 4 lookalikes counted, score 56%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1526.0" y="663">56</text>
-<rect x="1548" y="650" width="40" height="28" fill="#b9a3e3"><title>abap / io: blind set (SOP-003): 8 of 9 forms found, 0 of 4 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1568.0" y="663">89</text>
-<rect x="1674" y="650" width="40" height="28" fill="#b9a3e3"><title>elixir / io: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1694.0" y="663">100</text>
-<rect x="1716" y="650" width="40" height="28" fill="#b9a3e3"><title>erlang / io: blind set (SOP-003): 9 of 10 forms found, 0 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1736.0" y="663">90</text>
-<rect x="1758" y="650" width="40" height="28" fill="#b9a3e3"><title>fsharp / io: blind set (SOP-003): 10 of 10 forms found, 0 of 3 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1778.0" y="663">100</text>
-<rect x="1800" y="650" width="40" height="28" fill="#b9a3e3"><title>matlab / io: blind set (SOP-003): 9 of 10 forms found, 0 of 3 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1820.0" y="663">90</text>
-<rect x="1842" y="650" width="40" height="28" fill="#b9a3e3"><title>ocaml / io: blind set (SOP-003): 9 of 10 forms found, 0 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1862.0" y="663">90</text>
-<rect x="1884" y="650" width="40" height="28" fill="#b9a3e3"><title>postgresql / io: blind set (SOP-003): 8 of 10 forms found, 0 of 4 lookalikes counted, score 80%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1904.0" y="663">80</text>
-<rect x="1926" y="650" width="40" height="28" fill="#b9a3e3"><title>r / io: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1946.0" y="663">100</text>
-<rect x="1968" y="650" width="40" height="28" fill="#b9a3e3"><title>scheme / io: blind set (SOP-003): 7 of 8 forms found, 0 of 4 lookalikes counted, score 88%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1988.0" y="663">88</text>
-<rect x="2010" y="650" width="40" height="28" fill="#b9a3e3"><title>tcl / io: blind set (SOP-003): 9 of 9 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2030.0" y="663">100</text>
-<rect x="2052" y="650" width="40" height="28" fill="#b9a3e3" stroke="#e5534b" stroke-width="1.6"><title>db2_sql / io: blind set (SOP-003): 4 of 9 forms found, 0 of 4 lookalikes counted, score 44%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2072.0" y="663">44</text>
-<rect x="2094" y="650" width="40" height="28" fill="#b9a3e3"><title>pli / io: blind set (SOP-003): 7 of 8 forms found, 0 of 2 lookalikes counted, score 88%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2114.0" y="663">88</text>
-<rect x="2136" y="650" width="40" height="28" fill="#b9a3e3"><title>rexx / io: blind set (SOP-003): 9 of 10 forms found, 0 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2156.0" y="663">90</text>
-<rect x="2178" y="650" width="40" height="28" fill="#b9a3e3"><title>sqlite / io: blind set (SOP-003): 2 of 4 forms found, 0 of 3 lookalikes counted, score 50%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2198.0" y="663">50</text>
-<rect x="2220" y="650" width="22" height="28" fill="#b9a3e3"><title>groovy / io: blind set (SOP-003): 6 of 10 forms found, 1 of 4 lookalikes counted, score 60%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2231.0" y="663">60</text>
-<rect x="2244" y="650" width="22" height="28" fill="#b9a3e3"><title>livecode / io: blind set (SOP-003): 5 of 6 forms found, 0 of 3 lookalikes counted, score 83%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2255.0" y="663">83</text>
-<rect x="2268" y="650" width="22" height="28" fill="#b9a3e3"><title>html / io: blind set (SOP-003): 7 of 10 forms found, 1 of 4 lookalikes counted, score 70%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2279.0" y="663">70</text>
-<rect x="2292" y="650" width="22" height="28" fill="#b9a3e3"><title>makefile / io: blind set (SOP-003): 7 of 9 forms found, 0 of 4 lookalikes counted, score 78%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2303.0" y="663">78</text>
-<rect x="2316" y="650" width="22" height="28" fill="#b9a3e3"><title>dockerfile / io: blind set (SOP-003): 8 of 9 forms found, 0 of 3 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2327.0" y="663">89</text>
-<rect x="2340" y="650" width="22" height="28" fill="#b9a3e3"><title>clist / io: blind set (SOP-003): 7 of 8 forms found, 0 of 4 lookalikes counted, score 88%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2351.0" y="663">88</text>
-<rect x="2364" y="650" width="22" height="28" fill="#b9a3e3"><title>yaml / io: blind set (SOP-003): 8 of 9 forms found, 0 of 4 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2375.0" y="663">89</text>
-<rect x="2388" y="650" width="22" height="28" fill="#b9a3e3"><title>hcl / io: blind set (SOP-003): 6 of 6 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2399.0" y="663">100</text>
-<rect x="2412" y="650" width="22" height="28" fill="#b9a3e3"><title>easytrieve / io: blind set (SOP-003): 6 of 7 forms found, 1 of 3 lookalikes counted, score 86%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2423.0" y="663">86</text>
-<rect x="2436" y="650" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>css / io: decoy test (spec-grade) with &#x27;.hero { background-image: url(&#x27;/img/hero.png&#x27;); }&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="2447.0" y="663">100</text>
-<text class="fam" x="16" y="693">state_mutation</text>
-<rect x="204" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="224.0" y="693">99</text>
-<text class="sided" x="207" y="688">R</text>
+<text class="sided" x="1299" y="658">P</text>
+<rect x="1338" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1358.0" y="663">98</text>
+<text class="sided" x="1341" y="658">P</text>
+<rect x="1380" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1400.0" y="663">100</text>
+<text class="sided" x="1383" y="658">P</text>
+<rect x="1422" y="650" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1442.0" y="663">99</text>
+<text class="sided" x="1425" y="658">R</text>
+<rect x="1464" y="650" width="40" height="28" fill="#2f6aa8"/>
+<text class="num" x="1484.0" y="663">87</text>
+<text class="side" x="1467" y="658">R</text>
+<rect x="1506" y="650" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1526.0" y="663">97</text>
+<text class="side" x="1509" y="658">R</text>
+<rect x="1548" y="650" width="40" height="28" fill="#b9a3e3"><title>abap / state_mutation: blind set (SOP-003): 7 of 9 forms found, 0 of 4 lookalikes counted, score 78%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1568.0" y="663">78</text>
+<rect x="1674" y="650" width="40" height="28" fill="#b9a3e3"><title>elixir / state_mutation: blind set (SOP-003): 8 of 9 forms found, 0 of 4 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1694.0" y="663">89</text>
+<rect x="1716" y="650" width="40" height="28" fill="#b9a3e3"><title>erlang / state_mutation: blind set (SOP-003): 7 of 9 forms found, 0 of 4 lookalikes counted, score 78%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1736.0" y="663">78</text>
+<rect x="1758" y="650" width="40" height="28" fill="#b9a3e3"><title>fsharp / state_mutation: blind set (SOP-003): 8 of 10 forms found, 0 of 4 lookalikes counted, score 80%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1778.0" y="663">80</text>
+<rect x="1800" y="650" width="40" height="28" fill="#b9a3e3"><title>matlab / state_mutation: blind set (SOP-003): 6 of 7 forms found, 1 of 3 lookalikes counted, score 86%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1820.0" y="663">86</text>
+<rect x="1842" y="650" width="40" height="28" fill="#b9a3e3"><title>ocaml / state_mutation: blind set (SOP-003): 9 of 9 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1862.0" y="663">100</text>
+<rect x="1884" y="650" width="40" height="28" fill="#b9a3e3"><title>postgresql / state_mutation: blind set (SOP-003): 7 of 10 forms found, 0 of 4 lookalikes counted, score 70%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1904.0" y="663">70</text>
+<rect x="1926" y="650" width="40" height="28" fill="#1f3b5c"/>
+<text class="num" x="1946.0" y="663">80</text>
+<text class="side" x="1929" y="658">R</text>
+<rect x="1968" y="650" width="40" height="28" fill="#b9a3e3"><title>scheme / state_mutation: blind set (SOP-003): 8 of 10 forms found, 0 of 4 lookalikes counted, score 80%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1988.0" y="663">80</text>
+<rect x="2010" y="650" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="2030.0" y="663">97</text>
+<text class="side" x="2013" y="658">P</text>
+<rect x="2052" y="650" width="40" height="28" fill="#b9a3e3"><title>db2_sql / state_mutation: blind set (SOP-003): 4 of 7 forms found, 0 of 2 lookalikes counted, score 57%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2072.0" y="663">57</text>
+<rect x="2094" y="650" width="40" height="28" fill="#b9a3e3"><title>pli / state_mutation: blind set (SOP-003): 6 of 8 forms found, 0 of 3 lookalikes counted, score 75%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2114.0" y="663">75</text>
+<rect x="2136" y="650" width="40" height="28" fill="#b9a3e3"><title>rexx / state_mutation: blind set (SOP-003): 4 of 8 forms found, 0 of 4 lookalikes counted, score 50%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2156.0" y="663">50</text>
+<rect x="2178" y="650" width="40" height="28" fill="#b9a3e3"><title>sqlite / state_mutation: blind set (SOP-003): 6 of 8 forms found, 1 of 3 lookalikes counted, score 75%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2198.0" y="663">75</text>
+<rect x="2220" y="650" width="22" height="28" fill="#b9a3e3"><title>groovy / state_mutation: blind set (SOP-003): 8 of 10 forms found, 0 of 3 lookalikes counted, score 80%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2231.0" y="663">80</text>
+<rect x="2244" y="650" width="22" height="28" fill="#b9a3e3"><title>livecode / state_mutation: blind set (SOP-003): 9 of 10 forms found, 0 of 3 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2255.0" y="663">90</text>
+<rect x="2292" y="650" width="22" height="28" fill="#b9a3e3" stroke="#e5534b" stroke-width="1.6"><title>makefile / state_mutation: blind set (SOP-003): 2 of 5 forms found, 0 of 3 lookalikes counted, score 40%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2303.0" y="663">40</text>
+<rect x="2316" y="650" width="22" height="28" fill="#b9a3e3" stroke="#e5534b" stroke-width="1.6"><title>dockerfile / state_mutation: blind set (SOP-003): 0 of 1 forms found, 0 of 3 lookalikes counted, score 0%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2327.0" y="663">0</text>
+<rect x="2340" y="650" width="22" height="28" fill="#b9a3e3"><title>clist / state_mutation: blind set (SOP-003): 3 of 3 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2351.0" y="663">100</text>
+<rect x="2364" y="650" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>yaml / state_mutation: decoy test (spec-grade) with &#x27;env:
+  APP_MODE: prod&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="2375.0" y="663">100</text>
+<rect x="2388" y="650" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>hcl / state_mutation: decoy test (spec-grade) with &#x27;terraform_remote_state&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment leak; inline comment pass; word boundary pass; string then comment pass (80% passed); no parser result yet</title></rect>
+<text class="numd" x="2399.0" y="663">80</text>
+<rect x="2412" y="650" width="22" height="28" fill="#b9a3e3"><title>easytrieve / state_mutation: blind set (SOP-003): 4 of 6 forms found, 0 of 4 lookalikes counted, score 67%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2423.0" y="663">67</text>
+<text class="fam" x="16" y="693">io</text>
+<rect x="204" y="680" width="40" height="28" fill="#2f6aa8"/>
+<text class="num" x="224.0" y="693">84</text>
+<text class="side" x="207" y="688">P</text>
 <rect x="246" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="266.0" y="693">100</text>
+<text class="numd" x="266.0" y="693">100†</text>
 <text class="sided" x="249" y="688">P</text>
 <rect x="288" y="680" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="308.0" y="693">98</text>
 <text class="sided" x="291" y="688">P</text>
-<rect x="330" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="350.0" y="693">99</text>
-<text class="sided" x="333" y="688">P</text>
-<rect x="372" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="392.0" y="693">99</text>
-<text class="sided" x="375" y="688">R</text>
-<rect x="414" y="680" width="40" height="28" fill="#a9d1ff"/>
+<rect x="330" y="680" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="350.0" y="693">97</text>
+<text class="side" x="333" y="688">P</text>
+<rect x="372" y="680" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="392.0" y="693">100</text>
+<rect x="414" y="680" width="40" height="28" fill="#8fd694"><title>java / io: planted-construct test (SOP-004): recall 1.00, precision 1.00, score 100% (weaker side P); 8 planted constructs and 8 fake-outs; no parser result</title></rect>
 <text class="numd" x="434.0" y="693">100</text>
-<text class="sided" x="417" y="688">R</text>
-<rect x="456" y="680" width="40" height="28" fill="#1f3b5c"/>
-<text class="num" x="476.0" y="693">72</text>
+<text class="sided" x="417" y="688">P</text>
+<rect x="456" y="680" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="476.0" y="693">95†</text>
 <text class="side" x="459" y="688">P</text>
-<rect x="498" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="518.0" y="693">100</text>
-<text class="sided" x="501" y="688">P</text>
+<rect x="498" y="680" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="518.0" y="693">93</text>
+<text class="side" x="501" y="688">P</text>
 <rect x="540" y="680" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="560.0" y="693">100</text>
-<text class="sided" x="543" y="688">R</text>
-<rect x="582" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="602.0" y="693">99</text>
-<text class="sided" x="585" y="688">P</text>
+<text class="sided" x="543" y="688">P</text>
+<rect x="582" y="680" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="602.0" y="693">83</text>
 <rect x="624" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="644.0" y="693">99</text>
+<text class="numd" x="644.0" y="693">100†</text>
 <text class="sided" x="627" y="688">P</text>
 <rect x="666" y="680" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="686.0" y="693">100</text>
 <text class="sided" x="669" y="688">P</text>
-<rect x="708" y="680" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="728.0" y="693">95</text>
+<rect x="708" y="680" width="40" height="28" fill="#2f6aa8"/>
+<text class="num" x="728.0" y="693">89†</text>
 <text class="side" x="711" y="688">P</text>
-<rect x="750" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="770.0" y="693">99</text>
-<text class="sided" x="753" y="688">P</text>
-<rect x="792" y="680" width="40" height="28" fill="#1f3b5c"/>
-<text class="num" x="812.0" y="693">80</text>
-<text class="side" x="795" y="688">P</text>
-<rect x="834" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="854.0" y="693">100</text>
-<text class="sided" x="837" y="688">P</text>
+<rect x="750" y="680" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="770.0" y="693">100</text>
+<rect x="792" y="680" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="812.0" y="693">100</text>
+<rect x="834" y="680" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="854.0" y="693">94</text>
+<text class="side" x="837" y="688">R</text>
 <rect x="876" y="680" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="896.0" y="693">100</text>
-<rect x="918" y="680" width="40" height="28" fill="#b9a3e3" stroke="#e5534b" stroke-width="1.6"><title>jcl / state_mutation: blind set (SOP-003): 2 of 8 forms found, 0 of 4 lookalikes counted, score 25%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="938.0" y="693">25</text>
+<rect x="918" y="680" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="938.0" y="693">100</text>
+<text class="sided" x="921" y="688">P</text>
 <rect x="960" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="980.0" y="693">100</text>
+<text class="numd" x="980.0" y="693">99</text>
 <text class="sided" x="963" y="688">P</text>
-<rect x="1002" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1022.0" y="693">100</text>
-<text class="sided" x="1005" y="688">P</text>
-<rect x="1044" y="680" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="1064.0" y="693">88</text>
-<text class="side" x="1047" y="688">R</text>
-<rect x="1086" y="680" width="40" height="28" fill="#a9d1ff"/>
+<rect x="1002" y="680" width="40" height="28" fill="#b9a3e3"><title>dart / io: blind set (SOP-003): 5 of 9 forms found, 1 of 4 lookalikes counted, score 56%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1022.0" y="693">56</text>
+<rect x="1044" y="680" width="40" height="28" fill="#b9a3e3"><title>ada / io: blind set (SOP-003): 10 of 10 forms found, 1 of 3 lookalikes counted, score 91%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1064.0" y="693">91</text>
+<rect x="1086" y="680" width="40" height="28" fill="#b9a3e3"><title>crystal / io: blind set (SOP-003): 9 of 9 forms found, 0 of 3 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text class="numd" x="1106.0" y="693">100</text>
-<text class="sided" x="1089" y="688">P</text>
-<rect x="1128" y="680" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1148.0" y="693">96</text>
-<text class="side" x="1131" y="688">P</text>
-<rect x="1170" y="680" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1190.0" y="693">93</text>
-<text class="side" x="1173" y="688">R</text>
-<rect x="1212" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1232.0" y="693">98</text>
-<text class="sided" x="1215" y="688">P</text>
-<rect x="1254" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1274.0" y="693">100</text>
-<text class="sided" x="1257" y="688">P</text>
-<rect x="1296" y="680" width="40" height="28" fill="#a9d1ff"/>
+<rect x="1128" y="680" width="40" height="28" fill="#b9a3e3"><title>fortran / io: blind set (SOP-003): 8 of 8 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1148.0" y="693">100</text>
+<rect x="1170" y="680" width="40" height="28" fill="#b9a3e3"><title>nim / io: blind set (SOP-003): 9 of 10 forms found, 0 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1190.0" y="693">90</text>
+<rect x="1212" y="680" width="40" height="28" fill="#b9a3e3"><title>apex / io: blind set (SOP-003): 7 of 9 forms found, 0 of 3 lookalikes counted, score 78%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1232.0" y="693">78</text>
+<rect x="1254" y="680" width="40" height="28" fill="#b9a3e3"><title>haskell / io: blind set (SOP-003): 8 of 9 forms found, 0 of 4 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1274.0" y="693">89</text>
+<rect x="1296" y="680" width="40" height="28" fill="#b9a3e3"><title>objective-c / io: blind set (SOP-003): 10 of 10 forms found, 0 of 2 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text class="numd" x="1316.0" y="693">100</text>
-<text class="sided" x="1299" y="688">P</text>
-<rect x="1338" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1358.0" y="693">98</text>
-<text class="sided" x="1341" y="688">P</text>
-<rect x="1380" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1400.0" y="693">100</text>
-<text class="sided" x="1383" y="688">P</text>
-<rect x="1422" y="680" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1442.0" y="693">99</text>
-<text class="sided" x="1425" y="688">R</text>
-<rect x="1464" y="680" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="1484.0" y="693">87</text>
-<text class="side" x="1467" y="688">R</text>
-<rect x="1506" y="680" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1526.0" y="693">97</text>
-<text class="side" x="1509" y="688">R</text>
-<rect x="1548" y="680" width="40" height="28" fill="#b9a3e3"><title>abap / state_mutation: blind set (SOP-003): 7 of 9 forms found, 0 of 4 lookalikes counted, score 78%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1568.0" y="693">78</text>
-<rect x="1674" y="680" width="40" height="28" fill="#b9a3e3"><title>elixir / state_mutation: blind set (SOP-003): 8 of 9 forms found, 0 of 4 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1694.0" y="693">89</text>
-<rect x="1716" y="680" width="40" height="28" fill="#b9a3e3"><title>erlang / state_mutation: blind set (SOP-003): 7 of 9 forms found, 0 of 4 lookalikes counted, score 78%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1736.0" y="693">78</text>
-<rect x="1758" y="680" width="40" height="28" fill="#b9a3e3"><title>fsharp / state_mutation: blind set (SOP-003): 8 of 10 forms found, 0 of 4 lookalikes counted, score 80%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1778.0" y="693">80</text>
-<rect x="1800" y="680" width="40" height="28" fill="#b9a3e3"><title>matlab / state_mutation: blind set (SOP-003): 6 of 7 forms found, 1 of 3 lookalikes counted, score 86%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1820.0" y="693">86</text>
-<rect x="1842" y="680" width="40" height="28" fill="#b9a3e3"><title>ocaml / state_mutation: blind set (SOP-003): 9 of 9 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1862.0" y="693">100</text>
-<rect x="1884" y="680" width="40" height="28" fill="#b9a3e3"><title>postgresql / state_mutation: blind set (SOP-003): 7 of 10 forms found, 0 of 4 lookalikes counted, score 70%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1904.0" y="693">70</text>
-<rect x="1926" y="680" width="40" height="28" fill="#1f3b5c"/>
-<text class="num" x="1946.0" y="693">80</text>
-<text class="side" x="1929" y="688">R</text>
-<rect x="1968" y="680" width="40" height="28" fill="#b9a3e3"><title>scheme / state_mutation: blind set (SOP-003): 8 of 10 forms found, 0 of 4 lookalikes counted, score 80%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1988.0" y="693">80</text>
-<rect x="2010" y="680" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="2030.0" y="693">97</text>
-<text class="side" x="2013" y="688">P</text>
-<rect x="2052" y="680" width="40" height="28" fill="#b9a3e3"><title>db2_sql / state_mutation: blind set (SOP-003): 4 of 7 forms found, 0 of 2 lookalikes counted, score 57%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2072.0" y="693">57</text>
-<rect x="2094" y="680" width="40" height="28" fill="#b9a3e3"><title>pli / state_mutation: blind set (SOP-003): 6 of 8 forms found, 0 of 3 lookalikes counted, score 75%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2114.0" y="693">75</text>
-<rect x="2136" y="680" width="40" height="28" fill="#b9a3e3"><title>rexx / state_mutation: blind set (SOP-003): 4 of 8 forms found, 0 of 4 lookalikes counted, score 50%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2156.0" y="693">50</text>
-<rect x="2178" y="680" width="40" height="28" fill="#b9a3e3"><title>sqlite / state_mutation: blind set (SOP-003): 6 of 8 forms found, 1 of 3 lookalikes counted, score 75%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2198.0" y="693">75</text>
-<rect x="2220" y="680" width="22" height="28" fill="#b9a3e3"><title>groovy / state_mutation: blind set (SOP-003): 8 of 10 forms found, 0 of 3 lookalikes counted, score 80%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2231.0" y="693">80</text>
-<rect x="2244" y="680" width="22" height="28" fill="#b9a3e3"><title>livecode / state_mutation: blind set (SOP-003): 9 of 10 forms found, 0 of 3 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2255.0" y="693">90</text>
-<rect x="2292" y="680" width="22" height="28" fill="#b9a3e3" stroke="#e5534b" stroke-width="1.6"><title>makefile / state_mutation: blind set (SOP-003): 2 of 5 forms found, 0 of 3 lookalikes counted, score 40%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2303.0" y="693">40</text>
-<rect x="2316" y="680" width="22" height="28" fill="#b9a3e3" stroke="#e5534b" stroke-width="1.6"><title>dockerfile / state_mutation: blind set (SOP-003): 0 of 1 forms found, 0 of 3 lookalikes counted, score 0%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2327.0" y="693">0</text>
-<rect x="2340" y="680" width="22" height="28" fill="#b9a3e3"><title>clist / state_mutation: blind set (SOP-003): 3 of 3 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2351.0" y="693">100</text>
-<rect x="2364" y="680" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>yaml / state_mutation: decoy test (spec-grade) with &#x27;env:
-  APP_MODE: prod&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="2375.0" y="693">100</text>
-<rect x="2388" y="680" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>hcl / state_mutation: decoy test (spec-grade) with &#x27;terraform_remote_state&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment leak; inline comment pass; word boundary pass; string then comment pass (80% passed); no parser result yet</title></rect>
-<text class="numd" x="2399.0" y="693">80</text>
-<rect x="2412" y="680" width="22" height="28" fill="#b9a3e3"><title>easytrieve / state_mutation: blind set (SOP-003): 4 of 6 forms found, 0 of 4 lookalikes counted, score 67%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2423.0" y="693">67</text>
+<rect x="1338" y="680" width="40" height="28" fill="#b9a3e3"><title>powershell / io: blind set (SOP-003): 9 of 10 forms found, 0 of 3 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1358.0" y="693">90</text>
+<rect x="1422" y="680" width="40" height="28" fill="#b9a3e3"><title>zig / io: blind set (SOP-003): 9 of 9 forms found, 1 of 3 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1442.0" y="693">90</text>
+<rect x="1464" y="680" width="40" height="28" fill="#b9a3e3"><title>julia / io: blind set (SOP-003): 8 of 9 forms found, 0 of 4 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1484.0" y="693">89</text>
+<rect x="1506" y="680" width="40" height="28" fill="#b9a3e3"><title>perl / io: blind set (SOP-003): 5 of 9 forms found, 1 of 4 lookalikes counted, score 56%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1526.0" y="693">56</text>
+<rect x="1548" y="680" width="40" height="28" fill="#b9a3e3"><title>abap / io: blind set (SOP-003): 8 of 9 forms found, 0 of 4 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1568.0" y="693">89</text>
+<rect x="1674" y="680" width="40" height="28" fill="#b9a3e3"><title>elixir / io: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1694.0" y="693">100</text>
+<rect x="1716" y="680" width="40" height="28" fill="#b9a3e3"><title>erlang / io: blind set (SOP-003): 9 of 10 forms found, 0 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1736.0" y="693">90</text>
+<rect x="1758" y="680" width="40" height="28" fill="#b9a3e3"><title>fsharp / io: blind set (SOP-003): 10 of 10 forms found, 0 of 3 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1778.0" y="693">100</text>
+<rect x="1800" y="680" width="40" height="28" fill="#b9a3e3"><title>matlab / io: blind set (SOP-003): 9 of 10 forms found, 0 of 3 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1820.0" y="693">90</text>
+<rect x="1842" y="680" width="40" height="28" fill="#b9a3e3"><title>ocaml / io: blind set (SOP-003): 9 of 10 forms found, 0 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1862.0" y="693">90</text>
+<rect x="1884" y="680" width="40" height="28" fill="#b9a3e3"><title>postgresql / io: blind set (SOP-003): 8 of 10 forms found, 0 of 4 lookalikes counted, score 80%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1904.0" y="693">80</text>
+<rect x="1926" y="680" width="40" height="28" fill="#b9a3e3"><title>r / io: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1946.0" y="693">100</text>
+<rect x="1968" y="680" width="40" height="28" fill="#b9a3e3"><title>scheme / io: blind set (SOP-003): 7 of 8 forms found, 0 of 4 lookalikes counted, score 88%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1988.0" y="693">88</text>
+<rect x="2010" y="680" width="40" height="28" fill="#b9a3e3"><title>tcl / io: blind set (SOP-003): 9 of 9 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2030.0" y="693">100</text>
+<rect x="2052" y="680" width="40" height="28" fill="#b9a3e3" stroke="#e5534b" stroke-width="1.6"><title>db2_sql / io: blind set (SOP-003): 4 of 9 forms found, 0 of 4 lookalikes counted, score 44%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2072.0" y="693">44</text>
+<rect x="2094" y="680" width="40" height="28" fill="#b9a3e3"><title>pli / io: blind set (SOP-003): 7 of 8 forms found, 0 of 2 lookalikes counted, score 88%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2114.0" y="693">88</text>
+<rect x="2136" y="680" width="40" height="28" fill="#b9a3e3"><title>rexx / io: blind set (SOP-003): 9 of 10 forms found, 0 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2156.0" y="693">90</text>
+<rect x="2178" y="680" width="40" height="28" fill="#b9a3e3"><title>sqlite / io: blind set (SOP-003): 2 of 4 forms found, 0 of 3 lookalikes counted, score 50%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2198.0" y="693">50</text>
+<rect x="2220" y="680" width="22" height="28" fill="#b9a3e3"><title>groovy / io: blind set (SOP-003): 6 of 10 forms found, 1 of 4 lookalikes counted, score 60%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2231.0" y="693">60</text>
+<rect x="2244" y="680" width="22" height="28" fill="#b9a3e3"><title>livecode / io: blind set (SOP-003): 5 of 6 forms found, 0 of 3 lookalikes counted, score 83%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2255.0" y="693">83</text>
+<rect x="2268" y="680" width="22" height="28" fill="#b9a3e3"><title>html / io: blind set (SOP-003): 7 of 10 forms found, 1 of 4 lookalikes counted, score 70%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2279.0" y="693">70</text>
+<rect x="2292" y="680" width="22" height="28" fill="#b9a3e3"><title>makefile / io: blind set (SOP-003): 7 of 9 forms found, 0 of 4 lookalikes counted, score 78%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2303.0" y="693">78</text>
+<rect x="2316" y="680" width="22" height="28" fill="#b9a3e3"><title>dockerfile / io: blind set (SOP-003): 8 of 9 forms found, 0 of 3 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2327.0" y="693">89</text>
+<rect x="2340" y="680" width="22" height="28" fill="#b9a3e3"><title>clist / io: blind set (SOP-003): 7 of 8 forms found, 0 of 4 lookalikes counted, score 88%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2351.0" y="693">88</text>
+<rect x="2364" y="680" width="22" height="28" fill="#b9a3e3"><title>yaml / io: blind set (SOP-003): 8 of 9 forms found, 0 of 4 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2375.0" y="693">89</text>
+<rect x="2388" y="680" width="22" height="28" fill="#b9a3e3"><title>hcl / io: blind set (SOP-003): 6 of 6 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2399.0" y="693">100</text>
+<rect x="2412" y="680" width="22" height="28" fill="#b9a3e3"><title>easytrieve / io: blind set (SOP-003): 6 of 7 forms found, 1 of 3 lookalikes counted, score 86%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2423.0" y="693">86</text>
+<rect x="2436" y="680" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>css / io: decoy test (spec-grade) with &#x27;.hero { background-image: url(&#x27;/img/hero.png&#x27;); }&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="2447.0" y="693">100</text>
 <text class="fam" x="16" y="723">concurrency</text>
 <rect x="204" y="710" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="224.0" y="723">99</text>
@@ -2213,369 +2213,369 @@
 <text class="numd" x="2399.0" y="813">100</text>
 <rect x="2436" y="800" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>css / test: decoy test (spec-grade) with &#x27;[data-testid=&quot;hero&quot;] { color: blue; }&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="2447.0" y="813">100</text>
-<text class="fam" x="16" y="843">decorators</text>
-<rect x="204" y="830" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="224.0" y="843">91</text>
-<text class="side" x="207" y="838">P</text>
-<rect x="246" y="830" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="266.0" y="843">90</text>
-<text class="side" x="249" y="838">P</text>
+<text class="fam" x="16" y="843">closures</text>
+<rect x="204" y="830" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="224.0" y="843">100</text>
+<text class="sided" x="207" y="838">P</text>
+<rect x="246" y="830" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="266.0" y="843">100</text>
+<text class="sided" x="249" y="838">P</text>
 <rect x="288" y="830" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="308.0" y="843">100</text>
-<text class="sided" x="291" y="838">P</text>
+<text class="numd" x="308.0" y="843">98</text>
+<text class="sided" x="291" y="838">R</text>
 <rect x="330" y="830" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="350.0" y="843">95</text>
+<text class="num" x="350.0" y="843">97</text>
 <text class="side" x="333" y="838">P</text>
-<rect x="372" y="830" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="392.0" y="843">100</text>
+<rect x="372" y="830" width="40" height="28" fill="#2f6aa8"/>
+<text class="num" x="392.0" y="843">83</text>
+<text class="side" x="375" y="838">P</text>
 <rect x="414" y="830" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="434.0" y="843">98</text>
+<text class="numd" x="434.0" y="843">100</text>
 <text class="sided" x="417" y="838">P</text>
-<rect x="456" y="830" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="476.0" y="843">94</text>
-<text class="side" x="459" y="838">P</text>
-<rect x="498.5" y="830.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>c / decorators: model-judged audit (SOP-005): 1 of 1 sampled lines (one per file) right (95% range on that share 21-100%), 94% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
-<text class="modelt" x="518.0" y="843">1/1</text>
+<rect x="456" y="830" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="476.0" y="843">100</text>
+<text class="sided" x="459" y="838">P</text>
 <rect x="540" y="830" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="560.0" y="843">97†</text>
-<text class="side" x="543" y="838">P</text>
-<rect x="582" y="830" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="602.0" y="843">100</text>
-<rect x="624" y="830" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="644.0" y="843">98</text>
-<text class="sided" x="627" y="838">P</text>
+<text class="num" x="560.0" y="843">95</text>
+<text class="side" x="543" y="838">R</text>
+<rect x="582.5" y="830.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>cpp / closures: model-judged audit (SOP-005): 25 of 25 sampled lines (one per file) right (95% range on that share 87-100%), 96% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
+<text class="modelt" x="602.0" y="843">25/25</text>
+<rect x="624" y="830" width="40" height="28" fill="#2f6aa8"/>
+<text class="num" x="644.0" y="843">87</text>
+<text class="side" x="627" y="838">R</text>
+<rect x="666" y="830" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="686.0" y="843">95</text>
+<text class="side" x="669" y="838">R</text>
 <rect x="708" y="830" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="728.0" y="843">97†</text>
+<text class="num" x="728.0" y="843">98</text>
 <text class="side" x="711" y="838">R</text>
-<rect x="750.5" y="830.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>javascript / decorators: model-judged audit (SOP-005): 3 of 8 sampled lines (one per file) right (95% range on that share 14-69%), 40% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
-<text class="modelt" x="770.0" y="843">3/8</text>
-<rect x="792" y="830" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>lua / decorators: decoy test (spec-grade) with &#x27;---@class Account&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="812.0" y="843">100</text>
-<text class="dim" x="896.0" y="843">·</text>
-<rect x="960" y="830" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>cobol / decorators: decoy test (spec-grade) with &#x27;&gt;&gt;IF DEBUG-MODE = 1&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="843">100</text>
+<rect x="750" y="830" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="770.0" y="843">93</text>
+<text class="side" x="753" y="838">P</text>
+<rect x="792" y="830" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="812.0" y="843">99</text>
+<text class="sided" x="795" y="838">R</text>
 <text class="dim" x="1022.0" y="843">·</text>
-<text class="dim" x="1064.0" y="843">·</text>
 <text class="dim" x="1106.0" y="843">·</text>
-<text class="dim" x="1148.0" y="843">·</text>
 <text class="dim" x="1190.0" y="843">·</text>
-<text class="dim" x="1232.0" y="843">·</text>
 <text class="dim" x="1274.0" y="843">·</text>
 <text class="dim" x="1316.0" y="843">·</text>
 <text class="dim" x="1358.0" y="843">·</text>
 <text class="dim" x="1484.0" y="843">·</text>
 <text class="dim" x="1526.0" y="843">·</text>
-<text class="dim" x="1568.0" y="843">·</text>
 <text class="dim" x="1694.0" y="843">·</text>
 <text class="dim" x="1736.0" y="843">·</text>
 <text class="dim" x="1778.0" y="843">·</text>
 <text class="dim" x="1820.0" y="843">·</text>
 <text class="dim" x="1862.0" y="843">·</text>
-<rect x="1884" y="830" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>postgresql / decorators: decoy test (spec-grade) with &#x27;IMMUTABLE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="1884" y="830" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>postgresql / closures: decoy test (spec-grade) with &#x27;DO $$ BEGIN NULL; END $$;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="1904.0" y="843">100</text>
 <text class="dim" x="1946.0" y="843">·</text>
-<rect x="2094" y="830" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>pli / decorators: decoy test (spec-grade) with &#x27;OPTIONS()&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="2114.0" y="843">100</text>
-<rect x="2268" y="830" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>html / decorators: decoy test (spec-grade) with &#x27;&lt;div hx-get=&quot;/items&quot;&gt;&lt;/div&gt;&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass; block comment pass; inline comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="2279.0" y="843">100</text>
-<text class="fam" x="16" y="873">func_start</text>
-<rect x="204" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="224.0" y="873">100</text>
-<text class="sided" x="207" y="868">P</text>
+<text class="dim" x="1988.0" y="843">·</text>
+<text class="dim" x="2030.0" y="843">·</text>
+<text class="fam" x="16" y="873">decorators</text>
+<rect x="204" y="860" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="224.0" y="873">91</text>
+<text class="side" x="207" y="868">P</text>
 <rect x="246" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="266.0" y="873">98</text>
+<text class="num" x="266.0" y="873">90</text>
 <text class="side" x="249" y="868">P</text>
-<rect x="288" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="308.0" y="873">97</text>
-<text class="side" x="291" y="868">P</text>
-<rect x="330" y="860" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="350.0" y="873">90</text>
+<rect x="288" y="860" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="308.0" y="873">100</text>
+<text class="sided" x="291" y="868">P</text>
+<rect x="330" y="860" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="350.0" y="873">95</text>
 <text class="side" x="333" y="868">P</text>
-<rect x="372" y="860" width="40" height="28" fill="#1f3b5c"/>
-<text class="num" x="392.0" y="873">74</text>
-<text class="side" x="375" y="868">P</text>
-<rect x="414" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="434.0" y="873">96</text>
-<text class="side" x="417" y="868">P</text>
-<rect x="456" y="860" width="40" height="28" fill="#1f3b5c"/>
-<text class="num" x="476.0" y="873">76</text>
+<rect x="372" y="860" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="392.0" y="873">100</text>
+<rect x="414" y="860" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="434.0" y="873">98</text>
+<text class="sided" x="417" y="868">P</text>
+<rect x="456" y="860" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="476.0" y="873">96</text>
 <text class="side" x="459" y="868">P</text>
-<rect x="498" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="518.0" y="873">96</text>
-<text class="side" x="501" y="868">R</text>
-<rect x="540" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="560.0" y="873">100</text>
-<text class="sided" x="543" y="868">P</text>
-<rect x="582" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="602.0" y="873">99</text>
-<text class="sided" x="585" y="868">P</text>
-<rect x="624" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="644.0" y="873">97</text>
-<text class="side" x="627" y="868">P</text>
-<rect x="666" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="686.0" y="873">98</text>
-<text class="sided" x="669" y="868">R</text>
-<rect x="708" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="873">99</text>
-<text class="sided" x="711" y="868">P</text>
-<rect x="750" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="770.0" y="873">100</text>
-<text class="sided" x="753" y="868">P</text>
-<rect x="792" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="812.0" y="873">98</text>
-<text class="sided" x="795" y="868">P</text>
-<rect x="834" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="854.0" y="873">97</text>
-<text class="side" x="837" y="868">P</text>
-<rect x="876" y="860" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="896.0" y="873">100</text>
-<rect x="918" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="938.0" y="873">100</text>
-<text class="sided" x="921" y="868">P</text>
-<rect x="960" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="980.0" y="873">97</text>
-<text class="side" x="963" y="868">P</text>
-<rect x="1002" y="860" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="1022.0" y="873">84</text>
-<text class="side" x="1005" y="868">P</text>
-<rect x="1044" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1064.0" y="873">99</text>
-<text class="sided" x="1047" y="868">P</text>
-<rect x="1086" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1106.0" y="873">92</text>
-<text class="side" x="1089" y="868">P</text>
-<rect x="1128" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1148.0" y="873">90</text>
-<text class="side" x="1131" y="868">P</text>
-<rect x="1170" y="860" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="1190.0" y="873">82</text>
-<text class="side" x="1173" y="868">P</text>
-<rect x="1212" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1232.0" y="873">93</text>
-<text class="side" x="1215" y="868">P</text>
-<rect x="1254" y="860" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="1274.0" y="873">82</text>
-<text class="side" x="1257" y="868">P</text>
-<rect x="1296" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1316.0" y="873">90</text>
-<text class="side" x="1299" y="868">P</text>
-<rect x="1338" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1358.0" y="873">99</text>
-<text class="sided" x="1341" y="868">P</text>
-<rect x="1380" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1400.0" y="873">92</text>
-<text class="side" x="1383" y="868">P</text>
-<rect x="1422" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1442.0" y="873">100</text>
-<text class="sided" x="1425" y="868">P</text>
-<rect x="1464" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1484.0" y="873">97</text>
-<text class="side" x="1467" y="868">R</text>
-<rect x="1506" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1526.0" y="873">92</text>
-<text class="side" x="1509" y="868">P</text>
-<rect x="1548" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1568.0" y="873">100</text>
-<text class="sided" x="1551" y="868">P</text>
-<rect x="1590" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1610.0" y="873">100</text>
-<text class="sided" x="1593" y="868">P</text>
-<rect x="1632" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1652.0" y="873">100</text>
-<text class="sided" x="1635" y="868">P</text>
-<rect x="1674" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1694.0" y="873">96</text>
-<text class="side" x="1677" y="868">P</text>
-<rect x="1716" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1736.0" y="873">100</text>
-<text class="sided" x="1719" y="868">P</text>
-<rect x="1758" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1778.0" y="873">97</text>
-<text class="side" x="1761" y="868">P</text>
-<rect x="1800" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1820.0" y="873">100</text>
-<text class="sided" x="1803" y="868">P</text>
-<rect x="1842" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="1862.0" y="873">100</text>
-<text class="sided" x="1845" y="868">P</text>
-<rect x="1884" y="860" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="1904.0" y="873">100</text>
-<rect x="1926" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1946.0" y="873">96</text>
-<text class="side" x="1929" y="868">P</text>
-<rect x="1968" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1988.0" y="873">95</text>
-<text class="side" x="1971" y="868">P</text>
-<rect x="2010" y="860" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="2030.0" y="873">94</text>
-<text class="side" x="2013" y="868">P</text>
-<text class="dim" x="2072.0" y="873">–</text>
-<rect x="2094" y="860" width="40" height="28" fill="#a9d1ff"/>
+<rect x="498.5" y="860.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>c / decorators: model-judged audit (SOP-005): 1 of 1 sampled lines (one per file) right (95% range on that share 21-100%), 94% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
+<text class="modelt" x="518.0" y="873">1/1</text>
+<rect x="540" y="860" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="560.0" y="873">97†</text>
+<text class="side" x="543" y="868">P</text>
+<rect x="582" y="860" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="602.0" y="873">100</text>
+<rect x="624" y="860" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="644.0" y="873">98</text>
+<text class="sided" x="627" y="868">P</text>
+<rect x="708" y="860" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="728.0" y="873">97†</text>
+<text class="side" x="711" y="868">R</text>
+<rect x="750.5" y="860.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>javascript / decorators: model-judged audit (SOP-005): 3 of 8 sampled lines (one per file) right (95% range on that share 14-69%), 40% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
+<text class="modelt" x="770.0" y="873">3/8</text>
+<rect x="792" y="860" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>lua / decorators: decoy test (spec-grade) with &#x27;---@class Account&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="812.0" y="873">100</text>
+<text class="dim" x="896.0" y="873">·</text>
+<rect x="960" y="860" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>cobol / decorators: decoy test (spec-grade) with &#x27;&gt;&gt;IF DEBUG-MODE = 1&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="980.0" y="873">100</text>
+<text class="dim" x="1022.0" y="873">·</text>
+<text class="dim" x="1064.0" y="873">·</text>
+<text class="dim" x="1106.0" y="873">·</text>
+<text class="dim" x="1148.0" y="873">·</text>
+<text class="dim" x="1190.0" y="873">·</text>
+<text class="dim" x="1232.0" y="873">·</text>
+<text class="dim" x="1274.0" y="873">·</text>
+<text class="dim" x="1316.0" y="873">·</text>
+<text class="dim" x="1358.0" y="873">·</text>
+<text class="dim" x="1484.0" y="873">·</text>
+<text class="dim" x="1526.0" y="873">·</text>
+<text class="dim" x="1568.0" y="873">·</text>
+<text class="dim" x="1694.0" y="873">·</text>
+<text class="dim" x="1736.0" y="873">·</text>
+<text class="dim" x="1778.0" y="873">·</text>
+<text class="dim" x="1820.0" y="873">·</text>
+<text class="dim" x="1862.0" y="873">·</text>
+<rect x="1884" y="860" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>postgresql / decorators: decoy test (spec-grade) with &#x27;IMMUTABLE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1904.0" y="873">100</text>
+<text class="dim" x="1946.0" y="873">·</text>
+<rect x="2094" y="860" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>pli / decorators: decoy test (spec-grade) with &#x27;OPTIONS()&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="2114.0" y="873">100</text>
-<text class="sided" x="2097" y="868">P</text>
-<rect x="2136" y="860" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="2156.0" y="873">100</text>
-<text class="sided" x="2139" y="868">P</text>
-<text class="dim" x="2198.0" y="873">–</text>
-<text class="fam" x="16" y="903">regex_execution</text>
-<rect x="204" y="890" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="224.0" y="903">94</text>
-<text class="side" x="207" y="898">R</text>
-<rect x="246" y="890" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="266.0" y="903">100†</text>
-<text class="sided" x="249" y="898">P</text>
+<rect x="2268" y="860" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>html / decorators: decoy test (spec-grade) with &#x27;&lt;div hx-get=&quot;/items&quot;&gt;&lt;/div&gt;&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass; block comment pass; inline comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="2279.0" y="873">100</text>
+<text class="fam" x="16" y="903">func_start</text>
+<rect x="204" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="224.0" y="903">100</text>
+<text class="sided" x="207" y="898">P</text>
+<rect x="246" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="266.0" y="903">98</text>
+<text class="side" x="249" y="898">P</text>
 <rect x="288" y="890" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="308.0" y="903">93†</text>
-<text class="side" x="291" y="898">R</text>
-<rect x="330.5" y="890.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>rust / regex_execution: model-judged audit (SOP-005): 4 of 4 sampled lines (one per file) right (95% range on that share 51-100%), 96% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
-<text class="modelt" x="350.0" y="903">4/4</text>
-<rect x="372" y="890" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="392.0" y="903">82</text>
+<text class="num" x="308.0" y="903">97</text>
+<text class="side" x="291" y="898">P</text>
+<rect x="330" y="890" width="40" height="28" fill="#2f6aa8"/>
+<text class="num" x="350.0" y="903">90</text>
+<text class="side" x="333" y="898">P</text>
+<rect x="372" y="890" width="40" height="28" fill="#1f3b5c"/>
+<text class="num" x="392.0" y="903">74</text>
 <text class="side" x="375" y="898">P</text>
-<rect x="414" y="890" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="434.0" y="903">100</text>
-<rect x="456" y="890" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="476.0" y="903">91†</text>
+<rect x="414" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="434.0" y="903">96</text>
+<text class="side" x="417" y="898">P</text>
+<rect x="456" y="890" width="40" height="28" fill="#1f3b5c"/>
+<text class="num" x="476.0" y="903">76</text>
 <text class="side" x="459" y="898">P</text>
-<rect x="498" y="890" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="518.0" y="903">100</text>
+<rect x="498" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="518.0" y="903">96</text>
+<text class="side" x="501" y="898">R</text>
 <rect x="540" y="890" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="560.0" y="903">98</text>
-<text class="sided" x="543" y="898">R</text>
-<rect x="582" y="890" width="40" height="28" fill="#b9a3e3"><title>cpp / regex_execution: blind set (SOP-003): 10 of 10 forms found, 0 of 2 lookalikes counted, score 100%; cases by claude-opus, first look 2026-12-29</title></rect>
-<text class="numd" x="602.0" y="903">100</text>
-<rect x="624" y="890" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="644.0" y="903">100</text>
-<rect x="666" y="890" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="686.0" y="903">96</text>
-<text class="side" x="669" y="898">P</text>
+<text class="numd" x="560.0" y="903">100</text>
+<text class="sided" x="543" y="898">P</text>
+<rect x="582" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="602.0" y="903">99</text>
+<text class="sided" x="585" y="898">P</text>
+<rect x="624" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="644.0" y="903">97</text>
+<text class="side" x="627" y="898">P</text>
+<rect x="666" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="686.0" y="903">98</text>
+<text class="sided" x="669" y="898">R</text>
 <rect x="708" y="890" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="903">100†</text>
+<text class="numd" x="728.0" y="903">99</text>
 <text class="sided" x="711" y="898">P</text>
-<rect x="750" y="890" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="770.0" y="903">92</text>
-<text class="side" x="753" y="898">P</text>
+<rect x="750" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="770.0" y="903">100</text>
+<text class="sided" x="753" y="898">P</text>
 <rect x="792" y="890" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="812.0" y="903">99</text>
-<text class="sided" x="795" y="898">R</text>
+<text class="numd" x="812.0" y="903">98</text>
+<text class="sided" x="795" y="898">P</text>
 <rect x="834" y="890" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="854.0" y="903">94</text>
+<text class="num" x="854.0" y="903">97</text>
 <text class="side" x="837" y="898">P</text>
-<rect x="1002" y="890" width="40" height="28" fill="#b9a3e3"><title>dart / regex_execution: blind set (SOP-003): 6 of 6 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1022.0" y="903">100</text>
-<g><title>ada / regex_execution: predicted likely good (31% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1044" y="890" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1060.4 904.6L1063.0 907.6L1067.6 900.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<g><title>crystal / regex_execution: predicted likely good (15% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1086" y="890" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1102.4 904.6L1105.0 907.6L1109.6 900.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<g><title>nim / regex_execution: predicted likely good (15% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1170" y="890" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1186.4 904.6L1189.0 907.6L1193.6 900.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<text class="dim" x="1274.0" y="903">·</text>
-<rect x="1296" y="890" width="40" height="28" fill="#b9a3e3"><title>objective-c / regex_execution: blind set (SOP-003): 9 of 9 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="1316.0" y="903">100</text>
-<g><title>powershell / regex_execution: predicted likely good (15% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1338" y="890" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1354.4 904.6L1357.0 907.6L1361.6 900.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<g><title>julia / regex_execution: predicted likely good (30% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1464" y="890" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1480.4 904.6L1483.0 907.6L1487.6 900.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<text class="dim" x="1526.0" y="903">·</text>
-<g><title>elixir / regex_execution: predicted likely good (23% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1674" y="890" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1690.4 904.6L1693.0 907.6L1697.6 900.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<text class="dim" x="1736.0" y="903">·</text>
-<text class="dim" x="1778.0" y="903">·</text>
-<g><title>matlab / regex_execution: predicted likely good (25% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1800" y="890" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1816.4 904.6L1819.0 907.6L1823.6 900.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<g><title>ocaml / regex_execution: predicted likely good (25% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1842" y="890" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1858.4 904.6L1861.0 907.6L1865.6 900.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<rect x="1884" y="890" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>postgresql / regex_execution: decoy test (spec-grade) with &#x27;SIMILAR TO&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="1904.0" y="903">100</text>
-<path class="pm" d="M1901.1 911.9L1903.2 914.4L1906.9 908.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/>
-<g><title>r / regex_execution: predicted likely good (12% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1926" y="890" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1942.4 904.6L1945.0 907.6L1949.6 900.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<rect x="2052" y="890" width="40" height="28" fill="#b9a3e3"><title>db2_sql / regex_execution: blind set (SOP-003): 5 of 5 forms found, 1 of 4 lookalikes counted, score 83%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
-<text class="numd" x="2072.0" y="903">83</text>
-<rect x="2178" y="890" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>sqlite / regex_execution: decoy test (spec-grade) with &#x27;REGEXP&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="2198.0" y="903">100</text>
-<path class="pm" d="M2195.1 911.9L2197.2 914.4L2200.9 908.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/>
-<g><title>livecode / regex_execution: predicted likely good (27% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="2244" y="890" width="22" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M2251.4 904.6L2254.0 907.6L2258.6 900.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<rect x="2292" y="890" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>makefile / regex_execution: decoy test (spec-grade) with &#x27;grep&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="2303.0" y="903">100</text>
-<path class="pm" d="M2300.1 911.9L2302.2 914.4L2305.9 908.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/>
-<rect x="2316" y="890" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>dockerfile / regex_execution: decoy test (spec-grade) with &#x27;RUN grep -E &#x27;^foo&#x27; /etc/hosts&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="2327.0" y="903">100</text>
-<path class="pm" d="M2324.1 911.9L2326.2 914.4L2329.9 908.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/>
-<rect x="2388" y="890" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>hcl / regex_execution: decoy test (spec-grade) with &#x27;regex()&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment leak; inline comment pass; word boundary pass; string then comment pass (80% passed); no parser result yet</title></rect>
-<text class="numd" x="2399.0" y="903">80</text>
-<path class="pm" d="M2396.1 911.9L2398.2 914.4L2401.9 908.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/>
-<text class="fam" x="16" y="933">closures</text>
-<rect x="204" y="920" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="224.0" y="933">100</text>
-<text class="sided" x="207" y="928">P</text>
+<rect x="876" y="890" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="896.0" y="903">100</text>
+<rect x="918" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="938.0" y="903">100</text>
+<text class="sided" x="921" y="898">P</text>
+<rect x="960" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="980.0" y="903">97</text>
+<text class="side" x="963" y="898">P</text>
+<rect x="1002" y="890" width="40" height="28" fill="#2f6aa8"/>
+<text class="num" x="1022.0" y="903">84</text>
+<text class="side" x="1005" y="898">P</text>
+<rect x="1044" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1064.0" y="903">99</text>
+<text class="sided" x="1047" y="898">P</text>
+<rect x="1086" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1106.0" y="903">92</text>
+<text class="side" x="1089" y="898">P</text>
+<rect x="1128" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1148.0" y="903">90</text>
+<text class="side" x="1131" y="898">P</text>
+<rect x="1170" y="890" width="40" height="28" fill="#2f6aa8"/>
+<text class="num" x="1190.0" y="903">82</text>
+<text class="side" x="1173" y="898">P</text>
+<rect x="1212" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1232.0" y="903">93</text>
+<text class="side" x="1215" y="898">P</text>
+<rect x="1254" y="890" width="40" height="28" fill="#2f6aa8"/>
+<text class="num" x="1274.0" y="903">82</text>
+<text class="side" x="1257" y="898">P</text>
+<rect x="1296" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1316.0" y="903">90</text>
+<text class="side" x="1299" y="898">P</text>
+<rect x="1338" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1358.0" y="903">99</text>
+<text class="sided" x="1341" y="898">P</text>
+<rect x="1380" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1400.0" y="903">92</text>
+<text class="side" x="1383" y="898">P</text>
+<rect x="1422" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1442.0" y="903">100</text>
+<text class="sided" x="1425" y="898">P</text>
+<rect x="1464" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1484.0" y="903">97</text>
+<text class="side" x="1467" y="898">R</text>
+<rect x="1506" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1526.0" y="903">92</text>
+<text class="side" x="1509" y="898">P</text>
+<rect x="1548" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1568.0" y="903">100</text>
+<text class="sided" x="1551" y="898">P</text>
+<rect x="1590" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1610.0" y="903">100</text>
+<text class="sided" x="1593" y="898">P</text>
+<rect x="1632" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1652.0" y="903">100</text>
+<text class="sided" x="1635" y="898">P</text>
+<rect x="1674" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1694.0" y="903">96</text>
+<text class="side" x="1677" y="898">P</text>
+<rect x="1716" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1736.0" y="903">100</text>
+<text class="sided" x="1719" y="898">P</text>
+<rect x="1758" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1778.0" y="903">97</text>
+<text class="side" x="1761" y="898">P</text>
+<rect x="1800" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1820.0" y="903">100</text>
+<text class="sided" x="1803" y="898">P</text>
+<rect x="1842" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1862.0" y="903">100</text>
+<text class="sided" x="1845" y="898">P</text>
+<rect x="1884" y="890" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="1904.0" y="903">100</text>
+<rect x="1926" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1946.0" y="903">96</text>
+<text class="side" x="1929" y="898">P</text>
+<rect x="1968" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1988.0" y="903">95</text>
+<text class="side" x="1971" y="898">P</text>
+<rect x="2010" y="890" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="2030.0" y="903">94</text>
+<text class="side" x="2013" y="898">P</text>
+<text class="dim" x="2072.0" y="903">–</text>
+<rect x="2094" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="2114.0" y="903">100</text>
+<text class="sided" x="2097" y="898">P</text>
+<rect x="2136" y="890" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="2156.0" y="903">100</text>
+<text class="sided" x="2139" y="898">P</text>
+<text class="dim" x="2198.0" y="903">–</text>
+<text class="fam" x="16" y="933">regex_execution</text>
+<rect x="204" y="920" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="224.0" y="933">94</text>
+<text class="side" x="207" y="928">R</text>
 <rect x="246" y="920" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="266.0" y="933">100</text>
+<text class="numd" x="266.0" y="933">100†</text>
 <text class="sided" x="249" y="928">P</text>
-<rect x="288" y="920" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="308.0" y="933">98</text>
-<text class="sided" x="291" y="928">R</text>
-<rect x="330" y="920" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="350.0" y="933">97</text>
-<text class="side" x="333" y="928">P</text>
+<rect x="288" y="920" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="308.0" y="933">93†</text>
+<text class="side" x="291" y="928">R</text>
+<rect x="330.5" y="920.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>rust / regex_execution: model-judged audit (SOP-005): 4 of 4 sampled lines (one per file) right (95% range on that share 51-100%), 96% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
+<text class="modelt" x="350.0" y="933">4/4</text>
 <rect x="372" y="920" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="392.0" y="933">83</text>
+<text class="num" x="392.0" y="933">82</text>
 <text class="side" x="375" y="928">P</text>
-<rect x="414" y="920" width="40" height="28" fill="#a9d1ff"/>
-<text class="numd" x="434.0" y="933">100</text>
-<text class="sided" x="417" y="928">P</text>
+<rect x="414" y="920" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="434.0" y="933">100</text>
 <rect x="456" y="920" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="476.0" y="933">97</text>
+<text class="num" x="476.0" y="933">91†</text>
 <text class="side" x="459" y="928">P</text>
-<rect x="540" y="920" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="560.0" y="933">95</text>
-<text class="side" x="543" y="928">R</text>
-<rect x="582.5" y="920.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>cpp / closures: model-judged audit (SOP-005): 25 of 25 sampled lines (one per file) right (95% range on that share 87-100%), 96% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
-<text class="modelt" x="602.0" y="933">25/25</text>
-<rect x="624" y="920" width="40" height="28" fill="#2f6aa8"/>
-<text class="num" x="644.0" y="933">87</text>
-<text class="side" x="627" y="928">R</text>
+<rect x="498" y="920" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="518.0" y="933">100</text>
+<rect x="540" y="920" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="560.0" y="933">98</text>
+<text class="sided" x="543" y="928">R</text>
+<rect x="582" y="920" width="40" height="28" fill="#b9a3e3"><title>cpp / regex_execution: blind set (SOP-003): 10 of 10 forms found, 0 of 2 lookalikes counted, score 100%; cases by claude-opus, first look 2026-12-29</title></rect>
+<text class="numd" x="602.0" y="933">100</text>
+<rect x="624" y="920" width="40" height="28" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="644.0" y="933">100</text>
 <rect x="666" y="920" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="686.0" y="933">95</text>
-<text class="side" x="669" y="928">R</text>
-<rect x="708" y="920" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="728.0" y="933">98</text>
-<text class="side" x="711" y="928">R</text>
+<text class="num" x="686.0" y="933">96</text>
+<text class="side" x="669" y="928">P</text>
+<rect x="708" y="920" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="728.0" y="933">100†</text>
+<text class="sided" x="711" y="928">P</text>
 <rect x="750" y="920" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="770.0" y="933">93</text>
+<text class="num" x="770.0" y="933">92</text>
 <text class="side" x="753" y="928">P</text>
 <rect x="792" y="920" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="812.0" y="933">99</text>
 <text class="sided" x="795" y="928">R</text>
-<text class="dim" x="1022.0" y="933">·</text>
-<text class="dim" x="1106.0" y="933">·</text>
-<text class="dim" x="1190.0" y="933">·</text>
+<rect x="834" y="920" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="854.0" y="933">94</text>
+<text class="side" x="837" y="928">P</text>
+<rect x="1002" y="920" width="40" height="28" fill="#b9a3e3"><title>dart / regex_execution: blind set (SOP-003): 6 of 6 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1022.0" y="933">100</text>
+<g><title>ada / regex_execution: predicted likely good (31% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
+<rect x="1044" y="920" width="40" height="28" fill="#2b2f3a"/>
+<path class="pm" d="M1060.4 934.6L1063.0 937.6L1067.6 930.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
+<g><title>crystal / regex_execution: predicted likely good (15% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
+<rect x="1086" y="920" width="40" height="28" fill="#2b2f3a"/>
+<path class="pm" d="M1102.4 934.6L1105.0 937.6L1109.6 930.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
+<g><title>nim / regex_execution: predicted likely good (15% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
+<rect x="1170" y="920" width="40" height="28" fill="#2b2f3a"/>
+<path class="pm" d="M1186.4 934.6L1189.0 937.6L1193.6 930.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
 <text class="dim" x="1274.0" y="933">·</text>
-<text class="dim" x="1316.0" y="933">·</text>
-<text class="dim" x="1358.0" y="933">·</text>
-<text class="dim" x="1484.0" y="933">·</text>
+<rect x="1296" y="920" width="40" height="28" fill="#b9a3e3"><title>objective-c / regex_execution: blind set (SOP-003): 9 of 9 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="1316.0" y="933">100</text>
+<g><title>powershell / regex_execution: predicted likely good (15% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
+<rect x="1338" y="920" width="40" height="28" fill="#2b2f3a"/>
+<path class="pm" d="M1354.4 934.6L1357.0 937.6L1361.6 930.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
+<g><title>julia / regex_execution: predicted likely good (30% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
+<rect x="1464" y="920" width="40" height="28" fill="#2b2f3a"/>
+<path class="pm" d="M1480.4 934.6L1483.0 937.6L1487.6 930.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
 <text class="dim" x="1526.0" y="933">·</text>
-<text class="dim" x="1694.0" y="933">·</text>
+<g><title>elixir / regex_execution: predicted likely good (23% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
+<rect x="1674" y="920" width="40" height="28" fill="#2b2f3a"/>
+<path class="pm" d="M1690.4 934.6L1693.0 937.6L1697.6 930.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
 <text class="dim" x="1736.0" y="933">·</text>
 <text class="dim" x="1778.0" y="933">·</text>
-<text class="dim" x="1820.0" y="933">·</text>
-<text class="dim" x="1862.0" y="933">·</text>
-<rect x="1884" y="920" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>postgresql / closures: decoy test (spec-grade) with &#x27;DO $$ BEGIN NULL; END $$;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<g><title>matlab / regex_execution: predicted likely good (25% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
+<rect x="1800" y="920" width="40" height="28" fill="#2b2f3a"/>
+<path class="pm" d="M1816.4 934.6L1819.0 937.6L1823.6 930.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
+<g><title>ocaml / regex_execution: predicted likely good (25% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
+<rect x="1842" y="920" width="40" height="28" fill="#2b2f3a"/>
+<path class="pm" d="M1858.4 934.6L1861.0 937.6L1865.6 930.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
+<rect x="1884" y="920" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>postgresql / regex_execution: decoy test (spec-grade) with &#x27;SIMILAR TO&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="1904.0" y="933">100</text>
-<text class="dim" x="1946.0" y="933">·</text>
-<text class="dim" x="1988.0" y="933">·</text>
-<text class="dim" x="2030.0" y="933">·</text>
+<path class="pm" d="M1901.1 941.9L1903.2 944.4L1906.9 938.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/>
+<g><title>r / regex_execution: predicted likely good (12% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
+<rect x="1926" y="920" width="40" height="28" fill="#2b2f3a"/>
+<path class="pm" d="M1942.4 934.6L1945.0 937.6L1949.6 930.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
+<rect x="2052" y="920" width="40" height="28" fill="#b9a3e3"><title>db2_sql / regex_execution: blind set (SOP-003): 5 of 5 forms found, 1 of 4 lookalikes counted, score 83%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
+<text class="numd" x="2072.0" y="933">83</text>
+<rect x="2178" y="920" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>sqlite / regex_execution: decoy test (spec-grade) with &#x27;REGEXP&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="2198.0" y="933">100</text>
+<path class="pm" d="M2195.1 941.9L2197.2 944.4L2200.9 938.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/>
+<g><title>livecode / regex_execution: predicted likely good (27% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
+<rect x="2244" y="920" width="22" height="28" fill="#2b2f3a"/>
+<path class="pm" d="M2251.4 934.6L2254.0 937.6L2258.6 930.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
+<rect x="2292" y="920" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>makefile / regex_execution: decoy test (spec-grade) with &#x27;grep&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="2303.0" y="933">100</text>
+<path class="pm" d="M2300.1 941.9L2302.2 944.4L2305.9 938.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/>
+<rect x="2316" y="920" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>dockerfile / regex_execution: decoy test (spec-grade) with &#x27;RUN grep -E &#x27;^foo&#x27; /etc/hosts&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="2327.0" y="933">100</text>
+<path class="pm" d="M2324.1 941.9L2326.2 944.4L2329.9 938.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/>
+<rect x="2388" y="920" width="22" height="28" fill="#8b949e" fill-opacity="0.55"><title>hcl / regex_execution: decoy test (spec-grade) with &#x27;regex()&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment leak; inline comment pass; word boundary pass; string then comment pass (80% passed); no parser result yet</title></rect>
+<text class="numd" x="2399.0" y="933">80</text>
+<path class="pm" d="M2396.1 941.9L2398.2 944.4L2401.9 938.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/>
 <text class="fam" x="16" y="963">time_date_logic</text>
 <rect x="204" y="950" width="40" height="28" fill="#4f9be8"/>
 <text class="num" x="224.0" y="963">94</text>

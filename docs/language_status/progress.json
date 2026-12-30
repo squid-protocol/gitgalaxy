@@ -1,5 +1,5 @@
 {
- "commit": "1ab4d2f71",
+ "commit": "29ea6f01b",
  "components": {
   "capabilities": {
    "groups": [
@@ -917,12 +917,12 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8438,
-     "closed": 13,
-     "closed_caught": 3328,
-     "closed_survived": 2522,
-     "equivalent": 6932,
-     "l5": 13,
+     "caught": 8441,
+     "closed": 15,
+     "closed_caught": 4226,
+     "closed_survived": 3232,
+     "equivalent": 6952,
+     "l5": 15,
      "measured": 42,
      "mutants": 89181,
      "programs": 44,
@@ -930,7 +930,7 @@
      "ready": 0,
      "sampled": 15942,
      "sampled_pct": 17.9,
-     "survived": 7074,
+     "survived": 7071,
      "unreachable": 678
     },
     "cics-async-api-credit-card-application-example": {
@@ -1056,12 +1056,12 @@
     }
    },
    "total": {
-    "caught": 19458,
-    "closed": 21,
-    "closed_caught": 4279,
-    "closed_survived": 3675,
-    "equivalent": 14693,
-    "l5": 21,
+    "caught": 19461,
+    "closed": 23,
+    "closed_caught": 5177,
+    "closed_survived": 4385,
+    "equivalent": 14713,
+    "l5": 23,
     "measured": 92,
     "mutants": 155179,
     "programs": 158,
@@ -1069,7 +1069,7 @@
     "ready": 0,
     "sampled": 42934,
     "sampled_pct": 27.7,
-    "survived": 22554,
+    "survived": 22551,
     "unreachable": 2029
    }
   },
@@ -1386,7 +1386,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T23:37:35Z",
+  "as_of": "2026-12-30T00:13:39Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1812,14 +1812,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 13,
+    "l5": 15,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 29,
-     "L5": 13
+     "L4": 27,
+     "L5": 15
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2742,14 +2742,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 21,
+   "l5": 23,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 132,
-    "L5": 21
+    "L4": 130,
+    "L5": 23
    },
    "netted": {
     "infeasible_netted": 503,

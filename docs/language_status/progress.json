@@ -1,5 +1,5 @@
 {
- "commit": "3016fb858",
+ "commit": "e2e308b19",
  "components": {
   "capabilities": {
    "groups": [
@@ -1125,7 +1125,7 @@
   },
   "3": {
    "l2_plus": 14,
-   "l4_plus": 13,
+   "l4_plus": 14,
    "programs": 16
   },
   "4": {
@@ -1407,7 +1407,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T23:07:54Z",
+  "as_of": "2026-12-30T23:38:57Z",
   "core": {
    "closed": 310,
    "open": 62,
@@ -1788,14 +1788,6 @@
   "below_l4": [
    {
     "estate": "aws-mainframe-modernization-carddemo",
-    "issue": null,
-    "kind": "open",
-    "level": "L3",
-    "program": "CSUTLDTC",
-    "why": "4 of 8 branch outcomes run (50.0%); L4 needs all"
-   },
-   {
-    "estate": "aws-mainframe-modernization-carddemo",
     "issue": "#5866",
     "kind": "source_defect",
     "level": "L0",
@@ -1839,15 +1831,15 @@
    "aws-mainframe-modernization-carddemo": {
     "l2_plus": 42,
     "l2_plus_pct": 95.5,
-    "l4_plus": 41,
-    "l4_plus_pct": 93.2,
+    "l4_plus": 42,
+    "l4_plus_pct": 95.5,
     "l5": 35,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
-     "L3": 1,
-     "L4": 6,
+     "L3": 0,
+     "L4": 7,
      "L5": 35
     },
     "netted": {
@@ -2787,15 +2779,15 @@
   "total": {
    "l2_plus": 155,
    "l2_plus_pct": 98.1,
-   "l4_plus": 152,
-   "l4_plus_pct": 96.2,
+   "l4_plus": 153,
+   "l4_plus_pct": 96.8,
    "l5": 43,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
-    "L3": 3,
-    "L4": 109,
+    "L3": 2,
+    "L4": 110,
     "L5": 43
    },
    "netted": {

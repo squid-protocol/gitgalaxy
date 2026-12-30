@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `3016fb858` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `e2e308b19` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -18,14 +18,14 @@ Entries that no longer hold (the program is above L0): dbb-mortgage-application/
 
 | Estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L2+ | L4+ | L5 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 1 | 6 | 35 | 42 (95.5%) | 41 (93.2%) | 35 |
+| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 7 | 35 | 42 (95.5%) | 42 (95.5%) | 35 |
 | `cics-async-api-credit-card-application-example` | 10 | 0 | 0 | 0 | 0 | 7 | 3 | 10 (100.0%) | 10 (100.0%) | 3 |
 | `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 26 | 5 | 31 (100.0%) | 31 (100.0%) | 5 |
 | `cics-genapp` | 31 | 0 | 0 | 0 | 0 | 31 | 0 | 31 (100.0%) | 31 (100.0%) | 0 |
 | `dbb-mortgage-application` | 6 | 0 | 1 | 0 | 0 | 5 | 0 | 5 (83.3%) | 5 (83.3%) | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | 2 | 27 | 0 | 29 (100.0%) | 27 (93.1%) | 0 |
 | `zecs` | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 7 (100.0%) | 7 (100.0%) | 0 |
-| **Total** | 158 | 2 | 1 | 0 | 3 | 109 | 43 | 155 (98.1%) | 152 (96.2%) | 43 |
+| **Total** | 158 | 2 | 1 | 0 | 2 | 110 | 43 | 155 (98.1%) | 153 (96.8%) | 43 |
 
 L0 inventoried, L1 translated whole, L2 executed equal, L3 every paragraph, L4 every net branch, L5 every
 surviving translator mutant accounted for (`definition_of_done.md`).
@@ -168,13 +168,13 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 | 0 | 0 | 0 | 0 |
 | 1 | 11 | 11 | 11 |
 | 2 | 94 | 94 | 94 |
-| 3 | 16 | 14 | 13 |
+| 3 | 16 | 14 | 14 |
 | 4 | 24 | 23 | 21 |
 | untagged | 13 | 13 | 13 |
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-30T23:07:54Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-30T23:38:57Z.
 
 - `scope:core`: 62 open, 310 closed.
 - Milestone 28: 0 open, 57 closed.

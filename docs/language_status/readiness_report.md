@@ -12,8 +12,8 @@ the charter in `definition_of_done.md`. Counts only; a level is an evidence leve
 | L0 inventoried | 2 |
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
-| L3 paragraph coverage | 1 |
-| L4 branch coverage | 6 |
+| L3 paragraph coverage | 0 |
+| L4 branch coverage | 7 |
 | L5 mutants accounted for | 35 |
 
 - translated whole: 42 / 44 (95%); with holes: 2; refused: 0
@@ -39,11 +39,10 @@ source is corrected. Not counted among the rules to land below.
 |---|---|---|---|---|---|
 | 1 | <name>: <name> is not defined in a record of file <name> | 2 | 0 | 2 | era 3: 2 |
 
-### Proof blockers (42 programs translated whole, 41 with no proof gap; top 1 of 1 classes, `proof_blockers.py` statistics)
+### Proof blockers (42 programs translated whole, 42 with no proof gap; top 0 of 0 classes, `proof_blockers.py` statistics)
 
 | rank | what stops the proof | alone | one gap away | touched |
 |---|---|---|---|---|
-| 1 | coverage: branch outcomes below the bar | 1 | 0 | 1 |
 
 ### Missing inputs
 

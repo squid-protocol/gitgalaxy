@@ -146,7 +146,8 @@ def _days(rng: random.Random) -> str:
 
 def _java_step(src: str, work: Path, inputs: dict[str, bytes], output: str | tuple[str, ...]):
     """The det port of the lowered step on the batch runtime: each input DD a SHR dataset of its name, the output a
-    new one; returns the output dataset's bytes (a list of them for a tuple of output DDs)."""
+    new one; returns the output dataset's bytes (a list of them for a tuple of output DDs). Skips without a JDK 17."""
+    _need_java()
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     (work / "DFSORTST.cbl").write_text(src)

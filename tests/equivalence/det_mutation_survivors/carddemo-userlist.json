@@ -341,6 +341,18 @@
    ]
   },
   {
+   "id": "000e2dfd34",
+   "op": "CON",
+   "line": 708,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 186, 8, false), f51_CDEMO_CU00_USR_SELECTED, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 186, 9, false), f51_CDEMO_CU00_USR_SELECTED, CS);",
+   "verdict": "equivalent",
+   "reason": "putText pads nothing, and the field always holds exactly 8 characters (its initial literal, 8-wide moves and 8-byte unpacks), so a width of 9 writes the same bytes.",
+   "tried": [
+    "select-row-10-update"
+   ]
+  },
+  {
    "id": "1498d19802",
    "op": "CON",
    "line": 711,
@@ -381,6 +393,54 @@
     "a-sel2-attr",
     "a-sel2-u",
     "a-usr10-attr"
+   ]
+  },
+  {
+   "id": "09baed52eb",
+   "op": "CON",
+   "line": 717,
+   "before": "f28_CDEMO_TO_PROGRAM = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 8, false), CS);",
+   "after": "f28_CDEMO_TO_PROGRAM = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The longer unpack reads one byte past CDEMO-TO-PROGRAM into the field, and every path that uses the field (RETURN-TO-PREV-SCREEN and both XCTLs) assigns it first; the pack writes only its 8 bytes.",
+   "tried": [
+    "select-row-10-update"
+   ]
+  },
+  {
+   "id": "0997f8e277",
+   "op": "CON",
+   "line": 721,
+   "before": "f35_CDEMO_CUST_MNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 25, false), CS);",
+   "after": "f35_CDEMO_CUST_MNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 26, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f35_CDEMO_CUST_MNAME is read only by putText into 25-byte items, which copy its first 25 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0773892e85",
+   "op": "CON",
+   "line": 737,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 2, 0, false, false, false), f773_WS_CURDATE_DAY, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 7, 2, 0, false, false, false), f773_WS_CURDATE_DAY, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f769_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0b1893c926",
+   "op": "CON",
+   "line": 740,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 12, 2, 0, false, false, false), f778_WS_CURTIME_SECOND, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 12, 3, 0, false, false, false), f778_WS_CURTIME_SECOND, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f769_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -567,6 +627,18 @@
     "a-sel2-attr",
     "a-sel2-u",
     "a-usr10-attr"
+   ]
+  },
+  {
+   "id": "06da7ecad5",
+   "op": "LIT",
+   "line": 972,
+   "before": "f49_CDEMO_CU00_NEXT_PAGE_FLG = \"N\";",
+   "after": "f49_CDEMO_CU00_NEXT_PAGE_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f49_CDEMO_CU00_NEXT_PAGE_FLG's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {

@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -102,6 +102,18 @@
    "reason": "f774_WS_CURDATE_MM_DD_YY group length mutation is truncated to 8 bytes by destination moveText and CURDATEO."
   },
   {
+   "id": "053df050c9",
+   "op": "DEL",
+   "line": 701,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 25, false), f28_CDEMO_CUST_MNAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 25, false), f28_CDEMO_CUST_MNAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "f28_CDEMO_CUST_MNAME is set only from its own bytes (s_CARDDEMO_COMMAREA 68-92), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "9692191bbe",
    "op": "LIT",
    "line": 708,
@@ -118,6 +130,46 @@
    "after": "if (!(i == null)) {",
    "verdict": "unreachable",
    "reason": "paragraph() null check is unreachable because abendOnCondition is never triggered in test runs."
+  },
+  {
+   "id": "01c3909dd9",
+   "op": "CON",
+   "line": 724,
+   "before": "f29_CDEMO_CUST_LNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 25, false), CS);",
+   "after": "f29_CDEMO_CUST_LNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 26, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f29_CDEMO_CUST_LNAME is read only by putText into 25-byte items, which copy its first 25 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "057ce39117",
+   "op": "CON",
+   "line": 751,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f772_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 15, 2, 0, false, false, false), f772_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The milliseconds store spills into byte 16, which the pack of the CURDATE-MM-DD-YY group overwrites before the program reads that byte.",
+   "tried": [
+    "late-pf7-previous-page",
+    "late-readnext-io-error",
+    "late-readprev-io-error"
+   ]
+  },
+  {
+   "id": "0498e141a2",
+   "op": "DEL",
+   "line": 789,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 22, 10, false), f807_TRAN_SOURCE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 22, 10, false), f807_TRAN_SOURCE, CS); */",
+   "verdict": "equivalent",
+   "reason": "COTRN00C references no TRAN-SOURCE; those record bytes reach no screen or file, and READNEXT or READPREV replaces the whole TRAN-RECORD.",
+   "tried": [
+    "late-pf7-previous-page",
+    "late-readnext-io-error",
+    "late-readprev-io-error"
+   ]
   },
   {
    "id": "8c7320af7b",
@@ -213,6 +265,20 @@
    "reason": "exactCommarea check is false in both operands as exactCommarea is false and commarea length is equal to storage length."
   },
   {
+   "id": "09059a510a",
+   "op": "LIT",
+   "line": 1009,
+   "before": "f813_TRAN_MERCHANT_ZIP = \"          \";",
+   "after": "f813_TRAN_MERCHANT_ZIP = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "This is the initial literal of TRAN-MERCHANT-ZIP; COTRN00C references no merchant field and never writes or sends TRAN-RECORD.",
+   "tried": [
+    "late-pf7-previous-page",
+    "late-readnext-io-error",
+    "late-readprev-io-error"
+   ]
+  },
+  {
    "id": "927d35e37a",
    "op": "DEL",
    "line": 1045,
@@ -285,6 +351,20 @@
    "reason": "In p5(), isTransactNotEof() && isErrFlgOff() and CDEMO-CT00-PAGE-NUM > 1 are both true, so changing && to || evaluates to true either way."
   },
   {
+   "id": "081e0854e7",
+   "op": "CON",
+   "line": 1607,
+   "before": "f777_WS_CURDATE_DD = Cobol.zoned(Cobol.num(f791_WS_TIMESTAMP_DT_DD, CS), 2, 0, false, false, CS);",
+   "after": "f777_WS_CURDATE_DD = Cobol.zoned(Cobol.num(f791_WS_TIMESTAMP_DT_DD, CS), 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The value comes from the two-character day of the timestamp, so it is 0 to 99; it fits 2 or 3 digits and is stored back into a two-digit item.",
+   "tried": [
+    "late-pf7-previous-page",
+    "late-readnext-io-error",
+    "late-readprev-io-error"
+   ]
+  },
+  {
    "id": "0a3ac1f370",
    "op": "ROR",
    "line": 1903,
@@ -337,6 +417,32 @@
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "unreachable",
    "reason": "Condition check is inside if (resp26 != 0), which is false in all deterministic test runs as endbr succeeds."
+  },
+  {
+   "id": "0b37891fd2",
+   "op": "DEL",
+   "line": 2429,
+   "before": "pack_f803_TRAN_RECORD();",
+   "after": "/* pack_f803_TRAN_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "COTRN00C assigns no TRAN-RECORD field but TRAN-ID, packed right after, so storage already matches the fields; a good read replaces all of it and a failed one shows no record field.",
+   "tried": [
+    "late-pf7-previous-page",
+    "late-readnext-io-error",
+    "late-readprev-io-error"
+   ]
+  },
+  {
+   "id": "0934e7d590",
+   "op": "DEL",
+   "line": 2475,
+   "before": "Cobol.store(f954_EIBRESP, BigDecimal.valueOf(resp28), false, CS);",
+   "after": "/* Cobol.store(f954_EIBRESP, BigDecimal.valueOf(resp28), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f954_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
   }
  ]
 }

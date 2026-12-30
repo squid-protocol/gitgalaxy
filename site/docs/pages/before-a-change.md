@@ -25,7 +25,7 @@ The callers in the answer:
 
 `do_reconnect` calls the function directly. `test_blocking_connection_timeouts` calls `do_reconnect`, so a change could reach it too. The rest of the output lists what `redisReconnect` itself calls.
 
-The word in brackets says how the scan made the link. `import` means the caller includes the file that declares the function.
+The word in brackets says how the scan made the link. `import` means the caller includes the file that declares the function, directly or through another header.
 
 If several files define a function with that name, add `--file` with the path of the one you mean.
 

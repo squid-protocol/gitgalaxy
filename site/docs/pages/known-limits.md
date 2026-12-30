@@ -9,7 +9,7 @@ GitGalaxy works best on programs where you can follow a feature by reading the c
 | Mainframe systems in COBOL, CICS and JCL | Strong. Other mainframe languages are [less tested](page:results-by-language) |
 | Libraries, command-line tools and ordinary application code | Good |
 | Business applications | Fair. The structure is visible, but the business rules are not |
-| Applications built on a large framework, such as Spring, Django, Rails, React or Express | Fair to poor. The framework makes many of the calls, so some code looks unused |
+| Applications built on a large framework, such as Spring, Django, Rails or Express | Fair to poor. The framework makes many of the calls, so some code looks unused |
 | Microservices and event-driven systems | Poor. They connect through addresses and message names, which the scan does not follow |
 | Code that writes code, such as heavy macros | Poor. Much of the real program is never written down |
 

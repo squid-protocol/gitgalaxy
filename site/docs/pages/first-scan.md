@@ -27,7 +27,7 @@ Open the file ending in `_galaxy_llm.md`. This is the architecture brief. It cov
 
 The brief is long, about 12,000 words for a library of 75 files, and its first section is written for AI assistants. Skim the headings and read the parts you need.
 
-The brief also works as context for an AI assistant. Give it the file and ask:
+The brief also works as context for an AI assistant. It quotes some comments from the code, so first run `gitgalaxy check secrets path/to/repository` to see whether they could contain a password or key. Then give the assistant the file and ask:
 
 > Read this architecture brief, then tell me where to start reading this codebase.
 

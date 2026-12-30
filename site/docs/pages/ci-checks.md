@@ -24,7 +24,6 @@ jobs:
       - run: pip install gitgalaxy
       - run: gitgalaxy scan . --fail-on-secrets --output reports/
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: gitgalaxy-reports
           path: |
@@ -32,7 +31,7 @@ jobs:
             !reports/*_sarif.json
 ```
 
-**The last line matters.** The `_sarif.json` report contains the text of any secret it finds. Without that line, a failed check would upload the secret for others to download.
+**This uploads the reports only when the check passes.** Keep it that way. `_sarif.json` contains the text of any secret found, and a secret written in a comment can also appear in the architecture brief and the databases.
 
 ## Exit codes
 

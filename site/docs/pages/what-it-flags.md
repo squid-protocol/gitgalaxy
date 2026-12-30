@@ -54,6 +54,6 @@ The first four deserve attention. `requests.get(` is ordinary code: the scan not
 | Files that copy themselves | A script that writes its own source somewhere else |
 | Encoded text | `atob` in JavaScript, `base64_decode` in PHP, and long runs of escaped characters |
 
-The `_sarif.json` report holds the findings, with **at most three different matches of each pattern per file**. After you fix those, scan again to see whether there are more. Copied-in folders such as `vendor/` and `node_modules/` [are not checked](page:known-limits).
+The `_sarif.json` report holds the findings, with **at most three different matches of each pattern per file**. Identical matches are listed once, at the first line. After you fix those, scan again to see whether there are more. Copied-in folders such as `vendor/` and `node_modules/` [are not checked](page:known-limits).
 
 [Reading a finding](page:reading-a-finding) explains what to do with it.

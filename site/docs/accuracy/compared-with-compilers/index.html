@@ -32,7 +32,7 @@
 <article>
 <h1>Compared with compilers and parsers</h1>
 <p class="lede">What GitGalaxy misses next to tools that fully understand one language, and where it finds more.</p>
-<p><strong>In the 11 languages below, most links GitGalaxy shows are real, but many are missing.</strong></p>
+<p><strong>In the 11 languages below, most links GitGalaxy shows are real, but it misses between 2% and 45% of them.</strong></p>
 <p>A compiler can work out most calls exactly, because it knows the type of every value. GitGalaxy works from names and imports. That lets it read code that does not build, in many languages at once, but it misses some calls.</p>
 <h2 id="calls-between-functions">Calls between functions</h2>
 <link rel="stylesheet" href="/docs/explorer.css">
@@ -55,7 +55,7 @@
 <p><em>Found</em> is the share of the other tool's links that GitGalaxy also has. <em>Right</em> counts only the links GitGalaxy is confident about.</p>
 <p><strong>What the figures leave out:</strong></p>
 <ul>
-<li><strong>Links the other tool cannot judge.</strong> They count neither for nor against. In PHP that is 36% of GitGalaxy's confident links.</li>
+<li><strong>Links the other tool cannot judge.</strong> They count neither for nor against. In PHP that was 36% of GitGalaxy's confident links when we measured it.</li>
 <li><strong>Calls that really go to outside code.</strong> Counting those links as mistakes lowers the worst <em>Right</em> figure to 93.4%, for Rust.</li>
 <li><strong>Some of the hardest calls.</strong> In C, for example, the other tool does not follow function pointers, so they are not in the test.</li>
 </ul>

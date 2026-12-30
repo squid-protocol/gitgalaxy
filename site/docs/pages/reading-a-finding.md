@@ -8,7 +8,7 @@ Findings are in the file ending in `_sarif.json`. SARIF is a standard format, so
 gitgalaxy scan path/to/repository --sarif-only
 ```
 
-**Handle this file with care.** It contains the matched text, so if the scan finds a password, the password is in the file.
+**Handle this file with care.** It contains the matched text, so if the scan finds a password, the password is in the file. A secret written in a comment can also appear in the architecture brief and the databases.
 
 ## The parts of a finding
 

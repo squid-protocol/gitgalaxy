@@ -2,7 +2,7 @@
 title: Compared with compilers and parsers
 description: What GitGalaxy misses next to tools that fully understand one language, and where it finds more.
 ---
-**In the 11 languages below, most links GitGalaxy shows are real, but many are missing.**
+**In the 11 languages below, most links GitGalaxy shows are real, but it misses between 2% and 45% of them.**
 
 A compiler can work out most calls exactly, because it knows the type of every value. GitGalaxy works from names and imports. That lets it read code that does not build, in many languages at once, but it misses some calls.
 
@@ -14,7 +14,7 @@ A compiler can work out most calls exactly, because it knows the type of every v
 
 **What the figures leave out:**
 
-- **Links the other tool cannot judge.** They count neither for nor against. In PHP that is 36% of GitGalaxy's confident links.
+- **Links the other tool cannot judge.** They count neither for nor against. In PHP that was 36% of GitGalaxy's confident links when we measured it.
 - **Calls that really go to outside code.** Counting those links as mistakes lowers the worst *Right* figure to 93.4%, for Rust.
 - **Some of the hardest calls.** In C, for example, the other tool does not follow function pointers, so they are not in the test.
 

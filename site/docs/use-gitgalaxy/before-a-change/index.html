@@ -44,7 +44,7 @@
 2  test.c:1528  test_blocking_connection_timeouts  [file, through do_reconnect]
 </code></pre>
 <p><code>do_reconnect</code> calls the function directly. <code>test_blocking_connection_timeouts</code> calls <code>do_reconnect</code>, so a change could reach it too. The rest of the output lists what <code>redisReconnect</code> itself calls.</p>
-<p>The word in brackets says how the scan made the link. <code>import</code> means the caller includes the file that declares the function.</p>
+<p>The word in brackets says how the scan made the link. <code>import</code> means the caller includes the file that declares the function, directly or through another header.</p>
 <p>If several files define a function with that name, add <code>--file</code> with the path of the one you mean.</p>
 <h2 id="which-files-matter-most">Which files matter most?</h2>
 <pre><code class="language-bash">gitgalaxy reach reports/hiredis_galaxy_master.db --top 3

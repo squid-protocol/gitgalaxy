@@ -22,6 +22,8 @@
   | `cobol-<name>` | `gitgalaxy cobol <name>` |
 
   The `.galaxyscope.yaml` file, `galaxyscope:ignore` comments, the `gitgalaxy.galaxyscope` module and every database and JSON key keep their names. The GitHub Action still takes the old `tool:` names for the release it pins.
+- **Security: reports no longer contain the secrets they find.** A secret in a comment was copied into the architecture brief and both databases, and SARIF showed the text of every secret. They now say `[REDACTED]`, with the same file and line (#12620). SARIF results that were compared by message text will look new once.
+- **Security: a password in a dependency address is caught and hidden.** An address such as `https://user:password@host` in a manifest now fails `scan --fail-on-secrets` and `check secrets`, and is hidden in the SBOM and the log. A user name alone or a variable does not count (#12621).
 
 ## v2.14.0 (2026-12-24)
 

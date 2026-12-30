@@ -9,7 +9,6 @@
 import argparse
 import fnmatch
 import os
-import re
 import sys
 import time
 from pathlib import Path
@@ -19,19 +18,14 @@ from gitgalaxy.core.aperture import ApertureFilter
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.security.long_lines import chunk_long_lines
 from gitgalaxy.security.mainframe_secrets import mainframe_secret_hits
+from gitgalaxy.security.secret_text import EXTRA_SECRETS, has_url_password
 from gitgalaxy.security.security_lens import SecurityLens
 from gitgalaxy.standards.config_resolver import path_allowlisted, resolve_config
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 from gitgalaxy.tools.readiness.offline import add_flag, enforce
+from gitgalaxy.tools.supply_chain_security.import_policy_gate import GATE_MANIFEST_NAMES
 
 MAX_TEXT_BYTES = 5_000_000
-# Secret kinds SecurityLens has no signature for (#7179). Kept here, not in its signatures, because those feed the
-# engine's scoring and golden masters. Each opens with a literal and has bounded runs, so none can backtrack.
-EXTRA_SECRETS = (
-    re.compile(r"aws_secret_access_key['\"]?\s{0,4}[:=]\s{0,4}['\"]?[A-Za-z0-9/+]{40}\b", re.I),
-    re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
-    re.compile(r"\beyJ[A-Za-z0-9_-]{8,2000}\.eyJ[A-Za-z0-9_-]{8,4000}\.[A-Za-z0-9_-]{8,2000}"),
-)
 
 
 def is_readable_text(path: Path) -> bool:
@@ -156,6 +150,8 @@ def main():
 
             sec_results = security.scan_content(chunk_long_lines(content))
             extra_hits = sum(1 for pattern in EXTRA_SECRETS if pattern.search(content)) + mainframe_secret_hits(content)
+            if file_path.name.lower() in GATE_MANIFEST_NAMES and has_url_password([content]):
+                extra_hits += 1  # a dependency address with a password in it (#12621)
 
             if sec_results["counts"].get("hardcoded_secrets", 0) > 0 or extra_hits:
                 if is_whitelisted:

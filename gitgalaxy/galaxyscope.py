@@ -103,13 +103,14 @@ from gitgalaxy.security.ai_appsec_sensor import AIAppSecSensor
 from gitgalaxy.security.dev_agent_firewall import DevAgentFirewall
 from gitgalaxy.security.pipeline_pins import KEY as UNPINNED_INSTALL
 from gitgalaxy.security.pipeline_pins import scan_pipeline
+from gitgalaxy.security.secret_text import has_url_password
 from gitgalaxy.security.security_auditor import SecurityAuditor
 from gitgalaxy.security.security_lens import SecurityLens, detect_disguised_executable
 from gitgalaxy.standards.analysis_lens import (
     ASSET_MASKS,
     PATH_MODIFIERS,
 )
-from gitgalaxy.standards.config_resolver import resolve_config
+from gitgalaxy.standards.config_resolver import path_allowlisted, resolve_config
 from gitgalaxy.standards.gitgalaxy_config import (
     LEXICAL_FAMILY_HEURISTICS,
     VENDOR_IGNORED_DIRECTORIES,
@@ -3022,6 +3023,10 @@ class Orchestrator:
             [(rel, str(self.root / self.disk_paths.get(rel, rel))) for rel in self.gate_manifests],
             ManifestParser(parent_logger=logger),
         )
+        # The folders whose manifest holds an address with a written-out password, for --fail-on-secrets (#12621)
+        self.manifest_password_dirs = sorted(
+            folder for folder, names in alias_map.items() if has_url_password((*names, *names.values()))
+        )
 
         audits = {
             "api_mapper": run_api_audit(self.root),
@@ -3150,6 +3155,13 @@ class Orchestrator:
             logger.info("🛡️ Evaluating CI/CD Threat Thresholds...")
 
             from gitgalaxy.metrics.signal_processor import SignalProcessor
+
+            if self.config.get("FAIL_ON_SECRETS"):
+                for folder in getattr(self, "manifest_password_dirs", ()):
+                    if path_allowlisted("" if folder == "." else folder, self.config.get("ALLOWLIST_PATHS", [])):
+                        continue
+                    logger.critical(f"BUILD FAILED: Password in a dependency address, in a manifest in {folder}")
+                    self.policy_failed = True
 
             for file_data in repository_graph or []:
                 # 1. Absolute Security Floor (Secrets)

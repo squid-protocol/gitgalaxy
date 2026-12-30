@@ -9,6 +9,8 @@ import json
 import logging
 from typing import Any
 
+from gitgalaxy.security.secret_text import REDACTED, redact_secrets
+
 
 class SarifRecorder:
     """
@@ -81,6 +83,10 @@ class SarifRecorder:
                 locs = threat_locations.get(threat_type) or threat_locations.get(f"sec_{threat_type}", [])
 
                 for idx, snippet in enumerate(snippets):
+                    # The report gets uploaded and shared: it says where the secret is, not what it is (#12620).
+                    shown = redact_secrets(snippet)
+                    if threat_type == "entropy":  # dense text of no known kind, so quite possibly a key
+                        shown = f"{shown[:4]}...{REDACTED}"
                     # Safely determine severity
                     severity = (
                         "error"
@@ -101,7 +107,7 @@ class SarifRecorder:
                         {
                             "ruleId": f"GG-SAST-{threat_type.upper()}",
                             "level": severity,
-                            "message": {"text": f"Vulnerability signature triggered: {snippet}"},
+                            "message": {"text": f"Vulnerability signature triggered: {shown}"},
                             "locations": [self._build_location(rel_path, exact_line, exact_col)],
                             "properties": {"category": "Structural SAST"},
                         }

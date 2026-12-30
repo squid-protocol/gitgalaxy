@@ -27,11 +27,11 @@ One record per ported program (#4048): docs/language_status/evidence_records.md 
 | [CORPT00C](carddemo-report.md) | carddemo-report | cics | proven, unapproved |  | 32 | 10/10 / 52/59 | 59/87 / 59/60 | 0 | - |
 | [COSGN00C](carddemo-signon.md) | carddemo-signon | cics | proven, unapproved |  | 36 | 6/6 / 17/17 | 67/99 / 67/72 | 0 | - |
 | [DFSORTST](carddemo-sort-combtran.md) | carddemo-sort-combtran | batch | proven, unapproved |  | 3 | 1/1 / 0/0 | - | 0 | - |
-| [DFSORTST](carddemo-sort-creastmt.md) | carddemo-sort-creastmt | batch | proven, unapproved |  | 1 | 1/1 / 0/0 | - | 0 | - |
-| [DFSORTST](carddemo-sort-creastmt-padded.md) | carddemo-sort-creastmt-padded | batch | proven, unapproved |  | 1 | 1/1 / 0/0 | - | 0 | - |
-| [DFSORTST](carddemo-sort-prtcatbl.md) | carddemo-sort-prtcatbl | batch | proven, unapproved |  | 1 | 1/1 / 0/0 | - | 0 | - |
-| [DFSORTST](carddemo-sort-sorttest.md) | carddemo-sort-sorttest | batch | proven, unapproved |  | 2 | 1/1 / 0/0 | - | 0 | - |
-| [DFSORTST](carddemo-sort-tranrept.md) | carddemo-sort-tranrept | batch | proven, unapproved |  | 2 | 1/1 / 0/0 | - | 0 | - |
+| [DFSORTST](carddemo-sort-creastmt.md) | carddemo-sort-creastmt | batch | proven, unapproved |  | 1 | 3/3 / 0/0 | - | 0 | - |
+| [DFSORTST](carddemo-sort-creastmt-padded.md) | carddemo-sort-creastmt-padded | batch | proven, unapproved |  | 1 | 3/3 / 0/0 | - | 0 | - |
+| [DFSORTST](carddemo-sort-prtcatbl.md) | carddemo-sort-prtcatbl | batch | proven, unapproved |  | 1 | 4/4 / 0/0 | - | 0 | - |
+| [DFSORTST](carddemo-sort-sorttest.md) | carddemo-sort-sorttest | batch | proven, unapproved |  | 2 | 3/3 / 2/2 | - | 0 | - |
+| [DFSORTST](carddemo-sort-tranrept.md) | carddemo-sort-tranrept | batch | proven, unapproved |  | 2 | 3/3 / 2/2 | - | 0 | - |
 | [COTRN02C](carddemo-tranadd.md) | carddemo-tranadd | cics | proven, unapproved |  | 80 | 18/18 / 72/75 | 70/91 / 70/73 | 0 | - |
 | [COTRN00C](carddemo-tranlist.md) | carddemo-tranlist | cics | proven, unapproved |  | 40 | 16/16 / 96/101 | 66/91 / 66/79 | 0 | - |
 | [COTRN01C](carddemo-tranview.md) | carddemo-tranview | cics | proven, unapproved |  | 29 | 9/9 / 23/24 | 72/100 / 72/72 | 0 | - |

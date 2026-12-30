@@ -29,6 +29,19 @@
    ]
   },
   {
+   "id": "f65b054241",
+   "op": "LIT",
+   "line": 120,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 120 alters the first byte of the base64 chunk near offset 1500 of the COMMAREA image; the program reads only DFHCOMMAREA bytes 1-172, limited by EIBCALEN.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
    "id": "ee1fbbfbe4",
    "op": "LIT",
    "line": 154,
@@ -43,6 +56,19 @@
     "pf13-acts-as-enter",
     "view-from-menu-account",
     "zero-account-id"
+   ]
+  },
+  {
+   "id": "652a40b44e",
+   "op": "LIT",
+   "line": 176,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 176 alters the first byte of the base64 chunk near offset 18300 of the COMMAREA image; the program reads only DFHCOMMAREA bytes 1-172, limited by EIBCALEN.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
    ]
   },
   {
@@ -114,6 +140,19 @@
    ]
   },
   {
+   "id": "9acb057d83",
+   "op": "LIT",
+   "line": 222,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 222 alters the first byte of the base64 chunk near offset 32100 of the COMMAREA image; the program reads only DFHCOMMAREA bytes 1-172, limited by EIBCALEN.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
    "id": "f0f1ac95e5",
    "op": "CON",
    "line": 275,
@@ -159,6 +198,19 @@
    ]
   },
   {
+   "id": "6eb2194175",
+   "op": "CON",
+   "line": 364,
+   "before": "private final Field f315_ACRCYDBI = Field.alphanumeric(s_CACTVWAI, 351, 15, false);",
+   "after": "private final Field f315_ACRCYDBI = Field.alphanumeric(s_CACTVWAI, 352, 15, false);",
+   "verdict": "equivalent",
+   "reason": "Moving input field ACRCYDBI one byte on only changes where typed text lands in the input area; it is never read, and MOVE LOW-VALUES TO CACTVWAO erases it before the send.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
    "id": "2963349461",
    "op": "CON",
    "line": 383,
@@ -191,6 +243,19 @@
    ]
   },
   {
+   "id": "ab96ff1d80",
+   "op": "CON",
+   "line": 430,
+   "before": "private final Field f447_TITLE01H = Field.alphanumeric(s_CACTVWAI, 28, 1, false);",
+   "after": "private final Field f447_TITLE01H = Field.alphanumeric(s_CACTVWAI, 29, 1, false);",
+   "verdict": "equivalent",
+   "reason": "TITLE01H is an attribute byte read by the send's subfields; neither it nor the shifted neighbour is ever set, so both hold LOW-VALUES and the same attribute is sent.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
    "id": "52e917a7e9",
    "op": "CON",
    "line": 438,
@@ -204,6 +269,32 @@
     "pf24-acts-as-enter",
     "receive-map-fails",
     "typed-header-fields"
+   ]
+  },
+  {
+   "id": "383f44f694",
+   "op": "CON",
+   "line": 477,
+   "before": "private final Field f541_ACSTNUMC = Field.alphanumeric(s_CACTVWAI, 369, 1, false);",
+   "after": "private final Field f541_ACSTNUMC = Field.alphanumeric(s_CACTVWAI, 370, 1, false);",
+   "verdict": "equivalent",
+   "reason": "ACSTNUMC is a colour byte the program never sets, and the byte beside it is never set either; both are LOW-VALUES, so the field is sent with the same colour.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "ad7a683b0c",
+   "op": "CON",
+   "line": 503,
+   "before": "private final Field f593_ACSSTTEO = Field.alphanumeric(s_CACTVWAI, 588, 2, false);",
+   "after": "private final Field f593_ACSSTTEO = Field.alphanumeric(s_CACTVWAI, 589, 2, false);",
+   "verdict": "equivalent",
+   "reason": "The MOVE and the screen value use the same shifted ACSSTTEO field, so the text is unchanged; the spill lands in the high byte of ACSADL2L, which never becomes -1 and is not otherwise sent.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
    ]
   },
   {
@@ -282,6 +373,19 @@
    ]
   },
   {
+   "id": "ba3c287c4d",
+   "op": "DEL",
+   "line": 703,
+   "before": "Cobol.putText(Field.alphanumeric(s_CC_WORK_AREAS, 0, 5, false), f64_CCARD_AID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CC_WORK_AREAS, 0, 5, false), f64_CCARD_AID, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack of CCARD_AID is deleted only just before INITIALIZE, which overwrites the very offsets it would write, and unpack follows; no read sits in between.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
    "id": "aca15fcd29",
    "op": "COR",
    "line": 707,
@@ -295,6 +399,45 @@
     "pf24-acts-as-enter",
     "receive-map-fails",
     "typed-header-fields"
+   ]
+  },
+  {
+   "id": "9211438b2c",
+   "op": "DEL",
+   "line": 734,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_MISC_STORAGE, 32, 9, false), f13_WS_CARD_RID_CUST_ID_X, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_MISC_STORAGE, 32, 9, false), f13_WS_CARD_RID_CUST_ID_X, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack of CUST_ID_X is deleted only just before INITIALIZE, which overwrites the very offsets it would write, and unpack follows; no read sits in between.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "6429bf16de",
+   "op": "DEL",
+   "line": 743,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_MISC_STORAGE, 634, 40, false), f30_WS_INFO_MSG, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_MISC_STORAGE, 634, 40, false), f30_WS_INFO_MSG, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack of WS_INFO_MSG is deleted only just before INITIALIZE, which overwrites the very offsets it would write, and unpack follows; no read sits in between.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "392f3ed7b4",
+   "op": "CON",
+   "line": 759,
+   "before": "f15_WS_CARD_RID_ACCT_ID_X = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 41, 11, false), CS);",
+   "after": "f15_WS_CARD_RID_ACCT_ID_X = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 41, 12, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The extra byte unpack reads differently sits in a field after INITIALIZE that the MOVE of CDEMO-ACCT-ID rewrites with all 11 bytes before anything reads it.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
    ]
   },
   {
@@ -386,6 +529,19 @@
    ]
   },
   {
+   "id": "df6cf495fb",
+   "op": "CON",
+   "line": 960,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 249, 15, false), f752_CUST_PHONE_NUM_1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 250, 15, false), f752_CUST_PHONE_NUM_1, CS);",
+   "verdict": "equivalent",
+   "reason": "CUST_PHONE_NUM_1 is packed before READ INTO: a successful read replaces the whole record, and the phone is shown only when the customer was found.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
    "id": "f558ea0856",
    "op": "LIT",
    "line": 983,
@@ -416,6 +572,32 @@
     "pf24-acts-as-enter",
     "receive-map-fails",
     "typed-header-fields"
+   ]
+  },
+  {
+   "id": "cb86560030",
+   "op": "AOR",
+   "line": 1149,
+   "before": "in_CarddemoCommarea(d.getCarddemoCommarea(), s, base + 0);",
+   "after": "in_CarddemoCommarea(d.getCarddemoCommarea(), s, base - 0);",
+   "verdict": "equivalent",
+   "reason": "The offset changes from base plus zero to base minus zero, which is the same address, so every byte read or written is identical.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "7c84c914b5",
+   "op": "AOR",
+   "line": 1168,
+   "before": "Cobol.move(d.getCaFromProgram() == null ? \"\" : d.getCaFromProgram(), Field.alphanumeric(s, base + 0, 8, false), CS);",
+   "after": "Cobol.move(d.getCaFromProgram() == null ? \"\" : d.getCaFromProgram(), Field.alphanumeric(s, base - 0, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "base-0 and base+0 compute the same offset, so the field reference covers exactly the same bytes as before.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
    ]
   },
   {
@@ -457,6 +639,19 @@
     "pf13-acts-as-enter",
     "view-from-menu-account",
     "zero-account-id"
+   ]
+  },
+  {
+   "id": "87505aea78",
+   "op": "DEL",
+   "line": 1211,
+   "before": "System.arraycopy(IMAGE_s_CACTVWAI, 0, s_CACTVWAI.bytes, 0, IMAGE_s_CACTVWAI.length);",
+   "after": "/* System.arraycopy(IMAGE_s_CACTVWAI, 0, s_CACTVWAI.bytes, 0, IMAGE_s_CACTVWAI.length); */",
+   "verdict": "equivalent",
+   "reason": "Without the image copy the input area holds spaces or low-values instead; both take the same blank branch, and the output area is cleared by MOVE LOW-VALUES before the send.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
    ]
   },
   {
@@ -511,6 +706,45 @@
    ]
   },
   {
+   "id": "601f564add",
+   "op": "LIT",
+   "line": 1277,
+   "before": "f70_CC_ACCT_ID = \"           \";",
+   "after": "f70_CC_ACCT_ID = \"X          \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of CC_ACCT_ID is overwritten by the unpack that follows INITIALIZE before any statement reads the field.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "f723015031",
+   "op": "LIT",
+   "line": 1286,
+   "before": "f89_CDEMO_CUST_LNAME = \"                         \";",
+   "after": "f89_CDEMO_CUST_LNAME = \"X                        \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of CDEMO_CUST_LNAME is replaced by INITIALIZE or by the MOVE DFHCOMMAREA unpack before any statement reads it.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "4e9c2fdba9",
+   "op": "LIT",
+   "line": 1419,
+   "before": "case \"PF20\" -> Cobol.move(f203_DFHPF20, f772_EIBAID, CS);",
+   "after": "case \"XF20\" -> Cobol.move(f203_DFHPF20, f772_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "Renaming the PF20 EIBAID mapping makes that key unmatched: PF20 is not ENTER or PFK03 after the change either way: the program accepts only those two and forces every other key to ENTER, and PF15 (PFK03) is tested before PF17.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
    "id": "167bc32b2a",
    "op": "COR",
    "line": 1546,
@@ -545,6 +779,32 @@
    ]
   },
   {
+   "id": "dd65af4add",
+   "op": "DEL",
+   "line": 1606,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 13, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 13, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS_PFK_FLAG already holds a space initially and line 1674 sets it to '1' before any test, so deleting its INITIALIZE changes nothing that is read.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "51a6197a3a",
+   "op": "CON",
+   "line": 1647,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f76_CARDDEMO_COMMAREA.storage(), f76_CARDDEMO_COMMAREA.offset() + 118, 11, 0, false, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f76_CARDDEMO_COMMAREA.storage(), f76_CARDDEMO_COMMAREA.offset() + 118, 11, 1, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Moving ZEROS with scale 1 instead of 0 into the 11-digit CDEMO-ACCT-ID still stores eleven zero digits, the identical bytes.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
    "id": "2c63645955",
    "op": "CON",
    "line": 1715,
@@ -574,6 +834,32 @@
     "pf24-acts-as-enter",
     "receive-map-fails",
     "typed-header-fields"
+   ]
+  },
+  {
+   "id": "8d8fd0cf9c",
+   "op": "DEL",
+   "line": 1769,
+   "before": "f68_CCARD_ERROR_MSG = f31_WS_RETURN_MSG;",
+   "after": "/* f68_CCARD_ERROR_MSG = f31_WS_RETURN_MSG; */",
+   "verdict": "equivalent",
+   "reason": "The deleted assignment feeds CCARD_ERROR_MSG, whose only reader is a pack that runs earlier; nothing reads the field after this point.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "cd985fd18a",
+   "op": "DEL",
+   "line": 1832,
+   "before": "Cobol.move(DetCics.currentDate(task.now()), f661_WS_CURDATE_DATA, CS);",
+   "after": "/* Cobol.move(DetCics.currentDate(task.now()), f661_WS_CURDATE_DATA, CS); */",
+   "verdict": "equivalent",
+   "reason": "This is the first of two identical CURRENT-DATE moves; the second runs before anything reads the date fields, so they hold the same value.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
    ]
   },
   {
@@ -622,6 +908,19 @@
    ]
   },
   {
+   "id": "e2ceebb388",
+   "op": "CON",
+   "line": 2117,
+   "before": "return 14;",
+   "after": "return 15;",
+   "verdict": "equivalent",
+   "reason": "p13 is the THRU end of the range performed from p12; perform returns when it reaches that paragraph whatever successor it names.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
    "id": "205ae8ff6e",
    "op": "ROR",
    "line": 2160,
@@ -648,6 +947,45 @@
     "pf13-acts-as-enter",
     "view-from-menu-account",
     "zero-account-id"
+   ]
+  },
+  {
+   "id": "e62dce24b2",
+   "op": "LIT",
+   "line": 2189,
+   "before": "if (typed7.get(\"AREISDT\") != null) {",
+   "after": "if (typed7.get(\"XREISDT\") != null) {",
+   "verdict": "equivalent",
+   "reason": "The change to the AREISDT name touches only the received input area of a field the program never reads; MOVE LOW-VALUES TO CACTVWAO erases those bytes before the screen is sent.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "642a8e3a1f",
+   "op": "LIT",
+   "line": 2196,
+   "before": "com.gitgalaxy.modernized.cobolrt.cics.DetJustify.place(f303_ACRCYCRI, f298_ACRCYCRL, typed7.get(\"ACRCYCR\"), CS, \"RIGHT\");",
+   "after": "com.gitgalaxy.modernized.cobolrt.cics.DetJustify.place(f303_ACRCYCRI, f298_ACRCYCRL, typed7.get(\"ACRCYCR\"), CS, \"XIGHT\");",
+   "verdict": "equivalent",
+   "reason": "The change to the justification of ACRCYCR touches only the received input area of a field the program never reads; MOVE LOW-VALUES TO CACTVWAO erases those bytes before the screen is sent.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "01f6ed25ef",
+   "op": "LIT",
+   "line": 2228,
+   "before": "if (typed7.get(\"ACSSTTE\") != null) {",
+   "after": "if (typed7.get(\"XCSSTTE\") != null) {",
+   "verdict": "equivalent",
+   "reason": "The change to the ACSSTTE name touches only the received input area of a field the program never reads; MOVE LOW-VALUES TO CACTVWAO erases those bytes before the screen is sent.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
    ]
   },
   {
@@ -740,6 +1078,84 @@
     "pf24-acts-as-enter",
     "receive-map-fails",
     "typed-header-fields"
+   ]
+  },
+  {
+   "id": "b62e3833f5",
+   "op": "NEG",
+   "line": 2323,
+   "before": "if (isWsReturnMsgOff()) {",
+   "after": "if (!(isWsReturnMsgOff())) {",
+   "verdict": "equivalent",
+   "reason": "On the blank-account path the program later sets 'No input received' unconditionally, so whether 'Account number not provided' was set first cannot be seen.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "0aaa89e0e2",
+   "op": "NEG",
+   "line": 2348,
+   "before": "if (true) return GOTO | 21;",
+   "after": "if (!(true)) return GOTO | 21;",
+   "verdict": "equivalent",
+   "reason": "Negated, the statement falls through instead of returning GOTO to paragraph 21, and the fall-through returns 21 as well: the successor is the same.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "a5e7e36df7",
+   "op": "CON",
+   "line": 2444,
+   "before": "f27_ERROR_RESP2 = Cobol.fit(Cobol.displayNumber(BigDecimal.valueOf(f4_WS_REAS_CD), 9, 0, false, CS), 10);",
+   "after": "f27_ERROR_RESP2 = Cobol.fit(Cobol.displayNumber(BigDecimal.valueOf(f4_WS_REAS_CD), 9, 0, false, CS), 11);",
+   "verdict": "equivalent",
+   "reason": "RESP2 starts after 71 characters of the 75-byte message and the text then goes into a 10-byte group field, so one more position in the edited RESP2 is truncated away.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "a2f839129a",
+   "op": "ROR",
+   "line": 2641,
+   "before": "if (planned22[0] == 0) task.sendText(text21.substring(0, Math.min(text21.length(), BigDecimal.valueOf(500).intValue())), BigDecimal.valueOf(500).intValue(), \"ERASE\", \"FREEKB\");",
+   "after": "if (planned22[0] != 0) task.sendText(text21.substring(0, Math.min(text21.length(), BigDecimal.valueOf(500).intValue())), BigDecimal.valueOf(500).intValue(), \"ERASE\", \"FREEKB\");",
+   "verdict": "unreachable",
+   "reason": "SEND-LONG-TEXT (p32) is never performed or jumped to: no perform(32) or GOTO 32 exists and every earlier path ends in GOBACK, so no input reaches it.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "a3c7b0b55f",
+   "op": "LIT",
+   "line": 2690,
+   "before": "f64_CCARD_AID = \"PFK05\";",
+   "after": "f64_CCARD_AID = \"XFK05\";",
+   "verdict": "equivalent",
+   "reason": "Changing the PFK05 literal affects only the key code stored for PF5. PFK05 is not ENTER or PFK03 after the change either way: the program accepts only those two and forces every other key to ENTER, and PF15 (PFK03) is tested before PF17.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
+   ]
+  },
+  {
+   "id": "cb993ced29",
+   "op": "NEG",
+   "line": 2724,
+   "before": "} else if ((Cobol.compare(f772_EIBAID, f200_DFHPF17, CS) == 0)) {",
+   "after": "} else if (!((Cobol.compare(f772_EIBAID, f200_DFHPF17, CS) == 0))) {",
+   "verdict": "equivalent",
+   "reason": "Negating the PF17 test changes only which unused key code is stored: PF17 is not ENTER or PFK03 after the change either way: the program accepts only those two and forces every other key to ENTER, and PF15 (PFK03) is tested before PF17.",
+   "tried": [
+    "date-in-november",
+    "program-name-typed"
    ]
   }
  ]

@@ -247,6 +247,21 @@
    ]
   },
   {
+   "id": "178fa755b3",
+   "op": "DEL",
+   "line": 288,
+   "before": "Cobol.putText(Field.alphanumeric(s_DALYTRAN_STATUS, 1, 1, false), f39_DALYTRAN_STAT2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_DALYTRAN_STATUS, 1, 1, false), f39_DALYTRAN_STAT2, CS); */",
+   "verdict": "equivalent",
+   "reason": "DALYTRAN-STAT2 is only ever filled by unpacking DALYTRAN-STATUS after a MOVE of the whole two-byte status, so dropping the write-back leaves the same byte in place",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
    "id": "90dca78152",
    "op": "DEL",
    "line": 316,
@@ -279,6 +294,18 @@
     "xref-read-24",
     "xref-read-status-30",
     "zero-amount"
+   ]
+  },
+  {
+   "id": "df41792b1e",
+   "op": "CON",
+   "line": 326,
+   "before": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 1, false), f64_XREFFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 2, false), f64_XREFFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f63_XREFFILE_STATUS: bytes 1-1 of s_XREFFILE_STATUS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -352,6 +379,135 @@
    ]
   },
   {
+   "id": "d9f2cb97d8",
+   "op": "DEL",
+   "line": 353,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCTFILE_STATUS, 1, 1, false), f85_ACCTFILE_STAT2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ACCTFILE_STATUS, 1, 1, false), f85_ACCTFILE_STAT2, CS); */",
+   "verdict": "equivalent",
+   "reason": "ACCTFILE-STAT2 is never assigned on its own: it is read out of ACCTFILE-STATUS after each status MOVE, so writing it back changes nothing in storage",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "22487e9615",
+   "op": "DEL",
+   "line": 382,
+   "before": "Cobol.putText(Field.alphanumeric(s_DALYTRAN_RECORD, 152, 50, false), f30_DALYTRAN_MERCHANT_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_DALYTRAN_RECORD, 152, 50, false), f30_DALYTRAN_MERCHANT_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "no statement moves into DALYTRAN-MERCHANT-NAME: the field holds what the last READ unpacked, so the pack writes back bytes the record area already holds",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "3da5f903a9",
+   "op": "DEL",
+   "line": 423,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 112, 10, false), f81_ACCT_GROUP_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 112, 10, false), f81_ACCT_GROUP_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "ACCT-GROUP-ID is never a MOVE target in CBTRN02C: the pack writes back the value unpacked from the account record that was read, which is what storage holds",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "1b45424986",
+   "op": "CON",
+   "line": 448,
+   "before": "Cobol.putText(Field.alphanumeric(s_DB2_FORMAT_TS, 16, 1, false), f130_DB2_DOT_2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_DB2_FORMAT_TS, 16, 2, false), f130_DB2_DOT_2, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f120_FILLER: bytes 17-17 of s_DB2_FORMAT_TS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "1c5d6dc6ec",
+   "op": "DEL",
+   "line": 465,
+   "before": "f129_DB2_MIN = Cobol.text(Field.alphanumeric(s_DB2_FORMAT_TS, 14, 2, false), CS);",
+   "after": "/* f129_DB2_MIN = Cobol.text(Field.alphanumeric(s_DB2_FORMAT_TS, 14, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f120_FILLER() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2aa657b118",
+   "op": "CON",
+   "line": 469,
+   "before": "f134_DB2_REST = Cobol.text(Field.alphanumeric(s_DB2_FORMAT_TS, 22, 4, false), CS);",
+   "after": "f134_DB2_REST = Cobol.text(Field.alphanumeric(s_DB2_FORMAT_TS, 23, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f120_FILLER() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "93d1031511",
+   "op": "CON",
+   "line": 481,
+   "before": "f140_WS_VALIDATION_FAIL_REASON_DESC = Cobol.text(Field.alphanumeric(s_WS_VALIDATION_TRAILER, 4, 76, false), CS);",
+   "after": "f140_WS_VALIDATION_FAIL_REASON_DESC = Cobol.text(Field.alphanumeric(s_WS_VALIDATION_TRAILER, 5, 76, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f138_WS_VALIDATION_TRAILER() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "9b488638f0",
+   "op": "CON",
+   "line": 531,
+   "before": "f48_TRAN_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 152, 50, false), CS);",
+   "after": "f48_TRAN_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 152, 51, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f40_TRAN_RECORD() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "fea359ff83",
+   "op": "CON",
+   "line": 544,
+   "before": "Cobol.putText(Field.alphanumeric(s_COBOL_TS, 8, 2, false), f114_COB_HH, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_COBOL_TS, 9, 2, false), f114_COB_HH, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f110_COBOL_TS() is followed at once by a MOVE that writes all 21 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e127e7a51f",
+   "op": "CON",
+   "line": 547,
+   "before": "Cobol.putText(Field.alphanumeric(s_COBOL_TS, 14, 2, false), f117_COB_MIL, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_COBOL_TS, 14, 3, false), f117_COB_MIL, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f110_COBOL_TS: bytes 16-16 of s_COBOL_TS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "8e8e910002",
    "op": "DEL",
    "line": 583,
@@ -422,6 +578,51 @@
    ]
   },
   {
+   "id": "27c4b1b834",
+   "op": "LIT",
+   "line": 668,
+   "before": "f41_TRAN_ID = \"                \";",
+   "after": "f41_TRAN_ID = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "TRAN-ID has no VALUE clause and 2000-POST-TRANSACTION moves DALYTRAN-ID into it ahead of the WRITE, so its initial literal is overwritten before any statement reads it",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "1d3f870394",
+   "op": "LIT",
+   "line": 677,
+   "before": "f51_TRAN_CARD_NUM = \"                \";",
+   "after": "f51_TRAN_CARD_NUM = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "TRAN-CARD-NUM has no VALUE clause and every posting moves DALYTRAN-CARD-NUM into it before TRAN-RECORD is written, so its initial literal is overwritten before any statement reads it",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "d3a20cb4c8",
+   "op": "LIT",
+   "line": 679,
+   "before": "f53_TRAN_PROC_TS = \"                          \";",
+   "after": "f53_TRAN_PROC_TS = \"X                         \";",
+   "verdict": "equivalent",
+   "reason": "TRAN-PROC-TS has no VALUE clause and the DB2 timestamp is moved into it on each posting, ahead of 2900-WRITE-TRANSACTION-FILE, so its initial literal is overwritten before any statement reads it",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
    "id": "d625b02951",
    "op": "DEL",
    "line": 679,
@@ -454,6 +655,126 @@
     "xref-read-24",
     "xref-read-status-30",
     "zero-amount"
+   ]
+  },
+  {
+   "id": "e48bd2eda7",
+   "op": "LIT",
+   "line": 685,
+   "before": "f67_DALYREJS_STAT1 = \" \";",
+   "after": "f67_DALYREJS_STAT1 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "DALYREJS-STAT1 has no VALUE clause and the status of the OPEN, WRITE or CLOSE of DALYREJS is moved over both bytes first, so its initial literal is overwritten before any statement reads it",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "43a69d9d31",
+   "op": "LIT",
+   "line": 690,
+   "before": "f77_ACCT_REISSUE_DATE = \"          \";",
+   "after": "f77_ACCT_REISSUE_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "ACCT-REISSUE-DATE goes nowhere but back into the account record it came from: CBTRN02C never tests, displays or computes with it, and a REWRITE only follows a READ that filled it (an unfilled record has no key on file)",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "6fcf9cf551",
+   "op": "LIT",
+   "line": 707,
+   "before": "f112_COB_MM = \"  \";",
+   "after": "f112_COB_MM = \"X \";",
+   "verdict": "equivalent",
+   "reason": "COB-MM has no VALUE clause and FUNCTION CURRENT-DATE is moved over COBOL-TS inside Z-GET-DB2-FORMAT-TIMESTAMP before the month is read, so its initial literal is overwritten before any statement reads it",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "e69de2e568",
+   "op": "LIT",
+   "line": 714,
+   "before": "f121_DB2_YYYY = \"    \";",
+   "after": "f121_DB2_YYYY = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "DB2-YYYY has no VALUE clause and Z-GET-DB2-FORMAT-TIMESTAMP moves COB-YYYY into it before DB2-FORMAT-TS is used, so its initial literal is overwritten before any statement reads it",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "ad89aba352",
+   "op": "LIT",
+   "line": 719,
+   "before": "f126_DB2_STREEP_3 = \" \";",
+   "after": "f126_DB2_STREEP_3 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "DB2-STREEP-3 has no VALUE clause and the paragraph moves '-' to it before the timestamp group is moved to TRAN-PROC-TS, so its initial literal is overwritten before any statement reads it",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "538c66540a",
+   "op": "LIT",
+   "line": 723,
+   "before": "f130_DB2_DOT_2 = \" \";",
+   "after": "f130_DB2_DOT_2 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "DB2-DOT-2 has no VALUE clause and the paragraph moves '.' to it before the timestamp group is moved to TRAN-PROC-TS, so its initial literal is overwritten before any statement reads it",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "17bf19ec2d",
+   "op": "DEL",
+   "line": 740,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "runProgram() is a Java-only entry: CBTRN02C runs as job step STEP15, which the job configuration enters through runBatch(), and no program CALLs or LINKs to it",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "ee32d11321",
+   "op": "CON",
+   "line": 762,
+   "before": "TRANSACT_FILE = new DetFiles.Indexed<TranRecord>(files, \"TRANFILE\", s_FD_TRANFILE_REC, 0, 350, 0, 16, tranRecordRepository::findAll, e -> e.toRecord(CS), b -> TranRecord.fromRecord(b, CS), tranRecordRepository::save, CS).withFindById(rec -> tranRecordRepository.findById(id_TranRecord(rec)));",
+   "after": "TRANSACT_FILE = new DetFiles.Indexed<TranRecord>(files, \"TRANFILE\", s_FD_TRANFILE_REC, 0, 351, 0, 16, tranRecordRepository::findAll, e -> e.toRecord(CS), b -> TranRecord.fromRecord(b, CS), tranRecordRepository::save, CS).withFindById(rec -> tranRecordRepository.findById(id_TranRecord(rec)));",
+   "verdict": "equivalent",
+   "reason": "TRANFILE is opened for OUTPUT and never read, and each WRITE passes its own length of 350, so the declared maximum record length of the handle is never used to size a record",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
    ]
   },
   {
@@ -559,6 +880,21 @@
     "xref-read-24",
     "xref-read-status-30",
     "zero-amount"
+   ]
+  },
+  {
+   "id": "57a2ca1f4d",
+   "op": "DEL",
+   "line": 934,
+   "before": "pack_f55_TRANFILE_STATUS();",
+   "after": "/* pack_f55_TRANFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "OPEN OUTPUT TRANSACT-FILE: the bytes written here are replaced by the MOVE of the OPEN status over all of TRANFILE-STATUS before anything reads them, so no output can differ",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
    ]
   },
   {
@@ -912,6 +1248,21 @@
    ]
   },
   {
+   "id": "cc58f84c18",
+   "op": "DEL",
+   "line": 1064,
+   "before": "pack_f96_IO_STATUS();",
+   "after": "/* pack_f96_IO_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "IO-STATUS on the account open error path: the bytes written here are replaced by the MOVE of ACCTFILE-STATUS over both of its bytes before anything reads them, so no output can differ",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
    "id": "702d83cee0",
    "op": "DEL",
    "line": 1277,
@@ -979,6 +1330,108 @@
     "xref-read-24",
     "xref-read-status-30",
     "zero-amount"
+   ]
+  },
+  {
+   "id": "36c7ac6011",
+   "op": "DEL",
+   "line": 1336,
+   "before": "pack_f66_DALYREJS_STATUS();",
+   "after": "/* pack_f66_DALYREJS_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "IO-STATUS on the reject write error path: the bytes written here are replaced by the MOVE of DALYREJS-STATUS over both of its bytes before anything reads them, so no output can differ",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "48b33b30cd",
+   "op": "DEL",
+   "line": 1390,
+   "before": "pack_f96_IO_STATUS();",
+   "after": "/* pack_f96_IO_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "IO-STATUS on the category balance read error path: the bytes written here are replaced by the MOVE of TCATBALF-STATUS over both of its bytes before anything reads them, so no output can differ",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "e732f4a046",
+   "op": "CON",
+   "line": 1417,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f86_TRAN_CAT_BAL_RECORD.storage(), f86_TRAN_CAT_BAL_RECORD.offset() + 13, 4, 0, false, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f86_TRAN_CAT_BAL_RECORD.storage(), f86_TRAN_CAT_BAL_RECORD.offset() + 13, 4, 1, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE moves figurative ZEROS into TRANCAT-CD, which fills all four digit positions with zero whatever implied decimal places the view declares, so the same bytes result",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "474c41975d",
+   "op": "NEG",
+   "line": 1525,
+   "before": "if (st29.equals(\"21\") || st29.equals(\"22\") || st29.equals(\"23\") || st29.equals(\"24\")) {",
+   "after": "if (!(st29.equals(\"21\") || st29.equals(\"22\") || st29.equals(\"23\") || st29.equals(\"24\"))) {",
+   "verdict": "equivalent",
+   "reason": "the branch only sets WS-VALIDATION-FAIL-REASON 109 and its description after the reason has already been tested, and the main loop resets both before the next record, so neither arm is ever read",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "04d509dc46",
+   "op": "CON",
+   "line": 1605,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "paragraph 9999-ABEND-PROGRAM calls CEE3ABD and never returns, so extending the PERFORM range past it runs no further paragraph",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "58dde03e12",
+   "op": "DEL",
+   "line": 1688,
+   "before": "f106_APPL_RESULT = 8L;",
+   "after": "/* f106_APPL_RESULT = 8L; */",
+   "verdict": "equivalent",
+   "reason": "9300-DALYREJS-CLOSE sets APPL-RESULT to 0 or 12 from the CLOSE status on either path before testing it, so the preceding MOVE 8 is never observed",
+   "tried": [
+    "acct-open-9a",
+    "acct-rewrite2-23",
+    "rejs-close-9a",
+    "tcatbal-read2-23"
+   ]
+  },
+  {
+   "id": "e1c3cb65b4",
+   "op": "DEL",
+   "line": 1799,
+   "before": "pack_f110_COBOL_TS();",
+   "after": "/* pack_f110_COBOL_TS(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f110_COBOL_TS() is followed at once by a MOVE that writes all 21 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   }
  ]

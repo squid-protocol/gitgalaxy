@@ -172,3 +172,23 @@ def test_csharp_abort_on_a_declared_thread(body: str) -> None:
 )
 def test_csharp_abort_on_anything_else_is_left_alone(body: str) -> None:
     assert _count("csharp", _java(body)) == 0
+
+
+def _tag(code: str) -> str:
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(code, "python")
+    res = StructuralExtractor("python", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=code
+    )
+    return next(f["type_id"] for f in res["functions"] if f["name"] == "halt")
+
+
+@pytest.mark.parametrize(
+    ("code", "tag"),
+    [
+        ("def halt(worker):\n    worker.kill()\n", "standard"),
+        ("worker = Popen(argv)\n\n\ndef halt():\n    worker.kill()\n", "high_risk_execution"),
+        ("def halt():\n    proc.kill()\n", "high_risk_execution"),
+    ],
+)
+def test_function_type_tag_follows_the_receiver_filter(code: str, tag: str) -> None:
+    assert _tag(code) == tag

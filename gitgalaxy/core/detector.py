@@ -17983,7 +17983,7 @@ class StructuralExtractor:
         if args_count_override is not None:
             args_count = args_count_override
 
-        texture_str = self._classify_function(name, block, rules)
+        texture_str = self._classify_function(name, block, rules, hit_vector.get("high_risk_execution", 0))
 
         # ---> THE FIX 1: SIGNAL-ANCHORED LOC <---
         # Cap the 'weight-bearing' lines to 10x the number of actual logic signals.
@@ -19417,7 +19417,7 @@ class StructuralExtractor:
         name = words[-1].replace("__SPACE__", " ").replace("__DQUOTE__", '"').replace("__SQUOTE__", "'")
         return name
 
-    def _classify_function(self, name: str, block: str, rules: dict[str, Any]) -> str:
+    def _classify_function(self, name: str, block: str, rules: dict[str, Any], danger_hits: int = 0) -> str:
         tag_match = re.search(r"[\@](?:type|gal_type)[:\s]+(\w+)", block, re.IGNORECASE)
         if tag_match:
             return tag_match.group(1).lower()
@@ -19453,7 +19453,11 @@ class StructuralExtractor:
         io_pattern = rules.get("io")
 
         if danger_pattern and hasattr(danger_pattern, "search") and danger_pattern.search(block):
-            return "high_risk_execution"
+            # #12189: a `_typed_receivers` arm is proven by the file's declarations, which this block-level search cannot
+            # see: a match on such an arm counts only when the unit kept a hit after the scope filters (`danger_hits`).
+            typed = (rules.get("_typed_receivers") or {}).get("high_risk_execution")
+            if danger_hits or not typed or any(not any(map(m.group, typed)) for m in danger_pattern.finditer(block)):
+                return "high_risk_execution"
         if io_pattern and hasattr(io_pattern, "search") and io_pattern.search(block):
             return "io"
 

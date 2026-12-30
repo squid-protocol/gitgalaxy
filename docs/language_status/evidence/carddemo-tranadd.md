@@ -8,9 +8,9 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-30T15:58:08Z, harness `9239ed9c3de1539445491c04cbd2cb7c774148ab+uncommitted` |
-| inputs digest | `0a7f8f11d32c5e1bc8feb7881f8199039c95c3208c264480ada3fe2fdf680966` |
-| port | 2 files `ef9708457bbc7430` |
+| proof | proven at 2026-12-30T17:12:01Z, harness `2ef85611362221976ee572a17195b5393bf29290+uncommitted` |
+| inputs digest | `eea210fb011386d914c552477ce449268ee936cf58a2dcbdc898a1bf5a801e74` |
+| port | 2 files `f2b0f0b43d01a475` |
 | case | 1 files `3169b7ebcd5d35c5` |
 | corpus | aws-mainframe-modernization-carddemo @ `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e` `d0c4803872ec126e` |
 | differences |  `4f53cda18c2baa0c` |

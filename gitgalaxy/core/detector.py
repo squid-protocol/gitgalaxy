@@ -5820,7 +5820,8 @@ def _rust_impl_owner(header: str) -> tuple[str, str | None] | None:
 
 def rust_trait_impls(stream: str) -> Iterator[tuple[str, str]]:
     """#11127: (type, trait) of each `impl Tr for X`, empty bodies included: `X` has `Tr`'s default methods.
-    Type `*` is a blanket impl (`impl<T> Tr for T`); std's own traits are no repo trait."""
+    A blanket impl (`impl<T: Bound> Tr for T`) names no type, since the bound is not checked; std's own traits are no
+    repo trait."""
     for m in _RUST_IMPL_HEADER.finditer(stream):
         found = _rust_header_end(stream, m.end(), min(m.end() + 2000, len(stream)))
         if found is None or found[1] != "{":
@@ -5833,8 +5834,8 @@ def rust_trait_impls(stream: str) -> Iterator[tuple[str, str]]:
         target = rest[sep + 3 :]
         where = _rust_top_level_word(target, "where")
         ty = _rust_type_leaf(target[:where] if where >= 0 else target)
-        if trait and ty:
-            yield ("*" if ty in params else ty), trait
+        if trait and ty and ty not in params:
+            yield ty, trait
 
 
 # TS/JS's own real modifier keywords -- when func_start's modifier-prefixed branch

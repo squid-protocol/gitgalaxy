@@ -3394,7 +3394,7 @@ _RUST_PRIMITIVE_STD_NAMES = frozenset(
 
 
 def _rust_impls(parsed_files: list[dict[str, Any]]) -> dict[str, set[str]]:
-    """#11127: type key -> the traits some `impl` in the repo implements for it (`*`: every type)."""
+    """#11127: type key -> the traits some `impl` in the repo implements for it."""
     out: dict[str, set[str]] = {}
     for f in parsed_files:
         if str(f.get("lang_id", "")).lower() != "rust":
@@ -3402,14 +3402,14 @@ def _rust_impls(parsed_files: list[dict[str, Any]]) -> dict[str, set[str]]:
         for key, trait in (f.get("namespace_imports") or {}).items():
             if key.startswith(_RUST_IMPL_PREFIX):
                 ty = key[len(_RUST_IMPL_PREFIX) :].partition(" ")[0]
-                out.setdefault(ty if ty == "*" else _key(ty, "rust"), set()).add(_key(trait, "rust"))
+                out.setdefault(_key(ty, "rust"), set()).add(_key(trait, "rust"))
     return out
 
 
 def _rust_trait_method(caller: _File, owner_key: str, owned: Any) -> _Definition | None:
-    """#11127: the body a type gets from a trait it implements (a default, or a blanket impl's), when it has no
+    """#11127: the body a type gets from a trait it implements (its default), when it has no
     method of its own; None when two of its traits have one (Rust then needs the trait named)."""
-    traits = caller.rust_impls.get(owner_key, set()) | caller.rust_impls.get("*", set())
+    traits = caller.rust_impls.get(owner_key, set())
     found = [d for t in sorted(traits) if (d := owned(t)) is not None]
     return found[0] if len(found) == 1 else None
 

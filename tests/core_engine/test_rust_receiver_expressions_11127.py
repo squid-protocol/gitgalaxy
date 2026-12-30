@@ -374,9 +374,9 @@ def test_rust_literal_receiver(text, expected):
     assert rust_receiver(unit, unit.rindex("run"), unit) == expected
 
 
-def test_rust_trait_impls_includes_empty_bodies_and_blanket_impls():
+def test_rust_trait_impls_includes_empty_bodies_not_blanket_impls():
     src = (
-        "impl Go for Pump {}\nimpl<T> Named for T {}\nimpl<'a> Go for u32 {\n    fn run(&self) {}\n}\n"
+        "impl Go for Pump {}\nimpl<T: Go> Named for T {}\nimpl<'a> Go for u32 {\n    fn run(&self) {}\n}\n"
         "impl std::fmt::Display for Pump {}\nimpl Pump {}\n"
     )
-    assert sorted(rust_trait_impls(src)) == [("*", "Named"), ("Pump", "Go"), ("u32", "Go")]
+    assert sorted(rust_trait_impls(src)) == [("Pump", "Go"), ("u32", "Go")]

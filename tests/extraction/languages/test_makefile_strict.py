@@ -649,11 +649,9 @@ def test_makefile_func_start_and_macros_no_false_collision():
     `func_start` requires, so a `define` line never satisfies func_start.
     Also verified the reverse direction empirically: a realistic templated
     target line one might expect INSIDE a `define...endef` body (e.g.
-    `$(1): $(2)`) does not accidentally satisfy func_start either, since
-    `$` is not part of func_start's captured-name character class -- the
-    engine has no special-case for `define` bodies (per the line_exclusive
-    family's no-block-tracking behavior), it simply never happens to match
-    this particular templated-target shape.
+    `$(1): $(2)`) does not satisfy func_start either: a positional
+    parameter in the target is a placeholder, not a name. A target named
+    through a real variable (`$(TARGET): x`) does match.
     """
     func_start = MAKEFILE_RULES["func_start"]
     macros = MAKEFILE_RULES["macros"]
@@ -668,9 +666,9 @@ def test_makefile_func_start_and_macros_no_false_collision():
 
     templated_target = "$(1): $(2)"
     assert not func_start.search(templated_target), (
-        "templated target inside a define body should not satisfy func_start "
-        "('$' is outside func_start's name character class)"
+        "templated target inside a define body should not satisfy func_start (its name is a positional parameter)"
     )
+    assert func_start.search("$(TARGET): $(OBJ)")
 
 
 def test_makefile_test_and_regex_execution_no_false_collision():

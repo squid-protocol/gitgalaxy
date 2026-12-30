@@ -3364,9 +3364,9 @@ _RECORDED = [
 _RECORDED_FAULTS = [
     {"call": call, "nth": nth, "reason": 2162} for call, nth in (("MQPUT", 4), ("MQPUT1", 2), ("MQCLOSE", 1))
 ]
-SCRIPTS = SCRIPTS + [("put-and-close-options", {**state(q("A"), mode="batch"), "faults": _RECORDED_FAULTS}, _RECORDED)]
+SCRIPTS = [*SCRIPTS, ("put-and-close-options", {**state(q("A"), mode="batch"), "faults": _RECORDED_FAULTS}, _RECORDED)]
 _SUB_CLOSE = [_CONN, (SUB("ORDERS/NEW"), "0/0"), (CLOSE(2), "0/0"), (("END",), None)]
-PUBSUB = PUBSUB + [("subscription-close-options", _topics(), _SUB_CLOSE)]
+PUBSUB = [*PUBSUB, ("subscription-close-options", _topics(), _SUB_CLOSE)]
 
 
 def _event_options(out: list[str]) -> list[tuple[str, int]]:

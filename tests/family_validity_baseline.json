@@ -36224,7 +36224,7 @@
    },
    "time_date_logic": {
     "added_after_run": 1,
-    "case_set_sha256": "85e083eebcff338d4538f2325bc281d7664caf940d4a5c5ff7ed32cba40e81f2",
+    "case_set_sha256": "5586c0a32566cb00c7a3e187b5a2bda482416343ea9b28ac5d3e8dd5d2a78603",
     "classes": {
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
@@ -36245,22 +36245,22 @@
      "P8_chained_calls": "fail"
     },
     "extra": 0,
-    "hits": 20,
+    "hits": 22,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 8,
     "precision": 1.0,
     "precision_ci": [
-     0.839,
+     0.851,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.952,
+    "recall": 0.957,
     "recall_ci": [
-     0.773,
+     0.79,
      0.992
     ],
-    "score": 0.952,
+    "score": 0.957,
     "side": "R"
    }
   },

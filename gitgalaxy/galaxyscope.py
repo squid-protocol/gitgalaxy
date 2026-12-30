@@ -110,10 +110,9 @@ from gitgalaxy.standards.analysis_lens import (
     ASSET_MASKS,
     PATH_MODIFIERS,
 )
-from gitgalaxy.standards.config_resolver import path_allowlisted, resolve_config
+from gitgalaxy.standards.config_resolver import path_allowlisted, resolve_config, vendor_included
 from gitgalaxy.standards.gitgalaxy_config import (
     LEXICAL_FAMILY_HEURISTICS,
-    VENDOR_IGNORED_DIRECTORIES,
 )
 from gitgalaxy.standards.language_lens import LanguageDetector
 from gitgalaxy.standards.language_standards import (
@@ -2253,6 +2252,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 logic_data["threat_snippets"] = sec_results["snippets"]
                 # (line, column) of each snippet, aligned with it -- SARIF's region (#4548)
                 logic_data["threat_sites"] = sec_results.get("sites", {})
+                # How many matches there are; the snippets above are only some of them (#12623)
+                logic_data["threat_counts"] = sec_results["counts"]
 
                 # Fold security_lens.py's own line positions into the same shared,
                 # persisted ledger detector.py's rules already populate (#348).
@@ -2949,6 +2950,7 @@ class Orchestrator:
         self.fcall_sites: list[dict[str, Any]] = []
         self.fcall_stats: dict[str, Any] = {}
         self.unparsable_files: list[dict[str, Any]] = []
+        self.skipped_folders: list[str] = []  # not read at all, so none of their files is in the list above (#12622)
         self.gate_manifests: set[str] = set()  # manifests the Import Policy Gate reads, scanned or not
         self.anomalies: list[dict[str, str]] = []
         self.popularity_scores: dict[str, int] = {}
@@ -3569,7 +3571,13 @@ class Orchestrator:
 
                     self.audit_recorder.generate_report(
                         parsed_files=repository_graph,
-                        unparsable_files=total_unparsable,
+                        unparsable_files=[
+                            *total_unparsable,
+                            *(
+                                {"path": f"{folder}/", "reason": "Folder not read (ignored directory)"}
+                                for folder in self.skipped_folders
+                            ),
+                        ],
                         summary=summary,
                         forensic_report=report,
                         session_meta=session_meta,
@@ -3854,7 +3862,13 @@ class Orchestrator:
         for root, dirs, files in os.walk(self.root):
             # #8074: directories are pruned by path rules only; a dotted dataset-name directory
             # (`APP.PROD.COPYLIB`) is not a file with an extension.
-            dirs[:] = [d for d in dirs if self.filter.evaluate_dir_integrity(Path(root) / d)]
+            kept = [d for d in dirs if self.filter.evaluate_dir_integrity(Path(root) / d)]
+            # Say what was left out, as the Git census does file by file (#12622). A hidden folder is not worth a line.
+            for d in sorted(set(dirs) - set(kept)):
+                if not d.startswith("."):
+                    rel_dir = (Path(root) / d).relative_to(self.root).as_posix()
+                    self.skipped_folders.append(rel_dir)
+            dirs[:] = kept
             for file in files:
                 full_p = Path(root) / file
                 is_valid, size_bytes, reason = self.filter.evaluate_path_integrity(full_p)
@@ -5185,6 +5199,7 @@ class Orchestrator:
             telemetry_payload["identity_source_proof"] = meta.get("source_proof", "Discovery")
             telemetry_payload["threat_snippets"] = meta.get("threat_snippets", {})
             telemetry_payload["threat_sites"] = meta.get("threat_sites", {})
+            telemetry_payload["threat_counts"] = meta.get("threat_counts", {})
 
             self.parsed_files.append(
                 {
@@ -6134,12 +6149,7 @@ def main():
         # -------------------------------
 
         if args.include_vendor:
-            merged_aperture["INCLUDE_VENDOR"] = True
-            merged_aperture["IGNORED_DIRECTORIES"] = {
-                d
-                for d in merged_aperture.get("IGNORED_DIRECTORIES", set())
-                if d.lower() not in VENDOR_IGNORED_DIRECTORIES
-            }
+            merged_aperture.update(vendor_included(merged_aperture))
             merged_aperture["VENDOR_MINIFICATION_PATHS"] = [
                 p for p in merged_aperture.get("VENDOR_MINIFICATION_PATHS", []) if p != "/vendor/"
             ]

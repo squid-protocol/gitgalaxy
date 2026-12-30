@@ -2913,7 +2913,9 @@ _PHP_VAR_DOC = re.compile(
 _PHP_PARAM_DOC = re.compile(
     r"@param[ \t]{1,8}(?P<t>[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>(?:\|[^\s*$<]{1,100})?)?)[ \t]{1,8}&?(?P<dots>\.\.\.)?\$(?P<n>\w+)"
 )
-_PHP_RETURN_DOC = re.compile(r"@return[ \t]{1,8}(?P<t>\$this\b|[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>(?:\|[^\s*$<]{1,100})?)?)")
+_PHP_RETURN_DOC = re.compile(
+    r"@return[ \t]{1,8}(?P<t>\$this\b|[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>(?:\|[^\s*$<]{1,100})?)?)"
+)
 # a docblock's own names (`@template T`, `@phpstan-type Row`) are no classes
 _PHP_TEMPLATE = re.compile(
     r"@(?:phpstan-|psalm-)?(?:template(?:-covariant|-contravariant)?|type|import-type)[ \t]{1,8}(?P<n>\w+)"
@@ -3251,9 +3253,7 @@ def php_class_field_types(index: PhpIndex) -> dict[str, dict[str, str]]:
     `<property>[]` is the element type of a collection property, `<method>()[]` of what a method returns."""
     found: dict[str, dict[str, str]] = {}
     for c in index.classes:
-        elements = {
-            f"{n}[]": t for n, t in c.elements.items() if t and t.partition("|")[0] not in index.templates
-        }
+        elements = {f"{n}[]": t for n, t in c.elements.items() if t and t.partition("|")[0] not in index.templates}
         if c.name and (c.fields or elements):
             found[c.name] = {**c.fields, **elements}
     return found
@@ -3497,7 +3497,9 @@ def php_receiver_types(
         if not is_prop:
             _note(documented, name, cls)
     for name, noted in documented.items():
-        if noted and (not local.get(name) or str(local[name]).startswith("[]")):  # the code's own class wins: the comment fills what it leaves unread
+        if noted and (
+            not local.get(name) or str(local[name]).startswith("[]")
+        ):  # the code's own class wins: the comment fills what it leaves unread
             local[name] = noted
     out: dict[str, str] = {}
     for r in receivers:

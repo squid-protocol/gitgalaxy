@@ -34,7 +34,7 @@
      "key": "carddemo-acctview",
      "kind": "cics",
      "level": "E1",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 485,
       "total": 703
@@ -58,10 +58,10 @@
      "oracle": "gnucobol-models",
      "program": "COACTVWC",
      "proof": {
-      "at": "2026-12-28T21:49:49Z",
+      "at": "2026-12-30T07:38:17Z",
       "fault_runs": 7,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
-      "runs": 42
+      "harness_commit": "8a3ced295fa28fe35f0d7bc0f4b980adfacb6560+uncommitted",
+      "runs": 43
      },
      "reach": {
       "det_helper": 0,
@@ -69,15 +69,10 @@
       "ported_unproven": 0,
       "stub": 1
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-acctview/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "1 hole(s) in the port itself (stub or ported_unproven method)"
      ]
@@ -114,7 +109,7 @@
      "key": "carddemo-adminmenu",
      "kind": "cics",
      "level": "E1",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 153,
       "total": 189
@@ -138,9 +133,9 @@
      "oracle": "gnucobol-models",
      "program": "COADM01C",
      "proof": {
-      "at": "2026-12-28T21:13:20Z",
+      "at": "2026-12-30T11:00:18Z",
       "fault_runs": 5,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 38
      },
      "reach": {
@@ -149,15 +144,10 @@
       "ported_unproven": 0,
       "stub": 1
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-adminmenu/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "1 hole(s) in the port itself (stub or ported_unproven method)"
      ]
@@ -194,7 +184,7 @@
      "key": "carddemo-billpay",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 363,
       "total": 420
@@ -218,9 +208,9 @@
      "oracle": "gnucobol-models",
      "program": "COBIL00C",
      "proof": {
-      "at": "2026-12-28T21:12:50Z",
+      "at": "2026-12-30T10:59:36Z",
       "fault_runs": 13,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 37
      },
      "reach": {
@@ -229,15 +219,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-billpay/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, case, harness, oracle changed since it was judged (7470befa4)"
      ]
@@ -274,7 +259,7 @@
      "key": "carddemo-cardlist",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 849,
       "total": 1093
@@ -298,10 +283,10 @@
      "oracle": "gnucobol-models",
      "program": "COCRDLIC",
      "proof": {
-      "at": "2026-12-28T21:49:03Z",
+      "at": "2026-12-30T09:02:15Z",
       "fault_runs": 9,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
-      "runs": 57
+      "harness_commit": "a2df24a03335f097a25e538e04b43f9d927da8c3+uncommitted",
+      "runs": 61
      },
      "reach": {
       "det_helper": 0,
@@ -309,15 +294,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-cardlist/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (6d3d283347618d109842b3e8a7bd55709b974e45)"
      ]
@@ -354,7 +334,7 @@
      "key": "carddemo-cardview",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 442,
       "total": 642
@@ -378,9 +358,9 @@
      "oracle": "gnucobol-models",
      "program": "COCRDSLC",
      "proof": {
-      "at": "2026-12-29T09:14:14Z",
+      "at": "2026-12-30T11:00:43Z",
       "fault_runs": 3,
-      "harness_commit": "f8626a42ab6fa3b76603f5d8d9f2af59524f1cbf+uncommitted",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 30
      },
      "reach": {
@@ -389,14 +369,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-cardview/evidence.json",
-     "stale": [
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (7470befa4)"
      ]
@@ -433,7 +409,7 @@
      "key": "carddemo-cbpaup0c",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 180,
       "total": 266
@@ -442,9 +418,9 @@
      "oracle": "gnucobol-models",
      "program": "CBPAUP0C",
      "proof": {
-      "at": "2026-12-28T21:51:30Z",
+      "at": "2026-12-30T10:59:58Z",
       "fault_runs": 23,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 24
      },
      "reach": {
@@ -453,16 +429,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, oracle, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-cbpaup0c/evidence.json",
-     "stale": [
-      "harness",
-      "oracle",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "no mutation score recorded"
      ]
@@ -499,7 +469,7 @@
      "key": "carddemo-cbstm03a",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 566,
       "total": 784
@@ -508,10 +478,10 @@
      "oracle": "gnucobol-models",
      "program": "CBSTM03A",
      "proof": {
-      "at": "2026-12-28T21:13:52Z",
-      "fault_runs": 23,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
-      "runs": 24
+      "at": "2026-12-30T10:58:45Z",
+      "fault_runs": 24,
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+      "runs": 25
      },
      "reach": {
       "det_helper": 4,
@@ -519,15 +489,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-cbstm03a/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "no mutation score recorded"
      ]
@@ -564,7 +529,7 @@
      "key": "carddemo-copaua0c",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 607,
       "total": 771
@@ -573,9 +538,9 @@
      "oracle": "gnucobol-models",
      "program": "COPAUA0C",
      "proof": {
-      "at": "2026-12-28T21:13:24Z",
+      "at": "2026-12-30T11:00:57Z",
       "fault_runs": 9,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 44
      },
      "reach": {
@@ -584,16 +549,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, oracle, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-copaua0c/evidence.json",
-     "stale": [
-      "harness",
-      "oracle",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "no mutation score recorded"
      ]
@@ -630,7 +589,7 @@
      "key": "carddemo-copaus0c",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 665,
       "total": 792
@@ -639,9 +598,9 @@
      "oracle": "gnucobol-models",
      "program": "COPAUS0C",
      "proof": {
-      "at": "2026-12-28T21:49:47Z",
+      "at": "2026-12-30T11:00:13Z",
       "fault_runs": 12,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 48
      },
      "reach": {
@@ -650,16 +609,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, oracle, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-copaus0c/evidence.json",
-     "stale": [
-      "harness",
-      "oracle",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "no mutation score recorded"
      ]
@@ -698,9 +651,9 @@
      "oracle": "gnucobol-models",
      "program": "COPAUS1C",
      "proof": {
-      "at": "2026-12-29T12:09:32Z",
+      "at": "2026-12-30T11:02:41Z",
       "fault_runs": 15,
-      "harness_commit": "1a6d7264142605c55895d09316cea704b36e25bd",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 42
      },
      "reach": {
@@ -749,7 +702,7 @@
      "key": "carddemo-dailyval",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 309,
       "total": 415
@@ -773,9 +726,9 @@
      "oracle": "gnucobol-models",
      "program": "CBTRN01C",
      "proof": {
-      "at": "2026-12-28T21:13:27Z",
+      "at": "2026-12-30T11:01:25Z",
       "fault_runs": 23,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 24
      },
      "reach": {
@@ -784,15 +737,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-dailyval/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7)"
      ]
@@ -829,7 +777,7 @@
      "key": "carddemo-dateutil",
      "kind": "call",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 51,
       "total": 114
@@ -853,9 +801,9 @@
      "oracle": "gnucobol-models",
      "program": "CSUTLDTC",
      "proof": {
-      "at": "2026-12-28T21:51:43Z",
+      "at": "2026-12-30T11:00:11Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 1
      },
      "reach": {
@@ -864,15 +812,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-dateutil/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, case, harness, oracle changed since it was judged (69e7af7e3d5c2bf9e7169fb5c14fb0360bdb9d7d)"
      ]
@@ -909,7 +852,7 @@
      "key": "carddemo-intcalc",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 417,
       "total": 552
@@ -933,9 +876,9 @@
      "oracle": "gnucobol-models",
      "program": "CBACT04C",
      "proof": {
-      "at": "2026-12-28T21:14:23Z",
+      "at": "2026-12-30T10:59:12Z",
       "fault_runs": 25,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 26
      },
      "reach": {
@@ -944,15 +887,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-intcalc/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7)"
      ]
@@ -989,7 +927,7 @@
      "key": "carddemo-menu",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 178,
       "total": 213
@@ -1013,9 +951,9 @@
      "oracle": "gnucobol-models",
      "program": "COMEN01C",
      "proof": {
-      "at": "2026-12-28T21:13:47Z",
+      "at": "2026-12-30T11:01:23Z",
       "fault_runs": 3,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 20
      },
      "reach": {
@@ -1024,15 +962,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-menu/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (06a436358ecf784524e7d13291ed0ade1d586821)"
      ]
@@ -1069,7 +1002,7 @@
      "key": "carddemo-posttran",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 478,
       "total": 619
@@ -1093,9 +1026,9 @@
      "oracle": "gnucobol-models",
      "program": "CBTRN02C",
      "proof": {
-      "at": "2026-12-28T21:50:46Z",
+      "at": "2026-12-30T11:01:01Z",
       "fault_runs": 34,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 35
      },
      "reach": {
@@ -1104,15 +1037,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-posttran/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7)"
      ]
@@ -1149,7 +1077,7 @@
      "key": "carddemo-readcard",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 90,
       "total": 129
@@ -1173,9 +1101,9 @@
      "oracle": "gnucobol-models",
      "program": "CBACT02C",
      "proof": {
-      "at": "2026-12-28T21:13:54Z",
+      "at": "2026-12-30T11:01:51Z",
       "fault_runs": 6,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 7
      },
      "reach": {
@@ -1184,15 +1112,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-readcard/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: harness, oracle changed since it was judged (7470befa414a0c8dfd36f30e310267030a49af89)"
      ]
@@ -1229,7 +1152,7 @@
      "key": "carddemo-readcust",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 91,
       "total": 130
@@ -1253,9 +1176,9 @@
      "oracle": "gnucobol-models",
      "program": "CBCUS01C",
      "proof": {
-      "at": "2026-12-28T21:52:02Z",
+      "at": "2026-12-30T11:00:31Z",
       "fault_runs": 6,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 7
      },
      "reach": {
@@ -1264,15 +1187,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-readcust/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7)"
      ]
@@ -1309,7 +1227,7 @@
      "key": "carddemo-readxref",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 91,
       "total": 130
@@ -1333,9 +1251,9 @@
      "oracle": "gnucobol-models",
      "program": "CBACT03C",
      "proof": {
-      "at": "2026-12-28T21:14:43Z",
+      "at": "2026-12-30T10:59:30Z",
       "fault_runs": 6,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 7
      },
      "reach": {
@@ -1344,15 +1262,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-readxref/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7)"
      ]
@@ -1389,7 +1302,7 @@
      "key": "carddemo-report",
      "kind": "cics",
      "level": "E1",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 383,
       "total": 498
@@ -1413,9 +1326,9 @@
      "oracle": "gnucobol-models",
      "program": "CORPT00C",
      "proof": {
-      "at": "2026-12-28T21:14:12Z",
+      "at": "2026-12-30T11:01:52Z",
       "fault_runs": 2,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 32
      },
      "reach": {
@@ -1424,15 +1337,10 @@
       "ported_unproven": 0,
       "stub": 1
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-report/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "1 hole(s) in the port itself (stub or ported_unproven method)"
      ]
@@ -1460,7 +1368,7 @@
      "key": "carddemo-signon",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 140,
       "total": 172
@@ -1484,9 +1392,9 @@
      "oracle": "gnucobol-models",
      "program": "COSGN00C",
      "proof": {
-      "at": "2026-12-28T23:35:04Z",
+      "at": "2026-12-30T11:01:25Z",
       "fault_runs": 10,
-      "harness_commit": "298d473c2de1e11257d8558b3558ce2e14e33e27+uncommitted",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 36
      },
      "reach": {
@@ -1495,15 +1403,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-signon/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, case, harness, oracle changed since it was judged (bcb4f6f82)"
      ]
@@ -1531,14 +1434,14 @@
      "key": "carddemo-sort-combtran",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "mutation": null,
      "oracle": "gnucobol-models",
      "program": "DFSORTST",
      "proof": {
-      "at": "2026-12-28T21:14:18Z",
+      "at": "2026-12-30T11:02:15Z",
       "fault_runs": 2,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 3
      },
      "reach": {
@@ -1547,15 +1450,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-sort-combtran/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "no mutation score recorded"
      ]
@@ -1570,8 +1468,8 @@
        0
       ],
       "paragraphs": [
-       1,
-       1
+       3,
+       3
       ],
       "uncovered_branches": 0
      },
@@ -1583,14 +1481,14 @@
      "key": "carddemo-sort-creastmt",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "mutation": null,
      "oracle": "gnucobol-models",
      "program": "DFSORTST",
      "proof": {
-      "at": "2026-12-28T21:52:17Z",
+      "at": "2026-12-30T11:00:46Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 1
      },
      "reach": {
@@ -1599,15 +1497,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-sort-creastmt/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "no mutation score recorded"
      ]
@@ -1622,8 +1515,8 @@
        0
       ],
       "paragraphs": [
-       1,
-       1
+       3,
+       3
       ],
       "uncovered_branches": 0
      },
@@ -1635,14 +1528,14 @@
      "key": "carddemo-sort-creastmt-padded",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "mutation": null,
      "oracle": "gnucobol-models",
      "program": "DFSORTST",
      "proof": {
-      "at": "2026-12-28T21:14:57Z",
+      "at": "2026-12-30T10:59:44Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 1
      },
      "reach": {
@@ -1651,15 +1544,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-sort-creastmt-padded/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "no mutation score recorded"
      ]
@@ -1674,8 +1562,8 @@
        0
       ],
       "paragraphs": [
-       1,
-       1
+       4,
+       4
       ],
       "uncovered_branches": 0
      },
@@ -1687,14 +1575,14 @@
      "key": "carddemo-sort-prtcatbl",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "mutation": null,
      "oracle": "gnucobol-models",
      "program": "DFSORTST",
      "proof": {
-      "at": "2026-12-28T21:14:30Z",
+      "at": "2026-12-30T11:02:14Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 1
      },
      "reach": {
@@ -1703,15 +1591,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-sort-prtcatbl/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "no mutation score recorded"
      ]
@@ -1722,12 +1605,12 @@
      "case": "carddemo-sort-sorttest",
      "coverage": {
       "branches": [
-       0,
-       0
+       2,
+       2
       ],
       "paragraphs": [
-       1,
-       1
+       3,
+       3
       ],
       "uncovered_branches": 0
      },
@@ -1739,14 +1622,14 @@
      "key": "carddemo-sort-sorttest",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "mutation": null,
      "oracle": "gnucobol-models",
      "program": "DFSORTST",
      "proof": {
-      "at": "2026-12-28T21:51:40Z",
+      "at": "2026-12-30T11:01:47Z",
       "fault_runs": 1,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 2
      },
      "reach": {
@@ -1755,15 +1638,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-sort-sorttest/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "no mutation score recorded"
      ]
@@ -1774,12 +1652,12 @@
      "case": "carddemo-sort-tranrept",
      "coverage": {
       "branches": [
-       0,
-       0
+       2,
+       2
       ],
       "paragraphs": [
-       1,
-       1
+       3,
+       3
       ],
       "uncovered_branches": 0
      },
@@ -1791,14 +1669,14 @@
      "key": "carddemo-sort-tranrept",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "mutation": null,
      "oracle": "gnucobol-models",
      "program": "DFSORTST",
      "proof": {
-      "at": "2026-12-28T21:14:40Z",
+      "at": "2026-12-30T11:02:38Z",
       "fault_runs": 1,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 2
      },
      "reach": {
@@ -1807,15 +1685,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-sort-tranrept/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "no mutation score recorded"
      ]
@@ -1852,7 +1725,7 @@
      "key": "carddemo-tranadd",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 550,
       "total": 614
@@ -1876,9 +1749,9 @@
      "oracle": "gnucobol-models",
      "program": "COTRN02C",
      "proof": {
-      "at": "2026-12-28T21:52:43Z",
+      "at": "2026-12-30T11:01:21Z",
       "fault_runs": 11,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 80
      },
      "reach": {
@@ -1887,15 +1760,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-tranadd/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, case, harness, oracle changed since it was judged (51724c2b30114cad380308e36f6c99eb0b148bb0)"
      ]
@@ -1932,7 +1800,7 @@
      "key": "carddemo-tranlist",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 479,
       "total": 529
@@ -1956,10 +1824,10 @@
      "oracle": "gnucobol-models",
      "program": "COTRN00C",
      "proof": {
-      "at": "2026-12-28T21:15:20Z",
+      "at": "2026-12-30T07:34:45Z",
       "fault_runs": 6,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
-      "runs": 39
+      "harness_commit": "e6fe17221a24a5d9d0f44588b4b3a68c549bda4c",
+      "runs": 40
      },
      "reach": {
       "det_helper": 0,
@@ -1967,15 +1835,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-tranlist/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (7470befa4)"
      ]
@@ -2012,7 +1875,7 @@
      "key": "carddemo-tranview",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 187,
       "total": 231
@@ -2036,9 +1899,9 @@
      "oracle": "gnucobol-models",
      "program": "COTRN01C",
      "proof": {
-      "at": "2026-12-28T21:14:56Z",
+      "at": "2026-12-30T11:00:13Z",
       "fault_runs": 4,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 29
      },
      "reach": {
@@ -2047,15 +1910,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-tranview/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (db918c3ed1773955f30eb2209e89871ea7b48d28)"
      ]
@@ -2092,7 +1950,7 @@
      "key": "carddemo-trnrpt",
      "kind": "batch",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 433,
       "total": 545
@@ -2116,10 +1974,10 @@
      "oracle": "gnucobol-models",
      "program": "CBTRN03C",
      "proof": {
-      "at": "2026-12-28T21:52:27Z",
-      "fault_runs": 31,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
-      "runs": 32
+      "at": "2026-12-30T11:03:01Z",
+      "fault_runs": 32,
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
+      "runs": 33
      },
      "reach": {
       "det_helper": 0,
@@ -2127,15 +1985,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-trnrpt/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7)"
      ]
@@ -2172,7 +2025,7 @@
      "key": "carddemo-useradd",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 168,
       "total": 198
@@ -2196,9 +2049,9 @@
      "oracle": "gnucobol-models",
      "program": "COUSR01C",
      "proof": {
-      "at": "2026-12-29T02:18:16Z",
+      "at": "2026-12-30T11:02:10Z",
       "fault_runs": 3,
-      "harness_commit": "3435981f35dd251c8d936d3ea067a4c5035a1305+uncommitted",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 29
      },
      "reach": {
@@ -2207,15 +2060,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-useradd/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (2721b9fc4fcec5dba0ab9277037ede4d07a84860)"
      ]
@@ -2252,7 +2100,7 @@
      "key": "carddemo-userdel",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 209,
       "total": 251
@@ -2276,9 +2124,9 @@
      "oracle": "gnucobol-models",
      "program": "COUSR03C",
      "proof": {
-      "at": "2026-12-29T02:17:32Z",
+      "at": "2026-12-30T11:03:04Z",
       "fault_runs": 6,
-      "harness_commit": "3435981f35dd251c8d936d3ea067a4c5035a1305+uncommitted",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 40
      },
      "reach": {
@@ -2287,15 +2135,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-userdel/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (2721b9fc4fcec5dba0ab9277037ede4d07a84860)"
      ]
@@ -2332,7 +2175,7 @@
      "key": "carddemo-userlist",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 474,
       "total": 531
@@ -2356,10 +2199,10 @@
      "oracle": "gnucobol-models",
      "program": "COUSR00C",
      "proof": {
-      "at": "2026-12-28T21:15:45Z",
+      "at": "2026-12-30T07:35:15Z",
       "fault_runs": 16,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
-      "runs": 74
+      "harness_commit": "e6fe17221a24a5d9d0f44588b4b3a68c549bda4c+uncommitted",
+      "runs": 75
      },
      "reach": {
       "det_helper": 0,
@@ -2367,15 +2210,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-userlist/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (9a76472bab0c8f94bd0f65cab700136f035906fd)"
      ]
@@ -2412,7 +2250,7 @@
      "key": "carddemo-userupd",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 261,
       "total": 303
@@ -2436,9 +2274,9 @@
      "oracle": "gnucobol-models",
      "program": "COUSR02C",
      "proof": {
-      "at": "2026-12-29T02:26:59Z",
+      "at": "2026-12-30T11:01:42Z",
       "fault_runs": 4,
-      "harness_commit": "3435981f35dd251c8d936d3ea067a4c5035a1305+uncommitted",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 42
      },
      "reach": {
@@ -2447,15 +2285,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/carddemo-userupd/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, harness, oracle changed since it was judged (7470befa4)"
      ]
@@ -2465,12 +2298,12 @@
     "approved_current": 0,
     "at_or_above_e2": 30,
     "branches": [
-     1504,
-     1581
+     1508,
+     1585
     ],
     "branches_net": [
-     1504,
-     1504
+     1508,
+     1508
     ],
     "declared_differences": 0,
     "holes": 3,
@@ -2512,12 +2345,12 @@
      }
     },
     "paragraphs": [
-     466,
-     467
+     477,
+     478
     ],
     "programs": 34,
     "stale_mutation_scores": 23,
-    "stale_records": 33,
+    "stale_records": 0,
     "undefined_by_ibm_netted": 0
    }
   },
@@ -2581,9 +2414,9 @@
      "oracle": "gnucobol-models",
      "program": "INQACC",
      "proof": {
-      "at": "2026-12-29T12:10:44Z",
+      "at": "2026-12-30T11:03:43Z",
       "fault_runs": 15,
-      "harness_commit": "1a6d7264142605c55895d09316cea704b36e25bd",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 29
      },
      "reach": {
@@ -2647,9 +2480,9 @@
      "oracle": "gnucobol-models",
      "program": "UPDACC",
      "proof": {
-      "at": "2026-12-29T12:11:21Z",
+      "at": "2026-12-30T11:04:10Z",
       "fault_runs": 0,
-      "harness_commit": "1a6d7264142605c55895d09316cea704b36e25bd",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 27
      },
      "reach": {
@@ -2754,7 +2587,7 @@
      "key": "crucible:ca-link-lengths/CALINK",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 35,
       "total": 55
@@ -2778,9 +2611,9 @@
      "oracle": "crucible-expected-logs",
      "program": "CALINK",
      "proof": {
-      "at": "2026-12-28T21:16:02Z",
+      "at": "2026-12-30T11:03:26Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -2789,15 +2622,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/ca-link-lengths/CALINK/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -2827,7 +2655,7 @@
      "key": "crucible:ca-link-lengths/CASUB",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 17,
       "total": 30
@@ -2851,9 +2679,9 @@
      "oracle": "crucible-expected-logs",
      "program": "CASUB",
      "proof": {
-      "at": "2026-12-28T21:15:44Z",
+      "at": "2026-12-30T11:01:59Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -2862,15 +2690,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/ca-link-lengths/CASUB/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -2900,7 +2723,7 @@
      "key": "crucible:ca-xctl-versions/CAXA",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 26,
       "total": 52
@@ -2924,9 +2747,9 @@
      "oracle": "crucible-expected-logs",
      "program": "CAXA",
      "proof": {
-      "at": "2026-12-28T21:53:28Z",
+      "at": "2026-12-30T11:00:52Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -2935,15 +2758,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/ca-xctl-versions/CAXA/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -2973,7 +2791,7 @@
      "key": "crucible:ca-xctl-versions/CAXB",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 32,
       "total": 47
@@ -2997,9 +2815,9 @@
      "oracle": "crucible-expected-logs",
      "program": "CAXB",
      "proof": {
-      "at": "2026-12-28T21:16:01Z",
+      "at": "2026-12-30T11:04:05Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -3008,15 +2826,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/ca-xctl-versions/CAXB/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -3046,7 +2859,7 @@
      "key": "crucible:gt-start-retrieve/GTSTART",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 35,
       "total": 50
@@ -3070,9 +2883,9 @@
      "oracle": "crucible-expected-logs",
      "program": "GTSTART",
      "proof": {
-      "at": "2026-12-28T21:53:44Z",
+      "at": "2026-12-30T11:03:02Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 6
      },
      "reach": {
@@ -3081,15 +2894,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/gt-start-retrieve/GTSTART/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -3119,7 +2927,7 @@
      "key": "crucible:gt-start-retrieve/GTWORK",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 22,
       "total": 38
@@ -3143,9 +2951,9 @@
      "oracle": "crucible-expected-logs",
      "program": "GTWORK",
      "proof": {
-      "at": "2026-12-28T21:16:18Z",
+      "at": "2026-12-30T11:03:48Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 5
      },
      "reach": {
@@ -3154,15 +2962,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/gt-start-retrieve/GTWORK/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -3192,7 +2995,7 @@
      "key": "crucible:gt-terminal-coalesce/GTSHOW",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 21,
       "total": 32
@@ -3216,9 +3019,9 @@
      "oracle": "crucible-expected-logs",
      "program": "GTSHOW",
      "proof": {
-      "at": "2026-12-28T21:16:04Z",
+      "at": "2026-12-30T11:02:15Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -3227,15 +3030,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/gt-terminal-coalesce/GTSHOW/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -3265,7 +3063,7 @@
      "key": "crucible:gt-terminal-coalesce/GTTERM",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 41,
       "total": 56
@@ -3289,9 +3087,9 @@
      "oracle": "crucible-expected-logs",
      "program": "GTTERM",
      "proof": {
-      "at": "2026-12-28T21:53:52Z",
+      "at": "2026-12-30T11:01:06Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -3300,15 +3098,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/gt-terminal-coalesce/GTTERM/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -3338,7 +3131,7 @@
      "key": "crucible:hc-abend-link/HCMAIN",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 47,
       "total": 61
@@ -3362,9 +3155,9 @@
      "oracle": "crucible-expected-logs",
      "program": "HCMAIN",
      "proof": {
-      "at": "2026-12-28T21:16:23Z",
+      "at": "2026-12-30T11:04:29Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 5
      },
      "reach": {
@@ -3373,15 +3166,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/hc-abend-link/HCMAIN/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -3411,7 +3199,7 @@
      "key": "crucible:hc-abend-link/HCSUB",
      "kind": "crucible",
      "level": "E2",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 29,
       "total": 41
@@ -3435,9 +3223,9 @@
      "oracle": "crucible-expected-logs",
      "program": "HCSUB",
      "proof": {
-      "at": "2026-12-28T21:54:01Z",
+      "at": "2026-12-30T11:03:22Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -3446,15 +3234,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/hc-abend-link/HCSUB/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "coverage short: 2/2 paragraphs, 4/5 branch outcomes"
      ]
@@ -3482,7 +3265,7 @@
      "key": "crucible:hc-perform-range/HCQREAD",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 64,
       "total": 77
@@ -3506,9 +3289,9 @@
      "oracle": "crucible-expected-logs",
      "program": "HCQREAD",
      "proof": {
-      "at": "2026-12-28T21:16:34Z",
+      "at": "2026-12-30T11:04:10Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -3517,15 +3300,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/hc-perform-range/HCQREAD/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -3553,7 +3331,7 @@
      "key": "crucible:hx-attr-bytes/HXATTR",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 56,
       "total": 73
@@ -3577,9 +3355,9 @@
      "oracle": "crucible-expected-logs",
      "program": "HXATTR",
      "proof": {
-      "at": "2026-12-28T21:16:24Z",
+      "at": "2026-12-30T11:02:32Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -3588,15 +3366,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/hx-attr-bytes/HXATTR/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -3624,7 +3397,7 @@
      "key": "crucible:hx-extended-cursor/HXEXT",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 47,
       "total": 59
@@ -3648,9 +3421,9 @@
      "oracle": "crucible-expected-logs",
      "program": "HXEXT",
      "proof": {
-      "at": "2026-12-28T21:54:15Z",
+      "at": "2026-12-30T11:01:20Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -3659,15 +3432,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/hx-extended-cursor/HXEXT/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: corpus, harness changed since it was judged (0e2e05254)"
      ]
@@ -3697,7 +3465,7 @@
      "key": "crucible:pc-aid-menu/PCDETL",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 15,
       "total": 27
@@ -3721,9 +3489,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCDETL",
      "proof": {
-      "at": "2026-12-28T21:16:45Z",
+      "at": "2026-12-30T11:04:54Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -3732,15 +3500,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/pc-aid-menu/PCDETL/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, corpus, harness changed since it was judged (9743bfb17)"
      ]
@@ -3770,7 +3533,7 @@
      "key": "crucible:pc-aid-menu/PCMENU",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 52,
       "total": 66
@@ -3794,9 +3557,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCMENU",
      "proof": {
-      "at": "2026-12-28T21:54:18Z",
+      "at": "2026-12-30T11:03:42Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -3805,15 +3568,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/pc-aid-menu/PCMENU/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, corpus, harness changed since it was judged (9743bfb17)"
      ]
@@ -3845,7 +3603,7 @@
      "key": "crucible:pc-return-immediate/PCIMMA",
      "kind": "crucible",
      "level": "E2",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 58,
       "total": 77
@@ -3869,9 +3627,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCIMMA",
      "proof": {
-      "at": "2026-12-28T21:16:50Z",
+      "at": "2026-12-30T11:04:32Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -3880,15 +3638,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/pc-return-immediate/PCIMMA/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "coverage short: 6/6 paragraphs, 4/5 branch outcomes"
      ]
@@ -3920,7 +3673,7 @@
      "key": "crucible:pc-return-immediate/PCIMMB",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 20,
       "total": 35
@@ -3944,9 +3697,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCIMMB",
      "proof": {
-      "at": "2026-12-28T21:16:45Z",
+      "at": "2026-12-30T11:02:48Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 1
      },
      "reach": {
@@ -3955,15 +3708,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/pc-return-immediate/PCIMMB/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, corpus, harness changed since it was judged (ed188d3cb406da57b753e56b98ae9e75b6d2d2b0)"
      ]
@@ -3995,7 +3743,7 @@
      "key": "crucible:pc-return-immediate/PCIMML",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 14,
       "total": 32
@@ -4019,9 +3767,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCIMML",
      "proof": {
-      "at": "2026-12-28T21:54:39Z",
+      "at": "2026-12-30T11:01:35Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 2
      },
      "reach": {
@@ -4030,15 +3778,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/pc-return-immediate/PCIMML/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, corpus, harness changed since it was judged (ed188d3cb406da57b753e56b98ae9e75b6d2d2b0)"
      ]
@@ -4070,7 +3813,7 @@
      "key": "crucible:pc-return-immediate/PCIMMS",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 10,
       "total": 23
@@ -4094,9 +3837,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCIMMS",
      "proof": {
-      "at": "2026-12-28T21:17:08Z",
+      "at": "2026-12-30T11:05:20Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 1
      },
      "reach": {
@@ -4105,15 +3848,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/pc-return-immediate/PCIMMS/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, corpus, harness changed since it was judged (ed188d3cb406da57b753e56b98ae9e75b6d2d2b0)"
      ]
@@ -4143,7 +3881,7 @@
      "key": "crucible:pc-wizard/PCCONF",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 79,
       "total": 103
@@ -4167,9 +3905,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCCONF",
      "proof": {
-      "at": "2026-12-28T21:54:36Z",
+      "at": "2026-12-30T11:04:03Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 5
      },
      "reach": {
@@ -4178,15 +3916,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/pc-wizard/PCCONF/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, corpus, harness changed since it was judged (9743bfb17)"
      ]
@@ -4216,7 +3949,7 @@
      "key": "crucible:pc-wizard/PCWIZ",
      "kind": "crucible",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 60,
       "total": 75
@@ -4240,9 +3973,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCWIZ",
      "proof": {
-      "at": "2026-12-28T21:17:06Z",
+      "at": "2026-12-30T11:04:55Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 6
      },
      "reach": {
@@ -4251,15 +3984,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/cics_crucible/ports/pc-wizard/PCWIZ/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: case, corpus, harness changed since it was judged (9743bfb17)"
      ]
@@ -4321,7 +4049,7 @@
     ],
     "programs": 21,
     "stale_mutation_scores": 21,
-    "stale_records": 21,
+    "stale_records": 0,
     "undefined_by_ibm_netted": 0
    }
   },
@@ -4386,9 +4114,9 @@
      "oracle": "gnucobol-models",
      "program": "LGAPDB01",
      "proof": {
-      "at": "2026-12-29T12:12:16Z",
+      "at": "2026-12-30T11:04:54Z",
       "fault_runs": 8,
-      "harness_commit": "1a6d7264142605c55895d09316cea704b36e25bd",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 16
      },
      "reach": {
@@ -4439,7 +4167,7 @@
      "key": "genapp-lgapvs01",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 79,
       "total": 146
@@ -4463,9 +4191,9 @@
      "oracle": "gnucobol-models",
      "program": "LGAPVS01",
      "proof": {
-      "at": "2026-12-28T21:53:04Z",
+      "at": "2026-12-30T11:00:37Z",
       "fault_runs": 4,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 14
      },
      "reach": {
@@ -4474,15 +4202,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/genapp-lgapvs01/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, case, harness, oracle changed since it was judged (7a30cd45ca654ad7f7a9fb85f2f8d185e37546b2)"
      ]
@@ -4545,9 +4268,9 @@
      "oracle": "gnucobol-models",
      "program": "LGICDB01",
      "proof": {
-      "at": "2026-12-29T12:12:50Z",
+      "at": "2026-12-30T11:05:22Z",
       "fault_runs": 4,
-      "harness_commit": "1a6d7264142605c55895d09316cea704b36e25bd",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 18
      },
      "reach": {
@@ -4596,7 +4319,7 @@
      "key": "genapp-lgstsq",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 53,
       "total": 85
@@ -4620,9 +4343,9 @@
      "oracle": "gnucobol-models",
      "program": "LGSTSQ",
      "proof": {
-      "at": "2026-12-28T21:15:40Z",
+      "at": "2026-12-30T11:03:40Z",
       "fault_runs": 0,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 8
      },
      "reach": {
@@ -4631,15 +4354,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/genapp-lgstsq/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, case, harness, oracle changed since it was judged (7c6a756d18e89e8fa13f32c215e240c6c44383cf)"
      ]
@@ -4694,9 +4412,9 @@
      "oracle": "gnucobol-models",
      "program": "LGUPDB01",
      "proof": {
-      "at": "2026-12-29T12:13:37Z",
+      "at": "2026-12-30T11:05:56Z",
       "fault_runs": 12,
-      "harness_commit": "1a6d7264142605c55895d09316cea704b36e25bd",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
       "runs": 22
      },
      "reach": {
@@ -4747,7 +4465,7 @@
      "key": "genapp-lgupvs01",
      "kind": "cics",
      "level": "E3",
-     "level_current": false,
+     "level_current": true,
      "lines": {
       "procedure": 93,
       "total": 162
@@ -4771,9 +4489,9 @@
      "oracle": "gnucobol-models",
      "program": "LGUPVS01",
      "proof": {
-      "at": "2026-12-28T21:53:27Z",
+      "at": "2026-12-30T11:02:41Z",
       "fault_runs": 5,
-      "harness_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+      "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
       "runs": 13
      },
      "reach": {
@@ -4782,15 +4500,10 @@
       "ported_unproven": 0,
       "stub": 0
      },
-     "reasons": [
-      "stale: harness, generator changed since the proof"
-     ],
+     "reasons": [],
      "record": "tests/equivalence/genapp-lgupvs01/evidence.json",
-     "stale": [
-      "harness",
-      "generator"
-     ],
-     "status": "stale",
+     "stale": [],
+     "status": "proven, unapproved",
      "why": [
       "mutation score stale: port, case, harness, oracle changed since it was judged (7a30cd45ca654ad7f7a9fb85f2f8d185e37546b2)"
      ]
@@ -4852,7 +4565,7 @@
     ],
     "programs": 6,
     "stale_mutation_scores": 6,
-    "stale_records": 3,
+    "stale_records": 0,
     "undefined_by_ibm_netted": 0
    }
   }
@@ -4872,12 +4585,12 @@
   "approved_current": 0,
   "at_or_above_e2": 58,
   "branches": [
-   1733,
-   1821
+   1737,
+   1825
   ],
   "branches_net": [
-   1733,
-   1736
+   1737,
+   1740
   ],
   "declared_differences": 12,
   "holes": 3,
@@ -4919,12 +4632,12 @@
    }
   },
   "paragraphs": [
-   578,
-   580
+   589,
+   591
   ],
   "programs": 63,
   "stale_mutation_scores": 52,
-  "stale_records": 57,
+  "stale_records": 0,
   "undefined_by_ibm_netted": 0
  }
 }

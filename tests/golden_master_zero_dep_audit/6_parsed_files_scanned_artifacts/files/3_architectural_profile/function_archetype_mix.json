@@ -8722,15 +8722,15 @@
         "Test Methods": 3
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": {
-        "C Struct Operations": 1,
         "Callbacks & Closures": 1,
         "Generic / Templated Code": 2,
+        "Parameter Forwarders": 1,
         "Test Methods": 3
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": {
-        "C Struct Operations": 1,
         "Callbacks & Closures": 1,
         "Generic / Templated Code": 2,
+        "Parameter Forwarders": 1,
         "Test Methods": 3
       },
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": {
@@ -13773,8 +13773,7 @@
     },
     "scala/cobrix_scala": {
       "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": {
-        "Generic / Templated Code": 2,
-        "Test Methods": 1
+        "Generic / Templated Code": 3
       },
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": {
         "Branch-Dense Kernels": 4,
@@ -13856,10 +13855,10 @@
         "Parameter Forwarders": 1
       },
       "scala/kafka/LogManager.scala": {
-        "Callbacks & Closures": 28,
+        "Callbacks & Closures": 27,
         "Compute Cores": 1,
         "Defensive Guards": 7,
-        "Encapsulated Accessors": 5,
+        "Encapsulated Accessors": 6,
         "Generic / Templated Code": 14,
         "Many-Argument Workhorses": 3,
         "State Mutators": 13,
@@ -13870,23 +13869,22 @@
         "Callbacks & Closures": 40,
         "Compute Cores": 2,
         "Defensive Guards": 3,
-        "Encapsulated Accessors": 6,
-        "Generic / Templated Code": 9,
-        "Interface Declarations": 1,
+        "Encapsulated Accessors": 5,
+        "Generic / Templated Code": 8,
         "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 1,
-        "State Mutators": 21,
+        "State Mutators": 24,
         "Type Conversions": 2
       },
       "scala/kafka/ReplicaManager.scala": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 37,
+        "Callbacks & Closures": 38,
         "Compute Cores": 4,
         "Defensive Guards": 3,
         "Encapsulated Accessors": 10,
         "Generic / Templated Code": 24,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 10,
+        "Many-Argument Workhorses": 9,
         "Parameter Forwarders": 2,
         "State Mutators": 13
       },

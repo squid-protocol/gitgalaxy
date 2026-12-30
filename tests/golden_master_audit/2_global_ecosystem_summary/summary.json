@@ -17,11 +17,11 @@
       "Encapsulated Accessors Files": 46,
       "Generic / Templated Code Files": 67,
       "Interface Declarations Files": 575,
-      "Large Core Modules": 658,
+      "Large Core Modules": 660,
       "Many-Argument Workhorses Files": 225,
       "Parameter Forwarders Files": 125,
       "State Mutators Files": 229,
-      "Test Methods Files": 119,
+      "Test Methods Files": 117,
       "Type Conversions Files": 40
     },
     "repo_composition_archetype": "Config-Heavy Hub-Coupled Monorepo",

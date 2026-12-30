@@ -953,7 +953,7 @@
       "julia/dataframes_jl/other_metadata.jl": 118
     },
     "kotlin/okhttp": {
-      "kotlin/okhttp/Dispatcher.kt": 35,
+      "kotlin/okhttp/Dispatcher.kt": 34,
       "kotlin/okhttp/OkHttp.android.kt": 3,
       "kotlin/okhttp/build.gradle.kts": 45
     },
@@ -1639,11 +1639,11 @@
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": 3
     },
     "scala/kafka": {
-      "scala/kafka/KafkaApis.scala": 341,
-      "scala/kafka/LogManager.scala": 100,
-      "scala/kafka/Partition.scala": 96,
-      "scala/kafka/ReplicaManager.scala": 128,
-      "scala/kafka/SocketServer.scala": 125
+      "scala/kafka/KafkaApis.scala": 336,
+      "scala/kafka/LogManager.scala": 97,
+      "scala/kafka/Partition.scala": 93,
+      "scala/kafka/ReplicaManager.scala": 120,
+      "scala/kafka/SocketServer.scala": 124
     },
     "scheme/racket": {
       "scheme/racket/cpnanopass.ss": 1814,

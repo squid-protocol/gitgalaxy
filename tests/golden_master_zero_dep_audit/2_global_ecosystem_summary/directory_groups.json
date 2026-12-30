@@ -3865,20 +3865,20 @@
       "avg_exposures": {
         "api_exposure": 0.54,
         "churn": 0.0,
-        "cognitive_load": 7.61,
+        "cognitive_load": 7.5,
         "concurrency": 0.0,
-        "dead_code": 6.82,
+        "dead_code": 4.15,
         "documentation": 7.67,
-        "safety_score": 23.7,
+        "safety_score": 23.67,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
-        "state_flux": 35.46,
+        "state_flux": 35.45,
         "tech_debt": 32.1,
         "verification": 13.1
       },
       "file_count": 7,
-      "total_mass": 240.96
+      "total_mass": 239.66
     },
     "kotlin/retrofit_kotlin": {
       "avg_exposures": {
@@ -3897,7 +3897,7 @@
         "verification": 2.21
       },
       "file_count": 17,
-      "total_mass": 328.2
+      "total_mass": 327.0
     },
     "kotlin/spring_boot_kotlin": {
       "avg_exposures": {
@@ -3907,16 +3907,16 @@
         "concurrency": 0.0,
         "dead_code": 2.24,
         "documentation": 80.0,
-        "safety_score": 23.51,
+        "safety_score": 23.49,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.67,
-        "state_flux": 2.42,
+        "state_flux": 1.65,
         "tech_debt": 44.69,
         "verification": 2.16
       },
       "file_count": 15,
-      "total_mass": 190.68
+      "total_mass": 188.68
     },
     "livecode": {
       "avg_exposures": {
@@ -6301,16 +6301,16 @@
         "concurrency": 0.0,
         "dead_code": 8.29,
         "documentation": 37.5,
-        "safety_score": 41.09,
+        "safety_score": 41.05,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 28.49,
+        "state_flux": 27.4,
         "tech_debt": 34.42,
-        "verification": 15.28
+        "verification": 15.29
       },
       "file_count": 12,
-      "total_mass": 714.36
+      "total_mass": 711.56
     },
     "scala/gradle_scala": {
       "avg_exposures": {
@@ -6335,20 +6335,20 @@
       "avg_exposures": {
         "api_exposure": 4.85,
         "churn": 0.0,
-        "cognitive_load": 14.25,
+        "cognitive_load": 14.04,
         "concurrency": 3.85,
-        "dead_code": 21.9,
+        "dead_code": 21.31,
         "documentation": 78.05,
-        "safety_score": 51.1,
+        "safety_score": 51.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 55.36,
-        "tech_debt": 42.58,
+        "state_flux": 53.97,
+        "tech_debt": 42.49,
         "verification": 57.82
       },
       "file_count": 7,
-      "total_mass": 5998.54
+      "total_mass": 5965.04
     },
     "scheme": {
       "avg_exposures": {

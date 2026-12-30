@@ -6,23 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 999 | 2,380,454 | supported 77.7%, partly supported 0.2%, known gap 0.0%, out of contract 0.1%, untested 22.0% |
+| calls | 999 | 2,380,454 | supported 77.9%, out of contract 0.1%, untested 22.0% |
 | imports | 113 | 24,532 | supported 91.6%, out of contract 0.2%, untested 8.2% |
 
 ![ruby](ruby.svg)
 
 ## Next in the priority order
 
-- calls: #10123: CALL-RB-098, CALL-RB-099, CALL-RB-101 (`call:new+no-parens`, `call:new+no-parens+safe-nav`) (0.4% of its calls, score 0.004)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:local+block+no-parens`, `call:chained+block+no-parens`, `call:expression-attribute+no-parens` and 2 more) (4.7% of its calls, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:local+block+no-parens`, `call:chained+block+no-parens`, `call:expression-attribute+no-parens` and 2 more) (4.7% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:extend+scoped`, `import:require+in-block+interpolated`, `import:require-relative+in-block+path` and 2 more) (8.5% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:new+no-parens` | 4,355 | 12 | Partly supported | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141, CALL-RB-148, CALL-RB-156, CALL-RB-159, CALL-RB-160, CALL-RB-161, CALL-RB-162, CALL-RB-163, CALL-RB-164, CALL-RB-165 |
-| `call:new+no-parens+safe-nav` | 1 | 1 | Known gap | CALL-RB-101 |
 
 ## Most-written untested shapes (most repositories first)
 

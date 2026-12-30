@@ -23,11 +23,9 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 999 shapes, 2,380,454 uses. Supported 77.7%, partly 0.2%, known gap 0.0%, untested 22.0%</text>
-<rect x="64.0" y="104.0" width="691.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,849,594 of 2,380,454 uses (77.7%), 57 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">77.7%</text>
-<rect x="757.1" y="104.0" width="0.5" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 4,355 of 2,380,454 uses (0.2%), 1 shapes</title></rect>
-<rect x="758.7" y="104.0" width="0.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 1 of 2,380,454 uses (0.0%), 1 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 999 shapes, 2,380,454 uses. Supported 77.9%, partly 0.0%, known gap 0.0%, untested 22.0%</text>
+<rect x="64.0" y="104.0" width="692.7" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,853,950 of 2,380,454 uses (77.9%), 59 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">77.9%</text>
 <rect x="758.7" y="104.0" width="0.5" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 3,412 of 2,380,454 uses (0.1%), 2 shapes</title></rect>
 <rect x="760.0" y="104.0" width="194.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 523,092 of 2,380,454 uses (22.0%), 938 shapes</title></rect>
 <text class="small" x="764.0" y="116.0">22.0%</text>
@@ -45,7 +43,7 @@
 <text class="axis" x="60" y="160.0" text-anchor="end">100,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">1,000,000</text>
-<rect x="64.0" y="141.9" width="9.2" height="140.1" rx="2" fill="#4f9be8"><title>call:name+in-block+parenthesized: 402,626 uses in 14 repos (bare-name-call); Supported; CALL-RB-027, CALL-RB-035, CALL-RB-117, CALL-RB-118, CALL-RB-119</title></rect>
+<rect x="64.0" y="141.9" width="9.2" height="140.1" rx="2" fill="#4f9be8"><title>call:name+in-block+parenthesized: 402,626 uses in 14 repos (bare-name-call); Supported; CALL-RB-027, CALL-RB-035, CALL-RB-117, CALL-RB-118, CALL-RB-119, CALL-RB-213</title></rect>
 <rect x="75.2" y="150.6" width="9.2" height="131.4" rx="2" fill="#4f9be8"><title>call:local+in-block+no-parens: 180,381 uses in 19 repos (other-call-shape); Supported; CALL-RB-049</title></rect>
 <rect x="86.3" y="150.7" width="9.2" height="131.3" rx="2" fill="#4f9be8"><title>call:chained+command+in-block: 179,145 uses in 7 repos (other-call-shape); Supported; CALL-RB-057</title></rect>
 <rect x="97.5" y="152.5" width="9.2" height="129.5" rx="2" fill="#4f9be8"><title>call:name+block+command+in-block: 151,832 uses in 7 repos (other-call-shape); Supported; CALL-RB-046, CALL-RB-131</title></rect>
@@ -55,7 +53,7 @@
 <rect x="142.1" y="162.2" width="9.2" height="119.8" rx="2" fill="#4f9be8"><title>call:name+command: 62,179 uses in 23 repos (other-call-shape); Supported; CALL-RB-002</title></rect>
 <rect x="153.2" y="163.1" width="9.2" height="118.9" rx="2" fill="#4f9be8"><title>call:local+no-parens: 57,172 uses in 17 repos (other-call-shape); Supported; CALL-RB-007, CALL-RB-112, CALL-RB-142, CALL-RB-152, CALL-RB-198, CALL-RB-199, CALL-RB-200</title></rect>
 <rect x="164.4" y="164.7" width="9.2" height="117.3" rx="2" fill="#4f9be8"><title>call:local+in-block+parenthesized: 49,150 uses in 16 repos (receiver-qualified-call); Supported; CALL-RB-064</title></rect>
-<rect x="175.5" y="166.3" width="9.2" height="115.7" rx="2" fill="#4f9be8"><title>call:name+parenthesized: 42,499 uses in 18 repos (bare-name-call); Supported; CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150, CALL-RB-166, CALL-RB-167, CALL-RB-168, CALL-RB-205, CALL-RB-208, CALL-RB-210</title></rect>
+<rect x="175.5" y="166.3" width="9.2" height="115.7" rx="2" fill="#4f9be8"><title>call:name+parenthesized: 42,499 uses in 18 repos (bare-name-call); Supported; CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150, CALL-RB-166, CALL-RB-167, CALL-RB-168, CALL-RB-205, CALL-RB-208, CALL-RB-210, CALL-RB-212</title></rect>
 <rect x="186.7" y="166.6" width="9.2" height="115.4" rx="2" fill="#4f9be8"><title>call:chained+in-block+parenthesized: 41,270 uses in 11 repos (chained-call); Supported; CALL-RB-063</title></rect>
 <rect x="197.8" y="167.0" width="9.2" height="115.0" rx="2" fill="#4f9be8"><title>call:constant+in-block+parenthesized: 39,809 uses in 14 repos (receiver-qualified-call); Supported; CALL-RB-048</title></rect>
 <rect x="209.0" y="167.1" width="9.2" height="114.9" rx="2" fill="#4f9be8"><title>call:name+block+in-block+no-parens: 39,541 uses in 7 repos (other-call-shape); Supported; CALL-RB-060, CALL-RB-129, CALL-RB-132, CALL-RB-169, CALL-RB-173</title></rect>
@@ -109,7 +107,7 @@
 <rect x="744.1" y="189.8" width="9.2" height="92.2" rx="2" fill="#4f9be8"><title>call:local+in-interpolation+no-parens: 4,860 uses in 10 repos (other-call-shape); Supported; CALL-RB-056</title></rect>
 <rect x="755.3" y="190.2" width="9.2" height="91.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+block+no-parens: 4,693 uses in 14 repos (other-call-shape); Untested</title></rect>
 <rect x="766.5" y="190.8" width="9.2" height="91.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+block+in-block+no-parens: 4,428 uses in 11 repos (other-call-shape); Untested</title></rect>
-<rect x="777.6" y="191.0" width="9.2" height="91.0" rx="2" fill="#2f6aa8"><title>call:new+no-parens: 4,355 uses in 12 repos (other-call-shape); Partly supported; CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141, CALL-RB-148, CALL-RB-156, CALL-RB-159, CALL-RB-160, CALL-RB-161, CALL-RB-162, CALL-RB-163, CALL-RB-164, CALL-RB-165</title></rect>
+<rect x="777.6" y="191.0" width="9.2" height="91.0" rx="2" fill="#4f9be8"><title>call:new+no-parens: 4,355 uses in 12 repos (other-call-shape); Supported; CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141, CALL-RB-148, CALL-RB-156, CALL-RB-159, CALL-RB-160, CALL-RB-161, CALL-RB-162, CALL-RB-163, CALL-RB-164, CALL-RB-165</title></rect>
 <rect x="788.8" y="191.6" width="9.2" height="90.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+no-parens+predicate: 4,149 uses in 6 repos (other-call-shape); Untested</title></rect>
 <rect x="799.9" y="192.2" width="9.2" height="89.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-attribute+block+in-block+no-parens: 3,899 uses in 11 repos (other-call-shape); Untested</title></rect>
 <rect x="811.1" y="192.8" width="9.2" height="89.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+bang+in-block+no-parens: 3,714 uses in 4 repos (other-call-shape); Untested</title></rect>
@@ -126,7 +124,7 @@
 <rect x="933.7" y="195.6" width="9.2" height="86.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+command+multiline: 2,857 uses in 10 repos (other-call-shape); Untested</title></rect>
 <rect x="944.9" y="195.7" width="9.2" height="86.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constant+block+command: 2,823 uses in 5 repos (other-call-shape); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
-<text class="small" x="64" y="298">Not drawn: 919 rarer shapes, 6.6% of uses (17 supported, 1 known gap, 2 out of contract, 899 untested).</text>
+<text class="small" x="64" y="298">Not drawn: 919 rarer shapes, 6.6% of uses (18 supported, 2 out of contract, 899 untested).</text>
 <text class="head" x="20" y="332">Imports: 113 shapes, 24,532 uses. Supported 91.6%, partly 0.0%, known gap 0.0%, untested 8.2%</text>
 <rect x="64.0" y="340.0" width="815.3" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 22,477 of 24,532 uses (91.6%), 19 shapes</title></rect>
 <text class="seg" x="68.0" y="352.0">91.6%</text>

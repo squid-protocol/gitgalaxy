@@ -52,6 +52,46 @@
    ]
   },
   {
+   "id": "ad0d1974be",
+   "op": "LIT",
+   "line": 117,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "This byte is in DFHCOMMAREA's initial image near offset 3000. COCRDLIC reads DFHCOMMAREA only up to the two COMMAREA groups' combined length, a few hundred bytes, so no statement reads it.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "7e8ab702a8",
+   "op": "LIT",
+   "line": 173,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "This byte is in DFHCOMMAREA's initial image near offset 19800, far past the last reference modification of DFHCOMMAREA (lines 327-331), so nothing reads it.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
    "id": "ccd9913bea",
    "op": "LIT",
    "line": 173,
@@ -172,6 +212,26 @@
    ]
   },
   {
+   "id": "b91f2cb00b",
+   "op": "LIT",
+   "line": 220,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "The change is to the initial image of GG-RETURN-CODE. No statement of COCRDLIC refers to that item, so its first content is never observed.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
    "id": "8b750d8c31",
    "op": "CON",
    "line": 319,
@@ -181,6 +241,86 @@
    "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHENTER at (2, 1) as without (EIBAID is compared only with nothing) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "96a9557c2a",
+   "op": "CON",
+   "line": 382,
+   "before": "private final Field f362_ACCTNO3I = Field.alphanumeric(s_CCRDLIAI, 358, 11, false);",
+   "after": "private final Field f362_ACCTNO3I = Field.alphanumeric(s_CCRDLIAI, 359, 11, false);",
+   "verdict": "equivalent",
+   "reason": "ACCTNO3I is moved by the offset but never read by COCRDLIC; the byte it spills into belongs to the next field's length, which MOVE LOW-VALUES TO CCRDLIAO (1100-SCREEN-INIT) clears before the map is built.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "6be40b366c",
+   "op": "CON",
+   "line": 437,
+   "before": "private final Field f471_CRDSTP7L = Field.binary(s_CCRDLIAI, 603, 4, 0, true, false);",
+   "after": "private final Field f471_CRDSTP7L = Field.binary(s_CCRDLIAI, 603, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "CRDSTP7L is only consulted by the cursor test for -1. The program moves -1 only to CRDSEL2L-7L, ACCTSIDL and CARDSIDL, and this length is otherwise never -1, so one digit more cannot change the cursor.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "86976e2b75",
+   "op": "CON",
+   "line": 440,
+   "before": "private final Field f477_ACCTNO7L = Field.binary(s_CCRDLIAI, 611, 4, 0, true, false);",
+   "after": "private final Field f477_ACCTNO7L = Field.binary(s_CCRDLIAI, 612, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "ACCTNO7L is only consulted by the cursor test for -1. The program moves -1 only to CRDSEL2L-7L, ACCTSIDL and CARDSIDL, and this length is otherwise never -1, so one digit more cannot change the cursor.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "283bc78a1d",
+   "op": "CON",
+   "line": 463,
+   "before": "private final Field f524_CURDATEH = Field.alphanumeric(s_CCRDLIAI, 75, 1, false);",
+   "after": "private final Field f524_CURDATEH = Field.alphanumeric(s_CCRDLIAI, 76, 1, false);",
+   "verdict": "equivalent",
+   "reason": "The longer CURDATEH write reaches the first byte of CURDATEV, which the program never writes; both sides of that byte are LOW-VALUES in the cleared output map.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
    ]
   },
   {
@@ -221,6 +361,26 @@
     "n08-update-row-seven",
     "n09-pf8-row-status-typed",
     "n10-no-commarea-pf3"
+   ]
+  },
+  {
+   "id": "e5772e12ab",
+   "op": "CON",
+   "line": 525,
+   "before": "private final Field f648_CRDSEL4C = Field.alphanumeric(s_CCRDLIAI, 403, 1, false);",
+   "after": "private final Field f648_CRDSEL4C = Field.alphanumeric(s_CCRDLIAI, 404, 1, false);",
+   "verdict": "equivalent",
+   "reason": "CRDSEL4C is stored by MOVE DFHRED and read back by the same accessor when the map is sent, so the colour byte on the screen is the same at either offset; the neighbouring byte is not sent.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
    ]
   },
   {
@@ -285,6 +445,26 @@
     "n08-update-row-seven",
     "n09-pf8-row-status-typed",
     "n10-no-commarea-pf3"
+   ]
+  },
+  {
+   "id": "f2f2903253",
+   "op": "DEL",
+   "line": 733,
+   "before": "f76_CCARD_RETURN_MSG = Cobol.text(Field.alphanumeric(s_CC_WORK_AREAS, 102, 75, false), CS);",
+   "after": "/* f76_CCARD_RETURN_MSG = Cobol.text(Field.alphanumeric(s_CC_WORK_AREAS, 102, 75, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The deleted unpack is for CCARD-RETURN-MSG, which the PROCEDURE DIVISION of COCRDLIC never refers to, and CC-WORK-AREA is not passed to another program.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
    ]
   },
   {
@@ -524,6 +704,46 @@
    ]
   },
   {
+   "id": "be88c30190",
+   "op": "COR",
+   "line": 1045,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "case-gap",
+   "reason": "Turns the OR of the undefinable and undefined-in-region tests into AND, so a region without CARDDAT is treated as defined. Such a scenario is blocked: the Java run stops at ENDBR with no FILENOTFOUND abend code.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "d40f9d82a9",
+   "op": "AOR",
+   "line": 1111,
+   "before": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 4, false), CS);",
+   "after": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base - 0, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The offset is base + 0 and the mutant makes it base - 0, which is the same number for every input.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
    "id": "cae8e6d8eb",
    "op": "AOR",
    "line": 1179,
@@ -545,6 +765,26 @@
    "reason": "bytes 27..101 of s_CC_WORK_AREAS already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "bf76476b08",
+   "op": "AOR",
+   "line": 1189,
+   "before": "d.setWsCaLastCardNum(Cobol.text(Field.alphanumeric(s, base + 0, 16, false), CS));",
+   "after": "d.setWsCaLastCardNum(Cobol.text(Field.alphanumeric(s, base - 0, 16, false), CS));",
+   "verdict": "equivalent",
+   "reason": "Adding zero and subtracting zero give the same storage offset here, so the two ports address identical bytes.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
    ]
   },
   {
@@ -668,6 +908,26 @@
    ]
   },
   {
+   "id": "84bba6b29d",
+   "op": "LIT",
+   "line": 1276,
+   "before": "f65_LIT_CARDUPDMAPSET = \"COCRDUP\";",
+   "after": "f65_LIT_CARDUPDMAPSET = \"XOCRDUP\";",
+   "verdict": "equivalent",
+   "reason": "LIT-CARDUPDMAPSET only reaches CCARD-NEXT-MAPSET in CC-WORK-AREA (line 556). The XCTL passes CARDDEMO-COMMAREA and takes its program from CCARD-NEXT-PROG, so the mapset name never leaves.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
    "id": "a4e48a95c9",
    "op": "CON",
    "line": 1279,
@@ -705,6 +965,46 @@
     "n08-update-row-seven",
     "n09-pf8-row-status-typed",
     "n10-no-commarea-pf3"
+   ]
+  },
+  {
+   "id": "74a935c92f",
+   "op": "LIT",
+   "line": 1374,
+   "before": "case \"ENTER\" -> Cobol.move(f196_DFHENTER, f847_EIBAID, CS);",
+   "after": "case \"XNTER\" -> Cobol.move(f196_DFHENTER, f847_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "With the ENTER case unmatched CCARD-AID stays spaces, which is not a valid key, so the program forces ENTER at once. That is the state a real ENTER produces, and EIBAID is read nowhere else.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "067b9bf259",
+   "op": "LIT",
+   "line": 1396,
+   "before": "case \"PF12\" -> Cobol.move(f218_DFHPF12, f847_EIBAID, CS);",
+   "after": "case \"XF12\" -> Cobol.move(f218_DFHPF12, f847_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "PF12 is not a valid key on this screen: whether CCARD-AID holds PFK12 or stays spaces, the validity test forces ENTER and no later statement tells the two apart.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
    ]
   },
   {
@@ -757,6 +1057,26 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "5a98490a74",
+   "op": "CON",
+   "line": 1586,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f70_CC_WORK_AREA.storage(), f70_CC_WORK_AREA.offset() + 177, 11, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f70_CC_WORK_AREA.storage(), f70_CC_WORK_AREA.offset() + 178, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The longer INITIALIZE of CC-ACCT-ID spills one space into the following item, which the next statement initialises anyway and whose VALUE is already SPACES.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
    ]
   },
   {
@@ -840,6 +1160,66 @@
    ]
   },
   {
+   "id": "31bde66f76",
+   "op": "DEL",
+   "line": 1593,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 13, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 13, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The deleted INITIALIZE puts a space in the account-filter flag; the initial image copied on every entry already holds a space at that byte and nothing writes it earlier.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "3ee2bcf6b0",
+   "op": "DEL",
+   "line": 1598,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 32, 4, 0, true, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 32, 4, 0, true, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The deleted INITIALIZE zeroes I, and the image copied in at each entry already holds zero there, with no write to I before this point.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "bb3508ed6a",
+   "op": "CON",
+   "line": 1600,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 36, 11, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 37, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "One more byte of the CARD-ACCT-ID-X initialisation lands on a byte that already holds a space from the initial image and is set again before any use.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
    "id": "ab1cf9b10e",
    "op": "DEL",
    "line": 1610,
@@ -849,6 +1229,66 @@
    "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
    "tried": [
     "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "8b7cb16f5d",
+   "op": "DEL",
+   "line": 1645,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f83_CARDDEMO_COMMAREA.storage(), f83_CARDDEMO_COMMAREA.offset() + 130, 16, 0, false, false, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f83_CARDDEMO_COMMAREA.storage(), f83_CARDDEMO_COMMAREA.offset() + 130, 16, 0, false, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "On EIBCALEN = 0 the deleted INITIALIZE zeroes CDEMO-CARD-NUM, whose sixteen bytes are already zeros in the image copied at entry, so the unpack that follows reads the same value.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "6964a6fd72",
+   "op": "DEL",
+   "line": 1653,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f105_WS_THIS_PROGCOMMAREA.storage(), f105_WS_THIS_PROGCOMMAREA.offset() + 55, 1, 0, false, false, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f105_WS_THIS_PROGCOMMAREA.storage(), f105_WS_THIS_PROGCOMMAREA.offset() + 55, 1, 0, false, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The deleted zeroing of WS-CA-LAST-PAGE-DISPLAYED is followed on the same path by SET CA-LAST-PAGE-NOT-SHOWN TO TRUE (line 325), which writes 9 over it before any read.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "7efd9cccac",
+   "op": "CON",
+   "line": 1653,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f105_WS_THIS_PROGCOMMAREA.storage(), f105_WS_THIS_PROGCOMMAREA.offset() + 55, 1, 0, false, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f105_WS_THIS_PROGCOMMAREA.storage(), f105_WS_THIS_PROGCOMMAREA.offset() + 55, 2, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The two-byte zero write spills into WS-CA-NEXT-PAGE-IND, which the very next statement of the INITIALIZE sets to a space before anything reads it.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
    ]
   },
   {
@@ -892,6 +1332,86 @@
    ]
   },
   {
+   "id": "40d7a8ffb6",
+   "op": "CON",
+   "line": 1697,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f105_WS_THIS_PROGCOMMAREA.storage(), f105_WS_THIS_PROGCOMMAREA.offset() + 57, 1, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f105_WS_THIS_PROGCOMMAREA.storage(), f105_WS_THIS_PROGCOMMAREA.offset() + 57, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The two-byte space write spills into the first byte of WS-ALL-ROWS, which the next statement of the same INITIALIZE fills with spaces in full.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "a6d3b8f924",
+   "op": "DEL",
+   "line": 1800,
+   "before": "f74_CCARD_NEXT_MAP = f54_LIT_THISMAP;",
+   "after": "/* f74_CCARD_NEXT_MAP = f54_LIT_THISMAP; */",
+   "verdict": "equivalent",
+   "reason": "The deleted store is to CCARD-NEXT-MAP, which COCRDLIC only ever writes: SEND MAP names LIT-THISMAP, and CC-WORK-AREA is not passed on.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "e81c336666",
+   "op": "DEL",
+   "line": 1824,
+   "before": "pack_f105_WS_THIS_PROGCOMMAREA();",
+   "after": "/* pack_f105_WS_THIS_PROGCOMMAREA(); */",
+   "verdict": "equivalent",
+   "reason": "The deleted pack of WS-THIS-PROGCOMMAREA is immediately followed by an INITIALIZE that writes every item of that group, so the packed bytes are overwritten unread.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "a251a2c47d",
+   "op": "NEG",
+   "line": 1988,
+   "before": "if (isInputError()) {",
+   "after": "if (!(isInputError())) {",
+   "verdict": "unreachable",
+   "reason": "Every WHEN of the EVALUATE before this test leaves with GO TO COMMON-RETURN or XCTL, and an input error always matches the first WHEN, so control never arrives at the IF.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
    "id": "864a02bac2",
    "op": "NEG",
    "line": 2010,
@@ -932,6 +1452,26 @@
    ]
   },
   {
+   "id": "15973866af",
+   "op": "NEG",
+   "line": 2011,
+   "before": "if (true) return GOTO | 1;",
+   "after": "if (!(true)) return GOTO | 1;",
+   "verdict": "unreachable",
+   "reason": "The final statement after the EVALUATE is only reached by falling out of it, and each of its arms transfers control away; falling through would take the same exit in any case.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
    "id": "c398afa438",
    "op": "CON",
    "line": 2162,
@@ -969,6 +1509,26 @@
     "n08-update-row-seven",
     "n09-pf8-row-status-typed",
     "n10-no-commarea-pf3"
+   ]
+  },
+  {
+   "id": "db4a943903",
+   "op": "COR",
+   "line": 2239,
+   "before": "if ((Cobol.compareFigurative(f12_WS_EDIT_SELECT.at(1, 1), Figurative.SPACES, CS) == 0 || Cobol.compareFigurative(f12_WS_EDIT_SELECT.at(1, 1), Figurative.LOW_VALUES, CS) == 0)) {",
+   "after": "if ((Cobol.compareFigurative(f12_WS_EDIT_SELECT.at(1, 1), Figurative.SPACES, CS) == 0 && Cobol.compareFigurative(f12_WS_EDIT_SELECT.at(1, 1), Figurative.LOW_VALUES, CS) == 0)) {",
+   "verdict": "equivalent",
+   "reason": "2250-EDIT-ARRAY flags a row only when its selector is S, U or some other non-blank value, so a flagged row is never SPACES or LOW-VALUES and the two connectives give the same result.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
    ]
   },
   {
@@ -1024,6 +1584,26 @@
    ]
   },
   {
+   "id": "c7e53d5785",
+   "op": "LIT",
+   "line": 2676,
+   "before": "if (typed13.get(\"CRDSTS4\") != null) {",
+   "after": "if (typed13.get(\"XRDSTS4\") != null) {",
+   "verdict": "equivalent",
+   "reason": "Skipping the copy of the request's CRDSTS4 only leaves CRDSTS4I and its length unfilled. COCRDLIC never reads them, and the output map is cleared to LOW-VALUES before it is built.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
    "id": "cfcdc8b6e7",
    "op": "LIT",
    "line": 2854,
@@ -1033,6 +1613,26 @@
    "reason": "f71_CCARD_AID at line 2854 is unconditionally overwritten by f71_CCARD_AID at line 2857 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "13bf9291a5",
+   "op": "NEG",
+   "line": 2861,
+   "before": "if (true) return GOTO | 26;",
+   "after": "if (!(true)) return GOTO | 26;",
+   "verdict": "equivalent",
+   "reason": "This IF guards GO TO 2220-EDIT-CARD-EXIT. With the condition negated the remaining statements are skipped or reduce to the same exit, and the method returns the same paragraph.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
    ]
   },
   {
@@ -1140,6 +1740,26 @@
    ]
   },
   {
+   "id": "115a5b92da",
+   "op": "CON",
+   "line": 2974,
+   "before": "perform(33, 34);",
+   "after": "perform(33, 35);",
+   "verdict": "equivalent",
+   "reason": "Performing one paragraph further runs YYYY-STORE-PFKEY again on the same EIBAID. It can only differ for an invalid key, and after this point only PF07 and PF08 are tested.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
    "id": "16006fac15",
    "op": "ROR",
    "line": 2980,
@@ -1201,6 +1821,146 @@
    "reason": "line 2991 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "c59bdfca4f",
+   "op": "BDM",
+   "line": 2996,
+   "before": "Cobol.store(f112_WS_CA_SCREEN_NUM, Cobol.receiverNum(f112_WS_CA_SCREEN_NUM, CS).add(t22), false, CS);",
+   "after": "Cobol.store(f112_WS_CA_SCREEN_NUM, Cobol.receiverNum(f112_WS_CA_SCREEN_NUM, CS).subtract(t22), false, CS);",
+   "verdict": "equivalent",
+   "reason": "The receiving item is an unsigned one-digit numeric, so it keeps the absolute value: 0 - 1 and 0 + 1 both store 1.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "ce45c36993",
+   "op": "CON",
+   "line": 3055,
+   "before": "f45_ERROR_RESP = Cobol.fit(Cobol.displayNumber(BigDecimal.valueOf(f3_WS_RESP_CD), 9, 0, false, CS), 10);",
+   "after": "f45_ERROR_RESP = Cobol.fit(Cobol.displayNumber(BigDecimal.valueOf(f3_WS_RESP_CD), 9, 0, false, CS), 11);",
+   "verdict": "equivalent",
+   "reason": "The longer fit only feeds putText into the ten-byte ERROR-RESP item, which truncates to ten bytes again.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "06d3a39e94",
+   "op": "ROR",
+   "line": 3107,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "case-gap",
+   "reason": "Flips the response test after ENDBR. A region without CARDDAT (undefined_files) makes ENDBR raise FILENOTFOUND and would separate them, but the port's Java run stops with 'no abend code known', so no proof yet.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "9144aceb41",
+   "op": "DEL",
+   "line": 3133,
+   "before": "f4_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(task.resp2()), 9, true, false, CS);",
+   "after": "/* f4_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(task.resp2()), 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "The deleted store of the STARTBR backwards RESP2 into WS-REAS-CD is overwritten by the READPREV that follows before any statement reads it.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "3906d980cf",
+   "op": "LIT",
+   "line": 3364,
+   "before": "f71_CCARD_AID = \"PFK04\";",
+   "after": "f71_CCARD_AID = \"XFK04\";",
+   "verdict": "equivalent",
+   "reason": "PF4 and PF16 are invalid keys here and are forced to ENTER whatever CCARD-AID holds, and no statement tests for PFK04.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "f8584c4678",
+   "op": "NEG",
+   "line": 3408,
+   "before": "if (planned42[0] != 0) {",
+   "after": "if (!(planned42[0] != 0)) {",
+   "verdict": "unreachable",
+   "reason": "The line is in SEND-PLAIN-TEXT, a paragraph that no PERFORM or GO TO of COCRDLIC names and that no fall-through reaches.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
+   ]
+  },
+  {
+   "id": "bc24096f87",
+   "op": "ROR",
+   "line": 3436,
+   "before": "if (planned44[0] != 0) {",
+   "after": "if (planned44[0] == 0) {",
+   "verdict": "unreachable",
+   "reason": "The line is in SEND-LONG-TEXT, which is never performed or branched to anywhere in COCRDLIC, so no input runs it.",
+   "tried": [
+    "card-filter-zeros-typed",
+    "menu-pf7-with-account-and-card",
+    "pf12-with-a-selection",
+    "pf3-from-detail-with-names",
+    "pf4-with-a-selection",
+    "pf8-next-exists-last-page-shown",
+    "reenter-from-update-with-names",
+    "select-row-one-and-four-bad",
+    "typed-status-and-row-fields"
    ]
   }
  ]

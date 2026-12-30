@@ -463,19 +463,20 @@ coverage and is not an accuracy score.
 <a id="keyword-validation"></a>
 
 <details>
-<summary><strong>Keyword validation: 2,942 rules, and how many are tested</strong></summary>
+<summary><strong>Keyword validation: 2,899 rules, and how many are tested</strong></summary>
 
 Every per-function signal (I/O, regex, time, decorators, bitwise and so on) is a keyword family with a written
 contract ([`signal_contracts.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/standards/signal_contracts.py):
-72 families across 73 code languages). There are 2,900 language-by-family rules, and 2,074 of them have
+72 families across 73 code languages). There are 2,899 language-by-family rules, and 1,275 of them have
 no quotable test yet. The rest are tested on these rungs.
 
-| Rung | Rules (chart of 2026-12-29) | What the test does |
+| Rung, best first | Rules (chart of 2026-12-29) | What the test does |
 |---|---|---|
 | **Parser** (blue cells) | 423, in 48 languages. In 14 of those only the function and type rules are covered | A parser (Python `ast`, Tree-sitter) says what each function does. The family is scored against it on recall and precision, and the cell shows the lower of the two. |
 | **Planted constructs** (light green) | 25 with no parser score | Known constructs are planted among fake-outs (comments, strings, identifiers, near misses), run through the real pipeline and scored the same way ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/planted-test-protocol.md)). |
-| **Decoy only** (gray) | 378 | The family's keyword is planted in a comment and in a string. The test shows the rule ignores them. It does not measure the family. |
-| **Not tested, or a first pass only** | 2,074 | Nothing quotable yet. |
+| **Blind set** (violet) | 966 with nothing above | Another model writes common forms and lookalikes without seeing the rules. The set stays sealed until the rules are frozen and is scored once ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/blind-set-protocol.md)). A cell has about six forms, so read one cell's score as rough. |
+| **Decoy only** (gray) | 210 | The family's keyword is planted in a comment and in a string. The test shows the rule ignores them. It does not measure the family. |
+| **Not tested, or a first pass only** | 1,275 | Nothing quotable yet. |
 | **Predicted only** (thin ✗ or ✓) | 270 of the rules above | No test was run. A statistical estimate of which rules are likely bad or likely good, made to rank which to check first ([SOP-007](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/predicted-rating-protocol.md)). |
 
 - The measured cells range from 4% to 100%. The chart prints every score, including the bad ones.
@@ -495,7 +496,10 @@ no quotable test yet. The rest are tested on these rungs.
 
 [![Keyword families: how much is checked, and how well](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)
 
-**The full map**, every language against every family. Blue is scored against a parser, dark gray is untested. Light gray here
+Each cell shows one result, the best evidence it has: parser, then model-judged audit, planted test, blind set, decoy test. A decoy cell can
+also carry the predicted ✗ or ✓.
+
+**The full map**, every language against every family. Blue is scored against a parser, violet on a blind set, dark gray is untested. Light gray here
 also includes first-pass decoy tests, which the table above counts as not tested.
 
 <p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg" width="100%" alt="Matrix of every keyword family against every language, colored by how each rule was tested and how it scored"></a></p>

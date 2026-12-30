@@ -2,6 +2,41 @@
  "family": "llm_api",
  "child_issue": 12220,
  "taxonomy": null,
- "rounds": [],
+ "rounds": [
+  {
+   "id": "llm_api-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 5,
+   "total": 25,
+   "old_found": 5,
+   "old_total": 25,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "javascript": [
+     1,
+     9,
+     0,
+     4
+    ],
+    "python": [
+     1,
+     8,
+     0,
+     4
+    ],
+    "typescript": [
+     3,
+     8,
+     0,
+     3
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 11 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  }
+ ],
  "cells": {}
 }

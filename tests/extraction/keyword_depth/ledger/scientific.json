@@ -40,7 +40,351 @@
    "pr": 12418,
    "rules_sha": "ab3dd45be0",
    "set_sha256": "d2256105d3d3e3a1501a0f246d1b4cd5e2031b1a976a0d1f77847a915d10f016",
-   "note": "one look after the freeze; 48 of 48 lookalikes left alone (origin/main 46 of 48). Sets t8-a-hidden and t8-b-hidden of the 2026-12-27 agy batch, written from the brief before the 2026-12-28 rulings; only this family's items scored and committed; hash over the two whole answer files joined (a then b). 5 of the 11 misses are non-sites under the 2026-12-28 rulings (Plotly, fabs x2, floor, C complex) and are committed expected 0 with a ruling: 73/79 under the rulings. The 6 real misses are library coverage (Java AWT/LWJGL, Go gl, C# ScottPlot, unqualified MathPHP, Kotlin Multik import)."
+   "note": "one look after the freeze; 48 of 48 lookalikes left alone (origin/main 46 of 48). Sets t8-a-hidden and t8-b-hidden of the 2026-12-27 agy batch, written from the brief before the 2026-12-28 rulings; only this family's items scored and committed; hash over the two whole answer files joined (a then b). 5 of the 11 misses are non-sites under the 2026-12-28 rulings (Plotly, fabs x2, floor, C complex) and are committed expected 0 with a ruling: 73/79 under the rulings. The 6 real misses are library coverage (Java AWT/LWJGL, Go gl, C# ScottPlot, unqualified MathPHP, Kotlin Multik import).",
+   "cells": {
+    "c": [
+     6,
+     9,
+     0,
+     4
+    ],
+    "cpp": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "csharp": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "go": [
+     3,
+     4,
+     0,
+     4
+    ],
+    "java": [
+     3,
+     5,
+     0,
+     4
+    ],
+    "javascript": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "kotlin": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "php": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "python": [
+     7,
+     7,
+     0,
+     4
+    ],
+    "ruby": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "rust": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "swift": [
+     8,
+     8,
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "id": "scientific-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 10,
+   "total": 10,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     10,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 4 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "scientific-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 289,
+   "total": 305,
+   "old_found": 174,
+   "old_total": 305,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "abap": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "ada": [
+     7,
+     9,
+     0,
+     3
+    ],
+    "apex": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "cobol": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "crystal": [
+     7,
+     8,
+     0,
+     2
+    ],
+    "css": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "dart": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "db2_sql": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "dockerfile": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "elixir": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "erlang": [
+     6,
+     7,
+     0,
+     4
+    ],
+    "fortran": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "fsharp": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "groovy": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "haskell": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "hlasm": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "html": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "julia": [
+     9,
+     9,
+     1,
+     3
+    ],
+    "livecode": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "lua": [
+     7,
+     9,
+     0,
+     4
+    ],
+    "makefile": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "matlab": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "nim": [
+     8,
+     9,
+     0,
+     3
+    ],
+    "objective-c": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "ocaml": [
+     8,
+     9,
+     0,
+     3
+    ],
+    "perl": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "pli": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "postgresql": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "powershell": [
+     9,
+     9,
+     0,
+     3
+    ],
+    "r": [
+     9,
+     9,
+     0,
+     2
+    ],
+    "rexx": [
+     1,
+     1,
+     0,
+     4
+    ],
+    "scala": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "scheme": [
+     7,
+     7,
+     0,
+     3
+    ],
+    "shell": [
+     0,
+     0,
+     1,
+     3
+    ],
+    "solidity": [
+     6,
+     7,
+     0,
+     3
+    ],
+    "sqlite": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "tcl": [
+     6,
+     7,
+     0,
+     3
+    ],
+    "typescript": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "zig": [
+     8,
+     8,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 2 of 143 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
  "cells": {

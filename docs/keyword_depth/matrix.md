@@ -22,7 +22,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 3 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
 | 4 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
 | 5 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 49/49 (was 47) |
-| 6 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 57/58 (was 46) |
+| 6 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 49/50 (was 48) |
 | 7 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 47 | 0 | 0 | 14 | 0 | 0 | 14/16 (was 6) |
 | 8 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
 | 9 | [`debug_prints`](families/debug_prints.md) | #12193 | 60 | 0 | 56 | 0 | 0 | 4 | 0 | 0 | 27/27 (was 21) |

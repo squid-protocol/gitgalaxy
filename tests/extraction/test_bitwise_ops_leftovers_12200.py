@@ -5,13 +5,12 @@ Each form runs through the real pipeline inside a function. A count of 0 is a lo
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
-from tests.tools.family_planted_runner import run_snippet  # noqa: E402
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 WRAP = {
     "swift": ("func f() {\n", "\n}\n"),
@@ -70,5 +69,10 @@ CASES = [
 @pytest.mark.parametrize(("lang", "expected", "code"), CASES)
 def test_bitwise_form(lang: str, expected: int, code: str) -> None:
     head, tail = WRAP[lang]
-    found = run_snippet(lang, "bitwise_ops", head + "  " + code + tail)
+    source = head + "  " + code + tail
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(source, lang)
+    res = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=source
+    )
+    found = res["equations"].get("bitwise_ops", 0)
     assert found == expected, f"{found} hits, expected {expected}: {code}"

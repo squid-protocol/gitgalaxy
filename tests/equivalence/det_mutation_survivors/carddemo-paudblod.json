@@ -90,6 +90,19 @@
    ]
   },
   {
+   "id": "13dc2111f7",
+   "op": "LIT",
+   "line": 61,
+   "before": "\"UEFVVFNVTTAoQUNDTlRJRCBFUQAAAAAADCk=\"));",
+   "after": "\"XEFVVFNVTTAoQUNDTlRJRCBFUQAAAAAADCk=\"));",
+   "verdict": "equivalent",
+   "reason": "the changed byte is byte 0 of ROOT-QUAL-SSA (the P of PAUTSUM0); pack_f38 writes QUAL-SSA-SEG-NAME over bytes 0..7 before the only call that reads the SSA (GU at line 651)",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "ef65e9a02a",
    "op": "LIT",
    "line": 67,
@@ -99,6 +112,19 @@
    "reason": "LIT at Java line 67: image byte(s) [0] of s_PRM_INFO lie in no item the program names",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "41d5bbcb09",
+   "op": "LIT",
+   "line": 69,
+   "before": "\"R1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
+   "after": "\"X1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
+   "verdict": "equivalent",
+   "reason": "the changed byte is byte 0 of the IMS function-code storage (the G of 'GU  '); pack_f61 rewrites bytes 0..3 from FUNC-GU before every GU call, and nothing else reads them",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
    ]
   },
   {
@@ -1263,6 +1289,19 @@
    ]
   },
   {
+   "id": "60d8225112",
+   "op": "DEL",
+   "line": 188,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), f74_PA_AUTH_STATUS, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), f74_PA_AUTH_STATUS, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f71 write of f74_PA_AUTH_STATUS (bytes 15..15): the pack at 538 is overwritten by the INFIL1-REC group MOVE, the one at 565 writes back what unpack_f71 just read, and the GU after 649 replaces the area; binary counts past PIC S9(4) (X'7FFF', X'8000') matched GnuCOBOL too",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "545e0cfbe3",
    "op": "LIT",
    "line": 189,
@@ -1280,6 +1319,32 @@
     "root-isrt-dup-first",
     "root-isrt-dup-later",
     "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "d72f24ce00",
+   "op": "DEL",
+   "line": 189,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f80_PA_APPROVED_AUTH_CNT);",
+   "after": "/* Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f80_PA_APPROVED_AUTH_CNT); */",
+   "verdict": "equivalent",
+   "reason": "pack_f71 write of f80_PA_APPROVED_AUTH_CNT (bytes 50..53): the pack at 538 is overwritten by the INFIL1-REC group MOVE, the one at 565 writes back what unpack_f71 just read, and the GU after 649 replaces the area; binary counts past PIC S9(4) (X'7FFF', X'8000') matched GnuCOBOL too",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "7cb75fa89b",
+   "op": "DEL",
+   "line": 190,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f81_PA_DECLINED_AUTH_CNT);",
+   "after": "/* Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f81_PA_DECLINED_AUTH_CNT); */",
+   "verdict": "equivalent",
+   "reason": "pack_f71 write of f81_PA_DECLINED_AUTH_CNT (bytes 52..55): the pack at 538 is overwritten by the INFIL1-REC group MOVE, the one at 565 writes back what unpack_f71 just read, and the GU after 649 replaces the area; binary counts past PIC S9(4) (X'7FFF', X'8000') matched GnuCOBOL too",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
    ]
   },
   {
@@ -1611,6 +1676,32 @@
    ]
   },
   {
+   "id": "0dee497530",
+   "op": "DEL",
+   "line": 214,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 6, false), f89_PA_AUTH_ORIG_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 6, false), f89_PA_AUTH_ORIG_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f89_PA_AUTH_ORIG_DATE (bytes 8..13): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "47d825b125",
+   "op": "DEL",
+   "line": 215,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 14, 6, false), f90_PA_AUTH_ORIG_TIME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 14, 6, false), f90_PA_AUTH_ORIG_TIME, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f90_PA_AUTH_ORIG_TIME (bytes 14..19): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "9fc6867abc",
    "op": "LIT",
    "line": 215,
@@ -1663,6 +1754,32 @@
    ]
   },
   {
+   "id": "b66d72898d",
+   "op": "DEL",
+   "line": 216,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), f91_PA_CARD_NUM, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), f91_PA_CARD_NUM, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f91_PA_CARD_NUM (bytes 20..35): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "182fb48774",
+   "op": "DEL",
+   "line": 217,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), f92_PA_AUTH_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), f92_PA_AUTH_TYPE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f92_PA_AUTH_TYPE (bytes 36..39): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "8c307e7da5",
    "op": "LIT",
    "line": 217,
@@ -1703,6 +1820,19 @@
    ]
   },
   {
+   "id": "279084e506",
+   "op": "DEL",
+   "line": 218,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), f93_PA_CARD_EXPIRY_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), f93_PA_CARD_EXPIRY_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f93_PA_CARD_EXPIRY_DATE (bytes 40..43): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "29aabdf905",
    "op": "CON",
    "line": 219,
@@ -1735,6 +1865,32 @@
    ]
   },
   {
+   "id": "717dee13a5",
+   "op": "DEL",
+   "line": 219,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), f94_PA_MESSAGE_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), f94_PA_MESSAGE_TYPE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f94_PA_MESSAGE_TYPE (bytes 44..49): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "714cd1d63b",
+   "op": "DEL",
+   "line": 220,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), f95_PA_MESSAGE_SOURCE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), f95_PA_MESSAGE_SOURCE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f95_PA_MESSAGE_SOURCE (bytes 50..55): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "9a02c37196",
    "op": "CON",
    "line": 220,
@@ -1764,6 +1920,19 @@
     "root-isrt-dup-first",
     "root-isrt-dup-later",
     "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "d7e1b7ce72",
+   "op": "DEL",
+   "line": 221,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), f96_PA_AUTH_ID_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), f96_PA_AUTH_ID_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f96_PA_AUTH_ID_CODE (bytes 56..61): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
    ]
   },
   {
@@ -1807,6 +1976,19 @@
    ]
   },
   {
+   "id": "a35023cc59",
+   "op": "DEL",
+   "line": 222,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 62, 2, false), f97_PA_AUTH_RESP_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 62, 2, false), f97_PA_AUTH_RESP_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f97_PA_AUTH_RESP_CODE (bytes 62..63): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "93198080a2",
    "op": "LIT",
    "line": 223,
@@ -1847,6 +2029,19 @@
    ]
   },
   {
+   "id": "c8f12be414",
+   "op": "DEL",
+   "line": 224,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), f102_PA_MERCHANT_CATAGORY_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), f102_PA_MERCHANT_CATAGORY_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f102_PA_MERCHANT_CATAGORY_CODE (bytes 88..91): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "e886de5dee",
    "op": "CON",
    "line": 224,
@@ -1859,6 +2054,19 @@
    ]
   },
   {
+   "id": "6f81264121",
+   "op": "DEL",
+   "line": 225,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), f103_PA_ACQR_COUNTRY_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), f103_PA_ACQR_COUNTRY_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f103_PA_ACQR_COUNTRY_CODE (bytes 92..94): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "db3462731d",
    "op": "DEL",
    "line": 225,
@@ -1868,6 +2076,58 @@
    "reason": "DEL at Java line 225: every read of f70_PARMCOUNT follows a top-level store of it in its own method; the initial value is never read",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "a9e1d2cc47",
+   "op": "DEL",
+   "line": 226,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), f105_PA_MERCHANT_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), f105_PA_MERCHANT_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f105_PA_MERCHANT_ID (bytes 97..111): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "dec7d8917d",
+   "op": "DEL",
+   "line": 227,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), f106_PA_MERCHANT_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), f106_PA_MERCHANT_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f106_PA_MERCHANT_NAME (bytes 112..133): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "3c31fb5b7f",
+   "op": "DEL",
+   "line": 230,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), f109_PA_MERCHANT_ZIP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), f109_PA_MERCHANT_ZIP, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f109_PA_MERCHANT_ZIP (bytes 149..157): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "8ac7afbc0e",
+   "op": "DEL",
+   "line": 231,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), f110_PA_TRANSACTION_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), f110_PA_TRANSACTION_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f110_PA_TRANSACTION_ID (bytes 158..172): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
    ]
   },
   {
@@ -1924,6 +2184,32 @@
    ]
   },
   {
+   "id": "20eaa888c1",
+   "op": "CON",
+   "line": 232,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), f111_PA_MATCH_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), f111_PA_MATCH_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f111_PA_MATCH_STATUS (bytes 173..173): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "295ea62830",
+   "op": "DEL",
+   "line": 232,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), f111_PA_MATCH_STATUS, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), f111_PA_MATCH_STATUS, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f111_PA_MATCH_STATUS (bytes 173..173): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "b403aeaff6",
    "op": "DEL",
    "line": 232,
@@ -1962,6 +2248,32 @@
     "infile2-open-st90",
     "infile2-read-st10",
     "infile2-read-st90"
+   ]
+  },
+  {
+   "id": "5002c53a5f",
+   "op": "DEL",
+   "line": 233,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), f112_PA_AUTH_FRAUD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), f112_PA_AUTH_FRAUD, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f112_PA_AUTH_FRAUD (bytes 174..174): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "85e09fd8bf",
+   "op": "CON",
+   "line": 233,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), f112_PA_AUTH_FRAUD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 1, false), f112_PA_AUTH_FRAUD, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f112_PA_AUTH_FRAUD (bytes 174..174): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
    ]
   },
   {
@@ -2056,6 +2368,19 @@
    "reason": "f113_PA_FRAUD_RPT_DATE always holds exactly 8 characters and putText pads nothing: the 9-byte write copies the same 8 bytes (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "96e7268216",
+   "op": "DEL",
+   "line": 234,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), f113_PA_FRAUD_RPT_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), f113_PA_FRAUD_RPT_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 write of f113_PA_FRAUD_RPT_DATE (bytes 175..182): at line 618 the group MOVE of CHILD-SEG-REC then overwrites all 200 bytes; at line 692 the field was just unpacked from the same bytes (line 620), so the storage already holds them and ISRT reads the same segment",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
    ]
   },
   {
@@ -2235,6 +2560,45 @@
    ]
   },
   {
+   "id": "650897b043",
+   "op": "DEL",
+   "line": 276,
+   "before": "Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 0, 8, false), f39_QUAL_SSA_SEG_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 0, 8, false), f39_QUAL_SSA_SEG_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f38 write of f39_QUAL_SSA_SEG_NAME (bytes 0..7): ROOT-QUAL-SSA QUAL_SSA_SEG_NAME is a VALUE item no statement changes, so the storage image copied at task start already holds the same bytes",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "a9d10bd9fd",
+   "op": "DEL",
+   "line": 277,
+   "before": "Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 9, 8, false), f41_QUAL_SSA_KEY_FIELD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 9, 8, false), f41_QUAL_SSA_KEY_FIELD, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f38 write of f41_QUAL_SSA_KEY_FIELD (bytes 9..16): ROOT-QUAL-SSA QUAL_SSA_KEY_FIELD is a VALUE item no statement changes, so the storage image copied at task start already holds the same bytes",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "4181439d12",
+   "op": "DEL",
+   "line": 278,
+   "before": "Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 17, 2, false), f42_QUAL_SSA_REL_OPER, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 17, 2, false), f42_QUAL_SSA_REL_OPER, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f38 write of f42_QUAL_SSA_REL_OPER (bytes 17..18): ROOT-QUAL-SSA QUAL_SSA_REL_OPER is a VALUE item no statement changes, so the storage image copied at task start already holds the same bytes",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "de944b4fe9",
    "op": "DEL",
    "line": 284,
@@ -2350,6 +2714,19 @@
    ]
   },
   {
+   "id": "9f901baf05",
+   "op": "DEL",
+   "line": 313,
+   "before": "System.arraycopy(IMAGE_s_FUNC_CODES, 0, s_FUNC_CODES.bytes, 0, IMAGE_s_FUNC_CODES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FUNC_CODES, 0, s_FUNC_CODES.bytes, 0, IMAGE_s_FUNC_CODES.length); */",
+   "verdict": "equivalent",
+   "reason": "the FUNC-CODES initial image is read only as call arguments, and pack_f61 / pack_f68 write their 4 bytes from the field values immediately before each DL/I call, so the copied image is never observed",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "504685a02e",
    "op": "CON",
    "line": 318,
@@ -2359,6 +2736,32 @@
    "reason": "CON at Java line 318: line 318 follows an unconditional `if (true) throw new Goback();`: it is never reached",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "67d91df976",
+   "op": "LIT",
+   "line": 340,
+   "before": "f27_WS_INFIL1_STATUS = \"  \";",
+   "after": "f27_WS_INFIL1_STATUS = \"X \";",
+   "verdict": "equivalent",
+   "reason": "initial f27_WS_INFIL1_STATUS: the OPEN of its file stores a two-digit status into it before the first IF that reads it, so the initial value is never read",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "fd56fef172",
+   "op": "LIT",
+   "line": 341,
+   "before": "f28_WS_INFIL2_STATUS = \"  \";",
+   "after": "f28_WS_INFIL2_STATUS = \"X \";",
+   "verdict": "equivalent",
+   "reason": "initial f28_WS_INFIL2_STATUS: the OPEN of its file stores a two-digit status into it before the first IF that reads it, so the initial value is never read",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
    ]
   },
   {
@@ -2458,6 +2861,279 @@
     "root-isrt-dup-first",
     "root-isrt-dup-later",
     "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "671ea4de72",
+   "op": "DEL",
+   "line": 367,
+   "before": "f81_PA_DECLINED_AUTH_CNT = 0L;",
+   "after": "/* f81_PA_DECLINED_AUTH_CNT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "initial PA-DECLINED-AUTH-CNT: a root READ overwrites the summary area by group MOVE and unpack before any insert; with no root read the value only reaches the GU area, which the GU replaces or the program abends without writing it",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "5d2e4bc372",
+   "op": "LIT",
+   "line": 368,
+   "before": "f89_PA_AUTH_ORIG_DATE = \"      \";",
+   "after": "f89_PA_AUTH_ORIG_DATE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "initial f89_PA_AUTH_ORIG_DATE: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "f3b31bd6b6",
+   "op": "LIT",
+   "line": 369,
+   "before": "f90_PA_AUTH_ORIG_TIME = \"      \";",
+   "after": "f90_PA_AUTH_ORIG_TIME = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "initial f90_PA_AUTH_ORIG_TIME: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "1506a0995a",
+   "op": "LIT",
+   "line": 370,
+   "before": "f91_PA_CARD_NUM = \"                \";",
+   "after": "f91_PA_CARD_NUM = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "initial f91_PA_CARD_NUM: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "98573b973b",
+   "op": "LIT",
+   "line": 371,
+   "before": "f92_PA_AUTH_TYPE = \"    \";",
+   "after": "f92_PA_AUTH_TYPE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "initial f92_PA_AUTH_TYPE: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "7a72a4188c",
+   "op": "LIT",
+   "line": 372,
+   "before": "f93_PA_CARD_EXPIRY_DATE = \"    \";",
+   "after": "f93_PA_CARD_EXPIRY_DATE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "initial f93_PA_CARD_EXPIRY_DATE: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "121fe3b254",
+   "op": "LIT",
+   "line": 373,
+   "before": "f94_PA_MESSAGE_TYPE = \"      \";",
+   "after": "f94_PA_MESSAGE_TYPE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "initial f94_PA_MESSAGE_TYPE: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "9a8d512bd3",
+   "op": "LIT",
+   "line": 374,
+   "before": "f95_PA_MESSAGE_SOURCE = \"      \";",
+   "after": "f95_PA_MESSAGE_SOURCE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "initial f95_PA_MESSAGE_SOURCE: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "9db48046c2",
+   "op": "LIT",
+   "line": 375,
+   "before": "f96_PA_AUTH_ID_CODE = \"      \";",
+   "after": "f96_PA_AUTH_ID_CODE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "initial f96_PA_AUTH_ID_CODE: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "a9ba9a8ec0",
+   "op": "LIT",
+   "line": 376,
+   "before": "f97_PA_AUTH_RESP_CODE = \"  \";",
+   "after": "f97_PA_AUTH_RESP_CODE = \"X \";",
+   "verdict": "equivalent",
+   "reason": "initial f97_PA_AUTH_RESP_CODE: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "6dd39a4420",
+   "op": "LIT",
+   "line": 377,
+   "before": "f98_PA_AUTH_RESP_REASON = \"    \";",
+   "after": "f98_PA_AUTH_RESP_REASON = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "initial f98_PA_AUTH_RESP_REASON: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "723ff3ae72",
+   "op": "LIT",
+   "line": 379,
+   "before": "f103_PA_ACQR_COUNTRY_CODE = \"   \";",
+   "after": "f103_PA_ACQR_COUNTRY_CODE = \"X  \";",
+   "verdict": "equivalent",
+   "reason": "initial f103_PA_ACQR_COUNTRY_CODE: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "cd3231e7d4",
+   "op": "LIT",
+   "line": 380,
+   "before": "f105_PA_MERCHANT_ID = \"               \";",
+   "after": "f105_PA_MERCHANT_ID = \"X              \";",
+   "verdict": "equivalent",
+   "reason": "initial f105_PA_MERCHANT_ID: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "eefc88e1bc",
+   "op": "LIT",
+   "line": 381,
+   "before": "f106_PA_MERCHANT_NAME = \"                      \";",
+   "after": "f106_PA_MERCHANT_NAME = \"X                     \";",
+   "verdict": "equivalent",
+   "reason": "initial f106_PA_MERCHANT_NAME: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "aa16227e1e",
+   "op": "LIT",
+   "line": 382,
+   "before": "f107_PA_MERCHANT_CITY = \"             \";",
+   "after": "f107_PA_MERCHANT_CITY = \"X            \";",
+   "verdict": "equivalent",
+   "reason": "initial f107_PA_MERCHANT_CITY: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "555677d13f",
+   "op": "LIT",
+   "line": 383,
+   "before": "f108_PA_MERCHANT_STATE = \"  \";",
+   "after": "f108_PA_MERCHANT_STATE = \"X \";",
+   "verdict": "equivalent",
+   "reason": "initial f108_PA_MERCHANT_STATE: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "9a041b0188",
+   "op": "LIT",
+   "line": 384,
+   "before": "f109_PA_MERCHANT_ZIP = \"         \";",
+   "after": "f109_PA_MERCHANT_ZIP = \"X        \";",
+   "verdict": "equivalent",
+   "reason": "initial f109_PA_MERCHANT_ZIP: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "c100dcf859",
+   "op": "LIT",
+   "line": 385,
+   "before": "f110_PA_TRANSACTION_ID = \"               \";",
+   "after": "f110_PA_TRANSACTION_ID = \"X              \";",
+   "verdict": "equivalent",
+   "reason": "initial f110_PA_TRANSACTION_ID: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "d520e1f6b9",
+   "op": "LIT",
+   "line": 386,
+   "before": "f111_PA_MATCH_STATUS = \" \";",
+   "after": "f111_PA_MATCH_STATUS = \"X\";",
+   "verdict": "equivalent",
+   "reason": "initial f111_PA_MATCH_STATUS: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "de96e884b7",
+   "op": "LIT",
+   "line": 387,
+   "before": "f112_PA_AUTH_FRAUD = \" \";",
+   "after": "f112_PA_AUTH_FRAUD = \"X\";",
+   "verdict": "equivalent",
+   "reason": "initial f112_PA_AUTH_FRAUD: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "db8b7ddca4",
+   "op": "LIT",
+   "line": 388,
+   "before": "f113_PA_FRAUD_RPT_DATE = \"        \";",
+   "after": "f113_PA_FRAUD_RPT_DATE = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "initial f113_PA_FRAUD_RPT_DATE: the first pack_f85 (line 618) is followed at once by the group MOVE of CHILD-SEG-REC over all 200 bytes and unpack_f85 reassigns the field, so the initial literal never reaches an output",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
    ]
   },
   {
@@ -2681,6 +3357,19 @@
    ]
   },
   {
+   "id": "d6fbfb718a",
+   "op": "LIT",
+   "line": 500,
+   "before": "if ((f27_WS_INFIL1_STATUS.equals(\"  \") || f27_WS_INFIL1_STATUS.equals(\"00\"))) {",
+   "after": "if ((f27_WS_INFIL1_STATUS.equals(\"X \") || f27_WS_INFIL1_STATUS.equals(\"00\"))) {",
+   "verdict": "equivalent",
+   "reason": "line 500: WS-INFIL1-STATUS is set by the runtime to a two-digit file status after every OPEN, READ and CLOSE, never to spaces or 'X ', so the spaces alternative of this IF is never the true one",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "65cfc80ef3",
    "op": "LIT",
    "line": 502,
@@ -2761,6 +3450,19 @@
    ]
   },
   {
+   "id": "f02a005617",
+   "op": "LIT",
+   "line": 512,
+   "before": "if ((f28_WS_INFIL2_STATUS.equals(\"  \") || f28_WS_INFIL2_STATUS.equals(\"00\"))) {",
+   "after": "if ((f28_WS_INFIL2_STATUS.equals(\"X \") || f28_WS_INFIL2_STATUS.equals(\"00\"))) {",
+   "verdict": "equivalent",
+   "reason": "line 512: WS-INFIL2-STATUS is set by the runtime to a two-digit file status after every OPEN, READ and CLOSE, never to spaces or 'X ', so the spaces alternative of this IF is never the true one",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "acfc2b800f",
    "op": "CON",
    "line": 513,
@@ -2798,6 +3500,19 @@
     "root-isrt-dup-first",
     "root-isrt-dup-later",
     "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "f132722b64",
+   "op": "LIT",
+   "line": 536,
+   "before": "if ((f27_WS_INFIL1_STATUS.equals(\"  \") || f27_WS_INFIL1_STATUS.equals(\"00\"))) {",
+   "after": "if ((f27_WS_INFIL1_STATUS.equals(\"X \") || f27_WS_INFIL1_STATUS.equals(\"00\"))) {",
+   "verdict": "equivalent",
+   "reason": "line 536: WS-INFIL1-STATUS is set by the runtime to a two-digit file status after every OPEN, READ and CLOSE, never to spaces or 'X ', so the spaces alternative of this IF is never the true one",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
    ]
   },
   {
@@ -2853,6 +3568,19 @@
    ]
   },
   {
+   "id": "f3ff8d4bb4",
+   "op": "DEL",
+   "line": 565,
+   "before": "pack_f71_PENDING_AUTH_SUMMARY();",
+   "after": "/* pack_f71_PENDING_AUTH_SUMMARY(); */",
+   "verdict": "equivalent",
+   "reason": "pack_f71 before the root ISRT: unpack_f71 at line 540 has just read every field from the moved INFIL1-REC bytes, so writing them back leaves the segment identical",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "fd73f07600",
    "op": "CON",
    "line": 580,
@@ -2905,6 +3633,19 @@
    ]
   },
   {
+   "id": "1b4ace4c0b",
+   "op": "LIT",
+   "line": 609,
+   "before": "if ((f28_WS_INFIL2_STATUS.equals(\"  \") || f28_WS_INFIL2_STATUS.equals(\"00\"))) {",
+   "after": "if ((f28_WS_INFIL2_STATUS.equals(\"X \") || f28_WS_INFIL2_STATUS.equals(\"00\"))) {",
+   "verdict": "equivalent",
+   "reason": "line 609: WS-INFIL2-STATUS is set by the runtime to a two-digit file status after every OPEN, READ and CLOSE, never to spaces or 'X ', so the spaces alternative of this IF is never the true one",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
    "id": "a8a54344ad",
    "op": "DEL",
    "line": 618,
@@ -2914,6 +3655,84 @@
    "reason": "every pack_f85_PENDING_AUTH_DETAILS() is followed at once by a MOVE that writes all 200 bytes of the group from a sender that does not read them (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c0be53b76a",
+   "op": "DEL",
+   "line": 649,
+   "before": "pack_f71_PENDING_AUTH_SUMMARY();",
+   "after": "/* pack_f71_PENDING_AUTH_SUMMARY(); */",
+   "verdict": "equivalent",
+   "reason": "pack_f71 before the root GU: the area is the GU's receiving area, replaced on success; a failed GU abends without writing or printing it",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "23cc44de7d",
+   "op": "DEL",
+   "line": 653,
+   "before": "unpack_f71_PENDING_AUTH_SUMMARY();",
+   "after": "/* unpack_f71_PENDING_AUTH_SUMMARY(); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f71 after the root GU: the summary fields are only written back into the area, which the next GU replaces and no insert or DISPLAY reads in the child phase",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "cfe76eb9e8",
+   "op": "DEL",
+   "line": 692,
+   "before": "pack_f85_PENDING_AUTH_DETAILS();",
+   "after": "/* pack_f85_PENDING_AUTH_DETAILS(); */",
+   "verdict": "equivalent",
+   "reason": "pack_f85 before the child ISRT: the storage was filled by the group MOVE and unpacked at line 620 with nothing changed since, so the ISRT sees the same 200 bytes",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "ce1ab80295",
+   "op": "DEL",
+   "line": 695,
+   "before": "unpack_f85_PENDING_AUTH_DETAILS();",
+   "after": "/* unpack_f85_PENDING_AUTH_DETAILS(); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f85 after the child ISRT: ISRT leaves its I/O area unchanged, and the next pack_f85 is overwritten by the group MOVE, so the fields are never used again",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "02ad4ebbd9",
+   "op": "LIT",
+   "line": 732,
+   "before": "if ((f27_WS_INFIL1_STATUS.equals(\"  \") || f27_WS_INFIL1_STATUS.equals(\"00\"))) {",
+   "after": "if ((f27_WS_INFIL1_STATUS.equals(\"X \") || f27_WS_INFIL1_STATUS.equals(\"00\"))) {",
+   "verdict": "equivalent",
+   "reason": "line 732: WS-INFIL1-STATUS is set by the runtime to a two-digit file status after every OPEN, READ and CLOSE, never to spaces or 'X ', so the spaces alternative of this IF is never the true one",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "73263e1ec4",
+   "op": "LIT",
+   "line": 742,
+   "before": "if ((f28_WS_INFIL2_STATUS.equals(\"  \") || f28_WS_INFIL2_STATUS.equals(\"00\"))) {",
+   "after": "if ((f28_WS_INFIL2_STATUS.equals(\"X \") || f28_WS_INFIL2_STATUS.equals(\"00\"))) {",
+   "verdict": "equivalent",
+   "reason": "line 742: WS-INFIL2-STATUS is set by the runtime to a two-digit file status after every OPEN, READ and CLOSE, never to spaces or 'X ', so the spaces alternative of this IF is never the true one",
+   "tried": [
+    "full-width-child-segments",
+    "second-child-isrt-ii"
    ]
   }
  ]

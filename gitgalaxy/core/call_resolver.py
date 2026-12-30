@@ -91,6 +91,8 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
 INIT_LIST_QUALIFIER = "<init>"
+# #10711: the qualifier the detector gives a bare Solidity `Name(x)` written without `new`: a cast if `Name` is a class
+CAST_QUALIFIER = "<cast>"
 # #10702: languages whose `Mod.f` qualifier names a module by its file's stem, with no import statement needed.
 _MODULE_PATH_LANGS = frozenset({"ocaml"})
 # #10700: an Elixir module name's CamelCase seam (`MyApp` -> `my_app`), to read the file stem it lives in.
@@ -5169,7 +5171,10 @@ def resolve_calls(
                 options: list[str | None] = list(quals.get(callee) or []) or [None]
                 # #6266: a C++ constructor's bare initializer-list entry is a call only to a base class
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
-                options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
+                cast_only = kind == "call" and bool(options) and all(q == CAST_QUALIFIER for q in options)
+                options = list(
+                    dict.fromkeys(None if q in (INIT_LIST_QUALIFIER, CAST_QUALIFIER) else q for q in options)
+                )
                 if kind == "call" and lang in ("javascript", "typescript"):
 
                     def declares(cls: str, g: str = group, lg: str = lang) -> bool:
@@ -5698,6 +5703,12 @@ def resolve_calls(
                     )
                     if ctor is not None:
                         cls, dst = dst, ctor
+                if cast_only and (
+                    (bucket is not None and any(d.kind == "class" for d in bucket.defs))
+                    or (dst is not None and dst.kind == "class")
+                ):
+                    recursive.append(callee)  # #10711: `Helper(a)` converts an address to the contract type: no call
+                    continue
                 if kind == "ctor" and (cls is None or dst is None):
                     continue  # not a repository class with a constructor of its own: no unit runs that we know
                 if lang == "powershell" and dst is not None and dst.kind == "class":
@@ -6026,8 +6037,9 @@ def resolve_calls(
                     (func.get("calls_out_arg_types") or {}).pop(gone, None)
             # the marker is for this pass only: a kept base-class entry reads as the plain call it is
             for callee_quals in qualifier_map.values():
-                if INIT_LIST_QUALIFIER in callee_quals:
-                    callee_quals[:] = list(dict.fromkeys("" if q == INIT_LIST_QUALIFIER else q for q in callee_quals))
+                if INIT_LIST_QUALIFIER in callee_quals or CAST_QUALIFIER in callee_quals:
+                    marks = (INIT_LIST_QUALIFIER, CAST_QUALIFIER)
+                    callee_quals[:] = list(dict.fromkeys("" if q in marks else q for q in callee_quals))
 
     _attach_c_dispatch(parsed_files, sites)
     by_resolution: Counter[str] = Counter()

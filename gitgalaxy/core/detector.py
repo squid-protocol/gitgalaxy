@@ -38,6 +38,7 @@ from gitgalaxy.core.c_module_text import C_MODULE_LANGS, c_module_text
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
+    CAST_QUALIFIER,
     C_MACRO_NAMED_SHAPE,
     C_STATIC_SHAPE,
     CONVERSION_CALL_QUALIFIER,
@@ -5342,6 +5343,10 @@ def _cpp_data_member_names(body: str) -> frozenset[str]:
                 if found and (n or len(decl.split()) > 1 or "*" in decl or "&" in decl):
                     names.add(found.group(1))
     return frozenset(names)
+
+
+# #10711: `new Helper(` creates a contract; any other `Helper(` of a contract type is a cast
+_SOLIDITY_NEW_BEFORE_RE = re.compile(r"\bnew[ \t\r\n]{1,8}\Z")
 
 
 def _solidity_ctor_header_span(text: str) -> tuple[int, int] | None:
@@ -15020,9 +15025,7 @@ class StructuralExtractor:
             sat["references_to"] = refs_to
             sat["references_qualifiers"] = ref_quals
 
-    def _add_ruby_module_calls(
-        self, code: str, sats: list[FunctionNode], rules: dict[str, Any], offset: int
-    ) -> None:
+    def _add_ruby_module_calls(self, code: str, sats: list[FunctionNode], rules: dict[str, Any], offset: int) -> None:
         """#11127: a `class` / `module` body runs at load, and Mode D's loose-code bucket holds only depth 0.
 
         The module pass reads all code outside the units, a superset of that bucket, so its calls replace the
@@ -18669,8 +18672,17 @@ class StructuralExtractor:
                         )
                     if marked == "<expr>" and self.primary_lang_id == "php":
                         marked = php_new_receiver(safe_block, callee_pos) or marked  # `(new X())->f()`
-                    if marked not in seen:
-                        seen.append(marked)
+                    written = marked
+                    if (
+                        self.primary_lang_id == "solidity"
+                        and not marked
+                        and not is_decl
+                        and callee[:1].isupper()
+                        and not _SOLIDITY_NEW_BEFORE_RE.search(safe_block, max(0, callee_pos - 16), callee_pos)
+                    ):
+                        written = CAST_QUALIFIER  # #10711: the resolver drops it when `callee` is a repo class
+                    if written not in seen:
+                        seen.append(written)
                     if not is_decl:
                         if not marked:
                             bare_invoked.add(callee)

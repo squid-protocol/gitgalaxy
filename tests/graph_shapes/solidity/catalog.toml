@@ -341,10 +341,8 @@ id = "CALL-SOL-010"
 kind = "call"
 title = "call on a cast to a contract type"
 shape = "call:member+in-function+receiver-chained"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
-observed = ["contracts/Main.sol:go -> contracts/Helper.sol:Helper", "contracts/Main.sol:go -> contracts/Helper.sol:run"]
 [case.files]
 "contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go(address a) public {\n        Helper(a).run();\n    }\n}\n"
 "contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
@@ -505,10 +503,8 @@ id = "CALL-SOL-025"
 kind = "call"
 title = "struct constructor is no function call"
 shape = "call:type-named+in-function"
-status = "gap"
-issue = 11125  # struct is now a class_start symbol (#11125), so the engine draws an edge to it
+status = "supported"
 expect = []
-observed = ["contracts/Main.sol:go -> contracts/Main.sol:Point"]
 [case.files]
 "contracts/Main.sol" = "contract Main {\n    struct Point { uint x; }\n\n    function go() public {\n        Point(1);\n    }\n}\n"
 

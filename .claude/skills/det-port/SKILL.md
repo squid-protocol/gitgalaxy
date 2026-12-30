@@ -544,3 +544,25 @@ A translator fix is never a hand edit of a port.
   gate fails (#11804).
 - An equivalence harness step runs under `ulimit -f` (4 GiB by default, `STEP_FILE_LIMIT_KB` in
   `tests/tools/equivalence_common.py`): a very large output is silently truncated and shows as exit 153 (#12417).
+- `equivalence.py run --case-file` accepts absolute dataset input paths. Batch outputs land at `<keep>/cobol/<DD>.out`,
+  CICS post-task files at `<keep>/cobol/scenarios/<sc>/files/<DSN>` (#11538). `run --keep` needs a fresh directory,
+  else `FileExistsError` (#12405).
+- `proof_sweep.py --cases` takes one comma-separated list, not repeated or space-separated names (#11753).
+- In a composite (`segments`) case the top-level keys of `shape` are the parts, not the DTO's properties: test
+  membership with `_leaves(shape)` (#11954).
+- `equivalence_cics_compare._same` treats null as an empty string. Where the Java value is all the caller gets back,
+  test for null itself (#12050).
+- cobolrt `Field.java` must compile with the storage classes alone (`tests/cobol_mainframe/test_ims_tm_i7.py`): no
+  Codec or CobolProfile reference. `pr_gates --ratchets` does not run that test (#12241).
+- `db2 update db cfg ... immediate` needs a connection to that database, else the value stays pending while it is
+  active (#12257). A case that fails only beside others may share a resource it never locked: check which database
+  each process's `_clp` uses before blaming load (#12257).
+- A measuring tool that forges from `load_galaxy_ir` must set `ir.source_root`, or it reports refusals the production
+  path does not have (#12282).
+- An in-stream `xxxxCNTL` deck is in `job_sysin` only, not in the step's `job_dds`: look it up in the batch forge's
+  sysin map (#12373).
+- IDCAMS job-step inputs are fixed-block bytes (no newlines) and other steps take text lines, so a shared input needs
+  both files. The IDCAMS model orders KSDS keys as ASCII (register D1): use keys that order the same in EBCDIC (#12405).
+- A job case with `restart` counts skipped steps as proven, and `s2_job_proofs.py` reads it so, though a skipped step's
+  program is not compared in that run (#12461). Its `restart` must carry the JCL's checkid when the JCL states one, or
+  the step reads as proven (#12471).

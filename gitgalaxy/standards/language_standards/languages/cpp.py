@@ -1250,8 +1250,16 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.>\w])(?<!\w::)(?:socket|bind|accept4?)[ \t]*\((?:[^,;(){}]{1,80},){2}|(?<![.>\w])(?<!\w::)send[ \t]*\((?:[^,;{}]{1,80},){3}[ \t\n]{0,40}(?:0|MSG_|\w{0,20}[fF]lags)"
             r"|\b(?:dbus_connection_send(?:_with_reply(?:_and_block)?)?|dbus_bus_get(?:_private)?)[ \t]*\("
             r"|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
-            r"|(?:\.|->)(?:async_)?send_to[ \t]*\(|\bnew[ \t]+QLocal(?:Server|Socket)\b|\bQLocal(?:Server|Socket)[ \t]+\w{1,60}[ \t]*[;({]"
+            r"|(?:\.|->)(?:async_)?send_to[ \t]*\(|\bnew[ \t]+Q(?:Local(?:Server|Socket)|Tcp(?:Server|Socket)|UdpSocket)\b|\bQ(?:Local(?:Server|Socket)|Tcp(?:Server|Socket)|UdpSocket)[ \t]+\w{1,60}[ \t]*[;({]"
             r"|\bQDBus(?:Interface[ \t]+\w{1,60}[ \t]*[({]|Connection::(?:session|system)Bus[ \t]*\()|\benv->Call(?:Static|Nonvirtual)?[A-Z][a-z]{2,7}Method[AV]?[ \t]*\("
+            # RPC clients, a foreign call or library load, a spawned process, message-library sockets. A `*` or return type before the name is a prototype.
+            r"|(?<![.>\w*])(?<!int )(?<!void )(?:clnt_create(?:_timed)?|clnt_call|svc_create|svc_register|ffi_call|dlm?open|dlsym|LoadLibrary(?:Ex)?[AW]?"
+            r"|GetProcAddress|posix_spawnp?|zmq_socket|zmq_(?:msg_)?send|nn_socket|nn_send|ConnectNamedPipe)[ \t]*\("
+            # Cap'n Proto, gRPC's server start and stub, an Asio or ZeroMQ socket constructed, and C linkage (not a header's `#ifdef __cplusplus` wrapper).
+            r"|\bcapnp::EzRpc(?:Client|Server)(?:[ \t]+\w{1,60})?[ \t]*>?[ \t]*[({]|(?:\.|->)BuildAndStart[ \t]*\("
+            r"|(?:=|[(,{]|\breturn\b)[ \t]*(?:\w{1,60}::){1,5}NewStub[ \t]*\("
+            r"|\b(?:asio::(?:ip::(?:tcp|udp)|local::(?:stream|datagram)_protocol)::(?:socket|acceptor)|zmq::socket_t)[ \t]+\w{1,60}[ \t]*[({]"
+            r"|\bextern[ \t]+\"C\"(?![ \t\r\n]{0,10}(?:\{[ \t\r\n]{0,10})?#)"
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- same file-I/O reasoning as c.

@@ -3844,7 +3844,7 @@
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 7.069
     },
     "python/micropython_usb_tls": {
-      "python/micropython_usb_tls/ssl_verify_callback.py": 5.903,
+      "python/micropython_usb_tls/ssl_verify_callback.py": 6.243,
       "python/micropython_usb_tls/tls_dtls.py": 5.833,
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": 6.46
     },

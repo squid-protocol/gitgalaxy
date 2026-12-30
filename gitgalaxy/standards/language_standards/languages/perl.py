@@ -882,8 +882,8 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             # #12202: the `lock` builtin and method, condition variables, `flock`, mutex guard methods and a semaphore's up / down (by the receiver's
             # name for the plain `up` / `down`). `use threads::shared` and `Thread::Semaphore->new` import or create, no site.
-            r"(?<![$@%&{\w:-])(?<!sub )lock\b(?![ \t]*(?:=>|\}))"
-            r"|(?<![$@%&>\w-])(?:cond_(?:wait|timedwait|signal|broadcast)|flock)\b(?=[ \t]*[($@\\])"
+            r"(?<![$@%&{\w:-])(?<!sub )lock(?!\w|[ \t]*(?:=>|\}))"
+            r"|(?<![$@%&>\w-])(?:cond_(?:wait|timedwait|signal|broadcast)|flock)(?=[ \t]*[($@\\])"
             r"|->[ \t]*(?:down_nb|down_force|down_timed|synchronize|lock_exclusive|lock_shared|lock_ex|unlock)\b"
             r"|\$\w{0,40}[Ss]em(?:aphore)?(?:s)?\w{0,40}(?:(?:->)?[\[{][^\]}\n]{0,60}[\]}])?->[ \t]*(?:down|up)\b"
         ),

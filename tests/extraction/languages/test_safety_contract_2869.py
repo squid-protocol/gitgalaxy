@@ -265,6 +265,13 @@ PAYLOADS = [
     "instanceof " * 20000,
     "runCatching " * 20000,
     "lock screen " * 20000,
+    "Err(" + "(" * 40000,
+    "Err(a) if " + "x " * 40000,
+    "Err(" + "a(b) " * 20000,
+    ".checked_" + "a" * 100000,
+    "math " + " " * 50000 + ".",
+    ".TryParse<" + "a" * 100000,
+    "UnhandledException" + " " * 100000,
     "pcall(" * 20000,
 ]
 
@@ -295,6 +302,116 @@ def test_safety_deliberate_duals_never_fire_safety(lang, text, dual_signal):
     assert not hits, f"{lang}: safety fired on the verified {dual_signal or 'other-owner'} dual {text!r}: {hits!r}"
     if dual_signal is not None:
         assert _rule(lang, dual_signal).search(text), f"{lang}: expected {dual_signal!r} to own {text!r}"
+
+
+# #12186 (keyword depth V4): each form is exactly one hit; each lookalike is none.
+_FORMS_12186: dict[str, list[str]] = {
+    "python": [
+        "math.isfinite(x)",
+        "cmath.isnan(z)",
+        "isinf(x)",
+        "sys.excepthook = h",
+        "threading.excepthook = h",
+        "sys.unraisablehook = h",
+        "loop.set_exception_handler(h)",
+        "sys.setrecursionlimit(9)",
+        "M.model_validate(d)",
+        "M.model_validate_json(s)",
+    ],
+    "embedded_python": [
+        "math.isnan(x)",
+        "loop.set_exception_handler(h)",
+    ],
+    "java": [
+        "f.exceptionally(e -> 0)",
+        "f\n  .exceptionallyCompose(e -> g)",
+        "opt.orElseThrow(() -> new X())",
+        "opt.orElseThrow(X::new)",
+        "Math.addExact(a, b)",
+        "StrictMath.toIntExact(a)",
+        "Double.isNaN(d)",
+        "s.filter(Double::isFinite)",
+    ],
+    "go": [
+        "math.IsNaN(x)",
+        "math.IsInf(x, 0)",
+        "r.Body = http.MaxBytesReader(w, r.Body, 1)",
+        "io.LimitReader(r, 9)",
+        "cmp.Or(a, b)",
+        "cmp.Or[string](a, b)",
+    ],
+    "rust": [
+        "    Err(e) => log(e),",
+        "Err(Error::Io(ref e)) if e.kind() == K => x",
+        "Err(_) | Ok(0) => y",
+        "Some(Err(e)) => z",
+        "r.inspect_err(|e| l(e))",
+        "a.checked_add(b)",
+        "u64::saturating_sub(a, b)",
+        "u32::try_from(n)",
+        "x.try_into()?",
+        "xs.map(u8::try_from).collect()",
+        "v.is_finite()",
+        "x.is_nan()",
+    ],
+    "csharp": [
+        "int.TryParse(s, out var n)",
+        "d.TryGetValue(k, out v)",
+        "x.GetValueOrDefault(0)",
+        "var a = items?[0];",
+        "double.IsNaN(d)",
+        "AppDomain.CurrentDomain.UnhandledException += H;",
+        "TaskScheduler.UnobservedTaskException += H;",
+    ],
+}
+_LOOKALIKES_12186: dict[str, list[str]] = {
+    "python": [
+        "np.isnan(x)",
+        "def isfinite(x):",
+        "def setrecursionlimit(n):",
+        "if sys.excepthook == h:",
+        "def model_validate(self):",
+    ],
+    "embedded_python": [
+        "def isnan(x):",
+    ],
+    "java": [
+        "opt.orElseThrow()",
+        "opt.orElseThrow( )",
+        "Math.max(a, b)",
+        "Double.parseDouble(s)",
+    ],
+    "go": [
+        "func IsNaN(f float64) bool",
+        "io.Reader",
+    ],
+    "rust": [
+        "return Err(e);",
+        "Err(Error::new(1))",
+        "fn try_from(v: u8) -> Self",
+        "fn checked_add(self) {}",
+        "impl TryFrom<u8> for X {",
+        "Ok(v) => Err(v),",
+    ],
+    "csharp": [
+        "int?[] a;",
+        "public static bool TryParse(string s)",
+        "var n = new string?[5];",
+        "int? x = 1;",
+    ],
+}
+
+
+@pytest.mark.parametrize("lang,text", [(lang, t) for lang, forms in _FORMS_12186.items() for t in forms])
+def test_safety_common_forms_are_one_hit_12186(lang, text):
+    hits = [m.group(0) for m in _rule(lang).finditer(text)]
+    assert len(hits) == 1, f"{lang}: expected one hit in {text!r}, got {hits!r}"
+
+
+@pytest.mark.parametrize("lang,text", [(lang, t) for lang, forms in _LOOKALIKES_12186.items() for t in forms])
+def test_safety_lookalikes_stay_out_12186(lang, text):
+    hits = [m.group(0) for m in _rule(lang).finditer(text)]
+    assert not hits, f"{lang}: safety matched {hits!r} in {text!r}"
 
 
 def test_safety_markdown_has_no_rule():

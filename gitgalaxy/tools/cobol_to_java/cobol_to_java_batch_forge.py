@@ -195,7 +195,6 @@ class Step:
     lowered_note: str = ""  # where its record length came from
     # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
     ice043a: str = ""  # IBM ends the DFSORT step (ICE043A, #8886; ICE222A, #12139): the message it is ended with
-    outfil_ended: bool = False  # #12139: the end is ICE222A's, whose DDs get their normal dispositions
     lowered_path: str = ""  # its resource, set once the job's class is named
     copy_dds: tuple[str, str] | None = None  # #4268: the (input, output) DDs of an IDCAMS REPRO copy
     idcams_deck: str | None = (
@@ -1324,7 +1323,7 @@ class BatchForge:
         stated = {d["dd"]: int(d["lrecl"]) for d in st.dds
                   if d.get("dsn") and d.get("lrecl") and str(d.get("recfm") or "").upper().startswith("F")}  # fmt: skip
         if stop := dfsort.outfil_stop(decks[0], decks[1], stated):  # #12139: IBM ends the step before it reads a record
-            st.ice043a, st.outfil_ended = stop, True
+            st.ice043a = stop
             return None
         try:
             ctl = dfsort.parse(*decks)
@@ -2208,10 +2207,9 @@ class BatchForge:
         if st.key:
             return f"steps.program({head}, () -> {self._var(st.key)}.runBatch({dds}, {_jstr(st.parm)}))"
         if st.ice043a:  # #8886: IBM's ICE043A termination, not a run of the sort
-            # #12139: after ICE222A the step ends normally (RC 16, no abend), so its DDs' normal dispositions apply.
-            # ICE043A keeps none: the CREASTMT proof's COBOL side writes no SORTOUT for it (#8886)
-            kept = f", {dds}" if st.outfil_ended else ""
-            return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')}{kept})"
+            # #12139: the step ends normally (RC 16, no abend), ICE043A and ICE222A alike, so its DDs' normal
+            # dispositions apply: a NEW,CATLG SORTOUT is left catalogued and empty
+            return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')}, {dds})"
         if st.sort_service:  # #4268: the lowered SORT / MERGE, det-translated, on the step's DDs
             return f"steps.program({head}, () -> {self._sort_var(st)}.runBatch({dds}, null))"
         # #10493: no data effect, so RC 0 and a log of what was not done; a step refused after its deck was read is not
@@ -4541,7 +4539,7 @@ public class JclSteps {
         return ended(name, jcl, jobCond, cond, ifCond, rc, why, List.of());
     }
 
-    /** The same, for a step IBM ends after it allocated `dds` and before it wrote a record (ICE222A). */
+    /** The same, for a step IBM ends after it allocated `dds` and before it wrote a record (ICE043A, ICE222A). */
     public Tasklet ended(String name, String jcl, String jobCond, String cond, String ifCond, int rc, String why,
             List<Dd> dds) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {

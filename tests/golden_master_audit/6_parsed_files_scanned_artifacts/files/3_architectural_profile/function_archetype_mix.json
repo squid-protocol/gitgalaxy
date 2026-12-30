@@ -4535,9 +4535,9 @@
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 4,
         "Compute Cores": 4,
-        "Defensive Guards": 76,
-        "Encapsulated Accessors": 56,
-        "Generic / Templated Code": 45,
+        "Defensive Guards": 79,
+        "Encapsulated Accessors": 55,
+        "Generic / Templated Code": 43,
         "Many-Argument Workhorses": 14,
         "Parameter Forwarders": 4,
         "State Mutators": 9,
@@ -4588,10 +4588,10 @@
       "csharp/roslyn/Workspace.cs": {
         "Annotated / Decorated Methods": 1,
         "Callbacks & Closures": 24,
-        "Defensive Guards": 27,
+        "Defensive Guards": 29,
         "Encapsulated Accessors": 66,
         "Generic / Templated Code": 9,
-        "Many-Argument Workhorses": 12,
+        "Many-Argument Workhorses": 10,
         "State Mutators": 7
       }
     },
@@ -4622,9 +4622,9 @@
         "State Mutators": 6
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": {
-        "Defensive Guards": 5,
+        "Defensive Guards": 10,
         "Generic / Templated Code": 21,
-        "Many-Argument Workhorses": 8,
+        "Many-Argument Workhorses": 3,
         "State Mutators": 1,
         "Type Conversions": 1
       },
@@ -6075,8 +6075,8 @@
       },
       "go/core/server.go": {
         "Compute Cores": 37,
-        "Defensive Guards": 20,
-        "Many-Argument Workhorses": 18,
+        "Defensive Guards": 21,
+        "Many-Argument Workhorses": 17,
         "Parameter Forwarders": 40,
         "State Mutators": 33,
         "Type Conversions": 13
@@ -12066,9 +12066,9 @@
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 1,
-        "Defensive Guards": 11,
+        "Defensive Guards": 12,
         "Parameter Forwarders": 4,
-        "Test Methods": 11,
+        "Test Methods": 10,
         "Type Conversions": 1
       },
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": {
@@ -12750,8 +12750,8 @@
       "python/numpy/_linalg.py": {
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 1,
-        "Defensive Guards": 4,
-        "Encapsulated Accessors": 42,
+        "Defensive Guards": 5,
+        "Encapsulated Accessors": 41,
         "Many-Argument Workhorses": 30,
         "Parameter Forwarders": 1
       },
@@ -13446,11 +13446,12 @@
       "rust/bevy/bevy_ecs_macros.rs": {
         "Annotated / Decorated Methods": 9,
         "Callbacks & Closures": 4,
+        "Defensive Guards": 1,
         "Encapsulated Accessors": 1,
         "Generic / Templated Code": 12,
         "Parameter Forwarders": 2,
         "State Mutators": 2,
-        "Type Conversions": 4
+        "Type Conversions": 3
       },
       "rust/bevy/bevy_ecs_query.rs": {
         "Callbacks & Closures": 3,
@@ -13469,9 +13470,9 @@
         "Annotated / Decorated Methods": 34,
         "Callbacks & Closures": 14,
         "Compute Cores": 1,
-        "Defensive Guards": 7,
+        "Defensive Guards": 9,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 111,
+        "Generic / Templated Code": 109,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 10,
@@ -13547,7 +13548,8 @@
       "rust/serde/LICENSE-MIT": {},
       "rust/serde/serde_core_de_impls.rs": {
         "Callbacks & Closures": 1,
-        "Generic / Templated Code": 134,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 133,
         "Parameter Forwarders": 43,
         "State Mutators": 2
       },
@@ -13686,11 +13688,11 @@
         "Test Methods": 12
       },
       "rust/tokio/tokio_mpsc_bounded.rs": {
-        "Annotated / Decorated Methods": 4,
+        "Annotated / Decorated Methods": 3,
         "Callbacks & Closures": 5,
         "Compute Cores": 2,
-        "Defensive Guards": 1,
-        "Generic / Templated Code": 26,
+        "Defensive Guards": 8,
+        "Generic / Templated Code": 20,
         "Parameter Forwarders": 4,
         "State Mutators": 17
       },
@@ -13706,7 +13708,8 @@
       },
       "rust/tokio/tokio_udp.rs": {
         "Annotated / Decorated Methods": 3,
-        "Callbacks & Closures": 15,
+        "Callbacks & Closures": 13,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 44,
         "State Mutators": 6,
         "Type Conversions": 4
@@ -13738,31 +13741,30 @@
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 3,
         "Compute Cores": 1,
-        "Defensive Guards": 9,
+        "Defensive Guards": 10,
         "Generic / Templated Code": 18,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 36,
         "State Mutators": 11,
         "Test Methods": 3,
-        "Type Conversions": 24
+        "Type Conversions": 23
       },
       "rust/wasmtime/wasmtime_isle_parser.rs": {
         "Branch-Dense Kernels": 13,
         "Callbacks & Closures": 12,
         "Compute Cores": 5,
-        "Defensive Guards": 5,
+        "Defensive Guards": 6,
         "Generic / Templated Code": 15,
         "Many-Argument Workhorses": 4,
-        "State Mutators": 3,
-        "Type Conversions": 1
+        "State Mutators": 3
       },
       "rust/wasmtime/wasmtime_pulley_interp.rs": {
         "Annotated / Decorated Methods": 1,
         "Callbacks & Closures": 62,
         "Compute Cores": 2,
-        "Defensive Guards": 1,
+        "Defensive Guards": 11,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 469,
+        "Generic / Templated Code": 459,
         "Parameter Forwarders": 67,
         "State Mutators": 10,
         "Type Conversions": 36

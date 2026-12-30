@@ -1716,6 +1716,10 @@ def _run_included_hooks(
         parents[(group, "+" + module)] = {**prepended, **mixed}
 
 
+_PARENT_CTOR_WORDS = {"csharp": "base"}
+_CSHARP_INTERFACE_NAME = re.compile(r"I[A-Z][a-z]")
+
+
 def _expand_super_ctor(
     func: dict[str, Any],
     index: dict[tuple[str, str], "_Bucket"],
@@ -1726,8 +1730,8 @@ def _expand_super_ctor(
 ) -> None:
     """#3772: a constructor's `super(...)` becomes a call to its in-repo superclass's constructor.
 
-    The detector keeps `super` (with its argument counts) only in a constructor; here it is
-    replaced by the direct parent classes the scan knows. A parent outside the repo
+    C#'s word is `base` (#12187). The detector keeps the word (with its argument counts) only in a
+    constructor; here it is replaced by the direct parent classes the scan knows. A parent outside the repo
     (`Exception`) leaves no call. The counts move to the parent name for overload choice.
     """
     owner = func.get("parent_class_name") or _leaf(str(func.get("name") or ""))[1]
@@ -1737,10 +1741,18 @@ def _expand_super_ctor(
     # an `extends Base<T>` is recorded with its type arguments: `Base` names the class
     # (a header broken after `extends A` can leave `A implements` as one recorded name)
     named = sorted({_leaf(p.split("<")[0].split()[0])[0] for p in direct if p.strip()})
-    known = [p for p in named if _is_class(index, group, p, lang)]
+    # #12187: a C# base list also names interfaces (`I` + capital + small), which have no constructor
+    known = [
+        p
+        for p in named
+        if _is_class(index, group, p, lang) and not (lang == "csharp" and _CSHARP_INTERFACE_NAME.match(p))
+    ]
+    # #12187: `X<T, K> : X<T>` beside `X<T> : Y` merges both base lists under one name: no guess
+    if lang == "csharp" and len(known) > 1 and any(_key(p, lang) == okey for p in known):
+        known = []
     arities = func.setdefault("calls_out_arities", {})
     quals = func.setdefault("calls_out_qualifiers", {})
-    keyword = "super"
+    keyword = _PARENT_CTOR_WORDS.get(lang, "super")
     counts = arities.pop(keyword, None)
     quals.pop(keyword, None)
     calls = [c for c in func["calls_out_to"] if c != keyword]
@@ -4837,7 +4849,8 @@ def resolve_calls(
             # #3362: calls, then unconditional transfers (COBOL GO TO). A transfer
             # resolves by the same ladder (it names a unit the same way) but is
             # its own `kind`: it never counts toward the call-resolution rates.
-            if lang in OVERLOAD_LANGS and lang != "kotlin" and "super" in (func.get("calls_out_to") or []):
+            word = _PARENT_CTOR_WORDS.get(lang, "super")
+            if lang in OVERLOAD_LANGS and lang != "kotlin" and word in (func.get("calls_out_to") or []):
                 _expand_super_ctor(func, index, parents, group, lang, file_parents)
             proven: dict[str, Target] = {}
             if lang == "fortran":
@@ -5707,8 +5720,20 @@ def resolve_calls(
                 # choose leaves an ambiguous `overload` row (the first overload kept
                 # as the guess), which is never an edge
                 targets: list[tuple[str, _Definition | None]] = [(step, dst)]
+                delegated = (func.get("calls_out_arities") or {}).get(callee) or []
+                if lang == "kotlin" and callee == "constructor" and dst is not None and delegated:
+                    # #12187: `: this(..)` that fits no other secondary constructor reaches the primary one,
+                    # which is no unit of its own, so there is no edge to draw
+                    others = [
+                        d
+                        for d in _overloads(index, dst, group, lang)
+                        if not (d.path == src_path and d.line == caller_line)
+                    ]
+                    if not any(d.fits(int(n)) for d in others for n in delegated):
+                        targets = []
                 if (
-                    kind in ("call", "ctor")
+                    targets
+                    and kind in ("call", "ctor")
                     and lang in OVERLOAD_LANGS
                     and dst is not None
                     and dst.kind == "function"

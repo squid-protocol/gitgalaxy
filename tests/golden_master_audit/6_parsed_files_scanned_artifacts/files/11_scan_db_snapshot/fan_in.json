@@ -21475,7 +21475,7 @@
     },
     "csharp/roslyn": {
       "csharp/roslyn/CSharpCompilation.cs": {
-        "AbstractSymbolSearcher@5054": 0,
+        "AbstractSymbolSearcher@5054": 2,
         "AddCache@5207": 1,
         "AddDebugSourceDocumentsForChecksumDirectives@4014": 0,
         "AddEntryPointCandidates@2237": 1,
@@ -22543,7 +22543,7 @@
         "MaxInteger@556": 0
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": {
-        "CachingComparer@264": 2,
+        "CachingComparer@264": 3,
         "CachingComparerWithChild@293": 2,
         "Clone@183": 0,
         "Clone@91": 0,
@@ -22574,7 +22574,7 @@
         "Min@644": 0,
         "MoveNext@121": 0,
         "MoveNext@193": 0,
-        "OrderedIterator@16": 0,
+        "OrderedIterator@16": 1,
         "OrderedIterator@73": 1,
         "PartialQuickSort@372": 0,
         "PartialQuickSort@505": 0,
@@ -35388,7 +35388,7 @@
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": {
         "constructor@239": 0,
-        "constructor@244": 0,
+        "constructor@244": 1,
         "constructor@246": 0,
         "fun@103": 0,
         "fun@112": 0,
@@ -48732,7 +48732,7 @@
         "purge@323": 0,
         "purge_later@331": 0,
         "scope_for_strict_loading@138": 0,
-        "service@336": 1,
+        "service@336": 0,
         "service_headers_for_direct_upload@232": 0,
         "service_metadata@368": 0,
         "service_url_for_direct_upload@227": 0,
@@ -54899,7 +54899,7 @@
         "download@668": 0,
         "download@705": 0,
         "finishRequestsForDeinit@1347": 0,
-        "init@129": 0,
+        "init@129": 1,
         "init@197": 0,
         "perform@1156": 3,
         "performDataRequest@1186": 1,
@@ -54998,7 +54998,7 @@
         "flag@73": 0,
         "init@260": 0,
         "init@34": 0,
-        "init@36": 6,
+        "init@36": 7,
         "init@40": 0,
         "next@566": 1,
         "parse@624": 0,
@@ -55014,7 +55014,7 @@
         "<@117": 0,
         "forEach@105": 0,
         "formUnion@101": 3,
-        "init@73": 8,
+        "init@73": 10,
         "init@77": 0,
         "init@81": 0,
         "init@85": 0,
@@ -55080,7 +55080,7 @@
       "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": {
         "==@113": 0,
         "init@101": 0,
-        "init@75": 0,
+        "init@75": 1,
         "moveReaderIndex@89": 0
       },
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": {
@@ -55174,7 +55174,7 @@
         "boot@247": 0,
         "execute@203": 0,
         "init@126": 0,
-        "init@138": 1,
+        "init@138": 2,
         "init@54": 0,
         "init@77": 0,
         "insertOrReturn@350": 1,
@@ -55197,7 +55197,7 @@
       },
       "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": {
         "init?@51": 0,
-        "init@160": 0,
+        "init@160": 1,
         "init@184": 0,
         "init@238": 0,
         "init@242": 0,

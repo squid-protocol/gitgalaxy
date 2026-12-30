@@ -158,6 +158,11 @@ _PY_BYTES_TEXT = (
 )
 
 
+# #12186: the `safety` forms python and its embedded twin share. Non-finite checks, `math.` / `cmath.` qualified or
+# import-bound (never `np.isnan`, never a `def`), and asyncio's installed loop failure handler.
+_PY_NONFINITE = r"(?:\bc?math\s*\.\s*|(?<![.\w])(?<!def ))(?:isfinite|isnan|isinf)\s*\("
+_PY_EXC_HANDLER = r"\.\s*set_exception_handler\s*\("
+
 # The `high_risk_execution` arms, shared with embedded_python (#12189).
 # A receiver named for a process: `proc`, `child2`, `process_handle`, `proc_obj`.
 _PY_PROC_NAME = r"(?:[pP]roc(?:ess)?|[cC]hild)\d{0,3}(?:_?(?:[hH]andle|[oO]bj))?"
@@ -440,6 +445,14 @@ DEFINITION: dict[str, Any] = {
         # `signal.signal(SIGTERM, h)` is not one (owner ruling 2026-11-29).
         "safety": re.compile(
             r"\b(try|assert|isinstance|issubclass|hasattr|BaseModel)\b"
+            # #12186: non-finite checks, installed failure hooks, the recursion guard and Pydantic's validating calls.
+            r"|"
+            + _PY_NONFINITE
+            + "|"
+            + _PY_EXC_HANDLER
+            + r"|\b(?:sys|threading)\s*\.\s*(?:excepthook|unraisablehook)\s*=(?!=)"
+            r"|(?<!def )\bsetrecursionlimit\s*\("
+            r"|\.\s*model_validate(?:_json|_strings)?\s*\("
             r"|\bfaulthandler\s*\.\s*(?:enable|dump_traceback_later)\s*\("
             r"|\bsignal\s*\.\s*(?:alarm\s*\(\s*[1-9A-Za-z_]|setitimer\s*\(\s*(?:signal\s*\.\s*)?ITIMER_REAL\b)"
             r"|\bexcept\*?\s+(?!(?:Base)?Exception\b)[" + ID_START + r"][" + ID_CONTINUE + r"]*"

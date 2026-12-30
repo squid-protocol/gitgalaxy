@@ -171,7 +171,7 @@ class TestZeroDependencyMode(unittest.TestCase):
         # Create a physically corrupted YAML file
         fd, temp_yaml_path = tempfile.mkstemp(suffix=".yaml")
         with os.fdopen(fd, "w") as f:
-            f.write("galaxyscope:\n  max-risk-exposure: [Unclosed Array\n  fail-on-secrets: ???")
+            f.write("galaxyscope:\n  max-systemic-threat: [Unclosed Array\n  fail-on-secrets: ???")
 
         config_file_data = {}
         try:
@@ -210,7 +210,7 @@ class TestZeroDependencyMode(unittest.TestCase):
         c: &c [*b,*b,*b,*b,*b,*b,*b,*b,*b]
         d: &d [*c,*c,*c,*c,*c,*c,*c,*c,*c]
         galaxyscope:
-            max-risk-exposure: *d
+            max-systemic-threat: *d
         """
 
         fd, temp_yaml_path = tempfile.mkstemp(suffix=".yaml")

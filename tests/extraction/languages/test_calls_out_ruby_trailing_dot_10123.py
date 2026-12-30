@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.detector import StructuralExtractor, _call_qualifier, _qualifier_separators
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 from gitgalaxy.standards.language_standards._shared_patterns import CALLS_OUT_RUBY
 
@@ -41,7 +41,7 @@ def _calls(lang: str, body: str) -> dict[str, list[str]]:
         ("g. # why\n\n    # still why\n    hello", {"hello": ["g"]}),
         ("g.hello.\n  world.\n  again(1)", {"hello": ["g"], "world": ["g.hello"], "again": ["g.hello.world"]}),
         # a safe-navigation receiver reads as it does on one line
-        ("g&.\n    hello", {"hello": ["<expr>"]}),
+        ("g&.\n    hello", {"hello": ["g"]}),  # #11127
         ("g\n    &.hello", {"hello": ["<expr>"]}),
         # a construction keeps its constant receiver
         ("Greeter.\n    new", {"new": ["Greeter"]}),
@@ -97,3 +97,17 @@ def test_split_call_decoys(lang, body):
 )
 def test_split_call_redos(payload):
     assert_redos_immune(CALLS_OUT_RUBY, payload)
+
+
+@pytest.mark.parametrize(
+    "lang, text, expected",
+    [
+        ("ruby", "helper&.assist(", "helper"),
+        ("crystal", "helper&.assist(", "helper"),
+        # Crystal's block shorthand names no receiver
+        ("crystal", "items.map &.assist(", "<expr>"),
+    ],
+)
+def test_the_safe_navigation_receiver(lang: str, text: str, expected: str) -> None:
+    found = _call_qualifier(text, text.index("assist"), _qualifier_separators(lang), True)
+    assert found == expected

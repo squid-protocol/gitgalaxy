@@ -60,12 +60,7 @@ NO_JCL = {
     "hcaz-job-s4-patient-db1s": {"S4-PATIENT-DB1S"},
 }
 # (case, job, step) -> why the step is neither run, assumed nor bypassed. The list only shrinks.
-KNOWN_GAPS: dict[tuple[str, str, str], str] = {
-    ("carddemo-job-intcalc-combtran-gdg", "COMBTRAN", "STEP10"): (
-        "STEP10 REPROs the sorted generation into the transaction KSDS; its TRAN-IDs mix letters and digits, and the "
-        "IDCAMS model compares KSDS keys as ASCII bytes, so it refuses VSAM's EBCDIC order as out of key order"
-    ),
-}
+KNOWN_GAPS: dict[tuple[str, str, str], str] = {}
 
 
 # ---------------------------------------------------------------------------

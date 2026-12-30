@@ -20,7 +20,7 @@ The orchestrator (`Orchestrator.execute_pipeline()` in `galaxyscope.py`) execute
 0. Radar & pre-flight: project config (GuideStar) and the file census (Git index checking, quotas).
 1. Workers & IPC extraction: parallel lexical extraction in a process pool (bypassing the GIL).
 2. Dependency resolution: the import graph (using an $O(1)$ pre-computed suffix hash map).
-3. Structural impact analysis: risk exposures from token counts and Git history.
+3. Structural impact analysis: structural surface vectors from token counts and Git history.
 4. Network topology: import edges, cross-file call and mainframe invocation resolution, then PageRank and Betweenness.
 5. AI and AppSec guardrails: opt-in, runs only with `--ai-guardrails`.
 6. Spectral audit: statistical quality audit (50/0 rule, Z-score).

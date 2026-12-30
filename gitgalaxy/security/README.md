@@ -4,7 +4,7 @@
 
 This folder holds the security pattern checks and the manifest and pipeline audits a scan runs.
 
-The checks read the **structural signatures** of a codebase; they do not look up CVEs or known-vulnerable package versions. The code calculates risk exposures from regex signal counts per file; the opt-in import policy gate can additionally weight a file's score by its place in the dependency graph — a prioritization signal, not a verified exploitability claim (GitGalaxy never executes code or traces runtime dataflow).
+The checks read the **structural signatures** of a codebase; they do not look up CVEs or known-vulnerable package versions. The code calculates surface scores from regex signal counts per file; the opt-in import policy gate can additionally weight a file's score by its place in the dependency graph — a prioritization signal, not a verified exploitability claim (GitGalaxy never executes code or traces runtime dataflow).
 
 ## What the checks are and are not
 

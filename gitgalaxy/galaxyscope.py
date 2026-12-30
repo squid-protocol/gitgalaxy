@@ -3061,8 +3061,8 @@ class Orchestrator:
         # paths (e.g. gitgalaxy/standards/'s regex-dense rule files) from build-breaking
         # false positives, not just from the exported SARIF JSON. Zeroing risk_vector
         # here, ahead of the gate, is what makes that exclusion
-        # list actually protect --fail-on-secrets/--max-risk-exposure/
-        # --max-systemic-threat -- it used to only sanitize post-gate SARIF output, so an
+        # list actually protect --fail-on-secrets and --max-systemic-threat
+        # -- it used to only sanitize post-gate SARIF output, so an
         # excluded path could still fail the build with no way to suppress it.
         logger.info("🧹 Sanitizing telemetry to prevent export of mitigated and ignored threats...")
 
@@ -3150,10 +3150,9 @@ class Orchestrator:
         # PHASE 10.6: CI/CD POLICY ENFORCEMENT GATE
         # ==========================================================
         self.policy_failed = False
-        max_risk_allowed = self.config.get("MAX_RISK_EXPOSURE", 0.0)
         max_systemic_threat = self.config.get("MAX_SYSTEMIC_THREAT", 0.0)
 
-        if self.config.get("FAIL_ON_SECRETS") or max_risk_allowed > 0.0 or max_systemic_threat > 0.0:
+        if self.config.get("FAIL_ON_SECRETS") or max_systemic_threat > 0.0:
             logger.info("🛡️ Evaluating CI/CD Threat Thresholds...")
 
             from gitgalaxy.metrics.signal_processor import SignalProcessor
@@ -3204,17 +3203,7 @@ class Orchestrator:
                         )
                         self.policy_failed = True
 
-                # 3. Maximum Risk Exposure Ratchet (per-file)
-                if max_risk_allowed > 0.0:
-                    risk_vec = file_data.get("risk_vector", [])
-                    highest_risk = max(risk_vec) if isinstance(risk_vec, list) and risk_vec else 0.0
-                    if highest_risk >= max_risk_allowed:
-                        logger.critical(
-                            f"BUILD FAILED: {file_data.get('path', 'unknown')} exceeded maximum risk threshold ({highest_risk}% >= {max_risk_allowed}%)"
-                        )
-                        self.policy_failed = True
-
-                # 4. Systemic Threat Ceiling (Structural Magnitude * Blast Radius)
+                # 3. Systemic Threat Ceiling (Structural Magnitude * Blast Radius)
                 #
                 # #3112 BREAKING CHANGE: this gate used to multiply blast
                 # radius by the Cumulative Risk composite -- a unitless
@@ -5789,8 +5778,8 @@ def main():
     # `galaxyscope:` section defaults to None here, not a real "off" value
     # (False / 0.0 / a real int). argparse can't tell "flag not passed"
     # apart from "flag explicitly passed with a value that happens to look
-    # like a default" -- an explicit `--max-risk-exposure 0.0` and simply
-    # never passing the flag both used to produce args.max_risk_exposure ==
+    # like a default" -- an explicit `--max-systemic-threat 0.0` and simply
+    # never passing the flag both used to produce args.max_systemic_threat ==
     # 0.0, so a YAML file setting the same key would silently clobber an
     # explicit CLI opt-out. None is a value none of these flags can ever
     # legitimately have from real parsing, so it's a safe "unset" sentinel.
@@ -5855,12 +5844,6 @@ def main():
         action="store_true",
         default=None,
         help="CI/CD Gate: Fail build if hardcoded secrets are detected",
-    )
-    parser.add_argument(
-        "--max-risk-exposure",
-        type=float,
-        default=None,
-        help="CI/CD Gate: Fail build if any file exceeds this risk percentage (0.0 to disable)",
     )
     parser.add_argument(
         "--max-systemic-threat",
@@ -5986,7 +5969,6 @@ def main():
         "sbom_only": False,
         "ai_guardrails": False,
         "fail_on_secrets": False,
-        "max_risk_exposure": 0.0,
         "max_systemic_threat": 0.0,
         "spec_alignment": False,
         "no_dependency_cache": False,
@@ -6191,7 +6173,6 @@ def main():
             "SBOM_ONLY": args.sbom_only,
             "AI_GUARDRAILS": args.ai_guardrails,
             "FAIL_ON_SECRETS": args.fail_on_secrets,
-            "MAX_RISK_EXPOSURE": args.max_risk_exposure,
             "MAX_SYSTEMIC_THREAT": args.max_systemic_threat,
             "SPEC_ALIGNMENT": args.spec_alignment,
             "SPLICING_SPEED": args.splicing_speed,

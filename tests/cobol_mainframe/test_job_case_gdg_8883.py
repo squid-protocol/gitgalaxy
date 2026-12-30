@@ -27,13 +27,17 @@ def job():
 
 
 def _cases(job):
-    return {n: eq.load_case(n) for n in ej.step_names(job)}
+    return ej.load_steps(job, eq.load_case)
 
 
 def test_the_chain_passes_check_job_over_the_real_step_cases(job):
     ej.check_job(job, _cases(job))
-    assert ej.step_names(job) == ["carddemo-intcalc", "carddemo-sort-combtran"]
-    assert gdg.job_names(job) == ["INTCALC", "COMBTRAN"]  # two jobs: relative numbers resolve afresh at COMBTRAN
+    assert ej.step_names(job) == ["carddemo-intcalc", "carddemo-sort-combtran", "combtran-step10-idcams"]
+    assert gdg.job_names(job) == [
+        "INTCALC",
+        "COMBTRAN",
+        "COMBTRAN",
+    ]  # two jobs: relative numbers resolve afresh at COMBTRAN
 
 
 def test_comb_tran_reads_the_generation_intcalc_catalogued_and_the_backup(job):

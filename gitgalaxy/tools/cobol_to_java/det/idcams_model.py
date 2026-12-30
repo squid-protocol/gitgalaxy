@@ -35,7 +35,8 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
   (refused when stated on both).
 * REPRO INFILE(dd) | INDATASET(cluster)  OUTFILE(dd) | OUTDATASET(cluster): copies every record, fixed length. A KSDS
   is read, and a sequential or ESDS source is loaded into an EMPTY KSDS, in ascending key order (a source out of order
-  or holding a duplicate key is refused: IBM reports an error the model does not state); an ESDS is read in arrival
+  or holding a duplicate key is refused: IBM reports an error the model does not state). Key order is VSAM's, the
+  EBCDIC collating sequence (`key_order`); an ESDS is read in arrival
   order and appended to; a sequential or VSAM source is loaded into an EMPTY RRDS, which holds the records as relative
   records 1..n in input order (ASSUMED, register F6), and an RRDS is read in that order; a sequential output dataset is
   rewritten from its start. An output DD that is DUMMY (or
@@ -80,7 +81,7 @@ from __future__ import annotations
 import copy
 import itertools
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from typing import cast
 
@@ -837,7 +838,8 @@ class _Step:
             if dst.records:
                 raise Refused("the IDCAMS REPRO onto a non-empty KSDS (insert mode and its duplicate-key codes)")
             keys = [dst.key(r) for r in recs]
-            if any(a >= b for a, b in itertools.pairwise(keys)):
+            order = key_order(keys)
+            if any(order(a) >= order(b) for a, b in itertools.pairwise(keys)):
                 raise Refused("the IDCAMS REPRO into a KSDS from a source out of key order or with a duplicate key")
             dst.records = recs
         elif dst.numbered:
@@ -925,6 +927,21 @@ def _check_forms(stmts: list[object]) -> None:
             _FORMS[s.verb](s.ops)
 
 
+def key_order(keys: Iterable[bytes]) -> Callable[[bytes], bytes]:
+    """The sort key that puts `keys` in VSAM's order: the collating sequence of their EBCDIC bytes (z/OS DFSMS "Using
+    Data Sets", "Key-sequenced data sets"), so lowercase sorts before uppercase and uppercase before digits. When every
+    key is printable ASCII, or all LOW-VALUES or HIGH-VALUES, the data is held in an ASCII-family page and each text key
+    is translated (cp037). Any other set is compared as held: EBCDIC letters and digits are all above X'7F', so an
+    EBCDIC set is already in order, and packed or binary keys have no translation (register F6)."""
+
+    def filler(k: bytes) -> bool:
+        return k.count(0) == len(k) or k.count(0xFF) == len(k)
+
+    if all(filler(k) or all(0x20 <= b <= 0x7E for b in k) for k in keys):
+        return lambda k: k if filler(k) else k.decode("ascii").encode("cp037")
+    return lambda k: k
+
+
 def path_records(catalog: dict[str, Entry], path_name: str) -> list[bytes]:
     """The records read through a path: the base cluster's records in alternate-key order, records sharing a key in the
     order the base holds them (key order for a KSDS, arrival order for an ESDS), as BLDINDEX orders them. An alternate
@@ -945,7 +962,8 @@ def path_records(catalog: dict[str, Entry], path_name: str) -> list[bytes]:
     def alternate(r: bytes) -> bytes:
         return r[aix.key_off : aix.key_off + aix.key_len]
 
-    ordered = sorted(base.records, key=alternate)
+    order = key_order(map(alternate, base.records))
+    ordered = sorted(base.records, key=lambda r: order(alternate(r)))
     return [r for _, same in itertools.groupby(ordered, alternate) for r in itertools.islice(same, aix.keep or None)]
 
 

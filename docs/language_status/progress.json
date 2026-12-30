@@ -1,5 +1,5 @@
 {
- "commit": "6683af7a4",
+ "commit": "0f517f7eb",
  "components": {
   "capabilities": {
    "groups": [
@@ -1407,7 +1407,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T15:22:15Z",
+  "as_of": "2026-12-30T15:40:51Z",
   "core": {
    "closed": 308,
    "open": 60,
@@ -1434,9 +1434,9 @@
   "eta": "not converging",
   "frontier": {
    "closed": 186,
-   "found_last_window": 16,
-   "open": 78,
-   "total": 264
+   "found_last_window": 19,
+   "open": 81,
+   "total": 267
   },
   "frontier_milestone": {
    "closed": 18,
@@ -1755,9 +1755,9 @@
    {
     "closed": 13,
     "number": 49,
-    "open": 7,
+    "open": 10,
     "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
-    "total": 20
+    "total": 23
    },
    {
     "closed": 4,

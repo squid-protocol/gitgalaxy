@@ -23,22 +23,22 @@
 </style>
 <rect class="surface" x="0" y="0" width="2500" height="2442"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,900 rules defined: 426 measured against a parser (48 languages), 25 planted test (SOP-004), 968 blind set (SOP-003), 210 decoy test only (SOP-002), 1,271 untested or first-pass.</text>
+<text class="subtitle" x="16" y="43">2,900 rules defined: 426 measured against a parser (48 languages), 25 planted test (SOP-004), 973 blind set (SOP-003), 210 decoy test only (SOP-002), 1,266 untested or first-pass.</text>
 <rect x="16.0" y="56" width="362.5" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
 <text class="legend" x="30" y="88">426 measured against a parser</text>
 <rect x="378.5" y="56" width="21.3" height="16" fill="#8fd694"/>
 <rect x="200" y="80" width="9" height="9" fill="#8fd694"/>
 <text class="legend" x="214" y="88">25 planted-construct test (SOP-004)</text>
-<rect x="399.8" y="56" width="823.8" height="16" fill="#b9a3e3"/>
+<rect x="399.8" y="56" width="828.1" height="16" fill="#b9a3e3"/>
 <rect x="418" y="80" width="9" height="9" fill="#b9a3e3"/>
-<text class="legend" x="432" y="88">968 blind set (SOP-003)</text>
-<rect x="1223.6" y="56" width="178.7" height="16" fill="#8b949e"/>
+<text class="legend" x="432" y="88">973 blind set (SOP-003)</text>
+<rect x="1227.9" y="56" width="178.7" height="16" fill="#8b949e"/>
 <rect x="568" y="80" width="9" height="9" fill="#8b949e"/>
 <text class="legend" x="582" y="88">210 spec-grade decoy test only (SOP-002)</text>
-<rect x="1402.3" y="56" width="1081.7" height="16" fill="#30363d"/>
+<rect x="1406.6" y="56" width="1077.4" height="16" fill="#30363d"/>
 <rect x="814" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="828" y="88">1,271 not tested yet, or first-pass decoy only</text>
+<text class="legend" x="828" y="88">1,266 not tested yet, or first-pass decoy only</text>
 <text class="h" x="16" y="120">Score in %: blue = parser, light green = SOP-004 planted test, violet = SOP-003 blind set. Grey = SOP-002 decoy test, % of checks passed. Thin x / check = SOP-007 prediction, no test</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>
@@ -660,26 +660,25 @@
 <text class="numd" x="1064.0" y="363">100</text>
 <text class="dim" x="1106.0" y="363">·</text>
 <text class="dim" x="1148.0" y="363">·</text>
-<g><title>nim / sync_locks: predicted likely good (26% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1170" y="350" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1186.4 364.6L1189.0 367.6L1193.6 360.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
+<rect x="1170" y="350" width="40" height="28" fill="#b9a3e3"><title>nim / sync_locks: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="1190.0" y="363">100</text>
 <text class="dim" x="1232.0" y="363">·</text>
 <rect x="1254" y="350" width="40" height="28" fill="#b9a3e3"><title>fsharp / sync_locks: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
 <text class="numd" x="1274.0" y="363">100</text>
-<g><title>haskell / sync_locks: predicted likely good (24% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1296" y="350" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1312.4 364.6L1315.0 367.6L1319.6 360.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
+<rect x="1296" y="350" width="40" height="28" fill="#b9a3e3"><title>haskell / sync_locks: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="1316.0" y="363">100</text>
 <rect x="1338" y="350" width="40" height="28" fill="#b9a3e3"><title>objective-c / sync_locks: blind set (SOP-003): 10 of 10 forms found, 0 of 3 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text class="numd" x="1358.0" y="363">100</text>
-<text class="dim" x="1400.0" y="363">·</text>
+<rect x="1380" y="350" width="40" height="28" fill="#b9a3e3"><title>powershell / sync_locks: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="1400.0" y="363">100</text>
 <rect x="1464" y="350" width="40" height="28" fill="#b9a3e3"><title>zig / sync_locks: blind set (SOP-003): 10 of 10 forms found, 0 of 2 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text class="numd" x="1484.0" y="363">100</text>
 <rect x="1506" y="350" width="40" height="28" fill="#b9a3e3"><title>julia / sync_locks: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
 <text class="numd" x="1526.0" y="363">100</text>
-<g><title>ocaml / sync_locks: predicted likely good (29% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1548" y="350" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1564.4 364.6L1567.0 367.6L1571.6 360.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
-<text class="dim" x="1610.0" y="363">·</text>
+<rect x="1548" y="350" width="40" height="28" fill="#b9a3e3"><title>ocaml / sync_locks: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="1568.0" y="363">100</text>
+<rect x="1590" y="350" width="40" height="28" fill="#b9a3e3"><title>perl / sync_locks: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="1610.0" y="363">100</text>
 <g><title>abap / sync_locks: predicted likely good (33% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
 <rect x="1632" y="350" width="40" height="28" fill="#2b2f3a"/>
 <path class="pm" d="M1648.4 364.6L1651.0 367.6L1655.6 360.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>

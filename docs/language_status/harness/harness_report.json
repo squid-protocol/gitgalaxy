@@ -99,7 +99,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 19
+   "tests": 20
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -117,7 +117,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 42
+   "tests": 43
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -144,7 +144,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 73
+   "tests": 77
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -162,7 +162,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 55
+   "tests": 59
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -198,7 +198,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 39
+   "tests": 40
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -225,7 +225,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 74
+   "tests": 75
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -1653,7 +1653,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 42
+   "tests": 43
   },
   "carddemo-adminmenu": {
    "generated": [],
@@ -1680,7 +1680,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 73
+   "tests": 77
   },
   "carddemo-cardupdate": {
    "generated": [],
@@ -1689,7 +1689,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 55
+   "tests": 59
   },
   "carddemo-cardview": {
    "generated": [],
@@ -1717,7 +1717,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 19,
+   "tests": 20,
    "non_vsam": [
     "mq"
    ]
@@ -1832,7 +1832,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 39
+   "tests": 40
   },
   "carddemo-tranview": {
    "generated": [],
@@ -1868,7 +1868,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 74
+   "tests": 75
   },
   "carddemo-userupd": {
    "generated": [],
@@ -3499,7 +3499,7 @@
     "app/app-vsam-mq/cbl/COACCT01.cbl",
     "app/app-vsam-mq/cbl/CODATE01.cbl"
    ],
-   "tests_held": 87
+   "tests_held": 88
   }
  ],
  "jobs": {

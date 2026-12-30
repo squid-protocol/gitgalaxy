@@ -20,7 +20,7 @@ Group taxonomy: not yet fixed (V1).
 | 2026-12-29 | hidden | claude-opus | 8/10 (80%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 84/85 (98%) | 56/85 (65%) | 12484 |
 | 2026-12-30 | hidden | gemini-4-neon-high | 40/40 (100%) | 13/40 (32%) | 12527 |
-| 2026-12-30 | hidden | gemini-4-neon-high | 50/50 (100%) | 17/50 (34%) | - |
+| 2026-12-30 | hidden | gemini-4-neon-high | 50/50 (100%) | 17/50 (34%) | 12533 |
 
 ## Cells
 

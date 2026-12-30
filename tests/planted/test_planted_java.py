@@ -4146,7 +4146,7 @@ CASES["time_date_logic"] = [
     C(
         "m2",
         "M_mixed",
-        2,
+        3,  # #12205: the formatter, `fmt.format(..)` and `new Date()`; a formatting call is a site (inventory 2026-12-28)
         r"""
         public class Report {
             private final List<String> lines = new ArrayList<>();
@@ -4177,7 +4177,7 @@ CASES["time_date_logic"] = [
     C(
         "m3",
         "M_mixed",
-        3,
+        4,  # #12205: `isAfter` compares two date values (inventory 2026-12-28, group `arithmetic`)
         r"""
         public class Scheduler {
             private final ZoneId zone;

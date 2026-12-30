@@ -812,6 +812,237 @@
      }
     }
    }
+  },
+  "acs": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://zdoom.org/wiki/ACS",
+      "https://zdoom.org/wiki/Operators"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "agc_assembly": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.ibiblio.org/apollo/assembly_language_manual.html"
+     ],
+     "forms": {
+      "mask": [
+       "MASK k",
+       "RAND chan",
+       "WAND chan",
+       "ROR chan",
+       "WOR chan",
+       "RXOR chan"
+      ],
+      "complement": [
+       "COM"
+      ],
+      "shift": [
+       "SL1..SL4",
+       "SR1..SR4",
+       "SL n",
+       "SR n",
+       "SL1R / SR1R"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "assembly": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.felixcloutier.com/x86/",
+      "https://developer.arm.com/documentation/ddi0602/latest",
+      "https://github.com/riscv/riscv-isa-manual",
+      "https://sourceware.org/binutils/docs/as/i386_002dVariations.html"
+     ],
+     "forms": {
+      "mask": [
+       "and / andl / andq / ands",
+       "or / orl / orr / orn / ori",
+       "xor / xorl / eor / eon / xori",
+       "nor",
+       "bic",
+       "andn",
+       "pand / por / pxor / pandn (and v- forms)",
+       "bts / btr / btc"
+      ],
+      "complement": [
+       "not / notl",
+       "mvn"
+      ],
+      "shift": [
+       "shl / shr / sal / sar (suffixed)",
+       "lsl / lsr / asr",
+       "sll / srl / sra (and i / v forms)",
+       "rol / ror",
+       "psllw / pslld / psllq / psrl* / psra*",
+       "shld / shrd",
+       "rcl / rcr"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "fortran": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://gcc.gnu.org/onlinedocs/gfortran/Intrinsic-Procedures.html"
+     ],
+     "forms": {
+      "mask": [
+       "iand(i, j)",
+       "ior(i, j)",
+       "ieor(i, j)",
+       "and(i, j)",
+       "or(i, j)",
+       "xor(i, j)",
+       "ibset(i, p)",
+       "ibclr(i, p)",
+       "ibits(i, p, n)",
+       "btest(i, p)"
+      ],
+      "complement": [
+       "not(i)"
+      ],
+      "shift": [
+       "ishft(i, s)",
+       "shiftl(i, s)",
+       "shiftr(i, s)",
+       "shifta(i, s)",
+       "lshift(i, s)",
+       "rshift(i, s)",
+       "dshiftl(i, j, s)",
+       "dshiftr(i, j, s)"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "r": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://stat.ethz.ch/R-manual/R-devel/library/base/html/bitwise.html",
+      "https://stat.ethz.ch/R-manual/R-devel/library/base/html/Logic.html"
+     ],
+     "forms": {
+      "mask": [
+       "bitwAnd(a, b)",
+       "bitwOr(a, b)",
+       "bitwXor(a, b)"
+      ],
+      "complement": [
+       "bitwNot(a)"
+      ],
+      "shift": [
+       "bitwShiftL(a, n)",
+       "bitwShiftR(a, n)"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "yacc": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/operator_arithmetic",
+      "https://www.gnu.org/software/bison/manual/bison.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "zscript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://zdoom.org/wiki/Operators"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a >>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       ">>>="
+      ]
+     }
+    }
+   }
   }
  }
 }

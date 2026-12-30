@@ -879,7 +879,14 @@ DEFINITION: dict[str, Any] = {
             r"(?<!&)&(?!&)|(?<= )\|(?= )|(?<!\|)\|=(?![=~])|(?<=[\w)\]])<<|<<(?!~?[\"'A-Za-z_])|>>|\^|(?<![=!<])~"
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(lock|threads::shared|Thread::Semaphore)\b"),
+        "sync_locks": re.compile(
+            # #12202: the `lock` builtin and method, condition variables, `flock`, mutex guard methods and a semaphore's up / down (by the receiver's
+            # name for the plain `up` / `down`). `use threads::shared` and `Thread::Semaphore->new` import or create, no site.
+            r"(?<![$@%&{\w:-])(?<!sub )lock\b(?![ \t]*(?:=>|\}))"
+            r"|(?<![$@%&>\w-])(?:cond_(?:wait|timedwait|signal|broadcast)|flock)\b(?=[ \t]*[($@\\])"
+            r"|->[ \t]*(?:down_nb|down_force|down_timed|synchronize|lock_exclusive|lock_shared|lock_ex|unlock)\b"
+            r"|\$\w{0,40}[Ss]em(?:aphore)?(?:s)?\w{0,40}(?:(?:->)?[\[{][^\]}\n]{0,60}[\]}])?->[ \t]*(?:down|up)\b"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final)) Explicitly locking data so it cannot be mutated.
         "immutability_locks": re.compile(r"\b(Readonly|Const::Fast|Internals::SvREADONLY)\b"),
         # 46. cleanup (Resource Cleanup / Teardown) Explicitly destroying state or releasing resources.

@@ -1273,7 +1273,16 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:(?:unsafe)?[sS]hift[LR]?|xor|complement|testBit|setBit|clearBit|complementBit)\b|\.&\.|\.\|\.|\.\^\.|\.<<\.|\.>>\.|!<<\.|!>>\."
         ),
         # sync_locks: Barricades preventing races.
-        "sync_locks": re.compile(r"\b(takeMVar|putMVar|readMVar|swapMVar|atomically|STM|Mutex|lock|unlock)\b"),
+        "sync_locks": re.compile(
+            # #12202: the calls that take, release or update a shared cell under mutual exclusion or atomically: MVar, STM's `atomically`, the atomic
+            # IORef family, quantity semaphores, handle locks. A type (`STM a`, `Mutex`) and `newMVar` create or name, no site.
+            r"\b(?:takeMVar|putMVar|readMVar|swapMVar|tryTakeMVar|tryPutMVar|tryReadMVar|withMVar(?:Masked)?|modifyMVar(?:Masked)?_?"
+            r"|atomically|readTVarIO|atomicModifyIORef(?:'_|'|_)?|atomicWriteIORef|casIORef|waitQSemN?|signalQSemN?|hLock|hTryLock|hUnlock"
+            r"|withLock|withFileLock)(?![\w'])"
+            # `lock` / `unlock` only where they are applied to an argument: the bare word is as often a variable
+            r"|(?:^[ \t]*|<-[ \t]*|\$[ \t]*|>>[ \t]*|\bdo[ \t]+)(?:\w{1,40}\.)?(?:lock|unlock)(?=[ \t]+[\w(])",
+            re.M,
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": None,  # #2772: haskell bindings are immutable by default -- the guarantee is ambient, not site-shaped (the old rule counted monadic `return`). Stated absence, the io/solidity precedent.
         # 46. cleanup (Resource Cleanup / Teardown)

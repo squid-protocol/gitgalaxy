@@ -84,6 +84,7 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
     ("cics-banking-sample-application-cbsa", "BTCHSQL"): {"register": "Q11", "issue": "#11322"},
     ("cics-genapp", "GENADB2"): {"register": "Q12", "issue": "#11322"},
     ("example-health-apis", "HCZMDB2"): {"register": "Q12", "issue": "#11322"},  # two members of that JOB name
+    ("estate-crucible", "BDLDUT3"): {"register": "X97", "issue": "#12139"},
 }
 
 

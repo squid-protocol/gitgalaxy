@@ -977,12 +977,11 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 43. bitwise_ops (Bitwise Operations). COBOL has no bitwise symbols, so the forms are the boolean operators
-        # (ISO / Micro Focus B-AND, B-OR, B-XOR, B-NOT, B-SHIFT-*), the Language Environment bit services (CEESI*) and
-        # the CBL_* logical routines of Micro Focus and GnuCOBOL. A B- operator needs an operand after it, so a data
-        # item of that name followed by PIC, TO, a period or `(` is not one.
+        # (ISO / Micro Focus B-AND, B-OR, B-XOR, B-NOT, B-SHIFT-*) and the BIT-* intrinsic functions. A B- operator
+        # needs an operand after it, so a data item of that name followed by PIC, TO, a period or `(` is not one.
+        # A CALL to a bit library routine (CEESI*, CBL_AND) is no site: operator position only (2026-12-28, #12170).
         "bitwise_ops": re.compile(
             r"\bFUNCTION\s+(?:BIT-AND|BIT-OR|BIT-XOR|BIT-NOT)\b"
-            r"|\bCALL\s+['\"](?:CEESI(?:SHF|SET|CLR|TST)|CBL_(?:AND|OR|XOR|NOT|NOR|NIMP|IMP|EQ))['\"]"
             r"|(?<![\w-])B-(?:AND|OR|XOR|NOT|SHIFT-(?:LC|RC|L|R))"
             r"(?=\s{1,80}(?!(?:TO|FROM|BY|GIVING|INTO|OF|IN|PIC|PICTURE|VALUE|REDEFINES|OCCURS|UPON|WITH|THEN)(?![\w-]))"
             r"[\w(\"'])",

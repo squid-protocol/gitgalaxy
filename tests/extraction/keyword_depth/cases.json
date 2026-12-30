@@ -66104,7 +66104,8 @@
   "set": "first",
   "group": "and",
   "form": "CBL_AND bitwise routine",
-  "expected": 1,
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
   "code": "CALL \"CBL_AND\" USING WS-FILTER-MASK\n                     WS-OPTION-BYTES\n                     BY VALUE LENGTH OF WS-OPTION-BYTES."
  },
  {
@@ -66114,7 +66115,8 @@
   "set": "first",
   "group": "or",
   "form": "CBL_OR bitwise routine",
-  "expected": 1,
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
   "code": "CALL \"CBL_OR\" USING WS-NEW-OPTION\n                    WS-STATUS-BYTES\n                    BY VALUE 4\n              RETURNING WS-CALL-STATUS."
  },
  {
@@ -66124,7 +66126,8 @@
   "set": "first",
   "group": "xor",
   "form": "CBL_XOR bitwise routine",
-  "expected": 1,
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
   "code": "CALL 'CBL_XOR' USING WS-KEY-BLOCK WS-DATA-BLOCK BY VALUE 8."
  },
  {
@@ -66134,7 +66137,8 @@
   "set": "first",
   "group": "set",
   "form": "CEESISET LE bit set",
-  "expected": 1,
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
   "code": "CALL \"CEESISET\" USING WS-STATUS-WORD\n                      WS-BIT-POSITION\n                      WS-FEEDBACK-CODE\n                      WS-UPDATED-WORD."
  },
  {
@@ -66144,7 +66148,8 @@
   "set": "first",
   "group": "clear",
   "form": "CEESICLR LE bit clear",
-  "expected": 1,
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
   "code": "CALL 'CEESICLR' USING WS-LOCK-WORD WS-BIT-INDEX OMITTED WS-UNLOCKED-WORD."
  },
  {
@@ -66154,7 +66159,8 @@
   "set": "first",
   "group": "shift",
   "form": "CEESISHF LE bit shift",
-  "expected": 1,
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
   "code": "CALL \"CEESISHF\" USING WS-RAW-VALUE\n                      WS-SHIFT-AMOUNT\n                      WS-LE-FC\n                      WS-SHIFTED-VALUE."
  },
  {
@@ -66254,7 +66260,8 @@
   "set": "first",
   "group": "and",
   "form": "UTL_RAW.BIT_AND function",
-  "expected": 1,
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
   "code": "SET v_masked_bytes = UTL_RAW.BIT_AND(v_raw_header, v_raw_mask);"
  },
  {
@@ -66264,7 +66271,8 @@
   "set": "first",
   "group": "or",
   "form": "UTL_RAW.BIT_OR function",
-  "expected": 1,
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
   "code": "SELECT UTL_RAW.BIT_OR(n.cap_bytes, g.cap_bytes)\n  INTO v_merged_caps\n  FROM node_caps n\n  JOIN group_caps g ON n.group_id = g.group_id\n WHERE n.node_id = v_node_id;"
  },
  {
@@ -66274,7 +66282,8 @@
   "set": "first",
   "group": "xor",
   "form": "UTL_RAW.BIT_XOR function",
-  "expected": 1,
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
   "code": "SET v_block_diff = UTL_RAW.BIT_XOR(v_left_block, v_right_block);"
  },
  {
@@ -66284,7 +66293,8 @@
   "set": "first",
   "group": "not",
   "form": "UTL_RAW.BIT_COMPLEMENT function",
-  "expected": 1,
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
   "code": "RETURN UTL_RAW.BIT_COMPLEMENT(v_raw_flags);"
  },
  {

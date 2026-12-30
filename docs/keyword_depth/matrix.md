@@ -8,9 +8,9 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1790 | 301 | 206 | 33 | 60 | 1190 | 0 | 0 |
+| all waves | 1790 | 301 | 206 | 30 | 63 | 1190 | 0 | 0 |
 | wave 1: core languages | 407 | 0 | 0 | 0 | 36 | 371 | 0 | 0 |
-| wave 2: CICS-estate languages | 168 | 4 | 2 | 4 | 2 | 156 | 0 | 0 |
+| wave 2: CICS-estate languages | 168 | 4 | 2 | 1 | 5 | 156 | 0 | 0 |
 | wave 3: the rest | 1215 | 297 | 204 | 29 | 22 | 663 | 0 | 0 |
 
 ## By family, in rank order
@@ -33,7 +33,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 14 | [`events`](families/events.md) | #12196 | 56 | 0 | 11 | 0 | 1 | 44 | 0 | 0 | 179/209 |
 | 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 8 | 0 | 0 | 0 | 48 | 0 | 0 | 252/280 |
 | 16 | [`test`](families/test.md) | #12198 | 55 | 0 | 7 | 0 | 0 | 48 | 0 | 0 | 261/301 |
-| 17 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 0 | 9 | 3 | 0 | 41 | 0 | 0 | 319/329 (was 279) |
+| 17 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 0 | 9 | 0 | 3 | 41 | 0 | 0 | 319/329 (was 279) |
 | 18 | [`concurrency`](families/concurrency.md) | #12199 | 53 | 5 | 0 | 0 | 4 | 44 | 0 | 0 | 238/248 |
 | 19 | [`listeners`](families/listeners.md) | #12201 | 53 | 28 | 0 | 0 | 4 | 21 | 0 | 0 | 58/73 |
 | 20 | [`explicit_casts`](families/explicit_casts.md) | #12202 | 51 | 0 | 27 | 0 | 1 | 23 | 0 | 0 | 158/226 |

@@ -321,6 +321,18 @@
     ]
    },
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 8 of 181 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "bitwise_ops-first-2026-12-30-wave2",
+   "date": "2026-12-30",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 11,
+   "total": 19,
+   "pr": 0,
+   "rules_sha": "321e356468",
+   "set_sha256": "5da2613e1dea232e893f0d5ffe561856a115146181cfe0381817144561615b78",
+   "note": "COBOL, Db2 SQL and REXX. Score of the rules as on main; 22 of 22 lookalikes left alone. 19 of 19 after the rule changes, no lookalike counted. The author labelled 10 library routine calls (CBL_*, CEESI*, UTL_RAW) as sites; the 2026-12-28 ruling (operator position only) makes them lookalikes. The V2 inventory was committed before the set was opened; the ARexx single-bit built-ins were added to it from the misses, after checking their documentation."
   }
  ],
  "cells": {
@@ -736,20 +748,16 @@
       "mask": [
        "a B-AND b",
        "a B-OR b",
-       "a B-XOR b",
-       "CALL \"CBL_AND\" / \"CBL_OR\" / \"CBL_XOR\" / \"CBL_NOR\" / \"CBL_IMP\" / \"CBL_NIMP\" / \"CBL_EQ\"",
-       "CALL \"CEESISET\" / \"CEESICLR\" / \"CEESITST\""
+       "a B-XOR b"
       ],
       "complement": [
-       "B-NOT a",
-       "CALL \"CBL_NOT\""
+       "B-NOT a"
       ],
       "shift": [
        "a B-SHIFT-L n",
        "a B-SHIFT-R n",
        "a B-SHIFT-LC n",
-       "a B-SHIFT-RC n",
-       "CALL \"CEESISHF\""
+       "a B-SHIFT-RC n"
       ],
       "compound": []
      }
@@ -761,22 +769,17 @@
     "inventory": {
      "date": "2026-12-30",
      "authority": [
-      "https://www.ibm.com/docs/en/SSEPEK_13.0.0/sqlref/src/tpc/db2z_bif_bitwise.html",
-      "https://www.ibm.com/docs/SSEPGG_11.5.0/com.ibm.db2.luw.apdv.sqlpl.doc/doc/r_utl_raw.html"
+      "https://www.ibm.com/docs/en/SSEPEK_13.0.0/sqlref/src/tpc/db2z_bif_bitwise.html"
      ],
      "forms": {
       "mask": [
        "BITAND(a, b)",
        "BITOR(a, b)",
        "BITXOR(a, b)",
-       "BITANDNOT(a, b)",
-       "UTL_RAW.BIT_AND(a, b)",
-       "UTL_RAW.BIT_OR(a, b)",
-       "UTL_RAW.BIT_XOR(a, b)"
+       "BITANDNOT(a, b)"
       ],
       "complement": [
-       "BITNOT(a)",
-       "UTL_RAW.BIT_COMPLEMENT(a)"
+       "BITNOT(a)"
       ],
       "shift": [],
       "compound": []

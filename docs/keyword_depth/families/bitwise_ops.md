@@ -21,6 +21,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed se
 |---|---|---|---|---|---|
 | 2026-12-28 | first | gemini-4-neon-high | 110/117 (94%) | - | 12413 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 319/329 (96%) | 279/329 (84%) | 12484 |
+| 2026-12-30 | first | gemini-4-neon-high | 11/19 (57%) | - | - |
 
 ## Cells
 
@@ -35,12 +36,12 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed se
 | apex | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
-| cobol | 2 | V2 | - | - | 8 | 8 | 0 | 16 | 0 |
+| cobol | 2 | V3 | - | - | 22 | 8 | 4 | 26 | 0 |
 | cpp | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | crystal | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | csharp | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | dart | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
-| db2_sql | 2 | V2 | - | - | 4 | 4 | 0 | 8 | 0 |
+| db2_sql | 2 | V3 | - | - | 17 | 4 | 5 | 16 | 0 |
 | elixir | 3 | V4~ | 6/6 | 1/3 | 10 | 9 | 12 | 7 | 1 |
 | embedded_python | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | erlang | 3 | V4~ | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 0 |
@@ -67,7 +68,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed se
 | powershell | 3 | V4~ | 5/5 | 0/4 | 10 | 9 | 11 | 8 | 0 |
 | python | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | r | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 1 |
-| rexx | 2 | V2 | - | - | 4 | 4 | 0 | 8 | 0 |
+| rexx | 2 | V3 | - | - | 18 | 4 | 10 | 12 | 0 |
 | ruby | 1 | V4 | 10/10 | 1/4 | 14 | 14 | 20 | 8 | 1 |
 | rust | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | scala | 3 | V4~ | 10/10 | 2/4 | 14 | 14 | 20 | 8 | 2 |
@@ -84,36 +85,46 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed se
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
-| group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| addrof | 1 | . | . | . | . | . | . | . | . | . | . | . |
-| and | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| andassign | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | 1 |
-| bitclear | . | . | . | 1 | . | . | . | . | . | . | . | . |
-| block | . | . | . | . | . | . | . | . | . | 1 | . | . |
-| complement | . | . | 1 | 1 | 1 | 1 | . | . | 1 | . | 1 | . |
-| iand | . | . | 1 | 1 | 1 | 1 | . | . | 1 | . | 1 | . |
-| ibitclear | . | . | . | 1 | . | . | . | . | . | . | . | . |
-| ilshift | . | . | . | . | . | . | . | . | . | . | 1 | . |
-| ior | . | . | 1 | 1 | 1 | 1 | . | . | 1 | . | 1 | . |
-| irshift | . | . | . | . | . | . | . | . | 1 | . | . | . |
-| ixor | . | . | 1 | . | 1 | 1 | . | . | 1 | . | 1 | . |
-| logical | 2 | 1 | 2 | 2 | 1 | 2 | 3 | 2 | 1 | 2 | 1 | 2 |
-| lshift | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| negation | . | . | 1 | 1 | 1 | 1 | . | . | 1 | . | 1 | . |
-| not | 1 | 1 | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
-| or | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| orassign | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | 1 |
-| pattern | . | . | . | . | . | . | . | . | . | . | 1 | . |
-| rshift | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| shiftassign | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | 1 |
-| stream | . | 2 | . | . | . | . | . | . | . | . | . | . |
-| string | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| type | . | . | . | . | . | . | . | 1 | . | . | . | 1 |
-| union | . | . | . | . | 1 | . | . | . | 1 | . | . | . |
-| urshift | . | . | 1 | . | 1 | 1 | 1 | . | . | . | . | . |
-| xor | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| xorassign | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | 1 |
+| group | c | cobol | cpp | csharp | db2_sql | go | java | javascript | kotlin | php | python | rexx | ruby | rust | swift |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| addrof | 1 | . | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| and | 1 | 2 | 1 | 1 | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 1 | 1 | 1 |
+| andassign | 1 | . | 1 | . | . | . | . | . | . | 1 | . | . | 1 | . | 1 |
+| bitclear | . | . | . | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| block | . | . | . | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| clear | . | 1 | . | . | 1 | . | . | . | . | . | . | 1 | . | . | . |
+| complement | . | . | . | 1 | . | 1 | 1 | 1 | . | . | 1 | . | . | 1 | . |
+| concat | . | . | . | . | 1 | . | . | . | . | . | . | 1 | . | . | . |
+| condition | . | 1 | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| conversion | . | 1 | . | . | 1 | . | . | . | . | . | . | 1 | . | . | . |
+| declaration | . | . | . | . | 1 | . | . | . | . | . | . | . | . | . | . |
+| iand | . | . | . | 1 | . | 1 | 1 | 1 | . | . | 1 | . | . | 1 | . |
+| ibitclear | . | . | . | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| ilshift | . | . | . | . | . | . | . | . | . | . | . | . | . | 1 | . |
+| ior | . | . | . | 1 | . | 1 | 1 | 1 | . | . | 1 | . | . | 1 | . |
+| irshift | . | . | . | . | . | . | . | . | . | . | 1 | . | . | . | . |
+| ixor | . | . | . | 1 | . | . | 1 | 1 | . | . | 1 | . | . | 1 | . |
+| logical | 2 | 1 | 1 | 2 | 1 | 2 | 1 | 2 | 3 | 2 | 1 | 2 | 2 | 1 | 2 |
+| lshift | 1 | . | 1 | 1 | . | 1 | 1 | 1 | 1 | 1 | 1 | . | 1 | 1 | 1 |
+| name | . | 1 | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| negation | . | . | . | 1 | . | 1 | 1 | 1 | . | . | 1 | . | . | 1 | . |
+| not | 1 | 1 | 1 | . | 2 | . | . | . | 1 | 1 | . | . | 1 | . | 1 |
+| or | 1 | 2 | 1 | 1 | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 1 | 1 | 1 |
+| orassign | 1 | . | 1 | . | . | . | . | . | . | 1 | . | . | 1 | . | 1 |
+| pattern | . | . | . | . | . | . | . | . | . | . | . | . | . | 1 | . |
+| rshift | 1 | . | 1 | 1 | . | 1 | 1 | 1 | 1 | 1 | 1 | . | 1 | 1 | 1 |
+| set | . | 1 | . | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| shift | . | 1 | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| shiftassign | 1 | . | 1 | . | . | . | . | . | . | 1 | . | . | 1 | . | 1 |
+| stream | . | . | 2 | . | . | . | . | . | . | . | . | . | . | . | . |
+| string | 1 | . | 1 | 1 | . | 1 | 1 | 1 | 1 | 1 | 1 | . | 1 | 1 | 1 |
+| test | . | . | . | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| toggle | . | . | . | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| type | . | . | . | . | . | . | . | . | . | 1 | . | . | . | . | 1 |
+| union | . | . | . | . | . | . | 1 | . | . | . | 1 | . | . | . | . |
+| urshift | . | . | . | 1 | . | . | 1 | 1 | 1 | . | . | . | . | . | . |
+| xor | 1 | 2 | 1 | 1 | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 1 | 1 | 1 |
+| xorassign | 1 | . | 1 | . | . | . | . | . | . | 1 | . | . | 1 | . | 1 |
 
 ## Forms
 
@@ -137,6 +148,25 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-bitwise_ops-first-12` | first | logical | boolean negation | left alone |
 | `c-bitwise_ops-first-13` | first | addrof | unary address-of operator | left alone |
 | `c-bitwise_ops-first-14` | first | string | bitwise symbols inside string literal | left alone |
+
+### cobol
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `cobol-bitwise_ops-first-01` | first | and | B-AND bitwise operator | counted |
+| `cobol-bitwise_ops-first-02` | first | or | B-OR bitwise operator | counted |
+| `cobol-bitwise_ops-first-03` | first | xor | B-XOR bitwise operator | counted |
+| `cobol-bitwise_ops-first-04` | first | not | B-NOT bitwise complement | counted |
+| `cobol-bitwise_ops-first-05` | first | and | CBL_AND bitwise routine | left alone (ruled: 2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only) |
+| `cobol-bitwise_ops-first-06` | first | or | CBL_OR bitwise routine | left alone (ruled: 2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only) |
+| `cobol-bitwise_ops-first-07` | first | xor | CBL_XOR bitwise routine | left alone (ruled: 2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only) |
+| `cobol-bitwise_ops-first-08` | first | set | CEESISET LE bit set | left alone (ruled: 2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only) |
+| `cobol-bitwise_ops-first-09` | first | clear | CEESICLR LE bit clear | left alone (ruled: 2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only) |
+| `cobol-bitwise_ops-first-10` | first | shift | CEESISHF LE bit shift | left alone (ruled: 2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only) |
+| `cobol-bitwise_ops-first-11` | first | logical | logical condition operators | left alone |
+| `cobol-bitwise_ops-first-12` | first | conversion | BIT-OF string conversion | left alone |
+| `cobol-bitwise_ops-first-13` | first | condition | condition name test and set | left alone |
+| `cobol-bitwise_ops-first-14` | first | name | arithmetic with BIT names | left alone |
 
 ### cpp
 
@@ -175,6 +205,24 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-bitwise_ops-first-12` | first | logical | logical OR condition | left alone |
 | `csharp-bitwise_ops-first-13` | first | negation | boolean NOT negation | left alone |
 | `csharp-bitwise_ops-first-14` | first | string | bitwise operator inside string literal | left alone |
+
+### db2_sql
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `db2_sql-bitwise_ops-first-01` | first | and | BITAND scalar function | counted |
+| `db2_sql-bitwise_ops-first-02` | first | or | BITOR scalar function | counted |
+| `db2_sql-bitwise_ops-first-03` | first | xor | BITXOR scalar function | counted |
+| `db2_sql-bitwise_ops-first-04` | first | not | BITNOT scalar function | counted |
+| `db2_sql-bitwise_ops-first-05` | first | clear | BITANDNOT mask clear function | counted |
+| `db2_sql-bitwise_ops-first-06` | first | and | UTL_RAW.BIT_AND function | left alone (ruled: 2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only) |
+| `db2_sql-bitwise_ops-first-07` | first | or | UTL_RAW.BIT_OR function | left alone (ruled: 2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only) |
+| `db2_sql-bitwise_ops-first-08` | first | xor | UTL_RAW.BIT_XOR function | left alone (ruled: 2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only) |
+| `db2_sql-bitwise_ops-first-09` | first | not | UTL_RAW.BIT_COMPLEMENT function | left alone (ruled: 2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only) |
+| `db2_sql-bitwise_ops-first-10` | first | concat | string concatenation operator | left alone |
+| `db2_sql-bitwise_ops-first-11` | first | logical | logical WHERE predicates | left alone |
+| `db2_sql-bitwise_ops-first-12` | first | declaration | FOR BIT DATA declaration | left alone |
+| `db2_sql-bitwise_ops-first-13` | first | conversion | HEX representation conversion | left alone |
 
 ### go
 
@@ -286,6 +334,25 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-bitwise_ops-first-12` | first | negation | boolean not negation | left alone |
 | `python-bitwise_ops-first-13` | first | union | type union pipe annotation | left alone |
 | `python-bitwise_ops-first-14` | first | string | bitwise operator inside string literal | left alone |
+
+### rexx
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `rexx-bitwise_ops-first-01` | first | and | BITAND built-in function | counted |
+| `rexx-bitwise_ops-first-02` | first | or | BITOR built-in function | counted |
+| `rexx-bitwise_ops-first-03` | first | xor | BITXOR built-in function | counted |
+| `rexx-bitwise_ops-first-04` | first | and | ooRexx String bitAnd method | counted |
+| `rexx-bitwise_ops-first-05` | first | or | ooRexx String bitOr method | counted |
+| `rexx-bitwise_ops-first-06` | first | xor | ooRexx String bitXor method | counted |
+| `rexx-bitwise_ops-first-07` | first | set | BITSET single-bit set | counted |
+| `rexx-bitwise_ops-first-08` | first | clear | BITCLR single-bit clear | counted |
+| `rexx-bitwise_ops-first-09` | first | test | BITTST single-bit test | counted |
+| `rexx-bitwise_ops-first-10` | first | toggle | BITCHG single-bit toggle | counted |
+| `rexx-bitwise_ops-first-11` | first | logical | logical AND and OR operators | left alone |
+| `rexx-bitwise_ops-first-12` | first | logical | logical XOR operator | left alone |
+| `rexx-bitwise_ops-first-13` | first | concat | string concatenation operator | left alone |
+| `rexx-bitwise_ops-first-14` | first | conversion | hex and bit string conversion | left alone |
 
 ### ruby
 

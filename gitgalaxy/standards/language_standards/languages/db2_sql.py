@@ -522,12 +522,7 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(r"\bDBMS_LOCK[ \t]*\.[ \t]*SLEEP[ \t]*\(", re.I),
         # bitwise_ops: the BITAND family, in call form -- Db2 SQL has no bitwise
         # operators (`&`/`|` are not SQL operators here).
-        # Db2 LUW also ships the bit routines in the UTL_RAW module (IBM spells one of them BIT_COMPLIMENT too).
-        "bitwise_ops": re.compile(
-            r"\bBIT(?:AND|ANDNOT|OR|XOR|NOT)[ \t]*\("
-            r"|\bUTL_RAW[ \t]*\.[ \t]*BIT_(?:AND|OR|XOR|COMPLEMENT|COMPLIMENT)[ \t]*\(",
-            re.I,
-        ),
+        "bitwise_ops": re.compile(r"\bBIT(?:AND|ANDNOT|OR|XOR|NOT)[ \t]*\(", re.I),
         # sync_locks: explicit lock coordination -- LOCK TABLE, its SHARE/EXCLUSIVE
         # modes, FOR UPDATE row-lock intent, and WITH HOLD cursors surviving COMMIT.
         "sync_locks": re.compile(

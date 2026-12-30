@@ -431,6 +431,7 @@ docs/graph_shapes/pool_counts.json	tests/tools/graph_shape_coverage.py,tests/too
 docs/guide/intro.md	tests/core_engine
 docs/h.csv	tests/tools/test_generated_branch.py
 docs/high_risk_execution_rule_contract.md	gitgalaxy
+docs/how-it-works/keyword-families/index.html	tests/core_engine
 docs/immutability_locks_rule_contract.md	gitgalaxy
 docs/import_rule_contract.md	gitgalaxy
 docs/io_rule_contract.md	gitgalaxy
@@ -556,6 +557,8 @@ docs/language_status/trials/	tests/tools/trial.py
 docs/language_status/trials/*.md	tests/tools/trial.py
 docs/language_status/zos_calibration.json	tests/tools/register.py
 docs/language_status/zos_probes.json	tests/tools/zos_probes.py
+docs/languages.json	tests/core_engine
+docs/languages/index.html	tests/core_engine
 docs/mainframe_ingestion_checklist.md	gitgalaxy,tests/cobol_mainframe
 docs/new.md	tests/tools/test_generated_docs.py
 docs/node_modules/x.c/	tests/core_engine

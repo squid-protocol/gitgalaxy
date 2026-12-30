@@ -346,13 +346,42 @@ def catalog_decks(datasets: dict[str, dict] | None, case: dict) -> dict[str, str
     as the forge reads it. The case's one starting generation must be the spec's seed."""
     out = {}
     for dsn, d in (datasets or {}).items():
-        if d.get("catalog") != "case":
+        if d.get("catalog") != "case" or _preloaded_cluster(dsn, case):  # a cluster is `cluster_seeds`' to define
             continue
         entry = (case.get("gdgs") or {}).get(dsn) or {}
         start = [Path(g).name for g in entry.get("generations", ())]
         if not isinstance(entry.get("limit"), int) or start != [Path(d.get("seed", "")).name]:
             raise ValueError(f"{dsn}: the case states no LIMIT, or its starting generations are not the spec's seed")
         out[f"CATALOG({dsn})"] = f"  DEFINE GENERATIONDATAGROUP (NAME({dsn}) LIMIT({entry['limit']}))\n"
+    return out
+
+
+def _preloaded_cluster(dsn: str, case: dict) -> tuple[dict, str] | None:
+    """(DD spec, starting records file) of the job case's IDCAMS cluster `dsn` that holds records before its step."""
+    for st in case.get("steps", ()):
+        for dd, d in (st.get("idcams") or {}).get("dds", {}).items():
+            if d.get("cluster") == dsn and d.get("preloaded") is True:
+                return d, st.get("inputs", {}).get(dd, "")
+    return None
+
+
+def cluster_seeds(datasets: dict[str, dict] | None, case: dict, seeds: dict[str, str] | None = None) -> dict[str, str]:
+    """{job: IDCAMS deck} that catalogs each preloaded KSDS the spec starts as the job case states it (`"catalog":
+    "case"`, #12139). A job that only ALTERs or PRINTs the cluster has no DEFINE, so the generated job's catalog would
+    not hold it: the case's record length and key (the ones the chain ran with) are stated as a DEFINE, and the runtime
+    loads the records from the seeded file, which must be the case's own. Added after the `seeds` a job already has."""
+    out = dict(seeds or {})
+    for dsn, d in (datasets or {}).items():
+        if d.get("catalog") != "case" or not (found := _preloaded_cluster(dsn, case)):
+            continue
+        dd, start = found
+        if Path(start).name != Path(d.get("bytes", "")).name or d.get("lrecl") != dd["reclen"]:
+            raise ValueError(f"{dsn}: the spec's seed or LRECL is not the case's starting cluster")
+        (key,) = dd["keys"]
+        out[d["job"]] = out.get(d["job"], "") + (
+            f" DEFINE CLUSTER (NAME({dsn}) INDEXED -\n"
+            f"        KEYS({key['length']} {key['offset']}) RECORDSIZE({dd['reclen']} {dd['reclen']}))\n"
+        )
     return out
 
 
@@ -836,10 +865,15 @@ def scan_and_run(
             control_members={m: (corpus / p).read_text("utf-8") for m, p in spec.get("control_members", {}).items()}
             | catalog_decks(spec.get("datasets"), case),
             # #8886 slice 10: a job's catalog starts with what another job's IDCAMS step DEFINEd (TRANIDX's KSDS)
-            catalog_seeds={
-                job: jcl_instream_deck((corpus / spec["jcl_dir"] / c["jcl"]).read_text("utf-8"), c["step"])
-                for job, c in spec.get("catalog_seeds", {}).items()
-            },
+            # #12139: and with the preloaded KSDS the job case states
+            catalog_seeds=cluster_seeds(
+                spec.get("datasets"),
+                case,
+                {
+                    job: jcl_instream_deck((corpus / spec["jcl_dir"] / c["jcl"]).read_text("utf-8"), c["step"])
+                    for job, c in spec.get("catalog_seeds", {}).items()
+                },
+            ),
         )
         rcs = chain_rcs(report)
         ran = {s["case"] for s in case["steps"]} - set((report.get("ibm_stop") or {}).get("not_reached") or [])

@@ -1381,6 +1381,8 @@ _PY_KWARGS_AND_ASSIGNS = re.compile(
     r"|(?P<interval>"
     + _alt(
         (
+            # Whole names only (#12580): a prefix can turn a period into a step count, as in the
+            # `target_update_interval=10000` of a training loop.
             "poll_interval",
             "heartbeat_interval",
             "refresh_interval",
@@ -1388,9 +1390,21 @@ _PY_KWARGS_AND_ASSIGNS = re.compile(
             "sync_interval",
             "check_interval",
             "flush_interval",
+            "update_interval",
+            "scan_interval",
+            "ping_interval",
+            "keepalive_interval",
             "POLL_INTERVAL",
             "HEARTBEAT_INTERVAL",
             "REFRESH_INTERVAL",
+            "TICK_INTERVAL",
+            "SYNC_INTERVAL",
+            "CHECK_INTERVAL",
+            "FLUSH_INTERVAL",
+            "UPDATE_INTERVAL",
+            "SCAN_INTERVAL",
+            "PING_INTERVAL",
+            "KEEPALIVE_INTERVAL",
         )
     )
     + r")"

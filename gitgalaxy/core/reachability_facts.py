@@ -74,7 +74,8 @@ _HASKELL_EXPORTS_ALL = re.compile(r"^module\s+[\w.']+\s+where\b", re.M)
 _SOLIDITY_HIDDEN = re.compile(r"\b(?:private|internal)\b")
 
 _CPP_SCOPE_TOKEN = re.compile(
-    r"[{};]|\b(public|private|protected|signals|Q_SIGNALS)\b(?:[ \t]+(?:slots|Q_SLOTS))?\s*:(?!:)"
+    r"[{};]|\b(public|private|protected|signals|Q_SIGNALS)\b"
+    r"(?:[ \t]+(?:slots|Q_SLOTS))?\s*:(?!:)"
 )
 _CPP_TEMPLATE_ARGS = re.compile(r"<[^<>]*>")
 _CPP_CLASS_HEAD = re.compile(r"\b(class|struct|union)\b")
@@ -82,7 +83,9 @@ _CPP_ANONYMOUS_NAMESPACE = re.compile(r"\bnamespace\s*$")
 _CPP_STATIC = re.compile(r"\bstatic\b")
 
 _RUBY_LINE = re.compile(
-    r"^([ \t]*)(?:(private|public|protected)[ \t]*$|(class|module)\b|(end)\b|(private[ \t]+)?def[ \t]+(?:self\.)?([^\s(;=]+=?))",
+    r"^([ \t]*)(?:(private|public|protected)[ \t]*$"
+    r"|(class|module)\b|(end)\b"
+    r"|(private[ \t]+)?def[ \t]+(?:self\.)?([^\s(;=]+=?))",
     re.M,
 )
 _RUBY_PRIVATE_NAMES = re.compile(r"^[ \t]*private(?:_class_method)?[ \t(]+((?::\w+[?!=]?[ \t]*,?\s*)+)", re.M)

@@ -1,0 +1,36 @@
+{
+ "kind": "job",
+ "job": "BDLDUT2",
+ "corpus": "estate-crucible",
+ "notes": "#12139: job BDLDUT2: IDC010 (IDCAMS LISTCAT, ALTER NEWNAME and PRINT: the model is its oracle, the deck is the JCL's SYSIN) and JNK030 (DFSORT JOINKEYS as its lowered step case, register X95). CPY020 (IEBCOPY SELECT) is not a chain step here: the generated step copies no member, ASSUMED (register X93), so the job is recorded as assumed and never proven. The estate ships no data: PROD.BDLD.XREF holds MADE-UP 40-byte records, as do JNK030's inputs. The oracle is GnuCOBOL, not z/OS.",
+ "assumed_steps": {
+  "CPY020": "X93"
+ },
+ "steps": [
+  {
+   "case": "est-bdld-idcams-bdldut2",
+   "idcams": {
+    "deck": "bdld-ut2-idc010.idc",
+    "dds": {
+     "XREF": {
+      "cluster": "PROD.BDLD.XREF",
+      "reclen": 40,
+      "keys": [
+       {
+        "offset": 0,
+        "length": 10
+       }
+      ],
+      "renamed_to": "PROD.BDLD.XREF2"
+     }
+    }
+   },
+   "inputs": {
+    "XREF": "bdld-xrefin.dat"
+   }
+  },
+  {
+   "case": "est-bdld-sort-bdldut2"
+  }
+ ]
+}

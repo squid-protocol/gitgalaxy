@@ -12,6 +12,51 @@
  "case": "carddemo-cardview",
  "survivors": [
   {
+   "id": "ef10e69ff0",
+   "op": "LIT",
+   "line": 116,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Byte 0 of DFHCOMMAREA is read only when EIBCALEN is above zero, and then the passed COMMAREA has been copied over it; with EIBCALEN 0 the program never reads the area.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
+   ]
+  },
+  {
+   "id": "9e4180847a",
+   "op": "LIT",
+   "line": 172,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed characters sit thousands of bytes into the DFHCOMMAREA image, while the program reads only DFHCOMMAREA(1:160) and the 12 bytes after it, so the altered bytes are never read.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
+   ]
+  },
+  {
+   "id": "2bd845c5eb",
+   "op": "LIT",
+   "line": 219,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE is read only by the two batch entry methods, which a CICS task never enters; the CICS run ends in RETURN with no return code, so the changed initial image is never seen.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
+   ]
+  },
+  {
    "id": "47c8af4a85",
    "op": "CON",
    "line": 339,
@@ -219,6 +264,21 @@
    "tried": [
     "attack-cardview-first-entry",
     "attack-cardview-view-card"
+   ]
+  },
+  {
+   "id": "40c3984baf",
+   "op": "COR",
+   "line": 867,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "COCRDSLC names its files with the literals CARDDAT and CARDAIX, which are definable names, and an undefined one is answered by the task's file check before the store is reached, so both disjuncts are false here.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
    ]
   },
   {
@@ -456,6 +516,21 @@
    ]
   },
   {
+   "id": "488bd0b57b",
+   "op": "COR",
+   "line": 1290,
+   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "verdict": "equivalent",
+   "reason": "A LINK gives this program a COMMAREA area, and CommareaBinding.of asks for those bytes before the first paragraph runs, so linkAreaTaken() and left != null are both true and && agrees with ||.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
+   ]
+  },
+  {
    "id": "b5002a46c2",
    "op": "DEL",
    "line": 1408,
@@ -493,6 +568,51 @@
    ]
   },
   {
+   "id": "992752c90b",
+   "op": "DEL",
+   "line": 1445,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f74_CARDDEMO_COMMAREA.storage(), f74_CARDDEMO_COMMAREA.offset() + 12, 4, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f74_CARDDEMO_COMMAREA.storage(), f74_CARDDEMO_COMMAREA.offset() + 12, 4, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "At INITIALIZE the pack helper for CARDDEMO-COMMAREA has just written the four bytes at offset 12 from fields nothing has set yet in this task, so they already hold the spaces the deleted MOVE would write.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
+   ]
+  },
+  {
+   "id": "4b55ee2ca9",
+   "op": "CON",
+   "line": 1449,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f74_CARDDEMO_COMMAREA.storage(), f74_CARDDEMO_COMMAREA.offset() + 33, 1, 0, false, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f74_CARDDEMO_COMMAREA.storage(), f74_CARDDEMO_COMMAREA.offset() + 33, 2, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The longer MOVE ZEROS at offset 33 spills one zero into offset 34, and the next statement moves ZEROS to the nine bytes from offset 34, so the COMMAREA ends up byte for byte the same.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
+   ]
+  },
+  {
+   "id": "2d1420080b",
+   "op": "DEL",
+   "line": 1453,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f74_CARDDEMO_COMMAREA.storage(), f74_CARDDEMO_COMMAREA.offset() + 93, 25, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f74_CARDDEMO_COMMAREA.storage(), f74_CARDDEMO_COMMAREA.offset() + 93, 25, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The 25 bytes at offset 93 were written just before by pack_f74_CARDDEMO_COMMAREA from fields not yet set in this task, so they already hold spaces when INITIALIZE moves spaces to them again.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
+   ]
+  },
+  {
    "id": "020198a096",
    "op": "CON",
    "line": 1541,
@@ -503,6 +623,36 @@
    "tried": [
     "attack-cardview-first-entry",
     "attack-cardview-view-card"
+   ]
+  },
+  {
+   "id": "cc6c3b2099",
+   "op": "DEL",
+   "line": 1542,
+   "before": "pack_f70_CC_CARD_NUM();",
+   "after": "/* pack_f70_CC_CARD_NUM(); */",
+   "verdict": "equivalent",
+   "reason": "pack_f70_CC_CARD_NUM writes the 16 bytes of CC-CARD-NUM and the MOVE CDEMO-CARD-NUM TO CC-CARD-NUM-N on the next line overwrites all 16 of them before anything reads them.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
+   ]
+  },
+  {
+   "id": "0c5ca74745",
+   "op": "NEG",
+   "line": 1557,
+   "before": "if (true) return GOTO | 1;",
+   "after": "if (!(true)) return GOTO | 1;",
+   "verdict": "equivalent",
+   "reason": "Without this GO TO the CDEMO-PGM-ENTER arm falls to IF INPUT-ERROR, which is false here because nothing in 1000-SEND-MAP sets it, and then into COMMON-RETURN, the same place the GO TO reaches.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
    ]
   },
   {
@@ -555,6 +705,51 @@
    "tried": [
     "attack-cardview-first-entry",
     "attack-cardview-view-card"
+   ]
+  },
+  {
+   "id": "78a1f91ab4",
+   "op": "CON",
+   "line": 1629,
+   "before": "perform(7, 8);",
+   "after": "perform(7, 9);",
+   "verdict": "equivalent",
+   "reason": "PERFORM 1200 through 1300 then runs 1300-SETUP-SCREEN-ATTRS twice; the paragraph only moves attributes, colours, cursor and '*' under conditions it does not change, so the second pass repeats the same bytes.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
+   ]
+  },
+  {
+   "id": "71347572dc",
+   "op": "COR",
+   "line": 1778,
+   "before": "if ((Cobol.compareText(f95_CDEMO_LAST_MAPSET, f52_LIT_CCLISTMAPSET, CS) == 0 && Cobol.compareText(f77_CDEMO_FROM_PROGRAM, f50_LIT_CCLISTPGM, CS) == 0)) {",
+   "after": "if ((Cobol.compareText(f95_CDEMO_LAST_MAPSET, f52_LIT_CCLISTMAPSET, CS) == 0 || Cobol.compareText(f77_CDEMO_FROM_PROGRAM, f50_LIT_CCLISTPGM, CS) == 0)) {",
+   "verdict": "equivalent",
+   "reason": "Whichever way this colour condition goes it can only write X'00' (DFHDFCOL) over the X'00' that MOVE LOW-VALUES TO CCRDSLAO left in ACCTSIDC and CARDSIDC, so the sent map is unchanged.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
+   ]
+  },
+  {
+   "id": "d5fa68fd7a",
+   "op": "ROR",
+   "line": 1778,
+   "before": "if ((Cobol.compareText(f95_CDEMO_LAST_MAPSET, f52_LIT_CCLISTMAPSET, CS) == 0 && Cobol.compareText(f77_CDEMO_FROM_PROGRAM, f50_LIT_CCLISTPGM, CS) == 0)) {",
+   "after": "if ((Cobol.compareText(f95_CDEMO_LAST_MAPSET, f52_LIT_CCLISTMAPSET, CS) != 0 && Cobol.compareText(f77_CDEMO_FROM_PROGRAM, f50_LIT_CCLISTPGM, CS) == 0)) {",
+   "verdict": "equivalent",
+   "reason": "The only effect of the colour IF is moving DFHDFCOL, which is X'00', into ACCTSIDC and CARDSIDC, and 1100-SCREEN-INIT has already set the whole map to LOW-VALUES, so taking it or not leaves X'00'.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
    ]
   },
   {
@@ -692,6 +887,21 @@
     "list-program-other-mapset",
     "mapset-of-list-other-program",
     "receive-fails"
+   ]
+  },
+  {
+   "id": "ed2801a920",
+   "op": "NEG",
+   "line": 2112,
+   "before": "if (true) return GOTO | 22;",
+   "after": "if (!(true)) return GOTO | 22;",
+   "verdict": "equivalent",
+   "reason": "This GO TO 2220-EDIT-CARD-EXIT is the last statement of the NOT NUMERIC branch and only the ELSE branch follows before the exit paragraph, so falling through reaches the same EXIT.",
+   "tried": [
+    "commarea-fill-0",
+    "commarea-fill-1",
+    "commarea-fill-2",
+    "commarea-fill-3"
    ]
   },
   {

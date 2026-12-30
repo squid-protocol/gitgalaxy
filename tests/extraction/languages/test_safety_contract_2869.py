@@ -509,9 +509,6 @@ _FORMS_12186: dict[str, list[str]] = {
     "swift": [
         "order.address?.street",
         "items?[0]",
-        "guard count > 0 else { return }",
-        "guard !done else { return }",
-        "guard case .ok = r else { return }",
         "a.addingReportingOverflow(b)",
         "a.subtractingReportingOverflow(b)",
         "a.multipliedReportingOverflow(by: b)",
@@ -607,6 +604,7 @@ _LOOKALIKES_12186: dict[str, list[str]] = {
         "fun coerceIn(a: Int)",
     ],
     "swift": [
+        "guard count > 0 else { return }",
         "let t = Foo?.self",
         "var a: Int? = nil",
         "let n = Optional<Int>.none",

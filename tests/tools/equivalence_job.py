@@ -2419,8 +2419,18 @@ def _in_key_order(data: bytes, f: dict[str, Any]) -> bytes:
     """A task's file as whole records, a KSDS in key order."""
     records = [data[at : at + f["reclen"]] for at in range(0, len(data), f["reclen"])]
     if f.get("keys"):
-        records.sort(key=lambda r: b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in f["keys"]))
+        records = _in_vsam_order(records, f["keys"])
     return b"".join(records)
+
+
+def _in_vsam_order(records: list[bytes], keys: list[dict[str, int]]) -> list[bytes]:
+    """A KSDS's records in VSAM's key order (`idcams_model.key_order`)."""
+
+    def of(r: bytes) -> bytes:
+        return b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in keys)
+
+    order = idc.key_order(map(of, records))
+    return sorted(records, key=lambda r: order(of(r)))
 
 
 def _idcams_on_java(step: dict[str, Any], job_name: str, outputs: dict[str, dict[str, bytes]], entry: dict[str, Any],
@@ -2533,8 +2543,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     n = d["reclen"]
                     if len(data) % n:
                         raise Unsupported(f"an output of {len(data)} bytes is not whole records of {n}")
-                    seed = sorted((data[k : k + n] for k in range(0, len(data), n)),
-                                  key=lambda r: r[key["offset"] : key["offset"] + key["length"]])  # fmt: skip
+                    seed = _in_vsam_order([data[k : k + n] for k in range(0, len(data), n)], [key])
                     fed[dd] = f"{feed['step']}.{feed['dd']} ({len(seed)} records)"
                 elif dd in step.get("inputs", {}):  # #12139: records the cluster holds before the job (BDLDUT2)
                     rel, n = step["inputs"][dd], d["reclen"]
@@ -2543,8 +2552,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     ).read_bytes()
                     if len(data) % n:
                         raise Unsupported(f"an input of {len(data)} bytes is not whole records of {n}")
-                    seed = sorted((data[k : k + n] for k in range(0, len(data), n)),
-                                  key=lambda r: r[key["offset"] : key["offset"] + key["length"]])  # fmt: skip
+                    seed = _in_vsam_order([data[k : k + n] for k in range(0, len(data), n)], [key])
                     fed[dd] = f"{rel} ({len(seed)} records)"
                 catalog[d["cluster"]] = idc.Cluster(
                     d["cluster"], True, key["length"], key["offset"], d["reclen"], d["reclen"], seed

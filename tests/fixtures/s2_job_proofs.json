@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "6683af7a4",
+  "commit": "8cb5627fd",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -450,8 +450,8 @@
         "COMBTRAN",
         "INTCALC"
       ],
-      "steps": 2,
-      "steps_passed": 2,
+      "steps": 3,
+      "steps_passed": 3,
       "verdict": "PROVEN",
       "passed": true,
       "proven_jobs": [

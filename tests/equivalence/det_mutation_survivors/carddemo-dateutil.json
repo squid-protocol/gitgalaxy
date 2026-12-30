@@ -272,6 +272,44 @@
    ]
   },
   {
+   "id": "5b320bdeec",
+   "op": "CON",
+   "line": 84,
+   "before": "private final Field f5_WS_DATE_FORMAT = Field.group(s_WS_DATE_FORMAT, 0, 258);",
+   "after": "private final Field f5_WS_DATE_FORMAT = Field.group(s_WS_DATE_FORMAT, 0, 259);",
+   "verdict": "equivalent",
+   "reason": "The date-format group is only read by CEEDAYS, which bounds its scan by the 10-byte VSTRING-LENGTH; one extra declared byte lies past everything it reads.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "53bd7ecc4d",
+   "op": "CON",
+   "line": 85,
+   "before": "private final Field f6_VSTRING_LENGTH = Field.binary(s_WS_DATE_FORMAT, 0, 4, 0, true, false);",
+   "after": "private final Field f6_VSTRING_LENGTH = Field.binary(s_WS_DATE_FORMAT, 0, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "The scaled field stores length 100 for the format, but bytes 11 to 100 are the blanks MOVE padded into VSTRING-TEXT; CEEDAYS ends the tokens before them and accepts a blank tail.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "36dec160df",
    "op": "CON",
    "line": 89,
@@ -463,6 +501,30 @@
    ]
   },
   {
+   "id": "8c937913e5",
+   "op": "CON",
+   "line": 114,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 45, 10, false), f20_WS_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 45, 11, false), f20_WS_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "f20_WS_DATE always holds exactly 10 characters and putText pads nothing: the 11-byte write copies the same 10 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7cf1575a22",
+   "op": "CON",
+   "line": 115,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), f23_WS_DATE_FMT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 66, 11, false), f23_WS_DATE_FMT, CS);",
+   "verdict": "equivalent",
+   "reason": "f23_WS_DATE_FMT always holds exactly 10 characters and putText pads nothing: the 11-byte write copies the same 10 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "d4e4af86f6",
    "op": "DEL",
    "line": 120,
@@ -516,6 +578,137 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "679752b8b5",
+   "op": "DEL",
+   "line": 121,
+   "before": "f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 20, 15, false), CS);",
+   "after": "/* f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 20, 15, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-RESULT read back by the INITIALIZE unpack is replaced by every branch of the EVALUATE, WHEN OTHER included, before anything reads it.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "7e699bca1a",
+   "op": "CON",
+   "line": 121,
+   "before": "f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 20, 15, false), CS);",
+   "after": "f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 20, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f17_WS_RESULT is read only by putText into 15-byte items, which copy its first 15 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9dff3d861c",
+   "op": "CON",
+   "line": 121,
+   "before": "f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 20, 15, false), CS);",
+   "after": "f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 21, 15, false), CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RESULT read back by the INITIALIZE unpack is replaced by every branch of the EVALUATE, WHEN OTHER included, before anything reads it.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "5adb38043e",
+   "op": "DEL",
+   "line": 122,
+   "before": "f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 45, 10, false), CS);",
+   "after": "/* f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 45, 10, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The WS-DATE value read back after INITIALIZE is replaced at once by MOVE SPACES TO WS-DATE and again in A000-MAIN, so it is never observed.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "951aa16e17",
+   "op": "CON",
+   "line": 122,
+   "before": "f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 45, 10, false), CS);",
+   "after": "f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 46, 10, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The WS-DATE value read back after INITIALIZE is replaced at once by MOVE SPACES TO WS-DATE and again in A000-MAIN, so it is never observed.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "af2f7093e4",
+   "op": "CON",
+   "line": 122,
+   "before": "f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 45, 10, false), CS);",
+   "after": "f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 45, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f20_WS_DATE is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "198e9f07c6",
+   "op": "CON",
+   "line": 123,
+   "before": "f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), CS);",
+   "after": "f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 67, 10, false), CS);",
+   "verdict": "equivalent",
+   "reason": "WS-DATE-FMT read back after INITIALIZE is replaced by MOVE LS-DATE-FORMAT in A000-MAIN before the message is packed again.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "b052e49592",
+   "op": "CON",
+   "line": 123,
+   "before": "f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), CS);",
+   "after": "f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 66, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f23_WS_DATE_FMT is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -592,6 +785,44 @@
    ]
   },
   {
+   "id": "e19fe6f93f",
+   "op": "DEL",
+   "line": 128,
+   "before": "Cobol.putBinary(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), f9_OUTPUT_LILLIAN);",
+   "after": "/* Cobol.putBinary(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), f9_OUTPUT_LILLIAN); */",
+   "verdict": "equivalent",
+   "reason": "OUTPUT-LILLIAN's bytes are written by CEEDAYS on every path and the program never puts the value in LS-RESULT or RETURN-CODE, so skipping the pre-call pack changes no output.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "96233666d2",
+   "op": "CON",
+   "line": 134,
+   "before": "f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), CS).longValue();",
+   "after": "f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 1, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "The value unpacked into OUTPUT-LILLIAN is never used in a result; the next call moves 0 to it before it is packed again.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "b3f1b36b9b",
    "op": "DEL",
    "line": 134,
@@ -648,6 +879,56 @@
    ]
   },
   {
+   "id": "4cdc1a9e13",
+   "op": "CON",
+   "line": 139,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+   "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 5, 0, true, false), f29_SEVERITY);",
+   "verdict": "equivalent",
+   "reason": "SEVERITY written five digits wide before the call. This pre-call write into FEEDBACK-CODE is wiped at once: CEEDAYS fills all 12 bytes of the token on every path before the program reads any of them.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "855ae92a53",
+   "op": "CON",
+   "line": 139,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+   "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 1, true, false), f29_SEVERITY);",
+   "verdict": "equivalent",
+   "reason": "putBinary writes the raw long into s_FEEDBACK_CODE's 2 bytes at offset 0: the field's scale and its digits (4 -> 4, the same byte length) are never read by it (runtime-identical)",
+   "tried": [
+    "runtime-identical"
+   ]
+  },
+  {
+   "id": "affa41d533",
+   "op": "DEL",
+   "line": 139,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+   "after": "/* Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY); */",
+   "verdict": "equivalent",
+   "reason": "SEVERITY not written before the call. This pre-call write into FEEDBACK-CODE is wiped at once: CEEDAYS fills all 12 bytes of the token on every path before the program reads any of them.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "ed9d596a00",
    "op": "CON",
    "line": 139,
@@ -662,6 +943,44 @@
     "t-result-filled",
     "t-result-filled-bad",
     "t-valid"
+   ]
+  },
+  {
+   "id": "10071f5d31",
+   "op": "DEL",
+   "line": 140,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+   "after": "/* Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO); */",
+   "verdict": "equivalent",
+   "reason": "MSG-NO not written before the call. This pre-call write into FEEDBACK-CODE is wiped at once: CEEDAYS fills all 12 bytes of the token on every path before the program reads any of them.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "56b566ed0e",
+   "op": "CON",
+   "line": 140,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+   "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 5, 0, true, false), f30_MSG_NO);",
+   "verdict": "equivalent",
+   "reason": "MSG-NO written five digits wide before the call. This pre-call write into FEEDBACK-CODE is wiped at once: CEEDAYS fills all 12 bytes of the token on every path before the program reads any of them.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
    ]
   },
   {
@@ -680,6 +999,37 @@
     "t-result-filled",
     "t-result-filled-bad",
     "t-valid"
+   ]
+  },
+  {
+   "id": "a22933a13c",
+   "op": "CON",
+   "line": 140,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+   "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 3, 4, 0, true, false), f30_MSG_NO);",
+   "verdict": "equivalent",
+   "reason": "MSG-NO written one byte late before the call. This pre-call write into FEEDBACK-CODE is wiped at once: CEEDAYS fills all 12 bytes of the token on every path before the program reads any of them.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "624fe94f0b",
+   "op": "CON",
+   "line": 141,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 2, false), f34_CASE_SEV_CTL, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f26_FEEDBACK_CODE: bytes 5-5 of s_FEEDBACK_CODE the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -717,6 +1067,87 @@
    ]
   },
   {
+   "id": "02a7f68672",
+   "op": "CON",
+   "line": 142,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 6, 3, false), f35_FACILITY_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "FACILITY-ID written one byte late before the call. This pre-call write into FEEDBACK-CODE is wiped at once: CEEDAYS fills all 12 bytes of the token on every path before the program reads any of them.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "8c6d0b4985",
+   "op": "DEL",
+   "line": 142,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "FACILITY-ID not written before the call. This pre-call write into FEEDBACK-CODE is wiped at once: CEEDAYS fills all 12 bytes of the token on every path before the program reads any of them.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "f18c0f7a41",
+   "op": "CON",
+   "line": 142,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 4, false), f35_FACILITY_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "f35_FACILITY_ID always holds exactly 3 characters and putText pads nothing: the 4-byte write copies the same 3 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "37a78cb068",
+   "op": "CON",
+   "line": 143,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 8, 9, 0, true, false), f36_I_S_INFO);",
+   "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 8, 9, 1, true, false), f36_I_S_INFO);",
+   "verdict": "equivalent",
+   "reason": "putBinary writes the raw long into s_FEEDBACK_CODE's 4 bytes at offset 8: the field's scale and its digits (9 -> 9, the same byte length) are never read by it (runtime-identical)",
+   "tried": [
+    "runtime-identical"
+   ]
+  },
+  {
+   "id": "f9b9785e93",
+   "op": "DEL",
+   "line": 143,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 8, 9, 0, true, false), f36_I_S_INFO);",
+   "after": "/* Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 8, 9, 0, true, false), f36_I_S_INFO); */",
+   "verdict": "equivalent",
+   "reason": "I-S-INFO not written before the call. This pre-call write into FEEDBACK-CODE is wiped at once: CEEDAYS fills all 12 bytes of the token on every path before the program reads any of them.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "c2ca50f7df",
    "op": "DEL",
    "line": 150,
@@ -742,6 +1173,30 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "f92c947ea6",
+   "op": "CON",
+   "line": 151,
+   "before": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), CS);",
+   "after": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f34_CASE_SEV_CTL is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "adb7d4a187",
+   "op": "CON",
+   "line": 152,
+   "before": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), CS);",
+   "after": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f35_FACILITY_ID is read only by putText into 3-byte items, which copy its first 3 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -776,6 +1231,49 @@
     "t-result-filled",
     "t-result-filled-bad",
     "t-valid"
+   ]
+  },
+  {
+   "id": "59e5aa4f1e",
+   "op": "CON",
+   "line": 158,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+   "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 1, true, false), f29_SEVERITY);",
+   "verdict": "equivalent",
+   "reason": "putBinary writes the raw long into s_FEEDBACK_CODE's 2 bytes at offset 0: the field's scale and its digits (4 -> 4, the same byte length) are never read by it (runtime-identical)",
+   "tried": [
+    "runtime-identical"
+   ]
+  },
+  {
+   "id": "e61ea3325e",
+   "op": "DEL",
+   "line": 158,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+   "after": "/* Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY); */",
+   "verdict": "equivalent",
+   "reason": "SEVERITY was just unpacked from these same two bytes after the call, so writing it back before the 88-level test leaves the token unchanged.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "6099bb1afc",
+   "op": "CON",
+   "line": 159,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+   "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 1, true, false), f30_MSG_NO);",
+   "verdict": "equivalent",
+   "reason": "putBinary writes the raw long into s_FEEDBACK_CODE's 2 bytes at offset 2: the field's scale and its digits (4 -> 4, the same byte length) are never read by it (runtime-identical)",
+   "tried": [
+    "runtime-identical"
    ]
   },
   {
@@ -824,6 +1322,68 @@
    ]
   },
   {
+   "id": "4738dec27e",
+   "op": "DEL",
+   "line": 160,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS); */",
+   "verdict": "equivalent",
+   "reason": "CASE-SEV-CTL was just unpacked from byte 4 of the token, so not writing it back leaves that byte as CEEDAYS set it.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "6f6183b2c3",
+   "op": "CON",
+   "line": 160,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 2, false), f34_CASE_SEV_CTL, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f27_FEEDBACK_TOKEN_VALUE: bytes 5-5 of s_FEEDBACK_CODE the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "796666ffa3",
+   "op": "CON",
+   "line": 160,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 1, false), f34_CASE_SEV_CTL, CS);",
+   "verdict": "equivalent",
+   "reason": "Byte 4 keeps what CEEDAYS wrote, and the misplaced copy at byte 5 is overwritten by the FACILITY-ID write on the next line, so the token the 88-levels test is the same.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "44fda9d1bc",
+   "op": "CON",
+   "line": 161,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 4, false), f35_FACILITY_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "f35_FACILITY_ID always holds exactly 3 characters and putText pads nothing: the 4-byte write copies the same 3 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "5b9b07ecb1",
    "op": "CON",
    "line": 161,
@@ -849,6 +1409,25 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "5c926ae822",
+   "op": "DEL",
+   "line": 161,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "FACILITY-ID was just unpacked from bytes 5 to 7, so not writing it back leaves the token exactly as CEEDAYS set it.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
    ]
   },
   {
@@ -936,6 +1515,102 @@
    ]
   },
   {
+   "id": "266571a736",
+   "op": "CON",
+   "line": 167,
+   "before": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue();",
+   "after": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 5, 0, true, false), CS).longValue();",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "50271f9f26",
+   "op": "CON",
+   "line": 167,
+   "before": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue();",
+   "after": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 1, 4, 0, true, false), CS).longValue();",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "7760bd4ad5",
+   "op": "DEL",
+   "line": 167,
+   "before": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue();",
+   "after": "/* f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue(); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "b34cad9b1e",
+   "op": "CON",
+   "line": 167,
+   "before": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue();",
+   "after": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 1, true, false), CS).longValue();",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1d64adf1eb",
+   "op": "CON",
+   "line": 168,
+   "before": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), CS).longValue();",
+   "after": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 1, true, false), CS).longValue();",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "5411e2d851",
+   "op": "CON",
+   "line": 168,
+   "before": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), CS).longValue();",
+   "after": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 3, 4, 0, true, false), CS).longValue();",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "9cb2619fa7",
+   "op": "CON",
+   "line": 168,
+   "before": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), CS).longValue();",
+   "after": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 5, 0, true, false), CS).longValue();",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "c4f921f393",
+   "op": "DEL",
+   "line": 168,
+   "before": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), CS).longValue();",
+   "after": "/* f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), CS).longValue(); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "472783a87e",
    "op": "DEL",
    "line": 169,
@@ -951,6 +1626,66 @@
     "t-result-filled",
     "t-result-filled-bad",
     "t-valid"
+   ]
+  },
+  {
+   "id": "b336a544c1",
+   "op": "CON",
+   "line": 169,
+   "before": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), CS);",
+   "after": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 1, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "f7d0501093",
+   "op": "CON",
+   "line": 169,
+   "before": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), CS);",
+   "after": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2db48e8f9a",
+   "op": "CON",
+   "line": 170,
+   "before": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), CS);",
+   "after": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 6, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "cb52f1b624",
+   "op": "DEL",
+   "line": 170,
+   "before": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), CS);",
+   "after": "/* f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "cb66113dc5",
+   "op": "CON",
+   "line": 170,
+   "before": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), CS);",
+   "after": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -1094,6 +1829,25 @@
    ]
   },
   {
+   "id": "6d5688ccd1",
+   "op": "DEL",
+   "line": 192,
+   "before": "System.arraycopy(IMAGE_s_FEEDBACK_CODE, 0, s_FEEDBACK_CODE.bytes, 0, IMAGE_s_FEEDBACK_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FEEDBACK_CODE, 0, s_FEEDBACK_CODE.bytes, 0, IMAGE_s_FEEDBACK_CODE.length); */",
+   "verdict": "equivalent",
+   "reason": "The initial image of FEEDBACK-CODE is never read: the token is rewritten before the CALL and CEEDAYS fills all 12 bytes before the first test of it.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "06062379f6",
    "op": "DEL",
    "line": 193,
@@ -1197,6 +1951,25 @@
    ]
   },
   {
+   "id": "f0c98592ca",
+   "op": "DEL",
+   "line": 201,
+   "before": "f29_SEVERITY = 0L;",
+   "after": "/* f29_SEVERITY = 0L; */",
+   "verdict": "equivalent",
+   "reason": "The initial zero in SEVERITY is never read: the token is rewritten before the CALL and CEEDAYS fills all 12 bytes before the first test of it.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "e620327044",
    "op": "DEL",
    "line": 202,
@@ -1211,6 +1984,25 @@
     "t-result-filled",
     "t-result-filled-bad",
     "t-valid"
+   ]
+  },
+  {
+   "id": "459181c4a8",
+   "op": "LIT",
+   "line": 203,
+   "before": "f34_CASE_SEV_CTL = \" \";",
+   "after": "f34_CASE_SEV_CTL = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial content of CASE-SEV-CTL is never read: the token is rewritten before the CALL and CEEDAYS fills all 12 bytes before the first test of it.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
    ]
   },
   {
@@ -1263,6 +2055,30 @@
     "t-result-filled",
     "t-result-filled-bad",
     "t-valid"
+   ]
+  },
+  {
+   "id": "b346bb4f05",
+   "op": "CON",
+   "line": 214,
+   "before": "perform(0, 2);",
+   "after": "perform(1, 2);",
+   "verdict": "unreachable",
+   "reason": "runProgram() has no caller: the program takes CobolRef<String> arg1, CobolRef<String> arg2, CobolRef<String> arg3 by USING and is entered through handleCall (standalone-entry)",
+   "tried": [
+    "standalone-entry"
+   ]
+  },
+  {
+   "id": "d923f3aa82",
+   "op": "CON",
+   "line": 214,
+   "before": "perform(0, 2);",
+   "after": "perform(0, 3);",
+   "verdict": "unreachable",
+   "reason": "runProgram() has no caller: the program takes CobolRef<String> arg1, CobolRef<String> arg2, CobolRef<String> arg3 by USING and is entered through handleCall (standalone-entry)",
+   "tried": [
+    "standalone-entry"
    ]
   },
   {
@@ -1547,6 +2363,25 @@
    ]
   },
   {
+   "id": "3b4f4e5899",
+   "op": "CON",
+   "line": 237,
+   "before": "System.arraycopy(areas[0], 0, f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), Math.min(areas[0].length, f37_LS_DATE.length()));",
+   "after": "System.arraycopy(areas[0], 0, f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), Math.min(areas[1].length, f37_LS_DATE.length()));",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "44211f50f5",
    "op": "DEL",
    "line": 237,
@@ -1575,6 +2410,44 @@
    ]
   },
   {
+   "id": "87e7b59949",
+   "op": "CON",
+   "line": 237,
+   "before": "System.arraycopy(areas[0], 0, f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), Math.min(areas[0].length, f37_LS_DATE.length()));",
+   "after": "System.arraycopy(areas[1], 0, f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), Math.min(areas[0].length, f37_LS_DATE.length()));",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "a11ef12eae",
+   "op": "DEL",
+   "line": 237,
+   "before": "System.arraycopy(areas[0], 0, f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), Math.min(areas[0].length, f37_LS_DATE.length()));",
+   "after": "/* System.arraycopy(areas[0], 0, f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), Math.min(areas[0].length, f37_LS_DATE.length())); */",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "a152be4c23",
    "op": "CON",
    "line": 238,
@@ -1592,6 +2465,44 @@
    ]
   },
   {
+   "id": "fa28fa0e2a",
+   "op": "CON",
+   "line": 238,
+   "before": "System.arraycopy(areas[1], 0, f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
+   "after": "System.arraycopy(areas[1], 0, f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), Math.min(areas[2].length, f38_LS_DATE_FORMAT.length()));",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "a21bda3369",
+   "op": "DEL",
+   "line": 239,
+   "before": "System.arraycopy(areas[2], 0, f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), Math.min(areas[2].length, f39_LS_RESULT.length()));",
+   "after": "/* System.arraycopy(areas[2], 0, f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), Math.min(areas[2].length, f39_LS_RESULT.length())); */",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "ca00f9b65d",
    "op": "CON",
    "line": 239,
@@ -1606,6 +2517,25 @@
     "t-result-filled",
     "t-result-filled-bad",
     "t-valid"
+   ]
+  },
+  {
+   "id": "f846c036e1",
+   "op": "CON",
+   "line": 239,
+   "before": "System.arraycopy(areas[2], 0, f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), Math.min(areas[2].length, f39_LS_RESULT.length()));",
+   "after": "System.arraycopy(areas[2], 1, f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), Math.min(areas[2].length, f39_LS_RESULT.length()));",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
    ]
   },
   {
@@ -1637,6 +2567,63 @@
    ]
   },
   {
+   "id": "81b0b048bc",
+   "op": "CON",
+   "line": 246,
+   "before": "perform(0, 2);",
+   "after": "perform(0, 3);",
+   "verdict": "equivalent",
+   "reason": "A000-MAIN's caller paragraph always ends in EXIT PROGRAM, so a longer PERFORM range in the entry method is never reached past the Goback.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "022ea07df9",
+   "op": "CON",
+   "line": 251,
+   "before": "System.arraycopy(f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), areas[0], 0, Math.min(areas[0].length, f37_LS_DATE.length()));",
+   "after": "System.arraycopy(f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), areas[0], 0, Math.min(areas[1].length, f37_LS_DATE.length()));",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "1765eef30c",
+   "op": "DEL",
+   "line": 251,
+   "before": "System.arraycopy(f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), areas[0], 0, Math.min(areas[0].length, f37_LS_DATE.length()));",
+   "after": "/* System.arraycopy(f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), areas[0], 0, Math.min(areas[0].length, f37_LS_DATE.length())); */",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "5c2e489fa2",
    "op": "CON",
    "line": 251,
@@ -1651,6 +2638,63 @@
     "t-result-filled",
     "t-result-filled-bad",
     "t-valid"
+   ]
+  },
+  {
+   "id": "93940b083d",
+   "op": "CON",
+   "line": 251,
+   "before": "System.arraycopy(f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), areas[0], 0, Math.min(areas[0].length, f37_LS_DATE.length()));",
+   "after": "System.arraycopy(f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), areas[0], 1, Math.min(areas[0].length, f37_LS_DATE.length()));",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "1392cf7120",
+   "op": "CON",
+   "line": 252,
+   "before": "System.arraycopy(f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), areas[1], 0, Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
+   "after": "System.arraycopy(f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), areas[1], 1, Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "68f98741d0",
+   "op": "CON",
+   "line": 252,
+   "before": "System.arraycopy(f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), areas[1], 0, Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
+   "after": "System.arraycopy(f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), areas[1], 0, Math.min(areas[2].length, f38_LS_DATE_FORMAT.length()));",
+   "verdict": "harness-gap",
+   "reason": "The byte-area copy path of handleCall is never taken: every USING item of this case is text, and the call harness hands areas over only when an item has a record.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
    ]
   },
   {
@@ -1819,6 +2863,101 @@
    ]
   },
   {
+   "id": "4f371ce47c",
+   "op": "DEL",
+   "line": 308,
+   "before": "pack_f10_WS_MESSAGE();",
+   "after": "/* pack_f10_WS_MESSAGE(); */",
+   "verdict": "equivalent",
+   "reason": "The three ranges this pack writes are blanked by the INITIALIZE moves on the following lines, so dropping the write changes no byte that survives.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "d1532a9208",
+   "op": "CON",
+   "line": 310,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 15, 4, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 16, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Blanking one byte later leaves byte 15, which MOVE MSG-NO TO WS-MSG-NO-N overwrites, and reblanks byte 19, a FILLER already holding a space.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "bf5bb24c8f",
+   "op": "CON",
+   "line": 311,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 20, 15, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 20, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The one extra byte blanked is byte 35, a FILLER with VALUE SPACE that nothing else writes.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "11d6d1576b",
+   "op": "CON",
+   "line": 312,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 45, 10, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 46, 10, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Byte 45 is rewritten from WS-DATE before the message is moved out, and the extra byte 55 is a FILLER already holding a space.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "ff0b2a0fe2",
+   "op": "CON",
+   "line": 312,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 45, 10, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 45, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The one extra byte blanked is byte 55, a FILLER with VALUE SPACE that nothing else writes.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "a09ad3b94f",
    "op": "DEL",
    "line": 313,
@@ -1833,6 +2972,25 @@
     "t-result-filled",
     "t-result-filled-bad",
     "t-valid"
+   ]
+  },
+  {
+   "id": "afa79a180c",
+   "op": "CON",
+   "line": 313,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 10, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The one extra byte blanked is byte 76, a FILLER with VALUE SPACE that nothing else writes.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
    ]
   },
   {
@@ -1950,6 +3108,18 @@
    ]
   },
   {
+   "id": "5c0cee4631",
+   "op": "CON",
+   "line": 327,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "equivalent",
+   "reason": "line 327 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  },
+  {
    "id": "3496938a59",
    "op": "LIT",
    "line": 329,
@@ -2027,6 +3197,25 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "40e526982f",
+   "op": "DEL",
+   "line": 336,
+   "before": "f20_WS_DATE = Cobol.moveText(f37_LS_DATE, 10, CS);",
+   "after": "/* f20_WS_DATE = Cobol.moveText(f37_LS_DATE, 10, CS); */",
+   "verdict": "equivalent",
+   "reason": "This WS-DATE value is replaced after the CALL by MOVE WS-DATE-TO-TEST TO WS-DATE, and nothing reads it in between.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
    ]
   },
   {
@@ -2115,6 +3304,25 @@
    ]
   },
   {
+   "id": "069a0993e5",
+   "op": "CON",
+   "line": 341,
+   "before": "f23_WS_DATE_FMT = Cobol.moveText(f38_LS_DATE_FORMAT, 10, CS);",
+   "after": "f23_WS_DATE_FMT = Cobol.moveText(f38_LS_DATE_FORMAT, 11, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-DATE-FMT is only ever written into a 10-byte range of WS-MESSAGE, which cuts off the eleventh character.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "42ecfb7cd3",
    "op": "DEL",
    "line": 345,
@@ -2132,6 +3340,44 @@
    ]
   },
   {
+   "id": "c5f4ae7d60",
+   "op": "CON",
+   "line": 350,
+   "before": "f20_WS_DATE = Cobol.moveText(f1_WS_DATE_TO_TEST, 10, CS);",
+   "after": "f20_WS_DATE = Cobol.moveText(f1_WS_DATE_TO_TEST, 11, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-DATE is only ever written into a 10-byte range of WS-MESSAGE, which cuts off the eleventh character.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
+   "id": "b31374e1f2",
+   "op": "LIT",
+   "line": 363,
+   "before": "f17_WS_RESULT = \"Insufficient   \";",
+   "after": "f17_WS_RESULT = \"Xnsufficient   \";",
+   "verdict": "unreachable",
+   "reason": "FC-INSUFFICIENT-DATA needs a date shorter than the picture span; VSTRING-LENGTH is always 10 and no accepted picture spans more than 10.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
+   ]
+  },
+  {
    "id": "000b464426",
    "op": "LIT",
    "line": 387,
@@ -2146,6 +3392,25 @@
     "low-year-bad",
     "other-bad-values",
     "widest-picture"
+   ]
+  },
+  {
+   "id": "6454122ed3",
+   "op": "CON",
+   "line": 395,
+   "before": "return 3;",
+   "after": "return 4;",
+   "verdict": "equivalent",
+   "reason": "PERFORM THRU stops after the last paragraph of its range whatever that paragraph returns, so the returned index of the EXIT paragraph is unused.",
+   "tried": [
+    "p2-after-error",
+    "p2-bad-picture",
+    "p2-bad-value",
+    "p2-dotted",
+    "p2-era-invalid",
+    "p2-era-zero",
+    "p2-full-width",
+    "p2-short-picture"
    ]
   },
   {

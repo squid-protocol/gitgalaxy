@@ -45,6 +45,7 @@ from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.dispatch_role import classify_repo_dispatch_role, extract_dispatch_role_sites
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
+from gitgalaxy.core.git_limits import GIT_CALL_TIMEOUT_S
 from gitgalaxy.core.guidestar_lens import GuideStarLens
 from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions, unit_call_sites
 from gitgalaxy.core.mainframe_boundary import extract_boundary
@@ -166,7 +167,11 @@ def _untracked_files(root: "Path | str") -> list[str]:
             cwd=root,
             text=True,
             stderr=subprocess.DEVNULL,
+            timeout=GIT_CALL_TIMEOUT_S,
         )
+    except subprocess.TimeoutExpired as e:
+        logger.warning(f"GIT_TIMEOUT: git did not answer within {e.timeout:.0f}s; untracked files are not reported.")
+        return []
     except (subprocess.CalledProcessError, OSError):
         return []
     # .gitgalaxy/ is the engine's own cache dir, created by every run: never the user's uncommitted work.
@@ -3724,7 +3729,11 @@ class Orchestrator:
                 # surrounding `"` leaks all the way into the extracted extension
                 # (`.txt"`) and the exclusion reason string.
                 raw_output = subprocess.check_output(  # noqa: S603 -- _GIT_BIN resolved absolute, args are fixed strings
-                    [_GIT_BIN, "ls-files", "-z"], cwd=self.root, text=True, stderr=subprocess.DEVNULL
+                    [_GIT_BIN, "ls-files", "-z"],
+                    cwd=self.root,
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                    timeout=GIT_CALL_TIMEOUT_S,
                 )
                 git_paths = [p for p in raw_output.split("\0") if p]
                 self.git_tracked_files = set(git_paths)
@@ -3799,6 +3808,12 @@ class Orchestrator:
                 if self.untracked_files:
                     logger.warning("UNTRACKED_FILES: " + _untracked_warning(self.untracked_files))
 
+        except subprocess.TimeoutExpired as e:
+            self.git_tracked_files = set()
+            logger.warning(
+                f"GIT_TIMEOUT: git ls-files gave no answer in {e.timeout:.0f}s. Reverting to filesystem walk."
+            )
+            self._fallback_filesystem_walk()
         except (subprocess.CalledProcessError, FileNotFoundError):
             self.git_tracked_files = set()
             logger.warning("GIT_NOT_FOUND: Reverting to standard filesystem walk.")
@@ -5490,6 +5505,7 @@ class Orchestrator:
                 cwd=self.root,
                 text=True,
                 stderr=subprocess.DEVNULL,
+                timeout=GIT_CALL_TIMEOUT_S,
             ).strip()
 
             # 2. Branch Name
@@ -5498,6 +5514,7 @@ class Orchestrator:
                 cwd=self.root,
                 text=True,
                 stderr=subprocess.DEVNULL,
+                timeout=GIT_CALL_TIMEOUT_S,
             ).strip()
 
             # 3. Remote URL (The true identity of the repo)
@@ -5507,6 +5524,7 @@ class Orchestrator:
                     cwd=self.root,
                     text=True,
                     stderr=subprocess.DEVNULL,
+                    timeout=GIT_CALL_TIMEOUT_S,
                 ).strip()
             except subprocess.CalledProcessError:
                 audit["remote_url"] = "Local Only (No Remote)"
@@ -5517,8 +5535,12 @@ class Orchestrator:
                 cwd=self.root,
                 text=True,
                 stderr=subprocess.DEVNULL,
+                timeout=GIT_CALL_TIMEOUT_S,
             ).strip()
 
+        except subprocess.TimeoutExpired as e:
+            # Keep what git did say; the rest stays "Unknown".
+            logger.warning(f"GIT_TIMEOUT: git did not answer within {e.timeout:.0f}s; the git audit is incomplete.")
         except (subprocess.CalledProcessError, FileNotFoundError):
             return {"status": "Not a Git repository (or Git not installed)"}
 
@@ -6200,6 +6222,7 @@ def main():
                         cwd=target_path,
                         text=True,
                         stderr=subprocess.DEVNULL,
+                        timeout=GIT_CALL_TIMEOUT_S,
                     )
 
                     added, modified, deleted = [], [], []
@@ -6252,7 +6275,7 @@ def main():
                         baseline_excluded=baseline_state.get("excluded_artifacts"),
                     )
 
-                except subprocess.CalledProcessError:
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
                     logging.warning(f"⚠️ Git diff failed against {baseline_commit}. Falling back to full scan.")
                     scope.execute_pipeline(final_output)
             else:

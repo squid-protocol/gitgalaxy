@@ -13,12 +13,16 @@ under any other manifest never flags.
 from __future__ import annotations
 
 import json
+import logging
 import posixpath
 import shutil
 import subprocess
 from collections.abc import Callable, Iterable
 
+from gitgalaxy.core.git_limits import GIT_CALL_TIMEOUT_S
+
 _GIT = shutil.which("git") or "git"
+logger = logging.getLogger("GalaxyScope")
 MANIFESTS = ("package.json", "pyproject.toml", "Cargo.toml")
 
 
@@ -74,7 +78,11 @@ def find_shadow_patches(
 def _git(repo: str, *args: str) -> str | None:
     try:
         return subprocess.check_output(  # noqa: S603
-            [_GIT, "-c", "core.quotepath=off", *args], cwd=repo, text=True, stderr=subprocess.DEVNULL
+            [_GIT, "-c", "core.quotepath=off", *args],
+            cwd=repo,
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=GIT_CALL_TIMEOUT_S,
         )
     except (subprocess.CalledProcessError, OSError):
         return None
@@ -91,6 +99,14 @@ def _read_working_tree(repo: str, rel: str) -> str | None:
 
 def detect_against_ref(repo: str, base_ref: str, read_current: Callable[[str], str | None] | None = None) -> list[dict]:
     """Shadow patches in the working tree of `repo` since `base_ref`; [] when the ref cannot be read."""
+    try:
+        return _detect_against_ref(repo, base_ref, read_current)
+    except subprocess.TimeoutExpired as e:  # caught once, here: one stall must not repeat for every manifest
+        logger.warning(f"GIT_TIMEOUT: git did not answer within {e.timeout:.0f}s; shadow patches were not checked.")
+        return []
+
+
+def _detect_against_ref(repo: str, base_ref: str, read_current: Callable[[str], str | None] | None) -> list[dict]:
     diff = _git(repo, "diff", "--name-only", "--diff-filter=M", base_ref)
     tree = _git(repo, "ls-tree", "-r", "--name-only", base_ref)
     if diff is None or tree is None:

@@ -8,6 +8,10 @@ import __PACKAGE__.cobolrt.Field;
  * same bytes, and the same refusals -- what that model does not model, this does not either.
  *
  *   CALL "CEEDAYS" USING input_char_date, picture_string, output_Lilian_date, fc
+ *
+ * MMM is an uppercase month name (another three uppercase letters are 2517); YYY or ZYY without an era symbol is
+ * 2518. 2509 and 2521 need era pictures that are not modelled: they are only INJECTED (#12394), for one exact picture,
+ * by the property gitgalaxy.le.faults ("picture in hex:msgno,..."), each use appended to gitgalaxy.le.log.
  */
 public final class Ceedays {
     private Ceedays() {
@@ -23,6 +27,29 @@ public final class Ceedays {
         int pl = ((pb[p0] & 0xff) << 8) | (pb[p0 + 1] & 0xff);
         int d = d0 + 2;
         int p = p0 + 2;
+        String plan = System.getProperty("gitgalaxy.le.faults");
+        if (plan != null) { // the harness's planned feedback (ceedays.c's injected), trailing blanks apart
+            int n = Math.max(0, Math.min(pl, pic.length() - 2));
+            while (n > 0 && (pb[p + n - 1] == ' ' || pb[p + n - 1] == 0)) {
+                n--;
+            }
+            String key = java.util.HexFormat.of().withUpperCase().formatHex(pb, p, p + n) + ':';
+            for (String entry : plan.split(",")) {
+                if (n > 0 && entry.startsWith(key)) {
+                    String log = System.getProperty("gitgalaxy.le.log");
+                    if (log != null) {
+                        try (java.io.FileWriter w = new java.io.FileWriter(log, true)) {
+                            w.write(entry + "\n");
+                        } catch (java.io.IOException e) {
+                            throw new java.io.UncheckedIOException(e);
+                        }
+                    }
+                    putLilian(lilian, 0);
+                    putFc(fc, Integer.parseInt(entry.substring(key.length())));
+                    return;
+                }
+            }
+        }
         char[] kind = new char[3];
         int nt = 0;
         int sepd = -1;
@@ -57,13 +84,16 @@ public final class Ceedays {
             } else if ((have & (1 << ('D' - 'A'))) == 0 && i + 2 <= pl && is(pb, p + i, "DD")) {
                 k = 'D';
                 w = 2;
+            } else if ((have & (1 << ('M' - 'A'))) == 0 && i + 3 <= pl && is(pb, p + i, "MMM")) {
+                k = 'N'; // a month name takes the month's place
+                w = 3;
             } else if ((have & (1 << ('M' - 'A'))) == 0 && i + 2 <= pl && is(pb, p + i, "MM")) {
                 k = 'M';
                 w = 2;
             } else {
                 break;
             }
-            int bit = 1 << (k - 'A');
+            int bit = 1 << ((k == 'N' ? 'M' : k) - 'A');
             if ((have & bit) != 0 || nt >= 3) {
                 break;
             }
@@ -80,6 +110,11 @@ public final class Ceedays {
             if (((have & y) != 0 && (have & m) != 0 && (have & dd) != 0) || ((have & y) != 0 && (have & j) != 0)) {
                 span = i;
             }
+        }
+        if (span == 0 && badYearToken(pb, p, Math.max(0, Math.min(pl, pic.length() - 2)))) {
+            putLilian(lilian, 0);
+            putFc(fc, 2518);
+            return;
         }
         if (span == 0) {
             throw new UnsupportedOperationException("CEEDAYS: picture not modelled");
@@ -107,27 +142,45 @@ public final class Ceedays {
         int dd = 1;
         int doy = 0;
         int at = 0;
+        boolean nonNumeric = false;
+        boolean badName = false;
         for (int t = 0; t < nt; t++) {
-            int w = kind[t] == 'Y' ? 4 : kind[t] == 'J' ? 3 : 2;
+            int w = kind[t] == 'Y' ? 4 : kind[t] == 'J' || kind[t] == 'N' ? 3 : 2;
             if (t > 0 && sep != 0) {
                 if (db[d + at] != sep) {
-                    putFc(fc, 2520);
-                    return;
+                    nonNumeric = true;
                 }
                 at++;
             }
-            int v = digits(db, d + at, w);
-            if (v < 0) {
-                putFc(fc, 2520);
-                return;
+            int v;
+            if (kind[t] == 'N') {
+                v = month(db, d + at);
+                badName = v == 0;
+            } else {
+                v = digits(db, d + at, w);
+                if (v < 0) {
+                    nonNumeric = true;
+                }
             }
             at += w;
             switch (kind[t]) {
                 case 'Y' -> y = v;
-                case 'M' -> m = v;
+                case 'M', 'N' -> m = v;
                 case 'D' -> dd = v;
                 default -> doy = v;
             }
+        }
+        if (badName) {
+            if (nonNumeric || dd < 1 || dd > 28 || y < 1583) {
+                throw new UnsupportedOperationException(
+                    "CEEDAYS: a bad month name beside another bad field is not modelled");
+            }
+            putFc(fc, 2517);
+            return;
+        }
+        if (nonNumeric) {
+            putFc(fc, 2520);
+            return;
         }
         int[] mdays = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
         long days;
@@ -156,6 +209,40 @@ public final class Ceedays {
         }
         putLilian(lilian, days);
         putFc(fc, 0);
+    }
+
+    /** IBM: YYY or ZYY without an era symbol ('&lt;') is a picture string specification error (2518). */
+    private static boolean badYearToken(byte[] b, int at, int len) {
+        for (int i = 0; i < len; i++) {
+            if (b[at + i] == '<') {
+                return false;
+            }
+        }
+        int i = 0;
+        while (i < len) {
+            int n = 0;
+            while (i + n < len && b[at + i + n] == 'Y') {
+                n++;
+            }
+            if (n == 3 || (n == 2 && i > 0 && b[at + i - 1] == 'Z')) {
+                return true;
+            }
+            i += Math.max(1, n);
+        }
+        return false;
+    }
+
+    /** 1-12 for JAN..DEC, 0 for another three uppercase letters; anything else is not modelled. */
+    private static int month(byte[] b, int at) {
+        for (int i = 0; i < 3; i++) {
+            if (b[at + i] < 'A' || b[at + i] > 'Z') {
+                throw new UnsupportedOperationException(
+                    "CEEDAYS: a month name that is not uppercase letters is not modelled");
+            }
+        }
+        int n = "JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC".indexOf(
+            new String(b, at, 3, java.nio.charset.StandardCharsets.US_ASCII));
+        return n >= 0 && n % 3 == 0 ? n / 3 + 1 : 0;
     }
 
     private static boolean is(byte[] b, int at, String s) {

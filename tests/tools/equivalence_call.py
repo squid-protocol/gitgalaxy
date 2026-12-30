@@ -329,6 +329,31 @@ def _lower_hlasm(case: dict[str, Any], corpus: Path, source: str, rel: str | Non
         raise Unsupported(f"HLASM lowering refused: {e}") from e
 
 
+def le_fault_plan(case: dict[str, Any]) -> str:
+    """#12394: the case's `le_faults` [{"service": "CEEDAYS", "picture", "msgno"}] as the text both runtimes read
+    ("picture in hex:msgno,..."). Only the two feedback codes the CEEDAYS model cannot reach from its inputs may be
+    injected (2509 and 2521, era pictures); every other answer must come from the model itself."""
+    entries = []
+    for f in case.get("le_faults") or []:
+        service, picture, msgno = f.get("service"), f.get("picture"), f.get("msgno")
+        if service != "CEEDAYS" or msgno not in (2509, 2521):
+            raise Unsupported(f"le_faults: only CEEDAYS 2509 / 2521 can be injected, not {service} {msgno}")
+        if not (
+            isinstance(picture, str) and picture.isascii() and 0 < len(picture) < 32 and picture == picture.rstrip()
+        ):
+            raise Unsupported(f"le_faults: picture {picture!r} is not 1-31 ASCII characters without trailing blanks")
+        entries.append(f"{picture.encode('ascii').hex().upper()}:{msgno}")
+    return ",".join(entries)
+
+
+def check_le_faults_fired(case: dict[str, Any], log: Path, side: str) -> None:
+    """A planned feedback no call reaches tests nothing: refuse it, as for file_faults."""
+    fired = set(log.read_text(encoding="ascii").split()) if log.is_file() else set()
+    for entry in filter(None, le_fault_plan(case).split(",")):
+        if entry not in fired:
+            raise RuntimeError(f"le_faults: `{entry}` never fired on the {side} side")
+
+
 def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
     work.mkdir(parents=True, exist_ok=True)
     src = work / "src"
@@ -369,6 +394,10 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
         shutil.copy(FAULTS / "ggfault.c", src / "ggfault.c")
         loaders = [*loaders, "gcc -shared -fPIC -O2 -o /work/ggfault.so src/ggfault.c -ldl"]
         dd_env += "GGFAULT_PLAN=/work/fault.plan GGFAULT_LOG=/work/FAULTS LD_PRELOAD=/work/ggfault.so "
+    le_plan = le_fault_plan(case)
+    if le_plan:
+        (work / "LEFAULTS").unlink(missing_ok=True)
+        dd_env += f"GGLE_FAULTS={le_plan} GGLE_LOG=/work/LEFAULTS "
     sub_arg = (" " + " ".join(sub_files)) if sub_files else ""
     script = ["set -e", "cd /work",
               f"cobc -x {flags} -o call src/EQCALLDR.cbl src/PROGRAM.cbl{sub_arg} {' '.join('src/' + p.name for p in stubs)}"
@@ -385,6 +414,7 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
             raise RuntimeError(f"the run drives an item past its bounds ({stopped}) -- not runnable faithfully (X8)")
         raise RuntimeError(f"COBOL side failed:\n{proc.stdout}\n{proc.stderr}\n{out}")
     check_faults_fired(case, work / "FAULTS", "COBOL")
+    check_le_faults_fired(case, work / "LEFAULTS", "COBOL")
     return (work / "CALLS.out").read_bytes()
 
 
@@ -496,6 +526,10 @@ def _run_calls(ej: Any, case: dict[str, Any], project: Path, work: Path, inputs:
         props = (
             f"{props} -Dgitgalaxy.faults.plan={work / 'fault.plan'} -Dgitgalaxy.faults.log={work / 'FAULTS'}".strip()
         )
+    le_plan = le_fault_plan(case)
+    if le_plan:
+        (work / "LEFAULTS").unlink(missing_ok=True)
+        props = f"{props} -Dgitgalaxy.le.faults={le_plan} -Dgitgalaxy.le.log={work / 'LEFAULTS'}".strip()
     try:
         out = ej.run_maven(project, work, inputs, props=props,
                            session=sessions.get() if sessions else None)  # fmt: skip
@@ -503,6 +537,7 @@ def _run_calls(ej: Any, case: dict[str, Any], project: Path, work: Path, inputs:
         if sessions:
             sessions.close()
     check_faults_fired(case, work / "FAULTS", "Java")
+    check_le_faults_fired(case, work / "LEFAULTS", "Java")
     return out
 
 

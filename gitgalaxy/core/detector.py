@@ -19223,7 +19223,7 @@ class StructuralExtractor:
         # A make target is the whole captured token: `$(addprefix $(B)/, $(SRC:.c=.o))` holds brackets, commas and
         # colons, and the tokenizer below cut it at the first `:`.
         if self.primary_lang_id == "makefile":
-            return match_strip
+            return match_strip.rstrip(": \t")
 
         # #9965: an AGC label is the whole column-1 token. The tokenizer below strips the Objective-C
         # method sigil, turning `-1CHK` into `1CHK` and `-XTRANS` into a second `XTRANS`.

@@ -4592,6 +4592,34 @@ def _receiver_declared_as(code: str, recv: str, types: tuple[str, ...], cache: d
     return out
 
 
+def _python_receiver_bound_to(code: str, recv: str, types: tuple[str, ...], cache: dict[str, Any]) -> bool:
+    """`_receiver_declared_as` for Python (#12189): `recv` (or `self.recv`) is assigned `T(..)`, bound by `T(..) as recv`,
+    or annotated `T`, where `T` is one of `types` (module-qualified or not) or a class in this file built on one."""
+    key = f"py_receiver:{recv}:{'|'.join(types)}"
+    hit = cache.get(key)
+    if hit is not None:
+        return bool(hit)
+    names = list(types)
+    for t in types:
+        names.extend(
+            sub.group(1)
+            for sub in re.finditer(
+                rf"\bclass[ \t]+(\w+)[ \t]*\([^()\n]{{0,200}}?\b{re.escape(t)}\b[^()\n]{{0,200}}\)", code
+            )
+        )
+    alt = "|".join(re.escape(n) for n in dict.fromkeys(names))
+    qualified = rf"(?:[A-Za-z_]\w{{0,40}}\.){{0,4}}(?:{alt})"
+    target = rf"(?<![\w.])(?:self\.)?{re.escape(recv)}"
+    pat = re.compile(
+        rf"{target}[ \t]*:?=[ \t]*(?:await[ \t]+)?{qualified}[ \t]*\("
+        rf"|{target}[ \t]*:[ \t]*(?:(?:typing\.)?Optional\[[ \t]*)?{qualified}\b(?![ \t]*[.(])"
+        rf"|\b(?:{alt})[ \t]*\((?:[^()]|\([^()]{{0,100}}\)){{0,200}}\)\)?[ \t]+as[ \t]+{re.escape(recv)}\b"
+    )
+    out = pat.search(code) is not None
+    cache[key] = out
+    return out
+
+
 def _java_receiver_types(
     text: str, receivers: set[str], file_types: dict[str, str | None] | None = None
 ) -> dict[str, str]:
@@ -16466,12 +16494,15 @@ class StructuralExtractor:
             # (or as a class that extends / implements one); a match with no such group is kept as it is.
             spec = (self._rules_of(self.languages.get(seg_lang, {})).get("_typed_receivers") or {}).get(rule_name) or {}
 
+            python = seg_lang in ("python", "embedded_python")
+            declares = _python_receiver_bound_to if python else _receiver_declared_as
+
             def _typed(m: re.Match[str]) -> bool:
                 gd = m.groupdict()
                 for group, types in spec.items():
                     recv = gd.get(group)
                     if recv:
-                        return _receiver_declared_as(code, recv, tuple(types), cache)
+                        return declares(code, recv, tuple(types), cache)
                 return True
 
             return [m for m in matches if _typed(m)]

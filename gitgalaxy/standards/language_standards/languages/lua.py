@@ -423,11 +423,17 @@ DEFINITION: dict[str, Any] = {
         # the module table) is structural, not a marker.
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
-        # BUG FIX: `on\s*\(` ends on `(` (non-word), so the shared
-        # trailing \b could only fire when a word char immediately
-        # followed the paren -- never true for the common real call
-        # shape `emitter:on('event', cb)`, where a quote follows.
-        "listeners": re.compile(r"\bon\s*\(|\b(?:subscribe|Connect|addEventListener)\b"),
+        # #12201: a subscription call (`:on`, `:Connect`, `subscribe`), a signal or editor hook, or a handler
+        # assigned to an `on...` property. A declared `function x:on` is none; assigning nil removes one.
+        "listeners": re.compile(
+            r"(?<!function )(?<![\w])(?:on|once)[ \t]*[({]"
+            r"|(?<!function )\b(?:subscribe|addEventListener|Connect(?:Parallel)?|Once|RegisterEvent|nvim_create_autocmd)[ \t]*[({\"']"
+            r"|:SetScript[ \t]*\([ \t]*[\"']On\w{1,40}[\"'][ \t]*,(?![ \t]*nil\b)"
+            r"|(?<!function )\bsignal\.signal[ \t]*\("
+            r"|\.(?:on(?:click|change|input|submit|load|message|error|close|open|focus|blur|keydown|keyup|keypress|resize"
+            r"|scroll|abort|progress|timeout|data|mouse[a-z]{2,10})|On[A-Z]\w{1,40})[ \t]*=(?!=)"
+            r"(?![ \t]*(?:nil\b|true\b|false\b|[\"'\d{]))"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(xdescribe|xit|skip)\b"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Lua Specifics) ---

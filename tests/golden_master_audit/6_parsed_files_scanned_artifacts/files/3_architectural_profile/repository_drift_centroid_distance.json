@@ -1342,13 +1342,13 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 6.109
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 8.154,
+      "csharp/roslyn/CSharpCompilation.cs": 8.158,
       "csharp/roslyn/CSharpSyntaxTree.cs": 6.461,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 6.403,
       "csharp/roslyn/LanguageParser.cs": 7.056,
       "csharp/roslyn/License.txt": 0.0,
       "csharp/roslyn/MethodCompiler.cs": 8.042,
-      "csharp/roslyn/Workspace.cs": 7.099
+      "csharp/roslyn/Workspace.cs": 7.1
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
@@ -1358,7 +1358,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 6.391,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 5.42,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 5.281,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 7.96,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 8.246,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 7.302,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 5.749,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 6.376,
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 5.997,
       "go/core/mutex.go": 4.351,
       "go/core/proc.go": 7.931,
-      "go/core/server.go": 7.022,
+      "go/core/server.go": 7.02,
       "go/core/syscall_linux.go": 7.121,
       "go/core/value.go": 8.517
     },
@@ -3566,7 +3566,7 @@
       "python/airflow/NOTICE": 0.0,
       "python/airflow/dag.py": 6.106,
       "python/airflow/s3.py": 6.486,
-      "python/airflow/scheduler_job_runner.py": 5.597
+      "python/airflow/scheduler_job_runner.py": 5.601
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3696,7 +3696,7 @@
       "python/fastapi/tests/test_invalid_path_param.py": 6.757,
       "python/fastapi/tests/test_invalid_sequence_param.py": 6.582,
       "python/fastapi/tests/test_json_type.py": 6.792,
-      "python/fastapi/tests/test_jsonable_encoder.py": 6.583,
+      "python/fastapi/tests/test_jsonable_encoder.py": 6.547,
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 7.376,
       "python/fastapi/tests/test_local_docs.py": 5.926,
       "python/fastapi/tests/test_multi_body_errors.py": 5.32,
@@ -3725,7 +3725,7 @@
       "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": 5.591,
       "python/fastapi/tests/test_query.py": 4.476,
       "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": 5.089,
-      "python/fastapi/tests/test_read_with_orm_mode.py": 6.072,
+      "python/fastapi/tests/test_read_with_orm_mode.py": 6.111,
       "python/fastapi/tests/test_regex_deprecated_body.py": 5.285,
       "python/fastapi/tests/test_regex_deprecated_params.py": 5.307,
       "python/fastapi/tests/test_repeated_cookie_headers.py": 6.582,
@@ -3851,7 +3851,7 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 6.058,
+      "python/numpy/_linalg.py": 6.027,
       "python/numpy/cfuncs.py": 7.832,
       "python/numpy/core.py": 6.773,
       "python/numpy/crackfortran.py": 6.527,
@@ -4063,10 +4063,10 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
-      "rust/bevy/bevy_ecs_macros.rs": 9.245,
-      "rust/bevy/bevy_ecs_query.rs": 6.753,
+      "rust/bevy/bevy_ecs_macros.rs": 8.975,
+      "rust/bevy/bevy_ecs_query.rs": 6.762,
       "rust/bevy/bevy_ecs_table.rs": 6.638,
-      "rust/bevy/bevy_ecs_world.rs": 6.791,
+      "rust/bevy/bevy_ecs_world.rs": 6.854,
       "rust/bevy/bevy_reflect_path.rs": 6.462,
       "rust/bevy/bevy_render_phase.rs": 6.303,
       "rust/bevy/bevy_schedule_graph.rs": 6.058
@@ -4089,12 +4089,12 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
-      "rust/serde/serde_core_de_impls.rs": 5.254,
-      "rust/serde/serde_core_de_mod.rs": 5.217,
+      "rust/serde/serde_core_de_impls.rs": 5.307,
+      "rust/serde/serde_core_de_mod.rs": 5.21,
       "rust/serde/serde_core_macros.rs": 2.629,
-      "rust/serde/serde_derive_de.rs": 4.826,
+      "rust/serde/serde_derive_de.rs": 4.833,
       "rust/serde/serde_internals_ast.rs": 6.234,
-      "rust/serde/serde_internals_attr.rs": 6.898,
+      "rust/serde/serde_internals_attr.rs": 6.916,
       "rust/serde/test_annotations.rs": 5.935
     },
     "rust/syn": {
@@ -4114,23 +4114,23 @@
       "rust/tokio/builder.rs": 5.279,
       "rust/tokio/config.rs": 6.294,
       "rust/tokio/fuzz.rs": 3.614,
-      "rust/tokio/interval.rs": 6.403,
+      "rust/tokio/interval.rs": 6.533,
       "rust/tokio/lib.rs": 6.472,
       "rust/tokio/maybe_done.rs": 4.969,
       "rust/tokio/tests.rs": 6.924,
-      "rust/tokio/tokio_mpsc_bounded.rs": 5.432,
-      "rust/tokio/tokio_named_pipe.rs": 5.984,
-      "rust/tokio/tokio_udp.rs": 6.0
+      "rust/tokio/tokio_mpsc_bounded.rs": 6.077,
+      "rust/tokio/tokio_named_pipe.rs": 5.978,
+      "rust/tokio/tokio_udp.rs": 6.035
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 6.595
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 8.117,
-      "rust/wasmtime/wasmtime_instance.rs": 6.511,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 6.85,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 8.428,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.624
+      "rust/wasmtime/wasmtime_instance.rs": 6.509,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 6.849,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 8.512,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.701
     },
     "scala": {
       "scala/SOURCES.md": 0.0

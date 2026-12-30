@@ -4118,7 +4118,7 @@
       "rust/tokio/lib.rs": "Annotated / Decorated Methods Files",
       "rust/tokio/maybe_done.rs": "Generic / Templated Code Files",
       "rust/tokio/tests.rs": "Large Core Modules",
-      "rust/tokio/tokio_mpsc_bounded.rs": "Generic / Templated Code Files",
+      "rust/tokio/tokio_mpsc_bounded.rs": "Large Core Modules",
       "rust/tokio/tokio_named_pipe.rs": "Generic / Templated Code Files",
       "rust/tokio/tokio_udp.rs": "Generic / Templated Code Files"
     },

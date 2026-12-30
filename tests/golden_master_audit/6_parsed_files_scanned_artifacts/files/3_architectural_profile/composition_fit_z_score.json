@@ -1342,13 +1342,13 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 1.756
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 0.209,
+      "csharp/roslyn/CSharpCompilation.cs": 0.237,
       "csharp/roslyn/CSharpSyntaxTree.cs": -0.709,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 1.902,
       "csharp/roslyn/LanguageParser.cs": -0.671,
       "csharp/roslyn/License.txt": 0.0,
       "csharp/roslyn/MethodCompiler.cs": -1.37,
-      "csharp/roslyn/Workspace.cs": 0.613
+      "csharp/roslyn/Workspace.cs": 0.664
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
@@ -1358,7 +1358,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 0.478,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": -0.657,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 1.402,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": -0.114,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 0.039,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0.425,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": -0.236,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 1.134,
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 0.347,
       "go/core/mutex.go": 0.893,
       "go/core/proc.go": -0.175,
-      "go/core/server.go": -0.96,
+      "go/core/server.go": -0.948,
       "go/core/syscall_linux.go": 0.214,
       "go/core/value.go": 1.03
     },
@@ -3696,7 +3696,7 @@
       "python/fastapi/tests/test_invalid_path_param.py": 1.571,
       "python/fastapi/tests/test_invalid_sequence_param.py": 1.793,
       "python/fastapi/tests/test_json_type.py": 1.482,
-      "python/fastapi/tests/test_jsonable_encoder.py": 0.784,
+      "python/fastapi/tests/test_jsonable_encoder.py": 0.743,
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 1.711,
       "python/fastapi/tests/test_local_docs.py": -1.05,
       "python/fastapi/tests/test_multi_body_errors.py": -0.44,
@@ -3851,7 +3851,7 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 1.086,
+      "python/numpy/_linalg.py": 1.146,
       "python/numpy/cfuncs.py": 0.424,
       "python/numpy/core.py": -1.2,
       "python/numpy/crackfortran.py": -0.802,
@@ -4063,10 +4063,10 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
-      "rust/bevy/bevy_ecs_macros.rs": 0.594,
+      "rust/bevy/bevy_ecs_macros.rs": 0.497,
       "rust/bevy/bevy_ecs_query.rs": 0.812,
       "rust/bevy/bevy_ecs_table.rs": 1.364,
-      "rust/bevy/bevy_ecs_world.rs": 1.09,
+      "rust/bevy/bevy_ecs_world.rs": 1.121,
       "rust/bevy/bevy_reflect_path.rs": 0.015,
       "rust/bevy/bevy_render_phase.rs": 1.342,
       "rust/bevy/bevy_schedule_graph.rs": 0.524
@@ -4089,7 +4089,7 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
-      "rust/serde/serde_core_de_impls.rs": 0.806,
+      "rust/serde/serde_core_de_impls.rs": 0.801,
       "rust/serde/serde_core_de_mod.rs": -0.141,
       "rust/serde/serde_core_macros.rs": 0.041,
       "rust/serde/serde_derive_de.rs": -1.51,
@@ -4118,9 +4118,9 @@
       "rust/tokio/lib.rs": 2.058,
       "rust/tokio/maybe_done.rs": -1.336,
       "rust/tokio/tests.rs": 2.254,
-      "rust/tokio/tokio_mpsc_bounded.rs": 0.848,
+      "rust/tokio/tokio_mpsc_bounded.rs": 0.242,
       "rust/tokio/tokio_named_pipe.rs": -0.116,
-      "rust/tokio/tokio_udp.rs": -0.044
+      "rust/tokio/tokio_udp.rs": -0.15
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 0.69
@@ -4128,9 +4128,9 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.587,
       "rust/wasmtime/wasmtime_instance.rs": 0.099,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": -1.291,
-      "rust/wasmtime/wasmtime_isle_parser.rs": -0.359,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 0.323
+      "rust/wasmtime/wasmtime_ir_instructions.rs": -1.342,
+      "rust/wasmtime/wasmtime_isle_parser.rs": -0.343,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 0.32
     },
     "scala": {
       "scala/SOURCES.md": 0.0

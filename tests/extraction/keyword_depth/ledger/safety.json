@@ -327,6 +327,52 @@
     ]
    },
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 2 of 155 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "safety-hidden-2026-12-30-v4a",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 42,
+   "total": 50,
+   "old_found": 30,
+   "old_total": 50,
+   "pr": 0,
+   "rules_sha": "56a7bcc37e",
+   "set_sha256": "d644479735b5986cd0a3fc468ddf3fef298b7c566faa5ff1cdd14a7c9cd44bcd",
+   "cells": {
+    "python": [
+     7,
+     10,
+     1,
+     4
+    ],
+    "java": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "go": [
+     7,
+     10,
+     0,
+     4
+    ],
+    "rust": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "csharp": [
+     9,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "V4 slice 1. Old rules = origin/main at the freeze. One look, totals only; the brief states that built-in assertions count. 1 of 20 lookalikes counted, the same before and after."
   }
  ],
  "cells": {

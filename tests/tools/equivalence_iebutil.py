@@ -1,4 +1,5 @@
-"""A job case's `"ieb"` step: IEBUPDTE, IEBPTPCH and IEBCOMPR steps of one JCL job (#12139, register X97, ASSUMED).
+"""A job case's `"ieb"` step: utility steps of one JCL job run as one slice (#12139, register X97, ASSUMED):
+IEBUPDTE, IEBPTPCH, IEBCOMPR, IEFBR14, and a SORT that IBM ends with ICE222A.
 
     {"case": "bdldut3-ieb",
      "ieb": {"jcl": "@corpus/<jcl>", "steps": ["UPD040", "PCH050", "CMP060"], "datasets": {"<dsn>": <lrecl>}},
@@ -10,6 +11,10 @@ IEBPTPCH prints and each IEBCOMPR return code (0 equal, 8 unequal). The generate
 taken unchanged from the JCL, is run from the same data sets and compared byte for byte and RC for RC. Data is in the
 platform's ASCII charset, fixed records. IBM's source is z/OS DFSMSdfp Utilities (SC23-6864); no IBM run has confirmed
 the output, so the step reports `assumed` and the job is never `proven`. Any other shape is refused by name.
+
+An IEFBR14 step only allocates and disposes of its DDs' data sets (`equivalence_job._iefbr14`). A SORT step is run
+only when `dfsort.outfil_stop` says IBM ends it with ICE222A before it reads a record (register F4): RC 16, which is
+not an abend, so each NEW data set is left empty under its normal disposition.
 """
 
 from __future__ import annotations
@@ -27,11 +32,13 @@ import equivalence_dsntiaul as generated  # noqa: E402
 import equivalence_job as harness  # noqa: E402
 from equivalence_gdg import Unsupported  # noqa: E402
 
+from gitgalaxy.core import job_flow  # noqa: E402
 from gitgalaxy.core.source_text import read_source  # noqa: E402
-from gitgalaxy.tools.cobol_to_java.det import iebutil  # noqa: E402
+from gitgalaxy.tools.cobol_to_java.det import dfsort, iebutil  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det.dfsort import Refused  # noqa: E402
 
-PROGRAMS = ("IEBUPDTE", "IEBPTPCH", "IEBCOMPR")
+PROGRAMS = ("IEBUPDTE", "IEBPTPCH", "IEBCOMPR", "IEFBR14", "SORT")
+DISPOSING = ("IEFBR14", "SORT")  # their DD statements' DISP is modelled, not only the data set names
 SPOOL = "SYSOUT.SYSUT2.1"  # the job's one SYSOUT SYSUT2: IEBPTPCH's print
 ASSUMED = (
     "X97: IEBUPDTE PARM=NEW writes each member as its 80-byte cards to a file named LIBRARY(MEMBER); IEBPTPCH prints the"
@@ -84,7 +91,14 @@ def _facts(name: str, block: list[str]) -> dict[str, Any]:
             instream = bool(re.match(r"//\S+\s+DD\s+(\*|DATA\b)", line))
         if found := re.search(r"[\s,]DSN=([A-Z0-9@#$.()+-]+)", line):
             dds[dd] = found.group(1)
-    return {"name": name, "program": program.group(1), "dds": dds, "sysin": "\n".join(sysin)}
+    step = {"name": name, "program": program.group(1), "dds": dds, "sysin": "\n".join(sysin)}
+    if step["program"] in DISPOSING:
+        step["specs"] = {
+            dd: harness._utility_dd(name, dd, operands, None)
+            for _, dd, op, operands in job_flow._statements("\n".join(block))
+            if op == "DD"
+        }
+    return step
 
 
 def spec_of(job: dict[str, Any], step: dict[str, Any]) -> dict[str, Any]:
@@ -111,7 +125,18 @@ def model(steps: list[dict[str, Any]], sources: dict[str, tuple[int, bytes]]) ->
     codes = []
     for step in steps:
         dds, deck = step["dds"], step["sysin"]
-        if step["program"] == "IEBUPDTE":
+        if step["program"] == "IEFBR14":
+            _dispose(data, step["name"], step["specs"])
+            codes.append(0)
+        elif step["program"] == "SORT":
+            specs = step["specs"]
+            stated = {dd: spec["lrecl"] for dd, spec in specs.items() if spec["dsn"] and spec["lrecl"]}
+            if not dfsort.outfil_stop(deck, "", stated):
+                raise Unsupported(f"step {step['name']}: only a SORT that IBM ends with ICE222A is run here")
+            made = {dd: s for dd, s in specs.items() if s["dsn"] and (job_flow._disp(s["disp"]) or "NEW") == "NEW"}
+            _dispose(data, step["name"], made)  # SORTIN is allocated and never read
+            codes.append(16)
+        elif step["program"] == "IEBUPDTE":
             library = _dsn(step, "SYSUT2")
             data[library] = b""
             for member, cards in iebutil.updte_members(deck):
@@ -136,6 +161,14 @@ def model(steps: list[dict[str, Any]], sources: dict[str, tuple[int, bytes]]) ->
                 raise Unsupported(f"step {step['name']}: IEBCOMPR compares two named data sets of one LRECL")
             codes.append(0 if data[names[0]] == data[names[1]] else 8)
     return data, codes
+
+
+def _dispose(data: dict[str, bytes], step: str, specs: dict[str, dict[str, Any]]) -> None:
+    """The data sets a step that writes nothing creates (empty), keeps or deletes by its DDs' DISP."""
+    held: dict[str, Any] = {dsn: (None, records) for dsn, records in data.items()}
+    harness._iefbr14(step, specs, held, [], set())
+    data.clear()
+    data.update({dsn: records for dsn, (_, records) in held.items()})
 
 
 def _dsn(step: dict[str, Any], dd: str) -> str:

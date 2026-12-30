@@ -24,6 +24,7 @@ Group taxonomy: not yet fixed (V1).
 | 2026-12-29 | hidden | claude-opus | 3/7 (42%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 55/66 (83%) | 17/66 (25%) | 12484 |
 | 2026-12-30 | hidden | gemini-4-neon-high | 27/30 (90%) | 10/30 (33%) | 12558 |
+| 2026-12-30 | hidden | gemini-4-neon-high | 32/36 (88%) | 3/36 (8%) | - |
 
 ## Cells
 
@@ -45,13 +46,13 @@ Group taxonomy: not yet fixed (V1).
 | dart | 3 | V4~ | 8/8 | 0/3 | 12 | 11 | 16 | 7 | 0 |
 | db2_sql | 2 | V4~ | 2/2 | 0/4 | 8 | 6 | 6 | 8 | 0 |
 | dockerfile | 3 | V3~ | - | - | 5 | 0 | 1 | 4 | 0 |
-| elixir | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| elixir | 3 | V4~ | 7/8 | 0/4 | 12 | 12 | 16 | 8 | 1 |
 | embedded_python | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V4~ | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 1 |
+| fsharp | 3 | V4~ | 7/9 | 0/4 | 13 | 13 | 18 | 8 | 2 |
 | go | 1 | V4~ | family | - | 11 | 10 | 13 | 8 | 0 |
 | groovy | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
-| haskell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| haskell | 3 | V4~ | 4/4 | 0/4 | 8 | 8 | 8 | 8 | 0 |
 | hcl | 3 | V0 | - | - | 4 | 0 | 0 | 4 | 1 |
 | hlasm | 2 | V4~ | 4/8 | 0/4 | 14 | 12 | 17 | 9 | 6 |
 | html | 3 | V3~ | - | - | 10 | 0 | 6 | 4 | 0 |
@@ -65,7 +66,7 @@ Group taxonomy: not yet fixed (V1).
 | matlab | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | nim | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | objective-c | 3 | V4~ | 9/9 | 1/4 | 14 | 13 | 19 | 8 | 1 |
-| ocaml | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| ocaml | 3 | V4~ | 5/5 | 0/4 | 9 | 9 | 10 | 8 | 0 |
 | perl | 3 | V4~ | 4/4 | 0/4 | 8 | 8 | 8 | 8 | 0 |
 | php | 1 | V4~ | family | - | 13 | 13 | 18 | 8 | 0 |
 | pli | 2 | V4~ | 2/7 | 0/4 | 14 | 11 | 12 | 13 | 7 |
@@ -456,4 +457,4 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-listeners-holdout-14` | holdout | subscription | AnyCancellable.cancel | left alone |
 
 
-367 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/listeners.json`.
+478 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/listeners.json`.

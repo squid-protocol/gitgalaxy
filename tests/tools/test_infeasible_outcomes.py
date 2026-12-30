@@ -253,9 +253,9 @@ def test_carddemo_menu_admin_only_guard_and_readacct_loop_guard_are_stated():
     assert case["datasets"]["ACCTFILE"]["input"] == "@case/acctdata.txt"
     assert any(f["name"] == "vbrcfile-first-write-error" for f in case["faults"])
     rows = (io.CASES / "carddemo-readacct" / "acctdata.txt").read_text(encoding="utf-8").splitlines()
-    assert len(rows) == 51 and rows[-1][:11] == "00000000051"
+    assert len(rows) == 52 and rows[-2][:11] == "00000000051" and rows[-1][:11] == "99999999999"
     assert (
-        rows[-1][90:102] != "00000000000{"
+        rows[-2][90:102] != "00000000000{"
     )  # the nonzero ACCT-CURR-CYC-DEBIT 1300-POPUL-ACCT-RECORD's false arm needs
 
 

@@ -124,6 +124,20 @@
    ]
   },
   {
+   "id": "a8f8958df9",
+   "op": "LIT",
+   "line": 74,
+   "before": "\"UE1PIAAAAAEAAAAA/////wAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XE1PIAAAAAEAAAAA/////wAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The changed byte is the first of MQPMO-STRUCID in the initial storage image. The task's initialisation sets f51_MQPMO_STRUCID to \"PMO \", and pack_f49_MQ_PUT_MESSAGE_OPTIONS writes it over bytes 0-3 before each of the two MQPUT calls, the only readers of that storage.",
+   "tried": [
+    "first-put-reply",
+    "put-fails-first",
+    "put-while-quiescing"
+   ]
+  },
+  {
    "id": "e67daebf8a",
    "op": "LIT",
    "line": 84,
@@ -2918,6 +2932,20 @@
    ]
   },
   {
+   "id": "48ea318173",
+   "op": "LIT",
+   "line": 1234,
+   "before": "region.run(task, \"COACCT01\", this::runTask);",
+   "after": "region.run(task, \"XOACCT01\", this::runTask);",
+   "verdict": "equivalent",
+   "reason": "The name given to region.run keys the one-entry program table, which defined() and run() compare only with itself, and names the running program for EXEC CICS LINK, XCTL and ASSIGN PROGRAM. COACCT01.cbl has none of those three statements, so the name is never read.",
+   "tried": [
+    "first-put-reply",
+    "put-fails-first",
+    "put-while-quiescing"
+   ]
+  },
+  {
    "id": "14a054dec3",
    "op": "DEL",
    "line": 1240,
@@ -3146,6 +3174,20 @@
     "co-put-second",
     "co-short",
     "co-three"
+   ]
+  },
+  {
+   "id": "fec4c968e4",
+   "op": "DEL",
+   "line": 1715,
+   "before": "f53_MQPMO_OPTIONS = Cobol.binary(v12, 9, true, false, CS);",
+   "after": "/* f53_MQPMO_OPTIONS = Cobol.binary(v12, 9, true, false, CS); */",
+   "verdict": "harness-gap",
+   "reason": "The reply MQPUT gets MQPMO-OPTIONS 0 instead of SYNCPOINT + DEFAULT-CONTEXT + FAIL-IF-QUIESCING. IBM: FAIL-IF-QUIESCING makes MQPUT fail when the queue manager is quiescing; without it the put proceeds. Neither side records an MQPUT's options nor models that state, so no run sees it.",
+   "tried": [
+    "first-put-reply",
+    "put-fails-first",
+    "put-while-quiescing"
    ]
   },
   {

@@ -1,5 +1,5 @@
 {
- "commit": "4dc789a7b",
+ "commit": "9af77ff81",
  "components": {
   "capabilities": {
    "groups": [
@@ -252,7 +252,7 @@
      "group": "Batch",
      "have": "SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats",
      "name": "DFSORT",
-     "note": "12 sort equivalence cases",
+     "note": "13 sort equivalence cases",
      "of": null,
      "state": "partial",
      "unit": ""
@@ -1390,7 +1390,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T02:46:00Z",
+  "as_of": "2026-12-30T03:59:39Z",
   "core": {
    "closed": 307,
    "open": 58,

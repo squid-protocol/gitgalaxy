@@ -7929,6 +7929,11 @@ class StructuralExtractor:
         self.raw_content_lines = raw_content.splitlines() if raw_content else []
         self._shielded_segments = {}
         self._shield_memo = {}
+        # keyed (unit name, start line), so one file's entries would give a same-named unit of the next file a self-call
+        self._bare_self_units = set()
+        self._receiver_units = set()
+        self._overload_self_calls = {}
+        self._overload_self_arg_types = {}
         # The positional comment passes call re/str methods on this stream directly
         # (outside the doc pass's try). A caller with a stubbed Prism hands in a
         # non-str; read that as "no positional surface", as "" already is.

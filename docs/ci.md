@@ -535,3 +535,21 @@ cases on both sides, so a new case or a subset run never trips it. A regression 
 and drops a reason once the number recovers. A skipped or failed case is exit 2, never a pass. No baseline file yet is a pass:
 seed it from the `likeness-metrics` artifact once the main stages of #10900 land. The filter is the translator's inputs; a change
 only the scan engine makes is off it, so run the workflow by hand after one.
+
+## Golden groups
+
+A PR that moves scan output can leave its snapshots out: label it `golden:owed` (#9119). Before this, each such PR blessed on
+its own and every merge put the next one in conflict: from 2026-12-27 to 2026-12-30 they took a median 1.9 hours to merge,
+against 0.7 hours for the rest.
+
+| Step | Where | What happens |
+|---|---|---|
+| Owed | the PR | The golden checks stay red and record which snapshot paths moved. `ci-gate` reads "golden owed", so it cannot merge alone |
+| Ready | `shepherd_gh.group_ready` | An approved `shepherd:merge`, and every check green except the golden ones |
+| Group | `golden-group.yml` | Up to 12 PRs. It goes at 3, or 20 minutes after the first was ready. One group at a time |
+| Bless | the same run | Both crucible legs and the DOOM shards run side by side, with no secrets |
+| Merge | the group's PR | Every normal check runs on it, the golden ones included, then it merges and its members are closed |
+
+Two labels are the bot's exits. A member whose change does not apply, or whose bless failed twice, gets `golden:needs-fix` and
+a comment, and the others go on. If the bless moved something no member showed, the group's PR opens as a draft with
+`golden:needs-fix` and lists the difference with the nearest member. Rules and code: `tests/tools/golden_group.py`.

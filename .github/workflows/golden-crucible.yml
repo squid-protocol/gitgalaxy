@@ -15,6 +15,7 @@ on:
       - "tests/test_golden_crucible.py"
       - "tests/conftest.py"
       - "tests/golden_diff.py"
+      - "tests/golden_movement.py"
       - "tests/golden_store.py"
       - "tests/golden_*_snapshot.py"
       - "tests/golden_timeout_guard.py"
@@ -106,12 +107,24 @@ jobs:
           VARS_LANGUAGE_CRUCIBLE_REF: ${{ vars.LANGUAGE_CRUCIBLE_REF }}
 
       - name: Run Golden Crucible Test (${{ matrix.mode }})
+        env:
+          GOLDEN_MOVEMENT_DIR: ${{ runner.temp }}/movement
         run: |
           cd gitgalaxy
           # tests/test_golden_crucible.py detects zero-dependency mode itself
           # from whichever engines this leg installed above, and picks the
           # matching golden master fixture automatically.
           pytest -m golden_crucible tests/test_golden_crucible.py -v
+
+      # #9119: a PR labelled `golden:owed` commits no snapshots; the group's bless is compared with this record
+      - name: Keep what moved
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-movement-${{ matrix.mode }}
+          path: ${{ runner.temp }}/movement
+          if-no-files-found: ignore
+          overwrite: true
 
       - name: Debug File System (Tree)
         if: always()  # This ensures the tree prints even if the previous step fails

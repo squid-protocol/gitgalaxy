@@ -1,0 +1,341 @@
+name: Golden group
+
+# #9119: PRs labelled `golden:owed` move scan output and commit no snapshots. This combines the approved ones, blesses once
+# and opens one PR that merges them together (tests/tools/golden_group.py has the rules). Before it, each PR blessed on the
+# owner's box, one at a time under a lock, and every merge made the next PR's snapshots conflict.
+#
+# Trust: `bless-*` run the members' code, so they get a read-only token and no secrets. `publish` holds the App token and
+# runs main's tools only; it takes nothing from the bless but files under the snapshot folders.
+
+on:
+  workflow_run:
+    workflows: ["CI shepherd (reconcile)"]  # it runs when a PR's checks finish, and every 20 minutes
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: golden-group
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      checks: read
+      statuses: read
+      actions: read
+    outputs:
+      go: ${{ steps.build.outputs.go }}
+      matrix: ${{ steps.shards.outputs.matrix }}
+      timeout: ${{ steps.shards.outputs.timeout }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Choose the members
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHEPHERD_TRUSTED_BOTS: "squid-shepherd[bot]"
+        run: python3 tests/tools/golden_group.py plan --out "$RUNNER_TEMP/group"
+
+      - name: Combine their changes on one branch
+        id: build
+        if: steps.plan.outputs.go == 'true'
+        run: |
+          git config user.name "squid-shepherd[bot]"
+          git config user.email "squid-shepherd[bot]@users.noreply.github.com"
+          python3 tests/tools/golden_group.py build --plan "$RUNNER_TEMP/group" --out "$RUNNER_TEMP/group"
+
+      - name: Pack the DOOM ports into shards
+        id: shards
+        if: steps.build.outputs.go == 'true'
+        run: python3 tests/tools/crucible_shard_plan.py --doom >> "$GITHUB_OUTPUT"
+
+      - name: Keep the plan and the branch
+        if: steps.plan.outputs.go == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-group-build
+          path: ${{ runner.temp }}/group
+          if-no-files-found: error
+
+  bless-crucible:
+    needs: plan
+    if: needs.plan.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - mode: full-precision
+            folder: golden_master_audit
+          - mode: zero-dependency
+            folder: golden_master_zero_dep_audit
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: gitgalaxy
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the combined branch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: golden-group-build
+          path: ${{ runner.temp }}/group
+
+      - name: Check it out
+        run: |
+          cd gitgalaxy
+          git fetch -q "$RUNNER_TEMP/group/group.bundle" golden-group-build
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: |
+            gitgalaxy/pyproject.toml
+            gitgalaxy/ci/requirements/*.txt
+
+      - name: Install GitGalaxy Environment
+        run: |
+          cd gitgalaxy
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          # PyYAML is installed in BOTH legs -- since #1104 it's an optional
+          # `gitgalaxy[yaml]` extra, not a core dependency, so `pip install -e .`
+          # no longer pulls it in for either leg. "Zero-Dependency Mode" here has
+          # only ever meant tiktoken is absent (networkx is not used
+          # at all since #3041); the
+          # golden-master zero-dep fixture (tests/golden_master_zero_dep_audit/)
+          # expects PyYAML present even on this leg.
+          if [ "${{ matrix.mode }}" = "full-precision" ]; then
+            echo "Installing heavy engines for Full-Precision Mode..."
+            tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/engines.txt
+          else
+            echo "Deliberately skipping tiktoken -- Zero-Dependency Mode leg."
+            tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/yaml.txt
+          fi
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/pytest.txt
+
+      - name: Fetch Golden Test Repo (Language Crucible)
+        run: |
+          echo "Cloning Language Crucible repository (pinned in tests/crucible_pins.toml)..."
+          # The pin is tests/crucible_pins.toml (one source; a fork PR reads it too).
+          ref=$(python3 gitgalaxy/tests/tools/crucible_pins.py get language)
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- bash -c 'rm -rf language-crucible && git clone --branch "$1" --depth 1 https://github.com/squid-protocol/language-crucible.git language-crucible' _ "$ref"
+
+      - name: Bless (${{ matrix.mode }})
+        env:
+          GOLDEN_MOVEMENT_DIR: ${{ runner.temp }}/movement
+          FOLDER: ${{ matrix.folder }}
+        run: |
+          cd gitgalaxy
+          python tests/tools/update_golden_master.py --yes
+          mkdir -p "$RUNNER_TEMP/bless/tests"
+          cp -r "tests/$FOLDER" "$RUNNER_TEMP/bless/tests/"
+
+      - name: Keep the snapshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-group-bless-${{ matrix.mode }}
+          path: ${{ runner.temp }}/bless
+          if-no-files-found: error
+
+      - name: Keep what moved
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-group-moved-${{ matrix.mode }}
+          path: ${{ runner.temp }}/movement
+          if-no-files-found: error
+
+  bless-doom:
+    needs: plan
+    if: needs.plan.outputs.go == 'true'
+    runs-on: ubuntu-24.04  # ctags is the oracle: its version must not move with the image (#8158)
+    timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout) }}
+    permissions:
+      contents: read
+    strategy:
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: gitgalaxy
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the combined branch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: golden-group-build
+          path: ${{ runner.temp }}/group
+
+      - name: Check it out
+        run: |
+          cd gitgalaxy
+          git fetch -q "$RUNNER_TEMP/group/group.bundle" golden-group-build
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            gitgalaxy/pyproject.toml
+            gitgalaxy/ci/requirements/*.txt
+
+      - name: Install GitGalaxy
+        run: |
+          cd gitgalaxy
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/yaml.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/pytest.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
+
+      - name: Install universal-ctags and verify it's the real thing
+        timeout-minutes: 12  # 2026-11-23: a hung package install ran the whole 30-min job cap; 3 bounded attempts fit well inside this
+        run: |
+          gitgalaxy/tests/tools/ci_retry.sh 3 10 -- timeout -k 10 180 bash -c 'sudo apt-get -o Acquire::Retries=5 update -qq && sudo apt-get -o Acquire::Retries=5 install -y universal-ctags'
+          if ! ctags --version | grep -q "Universal Ctags"; then
+            echo "::error::ctags on PATH is not Universal Ctags -- refusing to run a silently-degraded check."
+            ctags --version || true
+            exit 1
+          fi
+          ctags --version | head -1
+
+      - name: Bless the shard
+        env:
+          GOLDEN_MOVEMENT_DIR: ${{ runner.temp }}/movement
+          PORTS: ${{ matrix.ports }}
+        run: |
+          cd gitgalaxy
+          python tests/tools/doom_rosetta_check.py --update --yes --only "$PORTS" --work "$GITHUB_WORKSPACE/../doom-work"
+          out="$RUNNER_TEMP/bless/tests/golden_doom_rosetta"
+          mkdir -p "$out"
+          IFS=, read -ra names <<< "$PORTS"
+          for name in "${names[@]}"; do cp "tests/golden_doom_rosetta/$name.json.gz" "$out/"; done
+
+      - name: Keep the snapshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-group-bless-doom-${{ matrix.shard }}
+          path: ${{ runner.temp }}/bless
+          if-no-files-found: error
+
+      - name: Keep what moved
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-group-moved-doom-${{ matrix.shard }}
+          path: ${{ runner.temp }}/movement
+          if-no-files-found: error
+
+  publish:
+    needs: [plan, bless-crucible, bless-doom]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    steps:
+      - name: Checkout main (never a member's code)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The App's pushes and PRs start CI, which github.token's do not. Only this job has a token that can write.
+      - name: Mint the squid-shepherd App token
+        id: app-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.SHEPHERD_APP_ID }}
+          private-key: ${{ secrets.SHEPHERD_APP_KEY }}
+
+      - name: Close the members of a merged group
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.AUTOMATION_PAT }}
+          SHEPHERD_TRUSTED_BOTS: "squid-shepherd[bot]"
+        run: python3 tests/tools/golden_group.py settle
+
+      - name: Download the build, the snapshots and what moved
+        id: got
+        # no such artifact when no group went
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: golden-group-build
+          path: ${{ runner.temp }}/group
+
+      - name: Download the snapshots
+        if: needs.bless-crucible.result == 'success' && needs.bless-doom.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: golden-group-bless-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/bless
+
+      - name: Download what moved
+        if: needs.bless-crucible.result == 'success' && needs.bless-doom.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: golden-group-moved-*
+          path: ${{ runner.temp }}/moved
+
+      - name: Compare the bless with what the members showed
+        if: needs.bless-crucible.result == 'success' && needs.bless-doom.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 tests/tools/golden_group.py compare --build "$RUNNER_TEMP/group"
+          --bless-movement "$RUNNER_TEMP/moved" --out "$RUNNER_TEMP/compare"
+
+      - name: Keep the comparison
+        if: needs.bless-crucible.result == 'success' && needs.bless-doom.result == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-group-difference
+          path: ${{ runner.temp }}/compare
+
+      - name: Open the group's PR
+        if: steps.got.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.AUTOMATION_PAT }}
+          BLESSED: ${{ needs.bless-crucible.result == 'success' && needs.bless-doom.result == 'success' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git config user.name "squid-shepherd[bot]"
+          git config user.email "squid-shepherd[bot]@users.noreply.github.com"
+          gh auth setup-git
+          if [ "$BLESSED" = "true" ]; then
+            python3 tests/tools/golden_group.py publish --build "$RUNNER_TEMP/group" --bless "$RUNNER_TEMP/bless" --compare "$RUNNER_TEMP/compare"
+          else
+            python3 tests/tools/golden_group.py failed --build "$RUNNER_TEMP/group" --run-url "$RUN_URL"
+          fi

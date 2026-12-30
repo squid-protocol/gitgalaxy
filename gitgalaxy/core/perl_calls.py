@@ -18,27 +18,46 @@ from collections.abc import Iterator
 
 _NAME = r"[A-Za-z_]\w{0,80}"
 _QUALIFIED = r"[A-Za-z_][\w:]{0,100}"  # `My::Order::by_name`
-_SUB = re.compile(rf"(?<![$@%&>:\w-])sub[ \t]{{1,20}}({_NAME})(?![\w:])")
-# read from the unshielded file: the shield blanks a `qw` list
-_IMPORTS = re.compile(
-    rf"^[ \t]{{0,40}}use[ \t]{{1,20}}{_QUALIFIED}[ \t]{{1,20}}qw[ \t]{{0,8}}[(\[{{/]([^)\]}}/]{{0,2000}})", re.M
-)
-_WORD = re.compile(rf"(?<![$@%&\w:'-])({_NAME})(?![\w:'])")
-# `sort by_name @list`; a built-in in that place (`sort keys %h`, `sort map {..} @l`) is the list, not a comparator
-_SORT = re.compile(
-    rf"(?<![$@%&>:\w-])sort[ \t]{{1,20}}(?!(?:keys|values|map|grep|reverse|split|sort)(?![\w:]))"
-    rf"({_QUALIFIED})(?=[ \t]{{1,20}}(?:@|(?:keys|values|map|grep)(?!\w)))"
-)
-_INDIRECT_CLASS = re.compile(rf"[ \t]{{1,20}}({_QUALIFIED})(?![\w:])")
+_GAP = r"[ \t]{1,20}"
+_SIGILS = r"$@%&"
+# a word before the keyword means it is a variable, a method or part of a longer name
+_NOT_AFTER_SIGIL = rf"(?<![{_SIGILS}>:\w-])"
+_SUB = re.compile(rf"{_NOT_AFTER_SIGIL}sub{_GAP}({_NAME})(?![\w:])")
 
-_VALUE_AFTER_WORD = re.compile(
-    r"(?<![$@%&>:\w-])(?:return|print|and|or|not|xor|if|unless|while|until|lt|gt|le|ge|eq|ne|cmp|x)\Z"
-)
-_ENDS_VALUE = re.compile(
-    r"[;)}\],?+.*/<>]|-(?!>)|\|\||&&|==|!=|:(?!:)|(?:or|and|xor|if|unless|while|until|for|foreach|x|eq|ne|lt|gt|le|ge|cmp)(?!\w)"
-)
+# read from the unshielded file: the shield blanks a `qw` list
+_OPEN = r"[(\[{/]"
+_WORDS = r"([^)\]}/]{0,2000})"
+_IMPORTS = re.compile(rf"^[ \t]{{0,40}}use{_GAP}{_QUALIFIED}{_GAP}qw[ \t]{{0,8}}{_OPEN}{_WORDS}", re.M)
+
+# a name standing alone: no sigil before it, no `::` or quote beside it
+_WORD = re.compile(rf"(?<![{_SIGILS}\w:'-])({_NAME})(?![\w:'])")
+
+# `sort by_name @list`; a built-in in that place (`sort keys %h`, `sort map {..} @l`) is the list, not a comparator
+_LIST_BUILTINS = "keys|values|map|grep"
+_NOT_A_COMPARATOR = rf"(?!(?:{_LIST_BUILTINS}|reverse|split|sort)(?![\w:]))"
+_THEN_A_LIST = rf"(?={_GAP}(?:@|(?:{_LIST_BUILTINS})(?!\w)))"
+_SORT = re.compile(rf"{_NOT_AFTER_SIGIL}sort{_GAP}{_NOT_A_COMPARATOR}({_QUALIFIED}){_THEN_A_LIST}")
+_INDIRECT_CLASS = re.compile(rf"{_GAP}({_QUALIFIED})(?![\w:])")
+
+# what may stand before a bare call that ends in a word
+_WORD_OPERATORS = (
+    "return", "print", "and", "or", "not", "xor", "if", "unless", "while", "until",
+    "lt", "gt", "le", "ge", "eq", "ne", "cmp", "x",
+)  # fmt: skip
+_VALUE_AFTER_WORD = re.compile(rf"{_NOT_AFTER_SIGIL}(?:{'|'.join(_WORD_OPERATORS)})\Z")
+
+# what may follow one: punctuation that closes or continues a value, or a word operator
+_PUNCTUATION = (r"[;)}\],?+.*/<>]", r"-(?!>)", r"\|\|", "&&", "==", "!=", r":(?!:)")
+_TRAILING = (
+    "or", "and", "xor", "if", "unless", "while", "until", "for", "foreach",
+    "x", "eq", "ne", "lt", "gt", "le", "ge", "cmp",
+)  # fmt: skip
+_ENDS_VALUE = re.compile("|".join(_PUNCTUATION) + rf"|(?:{'|'.join(_TRAILING)})(?!\w)")
+
 # `{name}` after one of these is a hash subscript or a dereference, after `sub` / `do` / `eval` / `else` a block
-_SUBSCRIPT_BEFORE_BRACE = re.compile(r"(?:[$@%&>\]}]|(?<!\w)(?!(?:sub|do|eval|else)\Z)\w{1,80})\Z")
+_BLOCK_WORDS = "sub|do|eval|else"
+_DEREFERENCED = rf"[{_SIGILS}>\]}}]"
+_SUBSCRIPT_BEFORE_BRACE = re.compile(rf"(?:{_DEREFERENCED}|(?<!\w)(?!(?:{_BLOCK_WORDS})\Z)\w{{1,80}})\Z")
 _WINDOW = 200
 
 

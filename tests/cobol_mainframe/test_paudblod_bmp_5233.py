@@ -148,7 +148,7 @@ def test_the_case_reaches_the_non_numeric_root_key_arm_and_paudbunls_gn_gnp_fail
     assert len(keys) == 8 and all(len(k) == 12 and k.endswith("C") for k in keys)
     assert sum(any(c in "ABCDEF" for c in k[:-1]) for k in keys) == 1
     unl = json.loads((cases / "carddemo-paudbunl" / "case.json").read_text(encoding="utf-8"))
-    dli = {f["name"]: f["plan"][0] for f in unl["faults"] if f["plan"][0]["dd"] == "DLI"}
+    dli = {f["name"]: f["plan"][0] for f in unl["faults"] if f["plan"] and f["plan"][0]["dd"] == "DLI"}
     got = {n: (p["op"], p["status"]) for n, p in dli.items()}
     # later slices (#11193) add GB / GE faults beside these two; the abend arms need the AM ones
     assert got["root-gn-fail"] == ("GN", "AM") and got["child-gnp-fail"] == ("GNP", "AM")

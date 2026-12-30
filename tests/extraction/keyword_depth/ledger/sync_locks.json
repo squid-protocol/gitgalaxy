@@ -178,6 +178,52 @@
     ]
    },
    "note": "Old rules = origin/main at 95f3be2ea4. One look; old rules counted 3 of 16 lookalikes. First set (same writer and brief): 12 of 40 before, 40 of 40 after."
+  },
+  {
+   "id": "sync_locks-hidden-2026-12-30-b",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 50,
+   "total": 50,
+   "old_found": 17,
+   "old_total": 50,
+   "pr": 12533,
+   "rules_sha": "eb0a27d8ac",
+   "set_sha256": "9e1a46abec56bf181606855b8ae0b2a0f891481b594de8ea59121283caa65198",
+   "cells": {
+    "haskell": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "ocaml": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "nim": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "perl": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "powershell": [
+     10,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = origin/main at c6f7a12f67. One look; old rules counted 4 of 20 lookalikes. First set (same writer and brief): 19 of 49 before, 49 of 49 after."
   }
  ],
  "cells": {}

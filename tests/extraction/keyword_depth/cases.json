@@ -56200,8 +56200,7 @@
   "group": "complement",
   "form": "unary integer bitwise complement",
   "expected": 1,
-  "code": "let clear_mask: u32 = !0x00FF_u32;",
-  "xfail": true
+  "code": "let clear_mask: u32 = !0x00FF_u32;"
  },
  {
   "id": "rust-bitwise_ops-first-05",
@@ -56591,8 +56590,7 @@
   "group": "and",
   "form": "bitwise AND",
   "expected": 1,
-  "code": "masked = header_flags & kCompressBit;",
-  "xfail": true
+  "code": "masked = header_flags & kCompressBit;"
  },
  {
   "id": "cpp-bitwise_ops-first-02",
@@ -56602,8 +56600,7 @@
   "group": "or",
   "form": "bitwise OR",
   "expected": 1,
-  "code": "perms = read_perm | write_perm;",
-  "xfail": true
+  "code": "perms = read_perm | write_perm;"
  },
  {
   "id": "cpp-bitwise_ops-first-03",
@@ -57123,8 +57120,7 @@
   "group": "and",
   "form": "bitwise AND",
   "expected": 1,
-  "code": "let masked = flags & readMask",
-  "xfail": true
+  "code": "let masked = flags & readMask"
  },
  {
   "id": "swift-bitwise_ops-first-02",
@@ -57134,8 +57130,7 @@
   "group": "or",
   "form": "bitwise OR",
   "expected": 1,
-  "code": "let mode = baseMode | nonBlockFlag",
-  "xfail": true
+  "code": "let mode = baseMode | nonBlockFlag"
  },
  {
   "id": "swift-bitwise_ops-first-03",
@@ -57185,8 +57180,7 @@
   "group": "andassign",
   "form": "compound bitwise AND assignment",
   "expected": 1,
-  "code": "perms &= allowedMask",
-  "xfail": true
+  "code": "perms &= allowedMask"
  },
  {
   "id": "swift-bitwise_ops-first-08",
@@ -57196,8 +57190,7 @@
   "group": "orassign",
   "form": "compound bitwise OR assignment",
   "expected": 1,
-  "code": "if isAdmin {\n    roles |= adminFlag\n}",
-  "xfail": true
+  "code": "if isAdmin {\n    roles |= adminFlag\n}"
  },
  {
   "id": "swift-bitwise_ops-first-09",

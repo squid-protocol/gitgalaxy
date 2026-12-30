@@ -662,7 +662,15 @@ DEFINITION: dict[str, Any] = {
             r"|\bwaitFor(?:Expectations|Existence)[ \t]*\([ \t]*timeout:|\bafterDelay:"
         ),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"<<|>>|\^|(?<![=!])~|<<=|>>=|\^="),
+        # #12200: a spaced binary `&` / `|` needs one operand that is not a Capitalised name (`Codable & Sendable`
+        # composes types). `~=` matches a pattern and `~Copyable` / `~Escapable` suppresses a conformance.
+        "bitwise_ops": re.compile(
+            r"<<|>>|\^"
+            r"|(?<![=!])~(?!=|(?:Bitwise)?Copyable\b|Escapable\b)"
+            r"|(?<![&|])[&|]="
+            r"|(?:\b[a-z_0-9]\w*|[)\]])[ \t]+[&|](?![&|=+\-*])[ \t]+(?=[\w(~])"
+            r"|(?<=\w)[ \t]+[&|](?![&|=+\-*])[ \t]+(?=[a-z0-9_(]|~[a-z0-9_(])"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             # #12170: calls, regions and actor isolation; a lock type and a lock being created are not sites (owner ruling 2026-12-26). `.wait()` is

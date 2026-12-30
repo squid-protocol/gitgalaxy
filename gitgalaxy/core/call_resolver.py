@@ -4970,7 +4970,7 @@ def resolve_calls(
                 deferred = [q for q, c in receiver_types.items() if str(c).startswith("[]") or str(c).endswith("()")]
                 for q in deferred:
                     value = str(receiver_types[q])
-                    if value.endswith("()"):
+                    if value.endswith("()") and not value.startswith("[]"):  # `[]m()` is a member, not a factory
                         value += "|" + str(receiver_types.get(ORIGIN_PREFIX + q) or "")
                     cls, _, use_path = _php_deferred(
                         value,

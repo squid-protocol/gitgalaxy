@@ -831,7 +831,17 @@ DEFINITION: dict[str, Any] = {
         # Low-level byte manipulation. CRITICAL: Removed the pipe '|' (PHP 8 Union Types), ampersand '&' (Pass-by-reference `&$var`), and used lookarounds for `<<` to prevent triggering on Heredocs (`<<<EOF`).
         "bitwise_ops": re.compile(r"-(?:band|bor|bxor|bnot|shl|shr)\b", re.I),
         # sync_locks: Barricades. Coordinated threading logic.
-        "sync_locks": re.compile(r"\b(lock|Monitor|Mutex|Semaphore|atomic|WaitOne)\b", re.I),
+        "sync_locks": re.compile(
+            # #12202: .NET monitor, mutex, semaphore, reader-writer lock, event / barrier and interlocked calls. A type name or `::new` creates, no
+            # site; the plain `Wait` / `Release` / `Set` / `Enter` / `Exit` count by the receiver's name.
+            r"\b(?:Monitor\]::(?:Enter|Exit|TryEnter|Wait|Pulse|PulseAll)|Interlocked\]::(?:Increment|Decrement|Add|Exchange|CompareExchange|Read|And|Or)"
+            r"|Volatile\]::(?:Read|Write)|Thread\]::(?:VolatileRead|VolatileWrite|MemoryBarrier)|WaitHandle\]::(?:WaitAll|WaitAny|SignalAndWait)"
+            r"|Lock-Object)\b"
+            r"|\.(?:WaitOne|ReleaseMutex|SignalAndWait|(?:Try)?Enter(?:Upgradeable)?(?:Read|Write)Lock|Exit(?:Upgradeable)?(?:Read|Write)Lock)[ \t]*\("
+            r"|\$[\w:]{0,40}?(?:sem|lock|mutex|gate|barrier|countdown)\w{0,40}\.(?:Wait|WaitAsync|Release|Enter|TryEnter|Exit|Signal)[ \t]*\("
+            r"|\$[\w:]{0,40}?(?:event|signal)\w{0,40}\.(?:Set|Reset|Wait)[ \t]*\(",
+            re.I,
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"(?<![\w$.:-])(?:New-Variable|Set-Variable|nv|sv)(?![\w-])[^;\n]{0,200}?"  # `nv` / `sv` are the aliases

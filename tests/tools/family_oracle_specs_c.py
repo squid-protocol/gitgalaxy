@@ -1626,15 +1626,45 @@ def _ocaml_name(node):
 
 
 # the in-place container functions of the standard library, as module and name
+_OCAML_ARRAY = _fs(
+    "set", "unsafe_set", "fill", "blit", "sort", "stable_sort", "fast_sort", "map_inplace", "mapi_inplace", "shuffle"
+)
+_OCAML_BYTES = _fs(
+    "set", "unsafe_set", "fill", "unsafe_fill", "blit", "unsafe_blit", "blit_string", "unsafe_blit_string",
+    "set_int8", "set_uint8",
+    *(f"set_{sign}int16_{end}" for sign in ("", "u") for end in ("le", "be", "ne")),
+    *(f"set_int{width}_{end}" for width in (32, 64) for end in ("le", "be", "ne")),
+    *(f"set_utf_{kind}_uchar" for kind in ("8", "16le", "16be")),
+)  # fmt: skip
 _OCAML_MUTATORS = {
-    "Array": _fs("set", "fill", "blit", "sort", "stable_sort", "fast_sort", "unsafe_set"),
-    "Bytes": _fs("set", "fill", "blit", "blit_string", "unsafe_set"),
-    "Hashtbl": _fs("add", "replace", "remove", "reset", "clear", "filter_map_inplace"),
+    "Array": _OCAML_ARRAY,
+    "ArrayLabels": _OCAML_ARRAY,
+    "Bytes": _OCAML_BYTES,
+    "BytesLabels": _OCAML_BYTES,
+    "Hashtbl": _fs("add", "add_seq", "replace", "replace_seq", "remove", "reset", "clear", "filter_map_inplace"),
     "Buffer": _fs(
-        "add_string", "add_char", "add_bytes", "add_buffer", "add_substring", "add_subbytes", "clear", "reset"
+        "add_string",
+        "add_char",
+        "add_bytes",
+        "add_buffer",
+        "add_substring",
+        "add_subbytes",
+        "add_channel",
+        "add_seq",
+        "add_substitute",
+        "add_int8",
+        "add_uint8",
+        "blit",
+        "clear",
+        "reset",
+        "truncate",
+        *(f"add_{sign}int16_{end}" for sign in ("", "u") for end in ("le", "be", "ne")),
+        *(f"add_int{width}_{end}" for width in (32, 64) for end in ("le", "be", "ne")),
+        *(f"add_utf_{kind}_uchar" for kind in ("8", "16le", "16be")),
     ),
-    "Queue": _fs("add", "push", "pop", "take", "clear", "transfer"),
-    "Stack": _fs("push", "pop", "clear"),
+    "Queue": _fs("add", "add_seq", "push", "pop", "take", "take_opt", "drop", "clear", "transfer"),
+    "Stack": _fs("push", "add_seq", "pop", "pop_opt", "drop", "clear"),
+    "Atomic": _fs("set", "exchange", "compare_and_set", "fetch_and_add", "incr", "decr"),
 }
 
 
@@ -1652,7 +1682,8 @@ def _ocaml_mutation(node):
     head, _, name = _text(path).rpartition(".")
     if not head:
         return name if name in ("incr", "decr") else None
-    return _text(path) if name in _OCAML_MUTATORS.get(head, ()) else None
+    # `Stdlib.Array.set`, `MoreLabels.Hashtbl.add`: the module is the last part of the path
+    return _text(path) if name in _OCAML_MUTATORS.get(head.rpartition(".")[2], ()) else None
 
 
 def _haskell_name(node):

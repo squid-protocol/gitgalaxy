@@ -445,7 +445,7 @@ def fault_lines(sc: dict[str, Any]) -> list[str]:
         if cmd == "LINK" and f.get("resp") in LINK_REFUSED_CONDITIONS:  # #4986 (register X43)
             raise ec.Unsupported(
                 f"scenario {sc['name']}: fault {f}: LINK {f['resp']} is IBM-documented but the region never raises it "
-                "and no abend code is sourced for it (register X43, refused)"
+                "(register X43, refused)"
             )
         refused_file = (
             cmd in FILE_FAULT_COMMANDS and f.get("resp") in FILE_FAULT_REFUSED

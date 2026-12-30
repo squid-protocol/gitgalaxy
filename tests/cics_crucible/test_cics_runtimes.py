@@ -7571,9 +7571,20 @@ def test_an_unhandled_condition_abends_with_ibms_code():
         "TRANSIDERR": "AEI1", "TERMIDERR": "AEIK", "ENVDEFERR": "AEYT", "CCSIDERR": "AEZW", "DISABLED": "AEXL",
         "DUPKEY": "AEIO", "DUPREC": "AEIN", "ENDFILE": "AEIT", "EXPIRED": "AEI4", "NOTFINISHED": "AEZM",
         "NOTOPEN": "AEIS", "QZERO": "AEIW", "USERIDERR": "AEYX",
+        # #12544: without FILENOTFOUND's the det port threw and the stub printed '????'
+        "FILENOTFOUND": "AEIL", "ISCINVREQ": "AEYR", "LOCKED": "AEX8", "SYSIDERR": "AEYQ", "TERMERR": "AEXI",
     }  # fmt: skip
     assert {c: CONDITION_ABEND.get(c) for c in ibm} == ibm
     assert not {"SUPPRESSED", "ENQBUSY", "EOC"} & set(CONDITION_ABEND)
+
+
+def test_every_condition_a_command_can_raise_has_an_abend_code():
+    """#12544: the whole class. Outside it: NORMAL, and the three the AEIA table has no row for."""
+    from gitgalaxy.standards.cics import COMMANDS
+    from gitgalaxy.standards.cics.resp import CONDITION_ABEND
+
+    raised = {o.condition for command in COMMANDS.values() for o in command.outcomes}
+    assert raised - set(CONDITION_ABEND) == {"NORMAL", "EOC", "SUPPRESSED", "ENQBUSY"}
 
 
 @pytest.mark.parametrize(

@@ -688,22 +688,41 @@ Numbers are functions on language-crucible v1.9.0.
 
 | Cell | Read as | Precision / recall |
 |---|---|---|
-| fsharp `state_mutation` | a `<-` store, a `:=` write, `incr` / `decr`, or a .NET collection method (`Add`, `Remove`, ...) whose result is thrown away | 1.0 / 0.92 |
+| fsharp `state_mutation` | a `<-` store, a `:=` write, `incr` / `decr`, a .NET static write (`Array.Reverse`, `Buffer.BlockCopy`, `Interlocked.*`), or a collection method (`Add`, `Remove`, ...) whose result is thrown away | 1.0 / 1.0 |
 | fsharp `encapsulation` | a `private` or `internal` function or member | 1.0 / 1.0 |
 | ocaml `state_mutation` | a `<-` store, a `:=` write, `incr` / `decr`, or a standard library function that changes its argument | 1.0 / 1.0 |
 
 The first run had fsharp recall 0.62: the rule saw a write only at the start of a line. It now reads `<-` and `:=`
 wherever they stand.
 
-Still open in the fsharp rule: a mutator method call (`items.Add(x)`). The text cannot tell it from `Map.Add`, which
-returns a new value. The parser reading counts only a discarded result, so a mutator method whose result is used
-(`let ok = d.TryAdd(k, v)`) is missed by both.
+The F# reading once missed the static writes, so the two crucible functions that reverse a local array in place
+(`Array.Reverse arr`) read as false hits. Both are real writes; the reading now counts them.
 
-Still open in the ocaml rule: it does not name `Queue` or `Stack`, which the parser reading counts (no crucible
-function uses either inside a scored function).
+The fsharp rule reads a mutator method (`items.Add(x)`) only where the call stands as a statement, alone or piped to
+`ignore`. A mutator whose result is used (`let ok = d.TryAdd(k, v)`) is missed by both the rule and the reading.
+
+The ocaml rule and reading name the in-place functions of `Array`, `Bytes`, `Hashtbl`, `Buffer`, `Queue`, `Stack` and
+`Atomic`, and the `Labels` / `MoreLabels` twins of the first three. Still open in both: an opened or aliased module
+(`open Queue`, `module H = Hashtbl`), a functor's table (`Tbl.add`), and `Dynarray`, `Bigarray` and `Weak`.
 
 Ada and Fortran `private` are not measurable: the marker stands in a package or module section, outside the functions.
 On the crucible 1 of 952 Ada functions and none of 222 Fortran functions holds one.
+
+## `state_mutation`: Lua table fields and R re-bindings (#11125)
+
+Both cells were below the bar because one line cannot decide them (contract corollary 1), so each got a scope filter.
+
+| Cell | Before (precision / recall) | After |
+|---|---|---|
+| Lua `state_mutation` | 0.797 / 0.987 | 0.925 / 0.987 |
+| R `state_mutation` | 0.969 / 0.796 | 0.975 / 1.0 |
+
+- **Lua (`table_field`):** a `name =` directly inside `{ }` is a constructor field. A write inside a `function`, `if`, `do` or
+  `repeat` block opened within the braces is still a statement.
+- **R (`r_first_binding`):** a plain `x <- v`, `x = v` or `v -> x` counts when its function already bound `x` (a parameter, loop
+  variable or earlier assignment), not for a first binding, a top-level one, a named argument, or the other branch of one
+  `if`/`else`. A braceless `function` or branch body is read to the end of its line, which is approximate.
+- **Still missed in Lua:** a write after a call result (`getmetatable(x).f = v`) or after a `::label::`.
 
 ## Open owner questions
 

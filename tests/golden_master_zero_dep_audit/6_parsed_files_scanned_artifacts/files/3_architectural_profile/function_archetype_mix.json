@@ -12969,9 +12969,9 @@
         "Callbacks & Closures": 1,
         "Compute Cores": 6,
         "Defensive Guards": 1,
-        "Many-Argument Workhorses": 9,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 6,
-        "State Mutators": 2,
+        "State Mutators": 1,
         "Type Conversions": 1
       },
       "r/dplyr_package/all-equal.R": {
@@ -13000,9 +13000,9 @@
         "State Mutators": 1
       },
       "r/dplyr_package/case-when.R": {
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 3,
-        "State Mutators": 3
+        "State Mutators": 2
       },
       "r/dplyr_package/coalesce.R": {
         "Compute Cores": 1,

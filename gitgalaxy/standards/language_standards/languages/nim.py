@@ -304,8 +304,17 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:shl|shr|ashr|xor)\b|\b(?:and|or|not)\b(?=" + _INT_OPERAND + r")"
         ),
         "sync_locks": re.compile(
-            r"\b(?:withLock|initLock|deinitLock|tryAcquire|initCond|deinitCond|AtomicFlag|Lock|Cond|MultiLock|RwLock)\b"
+            # #12202: lock, condition and atomic calls and the guarded `with*Lock` blocks. `initLock` / `deinitLock` and the types `Lock`, `Cond`,
+            # `RwLock` create or name, no site (ruling 2026-12-26).
+            r"(?<!proc )(?<!func )(?<!template )(?<!method )(?:"
+            r"\b(?:withLock|withRLock|withReadLock|withWriteLock|tryAcquire|compareExchange(?:Weak|Strong)?|fetch(?:Add|Sub|And|Or|Xor)"
+            r"|testAndSet|atomicInc|atomicDec|atomic(?:AddFetch|SubFetch|LoadN|StoreN|ExchangeN|CompareExchangeN|ThreadFence))\b"
+            r"|\bfence[ \t]*\([ \t]*mo[A-Z]"
             r"|\.(?:acquire|release|wait|signal|broadcast)\("
+            r"|\.(?:load|store|exchange)[ \t]*\((?=[^()\n]{0,80}\bmo(?:Relaxed|Consume|Acquire|Release|AcquireRelease|SequentiallyConsistent|SeqCst)\b)"
+            # the free-call spellings: one argument, or (for `wait`) a lock as the second
+            r"|(?<![\w.])(?:acquire|release|signal|broadcast)[ \t]*\([ \t]*[\w.]{1,60}(?:\[[^\]\n]{0,40}\])?[ \t]*\)"
+            r"|(?<![\w.])wait[ \t]*\([ \t]*[\w.]{1,60}[ \t]*,[ \t]*[\w.]{0,40}(?:[Ll]ock|[Mm]utex|[Mm]tx)\w{0,20}[ \t]*\))"
         ),
         # #11125: `let` is the ordinary binding (C1); `func` / `noSideEffect` lock behaviour, not data (C2)
         "immutability_locks": re.compile(r"\bconst\b"),

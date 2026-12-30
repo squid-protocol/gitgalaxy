@@ -24,6 +24,7 @@ from .._shared_patterns import (
 )
 from .._tree_and_bytes import CHARSET
 from .java import (
+    _JVM_BRIDGE_CALLS,
     _JVM_BYTES_TEXT,
     _JVM_LISTENER_CALLS,
     _JVM_MEMORY_ALLOC,
@@ -824,6 +825,11 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:ManagedChannelBuilder|NettyChannelBuilder|OkHttpChannelBuilder)\.for(?:Address|Target)[ \t]*\("
             r"|\b(?:NettyServerBuilder|ServerBuilder)\.for(?:Port|Address)[ \t]*\("
             r"|\b\w{0,30}[bB]inder\.transact[ \t]*\(|(?<!class )\bMethodChannel[ \t]*\(|\b(?:\w{0,40}C|c)hannel\??\.invokeMethod[ \t]*\("
+            # #12204: a JNI declaration (ruling 2026-12-29), Ktor's socket builder, a qualified or local socket, a coroutine gRPC stub.
+            r"|\bexternal[ \t]+(?:(?:override|suspend|inline|operator|infix)[ \t]+){0,3}fun\b|\baSocket[ \t]*\("
+            r"|\bjava\.net\.(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
+            r"|(?<![.\w])(?<!class )Local(?:Server)?Socket[ \t]*\(|GrpcKt\.\w{1,60}CoroutineStub[ \t]*\("
+            r"|" + _JVM_BRIDGE_CALLS
         ),
         # system_config_mutation (#3084): contract-level absence. JVM app layer;
         # same reasoning as java -- no host-config primitive of its own.

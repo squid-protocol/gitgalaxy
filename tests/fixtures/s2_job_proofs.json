@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "2c4111b90",
+  "commit": "5351271cb",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -203,6 +203,13 @@
             "estate-job-bdldut2"
           ],
           "register": "X93",
+          "issue": "#12139"
+        },
+        "BDLDUT3": {
+          "cases": [
+            "estate-job-bdldut3"
+          ],
+          "register": "X97",
           "issue": "#12139"
         }
       }
@@ -1295,6 +1302,24 @@
       "assumed_jobs": [
         "BDLDUT2"
       ]
+    },
+    {
+      "case": "estate-job-bdldut3",
+      "corpus": "estate-crucible",
+      "declared_jobs": [
+        "BDLDUT3"
+      ],
+      "steps": 3,
+      "steps_passed": 2,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "BDLDUT3"
+      ],
+      "proven_jobs": [],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "estate-job-bdldutil",

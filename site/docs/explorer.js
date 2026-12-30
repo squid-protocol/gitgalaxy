@@ -27,14 +27,14 @@
     node.append(...children);
     return node;
   };
-  const scoreText = (cell) => (cell[0] === null ? "not measured" : `measured, ${cell[0]}%`);
+  const scoreText = (cell) => (cell[0] === null ? "built, not tested" : `built, measured ${cell[0]}%`);
   // What a square shows: a rule at one of three levels, a known gap, a cell nobody has checked, or N/A.
   function status(lang, family) {
     const { families, missing, unchecked, name } = langs[lang], cell = families[family];
     if (cell) return { mark: cell[0] === null ? "s1" : cell[0] < 80 ? "s2" : "s3", text: scoreText(cell) };
-    if (family in missing) return { mark: "gap", text: `known missing. ${name} has ${missing[family]}, and there is no rule for it yet` };
+    if (family in missing) return { mark: "gap", text: `not built yet. ${name} has ${missing[family]}, and there is no rule for it` };
     if (family in unchecked)
-      return { mark: "ask", text: `no rule, not checked yet${unchecked[family] ? ` (in question: ${unchecked[family]})` : ""}` };
+      return { mark: "ask", text: `not yet assessed${unchecked[family] ? ` (in question: ${unchecked[family]})` : ""}` };
     return { mark: "na", text: `N/A, ${name} does not have this` };
   }
   const fold = (title, ...children) => make("details", {}, make("summary", {}, title), ...children);
@@ -61,7 +61,7 @@
       const cell = langs[lang].families[family], state = status(lang, family);
       answer.append(make("h3", {}, `${famName[family]} in ${langs[lang].name}`), make("p", { className: "note" }, famText[family]));
       if (cell)
-        answer.append(make("p", { className: "note" }, `Rule in use, ${state.text}. These are the fixed words in the rule. Some count only in certain positions, and the rule can match other forms too.`), words(family, cell));
+        answer.append(make("p", { className: "note" }, `Rule ${state.text}. These are the fixed words in the rule. Some count only in certain positions, and the rule can match other forms too.`), words(family, cell));
       else answer.append(make("p", { className: state.mark }, `${state.text[0].toUpperCase()}${state.text.slice(1)}.`));
       answer.append(make("p", {},
         make("button", { type: "button", onclick: () => go(lang, "") }, `Everything in ${langs[lang].name}`),
@@ -76,9 +76,9 @@
           make("ul", {}, ...present.map((f) => row(famName[f], () => go(lang, f), f, have[f])))));
       }
       answer.append(
-        ...gapList("Known missing", `${name} has these, and there is no rule for them yet.`, "gaps",
+        ...gapList("Not built yet", `${name} has these, and there is no rule for them.`, "gaps",
           all.filter((f) => f in missing).map((f) => gapRow(famName[f], () => go(lang, f), missing[f]))),
-        ...gapList("Not checked yet", "There is no rule, and we have not settled whether there should be.", "",
+        ...gapList("Not yet assessed", "There is no rule, and we have not settled whether there should be.", "",
           all.filter((f) => f in unchecked).map((f) => gapRow(famName[f], () => go(lang, f), unchecked[f]))),
         ...names(`N/A: ${name} does not have these`, all.filter((f) => status(lang, f).mark === "na").map((f) => famName[f])));
     } else if (family) {
@@ -90,9 +90,9 @@
           make("ul", {}, ...present.map((l) => row(langs[l].name, () => go(l, family), family, langs[l].families[family])))));
       }
       answer.append(
-        ...gapList("Known missing", "These languages have it, and there is no rule for it yet.", "gaps",
+        ...gapList("Not built yet", "These languages have it, and there is no rule for it.", "gaps",
           shown.filter((l) => family in langs[l].missing).map((l) => gapRow(langs[l].name, () => go(l, family), langs[l].missing[family]))),
-        ...gapList("Not checked yet", "There is no rule, and we have not settled whether there should be.", "",
+        ...gapList("Not yet assessed", "There is no rule, and we have not settled whether there should be.", "",
           shown.filter((l) => family in langs[l].unchecked).map((l) => gapRow(langs[l].name, () => go(l, family), langs[l].unchecked[family]))),
         ...names("N/A: these languages do not have it", shown.filter((l) => status(l, family).mark === "na").map((l) => langs[l].name)));
     }

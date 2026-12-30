@@ -30,16 +30,19 @@
 .matrix tbody th { position: sticky; left: 0; z-index: 1; padding-right: 8px; white-space: nowrap; font-weight: 400; background: var(--bg); }
 .matrix td i { display: block; width: 13px; height: 13px; cursor: pointer; }
 .matrix td i:hover { outline: 2px solid #fff; }
-.explorer i.na { background: linear-gradient(135deg, transparent 45%, #4a5160 45% 55%, transparent 55%); }
-.explorer i.ask { border: 1px dashed #b08a3c; box-sizing: border-box; }
-.explorer i.gap { background: #e5484d; }
+.explorer i, .tally i { font-style: normal; }
+:is(.explorer, .tally) i.na { background: linear-gradient(135deg, transparent 45%, #4a5160 45% 55%, transparent 55%); }
+.tally i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
+.tally td:not(:first-child), .tally th:not(:first-child) { text-align: right; }
+:is(.explorer, .tally) i.ask { border: 1px dashed #b08a3c; box-sizing: border-box; }
+.explorer i.gap, .tally i.gap { background: #e5484d; }
 .gap { color: #ff7b7f; }
 .answer details { margin: 10px 0; }
 .answer .gaps { border-left: 3px solid #e5484d; padding-left: 12px; }
 .matrix tr.wave th { height: auto; text-align: left; padding: 0 0 6px 2px; color: var(--text); border-left: 1px solid var(--border); }
-.explorer i.s1 { background: #3b3f4a; }
-.explorer i.s2 { background: #1f5f78; }
-.explorer i.s3 { background: var(--accent); }
+.explorer i.s1, .tally i.s1 { background: #3b3f4a; }
+.explorer i.s2, .tally i.s2 { background: #1f5f78; }
+.explorer i.s3, .tally i.s3 { background: var(--accent); }
 #matrix-fold[open] { width: min(1240px, 100vw - 48px); margin-left: calc(50% - min(1240px, 100vw - 48px) / 2); }
 table.langs { position: relative; }
 table.langs code { white-space: nowrap; }

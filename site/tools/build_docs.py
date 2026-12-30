@@ -228,7 +228,7 @@ def _known_gaps(langs: dict[str, Any], groups: list[dict[str, Any]]) -> str:
         if having:
             items.append(f"<li><strong>{blog.esc(name)}</strong> ({len(having)}): {', '.join(having)}</li>")
     total = sum(len(v["missing"]) for v in langs.values())
-    return _fold(f"Known missing rules ({total})", "<ul>\n" + "\n".join(items) + "\n</ul>")
+    return _fold(f"Rules not built yet ({total})", "<ul>\n" + "\n".join(items) + "\n</ul>")
 
 
 EXPLORER = """<link rel="stylesheet" href="/docs/explorer.css">
@@ -239,9 +239,7 @@ EXPLORER = """<link rel="stylesheet" href="/docs/explorer.css">
 </div>
 <div id="answer" class="answer" aria-live="polite"></div>
 <details id="matrix-fold"><summary>See every language and family at once</summary>
-<p class="key"><span><i class="s3"></i> measured, 80% or higher</span> <span><i class="s2"></i> measured, below 80%</span>
-<span><i class="s1"></i> not measured</span> <span><i class="gap"></i> known missing</span>
-<span><i class="ask"></i> not checked yet</span> <span><i class="na"></i> N/A: the language does not have it</span></p>
+<p class="key">{key}</p>
 <p id="matrix-label" class="matrix-label">Point at a square to read it. Select it to see the words.</p>
 <div id="matrix" class="matrix"></div>
 </details>
@@ -266,7 +264,48 @@ def _explorer(langs: dict[str, Any], groups: list[dict[str, Any]]) -> str:
         + "</optgroup>"
         for g in groups
     )
-    return EXPLORER.format(languages=languages, families=families)
+    key = " ".join(f'<span><i class="{mark}"></i> {text}: {n:,}</span>' for mark, text, n in _tally(langs, groups))
+    return EXPLORER.format(languages=languages, families=families, key=key)
+
+
+# The marks of the matrix, in the order the page lists them (explorer.js draws the same ones).
+STATUSES = {
+    "s3": "Built, measured 80% or higher",
+    "s2": "Built, measured below 80%",
+    "s1": "Built, not tested",
+    "gap": "Not built yet",
+    "ask": "Not yet assessed",
+    "na": "N/A: the language does not have it",
+}
+
+
+def _tally(langs: dict[str, Any], groups: list[dict[str, Any]]) -> list[tuple[str, str, int]]:
+    """How many squares of the matrix carry each mark."""
+    count = dict.fromkeys(STATUSES, 0)
+    families = [key for g in groups for key in g["families"]]
+    for v in langs.values():
+        for key in families if v["families"] else ():
+            if key in v["families"]:
+                score = v["families"][key][0]
+                count["s1" if score is None else "s2" if score < 80 else "s3"] += 1
+            else:
+                count["gap" if key in v["missing"] else "ask" if key in v["unchecked"] else "na"] += 1
+    return [(mark, text, count[mark]) for mark, text in STATUSES.items()]
+
+
+def _tally_table(langs: dict[str, Any], groups: list[dict[str, Any]]) -> str:
+    rows = _tally(langs, groups)
+    total = sum(n for _, _, n in rows)
+    body = "".join(
+        f'<tr><td><i class="{mark}"></i> {text}</td><td>{n:,}</td><td>{100 * n / total:.0f}%</td></tr>\n'
+        for mark, text, n in rows
+    )
+    head = "<thead><tr><th>Status</th><th>Count</th><th>Share</th></tr></thead>"
+    used = sum(1 for v in langs.values() if v["families"])
+    return (
+        f"<p>{used} languages and {sum(len(g['families']) for g in groups)} families make {total:,} combinations. Each one has a status:</p>\n"
+        f'<table class="tally">\n{head}\n<tbody>\n{body}</tbody>\n</table>'
+    )
 
 
 LANGUAGE_MARKS = (
@@ -303,11 +342,7 @@ def _fill_marks(page: str) -> str:
             f"{', '.join(counted[:-1])} and {counted[-1]}.</p>",
         ),
         "known-gaps": lambda: _known_gaps(langs, groups),
-        "gap-counts": lambda: (
-            f"<p>There are {sum(len(v['families']) for v in langs.values()):,} rules today, "
-            f"{sum(len(v['missing']) for v in langs.values()):,} known missing, and "
-            f"{sum(len(v['unchecked']) for v in langs.values()):,} not checked yet.</p>"
-        ),
+        "gap-counts": lambda: _tally_table(langs, groups),
         "family-count": lambda: str(len(snapshot["families"])),
         "families": lambda: _family_tables(groups),
         "language-list": lambda: _fold(

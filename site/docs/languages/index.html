@@ -43,9 +43,7 @@
 </div>
 <div id="answer" class="answer" aria-live="polite"></div>
 <details id="matrix-fold"><summary>See every language and family at once</summary>
-<p class="key"><span><i class="s3"></i> measured, 80% or higher</span> <span><i class="s2"></i> measured, below 80%</span>
-<span><i class="s1"></i> not measured</span> <span><i class="gap"></i> known missing</span>
-<span><i class="ask"></i> not checked yet</span> <span><i class="na"></i> N/A: the language does not have it</span></p>
+<p class="key"><span><i class="s3"></i> Built, measured 80% or higher: 1,083</span> <span><i class="s2"></i> Built, measured below 80%: 252</span> <span><i class="s1"></i> Built, not tested: 1,632</span> <span><i class="gap"></i> Not built yet: 399</span> <span><i class="ask"></i> Not yet assessed: 359</span> <span><i class="na"></i> N/A: the language does not have it: 1,315</span></p>
 <p id="matrix-label" class="matrix-label">Point at a square to read it. Select it to see the words.</p>
 <div id="matrix" class="matrix"></div>
 </details>
@@ -150,11 +148,21 @@
 <p>The scan recognizes these formats and counts their files and lines, but does not look inside them: Blueprint, CSV, JSON, Nix, Plain text, Protobuf text, Protocol Buffers, TableGen and XML.</p>
 </details>
 
-<h2 id="what-is-missing">What is missing</h2>
-<p>Where a language has something a <a href="/docs/how-it-works/keyword-families/">keyword family</a> should count and GitGalaxy has no rule for it, we list it as known missing.</p>
-<p>There are 2,967 rules today, 399 known missing, and 359 not checked yet.</p>
-<p>Most of the known gaps are in the newer families for AI libraries, cryptography, deferred work, matrix math and security review. Those were written for Python, JavaScript and TypeScript first. Windows batch, GLSL, HLO and MLIR account for many of the rest: so far they have only one or two rules each.</p>
-<details><summary>Known missing rules (399)</summary>
+<h2 id="how-complete-it-is">How complete it is</h2>
+<p>70 languages and 72 families make 5,040 combinations. Each one has a status:</p>
+<table class="tally">
+<thead><tr><th>Status</th><th>Count</th><th>Share</th></tr></thead>
+<tbody>
+<tr><td><i class="s3"></i> Built, measured 80% or higher</td><td>1,083</td><td>21%</td></tr>
+<tr><td><i class="s2"></i> Built, measured below 80%</td><td>252</td><td>5%</td></tr>
+<tr><td><i class="s1"></i> Built, not tested</td><td>1,632</td><td>32%</td></tr>
+<tr><td><i class="gap"></i> Not built yet</td><td>399</td><td>8%</td></tr>
+<tr><td><i class="ask"></i> Not yet assessed</td><td>359</td><td>7%</td></tr>
+<tr><td><i class="na"></i> N/A: the language does not have it</td><td>1,315</td><td>26%</td></tr>
+</tbody>
+</table>
+<p><strong>Not built yet</strong> means the language has something a <a href="/docs/how-it-works/keyword-families/">keyword family</a> should count, and GitGalaxy has no rule for it. Most of these are in the newer families for AI libraries, cryptography, deferred work, matrix math and security review, which were written for Python, JavaScript and TypeScript first. Windows batch, GLSL, HLO and MLIR account for many of the rest: so far they have only one or two rules each.</p>
+<details><summary>Rules not built yet (399)</summary>
 <ul>
 <li><strong>Functions</strong> (3): GLSL (<code>void main()</code>), HLO (<code>%name (params) -&gt; type {</code>), MLIR (<code>func.func</code>)</li>
 <li><strong>Classes and types</strong> (1): GLSL (<code>struct</code>)</li>
@@ -216,9 +224,10 @@
 </ul>
 </details>
 
+<p><strong>Not yet assessed</strong> means there is no rule, and we have not settled whether there should be one.</p>
 <h2 id="what-the-scores-mean">What the scores mean</h2>
 <p>A <strong>measured</strong> rule has been tested on code where the right answer was known. The score is the lower of two figures: how many real cases the rule found, and how many of its matches were right. Some tests are small, so treat scores as a guide.</p>
-<p>A rule marked <strong>not measured</strong> is in use, but we cannot yet say how well it works.</p>
+<p>A rule marked <strong>built, not tested</strong> is in use, but no test has given it a score. About half of these have had a narrower check, which only tests whether the rule ignores the same words in comments and strings.</p>
 </article>
 </main>
 <footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>

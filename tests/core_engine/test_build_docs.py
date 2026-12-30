@@ -95,7 +95,7 @@ def test_the_lookup_data_is_committed():
 
 
 def test_every_blank_is_explained_on_the_page():
-    """A language without a rule for a family is known missing, not checked, or N/A; never a silent blank."""
+    """A language without a rule for a family is not built yet, not yet assessed, or N/A; never a silent blank."""
     page = bd.build()[bd.SITE / "docs" / "languages" / "index.html"]
     table = page.split('<table class="langs">', 1)[1]
     assert "<td></td>" not in table
@@ -105,3 +105,9 @@ def test_every_blank_is_explained_on_the_page():
         assert not have & (missing | unchecked), key
         assert not missing & unchecked, key
         assert all(lang["missing"].values()), f"{key}: a known gap names the construct"
+
+
+def test_the_status_counts_cover_every_square():
+    snapshot, groups = bd._language_data()
+    used = [v for v in snapshot["languages"].values() if v["families"]]
+    assert sum(n for _, _, n in bd._tally(snapshot["languages"], groups)) == len(used) * len(snapshot["families"])

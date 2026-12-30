@@ -98,3 +98,19 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - If the cell has a predicted rating (`keyword_depth.py ledger predictions`), record its score on the old rules under `outcomes` in
   `ledger/predictions.json`, before rendering (SOP-007, `docs/agents/predicted-rating-protocol.md`).
 - Say which model wrote the cases. A hidden set from a different writer than the first set is an extra independence check, not a replacement.
+## Scoring and oracle traps
+
+- `family_oracle_sweep.py --write` rewrites cells, declaration cells included, for every language, the ones your change
+  cannot reach too: merge back only your own (#11808, #12407).
+- `--write --db <earlier sweep db>` can give a different cell from a fresh scan of the same tree (Rust `generics` 0.904
+  vs 0.999): take committed cells from a fresh scan (#11816).
+- Without `--write` the sweep prints only match counts: score with `family_oracle.score` to see a family's cells before
+  changing a rule (#11854).
+- `tests/family_validity_baseline.json` is written with `indent=1, sort_keys=True`: another indent reflows the whole file
+  (#11854).
+- C#, PHP and several other languages count in their own walkers (`OracleA.count`, `BOracle.count`), not
+  `TreeSitterOracle.count`: a new tree-sitter oracle family needs a hook in each, and C# also needs its family row in
+  `OracleA.__init__` (#12273).
+- A family's first parser cell can read dead on a language whose contract table says "agrees" (C++ encapsulation, #12273).
+- Name a new oracle language by its registry id in `docs/family_oracle_readings.md`, and list it in
+  `test_every_spec_lists_families_the_tool_can_score` (#12407).

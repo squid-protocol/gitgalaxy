@@ -775,6 +775,9 @@ DEFINITION: dict[str, Any] = {
             r"|\bIO\.pipe\b|\b(?:UNIXSocket|UNIXServer|UDPSocket|TCPServer)\.(?:new|open|pair)\b|(?<!::)\bSocket\.(?:new|tcp|unix|pair)\b"
             r"|\.sendmsg(?:_nonblock)?[ \t(]|\b(?:sock|socket|\w{1,30}_sock(?:et)?)\.send[ \t(]"
             r"|\bDRb\.start_service\b|\bDRbObject\.new\w{0,10}\b|\bFiddle(?:::Function\.new|\.dlopen)\b|\bXMLRPC::Client\.new\w{0,2}\b|::Stub\.new\b"
+            # A gRPC server or channel, a spawned process, an FFI library and its functions, a named pipe, a RabbitMQ connection.
+            r"|\bGRPC::(?:RpcServer|Core::(?:Channel|Server))\.new\b|\b(?:Process|PTY)\.spawn[ \t(]|\bFile\.mkfifo\b|\bBunny\.new\b"
+            r"|(?<![\w.:])(?:ffi_lib|attach_function)[ \t(]+[:'\"\[A-Z]"
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive; host config is file I/O or backtick command

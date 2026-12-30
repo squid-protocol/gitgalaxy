@@ -1053,9 +1053,11 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"
             r"|\bnet\.(?:createConnection|connect|createServer)[ \t]*\(|\bdgram\.createSocket[ \t]*\(|\bnew[ \t]+WebSocket(?:Server)?[ \t]*\("
-            r"|(?:\b(?:ws|wss|socket|sock|ws[A-Z]\w{0,30})|[a-z0-9_](?:Socket|Ws|WS))\.send[ \t]*\(|\bprocess\.send[ \t]*\("
+            r"|(?:\b(?:ws|wss|socket|sock|ws[A-Z]\w{0,30})|[a-z0-9_](?:Socket|Sock|Ws|WS))\.send[ \t]*\(|\bprocess\.send[ \t]*\("
             r"|\bipcRenderer\.(?:invoke|send|sendSync|sendToHost|postMessage)[ \t]*\(|\bipcMain\.handle(?:Once)?[ \t]*\(|\bwebContents\.send[ \t]*\("
-            r"|\bnew[ \t]+grpc\.Server[ \t]*\("
+            r"|\bnew[ \t]+(?:grpc\.(?:Server|Client)|BroadcastChannel|SharedWorker)[ \t]*\("
+            r"|\bzmq\.socket[ \t]*\(|\bffi\.Library[ \t]*\(|\bprocess\.dlopen[ \t]*\("
+            r"|\bchrome\.runtime\.(?:sendMessage|sendNativeMessage|connect|connectNative)[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. runtime/app
         # layer; host configuration is reachable only through child_process

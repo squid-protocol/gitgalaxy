@@ -1038,6 +1038,11 @@ DEFINITION: dict[str, Any] = {
             r"|\.WriteTo(?:UDP|UDPAddrPort|Unix|IP)[ \t]*\(|\.WriteMsg(?:UDP|Unix|IP)[ \t]*\("
             r"|(?<![\w.])C\.(?!(?:u?(?:int|char|short|long|longlong)|schar|float|double|size_t|ssize_t|\w{1,40}_t|bool|_Bool|free|malloc|calloc)\()"
             r"(?:[a-z_]\w{0,60}|[A-Z]\w{0,60}(?<!CString)(?<!CBytes)(?<!GoString)(?<!GoStringN)(?<!GoBytes))\("
+            # A pipe or process, a context-bound command, TLS and dialer sockets, a plugin or library load, a generated gRPC client or server.
+            r"|\bos\.(?:Pipe|StartProcess)[ \t]*\(|\bexec\.CommandContext[ \t]*\(|\btls\.(?:Dial(?:WithDialer)?|Listen)[ \t]*\("
+            r"|\.DialContext[ \t]*\(|\b(?:lc|listenCfg|listenConfig)\.Listen(?:Packet)?[ \t]*\(|\bplugin\.Open[ \t]*\("
+            r"|\b\w{0,30}pb\.(?:New\w{1,60}Client|Register\w{1,60}Server)[ \t]*\("
+            r"|\bwindows\.NewLazy(?:System)?DLL[ \t]*\(|\bpurego\.(?:Dlopen|RegisterLibFunc)[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive -- config writes are ordinary file I/O or

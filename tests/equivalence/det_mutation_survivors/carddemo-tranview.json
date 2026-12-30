@@ -201,6 +201,30 @@
    "reason": "PROCESS-ENTER-KEY entry in PARAGRAPHS is only queried by condition dispatcher abendOnCondition, which is never triggered."
   },
   {
+   "id": "00544beb47",
+   "op": "CON",
+   "line": 469,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 25, false), f24_CDEMO_CUST_MNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 26, false), f24_CDEMO_CUST_MNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f12_CARDDEMO_COMMAREA: bytes 93-93 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0a6d65a78c",
+   "op": "CON",
+   "line": 484,
+   "before": "f14_CDEMO_FROM_TRANID = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 4, false), CS);",
+   "after": "f14_CDEMO_FROM_TRANID = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f14_CDEMO_FROM_TRANID is read only by putText into 4-byte items, which copy its first 4 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "47b5b4bf6b",
    "op": "CON",
    "line": 486,
@@ -208,6 +232,120 @@
    "after": "return -2;",
    "verdict": "unreachable",
    "reason": "condition() return value is unreachable because unhandled CICS condition dispatch is never triggered in test runs."
+  },
+  {
+   "id": "0272b4477e",
+   "op": "CON",
+   "line": 492,
+   "before": "f25_CDEMO_CUST_LNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 25, false), CS);",
+   "after": "f25_CDEMO_CUST_LNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 26, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f25_CDEMO_CUST_LNAME is read only by putText into 25-byte items, which copy its first 25 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0c6febfa2e",
+   "op": "CON",
+   "line": 494,
+   "before": "f32_CDEMO_LAST_MAP = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 7, false), CS);",
+   "after": "f32_CDEMO_LAST_MAP = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f32_CDEMO_LAST_MAP is read only by putText into 7-byte items, which copy its first 7 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "1073efd123",
+   "op": "CON",
+   "line": 495,
+   "before": "f33_CDEMO_LAST_MAPSET = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 7, false), CS);",
+   "after": "f33_CDEMO_LAST_MAPSET = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f33_CDEMO_LAST_MAPSET is read only by putText into 7-byte items, which copy its first 7 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "07349ca3c0",
+   "op": "DEL",
+   "line": 505,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f304_WS_CURDATE_YEAR, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f304_WS_CURDATE_YEAR, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "04dc6fc2d2",
+   "op": "DEL",
+   "line": 508,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f309_WS_CURTIME_HOURS, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f309_WS_CURTIME_HOURS, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0d1bcf9d8a",
+   "op": "CON",
+   "line": 511,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f312_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 3, 0, false, false, false), f312_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the 3-byte milliseconds pack spills only into the first byte of WS-CURDATE-MM, rewritten by the later month MOVE, and milliseconds are never shown",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
+  },
+  {
+   "id": "10df87fb80",
+   "op": "DEL",
+   "line": 511,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f312_WS_CURTIME_MILSEC, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f312_WS_CURTIME_MILSEC, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "043ec0a053",
+   "op": "CON",
+   "line": 559,
+   "before": "f344_TRAN_ID = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 0, 16, false), CS);",
+   "after": "f344_TRAN_ID = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 0, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "TRAN-ID read one byte long is used only through a MOVE to the 16-byte TRNIDI and a 16-byte RIDFLD pack, and both cut the extra byte off",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
+  },
+  {
+   "id": "0f9f59d3e3",
+   "op": "CON",
+   "line": 563,
+   "before": "f351_TRAN_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 152, 50, false), CS);",
+   "after": "f351_TRAN_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 152, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "TRAN-MERCHANT-NAME read one byte long is only moved to the 30-byte MNAMEI, which cuts it well before the extra byte",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
   },
   {
    "id": "1f07125944",
@@ -246,15 +384,6 @@
    "reason": "f9_WS_USR_MODIFIED set in reset() is immediately overwritten in p0() (MAIN-PARA) before any read."
   },
   {
-   "id": "f1984a8845",
-   "op": "AOR",
-   "line": 646,
-   "before": "Cobol.store(f467_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f467_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "EIBDATE stored on task entry is never referenced by COTRN01C application logic (header date comes from FUNCTION CURRENT-DATE)."
-  },
-  {
    "id": "beb8a0663f",
    "op": "AOR",
    "line": 646,
@@ -271,6 +400,15 @@
    "after": "Cobol.store(f467_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
    "reason": "EIBDATE stored on task entry is never referenced by COTRN01C (header date comes from FUNCTION CURRENT-DATE)."
+  },
+  {
+   "id": "f1984a8845",
+   "op": "AOR",
+   "line": 646,
+   "before": "Cobol.store(f467_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f467_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBDATE stored on task entry is never referenced by COTRN01C application logic (header date comes from FUNCTION CURRENT-DATE)."
   },
   {
    "id": "619cbcc5d6",
@@ -363,6 +501,15 @@
    "reason": "exactCommarea check is false in both operands as exactCommarea is false and commarea length equals storage length."
   },
   {
+   "id": "0d8b7f376f",
+   "op": "ROR",
+   "line": 727,
+   "before": "if (caWhole == null) {",
+   "after": "if (caWhole != null) {",
+   "verdict": "unreachable",
+   "reason": "IndexOutOfBoundsException catch block is unreachable because COTRN01C does not index past commarea."
+  },
+  {
    "id": "b090aa3bef",
    "op": "NEG",
    "line": 727,
@@ -372,13 +519,32 @@
    "reason": "IndexOutOfBoundsException catch block is unreachable because COTRN01C does not index past commarea."
   },
   {
-   "id": "0d8b7f376f",
-   "op": "ROR",
-   "line": 727,
-   "before": "if (caWhole == null) {",
-   "after": "if (caWhole != null) {",
-   "verdict": "unreachable",
-   "reason": "IndexOutOfBoundsException catch block is unreachable because COTRN01C does not index past commarea."
+   "id": "11d968afa1",
+   "op": "LIT",
+   "line": 769,
+   "before": "f347_TRAN_SOURCE = \"          \";",
+   "after": "f347_TRAN_SOURCE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "TRAN-SOURCE's starting value is overwritten by a successful READ before TRNSRCI is loaded, and a failed READ shows no record field",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
+  },
+  {
+   "id": "0ce6cca3e5",
+   "op": "LIT",
+   "line": 772,
+   "before": "f352_TRAN_MERCHANT_CITY = \"                                                  \";",
+   "after": "f352_TRAN_MERCHANT_CITY = \"X                                                 \";",
+   "verdict": "equivalent",
+   "reason": "TRAN-MERCHANT-CITY is shown only after a successful READ has replaced the whole TRAN-RECORD; a failed READ sends no record field",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
   },
   {
    "id": "5e393dcbe6",
@@ -478,6 +644,20 @@
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "unreachable",
    "reason": "Condition check in SEND-MAP is inside if (planned5[0] != 0), which is false in all deterministic test runs."
+  },
+  {
+   "id": "09e16a3b41",
+   "op": "CON",
+   "line": 1311,
+   "before": "f321_WS_CURTIME_HH = Cobol.zoned(f309_WS_CURTIME_HOURS, 2, 0, false, false, CS);",
+   "after": "f321_WS_CURTIME_HH = Cobol.zoned(f309_WS_CURTIME_HOURS, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "an hour of 00-23 held to three digits is stored back into the 2-digit WS-CURTIME-HH bytes, which keep the same low two digits",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
   }
  ]
 }

@@ -44,8 +44,8 @@ from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.dispatch_role import classify_repo_dispatch_role, extract_dispatch_role_sites
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
-from gitgalaxy.core.git_limits import GIT_CALL_TIMEOUT_S
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
+from gitgalaxy.core.git_limits import GIT_CALL_TIMEOUT_S
 from gitgalaxy.core.guidestar_lens import GuideStarLens
 from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions, unit_call_sites
 from gitgalaxy.core.mainframe_boundary import extract_boundary

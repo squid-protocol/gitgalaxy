@@ -57,7 +57,8 @@ def test_a_dropped_case_step_is_a_gap():
 
 def test_a_dropped_assumption_is_a_gap():
     assert _account("estate-job-bdldut2", "BDLDUT2")["CPY020"] == "assumed"
-    assert _account("estate-job-bdldut2", "BDLDUT2", lambda d: d.pop("assumed_steps"))["CPY020"] == "gap"
+    dropped = _account("estate-job-bdldut2", "BDLDUT2", lambda d: d.pop("assumed_steps"))
+    assert dropped["CPY020"] == "gap"
 
 
 def test_a_stale_known_gap_fails(monkeypatch):

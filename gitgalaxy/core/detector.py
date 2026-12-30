@@ -4596,6 +4596,34 @@ def _receiver_declared_as(code: str, recv: str, types: tuple[str, ...], cache: d
     return out
 
 
+def _python_receiver_bound_to(code: str, recv: str, types: tuple[str, ...], cache: dict[str, Any]) -> bool:
+    """`_receiver_declared_as` for Python (#12189): `recv` (or `self.recv`) is assigned `T(..)`, bound by `T(..) as recv`,
+    or annotated `T`, where `T` is one of `types` (module-qualified or not) or a class in this file built on one."""
+    key = f"py_receiver:{recv}:{'|'.join(types)}"
+    hit = cache.get(key)
+    if hit is not None:
+        return bool(hit)
+    names = list(types)
+    for t in types:
+        names.extend(
+            sub.group(1)
+            for sub in re.finditer(
+                rf"\bclass[ \t]+(\w+)[ \t]*\([^()\n]{{0,200}}?\b{re.escape(t)}\b[^()\n]{{0,200}}\)", code
+            )
+        )
+    alt = "|".join(re.escape(n) for n in dict.fromkeys(names))
+    qualified = rf"(?:[A-Za-z_]\w{{0,40}}\.){{0,4}}(?:{alt})"
+    target = rf"(?<![\w.])(?:self\.)?{re.escape(recv)}"
+    pat = re.compile(
+        rf"{target}[ \t]*:?=[ \t]*(?:await[ \t]+)?{qualified}[ \t]*\("
+        rf"|{target}[ \t]*:[ \t]*(?:(?:typing\.)?Optional\[[ \t]*)?{qualified}\b(?![ \t]*[.(])"
+        rf"|\b(?:{alt})[ \t]*\((?:[^()]|\([^()]{{0,100}}\)){{0,200}}\)\)?[ \t]+as[ \t]+{re.escape(recv)}\b"
+    )
+    out = pat.search(code) is not None
+    cache[key] = out
+    return out
+
+
 def _java_receiver_types(
     text: str, receivers: set[str], file_types: dict[str, str | None] | None = None
 ) -> dict[str, str]:
@@ -16615,12 +16643,15 @@ class StructuralExtractor:
             # (or as a class that extends / implements one); a match with no such group is kept as it is.
             spec = (self._rules_of(self.languages.get(seg_lang, {})).get("_typed_receivers") or {}).get(rule_name) or {}
 
+            python = seg_lang in ("python", "embedded_python")
+            declares = _python_receiver_bound_to if python else _receiver_declared_as
+
             def _typed(m: re.Match[str]) -> bool:
                 gd = m.groupdict()
                 for group, types in spec.items():
                     recv = gd.get(group)
                     if recv:
-                        return _receiver_declared_as(code, recv, tuple(types), cache)
+                        return declares(code, recv, tuple(types), cache)
                 return True
 
             return [m for m in matches if _typed(m)]
@@ -18094,7 +18125,7 @@ class StructuralExtractor:
         if args_count_override is not None:
             args_count = args_count_override
 
-        texture_str = self._classify_function(name, block, rules)
+        texture_str = self._classify_function(name, block, rules, hit_vector.get("high_risk_execution", 0))
 
         # ---> THE FIX 1: SIGNAL-ANCHORED LOC <---
         # Cap the 'weight-bearing' lines to 10x the number of actual logic signals.
@@ -19539,7 +19570,7 @@ class StructuralExtractor:
         name = words[-1].replace("__SPACE__", " ").replace("__DQUOTE__", '"').replace("__SQUOTE__", "'")
         return name
 
-    def _classify_function(self, name: str, block: str, rules: dict[str, Any]) -> str:
+    def _classify_function(self, name: str, block: str, rules: dict[str, Any], danger_hits: int = 0) -> str:
         tag_match = re.search(r"[\@](?:type|gal_type)[:\s]+(\w+)", block, re.IGNORECASE)
         if tag_match:
             return tag_match.group(1).lower()
@@ -19575,7 +19606,11 @@ class StructuralExtractor:
         io_pattern = rules.get("io")
 
         if danger_pattern and hasattr(danger_pattern, "search") and danger_pattern.search(block):
-            return "high_risk_execution"
+            # #12189: a `_typed_receivers` arm is proven by the file's declarations, which this block-level search cannot
+            # see: a match on such an arm counts only when the unit kept a hit after the scope filters (`danger_hits`).
+            typed = (rules.get("_typed_receivers") or {}).get("high_risk_execution")
+            if danger_hits or not typed or any(not any(map(m.group, typed)) for m in danger_pattern.finditer(block)):
+                return "high_risk_execution"
         if io_pattern and hasattr(io_pattern, "search") and io_pattern.search(block):
             return "io"
 

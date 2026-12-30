@@ -282,6 +282,18 @@
    ]
   },
   {
+   "id": "df41792b1e",
+   "op": "CON",
+   "line": 326,
+   "before": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 1, false), f64_XREFFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 2, false), f64_XREFFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f63_XREFFILE_STATUS: bytes 1-1 of s_XREFFILE_STATUS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "12a91af03d",
    "op": "DEL",
    "line": 332,
@@ -349,6 +361,90 @@
     "xref-read-24",
     "xref-read-status-30",
     "zero-amount"
+   ]
+  },
+  {
+   "id": "1b45424986",
+   "op": "CON",
+   "line": 448,
+   "before": "Cobol.putText(Field.alphanumeric(s_DB2_FORMAT_TS, 16, 1, false), f130_DB2_DOT_2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_DB2_FORMAT_TS, 16, 2, false), f130_DB2_DOT_2, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f120_FILLER: bytes 17-17 of s_DB2_FORMAT_TS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "1c5d6dc6ec",
+   "op": "DEL",
+   "line": 465,
+   "before": "f129_DB2_MIN = Cobol.text(Field.alphanumeric(s_DB2_FORMAT_TS, 14, 2, false), CS);",
+   "after": "/* f129_DB2_MIN = Cobol.text(Field.alphanumeric(s_DB2_FORMAT_TS, 14, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f120_FILLER() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2aa657b118",
+   "op": "CON",
+   "line": 469,
+   "before": "f134_DB2_REST = Cobol.text(Field.alphanumeric(s_DB2_FORMAT_TS, 22, 4, false), CS);",
+   "after": "f134_DB2_REST = Cobol.text(Field.alphanumeric(s_DB2_FORMAT_TS, 23, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f120_FILLER() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "93d1031511",
+   "op": "CON",
+   "line": 481,
+   "before": "f140_WS_VALIDATION_FAIL_REASON_DESC = Cobol.text(Field.alphanumeric(s_WS_VALIDATION_TRAILER, 4, 76, false), CS);",
+   "after": "f140_WS_VALIDATION_FAIL_REASON_DESC = Cobol.text(Field.alphanumeric(s_WS_VALIDATION_TRAILER, 5, 76, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f138_WS_VALIDATION_TRAILER() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "9b488638f0",
+   "op": "CON",
+   "line": 531,
+   "before": "f48_TRAN_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 152, 50, false), CS);",
+   "after": "f48_TRAN_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 152, 51, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f40_TRAN_RECORD() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "fea359ff83",
+   "op": "CON",
+   "line": 544,
+   "before": "Cobol.putText(Field.alphanumeric(s_COBOL_TS, 8, 2, false), f114_COB_HH, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_COBOL_TS, 9, 2, false), f114_COB_HH, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f110_COBOL_TS() is followed at once by a MOVE that writes all 21 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e127e7a51f",
+   "op": "CON",
+   "line": 547,
+   "before": "Cobol.putText(Field.alphanumeric(s_COBOL_TS, 14, 2, false), f117_COB_MIL, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_COBOL_TS, 14, 3, false), f117_COB_MIL, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f110_COBOL_TS: bytes 16-16 of s_COBOL_TS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -979,6 +1075,18 @@
     "xref-read-24",
     "xref-read-status-30",
     "zero-amount"
+   ]
+  },
+  {
+   "id": "e1c3cb65b4",
+   "op": "DEL",
+   "line": 1799,
+   "before": "pack_f110_COBOL_TS();",
+   "after": "/* pack_f110_COBOL_TS(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f110_COBOL_TS() is followed at once by a MOVE that writes all 21 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   }
  ]

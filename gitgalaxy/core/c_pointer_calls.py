@@ -544,6 +544,36 @@ def _mark_value_references(code: str, text: str, sats: list[Any]) -> None:
             sat["references_qualifiers"] = {n: [""] for n in references}
 
 
+def reference_unit(references: list[str]) -> dict[str, Any]:
+    """The calls-only unit that holds names a file's declarations use as functions.
+
+    No line, no span, no size: it is no function, only the file's own uses (`calls_only`)."""
+    return {
+        "name": _REFERENCE_UNIT,
+        "calls_only": True,
+        "is_synthetic_slice": True,
+        "references_to": references,
+        "references_qualifiers": {n: [""] for n in references},
+        "calls_out_to": [],
+        "calls_out_qualifiers": {},
+        "calls_out_receiver_types": {},
+        "calls_out_arities": {},
+        "transfers_to": [],
+        "hit_vector": {},
+        "start_line": 0,
+        "end_line": 0,
+        "loc": 0,
+        "coding_loc": 0,
+        "branch": 0,
+        "branch_count": 0,
+        "args": 0,
+        "args_count": 0,
+        "magnitude": 0.0,
+        "mag": 0.0,
+        "impact": 0.0,
+    }
+
+
 def _mark_initializer_references(code: str, text: str, sats: list[Any]) -> None:
     """Append the calls-only unit holding the functions the file's initializer tables name (S2)."""
     entries = [e for start, end in _initializer_spans(text) for e in _entry_names(text, start, end)]
@@ -556,34 +586,10 @@ def _mark_initializer_references(code: str, text: str, sats: list[Any]) -> None:
     if not references:
         return
     bindings = _bindings(text, [e for e in entries if e[0] not in hidden])
-    # No line, no span, no size: it is no function, only the file's own uses (`calls_only`).
-    sats.append(
-        {
-            "name": _REFERENCE_UNIT,
-            "calls_only": True,
-            "is_synthetic_slice": True,
-            "references_to": references,
-            "references_qualifiers": {n: [""] for n in references},
-            "calls_out_to": [],
-            "calls_out_qualifiers": {},
-            "calls_out_receiver_types": {},
-            "calls_out_arities": {},
-            "transfers_to": [],
-            "hit_vector": {},
-            "start_line": 0,
-            "end_line": 0,
-            "loc": 0,
-            "coding_loc": 0,
-            "branch": 0,
-            "branch_count": 0,
-            "args": 0,
-            "args_count": 0,
-            "magnitude": 0.0,
-            "mag": 0.0,
-            "impact": 0.0,
-            **({"fptr_bindings": bindings} if bindings else {}),
-        }
-    )
+    unit = reference_unit(references)
+    if bindings:
+        unit["fptr_bindings"] = bindings
+    sats.append(unit)
 
 
 def _mark_receiver_types(text: str, sats: list[Any]) -> None:

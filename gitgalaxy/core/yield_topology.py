@@ -167,6 +167,118 @@ _FALLBACK_NET_IO_RE = re.compile(
     r"\b(?:fetch|http\.Get|http\.Post|http\.Do|requests\.(?:get|post|put|delete|request)|urllib|urlopen|socket|connect|send|recv|Dial|DialContext|reqwest|Open|ReadFile|WriteFile)\s*\("
 )
 
+# ------------------------------------------------------------------------------
+# Blocking sleep vs non-blocking timer/schedule-later classification (#12434)
+# ------------------------------------------------------------------------------
+# The `thread_sleeps` signal intentionally includes timer constructors and
+# schedule-later calls (#8868). Those do not block the calling thread under a
+# lock, so yield_topology filters them out when checking for blocking sleeps
+# without altering any `thread_sleeps` signal rule.
+
+# Go: real blocking sleeps / timer-channel receives.
+_GO_BLOCKING_SLEEP_RE = re.compile(
+    r"\btime\.Sleep\b"
+    r"|<-[ \t]{0,8}time\.(?:After|Tick)\b"
+    r"|<-[ \t]{0,8}[A-Za-z_][A-Za-z0-9_.]{0,120}\.C\b"
+)
+# Go: `ch := time.After(...)` / `ch = time.Tick(...)` followed later by `<-ch`.
+_GO_TIMER_CHAN_ASSIGN_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]{0,60})[ \t]{0,8}:?=[ \t]{0,8}time\.(?:After|Tick)\b")
+
+# Per-language non-blocking timer / schedule-later patterns present in `thread_sleeps`.
+# Blanked out before re-testing `rules["thread_sleeps"]` so only real blocking sleeps remain.
+_NON_BLOCKING_SLEEP_BY_LANG: dict[str, re.Pattern[str]] = {
+    "python": re.compile(
+        r"\bthreading\.Timer\b"
+        r"|(?<!class )(?<!\.)\bTimer[ \t]{0,8}\("
+        r"|\.call_(?:later|at)[ \t]{0,8}\("
+        r"|\.enterabs[ \t]{0,8}\("
+        r"|\.enter[ \t]{0,8}\([^,()\n]{1,60},[ \t]{0,8}\d{1,3}[ \t]{0,8},"
+    ),
+    "java": re.compile(r"\.[ \t]{0,8}(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]{0,8}\("),
+    "kotlin": re.compile(
+        r"\.[ \t]{0,8}(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]{0,8}\("
+        r"|(?<![.\w])(?<!fun )(?:fixedRateTimer[ \t]{0,8}\(|timer[ \t]{0,8}\([^()\n]{0,120}\bperiod[ \t]{0,8}=)"
+    ),
+    "scala": re.compile(
+        r"\.[ \t]{0,8}(?:schedule|scheduleOnce|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]{0,8}\("
+        r"|\b(?:setTimeout|setInterval)[ \t]{0,8}\("
+    ),
+    "groovy": re.compile(r"\.[ \t]{0,8}(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay|runAfter)[ \t]{0,8}\("),
+    "csharp": re.compile(r"\bnew[ \t]{1,8}(?:System\.(?:Threading|Timers)\.)?(?:Periodic)?Timer[ \t]{0,8}\("),
+    "javascript": re.compile(
+        r"\b(?:setTimeout|setInterval|setImmediate|Atomics\.waitAsync)[ \t]{0,8}\("
+        r"|\bscheduler\.postTask[ \t]{0,8}\([^;\n]{0,200}\bdelay[ \t]{0,8}:"
+        r"|(?:(?<![\w$.])|\brxjs\.)timer[ \t]{0,8}\([ \t]{0,8}\d"
+    ),
+    "typescript": re.compile(
+        r"\b(?:setTimeout|setInterval|setImmediate|Atomics\.waitAsync)[ \t]{0,8}\("
+        r"|\bscheduler\.postTask[ \t]{0,8}\([^;\n]{0,200}\bdelay[ \t]{0,8}:"
+        r"|(?:(?<![\w$.])|\brxjs\.)timer[ \t]{0,8}\([ \t]{0,8}\d"
+    ),
+    "c": re.compile(r"(?<![.>\w])(?:timer_settime|timerfd_settime|setitimer|u?alarm|uv_timer_start)[ \t]{0,8}\("),
+    "cpp": re.compile(
+        r"(?<![.>\w])(?:timer_settime|timerfd_settime|setitimer|u?alarm|uv_timer_start)[ \t]{0,8}\("
+        r"|(?:\.|->)expires_(?:after|from_now)[ \t]{0,8}\("
+        r"|\bQTimer::singleShot[ \t]{0,8}\("
+    ),
+    "rust": re.compile(r"\btime::interval(?:_at)?[ \t]{0,8}\("),
+    "cobol": re.compile(
+        r"\bEXEC[ \t]{1,8}CICS[ \t]{1,8}(?:START|POST)\b(?:(?!END-EXEC)[^.]){0,200}\b(?:AFTER|INTERVAL)\b",
+        re.IGNORECASE,
+    ),
+    "pli": re.compile(
+        r"\bEXEC[ \t]{1,8}CICS[ \t]{1,8}(?:START|POST)\b[^;]{0,200}\b(?:AFTER|INTERVAL)\b",
+        re.IGNORECASE,
+    ),
+    "hlasm": re.compile(
+        r"\bSTIMERM?[ \t]{1,8}(?:REAL|TASK|SET)\b"
+        r"|\bEXEC[ \t]{1,8}CICS[ \t]{1,8}(?:START|POST)\b[^\n]{0,200}\b(?:AFTER|INTERVAL)\b",
+        re.IGNORECASE,
+    ),
+}
+_NON_BLOCKING_SLEEP_BY_LANG["embedded_python"] = _NON_BLOCKING_SLEEP_BY_LANG["python"]
+_NON_BLOCKING_SLEEP_BY_LANG["cs"] = _NON_BLOCKING_SLEEP_BY_LANG["csharp"]
+for _cpp_alias in ("c++", "cc", "cxx"):
+    _NON_BLOCKING_SLEEP_BY_LANG[_cpp_alias] = _NON_BLOCKING_SLEEP_BY_LANG["cpp"]
+
+# ------------------------------------------------------------------------------
+# Nested callable / spawned-closure stripping (#12434)
+# ------------------------------------------------------------------------------
+# Bodies of spawned goroutines/threads and stored callbacks/closures do not run
+# synchronously under the enclosing function's lock.
+_GO_NESTED_FUNC_RE = re.compile(r"(?:\b(?:go|defer)[ \t]{1,8})?\bfunc[ \t]{0,8}\(")
+_PY_NESTED_DEF_RE = re.compile(r"^[ \t]{1,200}(?:async[ \t]{1,8})?def\b", re.MULTILINE)
+_PY_LAMBDA_RE = re.compile(r"\blambda\b[^:\n]{0,200}:")
+_ARROW_THIN_RE = re.compile(r"->")
+_ARROW_FAT_RE = re.compile(r"=>")
+_JAVA_ANON_CB_RE = re.compile(
+    r"\bnew[ \t]{1,8}(?:java\.lang\.)?(?:Runnable|Thread|TimerTask|Callable)\b[^{;\n]{0,160}\{"
+)
+_KOTLIN_ASYNC_BLOCK_RE = re.compile(
+    r"\b(?:launch|async|thread|fixedRateTimer|timer|schedule|scheduleAtFixedRate|scheduleWithFixedDelay|submit|execute)\b"
+    r"(?:[ \t]{0,8}\([^()\n]{0,200}\))?[ \t]{0,8}\{"
+)
+_SCALA_ASYNC_BLOCK_RE = re.compile(
+    r"\b(?:Future|schedule|scheduleOnce|scheduleAtFixedRate|scheduleWithFixedDelay)\b"
+    r"(?:[ \t]{0,8}\([^()\n]{0,200}\))?[ \t]{0,8}\{"
+)
+_CS_DELEGATE_RE = re.compile(r"\bdelegate\b(?:[ \t]{0,8}\([^()\n]{0,200}\))?[ \t]{0,8}\{")
+_JS_FUNC_RE = re.compile(r"\bfunction\b[^{;\n]{0,200}\{")
+_CPP_LAMBDA_RE = re.compile(
+    r"\[[^\[\]\n]{0,120}\][ \t]{0,8}(?:\([^()\n]{0,200}\)[ \t]{0,8})?"
+    r"(?:mutable\b[ \t]{0,8})?(?:noexcept\b[ \t]{0,8})?(?:->[^{;\n]{0,80})?\{"
+)
+_RUST_SPAWN_ASYNC_RE = re.compile(
+    r"\bspawn(?:_blocking)?[ \t]{0,8}\([ \t]{0,8}async\b(?:[ \t]{1,8}move\b)?[ \t]{0,8}\{"
+)
+_RUST_CLOSURE_RE = re.compile(
+    r"(?<![A-Za-z0-9_)\]])(?:async[ \t]{1,8})?(?:move[ \t]{1,8})?\|[^|\n]{0,120}\|[ \t]{0,8}(?:->[^{;\n]{0,80})?"
+)
+_LOCK_CALLBACK_CALLER_RE = re.compile(
+    r"\b(?:runExclusive|synchronized|withLock|withReadLock|withWriteLock|synchronize|sync)[ \t]{0,8}\([ \t\n]{0,40}$"
+)
+_GOTO_RE = re.compile(r"\bgoto\b")
+
 # What continues a braceless C# statement after a `;` or `}`.
 _STATEMENT_TAIL_RE = re.compile(r"(?:else|catch|finally)\b")
 
@@ -360,9 +472,501 @@ def _callees_in_regions(regions: list[str], calls_out: list[str]) -> list[str]:
     return sorted({c for c in calls_out if c in tokens})
 
 
+def _blank_ranges(text: str, ranges: list[tuple[int, int]]) -> str:
+    """Replace each ``(start, end)`` span in *text* with whitespace, preserving newlines."""
+    if not ranges:
+        return text
+    ranges.sort()
+    parts: list[str] = []
+    cur = 0
+    for start, end in ranges:
+        if start < cur or end <= start:
+            continue
+        parts.append(text[cur:start])
+        nl = text.count("\n", start, end)
+        parts.append("\n" * nl if nl else " ")
+        cur = end
+    parts.append(text[cur:])
+    return "".join(parts)
+
+
+def _expr_end(text: str, start: int, parens: dict[int, int], *, stop_on_newline: bool = False) -> int:
+    """Return the end index of a single-expression lambda body starting at *start*."""
+    i, end = start, len(text)
+    bracket_depth = 0
+    brace_depth = 0
+    while i < end:
+        ch = text[i]
+        if ch == "(":
+            close = parens.get(i)
+            if close is None:
+                return i
+            i = close + 1
+            continue
+        if ch == "[":
+            bracket_depth += 1
+        elif ch == "]":
+            if bracket_depth == 0 and brace_depth == 0:
+                return i
+            bracket_depth = max(0, bracket_depth - 1)
+        elif ch == "{":
+            brace_depth += 1
+        elif ch == "}":
+            if bracket_depth == 0 and brace_depth == 0:
+                return i
+            brace_depth = max(0, brace_depth - 1)
+        elif bracket_depth == 0 and brace_depth == 0 and (ch in ",;)" or (stop_on_newline and ch == "\n")):
+            return i
+        i += 1
+    return end
+
+
+def _preceded_by_lock_caller(text: str, idx: int) -> bool:
+    """True if the closure at *idx* is the direct argument to a callback-based lock helper."""
+    prefix = text[max(0, idx - 80) : idx]
+    # Trim parameter list / `async` / `move` immediately before `=>` / `->` / `function` / `|`.
+    trimmed = prefix.rstrip(" \t\n")
+    if trimmed.endswith(")"):
+        depth = 0
+        for j in range(len(trimmed) - 1, -1, -1):
+            if trimmed[j] == ")":
+                depth += 1
+            elif trimmed[j] == "(":
+                depth -= 1
+                if depth == 0:
+                    trimmed = trimmed[:j].rstrip(" \t\n")
+                    break
+    else:
+        trimmed = trimmed.rstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_").rstrip(" \t\n")
+    for kw in ("async", "move"):
+        if trimmed.endswith(kw):
+            trimmed = trimmed[: -len(kw)].rstrip(" \t\n")
+    return _LOCK_CALLBACK_CALLER_RE.search(trimmed) is not None
+
+
+def _go_func_literal_open_brace(text: str, after_params: int, parens: dict[int, int]) -> int | None:
+    """Locate the opening `{` of a Go `func(...) <returns> {` literal, or ``None`` if it is a type."""
+    i = after_params
+    limit = min(len(text), after_params + 400)
+    while i < limit:
+        ch = text[i]
+        if ch == "(":
+            close = parens.get(i)
+            if close is None:
+                return None
+            i = close + 1
+            continue
+        if ch == "{":
+            # `interface{}` or `struct{}` inside a return type is not the function body.
+            prev = text[max(after_params, i - 16) : i].rstrip(" \t")
+            if prev.endswith(("interface", "struct")):
+                close_b = _brace_end(text, i)
+                if close_b is None:
+                    return None
+                i = close_b + 1
+                continue
+            return i
+        if ch in ";=)\n":
+            return None
+        i += 1
+    return None
+
+
+def _strip_nested_callable_bodies(lang_id: str, func_code: str) -> str:
+    """Strip bodies of nested closures, stored callbacks, and spawned goroutines/threads (#12434).
+
+    Immediately-invoked synchronous closures (e.g. Go `func() { ... }()` without `go`) and
+    callback-based lock helpers (e.g. `mutex.runExclusive(async () => { ... })`) are preserved.
+    """
+    low_lang = (lang_id or "").lower()
+    if not func_code:
+        return func_code
+
+    # Python: indentation-based nested `def` and single-expression `lambda`.
+    if low_lang in ("python", "embedded_python"):
+        first_nl = func_code.find("\n")
+        if first_nl == -1:
+            return func_code
+        first_line = func_code[:first_nl]
+        outer_indent = len(first_line) - len(first_line.lstrip(" \t"))
+        ranges: list[tuple[int, int]] = []
+        pos = first_nl + 1
+        while (m := _PY_NESTED_DEF_RE.search(func_code, pos)) is not None:
+            hdr = m.group(0)
+            def_indent = len(hdr) - len(hdr.lstrip(" \t"))
+            if def_indent <= outer_indent:
+                pos = m.end()
+                continue
+            colon, found = _python_with_header_end(func_code, m.end())
+            if not found:
+                pos = max(colon, m.end())
+                continue
+            # Scan lines belonging to this nested def's body.
+            body_start = colon + 1
+            i = body_start
+            # Skip remainder of header line (e.g. `def f(): time.sleep(1)`).
+            nl_idx = func_code.find("\n", i)
+            if nl_idx == -1:
+                ranges.append((body_start, len(func_code)))
+                break
+            if func_code[i:nl_idx].split("#", 1)[0].strip():
+                ranges.append((body_start, nl_idx))
+                pos = nl_idx + 1
+                continue
+            i = nl_idx + 1
+            body_end = i
+            while i < len(func_code):
+                next_nl = func_code.find("\n", i)
+                line_end = len(func_code) if next_nl == -1 else next_nl + 1
+                line = func_code[i:line_end]
+                if line.strip():
+                    ln_indent = len(line) - len(line.lstrip(" \t"))
+                    if ln_indent <= def_indent:
+                        break
+                body_end = line_end
+                i = line_end
+            if body_end > body_start:
+                ranges.append((body_start, body_end))
+            pos = max(body_end, m.end())
+
+        parens: dict[int, int] | None = None
+        pos = first_nl + 1
+        while (m := _PY_LAMBDA_RE.search(func_code, pos)) is not None:
+            if parens is None:
+                parens = _paren_match_map(func_code)
+            end = _expr_end(func_code, m.end(), parens, stop_on_newline=True)
+            # Preserve immediately-invoked `(lambda ...: ...)(...)`.
+            nxt = _skip_ws(func_code, end + 1) if end < len(func_code) and func_code[end] == ")" else -1
+            if not (nxt != -1 and nxt < len(func_code) and func_code[nxt] == "("):
+                ranges.append((m.end(), end))
+            pos = max(end, m.end())
+        return _blank_ranges(func_code, ranges)
+
+    # Brace-delimited languages: start scanning after the enclosing function's opening `{`.
+    first_brace = func_code.find("{")
+    if first_brace == -1:
+        return func_code
+    body_start = first_brace + 1
+    ranges = []
+    parens = None
+
+    if low_lang == "go":
+        pos = body_start
+        while (m := _GO_NESTED_FUNC_RE.search(func_code, pos)) is not None:
+            if parens is None:
+                parens = _paren_match_map(func_code)
+            open_p = m.end() - 1
+            close_p = parens.get(open_p)
+            if close_p is None:
+                pos = m.end()
+                continue
+            open_b = _go_func_literal_open_brace(func_code, close_p + 1, parens)
+            if open_b is None:
+                pos = close_p + 1
+                continue
+            close_b = _brace_end(func_code, open_b)
+            if close_b is None:
+                pos = open_b + 1
+                continue
+            is_deferred_or_go = m.group(0).startswith(("go", "defer"))
+            after = _skip_ws(func_code, close_b + 1)
+            is_iife = after < len(func_code) and func_code[after] == "("
+            if is_deferred_or_go or not is_iife:
+                ranges.append((open_b + 1, close_b))
+                pos = close_b + 1
+            else:
+                pos = open_b + 1
+        return _blank_ranges(func_code, ranges)
+
+    if low_lang in ("java", "groovy"):
+        pos = body_start
+        while (m := _JAVA_ANON_CB_RE.search(func_code, pos)) is not None:
+            open_b = m.end() - 1
+            close_b = _brace_end(func_code, open_b)
+            if close_b is not None:
+                ranges.append((open_b + 1, close_b))
+                pos = close_b + 1
+            else:
+                pos = m.end()
+        pos = body_start
+        while (m := _ARROW_THIN_RE.search(func_code, pos)) is not None:
+            if _preceded_by_lock_caller(func_code, m.start()):
+                pos = m.end()
+                continue
+            after = _skip_ws(func_code, m.end())
+            if after < len(func_code) and func_code[after] == "{":
+                close_b = _brace_end(func_code, after)
+                if close_b is not None:
+                    ranges.append((after + 1, close_b))
+                    pos = close_b + 1
+                    continue
+            else:
+                if parens is None:
+                    parens = _paren_match_map(func_code)
+                end = _expr_end(func_code, after, parens)
+                if end > after:
+                    ranges.append((after, end))
+                    pos = end
+                    continue
+            pos = m.end()
+        return _blank_ranges(func_code, ranges)
+
+    if low_lang == "kotlin":
+        pos = body_start
+        while (m := _KOTLIN_ASYNC_BLOCK_RE.search(func_code, pos)) is not None:
+            open_b = m.end() - 1
+            close_b = _brace_end(func_code, open_b)
+            if close_b is not None:
+                ranges.append((open_b + 1, close_b))
+                pos = close_b + 1
+            else:
+                pos = m.end()
+        return _blank_ranges(func_code, ranges)
+
+    if low_lang == "scala":
+        pos = body_start
+        while (m := _SCALA_ASYNC_BLOCK_RE.search(func_code, pos)) is not None:
+            open_b = m.end() - 1
+            close_b = _brace_end(func_code, open_b)
+            if close_b is not None:
+                ranges.append((open_b + 1, close_b))
+                pos = close_b + 1
+            else:
+                pos = m.end()
+        return _blank_ranges(func_code, ranges)
+
+    if low_lang in ("csharp", "cs"):
+        pos = body_start
+        while (m := _CS_DELEGATE_RE.search(func_code, pos)) is not None:
+            open_b = m.end() - 1
+            close_b = _brace_end(func_code, open_b)
+            if close_b is not None:
+                ranges.append((open_b + 1, close_b))
+                pos = close_b + 1
+            else:
+                pos = m.end()
+        pos = body_start
+        while (m := _ARROW_FAT_RE.search(func_code, pos)) is not None:
+            if _preceded_by_lock_caller(func_code, m.start()):
+                pos = m.end()
+                continue
+            after = _skip_ws(func_code, m.end())
+            if after < len(func_code) and func_code[after] == "{":
+                close_b = _brace_end(func_code, after)
+                if close_b is not None:
+                    ranges.append((after + 1, close_b))
+                    pos = close_b + 1
+                    continue
+            else:
+                if parens is None:
+                    parens = _paren_match_map(func_code)
+                end = _expr_end(func_code, after, parens)
+                if end > after:
+                    ranges.append((after, end))
+                    pos = end
+                    continue
+            pos = m.end()
+        return _blank_ranges(func_code, ranges)
+
+    if low_lang in ("javascript", "typescript"):
+        pos = body_start
+        while (m := _JS_FUNC_RE.search(func_code, pos)) is not None:
+            open_b = m.end() - 1
+            close_b = _brace_end(func_code, open_b)
+            if close_b is None:
+                pos = m.end()
+                continue
+            after = _skip_ws(func_code, close_b + 1)
+            is_iife = after < len(func_code) and func_code[after] == "("
+            if not is_iife and not _preceded_by_lock_caller(func_code, m.start()):
+                ranges.append((open_b + 1, close_b))
+                pos = close_b + 1
+            else:
+                pos = open_b + 1
+        pos = body_start
+        while (m := _ARROW_FAT_RE.search(func_code, pos)) is not None:
+            if _preceded_by_lock_caller(func_code, m.start()):
+                pos = m.end()
+                continue
+            after = _skip_ws(func_code, m.end())
+            if after < len(func_code) and func_code[after] == "{":
+                close_b = _brace_end(func_code, after)
+                if close_b is not None:
+                    nxt = _skip_ws(func_code, close_b + 1)
+                    is_iife = nxt < len(func_code) and func_code[nxt] == "("
+                    if not is_iife:
+                        ranges.append((after + 1, close_b))
+                        pos = close_b + 1
+                        continue
+            else:
+                if parens is None:
+                    parens = _paren_match_map(func_code)
+                end = _expr_end(func_code, after, parens)
+                if end > after:
+                    ranges.append((after, end))
+                    pos = end
+                    continue
+            pos = m.end()
+        return _blank_ranges(func_code, ranges)
+
+    if low_lang in ("cpp", "c++", "cc", "cxx"):
+        pos = body_start
+        while (m := _CPP_LAMBDA_RE.search(func_code, pos)) is not None:
+            open_b = m.end() - 1
+            close_b = _brace_end(func_code, open_b)
+            if close_b is None:
+                pos = m.end()
+                continue
+            after = _skip_ws(func_code, close_b + 1)
+            is_iife = after < len(func_code) and func_code[after] == "("
+            if not is_iife:
+                ranges.append((open_b + 1, close_b))
+                pos = close_b + 1
+            else:
+                pos = open_b + 1
+        return _blank_ranges(func_code, ranges)
+
+    if low_lang == "rust":
+        pos = body_start
+        while (m := _RUST_SPAWN_ASYNC_RE.search(func_code, pos)) is not None:
+            open_b = m.end() - 1
+            close_b = _brace_end(func_code, open_b)
+            if close_b is not None:
+                ranges.append((open_b + 1, close_b))
+                pos = close_b + 1
+            else:
+                pos = m.end()
+        pos = body_start
+        while (m := _RUST_CLOSURE_RE.search(func_code, pos)) is not None:
+            if _preceded_by_lock_caller(func_code, m.start()):
+                pos = m.end()
+                continue
+            after = _skip_ws(func_code, m.end())
+            if after < len(func_code) and func_code[after] == "{":
+                close_b = _brace_end(func_code, after)
+                if close_b is not None:
+                    ranges.append((after + 1, close_b))
+                    pos = close_b + 1
+                    continue
+            else:
+                if parens is None:
+                    parens = _paren_match_map(func_code)
+                end = _expr_end(func_code, after, parens)
+                if end > after:
+                    ranges.append((after, end))
+                    pos = end
+                    continue
+            pos = m.end()
+        return _blank_ranges(func_code, ranges)
+
+    return func_code
+
+
+def _has_blocking_sleep(
+    lang_id: str,
+    text: str,
+    rules: dict[str, Any] | None = None,
+) -> bool:
+    """Return True iff *text* contains a real blocking sleep or timed wait (#12434).
+
+    Timer constructors and schedule-later calls (`time.AfterFunc`, `NewTimer`, `NewTicker`,
+    `setTimeout`, `threading.Timer`, `schedule(...)`, `EXEC CICS START/POST ... AFTER/INTERVAL`,
+    etc.) return False; actual sleeps and timer-channel receives (`<-time.After(...)`, `<-t.C`)
+    return True.
+    """
+    if not text:
+        return False
+    low_lang = (lang_id or "").lower()
+
+    if low_lang == "go":
+        if _GO_BLOCKING_SLEEP_RE.search(text):
+            return True
+        # Also catch `ch := time.After(...)` followed by `<-ch` in the same region.
+        for m in _GO_TIMER_CHAN_ASSIGN_RE.finditer(text):
+            var = m.group(1)
+            if re.search(rf"<-[ \t]{{0,8}}{re.escape(var)}\b", text[m.end() :]):
+                return True
+        return False
+
+    sleep_pat = rules.get("thread_sleeps") if isinstance(rules, dict) else None
+    if sleep_pat is not None and hasattr(sleep_pat, "search"):
+        if not sleep_pat.search(text):
+            return False
+        non_blocking = _NON_BLOCKING_SLEEP_BY_LANG.get(low_lang)
+        if non_blocking is None:
+            return True
+        cleaned = non_blocking.sub(" ", text)
+        return sleep_pat.search(cleaned) is not None
+
+    return _FALLBACK_SLEEP_RE.search(text) is not None
+
+
+def _extract_balanced_lock_spans(
+    code: str,
+    acquires: list[re.Match[str]],
+    releases: list[re.Match[str]],
+) -> list[str] | None:
+    """Return the locked slices when every explicit acquire is closed at the same brace depth.
+
+    Early-return releases inside deeper `{ ... }` blocks (e.g. `if err { mu.Unlock(); return }`)
+    are permitted while the span remains open until the matching same-depth release. Returns
+    ``None`` (fail-safe) if any acquire is unclosed, nested, escapes its block, or contains `goto`.
+    """
+    if not acquires or not releases:
+        return None
+    # Single linear pass to record brace depth at every offset.
+    depths: list[int] = [0] * (len(code) + 1)
+    d = 0
+    for i, ch in enumerate(code):
+        depths[i] = d
+        if ch == "{":
+            d += 1
+        elif ch == "}":
+            d = max(0, d - 1)
+    depths[len(code)] = d
+
+    events: list[tuple[int, int, str, re.Match[str]]] = [
+        *((m.start(), 0, "acq", m) for m in acquires),
+        *((m.start(), 1, "rel", m) for m in releases),
+    ]
+    events.sort(key=lambda e: (e[0], e[1]))
+
+    spans: list[str] = []
+    held_depth: int | None = None
+    span_start = 0
+
+    for _pos, _ord, kind, m in events:
+        cur_d = depths[m.start()]
+        if kind == "acq":
+            if held_depth is not None:
+                return None
+            held_depth = cur_d
+            span_start = m.end()
+        else:
+            if held_depth is None:
+                return None
+            if cur_d < held_depth:
+                return None
+            if cur_d == held_depth:
+                # Ensure brace depth never dipped below held_depth between acquire and release.
+                if min(depths[span_start : m.start()], default=held_depth) < held_depth:
+                    return None
+                seg = code[span_start : m.start()]
+                if _GOTO_RE.search(seg):
+                    return None
+                spans.append(seg)
+                held_depth = None
+            # cur_d > held_depth: early-exit unlock inside an inner block; keep span open.
+
+    if held_depth is not None:
+        return None
+    return spans
+
+
 def _direct_hazards_in_regions(
     regions: list[str],
     rules: dict[str, Any] | None = None,
+    lang_id: str = "",
 ) -> list[str]:
     """Return sorted hazard kinds ('network_io', 'sleep') matching inside *regions*."""
     if not regions:
@@ -370,11 +974,7 @@ def _direct_hazards_in_regions(
     combined = "\n".join(regions)
     hazards: set[str] = set()
 
-    sleep_pat = rules.get("thread_sleeps") if isinstance(rules, dict) else None
-    if sleep_pat is not None and hasattr(sleep_pat, "search"):
-        if sleep_pat.search(combined):
-            hazards.add("sleep")
-    elif _FALLBACK_SLEEP_RE.search(combined):
+    if _has_blocking_sleep(lang_id, combined, rules=rules):
         hazards.add("sleep")
 
     io_pat = rules.get("io") if isinstance(rules, dict) else None
@@ -402,13 +1002,20 @@ def _acquires_outside(func_code: str, regions: list[str]) -> bool:
     return _EXPLICIT_ACQUIRE_RE.search(rest) is not None
 
 
-def _unresolved_scope(mechanism: str, func_code: str, rules: dict[str, Any] | None) -> dict[str, Any]:
+def _unresolved_scope(
+    mechanism: str,
+    func_code: str,
+    rules: dict[str, Any] | None,
+    lang_id: str = "",
+    hazard_regions: list[str] | None = None,
+) -> dict[str, Any]:
     """The fail-safe result: a lock is taken, so everything in the function may be under it."""
+    regions = hazard_regions if hazard_regions is not None else [func_code]
     return {
         "confidence": "unresolved",
         "mechanism": mechanism,
         "locked_calls": None,
-        "direct_hazards": _direct_hazards_in_regions([func_code], rules=rules),
+        "direct_hazards": _direct_hazards_in_regions(regions, rules=rules, lang_id=lang_id),
     }
 
 
@@ -430,6 +1037,10 @@ def analyze_lock_scope(
         ``"sleep"``) observed inside the guarded region(s).
     """
     low_lang = (lang_id or "").lower()
+    # Strip bodies of spawned goroutines/threads and stored callbacks/closures before
+    # scoping locks so an inner callback's `defer Unlock()` or sleep is never attributed
+    # to the enclosing function's lock (#12434).
+    func_code = _strip_nested_callable_bodies(low_lang, func_code)
     guarded_regions: list[str] = []
     mechanism = ""
     scoped_ok = True  # False once a lock construct is seen whose region cannot be told
@@ -493,14 +1104,14 @@ def analyze_lock_scope(
 
     # A lock construct that could not be scoped, alone or beside one that could: fail safe.
     if not scoped_ok:
-        return _unresolved_scope("unresolved_lock_block", func_code, rules)
+        return _unresolved_scope("unresolved_lock_block", func_code, rules, lang_id=low_lang)
 
     if guarded_regions:
         return {
             "confidence": "scoped",
             "mechanism": mechanism,
             "locked_calls": _callees_in_regions(guarded_regions, calls_out),
-            "direct_hazards": _direct_hazards_in_regions(guarded_regions, rules=rules),
+            "direct_hazards": _direct_hazards_in_regions(guarded_regions, rules=rules, lang_id=low_lang),
         }
 
     # 7. Straight-line explicit acquire ... release pair (medium confidence) vs unresolved acquire
@@ -516,15 +1127,25 @@ def analyze_lock_scope(
                     "confidence": "paired_linear",
                     "mechanism": "paired_lock_unlock",
                     "locked_calls": _callees_in_regions([between], calls_out),
-                    "direct_hazards": _direct_hazards_in_regions([between], rules=rules),
+                    "direct_hazards": _direct_hazards_in_regions([between], rules=rules, lang_id=low_lang),
                 }
         # Hand-rolled lock/unlock across branches, multiple locks, or unpaired acquire:
         # mark as unresolved and do NOT silently treat as not under a lock.
-        return _unresolved_scope("unresolved_acquire", func_code, rules)
+        # When every acquire is closed by a same-depth release (e.g. sequential critical
+        # sections or early-return unlocks), restrict direct-hazard checks to those spans
+        # so waits provably after the unlock are not reported as under-lock (#12434).
+        balanced_spans = _extract_balanced_lock_spans(func_code, acquires, releases)
+        return _unresolved_scope(
+            "unresolved_acquire",
+            func_code,
+            rules,
+            lang_id=low_lang,
+            hazard_regions=balanced_spans,
+        )
 
     # A lock block in a language with no scoper: fail safe.
     if _UNSCOPED_LOCK_USE_RE.search(func_code):
-        return _unresolved_scope("unresolved_lock_block", func_code, rules)
+        return _unresolved_scope("unresolved_lock_block", func_code, rules, lang_id=low_lang)
 
     # 8. `sync_locks > 0` without any acquisition construct (e.g. lock field/constructor
     #    declaration like `self._lock = threading.Lock()` or lock-free atomics).
@@ -580,7 +1201,9 @@ def annotate_function_lock_scopes(
             continue
         hv = func.get("hit_vector")
         is_agc = lang_id == AGC_LANG
-        if not is_agc and (not isinstance(hv, dict) or (hv.get("sync_locks", 0) or 0) <= 0):
+        has_locks = isinstance(hv, dict) and (hv.get("sync_locks", 0) or 0) > 0
+        has_sleeps = isinstance(hv, dict) and (hv.get("thread_sleeps", 0) or 0) > 0
+        if not is_agc and not has_locks and not has_sleeps:
             continue
         start_idx = func.get("start_idx")
         end_idx = func.get("end_idx")
@@ -594,8 +1217,12 @@ def annotate_function_lock_scopes(
             if info is not None:
                 func["lock_scope_info"] = info
             continue
-        calls_out = [str(c) for c in (func.get("calls_out_to") or ()) if isinstance(c, str)]
-        func["lock_scope_info"] = analyze_lock_scope(lang_id, func_code, calls_out, rules=rules)
+        if has_sleeps:
+            stripped = _strip_nested_callable_bodies(lang_id, func_code)
+            func["has_blocking_sleep"] = _has_blocking_sleep(lang_id, stripped, rules=rules)
+        if has_locks:
+            calls_out = [str(c) for c in (func.get("calls_out_to") or ()) if isinstance(c, str)]
+            func["lock_scope_info"] = analyze_lock_scope(lang_id, func_code, calls_out, rules=rules)
 
 
 # ------------------------------------------------------------------------------
@@ -672,11 +1299,11 @@ def _func_ref(meta: tuple[str, str, int]) -> dict[str, Any]:
     return {"path": path, "name": name, "start_line": line}
 
 
-def _hazard_kinds_for_hv(hv: dict[str, Any]) -> list[str]:
+def _hazard_kinds_for_hv(hv: dict[str, Any], *, blocking_sleep: bool | None = None) -> list[str]:
     kinds: list[str] = []
     if any((hv.get(s, 0) or 0) > 0 for s in HAZARD_NETWORK_IO_SIGNALS):
         kinds.append("network_io")
-    if any((hv.get(s, 0) or 0) > 0 for s in HAZARD_SLEEP_SIGNALS):
+    if blocking_sleep is not False and any((hv.get(s, 0) or 0) > 0 for s in HAZARD_SLEEP_SIGNALS):
         kinds.append("sleep")
     return kinds
 
@@ -699,6 +1326,7 @@ def compute_yield_topology(
     is_agc: list[bool] = []
     node_hv: list[dict[str, Any]] = []
     node_lock_info: list[dict[str, Any] | None] = []
+    node_blocking_sleep: list[bool | None] = []
     seen_nodes: set[str] = set()
 
     for f in parsed_files or ():
@@ -721,6 +1349,8 @@ def compute_yield_topology(
             node_hv.append(hv if isinstance(hv, dict) else {})
             lsi = func.get("lock_scope_info")
             node_lock_info.append(lsi if isinstance(lsi, dict) else None)
+            hbs = func.get("has_blocking_sleep")
+            node_blocking_sleep.append(hbs if isinstance(hbs, bool) else None)
 
     n = len(nodes)
     if n == 0:
@@ -817,11 +1447,21 @@ def compute_yield_topology(
                 # No intra-function lock scope extracted (e.g. legacy DB or synthetic input):
                 # conservatively mark as unresolved rather than silently ignoring.
                 lock_holders_by_conf["unresolved"] += 1
-                lock_holders.append((v, "unresolved", "unresolved_acquire", None, _hazard_kinds_for_hv(hv)))
+                lock_holders.append(
+                    (
+                        v,
+                        "unresolved",
+                        "unresolved_acquire",
+                        None,
+                        _hazard_kinds_for_hv(hv, blocking_sleep=node_blocking_sleep[v]),
+                    )
+                )
 
         kinds: list[str] = []
         for sig in SURRENDER_SIGNALS:
             if sig == "sync_locks" and is_non_acquiring_lock:
+                continue
+            if sig == "thread_sleeps" and node_blocking_sleep[v] is False:
                 continue
             if (hv.get(sig, 0) or 0) > 0:
                 kinds.append(sig)
@@ -1015,7 +1655,9 @@ def compute_yield_topology(
                 ambig_in_reach += ambiguous_out[u]
                 if is_real[u]:
                     # AGC has neither hazard: sleeping lifts the mask, and `io` is a write to a hardware channel.
-                    h_kinds = [] if is_agc[u] else _hazard_kinds_for_hv(node_hv[u])
+                    h_kinds = (
+                        [] if is_agc[u] else _hazard_kinds_for_hv(node_hv[u], blocking_sleep=node_blocking_sleep[u])
+                    )
                     if h_kinds:
                         hazards_raw.append(
                             {

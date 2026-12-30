@@ -8190,7 +8190,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "std::chrono::system_clock",
+    "keyword": "clock_gettime()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -9107,9 +9107,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "DateTimeOffset",
+    "keyword": "Environment.TickCount",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -20521,9 +20521,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "strtotime",
+    "keyword": "strtotime()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -23741,17 +23741,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "std::thread::sleep",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "time_date_logic": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "std::time::Duration",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

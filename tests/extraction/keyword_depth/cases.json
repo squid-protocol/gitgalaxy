@@ -59075,8 +59075,7 @@
   "group": "format",
   "form": "Time.Format layout",
   "expected": 1,
-  "code": "label := createdAt.Format(\"2006-01-02\")",
-  "xfail": true
+  "code": "label := createdAt.Format(\"2006-01-02\")"
  },
  {
   "id": "go-time_date_logic-first-08",
@@ -59086,8 +59085,7 @@
   "group": "arithmetic",
   "form": "Time.AddDate calendar arithmetic",
   "expected": 1,
-  "code": "expires := issuedAt.AddDate(0, 1, 0)",
-  "xfail": true
+  "code": "expires := issuedAt.AddDate(0, 1, 0)"
  },
  {
   "id": "go-time_date_logic-first-09",
@@ -59187,8 +59185,7 @@
   "group": "duration",
   "form": "Instant::elapsed duration",
   "expected": 1,
-  "code": "let elapsed = started.elapsed();",
-  "xfail": true
+  "code": "let elapsed = started.elapsed();"
  },
  {
   "id": "rust-time_date_logic-first-05",
@@ -59198,8 +59195,7 @@
   "group": "duration",
   "form": "Instant::duration_since diff",
   "expected": 1,
-  "code": "let delta = finished.duration_since(started);",
-  "xfail": true
+  "code": "let delta = finished.duration_since(started);"
  },
  {
   "id": "rust-time_date_logic-first-06",
@@ -59230,8 +59226,7 @@
   "group": "format",
   "form": "chrono DateTime::format",
   "expected": 1,
-  "code": "let label = created_at.format(\"%Y-%m-%d\").to_string();",
-  "xfail": true
+  "code": "let label = created_at.format(\"%Y-%m-%d\").to_string();"
  },
  {
   "id": "rust-time_date_logic-first-09",
@@ -59331,8 +59326,7 @@
   "group": "arithmetic",
   "form": "DateTime.AddDays arithmetic",
   "expected": 1,
-  "code": "var deadline = issuedAt.AddDays(30);",
-  "xfail": true
+  "code": "var deadline = issuedAt.AddDays(30);"
  },
  {
   "id": "csharp-time_date_logic-first-07",
@@ -59352,8 +59346,7 @@
   "group": "format",
   "form": "DateTime.ToString format",
   "expected": 1,
-  "code": "string label = createdAt.ToString(\"yyyy-MM-dd\");",
-  "xfail": true
+  "code": "string label = createdAt.ToString(\"yyyy-MM-dd\");"
  },
  {
   "id": "csharp-time_date_logic-first-09",
@@ -59373,8 +59366,7 @@
   "group": "now",
   "form": "NodaTime GetCurrentInstant",
   "expected": 1,
-  "code": "var instant = SystemClock.Instance.GetCurrentInstant();",
-  "xfail": true
+  "code": "var instant = SystemClock.Instance.GetCurrentInstant();"
  },
  {
   "id": "csharp-time_date_logic-first-11",
@@ -59444,8 +59436,7 @@
   "group": "duration",
   "form": "chrono duration constructor",
   "expected": 1,
-  "code": "auto retry_delay = std::chrono::milliseconds(250);",
-  "xfail": true
+  "code": "auto retry_delay = std::chrono::milliseconds(250);"
  },
  {
   "id": "cpp-time_date_logic-first-04",
@@ -59455,8 +59446,7 @@
   "group": "arithmetic",
   "form": "chrono duration_cast conversion",
   "expected": 1,
-  "code": "auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed);",
-  "xfail": true
+  "code": "auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed);"
  },
  {
   "id": "cpp-time_date_logic-first-05",
@@ -59466,8 +59456,7 @@
   "group": "calendar",
   "form": "chrono floor day truncation",
   "expected": 1,
-  "code": "auto day_start = std::chrono::floor<std::chrono::days>(timestamp);",
-  "xfail": true
+  "code": "auto day_start = std::chrono::floor<std::chrono::days>(timestamp);"
  },
  {
   "id": "cpp-time_date_logic-first-06",
@@ -59477,8 +59466,7 @@
   "group": "timezone",
   "form": "chrono locate_zone lookup",
   "expected": 1,
-  "code": "const auto* zone = std::chrono::locate_zone(\"America/New_York\");",
-  "xfail": true
+  "code": "const auto* zone = std::chrono::locate_zone(\"America/New_York\");"
  },
  {
   "id": "cpp-time_date_logic-first-07",
@@ -59500,8 +59488,7 @@
   "form": "system_clock to_time_t conversion",
   "expected": 0,
   "code": "std::time_t epoch_sec = std::chrono::system_clock::to_time_t(created_at);",
-  "ruling": "owner ruling 2026-12-28 (#12170): to_time_t reads the epoch value of an existing time point, not a site",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): to_time_t reads the epoch value of an existing time point, not a site"
  },
  {
   "id": "cpp-time_date_logic-first-09",
@@ -59511,8 +59498,7 @@
   "group": "format",
   "form": "std::put_time stream formatting",
   "expected": 1,
-  "code": "oss << std::put_time(&utc_tm, \"%Y-%m-%dT%H:%M:%SZ\");",
-  "xfail": true
+  "code": "oss << std::put_time(&utc_tm, \"%Y-%m-%dT%H:%M:%SZ\");"
  },
  {
   "id": "cpp-time_date_logic-first-10",
@@ -59522,8 +59508,7 @@
   "group": "arithmetic",
   "form": "std::difftime calculation",
   "expected": 1,
-  "code": "double delta_sec = std::difftime(end_epoch, start_epoch);",
-  "xfail": true
+  "code": "double delta_sec = std::difftime(end_epoch, start_epoch);"
  },
  {
   "id": "cpp-time_date_logic-first-11",
@@ -59804,8 +59789,7 @@
   "group": "timezone",
   "form": "Time#localtime offset conversion",
   "expected": 1,
-  "code": "utc_time = local_timestamp.localtime(\"+00:00\")",
-  "xfail": true
+  "code": "utc_time = local_timestamp.localtime(\"+00:00\")"
  },
  {
   "id": "ruby-time_date_logic-first-11",
@@ -59895,8 +59879,7 @@
   "group": "arithmetic",
   "form": "DateTimeImmutable modify arithmetic",
   "expected": 1,
-  "code": "$expiresAt = $createdAt->modify('+30 days');",
-  "xfail": true
+  "code": "$expiresAt = $createdAt->modify('+30 days');"
  },
  {
   "id": "php-time_date_logic-first-06",
@@ -59906,8 +59889,7 @@
   "group": "timezone",
   "form": "DateTimeImmutable setTimezone",
   "expected": 1,
-  "code": "$utcTime = $localTime->setTimezone($utcZone);",
-  "xfail": true
+  "code": "$utcTime = $localTime->setTimezone($utcZone);"
  },
  {
   "id": "php-time_date_logic-first-07",

@@ -37,9 +37,9 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | c | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
 | clist | 2 | V4~ | 5/5 | 0/4 | 8 | 9 | 9 | 8 | 0 |
 | cobol | 2 | V4~ | 10/10 | 0/3 | 28 | 27 | 40 | 15 | 0 |
-| cpp | 1 | V4 | 10/10 | 0/4 | 14 | 27 | 29 | 12 | 8 |
+| cpp | 1 | V4 | 10/10 | 0/4 | 14 | 27 | 29 | 12 | 1 |
 | crystal | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4 | 10/10 | 0/4 | 14 | 26 | 28 | 12 | 3 |
+| csharp | 1 | V4 | 10/10 | 0/4 | 14 | 26 | 28 | 12 | 0 |
 | dart | 3 | V4~ | 6/7 | 0/4 | 14 | 11 | 17 | 8 | 1 |
 | db2_sql | 2 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | dockerfile | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -48,7 +48,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | erlang | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4 | 9/10 | 0/4 | 14 | 25 | 29 | 10 | 5 |
+| go | 1 | V4 | 9/10 | 0/4 | 14 | 25 | 29 | 10 | 3 |
 | haskell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
@@ -64,15 +64,15 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | objective-c | 3 | V4~ | 4/4 | 0/3 | 14 | 7 | 14 | 7 | 0 |
 | ocaml | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V4 | 10/10 | 0/4 | 14 | 25 | 28 | 11 | 3 |
+| php | 1 | V4 | 10/10 | 0/4 | 14 | 25 | 28 | 11 | 1 |
 | pli | 2 | V4~ | 7/8 | 0/4 | 14 | 12 | 18 | 8 | 2 |
 | postgresql | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | python | 1 | V4 | 6/10 | 0/4 | 14 | 14 | 20 | 8 | 7 |
 | r | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V4~ | 5/6 | 0/4 | 13 | 10 | 15 | 8 | 1 |
-| ruby | 1 | V4 | 10/10 | 0/4 | 14 | 27 | 29 | 12 | 1 |
-| rust | 1 | V4 | 8/9 | 0/4 | 12 | 24 | 24 | 12 | 5 |
+| ruby | 1 | V4 | 10/10 | 0/4 | 14 | 27 | 29 | 12 | 0 |
+| rust | 1 | V4 | 8/9 | 0/4 | 12 | 24 | 24 | 12 | 2 |
 | scala | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | shell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -132,14 +132,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 |---|---|---|---|---|
 | `cpp-time_date_logic-first-01` | first | now | system_clock now call | counted |
 | `cpp-time_date_logic-first-02` | first | clock | steady_clock now call | counted |
-| `cpp-time_date_logic-first-03` | first | duration | chrono duration constructor | missed |
-| `cpp-time_date_logic-first-04` | first | arithmetic | chrono duration_cast conversion | missed |
-| `cpp-time_date_logic-first-05` | first | calendar | chrono floor day truncation | missed |
-| `cpp-time_date_logic-first-06` | first | timezone | chrono locate_zone lookup | missed |
+| `cpp-time_date_logic-first-03` | first | duration | chrono duration constructor | counted |
+| `cpp-time_date_logic-first-04` | first | arithmetic | chrono duration_cast conversion | counted |
+| `cpp-time_date_logic-first-05` | first | calendar | chrono floor day truncation | counted |
+| `cpp-time_date_logic-first-06` | first | timezone | chrono locate_zone lookup | counted |
 | `cpp-time_date_logic-first-07` | first | timezone | chrono zoned_time constructor | missed |
-| `cpp-time_date_logic-first-08` | first | convert | system_clock to_time_t conversion | false hit (ruled: owner ruling 2026-12-28 (#12170): to_time_t reads the epoch value of an existing time point, not a site) |
-| `cpp-time_date_logic-first-09` | first | format | std::put_time stream formatting | missed |
-| `cpp-time_date_logic-first-10` | first | arithmetic | std::difftime calculation | missed |
+| `cpp-time_date_logic-first-08` | first | convert | system_clock to_time_t conversion | left alone (ruled: owner ruling 2026-12-28 (#12170): to_time_t reads the epoch value of an existing time point, not a site) |
+| `cpp-time_date_logic-first-09` | first | format | std::put_time stream formatting | counted |
+| `cpp-time_date_logic-first-10` | first | arithmetic | std::difftime calculation | counted |
 | `cpp-time_date_logic-first-11` | first | sleep | thread sleep wait | left alone |
 | `cpp-time_date_logic-first-12` | first | constant | plain integer timeout | left alone |
 | `cpp-time_date_logic-first-13` | first | string | printing pre-made date string | left alone |
@@ -154,11 +154,11 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-time_date_logic-first-03` | first | date | new DateTime constructor | counted |
 | `csharp-time_date_logic-first-04` | first | date | new DateOnly constructor | counted |
 | `csharp-time_date_logic-first-05` | first | duration | TimeSpan.FromMinutes constructor | counted |
-| `csharp-time_date_logic-first-06` | first | arithmetic | DateTime.AddDays arithmetic | missed |
+| `csharp-time_date_logic-first-06` | first | arithmetic | DateTime.AddDays arithmetic | counted |
 | `csharp-time_date_logic-first-07` | first | parse | DateTime.ParseExact parse | counted |
-| `csharp-time_date_logic-first-08` | first | format | DateTime.ToString format | missed |
+| `csharp-time_date_logic-first-08` | first | format | DateTime.ToString format | counted |
 | `csharp-time_date_logic-first-09` | first | timezone | TimeZoneInfo lookup | counted |
-| `csharp-time_date_logic-first-10` | first | now | NodaTime GetCurrentInstant | missed |
+| `csharp-time_date_logic-first-10` | first | now | NodaTime GetCurrentInstant | counted |
 | `csharp-time_date_logic-first-11` | first | sleep | Thread.Sleep timed wait | left alone |
 | `csharp-time_date_logic-first-12` | first | integer | plain timeout integer | left alone |
 | `csharp-time_date_logic-first-13` | first | string | Console.WriteLine date string | left alone |
@@ -174,8 +174,8 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-time_date_logic-first-04` | first | duration | time.Until remaining | counted |
 | `go-time_date_logic-first-05` | first | parse | time.Parse layout | counted |
 | `go-time_date_logic-first-06` | first | duration | time.ParseDuration string | counted |
-| `go-time_date_logic-first-07` | first | format | Time.Format layout | missed |
-| `go-time_date_logic-first-08` | first | arithmetic | Time.AddDate calendar arithmetic | missed |
+| `go-time_date_logic-first-07` | first | format | Time.Format layout | counted |
+| `go-time_date_logic-first-08` | first | arithmetic | Time.AddDate calendar arithmetic | counted |
 | `go-time_date_logic-first-09` | first | timezone | time.LoadLocation timezone | counted |
 | `go-time_date_logic-first-10` | first | epoch | time.Unix constructor | counted |
 | `go-time_date_logic-first-11` | first | sleep | time.Sleep timed wait | left alone |
@@ -248,8 +248,8 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-time_date_logic-first-02` | first | parse | DateTimeImmutable createFromFormat | counted |
 | `php-time_date_logic-first-03` | first | duration | DateInterval constructor | counted |
 | `php-time_date_logic-first-04` | first | timezone | DateTimeZone constructor | counted |
-| `php-time_date_logic-first-05` | first | arithmetic | DateTimeImmutable modify arithmetic | missed |
-| `php-time_date_logic-first-06` | first | timezone | DateTimeImmutable setTimezone | missed |
+| `php-time_date_logic-first-05` | first | arithmetic | DateTimeImmutable modify arithmetic | counted |
+| `php-time_date_logic-first-06` | first | timezone | DateTimeImmutable setTimezone | counted |
 | `php-time_date_logic-first-07` | first | format | DateTimeImmutable format call | missed |
 | `php-time_date_logic-first-08` | first | now | Unix time() call | counted |
 | `php-time_date_logic-first-09` | first | parse | strtotime relative parse | counted |
@@ -291,7 +291,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-time_date_logic-first-07` | first | now | Date.today call | counted |
 | `ruby-time_date_logic-first-08` | first | parse | Date.strptime parse | counted |
 | `ruby-time_date_logic-first-09` | first | clock | Process.clock_gettime monotonic | counted |
-| `ruby-time_date_logic-first-10` | first | timezone | Time#localtime offset conversion | missed |
+| `ruby-time_date_logic-first-10` | first | timezone | Time#localtime offset conversion | counted |
 | `ruby-time_date_logic-first-11` | first | sleep | Kernel sleep wait | left alone |
 | `ruby-time_date_logic-first-12` | first | constant | plain integer timeout | left alone |
 | `ruby-time_date_logic-first-13` | first | string | printing pre-made date string | left alone |
@@ -304,11 +304,11 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-time_date_logic-first-01` | first | now | SystemTime::now wall clock | counted |
 | `rust-time_date_logic-first-02` | first | clock | Instant::now monotonic clock | counted |
 | `rust-time_date_logic-first-03` | first | duration | Duration::from_secs constructor | counted |
-| `rust-time_date_logic-first-04` | first | duration | Instant::elapsed duration | missed |
-| `rust-time_date_logic-first-05` | first | duration | Instant::duration_since diff | missed |
+| `rust-time_date_logic-first-04` | first | duration | Instant::elapsed duration | counted |
+| `rust-time_date_logic-first-05` | first | duration | Instant::duration_since diff | counted |
 | `rust-time_date_logic-first-06` | first | arithmetic | Instant::checked_add arithmetic | missed |
 | `rust-time_date_logic-first-07` | first | now | chrono Utc::now | counted |
-| `rust-time_date_logic-first-08` | first | format | chrono DateTime::format | missed |
+| `rust-time_date_logic-first-08` | first | format | chrono DateTime::format | counted |
 | `rust-time_date_logic-first-09` | first | sleep | thread::sleep timed wait | left alone |
 | `rust-time_date_logic-first-10` | first | integer | plain timeout integer | left alone |
 | `rust-time_date_logic-first-11` | first | string | println! date string | left alone |

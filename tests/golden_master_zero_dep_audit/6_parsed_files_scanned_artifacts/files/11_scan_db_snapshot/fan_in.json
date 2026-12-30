@@ -41981,7 +41981,7 @@
         "getHelp@464": 0,
         "getHelperSet@400": 0,
         "getLongVersion@544": 2,
-        "getName@512": 6,
+        "getName@512": 4,
         "getNamespaces@674": 1,
         "getSignalRegistry@141": 2,
         "getVersion@528": 1,

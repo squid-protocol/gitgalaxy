@@ -484,9 +484,7 @@ class LLMRecorder:
         lines.append(
             "> 6. **Concurrency Surface:** Measures the density of asynchronous operations, threading, and parallel execution logic."
         )
-        lines.append(
-            "> 7. **Mutation Surface:** Measures the frequency of data mutation and variable reassignment."
-        )
+        lines.append("> 7. **Mutation Surface:** Measures the frequency of data mutation and variable reassignment.")
         lines.append(
             "> 8. **Dead Code Surface:** Measures the density of genuinely unreferenced, non-public functions across the repository call graph."
         )

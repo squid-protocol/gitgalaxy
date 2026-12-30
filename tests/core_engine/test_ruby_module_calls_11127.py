@@ -5,8 +5,7 @@ from __future__ import annotations
 import pytest
 
 from gitgalaxy.core.call_resolver import CAST_QUALIFIER, INIT_LIST_QUALIFIER, resolve_calls
-from gitgalaxy.core.detector import StructuralExtractor, _call_qualifier, _qualifier_separators
-from gitgalaxy.core.ruby_endless import module_text
+from gitgalaxy.core.detector import StructuralExtractor, _call_qualifier, _qualifier_separators, _ruby_module_text
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 
@@ -33,8 +32,8 @@ def test_a_class_body_call_is_recorded(code: str) -> None:
 def test_a_computed_define_method_body_is_not_the_modules() -> None:
     code = "class App\n  define_method(name) do |x|\n    assist(x)\n  end\nend\n"
     assert "assist" not in _calls(code)
-    assert "assist" not in module_text(code)
-    assert module_text(code).count("\n") == code.count("\n")
+    assert "assist" not in _ruby_module_text(code)
+    assert _ruby_module_text(code).count("\n") == code.count("\n")
 
 
 @pytest.mark.parametrize(

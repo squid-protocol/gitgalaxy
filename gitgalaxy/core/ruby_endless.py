@@ -3,9 +3,6 @@
 The Mode D slicer counts `def` as a scope opener, so each endless method swallowed the code after it (the rest of a
 class body) and took its calls. This module finds those heads and the line where each body ends. Input lines are the
 slicer's shielded lines: strings and comments are already gone, so brackets and keywords are real ones.
-
-#11127: `module_text` prepares the code outside every unit (class and module bodies, top level) for the calls-only
-module unit.
 """
 
 import re
@@ -121,33 +118,3 @@ def endless_methods(original: Sequence[str], lines: Sequence[str], net_changes: 
     for i, last in ends.items():
         net_changes[i : last + 1] = [sum(net_changes[i : last + 1])] + [0] * (last - i)
     return ends
-
-
-# A `define_method(name) do` block with a computed name, which no slicer takes as a unit: its calls are not the class's.
-_DEFINE_BODY = re.compile(r"\A(?:(?:private|protected|public)[ \t]+)?define(?:_singleton)?_method\b")
-
-
-def module_text(text: str) -> str:
-    """`text` with each method body no slicer took blanked (C8: a call is dropped, never given a wrong caller).
-
-    A `do` / brace block ends at the first `end` or `}` at its head's indentation; an unclosed one blanks the rest.
-    One pass. (Every `def` is already a unit's span.)
-    """
-    lines = text.split("\n")
-    i = 0
-    while i < len(lines):
-        body = lines[i].lstrip(" \t")
-        if not _DEFINE_BODY.match(body):
-            i += 1
-            continue
-        j = i
-        if lines[i].rstrip().endswith(("do", "|", "{")):
-            indent = lines[i][: len(lines[i]) - len(body)]
-            closers = (indent + "end", indent + "}")
-            j = i + 1
-            while j < len(lines) and not lines[j].startswith(closers):
-                j += 1
-        for k in range(i, min(j + 1, len(lines))):
-            lines[k] = ""
-        i = j + 1
-    return "\n".join(lines)

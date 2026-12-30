@@ -4999,6 +4999,36 @@ _BLANK_LINE_RUNS_RE = re.compile(r"\n(?:[ \t]*+\n){2,}")
 # `HANDSHAKE_LOOKAHEAD_LIMIT`: a scope with no close in reach is cut here.
 _BODY_CUT_SPAN = 50000
 
+# A `define_method(name) do` block with a computed name, which no slicer takes as a unit: its calls are not the class's.
+_RUBY_DEFINE_BODY = re.compile(r"\A(?:(?:private|protected|public)[ \t]+)?define(?:_singleton)?_method\b")
+
+
+def _ruby_module_text(text: str) -> str:
+    """`text` with each method body no slicer took blanked (C8: a call is dropped, never given a wrong caller).
+
+    A `do` / brace block ends at the first `end` or `}` at its head's indentation; an unclosed one blanks the rest.
+    One pass. (Every `def` is already a unit's span.)
+    """
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        body = lines[i].lstrip(" \t")
+        if not _RUBY_DEFINE_BODY.match(body):
+            i += 1
+            continue
+        j = i
+        if lines[i].rstrip().endswith(("do", "|", "{")):
+            indent = lines[i][: len(lines[i]) - len(body)]
+            closers = (indent + "end", indent + "}")
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith(closers):
+                j += 1
+        for k in range(i, min(j + 1, len(lines))):
+            lines[k] = ""
+        i = j + 1
+    return "\n".join(lines)
+
+
 # #10124: the JS/TS module unit (`StructuralExtractor._js_module_text`).
 _JS_MODULE_LANGS = ("javascript", "typescript")
 _JS_WORD = r"[$" + ID_START + r"][$" + ID_CONTINUE + r"]{0,127}"
@@ -15071,7 +15101,7 @@ class StructuralExtractor:
         elif self._call_lang() in PERL_MODULE_LANGS:
             text = perl_module_text(text)
         elif self._call_lang() == "ruby":
-            text = ruby_endless.module_text(text)
+            text = _ruby_module_text(text)  # #11127
         elif self._call_lang() in PHP_MODULE_LANGS:
             text = php_module_text(text)
         elif self._call_lang() in C_MODULE_LANGS:

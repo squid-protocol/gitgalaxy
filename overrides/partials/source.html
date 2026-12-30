@@ -1,0 +1,9 @@
+{#- Replaces Material's repository widget (header, and the drawer on phones) with the links in the gitgalaxy.io
+    blog's header, so the docs and the blog read as one site. Styled in docs/wiki/stylesheets/blog-look.css. -#}
+<div class="gg-links">
+  <a href="https://gitgalaxy.io/">Viewer</a>
+  <a href="https://gitgalaxy.io/blog/">Blog</a>
+  <a href="https://gitgalaxy.io/about/">About</a>
+  <a href="{{ nav.homepage.url | url }}" aria-current="true">Docs</a>
+  <a href="{{ config.repo_url }}">GitHub</a>
+</div>

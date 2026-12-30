@@ -724,6 +724,22 @@ Both cells were below the bar because one line cannot decide them (contract coro
   `if`/`else`. A braceless `function` or branch body is read to the end of its line, which is approximate.
 - **Still missed in Lua:** a write after a call result (`getmetatable(x).f = v`) or after a `::label::`.
 
+## `state_mutation`: MATLAB and embedded_python; `encapsulation`: embedded_python (#11125)
+
+- **MATLAB** declares nothing, so every `assignment` node is a write (state_mutation contract, corollary 1), plus a
+  `set` / `setappdata` / `remove` call. A `name=value` argument and a `for` header are not assignments to the grammar.
+  `out = x` on an output variable that appears nowhere else is the return value (#2654); a multi-output statement is
+  never read that way, as in the detector's filter. The cell showed one rule gap, multi-output writes
+  (`[m, i] = max(x)`), now read (recall 0.976 -> 1.0).
+- **embedded_python** is Python's `ast` reading plus the hardware writes the rule names (`pin.value(1)`, `.on()`,
+  `.off()`, `.high()`, `.low()`, `.toggle()`). Only the two families with sites in the crucible firmware are read
+  (no `immutability_locks` or `pointers` site there).
+- **Not read by the rule, left open:** an augmented assignment after `with x:` / `try:` on one line, and `popleft` /
+  `sort` calls (both shared with python's rule); a second MATLAB statement on a line (a count, not a presence miss in
+  the corpus); `m.remove(k)` written as a method call.
+- **No cell possible:** MATLAB `immutability_locks`, `encapsulation` and `pointers` markers sit on `classdef` /
+  `properties` / `methods` blocks, outside any function.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

@@ -1092,6 +1092,28 @@
     "unit": "declarations"
    }
   },
+  "embedded_python": {
+   "encapsulation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 135,
+    "n_family": 18,
+    "n_oracle": 18,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 135,
+    "n_family": 66,
+    "n_oracle": 70,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.943,
+    "status": "ok"
+   }
+  },
   "erlang": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
@@ -2581,6 +2603,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 89,
+    "n_family": 82,
+    "n_oracle": 82,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "nim": {

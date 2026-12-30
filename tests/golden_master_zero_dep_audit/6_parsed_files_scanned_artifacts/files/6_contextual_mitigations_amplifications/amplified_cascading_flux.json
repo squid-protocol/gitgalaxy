@@ -953,7 +953,7 @@
       "julia/dataframes_jl/other_metadata.jl": "33 instances"
     },
     "kotlin/okhttp": {
-      "kotlin/okhttp/Dispatcher.kt": "9 instances",
+      "kotlin/okhttp/Dispatcher.kt": "8 instances",
       "kotlin/okhttp/OkHttp.android.kt": "1 instances",
       "kotlin/okhttp/build.gradle.kts": "9 instances"
     },

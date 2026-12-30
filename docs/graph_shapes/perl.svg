@@ -23,10 +23,10 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 389 shapes, 549,093 uses. Supported 85.2%, partly 0.0%, known gap 0.3%, untested 14.3%</text>
-<rect x="64.0" y="104.0" width="758.3" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 468,044 of 549,093 uses (85.2%), 27 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">85.2%</text>
-<rect x="824.3" y="104.0" width="0.7" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 1,632 of 549,093 uses (0.3%), 4 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 389 shapes, 549,093 uses. Supported 85.4%, partly 0.0%, known gap 0.1%, untested 14.3%</text>
+<rect x="64.0" y="104.0" width="759.9" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 469,016 of 549,093 uses (85.4%), 30 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">85.4%</text>
+<rect x="825.9" y="104.0" width="0.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 660 of 549,093 uses (0.1%), 1 shapes</title></rect>
 <rect x="827.0" y="104.0" width="0.5" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 865 of 549,093 uses (0.2%), 2 shapes</title></rect>
 <rect x="828.4" y="104.0" width="125.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 78,552 of 549,093 uses (14.3%), 356 shapes</title></rect>
 <text class="small" x="832.4" y="116.0">14.3%</text>
@@ -102,7 +102,7 @@
 <rect x="677.2" y="210.3" width="9.2" height="71.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-eval: 737 uses in 7 repos (bare-name-call); Untested</title></rect>
 <rect x="688.4" y="210.5" width="9.2" height="71.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained-method+multiline: 724 uses in 10 repos (bare-name-call); Untested</title></rect>
 <rect x="699.6" y="211.4" width="9.2" height="70.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:class-method+in-sub+multiline: 666 uses in 16 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="710.7" y="211.5" width="9.2" height="70.5" rx="2" fill="#e5534b"><title>call:bareword+in-sub: 662 uses in 14 repos (other-call-shape); Known gap; CALL-PL-003, CALL-PL-004</title></rect>
+<rect x="710.7" y="211.5" width="9.2" height="70.5" rx="2" fill="#4f9be8"><title>call:bareword+in-sub: 662 uses in 14 repos (other-call-shape); Supported; CALL-PL-003, CALL-PL-004, CALL-PL-044</title></rect>
 <rect x="721.9" y="211.5" width="9.2" height="70.5" rx="2" fill="#e5534b"><title>call:super+in-sub: 660 uses in 12 repos (scoped-call); Known gap; CALL-PL-018</title></rect>
 <rect x="733.0" y="211.5" width="9.2" height="70.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-method+in-sub+no-parens: 659 uses in 13 repos (other-call-shape); Untested</title></rect>
 <rect x="744.1" y="211.7" width="9.2" height="70.3" rx="2" fill="#4f9be8"><title>call:method+in-closure+in-sub: 650 uses in 14 repos (receiver-qualified-call); Supported; CALL-PL-037</title></rect>
@@ -123,9 +123,9 @@
 <rect x="911.4" y="220.7" width="9.2" height="61.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self-method+in-closure+in-sub: 284 uses in 13 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="922.6" y="220.9" width="9.2" height="61.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained-method+in-sub+multiline: 279 uses in 10 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="933.7" y="220.9" width="9.2" height="61.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-closure+multiline: 279 uses in 5 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="944.9" y="221.1" width="9.2" height="60.9" rx="2" fill="#e5534b"><title>call:indirect-object+in-sub: 274 uses in 5 repos (other-call-shape); Known gap; CALL-PL-014</title></rect>
+<rect x="944.9" y="221.1" width="9.2" height="60.9" rx="2" fill="#4f9be8"><title>call:indirect-object+in-sub: 274 uses in 5 repos (other-call-shape); Supported; CALL-PL-014</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
-<text class="small" x="64" y="298">Not drawn: 309 rarer shapes, 1.9% of uses (2 supported, 1 known gap, 1 out of contract, 305 untested).</text>
+<text class="small" x="64" y="298">Not drawn: 309 rarer shapes, 1.9% of uses (3 supported, 1 out of contract, 305 untested).</text>
 <text class="head" x="20" y="332">Imports: 147 shapes, 43,885 uses. Supported 97.5%, partly 0.0%, known gap 0.1%, untested 2.4%</text>
 <rect x="64.0" y="340.0" width="867.3" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 42,767 of 43,885 uses (97.5%), 40 shapes</title></rect>
 <text class="seg" x="68.0" y="352.0">97.5%</text>

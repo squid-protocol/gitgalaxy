@@ -200,3 +200,13 @@ def test_a_rerun_runs_only_what_did_not_pass(tmp_path, monkeypatch, capsys):
     ran.clear()
     esc.main(["--again"])
     assert sorted(ran) == sorted(esc.check_names())
+
+
+def test_an_owed_pr_needs_every_pass_but_the_snapshots(tmp_path):
+    run = _run(tmp_path)
+    assert "golden" not in (names := esc.check_names(owed=True)) and not any(n.startswith("doom-") for n in names)
+    _stamp(tmp_path, run, golden="FAIL", **{"doom-1": "FAIL"})
+    assert esc.refusal(run, owed=True) == ""
+    assert "--bless" in esc.refusal(run)
+    _stamp(tmp_path, run, parsers="FAIL")
+    assert "--owed" in esc.refusal(run, owed=True)

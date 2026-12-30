@@ -5,6 +5,7 @@
     python tests/tools/engine_ship_check.py                  # the same, comparing the goldens instead of writing them
     python tests/tools/engine_ship_check.py --only call-links-cpp signal-coverage
     python tests/tools/engine_ship_check.py --again          # rerun everything, also what already passed
+    python tests/tools/engine_ship_check.py --owed           # for a PR labelled `golden:owed`: no goldens, no DOOM scans
     python tests/tools/engine_ship_check.py --status         # is there a pass for the engine as it is now?
 
 Why it exists: PR #12484 was pushed five times on 2026-12-29. Each push found one more red check (the DOOM-rosetta golden,
@@ -176,16 +177,17 @@ def changes_engine(run: Run = _run) -> bool:
     return bool(_git(run, "diff", "--name-only", "origin/main...HEAD", "--", *ENGINE_PATHS))
 
 
-def refusal(run: Run = _run) -> str:
-    """Why this branch must not be pushed yet; empty when it may."""
+def refusal(run: Run = _run, owed: bool = False) -> str:
+    """Why this branch must not be pushed yet; empty when it may. An owed PR's snapshots are its group's work (#9119)."""
     if not changes_engine(run):
         return ""
-    left = missing(held(run), check_names())
+    left = missing(held(run), check_names(owed))
     if not left:
         return ""
     return (
         f"this branch changes the engine and has no local pass for: {', '.join(left)}. "
-        "Run `python tests/tools/engine_ship_check.py --bless`, commit what it rewrites, then push once"
+        f"Run `python tests/tools/engine_ship_check.py {'--owed' if owed else '--bless'}`, "
+        "commit what it rewrites, then push once"
     )
 
 
@@ -198,8 +200,8 @@ def doom_parts(manifest: Path, parts: int = DOOM_PARTS) -> list[str]:
     return [",".join(names[i::parts]) for i in range(parts)]
 
 
-def check_names() -> list[str]:
-    return [
+def check_names(owed: bool = False) -> list[str]:
+    names = [
         "golden",
         *(f"doom-{i}" for i in range(1, DOOM_PARTS + 1)),
         "signal-coverage",
@@ -207,6 +209,7 @@ def check_names() -> list[str]:
         *(f"call-links-{lang}" for lang in LINK_LANGS),
         "parsers",
     ]
+    return [n for n in names if not (owed and (n == "golden" or n.startswith("doom-")))]
 
 
 def golden_checks(py: str, bless: bool) -> tuple[Check, list[Check]]:
@@ -361,12 +364,15 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bless", action="store_true", help="rewrite both golden sets instead of comparing them")
     ap.add_argument("--only", nargs="+", metavar="NAME", choices=check_names(), help="only these checks")
+    ap.add_argument(
+        "--owed", action="store_true", help="a `golden:owed` PR: leave out the snapshot checks (CI runs them)"
+    )
     ap.add_argument("--again", action="store_true", help="also rerun the checks that already passed")
     ap.add_argument("--status", action="store_true", help="say whether the engine as committed has a pass; run nothing")
     args = ap.parse_args(argv)
     key, path = engine_key(), stamp_path()
     if args.status:
-        why = refusal()
+        why = refusal(owed=args.owed)
         print(why or "ok: nothing to check, or every check has passed for this engine")
         return 1 if why else 0
     if _git(_run, "status", "--porcelain", "--", *ENGINE_PATHS):
@@ -374,7 +380,7 @@ def main(argv: list[str] | None = None) -> int:
     py = venv_python()
     env, logs = environment(py), CACHE / "logs" / key
     logs.mkdir(parents=True, exist_ok=True)
-    want = set(args.only or check_names())
+    want = set(args.only or check_names(args.owed))
     first, doom = golden_checks(py, args.bless)
     old = read_stamp(path)
     results, read = held(), dict(old.get("inputs") or {})
@@ -407,7 +413,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"NOTE  newly excluded from the scan: {line}")
     if dirty := _git(_run, "status", "--porcelain", "--", "tests"):
         print(f"NOTE  {len(dirty.splitlines())} file(s) under tests/ changed: read the movement, then commit them")
-    left = missing(results, check_names())
+    left = missing(results, check_names(args.owed))
     print(f"\n{'not ready: ' + ', '.join(left) if left else 'ready to push'}")
     return 1 if left else 0
 

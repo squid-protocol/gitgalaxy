@@ -31,7 +31,7 @@ import re
 from collections.abc import Callable
 from typing import Any
 
-from gitgalaxy.core.c_pointer_calls import reference_unit
+from gitgalaxy.core.reference_unit import reference_unit
 
 DEFAULT_PUBLIC = "default_public"
 ENTRY_UNIT = "entry_unit"
@@ -64,6 +64,12 @@ _OVERRIDE: dict[str, re.Pattern[str]] = {
     "groovy": re.compile(r"@Override\b"),
     "dart": re.compile(r"@override\b"),
 }
+_JS_EXPORT = re.compile(
+    r"\bexport\s{1,20}(?:default\s{1,20})?(?:declare\s{1,20})?(?:abstract\s{1,20})?class\s{1,20}([\w$]{1,200})"
+    r"|\bexport\s{1,20}default\s{1,20}([\w$]{1,200})"
+    r"|\bexport\s{0,20}\{([^{}]{0,4000})\}"
+    r"|\bexports(?:\.[\w$]{1,200})?[ \t]{0,20}=\s{0,20}(?:\{([^{}]{0,4000})\}|([^\n;{}]{1,400}))"
+)
 _HASKELL_EXPORTS_ALL = re.compile(r"^module\s+[\w.']+\s+where\b", re.M)
 _SOLIDITY_HIDDEN = re.compile(r"\b(?:private|internal)\b")
 
@@ -71,7 +77,7 @@ _CPP_SCOPE_TOKEN = re.compile(
     r"[{};]|\b(public|private|protected|signals|Q_SIGNALS)\b(?:[ \t]+(?:slots|Q_SLOTS))?\s*:(?!:)"
 )
 _CPP_TEMPLATE_ARGS = re.compile(r"<[^<>]*>")
-_CPP_CLASS_HEAD = re.compile(r"\b(class|struct|union)\b[^()]*$")
+_CPP_CLASS_HEAD = re.compile(r"\b(class|struct|union)\b")
 _CPP_ANONYMOUS_NAMESPACE = re.compile(r"\bnamespace\s*$")
 _CPP_STATIC = re.compile(r"\bstatic\b")
 
@@ -131,7 +137,7 @@ def _cpp_hidden(safe: str, positions: list[int]) -> set[int]:
                 if shorter == head:
                     break
                 head = shorter
-            class_head = _CPP_CLASS_HEAD.search(head)
+            class_head = _CPP_CLASS_HEAD.search(head, max(head.rfind("("), head.rfind(")")) + 1)
             flush = not safe[safe.rfind("\n", 0, token.start()) + 1].isspace()
             if _CPP_ANONYMOUS_NAMESPACE.search(head):
                 stack.append(["anonymous", False, flush])
@@ -172,15 +178,12 @@ def _ruby_public_methods(code: str) -> set[int]:
     return public
 
 
-def _exports_class(code: str, name: str) -> bool:
-    n = re.escape(name)
-    return bool(
-        re.search(
-            rf"\bexport\s+(?:default\s+)?(?:declare\s+)?(?:abstract\s+)?class\s+{n}\b"
-            rf"|\bexport\s+default\s+{n}\b|\bexport\s*\{{[^}}]*\b{n}\b|\bexports\b[^\n;]*\b{n}\b",
-            code,
-        )
-    )
+def _exported_names(code: str) -> set[str]:
+    """The names a JavaScript / TypeScript file exports, as `export` or `exports =` writes them."""
+    names: set[str] = set()
+    for m in _JS_EXPORT.finditer(code):
+        names.update(re.findall(r"[A-Za-z_$][\w$]*", " ".join(g for g in m.groups() if g)))
+    return names
 
 
 def _default_public(lang: str, code: str, safe: Callable[[], str], functions: list[dict[str, Any]]) -> list[Any]:
@@ -247,12 +250,8 @@ def _default_public(lang: str, code: str, safe: Callable[[], str], functions: li
     shown = [f for f, pos in named if not modifier.search(_line_head(code, pos))]
     if lang in ("javascript", "typescript"):
         # A module publishes by `export`; the methods of a class it exports follow the class.
-        exported = {
-            c: _exports_class(code, c)
-            for c in {str(f.get("parent_class_name") or "") for f in shown}
-            if c.isidentifier()
-        }
-        return [f for f in shown if exported.get(str(f.get("parent_class_name") or ""))]
+        exported = _exported_names(code)
+        return [f for f in shown if str(f.get("parent_class_name") or "") in exported]
     return shown
 
 
@@ -267,22 +266,14 @@ def _line_head(code: str, pos: int) -> str:
 # --- execution order ----------------------------------------------------------
 
 # A unit whose last statement is one of these never runs on into the next one.
-_REXX_LEAVES = re.compile(r"(?:^|[;:])[ \t]*(?:exit|return|signal)\b[^\n]*$", re.I)
-_CLIST_LEAVES = re.compile(r"^[ \t]*(?:EXIT|RETURN|GOTO|END)\b[^\n]*$", re.I)
-_COBOL_LEAVES = re.compile(
-    r"(?:\bGOBACK|\bSTOP\s+RUN|\bEXIT\s+(?:PROGRAM|METHOD|FUNCTION)"
-    r"|\bGO\s+(?:TO\s+)?[\w-]+(?:\s+(?:OF|IN)\s+[\w-]+)?"
-    r"|\bEXEC\s+CICS\s+(?:RETURN|XCTL|ABEND)\b[^.]{0,2000}?END-EXEC)\s*\.?\s*$",
-    re.I,
-)
+_REXX_LEAVES = re.compile(r"[ \t]{0,200}(?:exit|return|signal)\b", re.I)
+_CLIST_LEAVES = re.compile(r"[ \t]{0,200}(?:EXIT|RETURN|GOTO|END)\b", re.I)
+_COBOL_EXITS = frozenset({("STOP", "RUN"), ("EXIT", "PROGRAM"), ("EXIT", "METHOD"), ("EXIT", "FUNCTION")})
+_COBOL_CICS_LEAVES = frozenset({"RETURN", "XCTL", "ABEND"})
 # A statement under a condition may be skipped, so its sentence does not leave the unit for certain.
-_COBOL_CONDITION = re.compile(r"\b(?:IF|EVALUATE|SEARCH|WHEN|AT\s+END|INVALID|ON\s+SIZE|ON\s+EXCEPTION)\b", re.I)
+_COBOL_CONDITIONS = frozenset({"IF", "EVALUATE", "SEARCH", "WHEN", "END", "INVALID", "SIZE", "EXCEPTION"})
 _COBOL_SENTENCE_END = re.compile(r"\.(?=\s|$)")
-_COBOL_SECTION = re.compile(r"\s*[\w-]+\s+SECTION\b", re.I)
-# The runtime enters a declarative section (`USE AFTER ERROR ...`), and the program starts right after the last one.
-_COBOL_USE_SECTION = re.compile(r"\s*[\w-]+\s+SECTION\s*(?:\d+\s*)?\.\s*USE\b", re.I)
-_COBOL_END_DECLARATIVES = re.compile(r"\bEND\s+DECLARATIVES\s*\.\s*$", re.I)
-_CLIST_PROC = re.compile(r"[^\n:]*:[ \t]*PROC\b", re.I)
+_CLIST_PROC = re.compile(r"[^\n:]{0,260}:[ \t]{0,80}PROC\b", re.I)
 
 
 def _last_line(text: str) -> str:
@@ -290,11 +281,31 @@ def _last_line(text: str) -> str:
 
 
 def _cobol_leaves(text: str) -> bool:
-    body = text.rstrip()
-    sentences = [s for s in _COBOL_SENTENCE_END.split(body) if s.strip()]
-    if not sentences:
+    """True when the last sentence always sends control elsewhere."""
+    sentences = [s for s in _COBOL_SENTENCE_END.split(text) if s.strip()]
+    words = sentences[-1].upper().split() if sentences else []
+    if not words or not _COBOL_CONDITIONS.isdisjoint(words):
         return False
-    return bool(_COBOL_LEAVES.search(sentences[-1])) and not _COBOL_CONDITION.search(sentences[-1])
+    if words[-1] == "END-EXEC":
+        block = words[len(words) - 1 - words[::-1].index("EXEC") :] if "EXEC" in words else []
+        return block[1:2] == ["CICS"] and block[2].partition("(")[0] in _COBOL_CICS_LEAVES
+    if words[-1] == "GOBACK" or tuple(words[-2:]) in _COBOL_EXITS:
+        return True
+    if words[-2:-1] in (["OF"], ["IN"]):  # GO TO paragraph OF section
+        words = words[:-2]
+    return words[-2:-1] == ["GO"] or words[-3:-1] == ["GO", "TO"]
+
+
+def _cobol_section(code: str, start: int) -> tuple[bool, bool]:
+    """(the unit is a SECTION, it is a declarative one: `USE AFTER ERROR ...`, which the runtime enters)."""
+    words = code[start : start + 800].replace(".", " . ").upper().split()[:6]
+    if words[1:2] != ["SECTION"]:
+        return False, False
+    return True, "USE" in words[3:5] and "." in words[2:4]
+
+
+def _ends_declaratives(text: str) -> bool:
+    return text.rstrip().rstrip(".").upper().split()[-2:] == ["END", "DECLARATIVES"]
 
 
 def _stamp_order(
@@ -305,15 +316,18 @@ def _stamp_order(
         start = unit["start_idx"]
         above = code[units[i - 1]["start_idx"] if i else 0 : start]
         if lang == "cobol":
-            section = bool(_COBOL_SECTION.match(code, start))
-            if start in cobol_entries or _COBOL_USE_SECTION.match(code, start) or _COBOL_END_DECLARATIVES.search(above):
+            section, declarative = _cobol_section(code, start)
+            if start in cobol_entries or declarative or _ends_declaratives(above):
                 unit["reached_by"] = ENTRY_UNIT
             elif i and not cobol_break.search(above) and not _cobol_leaves(above):
                 unit["reached_by"] = SECTION_FALL_THROUGH if section else FALL_THROUGH
             elif section:
                 unit["reached_by"] = SECTION_HEADER
             continue
-        leaves = (_REXX_LEAVES if lang == "rexx" else _CLIST_LEAVES).search(_last_line(above))
+        if lang == "rexx":
+            leaves = any(_REXX_LEAVES.match(clause) for clause in re.split(r"[;:]", _last_line(above)))
+        else:
+            leaves = _CLIST_LEAVES.match(_last_line(above)) is not None
         if i == 0:
             # A CLIST's own PROC statement is its first; control never runs into a later PROC.
             if not leaves and (lang == "rexx" or not above.strip() or not _CLIST_PROC.match(code, start)):
@@ -324,8 +338,11 @@ def _stamp_order(
 
 # --- yacc ---------------------------------------------------------------------
 
-_YACC_START = re.compile(r"^[ \t]*%start(?:_symbol)?[ \t]*\{?[ \t]*([A-Za-z_][\w.]*)", re.M)
-_YACC_NOISE = re.compile(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
+_YACC_START = re.compile(r"^[ \t]{0,40}%start(?:_symbol)?[ \t{]{1,40}([A-Za-z_][\w.]*)", re.M)
+# each arm may end unclosed, so one that never closes is read once
+_YACC_NOISE = re.compile(
+    r"/\*(?:[^*]|\*(?!/))*(?:\*/)?|//[^\n]*|\"(?:\\[\s\S]|[^\"\\\n])*\"?|'(?:\\[\s\S]|[^'\\\n])*'?"
+)
 _YACC_SYMBOL = re.compile(r"(?<![\w.$@%])[A-Za-z_][\w.]*")
 
 

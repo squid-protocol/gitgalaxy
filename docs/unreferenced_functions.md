@@ -34,7 +34,7 @@ unchanged.
 ## Known limits
 
 - **A call the engine does not extract flags a live function.** On nine whole repositories (2026-12-30, 18,760 functions)
-  314 were flagged, and 237 of those were named somewhere else in their own file: Crystal and Groovy calls without
+  313 were flagged, and 237 of those were named somewhere else in their own file: Crystal and Groovy calls without
   parentheses, functions passed as values (`this::f`, `.filter(f)`), a CICS `HANDLE AID CLEAR(PARA)`.
 - **A partial checkout flags what the missing files call.** A sample of files, such as language-crucible, says nothing
   about how often the flag is wrong.

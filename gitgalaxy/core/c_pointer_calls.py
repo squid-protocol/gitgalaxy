@@ -43,6 +43,7 @@ as it was.
 import bisect
 from typing import Any
 
+from gitgalaxy.core.reference_unit import reference_unit
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
@@ -105,7 +106,6 @@ _BRACE = re.compile(r"[{}]")
 _TOKEN = re.compile("[0-9][" + ID_CONTINUE + r".]*|" + _ID + r"|\S")
 _DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(" + _ID + ")", re.M)
 _ENTRY_OPENERS = frozenset("{,=")
-_REFERENCE_UNIT = "__global_context__"
 # `->f = name`, `.f[i] = (cast) &name`, ended as a whole value. One separator run at a time: nothing to backtrack over
 _FIELD_VALUE = re.compile(
     r"(?:->|\.)\s*(" + _ID + r")\s*(?:\[[^\[\]\n]{0,80}\]\s*)?=\s*"
@@ -542,36 +542,6 @@ def _mark_value_references(code: str, text: str, sats: list[Any]) -> None:
         if references := [n for n in dict.fromkeys(v[0] for v in kept) if n not in said]:
             sat["references_to"] = references
             sat["references_qualifiers"] = {n: [""] for n in references}
-
-
-def reference_unit(references: list[str]) -> dict[str, Any]:
-    """The calls-only unit that holds names a file's declarations use as functions.
-
-    No line, no span, no size: it is no function, only the file's own uses (`calls_only`)."""
-    return {
-        "name": _REFERENCE_UNIT,
-        "calls_only": True,
-        "is_synthetic_slice": True,
-        "references_to": references,
-        "references_qualifiers": {n: [""] for n in references},
-        "calls_out_to": [],
-        "calls_out_qualifiers": {},
-        "calls_out_receiver_types": {},
-        "calls_out_arities": {},
-        "transfers_to": [],
-        "hit_vector": {},
-        "start_line": 0,
-        "end_line": 0,
-        "loc": 0,
-        "coding_loc": 0,
-        "branch": 0,
-        "branch_count": 0,
-        "args": 0,
-        "args_count": 0,
-        "magnitude": 0.0,
-        "mag": 0.0,
-        "impact": 0.0,
-    }
 
 
 def _mark_initializer_references(code: str, text: str, sats: list[Any]) -> None:

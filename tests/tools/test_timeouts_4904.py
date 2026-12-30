@@ -222,11 +222,11 @@ def test_workflow_jobs_have_timeout_minutes(rel_path: str):
 
 
 def test_evidence_refresh_refresh_cap():
-    """evidence-refresh.yml refresh job is capped at ~60 min (issue #4904)."""
+    """evidence-refresh.yml refresh job has its literal cap (#4904; 75 min since #12585)."""
     workflow_file = REPO_ROOT / ".github/workflows/evidence-refresh.yml"
     data = yaml.safe_load(workflow_file.read_text(encoding="utf-8"))
     refresh_job = data["jobs"]["refresh"]
-    assert refresh_job["timeout-minutes"] == 60
+    assert refresh_job["timeout-minutes"] == 75
 
 
 def test_cics_crucible_has_image_cache():

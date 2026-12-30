@@ -134,7 +134,34 @@ VECTORS = [
     ("1988-05- ", 9, "YYYY-MM-DD", 10, REFUSED),
     ("880516", 6, "YYMMDD", 6, REFUSED),  # a century window
     ("88-05-16", 8, "YY-MM-DD", 8, REFUSED),
-    ("1988MAY16", 9, "YYYYMMMDD", 9, REFUSED),  # month names
+    # #12394: MMM, an uppercase month name, in any order; another three uppercase letters are 2517
+    *[
+        (f"1988{name}16", 9, "YYYYMMMDD", 9, _ok(1988, month, 16))
+        for month in range(1, 13)
+        for name in [dt.date(1988, month, 1).strftime("%b").upper()]
+    ],
+    ("16MAY1988", 9, "DDMMMYYYY", 9, _ok(1988, 5, 16)),
+    ("MAY161988", 9, "MMMDDYYYY", 9, _ok(1988, 5, 16)),
+    ("16-MAY-1988", 11, "DD-MMM-YYYY", 11, _ok(1988, 5, 16)),
+    ("1988FEB30", 9, "YYYYMMMDD", 9, "2508|"),
+    ("19x8MAY16", 9, "YYYYMMMDD", 9, "2520|"),
+    ("2022XXX15", 9, "YYYYMMMDD", 9, "2517|"),
+    ("2022ANF15", 9, "YYYYMMMDD", 9, "2517|"),  # letters that straddle two names are not a month
+    ("15XXX2022", 9, "DDMMMYYYY", 9, "2517|"),
+    ("2022XXX31", 9, "YYYYMMMDD", 9, REFUSED),  # a bad name beside a day the month decides
+    ("20x2XXX15", 9, "YYYYMMMDD", 9, REFUSED),  # a bad name beside another bad field
+    ("1001XXX15", 9, "YYYYMMMDD", 9, REFUSED),
+    ("2022may15", 9, "YYYYMMMDD", 9, REFUSED),  # lower and mixed case
+    ("2022May15", 9, "YYYYMMMDD", 9, REFUSED),
+    ("2022J4N15", 9, "YYYYMMMDD", 9, REFUSED),
+    ("2022MAY15", 9, "YYYYMmmDD", 9, REFUSED),  # a mixed-case token
+    # #12394: YYY or ZYY without an era symbol is a picture string error (2518), whatever the date
+    ("1988516", 7, "YYYMMDD", 7, "2518|"),
+    ("880516", 6, "ZYYMMDD", 7, "2518|"),
+    ("0516988", 7, "MMDDYYY", 7, "2518|"),
+    ("880516", 6, "<JJJJ>YY", 8, REFUSED),  # era pictures are not modelled
+    ("880516", 6, "<JJJJ>YYY", 9, REFUSED),
+    ("19885", 5, "YYYYY", 5, REFUSED),
     ("19880516", 8, "YYYYMM", 6, REFUSED),  # an incomplete picture
     ("1988", 4, "YYYY", 4, REFUSED),
     ("19880516", 8, "", 0, REFUSED),  # a null picture
@@ -275,13 +302,8 @@ def _run_c(exe: Path, v) -> str:
     return run.stdout.rstrip("\n")
 
 
-@pytest.mark.parametrize("v", VECTORS, ids=[_vid(v) for v in VECTORS])
-def test_the_oracle_model_gives_ibms_answers(c_driver, v):
-    _check_want(_run_c(c_driver, v), v[4])
-
-
-@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
-def test_the_runtime_is_the_oracle_model_byte_for_byte(c_driver, tmp_path):
+def _java_rows(tmp_path: Path, rows: list, *props: str) -> list[str]:
+    """The runtime's answer to each row, in one JVM."""
     out = tmp_path / "src/p/cobolrt"
     (out / "le").mkdir(parents=True)
     for f in RT.glob("*.java"):
@@ -294,12 +316,13 @@ def test_the_runtime_is_the_oracle_model_byte_for_byte(c_driver, tmp_path):
     javac_run(
         [str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"), *files], check=True
     )  # noqa: S603
-    feed = "\n".join(f"{v[0]}|{v[1]}|{v[2]}|{v[3]}" for v in VECTORS) + "\n"
-    got = subprocess.run(  # noqa: S603
+    feed = "\n".join(f"{v[0]}|{v[1]}|{v[2]}|{v[3]}" for v in rows) + "\n"
+    return subprocess.run(  # noqa: S603
         [
             str(jdk / "java"),
             "-Dfile.encoding=UTF-8",
             "-Dstdout.encoding=UTF-8",
+            *props,
             "-cp",
             str(tmp_path / "classes"),
             "Probe",
@@ -310,6 +333,16 @@ def test_the_runtime_is_the_oracle_model_byte_for_byte(c_driver, tmp_path):
         encoding="utf-8",
         check=True,
     ).stdout.splitlines()
+
+
+@pytest.mark.parametrize("v", VECTORS, ids=[_vid(v) for v in VECTORS])
+def test_the_oracle_model_gives_ibms_answers(c_driver, v):
+    _check_want(_run_c(c_driver, v), v[4])
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_the_runtime_is_the_oracle_model_byte_for_byte(c_driver, tmp_path):
+    got = _java_rows(tmp_path, VECTORS)
     assert len(got) == len(VECTORS)
     bad = []
     for v, java in zip(VECTORS, got, strict=True):
@@ -322,7 +355,49 @@ def test_the_runtime_is_the_oracle_model_byte_for_byte(c_driver, tmp_path):
 
 def test_every_outcome_is_in_the_table():
     wants = {v[4].split("|")[0] for v in VECTORS}
-    assert {"0", "2507", "2508", "2513", "2520", REFUSED} <= wants
+    assert {"0", "2507", "2508", "2513", "2517", "2518", "2520", REFUSED} <= wants
+
+
+# #12394: 2509 and 2521 are not modelled; a case injects them for one exact picture.
+INJECTED = "3C4A4A4A4A3E5959:2509,3C434343433E5959:2521"  # '<JJJJ>YY' and '<CCCC>YY'
+INJECTED_ROWS = [
+    ("880516", 6, "<JJJJ>YY", 8, "2509|"),
+    ("880516", 6, "<JJJJ>YY  ", 10, "2509|"),  # the blank tail of a PIC X(10) item
+    ("000516", 6, "<CCCC>YY", 8, "2521|"),
+    ("880516", 6, "<JJJJ>YYM", 9, REFUSED),  # another picture: the plan is for one exact text
+    ("19880516", 8, "YYYYMMDD", 8, _ok(1988, 5, 16)),
+]
+
+
+def test_the_oracle_model_injects_only_the_planned_picture(c_driver, tmp_path, monkeypatch):
+    monkeypatch.setenv("GGLE_FAULTS", INJECTED)
+    monkeypatch.setenv("GGLE_LOG", str(tmp_path / "log"))
+    for v in INJECTED_ROWS:
+        _check_want(_run_c(c_driver, v), v[4])
+    assert (tmp_path / "log").read_text().split() == [INJECTED.split(",")[0]] * 2 + [INJECTED.split(",")[1]]
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_the_runtime_injects_as_the_oracle_model_does(tmp_path):
+    log = tmp_path / "log"
+    got = _java_rows(tmp_path, INJECTED_ROWS, f"-Dgitgalaxy.le.faults={INJECTED}", f"-Dgitgalaxy.le.log={log}")
+    for v, row in zip(INJECTED_ROWS, got, strict=True):
+        _check_want(row, v[4])
+    assert log.read_text().split() == [INJECTED.split(",")[0]] * 2 + [INJECTED.split(",")[1]]
+
+
+def test_only_2509_and_2521_can_be_injected_and_an_unfired_plan_is_refused(tmp_path):
+    import equivalence_call as call
+
+    case = {"le_faults": [{"service": "CEEDAYS", "picture": "<JJJJ>YY", "msgno": 2509}]}
+    assert call.le_fault_plan(case) == INJECTED.split(",")[0]
+    for bad in ({"msgno": 2508}, {"service": "CEEDATE"}, {"picture": "<JJJJ>YY "}, {"picture": ""}):
+        with pytest.raises(call.Unsupported):
+            call.le_fault_plan({"le_faults": [{**case["le_faults"][0], **bad}]})
+    with pytest.raises(RuntimeError, match="never fired"):
+        call.check_le_faults_fired(case, tmp_path / "log", "COBOL")
+    (tmp_path / "log").write_text(INJECTED.split(",")[0] + "\n")
+    call.check_le_faults_fired(case, tmp_path / "log", "COBOL")
 
 
 # #5003: the sweep of the burned estates for a vstring declared longer than its text (register L1). The LE date/time

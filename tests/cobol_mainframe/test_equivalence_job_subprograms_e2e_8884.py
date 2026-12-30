@@ -78,7 +78,8 @@ def test_creastmt_padded_variant_chain_is_valid_with_no_stop_and_its_sort_is_the
     job = eq.load_case("carddemo-job-creastmt-padded")
     assert "ibm_stops" not in job
     cases = ej.load_steps(job, eq.load_case)
-    assert ej.step_names(job) == ["carddemo-sort-creastmt-padded", "creastmt-step020", "carddemo-cbstm03a"]
+    assert ej.step_names(job) == [
+        "creastmt-deldef01", "carddemo-sort-creastmt-padded", "creastmt-step020", "carddemo-cbstm03a"]  # fmt: skip
     assert cases["carddemo-sort-creastmt-padded"]["datasets"]["SORTOUT"]["reclen"] == 350
     assert cases["carddemo-cbstm03a"]["subprograms"] == ["app/cbl/CBSTM03B.CBL"]
     ej.check_job(job, cases)
@@ -95,9 +96,10 @@ def test_the_padded_creastmt_job_runs_sort_idcams_and_the_subprograms_step_in_or
     code = ej.run_case(eq, eq.load_case("carddemo-job-creastmt-padded"), tmp_path)
     report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
     assert [s["case"] for s in report["steps"]] == [
+        "creastmt-deldef01",
         "carddemo-sort-creastmt-padded",
         "creastmt-step020",
         "carddemo-cbstm03a",
     ]
     assert code == 0 and report["proven"], report
-    assert report["steps"][2]["subprograms"] == ["app/cbl/CBSTM03B.CBL"]
+    assert report["steps"][3]["subprograms"] == ["app/cbl/CBSTM03B.CBL"]

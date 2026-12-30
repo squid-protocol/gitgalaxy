@@ -8,9 +8,9 @@
     "files": 1027,
     "fn": 180,
     "fp": 0,
-    "hub_overlap_at_10": 0.8,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "hub_spearman": 0.16,
+    "hub_spearman": 1.0,
     "imports": 1903,
     "precision_pct": 100.0,
     "recall_pct": 90.5,
@@ -53,9 +53,9 @@
     "files": 361,
     "fn": 2,
     "fp": 0,
-    "hub_overlap_at_10": 0.9,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "hub_spearman": 0.923,
+    "hub_spearman": 1.0,
     "imports": 328,
     "precision_pct": 100.0,
     "recall_pct": 99.4,
@@ -116,7 +116,7 @@
     "fp": 6,
     "hub_overlap_at_10": 0.9,
     "hub_repos": 1,
-    "hub_spearman": 0.016,
+    "hub_spearman": 0.72,
     "imports": 111,
     "precision_pct": 92.9,
     "recall_pct": 97.3,
@@ -151,24 +151,21 @@
     "repos": "ninenines/cowboy"
   },
   "fortran": {
-    "engine_edges": 612,
+    "engine_edges": 595,
     "families": {
       "fn:capture-missed/no-token": 2,
       "fn:token-unresolved/bare-name": 1,
-      "fn:truth-names-several-files/bare-name": 5,
-      "fp:target-not-imported/bare-name": 20,
-      "fp:truth-sees-no-import-in-file/bare-name": 10,
-      "fp:truth-sees-no-import-in-file/no-token": 2
+      "fn:truth-names-several-files/bare-name": 5
     },
     "files": 222,
     "fn": 8,
-    "fp": 32,
-    "hub_overlap_at_10": 0.9,
+    "fp": 0,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "hub_spearman": 0.381,
-    "imports": 635,
-    "precision_pct": 94.8,
-    "recall_pct": 98.7,
+    "hub_spearman": 0.964,
+    "imports": 650,
+    "precision_pct": 100.0,
+    "recall_pct": 98.8,
     "repos": "fortran-lang/fpm"
   },
   "fsharp": {
@@ -201,21 +198,19 @@
     "repos": "gin-gonic/gin, prometheus/client_golang, spf13/cobra"
   },
   "groovy": {
-    "engine_edges": 1199,
+    "engine_edges": 1212,
     "families": {
-      "fn:declaration-unresolved/no-token": 44,
-      "fp:target-not-imported/dotted-module": 8,
-      "fp:truth-sees-no-import-in-file/dotted-module": 3
+      "fn:declaration-unresolved/no-token": 6
     },
     "files": 635,
-    "fn": 44,
-    "fp": 11,
-    "hub_overlap_at_10": 0.6,
+    "fn": 6,
+    "fp": 0,
+    "hub_overlap_at_10": 0.9,
     "hub_repos": 1,
-    "hub_spearman": 0.146,
+    "hub_spearman": 0.962,
     "imports": 1233,
-    "precision_pct": 99.1,
-    "recall_pct": 96.4,
+    "precision_pct": 100.0,
+    "recall_pct": 99.5,
     "repos": "spockframework/spock"
   },
   "haskell": {
@@ -272,7 +267,7 @@
     "repos": "google/gson"
   },
   "javascript": {
-    "engine_edges": 428,
+    "engine_edges": 524,
     "families": {},
     "files": 380,
     "fn": 0,
@@ -280,7 +275,7 @@
     "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
     "hub_spearman": 1.0,
-    "imports": 435,
+    "imports": 531,
     "precision_pct": 100.0,
     "recall_pct": 100.0,
     "repos": "axios/axios, expressjs/express"
@@ -296,7 +291,7 @@
     "fp": 1,
     "hub_overlap_at_10": 0.9,
     "hub_repos": 1,
-    "hub_spearman": 0.95,
+    "hub_spearman": 0.998,
     "imports": 172,
     "precision_pct": 99.4,
     "recall_pct": 99.4,
@@ -385,7 +380,7 @@
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
-    "hub_spearman": 0.994,
+    "hub_spearman": 1.0,
     "imports": 2767,
     "precision_pct": 100.0,
     "recall_pct": 99.9,
@@ -407,7 +402,7 @@
     "repos": "dbuenzli/cmdliner"
   },
   "perl": {
-    "engine_edges": 389,
+    "engine_edges": 438,
     "families": {},
     "files": 269,
     "fn": 0,
@@ -415,7 +410,7 @@
     "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
     "hub_spearman": 1.0,
-    "imports": 393,
+    "imports": 442,
     "precision_pct": 100.0,
     "recall_pct": 100.0,
     "repos": "libwww-perl/HTTP-Message, plack/Plack"
@@ -430,7 +425,7 @@
     "fp": 3,
     "hub_overlap_at_10": 0.9,
     "hub_repos": 1,
-    "hub_spearman": 0.858,
+    "hub_spearman": 0.973,
     "imports": 390,
     "precision_pct": 99.2,
     "recall_pct": 100.0,
@@ -462,7 +457,7 @@
     "fp": 1,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 3,
-    "hub_spearman": 0.988,
+    "hub_spearman": 1.0,
     "imports": 2101,
     "precision_pct": 99.9,
     "recall_pct": 100.0,
@@ -503,9 +498,9 @@
     "files": 173,
     "fn": 0,
     "fp": 0,
-    "hub_overlap_at_10": 0.95,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
-    "hub_spearman": 0.939,
+    "hub_spearman": 1.0,
     "imports": 814,
     "precision_pct": 100.0,
     "recall_pct": 100.0,
@@ -521,7 +516,7 @@
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "hub_spearman": 0.976,
+    "hub_spearman": 0.964,
     "imports": 529,
     "precision_pct": 100.0,
     "recall_pct": 98.3,
@@ -556,19 +551,17 @@
     "repos": "Bash-it/bash-it, bats-core/bats-core, ohmybash/oh-my-bash, tfutils/tfenv"
   },
   "solidity": {
-    "engine_edges": 868,
-    "families": {
-      "fn:token-unresolved/path-with-dirs": 2
-    },
+    "engine_edges": 870,
+    "families": {},
     "files": 419,
-    "fn": 2,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
     "imports": 870,
     "precision_pct": 100.0,
-    "recall_pct": 99.8,
+    "recall_pct": 100.0,
     "repos": "OpenZeppelin/openzeppelin-contracts"
   },
   "sqlite": {
@@ -602,22 +595,24 @@
     "repos": "apple/swift-argument-parser, swiftlang/swift-package-manager"
   },
   "tcl": {
-    "engine_edges": 760,
+    "engine_edges": 784,
     "families": {
-      "fn:capture-missed/no-token": 26,
+      "fn:capture-missed/no-token": 25,
       "fn:truth-names-several-files/bare-name": 23,
       "fn:truth-names-several-files/no-token": 8,
-      "fn:truth-names-several-files/scoped-name": 27
+      "fn:truth-names-several-files/scoped-name": 27,
+      "fp:target-not-imported/no-token": 1,
+      "fp:truth-sees-no-import-in-file/no-token": 1
     },
     "files": 789,
-    "fn": 84,
-    "fp": 0,
+    "fn": 83,
+    "fp": 2,
     "hub_overlap_at_10": 0.9,
     "hub_repos": 1,
-    "hub_spearman": 0.611,
-    "imports": 863,
-    "precision_pct": 100.0,
-    "recall_pct": 90.3,
+    "hub_spearman": 0.809,
+    "imports": 884,
+    "precision_pct": 99.7,
+    "recall_pct": 90.6,
     "repos": "tcltk/tcllib"
   },
   "typescript": {

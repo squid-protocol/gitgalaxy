@@ -388,7 +388,58 @@ def test_hub_agreement_ignores_edges_outside_the_node_set_and_edge_order():
     assert a == b == iga.hub_agreement(truth, truth, nodes)
 
 
-def test_score_group_records_hubs_with_one_edge_per_file_of_a_statement(tmp_path):
+def test_hub_spearman_ranks_within_the_compared_set():
+    # nine hubs in the same order, one false hub the truth ranks last: Pearson on whole-graph ranks reads
+    # this as near zero (Elixir's 0.02), Spearman does not
+    engine_ranks = [1.0, 2.0, 3.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 4.0]
+    truth_ranks = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 48.5]
+    assert round(iga._spearman(engine_ranks, truth_ranks), 4) == round(1 - 6 * (7 * 1 + 7**2) / (11 * 120), 4)
+    assert iga._average_ranks([5.0, 1.0, 5.0]) == [2.5, 1.0, 2.5]
+    assert iga._spearman([1.0, 1.0], [1.0, 2.0]) is None
+
+
+def _ada_variants(tmp_path, importer_dir):
+    """12 units each imported by the later ones, plus `dev`, declared once per chip and imported by all."""
+    files = {f"chips/{chip}/dev.ads": "package Dev is\nend Dev;\n" for chip in ("c1", "c2", "c3")}
+    for i in range(12):
+        withs = "".join(f"with U{j:02};\n" for j in range(i))
+        files[f"{importer_dir}/u{i:02}.ads"] = f"with Dev;\n{withs}package U{i:02} is\nend U{i:02};\n"
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text)
+    units = {(f"{importer_dir}/u{i:02}.ads", f"{importer_dir}/u{j:02}.ads") for i in range(12) for j in range(i)}
+    return {rel: "ada" for rel in files}, units
+
+
+def test_hub_truth_follows_the_file_the_engine_linked_when_a_set_has_several(tmp_path):
+    langs, units = _ada_variants(tmp_path, "src")
+    engine = units | {(s, "chips/c2/dev.ads") for s in langs if s.startswith("src/")}
+    r = iga.score_group(tmp_path, langs, engine, ("ada",))["ada"]
+    assert (r["correct"], r["found"]) == (r["edges"], r["imports"])
+    assert (r["hubs"]["overlap_at_k"], r["hubs"]["spearman"]) == (1.0, 1.0)
+
+
+def test_hub_truth_leaves_out_an_import_the_source_cannot_settle(tmp_path):
+    langs, units = _ada_variants(tmp_path, "src")
+    r = iga.score_group(tmp_path, langs, units, ("ada",))["ada"]
+    assert {c for c, _, _ in r["causes"]} == {iga.UNDECIDED_CAUSE} and r["found"] < r["imports"]
+    assert (r["hubs"]["overlap_at_k"], r["hubs"]["spearman"]) == (1.0, 1.0)
+
+
+def test_hub_truth_keeps_a_missed_import_the_source_does_settle(tmp_path):
+    langs, units = _ada_variants(tmp_path, "chips/c1")  # the importers' own directory picks c1's dev
+    r = iga.score_group(tmp_path, langs, units, ("ada",))["ada"]
+    assert iga.UNDECIDED_CAUSE not in {c for c, _, _ in r["causes"]}
+    assert r["hubs"]["overlap_at_k"] < 1.0
+
+
+def test_hub_drift_names_a_figure_the_baseline_no_longer_matches():
+    base = {"groovy": {"hub_overlap_at_10": 0.6, "hub_spearman": 0.1}, "c": {"hub_overlap_at_10": 1.0}, "r": {}}
+    now = {"groovy": {"hub_overlap_at_10": 0.9, "hub_spearman": 0.1}, "c": {"hub_overlap_at_10": 1.0}}
+    assert iga.hub_drift(now, base) == ["groovy: hub_overlap_at_10 0.6 -> 0.9"]
+
+
+def test_score_group_records_hubs(tmp_path):
     files = {f"pkg/m{i}.py": "" for i in range(12)}
     files["pkg/__init__.py"] = ""
     files["pkg/user.py"] = "from pkg import m1, m2\n"
@@ -785,6 +836,20 @@ def test_fortran_resolves_by_module_name_never_by_path(tmp_path):
         {"inc/consts.inc"},
         set(),
     ]
+
+
+def test_fortran_submodule_depends_on_its_module_and_parent_submodule(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "p.f90": "module parent\nend module\n",
+            "c.f90": "submodule(parent) child1\nend submodule\n",
+            "other.f90": "submodule(elsewhere) child1\nend submodule\n",
+        },
+    )
+    assert iga.fortran_imports(b"submodule (Parent) c2\n", "c2.f90", g) == [{"p.f90"}]
+    assert iga.fortran_imports(b"submodule(parent:child1) gc\n", "gc.f90", g) == [{"p.f90"}, {"c.f90"}]
+    assert iga.fortran_imports(b"use child1\n", "x.f90", g) == [set()]
 
 
 def test_fortran_fixed_form_comment_column_one_is_not_a_statement(tmp_path):

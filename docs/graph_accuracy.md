@@ -132,11 +132,16 @@ asks whether an edge joins the two files the source actually joins.
   can do.
 - **Hub agreement (#3797).** Edge precision and recall do not say whether the engine's most
   depended-on files are the right ones. Per repo and language, both graphs (engine edges; the
-  parser's resolved sets, one edge to each file a statement names) go through the engine's own
+  parser's resolved sets) go through the engine's own
   `graph_engine.pagerank` over the same file set. `hub_overlap_at_10` is the share of the top 10
-  the two agree on; `hub_spearman` is the rank correlation over the union of both top 10s. The
+  the two agree on; `hub_spearman` is the rank correlation over the union of both top 10s, ranked within that union. The
   language figure is the mean over repos with at least 10 files and a truth edge (PageRank does
-  not pool across repos). It is recorded in the baseline, not yet gated.
+  not pool across repos). It is recorded in the baseline, not yet gated; `--ci` prints a note when a figure has moved.
+  **When a statement could mean several files**, the parser graph follows the scoring rule above: any file of the set
+  is a right answer, so it takes the one the engine linked. Hub agreement therefore cannot show that the engine picked
+  the wrong candidate, just as precision and recall cannot. A missed statement counts against the engine on every file
+  of its set. The one exception is an Ada unit whose importer's path picks no file (`several-files-no-path-pick`, 180
+  of 1,903 imports): the `.gpr` project decides, contract C8 draws no edge, and the statement is left out.
   **Go ranks packages and OCaml ranks modules** (`HUB_UNITS`; `hub_unit` in the baseline). A Go import names a
   package and an OCaml reference names a `.ml` + `.mli` pair. The engine links one representative file of it, and
   the parser's set holds every file. Ranked by file, the two graphs disagreed with every edge correct: Go read 47%

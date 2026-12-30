@@ -607,12 +607,19 @@ DEFINITION: dict[str, Any] = {
             r"\b(READ|WRITE|REWRITE|OPEN|(?<!CICS\s)START(?!\s+(?:TRANSID|BREXIT|CHANNEL|AFTER)\b)|DELETE|EXEC\s+(?:SQL(?!\s+(?:INCLUDE|DECLARE)\b)|DLI)"
             r"|EXEC\s+CICS\s+WEB\s+(?:CONVERSE|SEND|RECEIVE)|EXEC\s+CICS\s+(?:READQ|WRITEQ|DELETEQ)\s+(?:TS|TD)"
             r"|EXEC\s+CICS\s+(?:READ|WRITE|REWRITE|DELETE|UNLOCK|STARTBR|READNEXT|READPREV|ENDBR|RESETBR"
-            r"|SPOOL(?:OPEN|READ|WRITE|CLOSE)|(?:DEFINE|GET|QUERY|UPDATE|REWIND|DELETE)\s+D?COUNTER))\b"
-            r"|CALL\s+'(?:CBLTDLI|AIBTDLI)'"
+            r"|SPOOL(?:OPEN|READ|WRITE|CLOSE)|(?:DEFINE|GET|QUERY|UPDATE|REWIND|DELETE)\s+D?COUNTER"
+            r"|JOURNAL(?=\s+JFILEID\b)))\b"
+            # #12184: a SORT / MERGE that reads USING or writes GIVING files (not SQL's MERGE INTO, not a table SORT).
+            r"|(?<![-\w])(?:SORT|MERGE)\s++(?!INTO\b|FIELDS\b)[\w-]++(?:(?!\.|\bCALL\b|\bEXEC\b)[\s\S]){0,400}?"
+            r"(?<![-\w])(?:USING|GIVING)(?![-\w])"
+            # The sort procedures' record transfers: RELEASE writes the sort file, RETURN reads it.
+            r"|(?<![-\w])RELEASE\s++(?!(?:PROGRAM|SAVEPOINT|CONNECTION|TO|ALL|CURRENT)\b)(?=[\d-]*+[^\W\d])[\w-]++(?=\s++FROM\b|[ \t]*+(?:\.|(?![^\n])))"
+            r"|(?<![-\w])RETURN\s++[\w-]++(?:\s++RECORD)?\s++(?:INTO|AT\s++END)(?![-\w])"
+            r"|CALL\s+'(?:CBLTDLI|AIBTDLI|CEETDLI)'"
             # #12170: MQ queues and TCP sockets are outside systems; ACCEPT reads standard input unless it names a clock or environment source.
-            r"|\bCALL\s+['\"](?:MQPUT1?|MQGET|EZASOKET)['\"]"
+            r"|\bCALL\s+['\"](?:MQOPEN|MQPUT1?|MQGET|EZASOKET|BPX[14](?:OPN|RED|WRT|RDV|WRV))['\"]"
             r"|(?<![-\w])ACCEPT\s++(?!(?:AND|FROM)\b)[^\W\d_][\w$#@-]{0,30}+(?!\s+FROM\s+(?:DATE|DAY|DAY-OF-WEEK|TIME|ENVIRONMENT|ARGUMENT|COMMAND)\b)",
-            re.I,
+            re.I | re.M,
         ),
         # 10. api (Public / Exported Surface). Exposed linkage points and external entries.
         # BUG FIX #2730 (api contract): `CALL`/`INVOKE` are call SITES -- a

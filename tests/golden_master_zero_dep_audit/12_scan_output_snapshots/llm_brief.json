@@ -250,7 +250,7 @@
     "| danger | 31556 | 1797 | 15 | `zig/zig/Sema.zig` |",
     "| concurrency | 5573 | 576 | 1 | `typescript/playwright/frames.ts` |",
     "| connectivity | 30100 | 1638 | 12 | `typescript/typescript_compiler/types.ts` |",
-    "| io | 10948 | 1117 | 5 | `fortran/wrf/regtest.csh` |",
+    "| io | 10993 | 1119 | 5 | `fortran/wrf/regtest.csh` |",
     "| crypto | 19 | 11 | 0 | `python/twisted/transport.py` |",
     "| ipc | 1494 | 286 | 0 | `objective-c/afnetworking/AFNetworking_AFURLSessionManager.m` |",
     "| time | 1228 | 282 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",

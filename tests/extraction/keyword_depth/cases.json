@@ -64200,5 +64200,795 @@
   "form": "read process exit code",
   "expected": 0,
   "code": "let exitCode = workerProcess.terminationStatus"
+ },
+ {
+  "id": "cobol-io-first-01",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "READ file statement",
+  "expected": 1,
+  "code": "READ CUSTOMER-FILE INTO WS-CUST-REC\n    AT END SET EOF-CUST TO TRUE\nEND-READ."
+ },
+ {
+  "id": "cobol-io-first-02",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "WRITE record statement",
+  "expected": 1,
+  "code": "WRITE AUDIT-RECORD FROM WS-AUDIT-LINE\n    AFTER ADVANCING 1 LINE\nEND-WRITE."
+ },
+ {
+  "id": "cobol-io-first-03",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "REWRITE record statement",
+  "expected": 1,
+  "code": "REWRITE LEDGER-REC FROM WS-LEDGER-BUF\n    INVALID KEY MOVE 'E' TO WS-STATUS\nEND-REWRITE."
+ },
+ {
+  "id": "cobol-io-first-04",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "DELETE record statement",
+  "expected": 1,
+  "code": "DELETE CUSTOMER-FILE\n    INVALID KEY MOVE 'D' TO WS-ERR-CODE\nEND-DELETE."
+ },
+ {
+  "id": "cobol-io-first-05",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "stdin",
+  "form": "ACCEPT from standard input",
+  "expected": 1,
+  "code": "ACCEPT WS-BATCH-PARM FROM SYSIN."
+ },
+ {
+  "id": "cobol-io-first-06",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "EXEC SQL SELECT query",
+  "expected": 1,
+  "code": "EXEC SQL\n    SELECT BALANCE INTO :WS-ACCT-BAL\n    FROM FIN.ACCOUNTS\n    WHERE ACCT_ID = :WS-ACCT-ID\nEND-EXEC."
+ },
+ {
+  "id": "cobol-io-first-07",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "EXEC SQL INSERT statement",
+  "expected": 1,
+  "code": "EXEC SQL\n    INSERT INTO FIN.TXN_LOG (ACCT_ID, TXN_AMT)\n    VALUES (:WS-ACCT-ID, :WS-TXN-AMT)\nEND-EXEC."
+ },
+ {
+  "id": "cobol-io-first-08",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "cics",
+  "form": "EXEC CICS READ file",
+  "expected": 1,
+  "code": "EXEC CICS READ\n    FILE('ACCTFILE')\n    INTO(WS-ACCT-REC)\n    RIDFLD(WS-ACCT-KEY)\nEND-EXEC."
+ },
+ {
+  "id": "cobol-io-first-09",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "messaging",
+  "form": "IBM MQ MQPUT call",
+  "expected": 1,
+  "code": "CALL 'MQPUT' USING WS-HCONN WS-HOBJ WS-MQMD\n    WS-PMO WS-MSG-LEN WS-PAYLOAD\n    WS-COMPCODE WS-REASON."
+ },
+ {
+  "id": "cobol-io-first-10",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "debug",
+  "form": "DISPLAY diagnostic output",
+  "expected": 0,
+  "code": "DISPLAY 'DEBUG STATUS=' WS-FILE-STATUS ' KEY=' WS-CUST-KEY."
+ },
+ {
+  "id": "cobol-io-first-11",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "cleanup",
+  "form": "CLOSE file statement",
+  "expected": 0,
+  "code": "CLOSE CUSTOMER-FILE."
+ },
+ {
+  "id": "cobol-io-first-12",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "time",
+  "form": "ACCEPT current date",
+  "expected": 0,
+  "code": "ACCEPT WS-RUN-DATE FROM DATE YYYYMMDD."
+ },
+ {
+  "id": "cobol-io-first-13",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "declaration",
+  "form": "EXEC SQL DECLARE cursor",
+  "expected": 0,
+  "code": "EXEC SQL\n    DECLARE CUST-CUR CURSOR FOR\n    SELECT CUST_ID, BALANCE FROM FIN.ACCOUNTS\n    WHERE REGION = :WS-REGION\nEND-EXEC."
+ },
+ {
+  "id": "jcl-io-first-01",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "dataset",
+  "form": "DD existing dataset allocation",
+  "expected": 1,
+  "code": "//CUSTMAST DD DSN=PROD.FIN.CUST.MASTER,DISP=SHR"
+ },
+ {
+  "id": "jcl-io-first-02",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "dataset",
+  "form": "DD new dataset allocation",
+  "expected": 1,
+  "code": "//DAILYOUT DD DSN=PROD.FIN.DAILY.EXTRACT,\n//            DISP=(NEW,CATLG,DELETE),\n//            SPACE=(CYL,(25,5),RLSE),\n//            DCB=(RECFM=FB,LRECL=200,BLKSIZE=0)"
+ },
+ {
+  "id": "jcl-io-first-03",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "DD UNIX path allocation",
+  "expected": 1,
+  "code": "//JSONOUT  DD PATH='/u/batch/export/orders.json',\n//            PATHOPTS=(OWRONLY,OCREAT,OTRUNC),\n//            PATHMODE=(SIRUSR,SIWUSR,SIRGRP)"
+ },
+ {
+  "id": "jcl-io-first-04",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "utility",
+  "form": "IDCAMS REPRO control statement",
+  "expected": 1,
+  "code": "//COPYVSAM EXEC PGM=IDCAMS\n//SYSIN    DD *\n  REPRO INDATASET(PROD.CUST.KSDS) OUTDATASET(PROD.CUST.BACKUP)\n/*"
+ },
+ {
+  "id": "jcl-io-first-05",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "utility",
+  "form": "IDCAMS EXPORT control statement",
+  "expected": 1,
+  "code": "//EXPVSAM  EXEC PGM=IDCAMS\n//SYSIN    DD *\n  EXPORT PROD.ACCT.KSDS OUTFILE(EXPDD) TEMPORARY\n/*"
+ },
+ {
+  "id": "jcl-io-first-06",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "utility",
+  "form": "IDCAMS IMPORT control statement",
+  "expected": 1,
+  "code": "//IMPVSAM  EXEC PGM=IDCAMS\n//SYSIN    DD *\n  IMPORT IDS(PROD.ACCT.PORTABLE) ODS(PROD.ACCT.KSDS)\n/*"
+ },
+ {
+  "id": "jcl-io-first-07",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "ftp",
+  "form": "FTP GET control statement",
+  "expected": 1,
+  "code": "//FTPGET   EXEC PGM=FTP,PARM='ftp.partner.example (EXIT'\n//INPUT    DD *\nGET /outbound/rates.csv 'PROD.RATES.DAILY' (REPLACE\n/*"
+ },
+ {
+  "id": "jcl-io-first-08",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "ftp",
+  "form": "FTP PUT control statement",
+  "expected": 1,
+  "code": "//FTPPUT   EXEC PGM=FTP,PARM='10.24.8.15 (EXIT'\n//INPUT    DD *\nPUT 'PROD.LEDGER.EXTRACT' /inbound/ledger.dat\n/*"
+ },
+ {
+  "id": "jcl-io-first-09",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "Db2 LOAD control statement",
+  "expected": 1,
+  "code": "//DB2LOAD  EXEC PGM=DSNUTILB,PARM='DB2P,LOADCUST'\n//SYSIN    DD *\n  LOAD DATA INDDN SYSREC00 REPLACE\n  INTO TABLE FIN.CUSTOMER_DAILY\n/*"
+ },
+ {
+  "id": "jcl-io-first-10",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "Db2 UNLOAD control statement",
+  "expected": 1,
+  "code": "//DB2UNLD  EXEC PGM=DSNUTILB,PARM='DB2P,UNLDCUST'\n//SYSIN    DD *\n  UNLOAD DATA FROM TABLE FIN.CUSTOMER_DAILY UNLDDN SYSREC00\n/*"
+ },
+ {
+  "id": "jcl-io-first-11",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "dummy",
+  "form": "DD DUMMY null allocation",
+  "expected": 0,
+  "code": "//AUDITLOG DD DUMMY,DCB=(RECFM=FB,LRECL=133,BLKSIZE=0)"
+ },
+ {
+  "id": "jcl-io-first-12",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "temporary",
+  "form": "DD temporary dataset allocation",
+  "expected": 0,
+  "code": "//WORK01   DD DSN=&&SORTTEMP,DISP=(NEW,PASS),\n//            UNIT=SYSDA,SPACE=(CYL,(10,5))"
+ },
+ {
+  "id": "jcl-io-first-13",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "exec",
+  "form": "EXEC program invocation",
+  "expected": 0,
+  "code": "//STEP020  EXEC PGM=PAYCALC,PARM='20261229,FINAL',\n//             COND=(4,LT)"
+ },
+ {
+  "id": "jcl-io-first-14",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "include",
+  "form": "INCLUDE JCL member",
+  "expected": 0,
+  "code": "//         INCLUDE MEMBER=PRODENV"
+ },
+ {
+  "id": "pli-io-first-01",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "record",
+  "form": "READ FILE record input",
+  "expected": 1,
+  "code": "READ FILE(CUSTFILE) INTO(CUST_REC) KEY(REQ_ACCT_NO);"
+ },
+ {
+  "id": "pli-io-first-02",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "record",
+  "form": "WRITE FILE record output",
+  "expected": 1,
+  "code": "WRITE FILE(OUTFILE) FROM(LEDGER_REC);"
+ },
+ {
+  "id": "pli-io-first-03",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "record",
+  "form": "REWRITE FILE record update",
+  "expected": 1,
+  "code": "REWRITE FILE(ACCTFILE) FROM(ACCT_REC) KEY(ACCT_KEY);"
+ },
+ {
+  "id": "pli-io-first-04",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "record",
+  "form": "DELETE FILE record deletion",
+  "expected": 1,
+  "code": "DELETE FILE(ACCTFILE) KEY(EXPIRED_KEY);"
+ },
+ {
+  "id": "pli-io-first-05",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "stdin",
+  "form": "GET LIST standard input",
+  "expected": 1,
+  "code": "GET LIST(BATCH_ID, REGION_CODE);"
+ },
+ {
+  "id": "pli-io-first-06",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "stream",
+  "form": "PUT FILE stream output",
+  "expected": 1,
+  "code": "PUT FILE(RPTFILE) EDIT(CUST_NAME, TOTAL_AMT)\n    (SKIP, A(30), F(11,2));"
+ },
+ {
+  "id": "pli-io-first-07",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "EXEC SQL SELECT query",
+  "expected": 1,
+  "code": "EXEC SQL SELECT BALANCE INTO :ACCT_BAL\n    FROM FIN.ACCOUNTS\n    WHERE ACCT_ID = :REQ_ID;"
+ },
+ {
+  "id": "pli-io-first-08",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "EXEC SQL INSERT statement",
+  "expected": 1,
+  "code": "EXEC SQL INSERT INTO FIN.TXN_LOG (ACCT_ID, TXN_AMT)\n    VALUES (:REQ_ID, :TXN_AMT);"
+ },
+ {
+  "id": "pli-io-first-09",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "cics",
+  "form": "EXEC CICS READ file",
+  "expected": 1,
+  "code": "EXEC CICS READ FILE('CUSTVSAM')\n    INTO(CUST_REC)\n    RIDFLD(CUST_KEY);"
+ },
+ {
+  "id": "pli-io-first-10",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "messaging",
+  "form": "IBM MQ MQGET call",
+  "expected": 1,
+  "code": "CALL MQGET(HCONN, HOBJ, MQMD, GMO, BUFLEN,\n    MSG_BUF, DATALEN, COMPCODE, REASON);"
+ },
+ {
+  "id": "pli-io-first-11",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "debug",
+  "form": "PUT SKIP LIST diagnostic output",
+  "expected": 0,
+  "code": "PUT SKIP LIST('DEBUG ACCT=', ACCT_ID, 'RC=', SQLCODE);"
+ },
+ {
+  "id": "pli-io-first-12",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "cleanup",
+  "form": "CLOSE FILE statement",
+  "expected": 0,
+  "code": "CLOSE FILE(CUSTFILE);"
+ },
+ {
+  "id": "pli-io-first-13",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "memory",
+  "form": "PUT STRING memory formatting",
+  "expected": 0,
+  "code": "PUT STRING(LINE_BUF) EDIT(ORDER_ID, TOTAL_AMT)\n    (A(10), F(11,2));"
+ },
+ {
+  "id": "pli-io-first-14",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "declaration",
+  "form": "DECLARE FILE statement",
+  "expected": 0,
+  "code": "DCL CUSTFILE FILE RECORD KEYED ENV(VSAM);"
+ },
+ {
+  "id": "cobol-io-holdout-01",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "sequential file READ",
+  "expected": 1,
+  "code": "           READ CUSTOMER-FILE INTO WS-CUST-REC\n               AT END\n                   SET WS-EOF TO TRUE\n           END-READ."
+ },
+ {
+  "id": "cobol-io-holdout-02",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "indexed file WRITE",
+  "expected": 1,
+  "code": "           WRITE ORDER-REC FROM WS-ORDER-DATA\n               INVALID KEY\n                   MOVE 12 TO WS-RETURN-CODE\n           END-WRITE."
+ },
+ {
+  "id": "cobol-io-holdout-03",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "file record REWRITE",
+  "expected": 1,
+  "code": "           REWRITE ACCT-REC FROM WS-ACCT-BUF\n               INVALID KEY\n                   SET WS-UPDATE-ERR TO TRUE\n           END-REWRITE."
+ },
+ {
+  "id": "cobol-io-holdout-04",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "indexed file DELETE",
+  "expected": 1,
+  "code": "           DELETE LEDGER-FILE RECORD\n               INVALID KEY\n                   ADD 1 TO WS-MISSING-CNT\n           END-DELETE."
+ },
+ {
+  "id": "cobol-io-holdout-05",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "stdin",
+  "form": "ACCEPT from SYSIN",
+  "expected": 1,
+  "code": "           ACCEPT WS-BATCH-PARM FROM SYSIN."
+ },
+ {
+  "id": "cobol-io-holdout-06",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "embedded SQL SELECT",
+  "expected": 1,
+  "code": "           EXEC SQL\n               SELECT ACCT_BAL INTO :WS-BAL\n               FROM PROD.ACCOUNTS\n               WHERE ACCT_ID = :WS-ACCT-ID\n           END-EXEC."
+ },
+ {
+  "id": "cobol-io-holdout-07",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "cics",
+  "form": "EXEC CICS READ file",
+  "expected": 1,
+  "code": "           EXEC CICS READ\n               FILE('CUSTMAST')\n               INTO(WS-CUST-REC)\n               RIDFLD(WS-CUST-KEY)\n           END-EXEC."
+ },
+ {
+  "id": "cobol-io-holdout-08",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "CLOSE file statement",
+  "expected": 0,
+  "code": "           CLOSE CUSTOMER-FILE."
+ },
+ {
+  "id": "cobol-io-holdout-09",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "debug",
+  "form": "DISPLAY diagnostic output",
+  "expected": 0,
+  "code": "           DISPLAY \"ERR=\" WS-RC \" ID=\" WS-CUST-ID."
+ },
+ {
+  "id": "cobol-io-holdout-10",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "clock",
+  "form": "ACCEPT system date",
+  "expected": 0,
+  "code": "           ACCEPT WS-RUN-DATE FROM DATE YYYYMMDD."
+ },
+ {
+  "id": "cobol-io-holdout-11",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "control",
+  "form": "EXEC CICS LINK program",
+  "expected": 0,
+  "code": "           EXEC CICS LINK\n               PROGRAM('AUDITPGM')\n               COMMAREA(WS-AUDIT-DATA)\n               RESP(WS-CICS-RESP)\n           END-EXEC."
+ },
+ {
+  "id": "jcl-io-holdout-01",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "dataset",
+  "form": "cataloged dataset DD",
+  "expected": 1,
+  "code": "//CUSTMAST DD DSN=PROD.FINANCE.CUSTMAST,DISP=SHR"
+ },
+ {
+  "id": "jcl-io-holdout-02",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "unix",
+  "form": "UNIX file PATH DD",
+  "expected": 1,
+  "code": "//CSVOUT   DD PATH='/u/prod/export/daily.csv',\n//            PATHOPTS=(OWRONLY,OCREAT,OTRUNC),\n//            PATHMODE=(SIRUSR,SIWUSR)"
+ },
+ {
+  "id": "jcl-io-holdout-03",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "spool",
+  "form": "SYSOUT printer spool DD",
+  "expected": 1,
+  "code": "//INVREP   DD SYSOUT=A,DEST=PRT04,COPIES=2"
+ },
+ {
+  "id": "jcl-io-holdout-04",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "utility",
+  "form": "IDCAMS REPRO control statement",
+  "expected": 1,
+  "code": "//CPYSTEP  EXEC PGM=IDCAMS\n//SYSIN    DD *\n  REPRO INDATASET(PROD.ACCT.MASTER) -\n        OUTDATASET(PROD.ACCT.BACKUP)\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-05",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "utility",
+  "form": "IDCAMS EXPORT control statement",
+  "expected": 1,
+  "code": "//EXPSTEP  EXEC PGM=IDCAMS\n//SYSIN    DD *\n  EXPORT PROD.CUST.KSDS OUTFILE(EXPDD) TEMPORARY\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-06",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "utility",
+  "form": "IDCAMS IMPORT control statement",
+  "expected": 1,
+  "code": "//IMPSTEP  EXEC PGM=IDCAMS\n//SYSIN    DD *\n  IMPORT INDATASET(PROD.CUST.EXP) OUTDATASET(PROD.CUST.KSDS)\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-07",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "ftp",
+  "form": "FTP GET control statement",
+  "expected": 1,
+  "code": "//FTPGET   EXEC PGM=FTP,PARM='ftp.partner.example'\n//INPUT    DD *\nGET /outbound/rates.csv 'PROD.FX.RATES' (REPLACE\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-08",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "ftp",
+  "form": "FTP PUT control statement",
+  "expected": 1,
+  "code": "//FTPPUT   EXEC PGM=FTP,PARM='ftp.bank.example (EXIT'\n//INPUT    DD *\nPUT 'PROD.PAYROLL.OUT' /inbound/payroll.dat\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-09",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "Db2 LOAD utility statement",
+  "expected": 1,
+  "code": "//LOADSTEP EXEC PGM=DSNUTILB,PARM='DB2P,LOADORD'\n//SYSIN    DD *\n  LOAD DATA INDDN SYSREC RESUME YES\n    INTO TABLE PROD.ORDERS\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-10",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "Db2 UNLOAD utility statement",
+  "expected": 1,
+  "code": "//UNLDSTEP EXEC PGM=DSNUTILB,PARM='DB2P,UNLDORD'\n//SYSIN    DD *\n  UNLOAD TABLESPACE PRODDB.ORDTS UNLDDN SYSREC\n    FROM TABLE PROD.ORDERS\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-11",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "dummy",
+  "form": "DUMMY DD allocation",
+  "expected": 0,
+  "code": "//AUDITOUT DD DUMMY,DCB=(RECFM=FB,LRECL=120,BLKSIZE=0)"
+ },
+ {
+  "id": "jcl-io-holdout-12",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "temp",
+  "form": "temporary dataset DD",
+  "expected": 0,
+  "code": "//SORTWORK DD DSN=&&TEMPWORK,DISP=(NEW,PASS),\n//            UNIT=SYSDA,SPACE=(CYL,(5,2))"
+ },
+ {
+  "id": "jcl-io-holdout-13",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "exec",
+  "form": "EXEC program invocation",
+  "expected": 0,
+  "code": "//COPYSTEP EXEC PGM=IEBGENER,REGION=0M"
+ },
+ {
+  "id": "jcl-io-holdout-14",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "control",
+  "form": "non-utility in-stream payload",
+  "expected": 0,
+  "code": "//RPTSTEP  EXEC PGM=RPTGEN\n//SYSIN    DD *\nEXPORT FORMAT=CSV\n/*"
+ },
+ {
+  "id": "pli-io-holdout-01",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "keyed record READ",
+  "expected": 1,
+  "code": "  READ FILE(CUSTFILE) INTO(CUST_REC) KEY(CUST_ID);"
+ },
+ {
+  "id": "pli-io-holdout-02",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "keyed record WRITE",
+  "expected": 1,
+  "code": "  WRITE FILE(ORDFILE) FROM(ORDER_REC) KEYFROM(ORDER_ID);"
+ },
+ {
+  "id": "pli-io-holdout-03",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "record REWRITE",
+  "expected": 1,
+  "code": "  REWRITE FILE(ACCTFILE) FROM(ACCT_REC) KEY(ACCT_NO);"
+ },
+ {
+  "id": "pli-io-holdout-04",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "keyed record DELETE",
+  "expected": 1,
+  "code": "  DELETE FILE(CUSTFILE) KEY(CUST_ID);"
+ },
+ {
+  "id": "pli-io-holdout-05",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "edit-directed file GET",
+  "expected": 1,
+  "code": "  GET FILE(TRANSIN) EDIT(ACCT_NO, TXN_AMT)\n      (A(10), F(9,2));"
+ },
+ {
+  "id": "pli-io-holdout-06",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "edit-directed file PUT",
+  "expected": 1,
+  "code": "  PUT FILE(RPTFILE) SKIP\n      EDIT(CUST_ID, BAL_AMT) (A(10), X(2), F(9,2));"
+ },
+ {
+  "id": "pli-io-holdout-07",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "stdin",
+  "form": "list-directed SYSIN GET",
+  "expected": 1,
+  "code": "  GET LIST(BATCH_DATE, REGION_CODE);"
+ },
+ {
+  "id": "pli-io-holdout-08",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "embedded SQL SELECT",
+  "expected": 1,
+  "code": "  EXEC SQL SELECT BALANCE\n           INTO :ACCT_BAL\n           FROM PROD.ACCOUNTS\n           WHERE ACCT_ID = :REQ_ID;"
+ },
+ {
+  "id": "pli-io-holdout-09",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "cics",
+  "form": "EXEC CICS READ file",
+  "expected": 1,
+  "code": "  EXEC CICS READ FILE('CUSTMAST')\n            INTO(CUST_REC)\n            RIDFLD(CUST_KEY)\n            RESP(CICS_RESP);"
+ },
+ {
+  "id": "pli-io-holdout-10",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "CLOSE file statement",
+  "expected": 0,
+  "code": "  CLOSE FILE(CUSTFILE);"
+ },
+ {
+  "id": "pli-io-holdout-11",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "debug",
+  "form": "DISPLAY console message",
+  "expected": 0,
+  "code": "  DISPLAY('DEBUG: ACCT=' || ACCT_NO);"
+ },
+ {
+  "id": "pli-io-holdout-12",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "memory",
+  "form": "in-memory PUT STRING",
+  "expected": 0,
+  "code": "  PUT STRING(OUT_BUF) EDIT(CUST_ID, BAL_AMT)\n      (A(10), F(9,2));"
+ },
+ {
+  "id": "pli-io-holdout-13",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "FILE declaration",
+  "expected": 0,
+  "code": "  DCL CUSTFILE FILE RECORD INPUT KEYED ENV(VSAM);"
  }
 ]

@@ -175,7 +175,10 @@ CONDITION_ABCODE = {"NOTFND": "AEIM", "LENGERR": "AEIV", "ITEMERR": "AEIZ", "QID
                     "TRANSIDERR": "AEI1", "TERMIDERR": "AEIK", "ENVDEFERR": "AEYT", "CCSIDERR": "AEZW",
                     "DISABLED": "AEXL", "DUPKEY": "AEIO", "DUPREC": "AEIN", "ENDFILE": "AEIT", "EXPIRED": "AEI4",
                     "NOTFINISHED": "AEZM", "NOTOPEN": "AEIS", "QZERO": "AEIW", "USERIDERR": "AEYX",
-                    "ROLLEDBACK": "AEXJ"}  # fmt: skip
+                    "ROLLEDBACK": "AEXJ",
+                    # #12544: IBM abend codes AEIL / AEYR / AEX8 / AEYQ / AEXI
+                    "FILENOTFOUND": "AEIL", "ISCINVREQ": "AEYR", "LOCKED": "AEX8", "SYSIDERR": "AEYQ",
+                    "TERMERR": "AEXI"}  # fmt: skip
 SEND_OPTIONS = ("ERASE", "ERASEAUP", "MAPONLY", "DATAONLY", "FREEKB", "ALARM", "FRSET", "CURSOR", "WAIT", "LAST")
 
 # What each scenario side records (see cics_crucible_compare.Capabilities).

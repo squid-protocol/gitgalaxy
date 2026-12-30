@@ -43,9 +43,9 @@ _HTML_SIMPLE_CASES = [
     ("func_start", "<script>", "<div>"),
     ("class_start", "<form>", "<div>"),
     ("safety", "<input required>", '<input type="text">'),
-    ("safety_bypasses", 'href="javascript:alert(1)"', 'href="https://example.com"'),
+    ("safety_bypasses", '<a href="javascript:alert(1)">', '<a href="https://example.com">'),
     ("high_risk_execution", '<iframe srcdoc="<script>eval(1)</script>">', '<iframe src="x.html">'),
-    ("io", 'src="app.js"', "<div>plain text</div>"),
+    ("io", '<script src="app.js">', "<div>plain text</div>"),
     ("api", 'id="main"', "<div>"),
     ("dead_code", '<!-- <div class="old"></div> -->', "<div>live content</div>"),
     ("doc", "<title>Page Title</title>", "<div>Page Title</div>"),
@@ -55,7 +55,7 @@ _HTML_SIMPLE_CASES = [
     ("decorators", '<div hx-get="/x">', "<div hidden>"),
     ("comprehensions", 'v-for="item in items"', "<div>"),
     ("scientific", "<svg></svg>", "<div></div>"),
-    ("reflection_metaprogramming", 'onclick="doThing()"', "<div>"),
+    ("reflection_metaprogramming", '<b onclick="doThing()">', "<div>"),
     ("import", '<script type="module">', "<script>"),
     ("ownership", '<meta name="author" content="Jane Doe">', '<meta name="viewport">'),
     ("high_risk_execution", '<iframe srcdoc="<p>fallback</p>">', "<div>plain content</div>"),
@@ -712,3 +712,69 @@ def test_html_srcdoc_iframe_is_not_io_but_is_high_risk_execution():
     both = '<iframe src="child.html" srcdoc="inline"></iframe>'
     assert len(HTML_RULES["io"].findall(both)) == 1
     assert HTML_RULES["high_risk_execution"].search(both)
+
+
+# ==============================================================================
+# Issue #12571: an attribute counts only inside an open tag, not in page text
+# ==============================================================================
+_ATTRIBUTE_ARMS_12571 = [
+    # (rule, attribute): the text around it must hold nothing else the rule counts
+    ("high_risk_execution", 'srcdoc="withheld"'),
+    ("high_risk_execution", "srcdoc='withheld'"),
+    *[("io", f'{name}="a.png"') for name in ("src", "href", "action", "poster", "data")],
+    ("safety", 'onerror="go()"'),
+    ("safety_bypasses", 'href="javascript:go()"'),
+    ("safety_bypasses", 'onclick="eval(x)"'),
+    ("reflection_metaprogramming", 'onclick="go()"'),
+    ("listeners", 'onclick="go()"'),
+]
+
+
+def _html_equations(src: str) -> dict:
+    from gitgalaxy.core.detector import StructuralExtractor
+    from gitgalaxy.core.prism import Prism
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(src, "html")
+    result = StructuralExtractor("html", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=src
+    )
+    return result.get("equations") or {}
+
+
+@pytest.mark.parametrize("rule,attribute", _ATTRIBUTE_ARMS_12571)
+def test_html_attribute_counts_in_a_tag_and_not_in_text_issue_12571(rule, attribute):
+    assert _html_equations(f"<div>plain {attribute} decoy text</div>").get(rule, 0) == 0
+    assert _html_equations(f"<p>it's a > b {attribute} isn't</p>\n<p>&lt;b {attribute}&gt;</p>").get(rule, 0) == 0
+    assert _html_equations(f"<b {attribute}>x</b>").get(rule, 0) == 1
+
+
+def test_html_debug_prints_handler_arm_needs_a_tag_issue_12571():
+    # `alert(` also counts on its own, so only where the match starts tells the two arms apart.
+    debug_prints = HTML_RULES["debug_prints"]
+    assert debug_prints.search('<b onclick="alert(1)">x</b>').group().startswith("onclick")
+    assert debug_prints.search('<p>onclick="alert(1)"</p>').group() == "alert("
+
+
+@pytest.mark.parametrize(
+    "tag",
+    [
+        '<iframe title="a > b" srcdoc="x"></iframe>',
+        '<iframe srcdoc="x" title="a < b > c"></iframe>',
+        '<iframe srcdoc="<p>it\'s</p>" title = \'say "<"\'></iframe>',
+        '<iframe\n  srcdoc="<p>x</p>"\n  class="a"\n  hidden\n/>',
+        '<iframe srcdoc="x" <%= extra %>></iframe>',
+        "<iframe srcdoc=\"x\" {{ t('k') }}></iframe>",
+    ],
+)
+def test_html_srcdoc_still_counts_in_awkward_tags_issue_12571(tag):
+    assert _html_equations(tag).get("high_risk_execution", 0) == 1
+
+
+@pytest.mark.parametrize(
+    "rule", ["high_risk_execution", "io", "reflection_metaprogramming", "listeners", "debug_prints"]
+)
+def test_html_open_tag_check_is_linear_issue_12571(rule):
+    attribute = {"high_risk_execution": "srcdoc", "io": "src"}.get(rule, "onclick")
+    for unit in (f'{attribute}="a" ', f"{attribute}=", f"{attribute}=\"'", f'{attribute}=" '):
+        assert_redos_immune(HTML_RULES[rule], "<b " + unit * 5000, timeout_sec=3.0)

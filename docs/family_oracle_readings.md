@@ -705,6 +705,22 @@ function uses either inside a scored function).
 Ada and Fortran `private` are not measurable: the marker stands in a package or module section, outside the functions.
 On the crucible 1 of 952 Ada functions and none of 222 Fortran functions holds one.
 
+## `state_mutation`: Lua table fields and R re-bindings (#11125)
+
+Both cells were below the bar because one line cannot decide them (contract corollary 1), so each got a scope filter.
+
+| Cell | Before (precision / recall) | After |
+|---|---|---|
+| Lua `state_mutation` | 0.797 / 0.987 | 0.925 / 0.987 |
+| R `state_mutation` | 0.969 / 0.796 | 0.975 / 1.0 |
+
+- **Lua (`table_field`):** a `name =` directly inside `{ }` is a constructor field. A write inside a `function`, `if`, `do` or
+  `repeat` block opened within the braces is still a statement.
+- **R (`r_first_binding`):** a plain `x <- v`, `x = v` or `v -> x` counts when its function already bound `x` (a parameter, loop
+  variable or earlier assignment), not for a first binding, a top-level one, a named argument, or the other branch of one
+  `if`/`else`. A braceless `function` or branch body is read to the end of its line, which is approximate.
+- **Still missed in Lua:** a write after a call result (`getmetatable(x).f = v`) or after a `::label::`.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

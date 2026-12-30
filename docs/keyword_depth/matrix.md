@@ -116,7 +116,7 @@ Made 2026-12-29 for cells with no blind score, and frozen: a rating is never re-
 |---|---:|---:|---:|
 | likely bad | 153 | 0 | 0 |
 | unsure | 83 | 0 | 0 |
-| likely good | 122 | 0 | 0 |
+| likely good | 122 | 3 | 1 |
 
 | family | likely bad | unsure | likely good |
 |---|---:|---:|---:|

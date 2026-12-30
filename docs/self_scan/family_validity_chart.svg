@@ -1537,8 +1537,8 @@
 <rect x="750" y="650" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="770.0" y="663">99</text>
 <text class="sided" x="753" y="658">P</text>
-<rect x="792" y="650" width="40" height="28" fill="#1f3b5c"/>
-<text class="num" x="812.0" y="663">80</text>
+<rect x="792" y="650" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="812.0" y="663">92</text>
 <text class="side" x="795" y="658">P</text>
 <rect x="834" y="650" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="854.0" y="663">100</text>
@@ -1603,9 +1603,9 @@
 <text class="numd" x="1862.0" y="663">100</text>
 <rect x="1884" y="650" width="40" height="28" fill="#b9a3e3"><title>postgresql / state_mutation: blind set (SOP-003): 7 of 10 forms found, 0 of 4 lookalikes counted, score 70%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text class="numd" x="1904.0" y="663">70</text>
-<rect x="1926" y="650" width="40" height="28" fill="#1f3b5c"/>
-<text class="num" x="1946.0" y="663">80</text>
-<text class="side" x="1929" y="658">R</text>
+<rect x="1926" y="650" width="40" height="28" fill="#4f9be8"/>
+<text class="num" x="1946.0" y="663">98</text>
+<text class="side" x="1929" y="658">P</text>
 <rect x="1968" y="650" width="40" height="28" fill="#b9a3e3"><title>scheme / state_mutation: blind set (SOP-003): 8 of 10 forms found, 0 of 4 lookalikes counted, score 80%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text class="numd" x="1988.0" y="663">80</text>
 <rect x="2010" y="650" width="40" height="28" fill="#4f9be8"/>

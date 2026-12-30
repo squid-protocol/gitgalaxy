@@ -7529,32 +7529,43 @@ _BRACKET = re.compile(r"[()\[\]{}]")
 
 
 def _bracket_contexts(safe: str, lang: str) -> tuple[list[int], list[str]]:
-    """Each bracket's offset in the literal-shielded `safe`, and the innermost open bracket after it.
+    """Each bracket's offset in the literal-shielded `safe`, and the innermost open bracket after it ("" is none).
 
-    "" is none. A scala `{` that follows `for` is marked "for". A `}` closes back to its `{`, so a stray `(` or `[`
-    cannot outlive its block.
+    Only a `(` or `[` that closes inside its block counts: a shield that loses half of a nested interpolation string
+    leaves unclosed ones behind, and they must not turn the writes below into arguments. A scala `{` that follows
+    `for` is marked "for".
     """
+    found = list(_BRACKET.finditer(safe))
+    stack: list[tuple[str, int]] = []
+    paired: set[int] = set()
+    for i, m in enumerate(found):
+        ch = m.group()
+        if ch in "([{":
+            stack.append((ch, i))
+            continue
+        opener = {")": "(", "]": "[", "}": "{"}[ch]
+        if ch == "}" and any(c == "{" for c, _ in stack):
+            while stack[-1][0] != "{":
+                stack.pop()
+        if stack and stack[-1][0] == opener:
+            paired.update((stack.pop()[1], i))
+
     offsets: list[int] = []
     inner: list[str] = []
-    stack: list[str] = []
-    braces = 0
-    for m in _BRACKET.finditer(safe):
+    open_now: list[str] = []
+    for i, m in enumerate(found):
         ch, at = m.group(), m.start()
-        if ch in "([":
-            stack.append(ch)
-        elif ch == "{":
+        if ch == "{":
             head = safe[max(0, at - 40) : at].rstrip()
             is_for = lang == "scala" and head[-3:] == "for" and not head[-4:-3].isidentifier()
-            stack.append("for" if is_for else ch)
-            braces += 1
-        elif ch == "}" and braces:
-            while stack.pop() in ("(", "["):
-                pass
-            braces -= 1
-        elif stack and stack[-1] == ("(" if ch == ")" else "["):
-            stack.pop()
+            open_now.append("for" if is_for else ch)
+        elif i in paired:
+            if ch in "([":
+                open_now.append(ch)
+            else:
+                open_now.pop()
         offsets.append(at)
-        inner.append(stack[-1] if stack else "")
+        inner.append(open_now[-1] if open_now else "")
     return offsets, inner
 
 

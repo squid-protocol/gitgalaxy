@@ -272,6 +272,8 @@ def test_a_named_argument_is_not_a_write(src: str):
         'x = "a)"',
         'x = ")"',
         "def g = {\n  f(\n}\ndef h = {\n  total = 1\n}",
+        # a quote nested in an interpolation can leave the shielded copy with unclosed brackets
+        'log.info(s"a " +\n  s"b ${xs.mkString("[", ",", "]")}, c ${ys.mkString("[", ",", "]")} " +\n  s"d $e.")\ntotal = 1',
     ],
 )
 def test_a_plain_or_compound_write_is_still_counted(src: str):

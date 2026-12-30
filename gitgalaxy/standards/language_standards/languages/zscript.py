@@ -179,7 +179,7 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(r"\bThrowAbortException\b", re.I),
         "thread_sleeps": None,
         # 43. bitwise_ops: shifts need surrounding space (`Array<Array<int>>` closes with `>>`).
-        "bitwise_ops": re.compile(r"[ \t]>>>?=?[ \t]|<<=?|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\^|~"),
+        "bitwise_ops": re.compile(r"[ \t]>>>?[ \t]|>>>?=|>>>?(?=[ \t]*\d)|<<=?|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\^|~(?!==)"),
         "sync_locks": None,
         "immutability_locks": re.compile(r"\b(?:const|readonly)\b", re.I),
         # 46. cleanup: object teardown calls (a `void Destroy(` declaration is not a site).

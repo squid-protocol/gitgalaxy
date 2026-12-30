@@ -374,7 +374,11 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(r"(?i)\b(?:pause|hlt|wfi|wfe)\b"),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation natively supported by the instruction set. [cite: 782]
-        "bitwise_ops": re.compile(r"(?i)\b(?:and|or|xor|not|shl|shr|sal|sar|rol|ror|lsl|lsr|asr)\b"),
+        "bitwise_ops": re.compile(r"(?i)\b(?:(?:and|or|xor|not|shl|shr|sal|sar|rol|ror|rcl|rcr|bt[src])[bwlq]?"
+            # #12200: the ARM (with the flag-setting `s`), RISC-V / MIPS and SIMD spellings. popcnt / bsf are library-like
+            # bit queries, `test` / `bt` only set flags: not sites.
+            r"|(?:and|orr|eor|bic|orn|eon|mvn|lsl|lsr|asr)s|orr|eor|bic|orn|eon|mvn|lsl|lsr|asr|andn|andi|ori|xori|nor|shld|shrd"
+            r"|s(?:ll|rl|ra)(?:i|v|iw|w)?|v?(?:pand|pandn|por|pxor|psll(?:[wdq]|dq)|psrl(?:[wdq]|dq)|psra[wd]))\b"),
         # 44. sync_locks (Resource Management & Stability)
         # Explicit hardware coordination to prevent race conditions (e.g., atomic instructions, memory barriers). [cite: 783]
         "sync_locks": re.compile(r"(?i)\b(?:lock|xchg|cmpxchg|stxr|ldxr|dmb|dsb|isb)\b"),

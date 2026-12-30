@@ -190,7 +190,14 @@ DEFINITION: dict[str, Any] = {
         ),
         "panics_and_aborts": re.compile(r"\b(abort|exit|YYABORT)\b"),
         "thread_sleeps": None,
-        "bitwise_ops": re.compile(r"<<|>>|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\^|~"),
+        "bitwise_ops": re.compile(
+            # #12200: a quoted '|' is a grammar token. A line-leading `|` is a grammar alternative unless what
+            # follows reads as a C operand (`| (x`, `| FLAG)`, `| FLAG |`, `| p->f;`); a `|` alternative written
+            # mid-line cannot be told from C by text and still counts.
+            r"<<|>>|(?<![&'])&(?![&'])|(?<!')\^|(?<!')~"
+            r"|[^ \t\n|'][ \t]*+\|(?![|'])"
+            r"|(?m:^[ \t]*+\|(?=[ \t]*+(?:[(~\d=]|[\w.]++(?:(?:->|\.)\w++)*+[ \t]*+(?:\)|\||<<|,)|\w++(?:->|\.)\w++)))"
+        ),
         "sync_locks": None,
         "immutability_locks": re.compile(r"\bconst\b"),
         "cleanup": re.compile(r"\b(free|YYFREE|fclose|destroy)\b\s*\("),

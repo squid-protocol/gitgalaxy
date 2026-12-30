@@ -251,6 +251,12 @@ jobs:
           python tests/tools/det_mutation.py fetch \
             || echo "::warning title=Generated docs::the det mutation runs could not be fetched: L5 reads as not measured"
 
+      - name: Fetch the evidence receipts (#8033)
+        # `--live` below judges what is stale; without them every re-check that changed no claim reads as stale
+        run: >-
+          python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json
+          tests/equivalence/det_sweep_receipts.json tests/equivalence/det_mutation_receipts.json
+
       # L5 floats (owner 2026-12-22), so the chart must read it that way too. progress_report.py takes each program's level
       # from the stored evidence report, which only Evidence Refresh rebuilds: left alone, the chart kept the level of the
       # last refresh (CardDemo 33 against 38 from the ledgers fetched above, 2026-12-27). `--refresh` recomputes every

@@ -263,6 +263,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W17 | MQ | what IBM says MQCB and MQCTL do, call order, delivery and reason codes, with sources; registration, suspension, the control calls and delivery to a named consumer are modelled (W6) | ASSUMED | yes (MQSA MQSACBK: MQCB with an Operation the verb does not have) |
 | W18 | MQ | both MQ models subscribe from batch to a topic string and deliver the retained publication the case states, at MQSUB or at each MQSUBRQ; every other form stops by name; the translator emits both verbs for z/OS batch | ASSUMED | yes (MQSA MQSASUB and MQSASRQ) |
 | W19 | MQ | what IBM documents for MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF and MQBUFMH and their option structures, with sources; only a failing MQCRTMH is modelled (W6) | ASSUMED (a failing MQCRTMH only) | yes (MQSA MQSAMHB, MQSAMHG, MQSAPMH, MQSAPRP: MQCRTMH with a zero options item) |
+| W20 | MQ | the two MQRO_PASS_* report options act only on a generated reply or report, so an MQPUT or MQPUT1 carrying them is accepted and the MQMD keeps them; every other Report bit is still refused. A case may state a request's Expiry; no message ages or expires | IBM documented (Report); ASSUMED (no message expires) | yes (carddemo-codate01: a reply put with the request's MQMD) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -9827,6 +9828,29 @@ What the models do is in W6: only a failing MQCRTMH is answered, and nothing her
 **Not modelled.** A successful create, and every property and buffer operation: the four burned programs pass a binary
 zero item as MQCMHO, so no run of theirs holds a handle (W6, `mainframe-evidence-policy.md` rule 2).
 
+### W20. A put keeps MQRO_PASS_MSG_ID / MQRO_PASS_CORREL_ID; a stated Expiry is what MQGET returns
+Source, read 2026-12-30: *IBM MQ 9.4 Developing Applications Reference*
+(https://public.dhe.ibm.com/software/integration/wmq/docs/V9.4/PDFs/mq94.refdev.pdf), MQMD fields Report (with "Report
+options") and Expiry.
+
+**Report.**
+- MQRO_PASS_MSG_ID (128): "If a report or reply is generated as a result of this message, the MsgId of this message is
+  copied to the MsgId of the report or reply message."
+- MQRO_PASS_CORREL_ID (64): the same sentence for CorrelId.
+- "Servers replying to requests or generating report messages must check whether the MQRO_PASS_MSG_ID or
+  MQRO_PASS_CORREL_ID options were set in the original message."
+
+So neither changes what the queue manager does with the message that carries it: they are read by whoever replies. Both
+models accept them at MQPUT / MQPUT1 and keep the field. Every other bit (report requests, discard, pass-discard-and-
+expiry) stays refused.
+
+**Expiry.** It is in tenths of a second, and after MQGET it is "the expiry time that still remains": either greater than
+zero or MQEI_UNLIMITED (-1). A case states that value on a message (`"expiry"`, default -1; 0, other negatives and
+more than 999999999 are refused). A program that puts a reply with the request's MQMD passes it on.
+
+**Where they differ (assumed, not modelled).** On MQ time passes for a message: its expiry is reduced while it waits and
+an expired message is removed. Here neither happens.
+
 ## The Java side
 
 ### J1. Files on H2 — ASSUMED
@@ -9929,4 +9953,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 187 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 188 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

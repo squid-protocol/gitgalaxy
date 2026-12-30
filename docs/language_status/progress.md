@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `85f5115aa` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `9c3263e99` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -142,7 +142,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 239 rules measured. Register of named limits: 187 entries, 75 refuse by name.
+z/OS: 0 of 239 rules measured. Register of named limits: 188 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -174,7 +174,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-30T17:18:31Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-30T17:56:18Z.
 
 - `scope:core`: 60 open, 308 closed.
 - Milestone 28: 0 open, 57 closed.
@@ -187,5 +187,5 @@ Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and
 
 - `scope:frontier`: 19 found in the last 7 days, 267 in total (81 open, 186 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
-- `scope:sweep`: 8 open, 139 closed.
+- `scope:sweep`: 17 open, 139 closed.
 - `scope:infra`: 38 open, 596 closed.

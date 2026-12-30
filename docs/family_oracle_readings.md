@@ -737,9 +737,12 @@ Both cells were below the bar because one line cannot decide them (contract coro
   `.off()`, `.high()`, `.low()`, `.toggle()`). Only the two families with sites in the crucible firmware are read
   (no `immutability_locks` or `pointers` site there). It shares `.py` with python, so only files the scan detected as
   the dialect are scored.
-- **Not read by the rule, left open:** an augmented assignment after `with x:` / `try:` on one line, and `popleft` /
-  `sort` calls (both shared with python's rule); a second MATLAB statement on a line (a count, not a presence miss in
-  the corpus); `m.remove(k)` written as a method call.
+- **Python's and embedded_python's rule** now reads a write after a one-line compound header and the rest of the
+  oracle's mutator names (`add`, `insert`, `sort`, `popleft` and others): recall 0.990 -> 0.998 for python and
+  0.943 -> 1.0 for embedded_python, precision unchanged (0.999, 1.0). The two python misses left are a `setattr` and one
+  `=`.
+- **Not read by the rule, left open:** a second MATLAB statement on a line (a count, not a presence miss in the
+  corpus); `m.remove(k)` written as a method call.
 - **No cell possible:** MATLAB `immutability_locks`, `encapsulation` and `pointers` markers sit on `classdef` /
   `properties` / `methods` blocks, outside any function.
 

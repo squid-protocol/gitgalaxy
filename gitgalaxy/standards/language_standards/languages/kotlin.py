@@ -367,6 +367,19 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*)*"
             r"[ \t]*(?:[-+*/%])?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: a plain `=` after `->`, `else` or a closing paren (`if (a) total = 0`). A lowercase target keeps a
+            # function type's default (`(Int) -> Unit = {}`) out.
+            r"|(?:->|\)|\belse\b)[ \t]*[a-z_]["
+            + ID_CONTINUE
+            + r"]*(?:\.["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*|(?:!!)?\[[^\]\n]{0,80}\]|(?:\?|!!)\.["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*)*[ \t]*=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
             # #11125: a compound assignment is a write wherever it stands (`if (x) total += n`, `-> it += 1`).
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:[-+*/%])=(?![=>])"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"

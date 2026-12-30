@@ -196,6 +196,10 @@ _PY_RISK = (
 # What a `kill` / `terminate` receiver must be bound to (detector `typed_receiver`).
 _PY_PROCESS_TYPES = ("Popen", "Process", "create_subprocess_exec", "create_subprocess_shell")
 
+# #11125: a statement may follow a one-line compound header (`else: total = 0`, `with lock: n += 1`). The header
+# runs to its first `:`, so one that holds a colon itself (`if x[1:]:`) is not read.
+_HEADER = r"(?:(?:try|else|finally|except|(?:if|elif|while|with|for|except)\b[^:\n]{1,200}):[ \t]*)?"
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Python 3.14",
@@ -545,14 +549,16 @@ DEFINITION: dict[str, Any] = {
             # write. Needs re.M for the `^` anchor.
             # #9596: an augmented assignment (`x += 1`, `d[k] |= v`, `x **= 2`, no-space `x+=1`) rewrites existing state
             # too. Only `=` needs the space anchor (kwarg `x=1`); an operator-prefixed `=` is never a kwarg.
-            r"(?:^|;)[ \t]*(?:"
+            r"(?:^|;)[ \t]*"
+            + _HEADER
+            + r"(?:"
             + _UNPACK_LVALUE
             + r"[ \t]+=|"
             + _NAME
             + r"(?:\."
             + _NAME
             + r"|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?(?<!\bos)\.(?:append|extend|update|pop|remove|insert|clear)[ \t]*\("
+            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?(?<!\bos)\.(?:append|appendleft|extend|update|setdefault|pop|popleft|popitem|remove|discard|add|insert|clear|sort|reverse)[ \t]*\("
             # #12170: `del d[k]` takes an entry out of a live container (cleanup contract C5b); `del x` unbinds, and is cleanup's
             r"|\bdel[ \t]+[\w.]{1,100}[ \t]*\[",
             re.M,

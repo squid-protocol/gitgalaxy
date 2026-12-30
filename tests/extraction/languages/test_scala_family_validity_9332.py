@@ -194,6 +194,17 @@ def test_regex_execution_ignores_names(src):
     assert _count("regex_execution", src) == 0
 
 
+def _writes(src: str) -> int:
+    """`state_mutation` as the engine counts it, through the language's scope filter (#11125)."""
+    prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+    code = prism.split_streams(src, "scala")["code_stream"]
+    detector = StructuralExtractor("scala", LANGUAGE_DEFINITIONS)
+    rules = LANGUAGE_DEFINITIONS["scala"]["rules"]
+    name = detector._effective_scope_filters("scala", rules)["state_mutation"]
+    matches = list(rules["state_mutation"].finditer(code))
+    return len(detector._apply_scope_filter(name, "scala", "state_mutation", code, matches, {}))
+
+
 def _spans(src: str) -> dict:
     """Function name -> (start line, end line), through the real splitter (#11125)."""
     prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
@@ -230,12 +241,38 @@ def test_expression_body_ends_with_its_expression(src: str, lines: int):
 
 @pytest.mark.parametrize(
     "src",
-    ["call(\n  name = value)", "call(\n  name = value\n)", "copy(\n  size = f(a),\n)", "A(\n  b,\n  n = xs.size)"],
+    [
+        "call(\n  name = value)",
+        "call(\n  name = value\n)",
+        "copy(\n  size = f(a),\n)",
+        "A(\n  b,\n  n = xs.size)",
+        "f(a = 1, b = g(x), c = 3)",
+        "A(\n  n = Seq(\n    1),\n  b)",
+        "A(a = f(g(h(1))), b)",
+        "for (x <- xs; y = x) yield y",
+        "for {\n  x <- xs\n  y = x\n} yield y",
+    ],
 )
-def test_a_last_named_argument_is_not_a_write(src: str):
-    assert _count("state_mutation", src) == 0
+def test_a_named_argument_is_not_a_write(src: str):
+    assert _writes(src) == 0
 
 
-@pytest.mark.parametrize("src", ["total = f(a)", "locally { total = 1 })", "arr(i) = v", "total += f(a))"])
+@pytest.mark.parametrize(
+    "src",
+    [
+        "total = f(a)",
+        "locally { total = 1 })",
+        "arr(i) = v",
+        "total += f(a))",
+        "f(x => { total = 1 })",
+        "xs.foreach(x => {\n  total = x\n})",
+        "for (x <- xs) {\n  total = x\n}",
+        "for { x <- xs } { total = x }",
+        "platform {\n  total = 1\n}",
+        'x = "a)"',
+        'x = ")"',
+        "def g = {\n  f(\n}\ndef h = {\n  total = 1\n}",
+    ],
+)
 def test_a_plain_or_compound_write_is_still_counted(src: str):
-    assert _count("state_mutation", src) == 1
+    assert _writes(src) == 1

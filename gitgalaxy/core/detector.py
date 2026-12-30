@@ -7525,6 +7525,39 @@ _KOTLIN_CALL_WORD = re.compile(r"[A-Za-z_]\w{0,100}")
 _KOTLIN_FUN_DECL = re.compile(r"\bfun\s+(?:<[^>\n]{0,100}>\s*)?(?:[\w.<>?, ]{0,100}\.)?([A-Za-z_]\w{0,100})\s*\(")
 
 
+_BRACKET = re.compile(r"[()\[\]{}]")
+
+
+def _bracket_contexts(safe: str, lang: str) -> tuple[list[int], list[str]]:
+    """Each bracket's offset in the literal-shielded `safe`, and the innermost open bracket after it.
+
+    "" is none. A scala `{` that follows `for` is marked "for". A `}` closes back to its `{`, so a stray `(` or `[`
+    cannot outlive its block.
+    """
+    offsets: list[int] = []
+    inner: list[str] = []
+    stack: list[str] = []
+    braces = 0
+    for m in _BRACKET.finditer(safe):
+        ch, at = m.group(), m.start()
+        if ch in "([":
+            stack.append(ch)
+        elif ch == "{":
+            head = safe[max(0, at - 40) : at].rstrip()
+            is_for = lang == "scala" and head[-3:] == "for" and not head[-4:-3].isidentifier()
+            stack.append("for" if is_for else ch)
+            braces += 1
+        elif ch == "}" and braces:
+            while stack.pop() in ("(", "["):
+                pass
+            braces -= 1
+        elif stack and stack[-1] == ("(" if ch == ")" else "["):
+            stack.pop()
+        offsets.append(at)
+        inner.append(stack[-1] if stack else "")
+    return offsets, inner
+
+
 def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
     """Drop the Kotlin `test` calls of a name the file declares with `fun` (the file's own helper).
 
@@ -16518,6 +16551,23 @@ class StructuralExtractor:
             for part in filter_name.split("+"):
                 matches = self._apply_scope_filter(part, seg_lang, rule_name, code, matches, cache)
             return matches
+        if filter_name == "named_argument":
+            # #11125: kotlin and scala. A plain `=` directly inside `(` names an argument, and one directly inside a
+            # scala `for {` defines a value; neither writes state. A lambda or block inside the `(` is innermost, so
+            # its writes are kept, and so is a compound `+=`.
+            if filter_name not in cache:
+                safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+                cache[filter_name] = _bracket_contexts(safe, seg_lang)
+            offsets, inner = cache[filter_name]
+            kept = []
+            for m in matches:
+                text = m.group()
+                if text.endswith("=") and text[-2:-1] not in tuple("+-*/%&|^<>"):
+                    i = bisect.bisect_right(offsets, m.end() - 1) - 1
+                    if i >= 0 and inner[i] in ("(", "for"):
+                        continue
+                kept.append(m)
+            return kept
         if filter_name == "python_first_binding":
             declarations = cache.get("python_first_binding")
             if declarations is None:

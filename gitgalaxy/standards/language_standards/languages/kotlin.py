@@ -118,6 +118,8 @@ DEFINITION: dict[str, Any] = {
             "explicit_casts": "outside_literals+kotlin_import_alias",
             # #11121: `assertX(` / `verify(` of a name the file declares with `fun` is its own helper
             "test": "outside_literals+kotlin_test_declared",
+            # #11125: a plain `=` directly inside `(` names an argument, over any number of lines
+            "state_mutation": "outside_literals+named_argument",
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_KOTLIN,  # #3359 C1 annotation guard; #4124 `X<T>(`; #6266 `x.f { .. }`
@@ -361,9 +363,6 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*)*"
             r"[ \t]*(?:[-+*/%])?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            # #11125: a value that a `)` closes (same line or the next), or that ends in `,` after a call, is a
-            # named argument. `{};` stop the look, so `run { x = 1 })` is still a write.
-            r"(?![^\n(){};]{0,300}(?:\([^\n()]{0,200}\)[^\n(){};]{0,300}){0,4}(?:\)|,[ \t]*$|\n[ \t]*\)))"
             # #11125: a compound assignment is a write wherever it stands (`if (x) total += n`, `-> it += 1`).
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:[-+*/%])=(?![=>])"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"

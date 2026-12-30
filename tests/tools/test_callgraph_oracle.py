@@ -1284,3 +1284,26 @@ def test_a_ctor_names_its_own_class_as_owner_when_a_misread_class_encloses_it():
     assert co.Body(by_name["Impl"], classes).calls.get("Base") == "ctor-init"
     assert co.Body(by_name["PW"], classes).calls.get("GuiWidget") == "ctor-init"
     assert co.Body(by_name["Item"], classes).calls.get("Home") == "ctor-init"
+
+
+def test_a_csharp_base_initializer_calls_the_superclass_not_an_interface(monkeypatch):
+    """#12187: the DOOM-rosetta reference counts ``: base(..)`` as the engine now does."""
+    pytest.importorskip("tree_sitter_language_pack")
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parent / "doom_speedrun"))
+    import ts_callgraph_oracle as oracle
+
+    if not oracle.available("csharp"):
+        pytest.skip("no csharp grammar in this language pack")
+
+    def calls(bases):
+        source = f"class C : {bases} {{ public C(int x) : base(x) {{ }} }}".encode()
+        stack = [oracle._parser("csharp").parse(source).root_node]
+        while stack:
+            node = stack.pop()
+            if node.type == "constructor_declaration":
+                return oracle.Body(node, oracle.SPECS["csharp"]).calls
+            stack.extend(node.children)
+        return None
+
+    assert calls("Parent, IThing") == {"Parent"}
+    assert calls("IThing") == set()

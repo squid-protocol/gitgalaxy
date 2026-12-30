@@ -7,12 +7,12 @@
     "All Code File Grade Counts": {
       "blind": 1113,
       "blind (runtime defaults unread)": 184,
-      "bounded": 109,
+      "bounded": 108,
       "edge-aware": 0,
-      "partial": 9,
+      "partial": 10,
       "unexposed": 2189
     },
-    "Bounded File Ratio": 0.0837,
+    "Bounded File Ratio": 0.0829,
     "Caveats": [
       "Architectural description only, not a security or quality score. A batch job that legitimately waits all night for a tape is 'blind' and correct.",
       "Framework-supplied, HTTP-client, sidecar, and infrastructure timeouts live outside the repository boundary and cannot be read statically. Recognised runtimes with known default deadlines are reported as 'blind (runtime defaults unread)' rather than 'blind'.",
@@ -312,11 +312,11 @@
     },
     "Control Totals": {
       "cancel_verbs": 32,
-      "deadline_accepting_helpers": 230,
-      "deadline_carried": 581,
+      "deadline_accepting_helpers": 231,
+      "deadline_carried": 570,
       "deadline_dropped": 2,
       "deadline_dropped_depth_1": 1,
-      "deadline_partial": 11,
+      "deadline_partial": 21,
       "deadline_recreated": 1,
       "retry_caps": 0,
       "step_guard_verbs": 150,
@@ -339,9 +339,9 @@
     "File Grade Counts": {
       "blind": 1050,
       "blind (runtime defaults unread)": 101,
-      "bounded": 106,
+      "bounded": 105,
       "edge-aware": 0,
-      "partial": 9,
+      "partial": 10,
       "unexposed": 1966
     },
     "Grade": "partial",

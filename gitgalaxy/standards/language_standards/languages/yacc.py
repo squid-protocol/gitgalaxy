@@ -196,7 +196,7 @@ DEFINITION: dict[str, Any] = {
             # mid-line cannot be told from C by text and still counts.
             r"<<|>>|(?<![&'])&(?![&'])|(?<!')\^|(?<!')~"
             r"|[^ \t\n|'][ \t]*+\|(?![|'])"
-            r"|(?m:^[ \t]*+\|(?=[ \t]*+(?:[(~\d=]|[\w.]++(?:(?:->|\.)\w++)*+[ \t]*+(?:\)|\||<<|,)|\w++(?:->|\.)\w++)))"
+            r"|(?m:^[ \t]*+\|(?=[ \t]*+(?:[(~\d=]|\w++(?:(?:->|\.)\w++)*+[ \t]*+(?:\)|\||<<|,)|\w++(?:->|\.)\w++)))"
         ),
         "sync_locks": None,
         "immutability_locks": re.compile(r"\bconst\b"),

@@ -45,6 +45,8 @@ DEFINITION: dict[str, Any] = {
         r"|\bERRORLEVEL[ \t]+[0-9]",
         re.M | re.I,
     ),
+    # #12569: a script runs from its top, so its `call :label` lines there are calls too
+    "module_level_unit": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": re.compile(r"^[ \t]*call[ \t]+:?([A-Za-z_][\w.-]*)", re.I | re.M),

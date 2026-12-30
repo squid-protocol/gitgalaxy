@@ -1294,7 +1294,18 @@ DEFINITION: dict[str, Any] = {
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"^[ \t]*module\s+[A-Z][" + ID_CONTINUE + r".]*\s*\([^)]*\)\s*where", re.M),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(subscribe|onEvent|addEventListener|watch)\b"),
+        # #12201: a CALL, with an argument after it: not an import list, a signature or a top-level definition.
+        "listeners": re.compile(
+            r"(?<![\w'])(?!^[a-z][\w']{0,60}[^\n=]{0,120}[ \t]=(?!=))"
+            r"(?:subscribe|pSubscribe|psubscribe|onEvent|addEventListener|installHandler|setUncaughtExceptionHandler"
+            r"|watchDir|watchTree|watchDirChan|watchTreeChan|consumeMsgs"
+            r"|on(?:Widget|Button|Entry|Window|Application|Switch|ToggleButton|MenuItem|Adjustment|TextBuffer|ComboBox)[A-Z]\w{0,40})"
+            r"(?![\w'])(?=[ \t]{1,8}(?!::|=|<-|->)[\w\"($\[\\])"
+            # Setting a signal back to `Ignore` / `Default` hooks nothing up (as assigning null to a handler).
+            r"(?![ \t]{1,8}\w{1,30}[ \t]{1,8}(?:Ignore|Default)\b)"
+            r"|(?<![\w'])on[ \t]{1,4}[a-z][\w']{0,40}[ \t]{1,4}(?:#[a-z]\w{0,40}|[a-z]\w{0,40}(?:Activated|Clicked|Changed|Event))\b",
+            re.M,
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs) Safety Theater.
         "test_skip": re.compile(r"\b(ignore|pending|skip|xit|xdescribe)\b"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Haskell Specifics) ---

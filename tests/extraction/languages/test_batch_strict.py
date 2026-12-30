@@ -112,7 +112,9 @@ def test_called_subroutine_body_spans_internal_labels_and_stops_at_exit():
 def test_call_target_is_case_insensitive_and_needs_the_colon():
     assert [f["name"] for f in _units(_splice("call :SUB\nexit /b\n:sub\necho x\nexit /b\n"))] == ["sub"]
     # `call sub.bat` runs another script; it does not reach `:sub`.
-    assert _splice("call sub.bat\nexit /b\n:sub\necho x\n")["functions"] == []
+    other_script = _splice("call sub.bat\nexit /b\n:sub\necho x\n")
+    assert _units(other_script) == []
+    assert [f["calls_out_to"] for f in other_script["functions"]] == [["sub.bat"]]
 
 
 def test_a_script_with_no_call_has_no_units():

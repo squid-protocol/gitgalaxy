@@ -71,13 +71,13 @@ def test_the_slice_keeps_the_named_steps_statements_and_nothing_else():
     assert "IEFBR14" not in text and "IEBGENER" not in text
     assert text.startswith("//IEBSLICE JOB CLASS=A\n//UPD      EXEC PGM=IEBUPDTE,PARM='NEW'\n")
     assert "//             SPACE=(TRK,(1,1,1)),DCB=(RECFM=FB,LRECL=80)\n" in text
-    assert [s["program"] for s in steps] == list(ieb.PROGRAMS)
+    assert [s["program"] for s in steps] == ["IEBUPDTE", "IEBPTPCH", "IEBCOMPR"]
     assert steps[1]["dds"] == {"SYSPRINT": None, "SYSUT1": "MADE.UP.NOTES", "SYSUT2": None, "SYSIN": None}
     assert steps[0]["sysin"].split("\n")[0] == "./ ADD NAME=NOTE1,LIST=ALL"
 
 
-@pytest.mark.parametrize("name", ["OTHER", "SEED", "NOSUCH"])
-def test_a_step_that_is_not_one_of_the_three_utilities_is_refused(name):
+@pytest.mark.parametrize("name", ["SEED", "NOSUCH"])
+def test_a_step_that_is_not_a_modelled_utility_is_refused(name):
     with pytest.raises(Unsupported):
         ieb.slice_jcl(JCL, [name])
 

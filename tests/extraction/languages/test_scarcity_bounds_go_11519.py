@@ -108,6 +108,57 @@ func f() {
     assert extract_scarcity_bounds("go", code) == []
 
 
+_INTERVAL_STEMS = (
+    "poll",
+    "heartbeat",
+    "refresh",
+    "tick",
+    "sync",
+    "check",
+    "flush",
+    "update",
+    "scan",
+    "ping",
+    "keepalive",
+    "scrape",
+)
+
+
+@pytest.mark.parametrize("stem", _INTERVAL_STEMS)
+def test_go_interval_names_are_read_in_both_spellings_12580(stem):
+    pascal = f"{stem.capitalize()}Interval"
+    camel = f"{stem}Interval"
+    code = f"package w\nvar cfg = Config{{{pascal}: 30 * time.Second}}\n{camel} := 5 * time.Second\n"
+    rows = [(r["bound_kind"], r["construct"], r["unit"], r["line"]) for r in extract_scarcity_bounds("go", code)]
+    assert rows == [
+        ("interval", pascal, "time.Second", 2),
+        ("interval", camel, "time.Second", 3),
+    ]
+
+
+def test_go_keepalive_camel_variant_12580():
+    code = "package w\nvar a = Config{KeepAliveInterval: 10 * time.Second}\nkeepAliveInterval := 5 * time.Second\n"
+    rows = [(r["bound_kind"], r["construct"], r["line"]) for r in extract_scarcity_bounds("go", code)]
+    assert rows == [
+        ("interval", "KeepAliveInterval", 2),
+        ("interval", "keepAliveInterval", 3),
+    ]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "package w\nvar c = Cfg{TargetUpdateInterval: 10000}\n",
+        "package w\nvalCheckInterval := 1\n",
+        "package w\nif updateInterval == 5 {}\n",
+        'package w\n// UpdateInterval: 30 * time.Second\nvar s = "scanInterval := 5"\n',
+    ],
+    ids=["step_count", "epoch_share", "comparison", "comment_and_string"],
+)
+def test_go_interval_lookalikes_are_not_periods_12580(code):
+    assert extract_scarcity_bounds("go", code) == []
+
+
 @pytest.mark.parametrize(
     "payload",
     [

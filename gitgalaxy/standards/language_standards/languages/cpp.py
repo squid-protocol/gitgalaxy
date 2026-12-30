@@ -1249,8 +1249,26 @@ DEFINITION: dict[str, Any] = {
             r"|(?<!class )(?<!struct )\bRE2[ \t]+\w{1,60}[ \t]*[({]"
             r"|\bboost::(?:u32)?regex_(?:match|search|replace|split)\b|\b(?:regcomp|regexec)[ \t]*\(|" + _C_REGEX_CALLS
         ),
+        # #12205: the call, not the type name. The C library's time calls (a C++ file uses them too), std::chrono's clock reads,
+        # constructors, casts, parsing and zones, the stream manipulators, Boost.Date_Time and Hinnant's date. A bare
+        # `time()` / `clock()` is often a member of the class at hand, so it needs std:: / :: or the C argument form.
         "time_date_logic": re.compile(
-            r"\b(std::chrono::(?:system_clock|steady_clock|duration)|std::time_t|std::localtime)\b"
+            r"(?<![.>\w:])(?:std::|::)?(?:clock_gettime|gettimeofday|timespec_get|(?:local|gm)time(?:_r|_s)?|strftime|strptime"
+            r"|difftime|mktime|timegm|ctime(?:_r|_s)?|asctime(?:_r|_s)?)[ \t]*\("
+            r"|(?<![\w>:])(?:std::|::)(?:time|clock)[ \t]*\("
+            r"|(?<![.>\w:])time[ \t]*\([ \t]*(?:NULL|nullptr|0[ \t]*\)|&)"
+            r"|(?<=[=(,+\-/])[ \t]*clock[ \t]*\([ \t]*\)"
+            r"|\b(?:system_clock|steady_clock|high_resolution_clock|utc_clock|file_clock)::(?:now|from_time_t)[ \t]*\("
+            r"|\bchrono::(?:(?:nano|micro|milli)?seconds|minutes|hours|days|weeks|months|years|year_month_day|sys_days"
+            r"|sys_seconds|local_days|duration(?:<[^;(){}\n]{0,60}>)?|time_point(?:<[^;(){}\n]{0,60}>)?)[ \t]*[({]"
+            r"|\b(?:duration_cast|time_point_cast|clock_cast)[ \t]*<"
+            r"|\bchrono::(?:floor|ceil|round)[ \t]*<"
+            r"|\bchrono::(?:parse|from_stream|make_zoned)[ \t]*\("
+            r"|\b(?:locate_zone|current_zone)[ \t]*\(|\bzoned_time(?:<[^;(){}\n]{0,60}>)?[ \t]*[({]"
+            r"|\bstd::(?:get_time|put_time)[ \t]*\("
+            r"|\bboost::(?:posix_time|gregorian|local_time)::(?:\w{1,40}::)?\w{1,40}[ \t]*[({]"
+            r"|(?<![\w:])date::(?:make_zoned|make_time|parse|format|floor|year_month_day|sys_days|zoned_time)\b(?=[ \t]*[({<])"
+            r"|\bformat[ \t]*\([ \t]*\"[^\"\n]{0,60}\{[^}\"\n]{0,10}:%[YmdHMSFTRjbBaAzZ]"
         ),
         # #12170: call form, C's sockets, pipes, queues and shared memory, gRPC's channel, an Asio datagram send, Qt's local sockets and D-Bus, JNI calls.
         "ipc_rpc_bridges": re.compile(

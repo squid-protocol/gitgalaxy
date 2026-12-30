@@ -155,13 +155,16 @@ def test_a_nearer_zapp_yaml_governs_its_folder_alone(tmp_path):
     assert edges_of(repo, tmp_path) == {"apps/local/REC1.cpy"}
 
 
-def test_a_nearer_zapp_yaml_that_names_no_directory_does_not_hand_over_to_the_root_one(tmp_path):
+# the nearer declaration and no declaration are one scan each against one answer (#12575: two in one test passed 15 s on CI)
+@pytest.mark.parametrize("nearer", [True, False], ids=["nearer-names-no-directory", "no-declaration"])
+def test_a_nearer_zapp_yaml_that_names_no_directory_does_not_hand_over_to_the_root_one(tmp_path, nearer):
     """A multi-root sample names workspace folders (`cust`), not directories: the root's libraries must not apply."""
-    nearer = estate(tmp_path / "n", ["p/LIBP"], FILES)
-    write(nearer, "apps/zapp.yaml", cobol("cust", "trans"))
-    plain = estate(tmp_path / "d", ["p/LIBP"], FILES)
-    (plain / "zapp.yaml").unlink()  # the default resolver's answer, with no declaration at all
-    assert edges_of(nearer, tmp_path / "n") == edges_of(plain, tmp_path / "d")
+    repo = estate(tmp_path, ["p/LIBP"], FILES)
+    if nearer:
+        write(repo, "apps/zapp.yaml", cobol("cust", "trans"))
+    else:
+        (repo / "zapp.yaml").unlink()  # the default resolver's answer, with no declaration at all
+    assert edges_of(repo, tmp_path) == set()  # two members of one name: the default resolver draws neither
 
 
 NAMED_PROGRAM = PROGRAM.replace("COPY REC1.", "COPY REC1 IN MYLIB.")

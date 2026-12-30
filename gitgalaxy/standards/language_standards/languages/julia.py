@@ -368,7 +368,16 @@ DEFINITION: dict[str, Any] = {
             r"\bxor\(|<<|>>>?|(?<![|&])[ \t](?:&|\|)[ \t]|⊻|(?<![|&])[|&]=(?!=)"
             r"|(?:(?<=[=(,\[&|⊻])|(?<=[=(,\[&|⊻][ \t])|(?<=return[ \t]))~(?=[\w(])"
         ),
-        "sync_locks": re.compile(r"\b(?:ReentrantLock|SpinLock|Semaphore|Atomic|lock|unlock|trylock)\(|@lock\b"),
+        # #12170: calls, `@lock` and the `@atomic` family. Constructing a lock or an `Atomic`, or declaring an `@atomic`
+        # field, is no site (rulings 2026-12-26). `wait` / `notify` / `acquire` need the primitive's name.
+        "sync_locks": re.compile(
+            r"(?<!function )\b(?:lock|unlock|trylock)\(|@lock(?:_nofail)?\b|\bBase\.(?:acquire|release)\("
+            r"|(?<![\w.])(?:acquire|release)\((?=[ \t]*\w{0,30}[sS]em)"
+            r"|(?:(?<![\w.])|(?<=Base\.))(?<!function )(?:wait|notify)\("
+            r"(?=[ \t]*\w{0,30}(?:[cC]ond|[eE]vent|[lL]atch|[bB]arrier|[sS]ignal))"
+            r"|@atomic(?:swap|replace|once)?\b(?![ \t]+\w{1,60}::)"
+            r"|\batomic_(?:add|sub|and|or|nand|xor|max|min|xchg|cas|fence)(?:_heavy|_light)?!?\("
+        ),
         # `const` is the added lock, wherever it sits (`global const`, `@eval const`, a field of a mutable struct). A plain
         # `struct` is julia's default (C4) and `NamedTuple` is a type name (C3). `@const` and `:const` are not the keyword.
         "immutability_locks": re.compile(r"(?<![\w.:@$!])const[ \t]+(?=[^\s=,)\]])"),

@@ -286,7 +286,14 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:timer:(?:sleep|send_after|send_interval|apply_after|apply_interval|apply_repeatedly|exit_after|kill_after)|erlang:(?:send_after|start_timer))\("
         ),
         "bitwise_ops": re.compile(r"\b(?:band|bor|bxor|bnot|bsl|bsr)\b"),
-        "sync_locks": re.compile(r"\b(?:global:set_lock|global:trans|mnesia:(?:lock|transaction)|sys:suspend)\("),
+        # #12170: lock calls and the atomic operations of `atomics`, `counters` and ETS. `atomics:new` / `counters:new` only
+        # create (rulings 2026-12-26).
+        "sync_locks": re.compile(
+            r"\b(?:global:(?:set_lock|del_lock|trans)|sys:(?:suspend|resume)"
+            r"|mnesia:(?:lock|wlock|read_lock_table|write_lock_table|(?:sync_)?transaction|dirty_update_counter)"
+            r"|atomics:(?:add|add_get|sub|sub_get|get|put|exchange|compare_exchange)"
+            r"|counters:(?:add|sub|get|put)|ets:update_counter)\("
+        ),
         "immutability_locks": None,  # #11125 C4: erlang variables are single-assignment; `protected` is ETS's default access and `ets:setopts/2` changes `heir` only. Stated absence.
         "cleanup": re.compile(
             # #12170: port, socket and table releases, file removal, timer cancels (C6). A `terminate(` clause declares a teardown (C1), the

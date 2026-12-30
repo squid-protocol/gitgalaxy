@@ -400,7 +400,17 @@ DEFINITION: dict[str, Any] = {
         ),
         "bitwise_ops": re.compile(r"&&&|\|\|\||\^\^\^|~~~|<<<|>>>"),
         "sync_locks": re.compile(
-            r"\b(?:Monitor\.(?:Enter|Exit|TryEnter)|Mutex|SemaphoreSlim|ReaderWriterLockSlim|Interlocked\.[A-Z]\w*|SpinLock)\b"
+            # #12170: calls and the `lock` expression; a lock's type or construction is no site (rulings 2026-12-26). `.Wait` /
+            # `.Release` also belong to tasks and handles, so they need the primitive's name in the receiver.
+            r"\b(?:Monitor\.(?:Enter|Exit|TryEnter|Wait|Pulse|PulseAll)|Interlocked\.[A-Z]\w*|Volatile\.(?:Read|Write)"
+            r"|Thread\.(?:MemoryBarrier|VolatileRead|VolatileWrite)|WaitHandle\.(?:WaitAll|WaitAny|SignalAndWait))\b"
+            r"|\.(?:(?:Try)?Enter(?:Read|Write|UpgradeableRead)Lock|Exit(?:Read|Write|UpgradeableRead)Lock|ReleaseMutex"
+            r"|WaitOne|SignalAndWait)[ \t]*\("
+            # The receiver name ends with the primitive's word at a word or camel-case boundary (`dbLock`, not `clock`).
+            r"|(?:(?<![a-zA-Z])(?:sem|semaphore|mutex|lock|gate|throttle|latch|barrier|event|signal)"
+            r"|Sem|Semaphore|Mutex|Lock|Gate|Throttle|Latch|Barrier|Event|Signal)(?:Slim|_?[0-9]{1,3})?"
+            r"\.(?:Wait|WaitAsync|Release|Set|Reset|Signal|AddCount)[ \t]*\("
+            r"|[sS]pin\w{0,30}\.(?:Enter|TryEnter|Exit)[ \t]*\("
             r"|\block[ \t]*(?:\(|[" + ID_START + r"])"
         ),
         # immutability_locks: bindings are immutable by default (the ambient guarantee has no site); the explicit

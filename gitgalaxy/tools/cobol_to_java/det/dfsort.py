@@ -554,7 +554,8 @@ def parse_icetool_report(toolin: str) -> tuple[tuple[ToolOp, ...], str]:
         ):
             raise Refused(f"ICETOOL {' '.join(words)} (an operand outside the modelled form)")
         sources.add(named["FROM"])
-        ops.append(ToolOp(verb, named.get("TO") or named.get("LIST", ""), tuple(on), flags[0] if flags else ""))
+        to = next((v for k, v in named.items() if k != "FROM"), "")  # TO or LIST, per `wanted`
+        ops.append(ToolOp(verb, to, tuple(on), flags[0] if flags else ""))
     if len(sources) != 1:
         raise Refused(f"ICETOOL operators over {len(sources)} input DDs (one)")
     indd = sources.pop()

@@ -3,9 +3,13 @@
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests/tools"))
+
+import equivalence_forged_spring as efs  # noqa: E402
 
 from gitgalaxy.tools.cobol_to_java.det import dfsort  # noqa: E402
 
@@ -42,3 +46,30 @@ def test_the_job_case_runs_the_ieb_steps_on_the_sorts_output():
     assert ieb["ieb"]["steps"] == ["UPD040", "PCH050", "CMP060"]
     assert ieb["inputs"] == {"PROD.BDLD.XREFIN": "bdld-ut3-xrefin.txt"}
     assert ieb["feeds"] == {"PROD.BDLD.XREFFLG": {"step": sort["case"], "dd": "SORTOUT"}}
+
+
+def test_the_forged_spec_runs_the_job_cases_steps():
+    """The S3 spec (#12139) claims the same JCL steps as the job case, and their outputs, from one seeded XREFIN."""
+    spec = json.loads((JOBS / "estate-job-bdldut3.forged.json").read_text(encoding="utf-8"))
+    job = json.loads((JOBS / "estate-job-bdldut3.json").read_text(encoding="utf-8"))
+    assert spec["case"] == "estate-job-bdldut3" and spec["forge_utility_jobs"] == [job["job"]]
+    assert [s["case"] for s in spec["steps"]] == [s["case"] for s in job["steps"]]
+    assert spec["steps"][-1]["jcl_steps"] == job["steps"][-1]["ieb"]["steps"]
+    assert spec["datasets"]["PROD.BDLD.XREFIN"]["seed"].endswith("/bdld-ut3-xrefin.txt")
+
+
+def test_each_jcl_step_of_an_ieb_case_step_is_held_to_its_own_return_code():
+    """One case step, three JCL steps, three codes: the Spring run is compared with each (IEBCOMPR ends RC 8)."""
+    spec = {"steps": [{"case": "ieb", "job": "J", "jcl_steps": ["UPD", "CMP"]}]}
+    report = {"steps": [{"case": "ieb", "return_code": {"assumed": [0, 8]}}]}
+    per_step = efs.step_rcs(spec, report)
+    assert per_step == {("ieb", "UPD"): 0, ("ieb", "CMP"): 8}
+    forge = SimpleNamespace(jobs=[SimpleNamespace(job="J", forged=True, kind="utility", reason="", steps=[])])
+
+    def statuses(cmp_code):
+        jr = {"status": "COMPLETED", "steps": {"UPD": ("RC=0", None), "CMP": (cmp_code, None)}}
+        (row,) = efs.compare_run(forge, spec, {}, {"ieb"}, {m: {"J": jr} for m in ("strict", "skip")}, per_step)
+        return {m: r["status"] for m, r in row["modes"].items()}
+
+    assert statuses("RC=8") == {"strict": "equal", "skip": "equal"}
+    assert statuses("RC=0") == {"strict": "differs", "skip": "differs"}

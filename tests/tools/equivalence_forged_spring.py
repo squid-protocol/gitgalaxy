@@ -684,15 +684,37 @@ def _not_run(forge, job, jcl_step: str) -> str | None:
     return None
 
 
-def compare_run(forge, spec: dict, rcs: dict, ran: set[str], run: dict) -> list[dict]:
+def step_rcs(spec: dict, report: dict) -> dict[tuple[str, str], int]:
+    """(case step, JCL step) -> the code of each JCL step of an `ieb` case step (#12139): the model's list, one per
+    `jcl_steps` entry. `chain_rcs` holds no single answer for such a step, and unchecked codes would prove nothing."""
+    codes = {
+        s["case"]: s["return_code"]["assumed"]
+        for s in report.get("steps") or []
+        if isinstance(s.get("return_code"), dict) and isinstance(s["return_code"].get("assumed"), list)
+    }
+    return {
+        (m["case"], j): rc
+        for m in spec["steps"]
+        if m["case"] in codes
+        for j, rc in zip(m["jcl_steps"], codes[m["case"]], strict=True)
+    }
+
+
+def compare_run(
+    forge, spec: dict, rcs: dict, ran: set[str], run: dict, per_step: dict[tuple[str, str], int] | None = None
+) -> list[dict]:
     """Per case step, what each Spring run did against what the chain did. `rcs` is `chain_rcs(report)`, `ran` the
-    case steps IBM reached."""
+    case steps IBM reached, `per_step` is `step_rcs(spec, report)`."""
     kinds = {j.job: j for j in forge.jobs}
     rows = []
     for m in spec["steps"]:
         cname = m["case"]
         job = kinds[m["job"]]
-        want = f"RC={rcs[cname]}" if cname in ran and rcs.get(cname) is not None else None
+        wants = {
+            j: f"RC={rc}"
+            for j in m["jcl_steps"]
+            if cname in ran and (rc := (per_step or {}).get((cname, j), rcs.get(cname))) is not None
+        }
         row = {"case": cname, "job": m["job"], "jcl_steps": m["jcl_steps"], "kind": _kind(job), "modes": {}}
         for mode in ("strict", "skip"):
             issues: list[str] = []
@@ -715,7 +737,7 @@ def compare_run(forge, spec: dict, rcs: dict, ran: set[str], run: dict) -> list[
                 elif mode == "skip" and (why := _not_run(forge, job, j)):
                     # skip-unimplemented returns 0 for a step the forge cannot run: never an RC the chain's answer matches
                     issues.append(f"{j}: not run, skip-unimplemented returned {code}: {why}")
-                elif want is not None and code != want:
+                elif (want := wants.get(j)) is not None and code != want:
                     issues.append(f"{j}: forged {code}, chain {want}")
             row["modes"][mode] = {
                 "status": "differs" if issues else "equal", "issues": issues, "got": got, "job": jr["status"],
@@ -830,7 +852,7 @@ def scan_and_run(
                          submitted=tuple(spec.get("submitted", ())))  # fmt: skip
         if run is None:
             return None
-        rows = compare_run(forge, spec, rcs, ran, run)
+        rows = compare_run(forge, spec, rcs, ran, run, step_rcs(spec, report))
         return {
             "rows": rows,
             "datasets": compare_datasets(spec, report, run, chain)

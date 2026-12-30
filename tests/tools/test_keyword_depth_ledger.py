@@ -226,3 +226,18 @@ def test_the_svg_matrix_marks_only_rated_cells_nobody_has_scored():
 
 def test_an_unsure_cell_is_not_shown():
     assert kdl.shown_ratings(_predictions()) == {"r": {"io": ("likely bad", 0.9)}, "perl": {"io": ("likely good", 0.1)}}
+
+
+def test_each_core_memory_alloc_inventory_answers_every_taxonomy_group():
+    # #12208 (V1, V2): a group with no form in a language needs its reason, and no inventory names an unknown group.
+    core = ["python", "javascript", "java", "go", "rust", "csharp", "cpp", "ruby", "php", "kotlin", "swift", "c"]
+    data = kdl.all_cells()
+    ledger = data["ledgers"]["memory_alloc"]
+    groups = set(ledger["taxonomy"]["groups"])
+    assert set(core) <= set(ledger["cells"])
+    for lang in core:
+        inventory = ledger["cells"][lang]["attest"]["inventory"]
+        forms, absent = inventory["forms"], inventory.get("not_applicable", {})
+        assert set(forms) | set(absent) == groups and not set(forms) & set(absent), lang
+        assert all(forms.values()) and all(absent.values()), lang
+        assert kdl.level_of(data, "memory_alloc", lang) == (4, 4), lang

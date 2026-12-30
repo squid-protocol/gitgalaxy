@@ -22,6 +22,8 @@ from .._shared_patterns import (
 from .python import (
     _PY_BYTES_TEXT,
     _PY_CONCURRENCY,
+    _PY_EXC_HANDLER,
+    _PY_NONFINITE,
     _PY_OPT_OUTS,
     _PY_PROCESS_TYPES,
     _PY_RAW_SUPPRESSIONS,
@@ -177,6 +179,11 @@ DEFINITION: dict[str, Any] = {
         # #9625: `finally` is owned by `cleanup` (python twin); `try` counts once.
         "safety": re.compile(
             r"\b(try|assert|machine\.WDT|isinstance|issubclass|hasattr|alloc_emergency_exception_buf)\b|\bexcept\s+(?!(?:Base)?Exception\b)[A-Za-z_]\w*"
+            # #12186: the python twin's non-finite checks and asyncio loop handler.
+            + "|"
+            + _PY_NONFINITE
+            + "|"
+            + _PY_EXC_HANDLER
         ),
         # 7. safety_bypasses (Unsafe Constructs: swallowed errors, wildcard imports, blocking sleeps)
         # Bare excepts and blocking the event loop (detrimental in embedded async).

@@ -553,6 +553,12 @@ DEFINITION: dict[str, Any] = {
             # `Validate.*`, Spring's `Assert.notNull`...) and an installed uncaught-exception handler (a failure handler).
             r"\b(try\b(?![ \t\n]*\()|catch|assert|Objects\.requireNonNull|instanceof)\b|@(Valid|Validated|NotNull|NonNull|NotBlank)\b"
             r"|\.[ \t]*(?:orElse|orElseGet|getOrDefault|setDefaultUncaughtExceptionHandler|setUncaughtExceptionHandler)[ \t]*\("
+            # #12186: the future's recovery arm, `orElseThrow(supplier)` (the no-argument one is safety_bypasses'), the
+            # overflow-checked arithmetic and the non-finite checks.
+            r"|\.[ \t]*exceptionally(?:Compose)?(?:Async)?[ \t]*\("
+            r"|\.[ \t]*orElseThrow[ \t]*\((?![ \t\n]{0,40}\))"
+            r"|\b(?:Strict)?Math\.(?:add|subtract|multiply|increment|decrement|negate|toInt|abs|divide|floorDiv|ceilDiv|pow)Exact[ \t]*\("
+            r"|\b(?:Double|Float)(?:\.|::)(?:isNaN|isInfinite|isFinite)\b"
             # #9950: `java.util.Objects`' whole validation / fallback vocabulary beside `requireNonNull`: the fallback forms `requireNonNullElse(Get)` and the
             # bounds checks `checkIndex`, `checkFromToIndex`, `checkFromIndexSize`. `Map.getOrDefault` above is the Map's own fallback read.
             r"|\bObjects\.(?:requireNonNullElse(?:Get)?|check(?:Index|FromToIndex|FromIndexSize))[ \t]*\("

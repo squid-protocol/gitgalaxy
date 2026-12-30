@@ -18,7 +18,7 @@
       "interruptible_functions": 14248,
       "lock_holder_functions": 329,
       "lock_holders_by_confidence": {
-        "non_acquiring_excluded": 413,
+        "non_acquiring_excluded": 421,
         "paired_linear": 79,
         "scoped": 96,
         "unresolved": 154

@@ -270,8 +270,11 @@ DEFINITION: dict[str, Any] = {
         ),
         "bitwise_ops": re.compile(r"\b(?:land|lor|lxor|lnot|lsl|lsr|asr)\b"),
         "sync_locks": re.compile(
-            r"\b(?:Mutex\.(?:lock|unlock|protect|try_lock)|Condition\.(?:wait|signal|broadcast)|Semaphore\.\w+"
-            r"|Lwt_mutex\.\w+|Eio\.Mutex\.\w+)\b"
+            # #12202: mutex, condition, semaphore and atomic operations of the stdlib, Lwt and Eio. `.create` / `.make` build one, no site.
+            r"\b(?:Mutex\.(?:lock|unlock|protect|try_lock|use_rw|use_ro)|Condition\.(?:wait|signal|broadcast|await(?:_no_mutex)?|loop_no_mutex)"
+            r"|Semaphore\.(?:(?:Counting|Binary)\.)?(?:acquire|release|try_acquire)"
+            r"|Atomic\.(?:get|set|exchange|compare_and_set|fetch_and_add|incr|decr)"
+            r"|Lwt_mutex\.(?:lock|unlock|with_lock)|Lwt_condition\.(?:wait|signal|broadcast(?:_exn)?))\b"
         ),
         "immutability_locks": None,  # #11125 C4: ocaml bindings, records and strings are immutable by default (`mutable` / `ref` / `Bytes` opt in); `private` restricts construction and `Bytes.to_string` is a copy. Stated absence.
         "cleanup": re.compile(

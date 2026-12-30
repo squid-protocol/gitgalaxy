@@ -84,6 +84,7 @@ from gitgalaxy.core.python_outside_receivers import (
     multi_target_names,
     tuple_bindings,
 )
+from gitgalaxy.core.reachability_facts import stamp_reachability
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     DartIndex,
@@ -337,6 +338,8 @@ class FunctionNode(TypedDict, total=False):
     # `doc`-rule match -- NOT the `docstring` field (D3).
     is_public: bool
     is_documented: bool
+    # #12569: how the unit is reached when no call names it (core/reachability_facts.py), unset when nothing says so.
+    reached_by: str
     # Any explanatory comment block directly above the unit (Doxygen or plain);
     # not a score input -- see _has_header_comment.
     has_header_comment: bool
@@ -9181,6 +9184,16 @@ class StructuralExtractor:
                 )
                 if self.primary_lang_id == "cobol" and functions
                 else set()
+            )
+
+            # #12569: what reaches a unit without a call, for the repo-wide dead-code pass.
+            stamp_reachability(
+                self.primary_lang_id,
+                code_stream,
+                functions,
+                lambda: self._build_brace_safe_stream(code_stream, self.primary_lang_id),
+                cobol_entry_starts,
+                _COBOL_UNIT_END_RE,
             )
 
             for func in functions:

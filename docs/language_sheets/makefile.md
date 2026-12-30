@@ -7,7 +7,7 @@ Context: unclassified
 | stat | value | sample | method | against | source |
 |---|---|---|---|---|---|
 | Detection | 100% recall / 100% precision | 4 files | corpus-label | labelled language-crucible files | `tests/detection_accuracy_baseline.json` |
-| Functions | 42.9% recall / 100% precision | 28 functions | tree-sitter | tree-sitter functions on language-crucible | `tests/tree_sitter_accuracy_baseline_makefile.json` |
+| Functions | 100% recall / 100% precision | 68 functions | tree-sitter | tree-sitter functions on language-crucible | `tests/tree_sitter_accuracy_baseline_makefile.json` |
 | Call links | not measured | | | | |
 | Imports | 100% precision / 100% recall | 106 imports | tree-sitter | import statements in hathach/tinyusb | `tests/import_graph_accuracy_baseline.json` |
 | Keywords | decoy test only (30) |  | decoy-test |  | `tests/family_validity_baseline.json` |

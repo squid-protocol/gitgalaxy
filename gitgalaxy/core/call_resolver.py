@@ -2627,6 +2627,7 @@ class _File:
         "pkg",
         "prepends",
         "rust",
+        "rust_impls",
         "shadowed",
         "singleton",
         "super_lineage",
@@ -2659,6 +2660,8 @@ class _File:
         self.includes = includes
         # #8161 (R4): the crate's module tree, for a Rust caller
         self.rust: _RustTree | None = None
+        # #11127: type key -> the traits it implements, `*` the blanket impls (shared, repo-wide)
+        self.rust_impls: dict[str, set[str]] = {}
         # #8161 (X3): class name key -> the files defining a class of that name (shared, repo-wide)
         self.class_files: dict[str, set[str]] = {}
         # #3788: a namespace alias (`import * as ns from "x"`) -> the files `ns.f()` may reach
@@ -2892,6 +2895,7 @@ def _ladder(cset: _Set, caller: _File, visible_only: bool, cache: _Cache) -> tup
 # #11127: the alias-key prefix of a Swift `extension X: P` (network_risk_sensor.SWIFT_CONFORMANCE_PREFIX)
 _SWIFT_CONFORMANCE_PREFIX = "extension conforms "
 _SWIFT_TYPE_PREFIX = "swift type "  # network_risk_sensor.SWIFT_TYPE_PREFIX
+_RUST_IMPL_PREFIX = "impl trait "  # network_risk_sensor.RUST_IMPL_PREFIX
 # #8161 (G3): the alias-key prefix of a Go dot import (network_risk_sensor.GO_DOT_IMPORT_PREFIX)
 _GO_DOT_IMPORT_PREFIX = ". "
 # #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
@@ -3389,7 +3393,30 @@ _RUST_PRIMITIVE_STD_NAMES = frozenset(
 )
 
 
-def _rust_primitive_method(bucket: _Bucket, lang: str, segs: list[str], owned: Any) -> _Definition | None:
+def _rust_impls(parsed_files: list[dict[str, Any]]) -> dict[str, set[str]]:
+    """#11127: type key -> the traits some `impl` in the repo implements for it (`*`: every type)."""
+    out: dict[str, set[str]] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "rust":
+            continue
+        for key, trait in (f.get("namespace_imports") or {}).items():
+            if key.startswith(_RUST_IMPL_PREFIX):
+                ty = key[len(_RUST_IMPL_PREFIX) :].partition(" ")[0]
+                out.setdefault(ty if ty == "*" else _key(ty, "rust"), set()).add(_key(trait, "rust"))
+    return out
+
+
+def _rust_trait_method(caller: _File, owner_key: str, owned: Any) -> _Definition | None:
+    """#11127: the body a type gets from a trait it implements (a default, or a blanket impl's), when it has no
+    method of its own; None when two of its traits have one (Rust then needs the trait named)."""
+    traits = caller.rust_impls.get(owner_key, set()) | caller.rust_impls.get("*", set())
+    found = [d for t in sorted(traits) if (d := owned(t)) is not None]
+    return found[0] if len(found) == 1 else None
+
+
+def _rust_primitive_method(
+    bucket: _Bucket, lang: str, segs: list[str], owned: Any, default: Callable[[str], _Definition | None]
+) -> _Definition | None:
     """#11127: the repo's `impl .. for <primitive>` method a path on a primitive names, or the trait's own body
     when the path names the trait (`<u32 as Go>::hello`, a default `u32` does not override); else None."""
     trait = segs[0] if len(segs) == 3 and segs[1] == "as" else None
@@ -3398,7 +3425,7 @@ def _rust_primitive_method(bucket: _Bucket, lang: str, segs: list[str], owned: A
     declared = owned(_key(trait, lang)) if trait else None
     if declared is None and bucket.defs and _leaf(bucket.defs[0].name)[0] in _RUST_PRIMITIVE_STD_NAMES:
         return None
-    return owned(_key(segs[-1], lang)) or declared
+    return owned(_key(segs[-1], lang)) or declared or default(_key(segs[-1], lang))
 
 
 def _rust_path(bucket: _Bucket, caller: _File, path: str, owned: Any, cache: _Cache) -> tuple[str, _Definition | None]:
@@ -3417,8 +3444,10 @@ def _rust_path(bucket: _Bucket, caller: _File, path: str, owned: Any, cache: _Ca
         if d is None and "as" in segs[1:-1]:
             # #11127: `<Pump as Go>::f` of a default `f` written in `trait Go`
             d = owned(_key(segs[segs.index("as", 1) - 1], caller.lang))
+        if d is None:
+            d = _rust_trait_method(caller, _key(last, caller.lang), owned)  # #11127: `Pump::f` of a trait default
         return ("qualified", d) if d is not None else ("none", None)
-    d = _rust_primitive_method(bucket, caller.lang, segs, owned)
+    d = _rust_primitive_method(bucket, caller.lang, segs, owned, lambda k: _rust_trait_method(caller, k, owned))
     if d is not None:
         return "qualified", d
     up = 0
@@ -3567,10 +3596,16 @@ def _resolve_one(
     if qualifier is not None and qualifier.startswith("!"):
         return "none", None  # #5634: a macro invocation `name!(..)` is never a call of a function `name`
 
-    if caller.lang == "rust" and qualifier == "str" and "str" not in (typed or {}):
-        d = owned("str")  # #11127: `"s".f()` is a repo `impl .. for str`, else as unknown as any expression
+    if caller.lang == "rust" and qualifier in _RUST_PRIMITIVES and qualifier not in (typed or {}):
+        # #11127: `"s".f()`, `1u32.f()` reach a repo `impl .. for <primitive>` or a trait default. A string's else
+        # stays as unknown as any expression (a `Deref` chain); a number, `bool` or `char` reaches nothing else
+        d = owned(qualifier)
+        if d is None and bucket.defs and _leaf(bucket.defs[0].name)[0] not in _RUST_PRIMITIVE_STD_NAMES:
+            d = _rust_trait_method(caller, qualifier, owned)
         if d is not None:
             return "typed", d
+        if qualifier != "str":
+            return "none", None
         qualifier = "<expr>"
 
     if qualifier == VARIABLE_QUALIFIER:
@@ -3669,6 +3704,8 @@ def _resolve_one(
         hit = walk(lineage)
         if hit is not None:
             return hit
+        if caller.lang == "rust" and lineage and (d := _rust_trait_method(caller, lineage[0], owned)) is not None:
+            return "class", d
         if caller.lang == "java" and external_base:
             # #10711: Java's `this.m()` is an own or inherited member; with a library base that is the library's
             return "none", None
@@ -3708,6 +3745,8 @@ def _resolve_one(
                 d = next((m for m in by_owner.get(owner_key, ()) if m.shape != C_STATIC_SHAPE), None)
                 if d is None:
                     return "none", None  # #11127: an instance never calls a type method: the type is not this repo's
+            if d is None and caller.lang == "rust":
+                d = _rust_trait_method(caller, owner_key, owned)
             if d is not None:
                 return "typed", d
         if caller.lang == "java":
@@ -4635,6 +4674,7 @@ def resolve_calls(
     go_packages = _go_package_files(parsed_files)
     rust_paths = {str(f.get("path", "")) for f in parsed_files if str(f.get("lang_id", "")).lower() == "rust"}
     rust_tree = _RustTree(rust_paths, imports) if rust_paths else None
+    rust_impls = _rust_impls(parsed_files)
     c_sources = _c_sources_by_stem(parsed_files)
     class_files: dict[str, set[str]] = {}
     for (_g, key), b in index.items():
@@ -4746,7 +4786,7 @@ def resolve_calls(
                 {a: _alias_scope(t, imports, star_exports) for a, t in file_aliases.items()},
             )
         if lang == "rust":
-            caller.rust = rust_tree
+            caller.rust, caller.rust_impls = rust_tree, rust_impls
         if lang == "ada":
             caller.ada_units, caller.includes = ada_units, ada_units.visible(src_path)
         caller.class_files = class_files

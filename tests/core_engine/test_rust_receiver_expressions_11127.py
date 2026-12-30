@@ -2,6 +2,7 @@
 
 import pytest
 
+from gitgalaxy.core.detector import rust_trait_impls
 from gitgalaxy.core.receiver_types import file_field_types, receiver_types, rust_receiver
 from gitgalaxy.core.return_types import extract_return_type
 
@@ -350,3 +351,32 @@ def test_method_straight_off_unwrap_err():
     unit = "fn go(r: Result<Pump, Fault>) { r.unwrap_err().run(); }"
     receiver = rust_receiver(unit, unit.rindex("run"), unit, _ERROR_FIELDS)
     assert receiver_types("rust", unit, [receiver], _ERROR_FIELDS).get(receiver) == "Fault"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("1u32.run();", "u32"),
+        ("1_000_i64.run();", "i64"),
+        ("1.0f32.run();", "f32"),
+        ("0xffu8.run();", "u8"),
+        ("(1u32).run();", "u32"),
+        ("(true).run();", "bool"),
+        ("(-1i64).run();", "i64"),
+        ("f(1u32).run();", None),  # a call's arguments, not a parenthesised literal
+        ("1.run();", None),  # no suffix: the type is inferred
+        ("x1u32.run();", None),  # a name
+        ("t.0.run();", None),  # a tuple field
+    ],
+)
+def test_rust_literal_receiver(text, expected):
+    unit = "fn go() {\n    " + text
+    assert rust_receiver(unit, unit.rindex("run"), unit) == expected
+
+
+def test_rust_trait_impls_includes_empty_bodies_and_blanket_impls():
+    src = (
+        "impl Go for Pump {}\nimpl<T> Named for T {}\nimpl<'a> Go for u32 {\n    fn run(&self) {}\n}\n"
+        "impl std::fmt::Display for Pump {}\nimpl Pump {}\n"
+    )
+    assert sorted(rust_trait_impls(src)) == [("*", "Named"), ("Pump", "Go"), ("u32", "Go")]

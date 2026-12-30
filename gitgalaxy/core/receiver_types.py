@@ -626,10 +626,26 @@ def _rust_element(
     return None
 
 
+# #11127: a literal whose type is written in it. An unsuffixed number's is not (`{integer}`), so it is left out
+_RS_LITERAL_END = re.compile(
+    r"(?<![\w.'])(?:"
+    r"(?:0x[0-9a-fA-F_]{1,32}+(?P<hex>u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize)"
+    r"|(?:0[ob])?+[0-9][0-9_]{0,32}+(?:\.[0-9][0-9_]{0,32}+)?+(?:[eE][+-]?[0-9]{1,4}+)?+_?+"
+    r"(?P<num>u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64))"
+    r"|(?P<bool>true|false))\Z"
+)
+
+
+def _rust_literal_type(m: re.Match[str]) -> str:
+    if suffix := m.group("hex") or m.group("num"):
+        return suffix
+    return "bool"
+
+
 def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None = None) -> str | None:
     """A name for the Rust receiver that is an expression, before the method name at `pos`, or None.
 
-    `(*p).f(` / `(&p).f(` is `p`; `"s".f(` is `str`; `xs[i].f(` and `xs.first().unwrap().f(` are `xs[]`, only
+    `(*p).f(` / `(&p).f(` is `p`; `"s".f(` is `str`; `1u32.f(` and `(true).f(` are their primitive type; `xs[i].f(` and `xs.first().unwrap().f(` are `xs[]`, only
     when the elements of `xs` (or of the field `self.xs`, from `fields`) are typed.
     """
     j = pos
@@ -658,6 +674,8 @@ def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None =
         while k > 0 and (text[k - 1].isalnum() or text[k - 1] == "_") and start - k < 4:
             k -= 1
         return "str" if start >= 0 and text[k:start] in ("", "r") else None  # `b"..."` is bytes, not `str`
+    if literal := _RS_LITERAL_END.search(text, max(0, j - 48), j):
+        return _rust_literal_type(literal)
     if closer not in (")", "]"):
         return None
     opener = "(" if closer == ")" else "["
@@ -670,6 +688,10 @@ def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None =
         return None
     inner = text[p + 1 : j - 1]
     head = text[max(0, p - 80) : p]
+    if closer == ")" and (literal := _RS_LITERAL_END.search(inner.strip(" \t\r\n-"))) and literal.start() == 0:
+        before = head.rstrip()
+        if not (before and (before[-1].isalnum() or before[-1] in "_)]!?>")):
+            return _rust_literal_type(literal)  # `(1u32).f(`, not a call's argument `g(1u32).f(`
     if closer == "]":
         if ".." in inner:
             return None  # a range index is a slice, not an element

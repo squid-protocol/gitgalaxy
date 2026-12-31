@@ -57610,8 +57610,7 @@
   "form": "strconv.Atoi text parsing",
   "expected": 1,
   "code": "port, err := strconv.Atoi(portStr)",
-  "ruling": "owner ruling 2026-12-28 (#12170): a conversion call is an explicit cast (Owner Q1); strconv.Atoi text-to-number is named a site by the 2026-12-27 ruling",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): a conversion call is an explicit cast (Owner Q1); strconv.Atoi text-to-number is named a site by the 2026-12-27 ruling"
  },
  {
   "id": "go-explicit_casts-first-09",
@@ -58045,8 +58044,7 @@
   "group": "conversion",
   "form": "to_f numeric conversion",
   "expected": 1,
-  "code": "rate = completed_jobs.to_f / total_jobs",
-  "xfail": true
+  "code": "rate = completed_jobs.to_f / total_jobs"
  },
  {
   "id": "ruby-explicit_casts-first-02",
@@ -58056,8 +58054,7 @@
   "group": "conversion",
   "form": "to_i truncation conversion",
   "expected": 1,
-  "code": "whole_ms = duration_ms.to_i",
-  "xfail": true
+  "code": "whole_ms = duration_ms.to_i"
  },
  {
   "id": "ruby-explicit_casts-first-03",
@@ -58067,8 +58064,7 @@
   "group": "conversion",
   "form": "to_sym symbol conversion",
   "expected": 1,
-  "code": "metric_key = event_name.to_sym",
-  "xfail": true
+  "code": "metric_key = event_name.to_sym"
  },
  {
   "id": "ruby-explicit_casts-first-04",
@@ -58078,8 +58074,7 @@
   "group": "conversion",
   "form": "to_a array conversion",
   "expected": 1,
-  "code": "ids = active_set.to_a",
-  "xfail": true
+  "code": "ids = active_set.to_a"
  },
  {
   "id": "ruby-explicit_casts-first-05",
@@ -58089,8 +58084,7 @@
   "group": "conversion",
   "form": "to_h hash conversion",
   "expected": 1,
-  "code": "headers = raw_pairs.to_h",
-  "xfail": true
+  "code": "headers = raw_pairs.to_h"
  },
  {
   "id": "ruby-explicit_casts-first-06",
@@ -58210,8 +58204,7 @@
   "group": "conversion",
   "form": "intval conversion call",
   "expected": 1,
-  "code": "$slots = intval($rawRatio);",
-  "xfail": true
+  "code": "$slots = intval($rawRatio);"
  },
  {
   "id": "php-explicit_casts-first-06",
@@ -58221,8 +58214,7 @@
   "group": "conversion",
   "form": "boolval conversion call",
   "expected": 1,
-  "code": "$active = boolval($stateCode);",
-  "xfail": true
+  "code": "$active = boolval($stateCode);"
  },
  {
   "id": "php-explicit_casts-first-07",
@@ -58333,8 +58325,7 @@
   "group": "conversion",
   "form": "toBigDecimal numeric conversion",
   "expected": 1,
-  "code": "val amount = rawDouble.toBigDecimal()",
-  "xfail": true
+  "code": "val amount = rawDouble.toBigDecimal()"
  },
  {
   "id": "kotlin-explicit_casts-first-07",
@@ -58344,8 +58335,7 @@
   "group": "conversion",
   "form": "toTypedArray collection conversion",
   "expected": 1,
-  "code": "val argsArray = argList.toTypedArray()",
-  "xfail": true
+  "code": "val argsArray = argList.toTypedArray()"
  },
  {
   "id": "kotlin-explicit_casts-first-08",
@@ -58466,8 +58456,7 @@
   "group": "conversion",
   "form": "truncatingIfNeeded bit conversion",
   "expected": 1,
-  "code": "let lowByte = UInt8(truncatingIfNeeded: checksum)",
-  "xfail": true
+  "code": "let lowByte = UInt8(truncatingIfNeeded: checksum)"
  },
  {
   "id": "swift-explicit_casts-first-08",
@@ -58477,8 +58466,7 @@
   "group": "conversion",
   "form": "numericCast generic conversion",
   "expected": 1,
-  "code": "let offset: Int = numericCast(rawHeaderLen)",
-  "xfail": true
+  "code": "let offset: Int = numericCast(rawHeaderLen)"
  },
  {
   "id": "swift-explicit_casts-first-09",
@@ -58488,8 +58476,7 @@
   "group": "conversion",
   "form": "Array sequence conversion",
   "expected": 1,
-  "code": "let items = Array(activeKeys)",
-  "xfail": true
+  "code": "let items = Array(activeKeys)"
  },
  {
   "id": "swift-explicit_casts-first-10",
@@ -58519,8 +58506,7 @@
   "group": "formatting",
   "form": "String(format:) formatting",
   "expected": 0,
-  "code": "let code = String(format: \"%04d\", batchNumber)",
-  "xfail": true
+  "code": "let code = String(format: \"%04d\", batchNumber)"
  },
  {
   "id": "swift-explicit_casts-first-13",
@@ -58530,8 +58516,7 @@
   "group": "check",
   "form": "is type check",
   "expected": 0,
-  "code": "let isError = response is FailureResponse",
-  "xfail": true
+  "code": "let isError = response is FailureResponse"
  },
  {
   "id": "python-time_date_logic-first-01",

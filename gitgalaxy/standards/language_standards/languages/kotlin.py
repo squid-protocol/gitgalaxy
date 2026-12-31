@@ -691,11 +691,19 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             # #11123: the match starts at `as`, so a cast written inside a string is dropped by the literal filter (a line-start
             # match began in code). #9425: the `as` of `import a.b.Bar as Baz` is an alias; `_scope_filters` drops it.
-            r"\bas\??\s+["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)\(\)"
+            r"\bas\??\s+[" + CAPITAL + r"][" + ID_CONTINUE + r"]*"
+            # #12203: the stdlib `to*` conversions, numbers, text and collections (`toByteArray` is below), called or referenced
+            r"|(?:\.|(?<=\w)::)to(?:(?:Int|Long|Short|Byte|Double|Float|UInt|ULong|UShort|UByte|BigInteger|BigDecimal)(?:OrNull)?"
+            r"|Boolean(?:Strict(?:OrNull)?)?|String|Char|Regex|Pattern|Path|File|Pair|Collection|TypedArray"
+            r"|(?:Boolean|Char|Short|Int|Long|Float|Double|UByte|UShort|UInt|ULong)Array"
+            r"|(?:Mutable|Hash)?(?:List|Set|Map)|Sorted(?:Set|Map))\b"
+            # #12203: text to an enum
+            r"|(?<![\w.])enumValueOf[ \t]*(?:<[^<>\n]{0,80}>[ \t]*)?\("
+            r"|\b[A-Z]\w{0,80}\.valueOf[ \t]*\("
+            # #12203: a collection copy constructor: an argument that is not a capacity or a comparator
+            r"|(?<![\w.])(?<!class )(?:ArrayList|LinkedList|ArrayDeque|HashSet|LinkedHashSet|TreeSet|HashMap|LinkedHashMap"
+            r"|TreeMap|ConcurrentHashMap|CopyOnWriteArrayList)[ \t]*(?:<[^()\n]{0,80}>[ \t]*)?\([ \t]*(?![ \t\d){\n])"
+            r"(?![\w.]{0,60}(?:[sS]ize|[cC]apacity|[cC]ount|[cC]omparator)\b|compare)"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![sS]tream)(?<!\bbaos)(?<!\bbos)(?<!\bout)(?<!\bos)(?<!utput)(?<!uffer)(?<!Writer)(?<!Array)(?<![uU][uU][iI][dD])(?<![cC]hannel)(?<![cC]hannel\(\))(?<!Stream\(\))(?<!\bbody)(?<!\bbody\?)(?<!\bit)(?<!\bthis)\.toByteArray\(\)(?![ \t]*[:={])|\.toByteArray\([ \t]*"
             + CHARSET

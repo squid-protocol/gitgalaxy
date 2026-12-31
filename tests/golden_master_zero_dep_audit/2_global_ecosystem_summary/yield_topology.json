@@ -15,7 +15,7 @@
       "in_critical_section_functions": 1650,
       "in_critical_section_scoped": 181,
       "in_critical_section_unresolved_only": 1469,
-      "interruptible_functions": 14685,
+      "interruptible_functions": 14689,
       "lock_holder_functions": 328,
       "lock_holders_by_confidence": {
         "non_acquiring_excluded": 422,
@@ -35,9 +35,9 @@
       "total_functions": 61874,
       "work_budget_exhausted": false,
       "yield_free_ambiguous_regions": 6688,
-      "yield_free_clean_regions": 27590,
-      "yield_free_functions": 47189,
-      "yield_free_region_count": 34278
+      "yield_free_clean_regions": 27585,
+      "yield_free_functions": 47185,
+      "yield_free_region_count": 34273
     },
     "Critical-Section Hazards": [
       {

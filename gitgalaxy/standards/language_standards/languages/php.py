@@ -665,6 +665,15 @@ DEFINITION: dict[str, Any] = {
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![\w>:$])(?<!function )(?:un)?pack[ \t]*\([ \t]*[\"'](?:[cC]|[aA])\*[\"']"
             r"|(?<![\w>:$])(?<!function )(?:mb_convert_encoding|iconv|utf8_encode|utf8_decode)[ \t]*\("
+            # #12203: the conversion functions, character codes and base converters (not a method or a declaration)
+            r"|(?<![\w>:$])(?<!function )(?:intval|floatval|doubleval|strval|boolval|ord|chr|bindec|octdec|hexdec|decbin"
+            r"|decoct|dechex|base_convert|iterator_to_array|strtotime|date_create(?:_immutable)?_from_format)[ \t]*\("
+            r"|(?<![\w>:$])(?<!function )date_create(?:_immutable)?[ \t]*\((?![ \t]*\))"  # no argument is now
+            # #12203: a validating filter returns the value as a bool, int or float
+            r"|(?<![\w>:$])(?<!function )filter_(?:var|input)[ \t]*\((?:[^;()]|\([^()\n]{0,80}\)){0,200}?"
+            r"\bFILTER_VALIDATE_(?:BOOL(?:EAN)?|INT|FLOAT)\b"
+            # #12203: backed enum and date factories
+            r"|\b[A-Z]\w{0,80}::(?:from|tryFrom)[ \t]*\(|::createFromFormat[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #12185: a fatal user error (only with E_USER_ERROR; a quoted argument may hold a `;`) and PHPUnit's fail.

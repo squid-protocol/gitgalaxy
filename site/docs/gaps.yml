@@ -792,7 +792,6 @@ test_skip:
   absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, db2_sql, easytrieve, glsl, hlasm, jcl, markdown, pli, rexx, yacc, zscript]
 ui_framework:
   missing:
-    easytrieve: "SCREEN activities"
     scheme: "racket/gui frame%"
   unchecked:
     assembly: "Does Win32 call CreateWindowExA count as a UI framework?"
@@ -899,7 +898,6 @@ concurrency:
 globals:
   missing:
     batch: "%PATH%, setx"
-    easytrieve: "W and S fields"
     glsl: "uniform, in, out"
     mlir: "memref.global"
   unchecked:
@@ -933,7 +931,6 @@ import:
 ownership:
   missing:
     batch: "author tag in a comment"
-    easytrieve: "author tag in a comment"
     glsl: "author tag in a comment"
   unchecked:
     hlo: "author tag in a comment"
@@ -949,7 +946,6 @@ planned_debt:
 fragile_debt:
   missing:
     batch: "FIXME in a comment"
-    easytrieve: "FIXME in a comment"
     glsl: "FIXME in a comment"
     hlo: "FIXME in a comment"
     mlir: "FIXME in a comment"
@@ -957,7 +953,6 @@ fragile_debt:
 spec_exposure:
   missing:
     batch: "requirement tag in a comment"
-    easytrieve: "requirement tag in a comment"
     glsl: "requirement tag in a comment"
     hlo: "requirement tag in a comment"
     mlir: "requirement tag in a comment"
@@ -972,7 +967,6 @@ events:
 debug_prints:
   missing:
     batch: "ECHO"
-    easytrieve: "DISPLAY"
     glsl: "debugPrintfEXT"
     mlir: "vector.print"
   unchecked:
@@ -998,7 +992,6 @@ bitwise_ops:
 cleanup:
   missing:
     batch: "DEL, RMDIR"
-    easytrieve: "CLOSE"
     mlir: "memref.dealloc"
   unchecked:
     csd: "DELETE GROUP"

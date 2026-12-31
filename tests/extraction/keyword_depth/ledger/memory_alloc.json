@@ -1,7 +1,18 @@
 {
  "family": "memory_alloc",
  "child_issue": 12208,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-30",
+  "by": "churn worker for #12208",
+  "groups": {
+   "allocator": "a call by name that requests heap or native memory, including operator new, a raw allocate and a duplicating allocator",
+   "buffer": "a byte buffer or array built at a stated size, including a copy to a stated length",
+   "capacity": "a collection built or reserved with a stated capacity",
+   "resize": "a manual resize or growth of existing storage",
+   "mapped": "a memory mapping, shared-memory or off-heap memory request",
+   "owner_wrapper": "a smart-pointer construction that allocates on the heap"
+  }
+ },
  "rounds": [
   {
    "id": "memory_alloc-first-2026-12-27",
@@ -194,5 +205,520 @@
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 1 of 31 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
- "cells": {}
+ "cells": {
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://en.cppreference.com/w/c/memory",
+      "https://man7.org/linux/man-pages/man3/malloc.3.html",
+      "https://learn.microsoft.com/en-us/windows/win32/memory/comparing-memory-allocation-methods",
+      "https://docs.kernel.org/core-api/memory-allocation.html"
+     ],
+     "forms": {
+      "allocator": [
+       "malloc / calloc / aligned_alloc / posix_memalign",
+       "strdup / strndup / wcsdup / asprintf",
+       "alloca / _alloca / _aligned_malloc",
+       "HeapAlloc / VirtualAlloc / LocalAlloc / GlobalAlloc / CoTaskMemAlloc / SysAllocString",
+       "kmalloc / kvmalloc / kmemdup / kstrdup / alloc_pages / dma_alloc_coherent"
+      ],
+      "resize": [
+       "realloc / reallocarray / reallocf",
+       "mremap",
+       "sbrk / brk",
+       "HeapReAlloc / CoTaskMemRealloc / krealloc"
+      ],
+      "mapped": [
+       "mmap",
+       "shmget"
+      ]
+     },
+     "not_applicable": {
+      "buffer": "a sized buffer is requested through the allocator calls; a local array declaration is not a call",
+      "capacity": "the language has no collection with a capacity",
+      "owner_wrapper": "the language has no smart pointers"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "third-party allocators (GLib, OpenSSL, xmalloc, APR) are not ruled in",
+      "declarations of the same names are counted by the call form"
+     ]
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/memory",
+      "https://en.cppreference.com/w/c/memory",
+      "https://man7.org/linux/man-pages/man3/malloc.3.html",
+      "https://learn.microsoft.com/en-us/windows/win32/memory/comparing-memory-allocation-methods",
+      "https://docs.kernel.org/core-api/memory-allocation.html"
+     ],
+     "forms": {
+      "allocator": [
+       "new / new[]",
+       "allocator allocate / allocate_at_least",
+       "malloc / calloc / aligned_alloc / posix_memalign",
+       "strdup / strndup / wcsdup / asprintf",
+       "alloca / _alloca / _aligned_malloc",
+       "HeapAlloc / VirtualAlloc / LocalAlloc / GlobalAlloc / CoTaskMemAlloc / SysAllocString",
+       "kmalloc / kvmalloc / kmemdup / kstrdup / alloc_pages / dma_alloc_coherent"
+      ],
+      "resize": [
+       "realloc / reallocarray / reallocf",
+       "mremap",
+       "sbrk / brk",
+       "HeapReAlloc / CoTaskMemRealloc / krealloc",
+       ".resize()"
+      ],
+      "mapped": [
+       "mmap",
+       "shmget"
+      ],
+      "capacity": [
+       ".reserve()"
+      ],
+      "owner_wrapper": [
+       "make_unique / make_shared / allocate_shared"
+      ]
+     },
+     "not_applicable": {
+      "buffer": "a sized buffer is requested with new[] or the allocator calls"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "third-party allocators (GLib, OpenSSL, xmalloc, APR) are not ruled in",
+      "declarations of the same names are counted by the call form",
+      "open: a sized container constructor `std::vector<T> v(n)` is a declaration form"
+     ]
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray",
+      "https://nodejs.org/api/buffer.html"
+     ],
+     "forms": {
+      "buffer": [
+       "new ArrayBuffer()",
+       "new TypedArray(size)",
+       "new Array(size)",
+       "Array.from({ length: n })",
+       "Array(n).fill()",
+       "Buffer.alloc / allocUnsafe"
+      ],
+      "resize": [
+       "ArrayBuffer resize / transfer",
+       "WebAssembly.Memory grow"
+      ],
+      "mapped": [
+       "new SharedArrayBuffer()",
+       "new WebAssembly.Memory()"
+      ]
+     },
+     "not_applicable": {
+      "allocator": "the language has no allocator call",
+      "capacity": "collections take no capacity",
+      "owner_wrapper": "garbage-collected: there is no owning heap wrapper, and ordinary object construction is not a site (ruling 2026-12-27)"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "a bare size name `new Uint8Array(n)` is not read as a size",
+      "a typed array over an existing buffer is a view, not a request"
+     ]
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://pkg.go.dev/builtin#make",
+      "https://pkg.go.dev/slices#Grow",
+      "https://pkg.go.dev/cmd/cgo",
+      "https://pkg.go.dev/reflect#MakeSlice"
+     ],
+     "forms": {
+      "allocator": [
+       "C.malloc / C.calloc / C.CString / C.CBytes"
+      ],
+      "buffer": [
+       "make([]T, n)",
+       "make(chan T, n)",
+       "reflect.MakeSlice / reflect.MakeChan",
+       "bufio.NewReaderSize / NewWriterSize"
+      ],
+      "capacity": [
+       "make(map[K]V, n)",
+       "reflect.MakeMapWithSize"
+      ],
+      "resize": [
+       "slices.Grow / Buffer.Grow",
+       "C.realloc"
+      ],
+      "mapped": [
+       "syscall.Mmap / unix.Mmap"
+      ]
+     },
+     "not_applicable": {
+      "owner_wrapper": "garbage-collected: there is no owning heap wrapper, and ordinary object construction is not a site (ruling 2026-12-27)"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "new(T) and unsized make are not sites",
+      "open: make of a named slice or map type with a size"
+     ]
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://doc.rust-lang.org/std/alloc/index.html",
+      "https://doc.rust-lang.org/std/boxed/struct.Box.html",
+      "https://doc.rust-lang.org/std/vec/struct.Vec.html"
+     ],
+     "forms": {
+      "allocator": [
+       "alloc::alloc / alloc_zeroed",
+       "libc::malloc / calloc / strdup",
+       "GlobalAlloc"
+      ],
+      "buffer": [
+       "vec![x; n]"
+      ],
+      "capacity": [
+       "with_capacity (turbofish, _in, _and_hasher)",
+       "reserve / reserve_exact / try_reserve / try_reserve_exact"
+      ],
+      "resize": [
+       "resize / resize_with",
+       "alloc::realloc / libc::realloc"
+      ],
+      "mapped": [
+       "libc::mmap"
+      ],
+      "owner_wrapper": [
+       "Box / Rc / Arc new, new_uninit, new_zeroed, try_new, new_in, pin, new_cyclic"
+      ]
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "open: `.to_vec()`, `.collect()` and a bare imported `alloc(` call"
+     ]
+    }
+   }
+  },
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://docs.python.org/3/library/functions.html#bytearray",
+      "https://docs.python.org/3/library/array.html",
+      "https://docs.python.org/3/library/mmap.html",
+      "https://docs.python.org/3/library/ctypes.html",
+      "https://docs.python.org/3/library/multiprocessing.shared_memory.html"
+     ],
+     "forms": {
+      "allocator": [
+       "libc.malloc (ctypes, open)"
+      ],
+      "buffer": [
+       "bytearray(size)",
+       "array.array(typecode, items) (open for a bare size name)",
+       "ctypes.create_string_buffer",
+       "(ctypes.c_int * n)() (open)",
+       "[x] * n and b'\\0' * n (open)",
+       "bytes(n) (open)"
+      ],
+      "resize": [
+       "ctypes.resize"
+      ],
+      "mapped": [
+       "mmap.mmap",
+       "shared_memory.SharedMemory",
+       "multiprocessing.Array / RawArray (open)"
+      ]
+     },
+     "not_applicable": {
+      "capacity": "the built-in collections take no capacity",
+      "owner_wrapper": "garbage-collected: there is no owning heap wrapper, and ordinary object construction is not a site (ruling 2026-12-27)"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "numpy and other libraries are not ruled in",
+      "a bare size name `bytearray(n)` is not read as a size"
+     ]
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/foreign/Arena.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html"
+     ],
+     "forms": {
+      "allocator": [
+       "Unsafe.allocateMemory",
+       "Arena.allocate"
+      ],
+      "buffer": [
+       "new T[n]",
+       "ByteBuffer.allocate / allocateDirect",
+       "Arrays.copyOf"
+      ],
+      "capacity": [
+       "new ArrayList<>(capacity)",
+       "HashMap.newHashMap(n) (open)"
+      ],
+      "resize": [
+       "ensureCapacity",
+       "Unsafe.reallocateMemory"
+      ],
+      "mapped": [
+       "ByteBuffer.allocateDirect",
+       "FileChannel.map (open)"
+      ]
+     },
+     "not_applicable": {
+      "owner_wrapper": "garbage-collected: there is no owning heap wrapper, and ordinary object construction is not a site (ruling 2026-12-27)"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "netty and other libraries are not ruled in",
+      "a bare size name in a collection constructor is not read as a size"
+     ]
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.marshal",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.nativememory",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1"
+     ],
+     "forms": {
+      "allocator": [
+       "Marshal.AllocHGlobal / AllocCoTaskMem",
+       "NativeMemory.Alloc",
+       "stackalloc",
+       "Marshal.StringToHGlobal* (open)"
+      ],
+      "buffer": [
+       "new T[n]",
+       "ArrayPool Rent",
+       "GC.AllocateArray"
+      ],
+      "capacity": [
+       "new List<T>(capacity)",
+       "EnsureCapacity",
+       ".Capacity = n (open)"
+      ],
+      "resize": [
+       "Array.Resize",
+       "ReAllocHGlobal",
+       "NativeMemory.Realloc / AlignedRealloc (AlignedRealloc open)"
+      ],
+      "mapped": [
+       "MemoryMappedFile.CreateNew / CreateFromFile (open)"
+      ]
+     },
+     "not_applicable": {
+      "owner_wrapper": "garbage-collected: there is no owning heap wrapper, and ordinary object construction is not a site (ruling 2026-12-27)"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "open: `ref struct`, `scoped ref` and `MemoryPool` words are counted though they request nothing"
+     ]
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/Array.html",
+      "https://docs.ruby-lang.org/en/master/String.html",
+      "https://docs.ruby-lang.org/en/master/IO/Buffer.html",
+      "https://docs.ruby-lang.org/en/master/Fiddle.html"
+     ],
+     "forms": {
+      "allocator": [
+       "Fiddle.malloc (open)",
+       "FFI::MemoryPointer"
+      ],
+      "buffer": [
+       "Array.new(n)",
+       "String.new(capacity:)",
+       "[nil] * n and \"\\0\" * n (open)"
+      ],
+      "capacity": [
+       "String.new(capacity:)"
+      ],
+      "resize": [
+       "Fiddle.realloc (open)",
+       "IO::Buffer resize"
+      ],
+      "mapped": [
+       "IO::Buffer.map / mmap (open)"
+      ]
+     },
+     "not_applicable": {
+      "owner_wrapper": "garbage-collected: there is no owning heap wrapper, and ordinary object construction is not a site (ruling 2026-12-27)"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "ordinary `Foo.new` and `allocate` of an object are not sites",
+      "a bare size name `Array.new(n)` is not read as a size"
+     ]
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.php.net/manual/en/class.splfixedarray.php",
+      "https://www.php.net/manual/en/function.shmop-open.php",
+      "https://www.php.net/manual/en/class.ffi.php"
+     ],
+     "forms": {
+      "allocator": [
+       "FFI::new",
+       "$ffi->new() (open)"
+      ],
+      "buffer": [
+       "new SplFixedArray(n)",
+       "array_fill",
+       "str_repeat of NUL (open)"
+      ],
+      "capacity": [
+       "SplFixedArray::setSize"
+      ],
+      "resize": [
+       "SplFixedArray::setSize"
+      ],
+      "mapped": [
+       "shmop_open",
+       "shm_attach (open)"
+      ]
+     },
+     "not_applicable": {
+      "owner_wrapper": "garbage-collected: there is no owning heap wrapper, and ordinary object construction is not a site (ruling 2026-12-27)"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "extension image and library buffers are not ruled in",
+      "open: `new \\SplFixedArray` with a leading backslash"
+     ]
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte-array/",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/",
+      "https://kotlinlang.org/docs/native-c-interop.html"
+     ],
+     "forms": {
+      "allocator": [
+       "nativeHeap.alloc / allocArray",
+       "platform.posix.malloc (open)"
+      ],
+      "buffer": [
+       "ByteArray(n) and the other primitive arrays",
+       "Array(n) { }",
+       "ByteBuffer.allocate",
+       "List(n) { } and MutableList(n) { } (open)"
+      ],
+      "capacity": [
+       "ArrayList(capacity)",
+       "ensureCapacity",
+       "ByteArrayOutputStream(n) (open)"
+      ],
+      "resize": [
+       "copyOf(newSize)"
+      ],
+      "mapped": [
+       "ByteBuffer.allocateDirect"
+      ]
+     },
+     "not_applicable": {
+      "owner_wrapper": "garbage-collected: there is no owning heap wrapper, and ordinary object construction is not a site (ruling 2026-12-27)"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "netty and other libraries are not ruled in"
+     ]
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://developer.apple.com/documentation/swift/unsafemutablepointer",
+      "https://developer.apple.com/documentation/swift/array",
+      "https://developer.apple.com/documentation/foundation/nsmutabledata"
+     ],
+     "forms": {
+      "allocator": [
+       "UnsafeMutablePointer.allocate / UnsafeMutableRawPointer.allocate",
+       "malloc / calloc"
+      ],
+      "buffer": [
+       "Array(repeating:count:)",
+       "UnsafeMutableBufferPointer.allocate",
+       "unsafeUninitializedCapacity: (open)",
+       "Data / String(repeating:) (open)"
+      ],
+      "capacity": [
+       "reserveCapacity",
+       "minimumCapacity: (open)"
+      ],
+      "resize": [
+       "realloc"
+      ],
+      "mapped": [
+       "mmap"
+      ]
+     },
+     "not_applicable": {
+      "owner_wrapper": "reference counted: there is no owning heap wrapper, and ordinary object construction is not a site (ruling 2026-12-27)"
+     },
+     "borders": [
+      "releasing storage is cleanup's (ruling 2026-12-29)",
+      "ordinary initialiser calls are not sites (reference counted)"
+     ]
+    }
+   }
+  }
+ }
 }

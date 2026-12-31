@@ -2398,7 +2398,7 @@
     },
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.21,
-      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 4.242,
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 3.167,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 5.79,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 4.525,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 3.987,

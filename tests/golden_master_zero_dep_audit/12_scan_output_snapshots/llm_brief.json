@@ -215,7 +215,7 @@
     "> Percentile columns elsewhere in this brief that come from the Tier-2 snapshot percentiles are SNAPSHOT-RELATIVE: \"87\" means this file's value sits at the 87th percentile of THIS repo's files for that surface -- true by construction (Hazen average-rank), not a calibrated 0-100 risk threshold like the section 6 sigmoid scores above. An all-zero surface across the whole repo reads as 0.0 for every file, never a false-median 50.",
     "| Family | Repo Total | Files w/ Signal | P90 File Value | Top File |",
     "|---|---|---|---|---|",
-    "| memory | 22896 | 1154 | 8 | `typescript/typescript_compiler/checker.ts` |",
+    "| memory | 22890 | 1153 | 8 | `typescript/typescript_compiler/checker.ts` |",
     "| cleanup | 6956 | 863 | 2 | `zig/zig/Sema.zig` |",
     "| guards | 68712 | 1976 | 21 | `zig/zig/Sema.zig` |",
     "| danger | 31563 | 1797 | 15 | `zig/zig/Sema.zig` |",

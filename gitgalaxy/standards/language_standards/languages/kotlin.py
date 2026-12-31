@@ -122,6 +122,8 @@ DEFINITION: dict[str, Any] = {
             "explicit_casts": "outside_literals+kotlin_import_alias",
             # #11121: `assertX(` / `verify(` of a name the file declares with `fun` is its own helper
             "test": "outside_literals+kotlin_test_declared",
+            # #12185: `import org.junit.Assert.fail` names the call, it ends nothing
+            "panics_and_aborts": "outside_literals+kotlin_import_alias",
             # #11125: a plain `=` directly inside `(` names an argument, over any number of lines
             "state_mutation": "outside_literals+named_argument",
         },

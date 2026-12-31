@@ -199,3 +199,58 @@ def test_every_form_is_a_site(lang: str) -> None:
 @pytest.mark.parametrize("lang", sorted(LOOKALIKES))
 def test_no_lookalike_is_a_site(lang: str) -> None:
     assert [line for line in LOOKALIKES[lang] if _hits(lang, line)] == []
+
+
+# #12185 slice 3: a name written bare ends the context only when the file imports it.
+JAVA_CALL = "class A {{ void t() {{\n    {0}\n}} }}\n"
+IMPORTED = [
+    ("java", "import static org.junit.Assert.fail;\n", 'fail("x");'),
+    ("java", "import static org.junit.Assert.*;\n", "fail();"),
+    ("java", "import static org.junit.jupiter.api.Assertions.fail;\n", 'fail("x");'),
+    ("java", "import static org.testng.Assert.fail;\n", 'fail("x");'),
+    (
+        "java",
+        "import static org.assertj.core.api.Assertions.*;\n",
+        "failBecauseExceptionWasNotThrown(IOException.class);",
+    ),
+    ("java", "import static org.assertj.core.api.Fail.shouldHaveThrown;\n", "shouldHaveThrown(IOException.class);"),
+    ("java", "import static java.lang.System.exit;\n", "exit(1);"),
+    ("java", "import static org.junit.Assert.fail;\n", 'switch (k) { case 1 -> fail("x"); default -> {} }'),
+    ("java", "", 'Fail.fail("x");'),
+    ("java", "", "Process.killProcess(Process.myPid());"),
+    ("csharp", "using static NUnit.Framework.Assert;\n", 'Fail("x");'),
+    ("csharp", "using static Xunit.Assert;\n", 'Fail("x");'),
+    ("csharp", "global using static System.Environment;\n", "Exit(1);"),
+]
+NOT_IMPORTED = [
+    ("java", "", 'fail("x");'),
+    ("java", "import static com.example.Jobs.fail;\n", 'fail("x");'),
+    ("java", "import static org.junit.Assert.assertEquals;\n", 'fail("x");'),
+    ("java", "import static org.junit.Assert.*;\n", 'job.fail("x");'),
+    ("java", "import static org.junit.Assert.*;\n", 'log("call fail() now"); // fail();'),
+    ("java", "", "exit(1);"),
+    ("csharp", "", 'Fail("x");'),
+    ("csharp", "using static NUnit.Framework.Assert;\n", 'job.Fail("x");'),
+]
+
+
+@pytest.mark.parametrize(("lang", "head", "call"), IMPORTED)
+def test_imported_bare_ending_call_counts_once(lang: str, head: str, call: str) -> None:
+    assert run_snippet(lang, "panics_and_aborts", head + JAVA_CALL.format(call)) == 1
+
+
+@pytest.mark.parametrize(("lang", "head", "call"), NOT_IMPORTED)
+def test_bare_name_without_its_import_does_not_count(lang: str, head: str, call: str) -> None:
+    assert run_snippet(lang, "panics_and_aborts", head + JAVA_CALL.format(call)) == 0
+
+
+def test_a_junit3_class_and_a_file_of_its_own_fail() -> None:
+    junit3 = 'public class ATest extends TestCase {\n    public void testA() {\n        fail("x");\n    }\n}\n'
+    assert run_snippet("java", "panics_and_aborts", junit3) == 1
+    own = 'import static org.junit.Assert.*;\nclass A {\n    void fail(String m) { log(m); }\n    void t() { fail("x"); }\n}\n'
+    assert run_snippet("java", "panics_and_aborts", own) == 0
+
+
+@pytest.mark.parametrize("lang", ["java", "kotlin"])
+def test_an_import_line_alone_is_no_site(lang: str) -> None:
+    assert run_snippet(lang, "panics_and_aborts", "import org.junit.Assert.fail;\n") == 0

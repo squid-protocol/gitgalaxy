@@ -369,7 +369,10 @@ DEFINITION: dict[str, Any] = {
             r"|\bINSTEAD[ \t]+OF\b|^[ \t]*LISTEN\b",
             re.I | re.M,
         ),
-        "test_skip": None,
+        # test_skip (#12600): pgTAP's `skip()`, which emits SKIP results in place of the tests it replaces. Read where a
+        # test result is produced (SELECT, a CASE arm, RETURN NEXT), so a user's `CREATE FUNCTION skip(..)` is not one.
+        # `todo()` tests still run: test, not test_skip.
+        "test_skip": re.compile(r"\b(?:SELECT|THEN|ELSE|RETURN[ \t]+NEXT)[ \t\r\n]{1,80}skip[ \t]*\(", re.I),
         # auth_middleware: the privilege boundary -- GRANT / REVOKE and row-level
         # security policy.
         "auth_middleware": re.compile(

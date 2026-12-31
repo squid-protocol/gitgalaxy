@@ -417,3 +417,28 @@ def test_nim_api_is_an_exported_routine_or_type():
 def test_nim_api_redos_immune():
     payloads = ["proc " + "a" * 40000, "a" * 40000 + "*", "a*" + "[" * 40000, "a*" + " " * 40000, "a* {." + "x" * 40000]
     assert_redos_immune_all([(RULES["api"], p) for p in payloads])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '  asm """\n    nop\n  """\n',
+        '  asm {.volatile.} """\n    nop\n  """\n',
+        'when defined(amd64): asm "nop"\n',
+    ],
+)
+def test_nim_inline_asm_counts_12600(text):
+    assert len(list(RULES["inline_asm"].finditer(text))) == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "proc asm*(x: int) = discard\n",
+        "let asm = 1\n",
+        "  asmSource.add line\n",
+        '{.emit: "nop();".}\n',
+    ],
+)
+def test_nim_inline_asm_ignores_12600(text):
+    assert len(list(RULES["inline_asm"].finditer(text))) == 0

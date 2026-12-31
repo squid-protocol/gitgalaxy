@@ -56,6 +56,7 @@ class Q:
     maxlines: int = 0  # a literal that runs past this many lines is not one (a mis-read `/`); 0 = no limit
     after: str | None = None  # characters allowed right after the close (tcl: a quoted word ends at a word boundary)
     zskip: bool = False  # lua `\\z`: skips the whitespace (newlines too) after it
+    closed_only: bool = False  # an unterminated opener is code, not a literal to the end of its line (m4)
 
     @property
     def end(self) -> str:
@@ -240,7 +241,7 @@ class _Scanner:
                 return self.line_comment(i)
         for q in sp.quotes:
             if s.startswith(q.open, i):
-                r = self.read_quote(i, q)
+                r = self.read_quote(i, q, strict=q.closed_only)
                 if r is not None:
                     return r
         if sp.code_backslash and s[i] == "\\":
@@ -2518,13 +2519,13 @@ SPECS: dict[str, LitSpec] = {
     # AGC assembly (#9640): yaYUL source has no string literal at all; a `'` is a label character (`COUNT'EM`) and a `"` only
     # appears inside remarks. The one literal-like form is the `#` remark, which runs to the end of the line from any column.
     "agc_assembly": LitSpec(line_comments=(("#", None),)),
-    # M4 / Autoconf (#9640): the one literal is a `"..."` value (the shell or C text a script emits), closed on its own line,
-    # with `$(...)` as code. `#` (not `$#` or `${#`) and the word `dnl` comment to the end of the line. `[...]` and `` `...' `` are m4
+    # M4 / Autoconf (#9640): the one literal is a `"..."` value (the shell or C text a script emits), closed on its own line
+    # (an unclosed `"` is code: m4 has no `"` quote, and embedded test programs hold lone ones), with `$(...)` as code. `#` (not `$#` or `${#`) and the word `dnl` comment to the end of the line. `[...]` and `` `...' `` are m4
     # quotes that hold macro bodies, so they are code, and `'` is m4's close quote, so it opens nothing. Stated limits: a
     # macro m4 would expand inside `"..."` is masked, `changequote` / `changecom` are not followed, `#` inside `[...]` reads
     # as a comment (Prism strips it the same way), and a shell `'...'` stays code.
     "m4": LitSpec(
-        quotes=(Q('"', multiline=False, hole="m4sh"),),
+        quotes=(Q('"', multiline=False, hole="m4sh", closed_only=True),),
         line_comments=(("#", "nodollar"), ("dnl", "m4dnl")),
         code_backslash=True,
     ),

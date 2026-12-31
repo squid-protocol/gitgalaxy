@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests" / "tools"))
@@ -219,3 +222,13 @@ def test_one_real_failure_keeps_the_sweep_real_8215():
     assert not ps.resolution_infra(results)
     assert ps.INFRA_LINE not in ps.verdict(results, {})
     assert not ps.resolution_infra({"det": {"a": _row(proved=True)}})
+
+
+@pytest.mark.parametrize("where", ["proof/cobol/coverage.json", "proof/coverage.json"])  # CICS; batch and CALL
+def test_the_uncovered_outcomes_are_read_wherever_the_harness_wrote_them(tmp_path, where):
+    """#12653: only the CICS path was read, so batch and CALL entries carried no `uncovered` list and a stated
+    unreachable outcome that a run reached was never checked."""
+    (tmp_path / where).parent.mkdir(parents=True)
+    body = {"branches": {"uncovered": [{"line": 84, "outcome": "false"}]}, "paragraphs": {"uncovered": []}}
+    (tmp_path / where).write_text(json.dumps(body), encoding="utf-8")
+    assert ps._uncovered(ps._coverage_file(tmp_path)) == ["84:false"]

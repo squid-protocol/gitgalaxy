@@ -3,14 +3,6 @@
   "case": "carddemo-cobtupdt-generated",
   "entries": [
     {
-      "unit": "0001-OPEN-FILES",
-      "line": 84,
-      "kind": "IF",
-      "outcome": "false",
-      "family": "G",
-      "reason": "`IF WS-INF-STATUS = '00'` after `OPEN INPUT TR-RECORD` (83) is false only when the OPEN of INPFILE returns another file status. MNTTRDB2 STEP1 allocates INPFILE with a cataloged dataset the step reads (DISP=SHR); a DD that does not allocate fails the step in allocation, before COBTUPDT starts, so the program never sees status 35/37, and the case's INPFILE is an existing fixed 53-byte sequential file, which opens with '00'. A harness that omits the dataset tests the allocator, not this program, and IBM and GnuCOBOL answer differently there, so it is not stated as a scenario."
-    },
-    {
       "unit": "10031-INSERT-DB",
       "line": 151,
       "kind": "EVALUATE",

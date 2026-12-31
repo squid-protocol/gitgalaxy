@@ -36,6 +36,7 @@ Group taxonomy: not yet fixed (V1).
 | css | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | dart | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
 | dockerfile | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| easytrieve | 2 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | elixir | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | embedded_python | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | erlang | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |

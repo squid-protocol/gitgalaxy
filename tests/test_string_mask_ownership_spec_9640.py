@@ -55,7 +55,7 @@ READS_STRINGS = {
 }
 
 # Languages outside STRING_MASKED_LANGS that still read a quoted value (no verified literal shield yet).
-UNMASKED_GAPS = frozenset({"clist"})
+UNMASKED_GAPS = frozenset({"clist", "easytrieve"})
 
 
 def _probe(family: str, lang: str) -> tuple[str, str]:

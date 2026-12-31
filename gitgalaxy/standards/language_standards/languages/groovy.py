@@ -782,6 +782,13 @@ DEFINITION: dict[str, Any] = {
             r"|\btry[ \t\n]*\(|\bfinally\b|\.[ \t]*(?:shutdownNow|disconnect|deleteOnExit)[ \t]*\(|\.[ \t]*with(?:Auto)?Closeable[ \t]*[({]"
             r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\bdeleteDir[ \t]*\([ \t]*\)|\bcloseQuietly[ \t]*\("
         ),
+        # #12595: java's arms, plus the find (`=~`) and match (`==~`) operators, the pattern operator (`~/x/`, `~"x"`: it
+        # builds the Pattern) and the GDK methods given a slashy or pattern argument (a closure argument is no regex).
+        "regex_execution": re.compile(
+            _JAVA_DEFINITION["rules"]["regex_execution"].pattern + r"|(?<![=!<>])==~|(?<![=!<>~])=~"
+            r"|(?<![=~])~(?=/(?![/*=])|\$/|[\"'])"
+            r"|\.[ \t]*(?:find|findAll)[ \t]*\([ \t]*(?=~?/(?![/*])|~[\"'])|\.[ \t]*(?:eachMatch|findGroups)[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)

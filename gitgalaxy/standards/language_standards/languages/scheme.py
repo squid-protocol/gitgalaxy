@@ -826,6 +826,14 @@ DEFINITION: dict[str, Any] = {
             + _HEAD
             + r"(?:tcp-close|delete-file|delete-directory(?:/files)?|custodian-shutdown-all|dynamic-wind|call-with-port)(?=[ \t\n]+[^\s)])"
         ),  # #2888 C3: head position only; `(call-port-handler close-port ...)` passes the name
+        # #12595: Racket's regexp match / split / replace / constructor calls and Guile's regexp procedures, at the head of a
+        # form. R7RS defines none. A predicate (`regexp?`), a quoting call and an `#rx"..."` literal are not sites.
+        "regex_execution": re.compile(
+            _HEAD
+            + r"(?:regexp-(?:try-)?match(?:-peek)?(?:-positions)?(?:-immediate)?(?:/end)?\*?|regexp-match(?:-exact)?\?|regexp-split"
+            r"|regexp-replaces|regexp-replace\*?|p?regexp|byte-p?regexp|string-match|make-regexp|regexp-exec"
+            r"|regexp-substitute(?:/global)?|list-matches|fold-matches)" + _END
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Module-internal definitions.
         "encapsulation": re.compile(r"^[ \t]*\([ \t]*define-private(?![^ \t)\]\n\r])", re.M),

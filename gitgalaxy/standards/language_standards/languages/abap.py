@@ -427,6 +427,20 @@ DEFINITION: dict[str, Any] = {
             r"|\bcl_gui_frontend_services=>(?:file|directory)_delete\b",
             re.I | re.M,
         ),  # #2888 C1: `clear FOR zif~clear` on an ALIASES continuation line declares an alias
+        # #12595: a site that runs or builds a regular expression: FIND / REPLACE with REGEX or PCRE, a built-in string function
+        # given `regex =` / `pcre =`, the ABAP SQL *_REGEXPR functions, and CL_ABAP_REGEX / CL_ABAP_MATCHER (built and run: two
+        # sites, as java). Known gap: `->match( )`, `->find_all( )` and `->replace_all( )` share their names with other APIs.
+        "regex_execution": re.compile(
+            r"(?<![\w-])(?:FIND|REPLACE)[ \t\n]{1,80}(?:(?:(?:FIRST|ALL)[ \t\n]{1,80})?(?:OCCURRENCES?|OCCURENCES?)[ \t\n]{1,80}OF[ \t\n]{1,80})?"
+            r"(?:REGEX|PCRE)(?![\w-])"
+            r"|(?<![\w>~-])(?:matches|match|contains|count|find|find_end|replace|substring|substring_after|substring_before|substring_from|substring_to)"
+            r"\((?:[^()]|\([^()]{0,80}\)){0,200}?(?<![\w-])(?:regex|pcre)[ \t\n]{0,20}=(?!>)"
+            r"|\b(?:like_regexpr|locate_regexpr|occurrences_regexpr|replace_regexpr|substring_regexpr)[ \t]{0,20}\("
+            r"|\bcl_abap_regex=>create_(?:pcre|posix|xpath2|xsd)\b|\bcl_abap_matcher=>(?:create|create_pcre|matches|contains)\b"
+            r"|\bNEW[ \t\n]{1,80}cl_abap_regex[ \t]{0,20}\(|\bTYPE[ \t\n]{1,80}cl_abap_regex[ \t\n]{1,80}EXPORTING\b"
+            r"|->(?:create_matcher|find_next|replace_next|replace_found)[ \t]{0,20}\(",
+            re.I,
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(PRIVATE\s+SECTION|PROTECTED\s+SECTION)\b", re.I),
         # 48. listeners (Event Listeners / Observers)

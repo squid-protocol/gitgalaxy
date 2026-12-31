@@ -41,6 +41,14 @@ and gives back what it left there: then the item is compared as bytes are -- eve
 and any byte no field names as bytes. A port that gives back only its DTOs (a model port) has every named field
 compared (one the DTO does not map is absent, never assumed equal); the bytes no field names cannot travel in a DTO,
 so they are listed in the report as not compared (`not_compared`), with that reason.
+
+#11193: a case whose items are all text is driven both ways when the port takes areas: every call through the
+CobolRef arguments, then every call again on a fresh service (its WORKING-STORAGE starts over, as the COBOL run's did)
+with the items' bytes in withCallAreas and blank arguments, so only the bytes can carry the input. What the program
+left in the areas is compared with the same COBOL records (the report's AREAS output).
+A call's `"area_sizes": [8, 8, 80]` states a caller whose items are shorter than the LINKAGE items (CardDemo's
+CSUTLDPY.cpy passes CSUTLDTC 8-byte items for its PIC X(10) ones): its areas are cut to those sizes. The program reads
+on into the caller's next bytes, which the COBOL side holds as blanks, so a cut that would drop anything else is refused.
 """
 
 from __future__ import annotations
@@ -437,6 +445,29 @@ def java_test(case: dict[str, Any], svc_text: str = "") -> str:
                      for i, u in enumerate(case["using"]))  # fmt: skip
     rec = " + ".join(f"pad(a{i}.get(), {u['size']})" for i, u in enumerate(case["using"]))
     ds = java_datasets(case)
+    area_field, area_pass = "", ""
+    if drives_areas(case, svc_text):
+        n = len(case["using"])
+        blanks = ", ".join('CobolRef.of("")' for _ in range(n))
+        area_field = "    @Autowired org.springframework.beans.factory.config.AutowireCapableBeanFactory beans;\n"
+        area_pass = f"""        {ej.PKG}.service.{svc} fresh = beans.createBean({ej.PKG}.service.{svc}.class);
+        try (OutputStream o = Files.newOutputStream(out.resolve("AREAS.out"))) {{
+            for (JsonNode c : new ObjectMapper().readTree(in.resolve("areas.json").toFile())) {{
+                byte[][] areas = new byte[{n}][];
+                for (int k = 0; k < areas.length; k++) {{
+                    areas[k] = java.util.HexFormat.of().parseHex(c.get(k).asText());
+                }}
+                int[] sizes = {{{", ".join(str(u["size"]) for u in case["using"])}}};
+                fresh.withCallAreas(areas);
+{before}                int rc = fresh.handleCall({blanks});
+{after}                for (int k = 0; k < areas.length; k++) {{
+                    o.write(areas[k]);
+                    o.write(" ".repeat(sizes[k] - areas[k].length).getBytes(TEXT));  // the caller's bytes past its item
+                }}
+                o.write(({code}).getBytes(TEXT));
+            }}
+        }}
+"""
     return f"""package {ej.PKG};
 
 import {ej.PKG}.call.CobolRef;
@@ -464,7 +495,7 @@ class EquivalenceRunTest {{
     final Path out = Path.of(System.getProperty("equivalence.out"));
 
     @Autowired {ej.PKG}.service.{svc} {var};
-{ds["fields"]}
+{area_field}{ds["fields"]}
     @Test
     void run() throws IOException {{
 {ds["loads"]}        try (OutputStream o = Files.newOutputStream(out.resolve("CALLS.out"))) {{
@@ -475,7 +506,7 @@ class EquivalenceRunTest {{
                         .getBytes(TEXT));
             }}
         }}
-    }}
+{area_pass}    }}
 
     static String pad(Object v, int n) {{
         String s = v == null ? "" : v.toString();
@@ -496,12 +527,22 @@ def run_java(case: dict[str, Any], corpus: Path, work: Path, port: bool, port_di
     if svc is None or "handleCall(CobolRef<String>" not in svc.read_text(encoding="utf-8"):
         raise Unsupported(f"{case['program']}'s service has no handleCall(CobolRef<String>, ...) to drive")
     test = next(project.rglob("EquivalenceRunTest.java"))
-    test.write_text(java_test(case, svc.read_text(encoding="utf-8")), encoding="utf-8")
+    svc_text = svc.read_text(encoding="utf-8")
+    test.write_text(java_test(case, svc_text), encoding="utf-8")
     inputs = work / "in"
     inputs.mkdir(parents=True, exist_ok=True)
     (inputs / "calls.json").write_text(json.dumps([c["args"] for c in case["calls"]]), encoding="utf-8")
+    areas = drives_areas(case, svc_text)
+    (work / "AREAS.out").unlink(missing_ok=True)
+    if areas:
+        (inputs / "areas.json").write_text(
+            json.dumps([[a.hex().upper() for a in caller_areas(case, corpus, call)] for call in case["calls"]]),
+            encoding="utf-8")  # fmt: skip
     stage_java_datasets(case, corpus, work, inputs)
     out = _run_calls(ej, case, project, work, inputs, one_jvm)
+    if areas:  # empty when the run wrote none: every record then reads as missing, never as not driven
+        left = out / "AREAS.out"
+        (work / "AREAS.out").write_bytes(left.read_bytes() if left.is_file() else b"")
     return (out / "CALLS.out").read_bytes() if (out / "CALLS.out").is_file() else b""
 
 
@@ -610,6 +651,28 @@ def run_java_dto(case: dict[str, Any], corpus: Path, work: Path, port: bool, por
 def takes_areas(svc_text: str) -> bool:
     """#4778: whether the port takes its USING items' bytes too (a det port's withCallAreas(byte[]... areas))."""
     return re.search(r"public void withCallAreas\(byte\[\]\.\.\. \w+\)", svc_text) is not None
+
+
+def drives_areas(case: dict[str, Any], svc_text: str) -> bool:
+    """#11193: whether an all-text case's calls are made a second time through the port's byte areas. Not for a case
+    with datasets: the second pass would run over the files the first one left."""
+    return takes_areas(svc_text) and not dto_items(case) and not case.get("datasets")
+
+
+def caller_areas(case: dict[str, Any], corpus: Path, call: dict[str, Any]) -> list[bytes]:
+    """#11193: the call's items as its caller's areas, each cut to the call's `area_sizes` when it states them."""
+    whole = [arg_bytes(case, corpus, u, a) for u, a in zip(case["using"], call["args"], strict=True)]
+    sizes = call.get("area_sizes")
+    if sizes is None:
+        return whole
+    if len(sizes) != len(whole) or not all(
+        type(n) is int and 0 < n <= len(b) for n, b in zip(sizes, whole, strict=True)
+    ):
+        raise Unsupported(f"call {call['name']}: area_sizes {sizes} are not one size from 1 to each item's")
+    blank = " ".encode(common.data_encoding(case))
+    if any(b[n:].strip(blank) for n, b in zip(sizes, whole, strict=True)):
+        raise Unsupported(f"call {call['name']}: area_sizes {sizes} cut bytes that are not blank")
+    return [b[:n] for n, b in zip(sizes, whole, strict=True)]
 
 
 def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False, svc_text: str = "") -> str:
@@ -865,7 +928,12 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
     else:
         diff = common.diff_records(cobol, java, n, record_fields(case), case.get("code_page", "cp037"),
                                    common.data_encoding(case))  # fmt: skip
-    ok = diff["equal"] == diff["records"] == len(case["calls"]) and not diff["diffs"]
+    outputs = {"CALLS": diff}
+    if (work / "java" / "AREAS.out").is_file():  # #11193: the same calls through the port's byte areas
+        outputs["AREAS"] = common.diff_records(cobol, (work / "java" / "AREAS.out").read_bytes(), n,
+                                               record_fields(case), case.get("code_page", "cp037"),
+                                               common.data_encoding(case))  # fmt: skip
+    ok = all(d["equal"] == d["records"] == len(case["calls"]) and not d["diffs"] for d in outputs.values())
     prog_path = common.program_file(case, corpus)
     source, staged = common.read_program(case, prog_path)
     source = _lower_hlasm(case, corpus, source)
@@ -875,13 +943,14 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
                                       compiled_name="PROGRAM.cbl", copybooks=corpus, encoding=staged)  # fmt: skip
     report = {"case": case["name"], "program": case["program"], "kind": "call", "proven": ok,
               **({"not_compared": diff["not_compared"]} if diff.get("not_compared") else {}),  # #4778
-              "outputs": {"CALLS": diff}, "coverage": coverage,
+              "outputs": outputs, "coverage": coverage,
               "oracle": equivalence_oracle.for_case(case),  # #4309
-              "feedback": "" if ok else feedback_md(case, diff)}  # fmt: skip
+              "feedback": "" if ok else "\n".join(feedback_md(case, d) for d in outputs.values() if d["diffs"])}  # fmt: skip
     (work / "report.json").write_text(json.dumps(report, indent=2, default=str) + "\n", encoding="utf-8")
-    print(f"{case['program']} CALLS: {diff['equal']}/{diff['records']} calls equal")
-    for x in diff["diffs"][:10]:
-        print(f"   call {x['record']}: {x.get('fields', [])[:3] or x.get('missing')}")
+    for name, d in outputs.items():
+        print(f"{case['program']} {name}: {d['equal']}/{d['records']} calls equal")
+        for x in d["diffs"][:10]:
+            print(f"   call {x['record']}: {x.get('fields', [])[:3] or x.get('missing')}")
     if coverage:
         print(f"{case['program']} COBOL coverage: {cov.headline(coverage, len(case['calls']), ok, 'call')}")
     print(f"report: {work / 'report.json'}")

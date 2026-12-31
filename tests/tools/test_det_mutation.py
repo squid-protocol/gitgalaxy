@@ -143,7 +143,8 @@ def test_a_ruled_mutant_wants_its_port_differs_attack_and_no_other_is_excused():
     # owner ruling 2026-12-17 (o545, #11193): no kill can be recorded where the unmutated port differs too
     differs = [{"result": "port-differs", "inputs": ["empty-parm"]}]
     # each ruled result accepts itself and nothing else (o571: the oracle's refusal, for CBSTM03B's KEY-LN 26)
-    for ruled in ("port-differs", "refused"):
+    # (2026-12-31: `survived`, for COACTUPC's COMMAREA past EIBCALEN, where both sides stop)
+    for ruled in ("port-differs", "refused", "survived"):
         assert dm.attempt_problems(dm.UNDEFINED, [{"result": ruled}], ruled=ruled) == []
         for result in {"port-differs", "refused", "survived", "stillborn", "killed"} - {ruled}:
             assert dm.attempt_problems(dm.UNDEFINED, [{"result": result}], ruled=ruled), (ruled, result)
@@ -154,7 +155,8 @@ def test_a_ruled_mutant_wants_its_port_differs_attack_and_no_other_is_excused():
     assert dm.attempt_problems("unreachable", differs, ruled="port-differs")
     # owner ruling 2026-12-22 (#11193): CBSTM03A's non-numeric ACCT-ID, which the unmutated port cannot load
     assert set(dm.RULED_UNDEFINED) == {("carddemo-intcalc", "8b0eeee56a"), ("carddemo-cbstm03b", "b0a0dbd3bf"),
-                                       ("carddemo-cbstm03a", "f6287a0ed1")}  # fmt: skip
+                                       ("carddemo-cbstm03a", "f6287a0ed1"),
+                                       ("carddemo-acctupdate", "e56d69dc07")}  # fmt: skip
 
 
 def test_state_excuses_the_kill_for_the_ruled_case_and_id_only(monkeypatch):
@@ -216,6 +218,18 @@ def test_cbstm03b_key_length_26_mutant_is_stated_undefined_citing_the_ruling():
     assert all("002F" not in a for c in case["calls"] for a in c["args"])  # the input stays out of the case
     # reported by name, and a kill recorded later still refutes the entry
     assert dm.refuted("carddemo-cbstm03b", {"killed": ["b0a0dbd3bf"]}) == ["b0a0dbd3bf"]
+
+
+def test_coactupc_commarea_past_eibcalen_mutant_is_stated_undefined_citing_the_ruling():
+    import json
+
+    path = dm.CASES / "det_mutation_survivors" / "carddemo-acctupdate.json"
+    ledger = json.loads(path.read_text(encoding="utf-8"))["survivors"]
+    (e,) = [s for s in ledger if s["verdict"] == dm.UNDEFINED]  # this mutant only
+    assert e["id"] == "e56d69dc07" and "commarea-cut-at-160" in e["tried"]
+    assert "2026-12-31" in e["reason"] and "EIBCALEN" in e["undefined"]["input"]
+    case = json.loads((dm.CASES / "carddemo-acctupdate" / "case.json").read_text(encoding="utf-8"))
+    assert all("commarea_length" not in s for s in case["scenarios"])  # the input stays out of the case
 
 
 def test_hceoc_over_long_length_mutant_is_stated_undefined_and_none_is_open():

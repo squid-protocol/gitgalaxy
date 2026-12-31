@@ -35,6 +35,34 @@
   ],
   "calls": [
     {
+      "name": "caller-items-of-8",
+      "args": [
+        "20220718",
+        "YYYYMMDD",
+        ""
+      ],
+      "area_sizes": [
+        8,
+        8,
+        80
+      ],
+      "why": "CSUTLDPY.cpy's CALL passes 8-byte items for the PIC X(10) ones: the program reads two bytes past each, blanks here; first, so LINKAGE storage is still blank past the areas (#11193)"
+    },
+    {
+      "name": "caller-date-of-8-mask-of-10",
+      "args": [
+        "20220718",
+        "YYYYMMDD",
+        ""
+      ],
+      "area_sizes": [
+        8,
+        10,
+        80
+      ],
+      "why": "only the date item is short, so the two items' lengths differ"
+    },
+    {
       "name": "iso-date",
       "args": [
         "2022-07-18",

@@ -624,7 +624,9 @@ def killers(report: dict[str, Any]) -> list[str]:
     if report.get("java_failed"):
         return ["java"]
     if report.get("kind") == "call":
-        return [f"call {d['record']}" for d in report["outputs"]["CALLS"].get("diffs", [])]
+        # AREAS (#11193): the same calls through the port's byte areas
+        return [f"call {d['record']}{'' if name == 'CALLS' else ' [areas]'}"
+                for name, o in report["outputs"].items() for d in o.get("diffs", [])]  # fmt: skip
     if report.get("kind") == "cics":
         out = []
         for name, o in report.get("outputs", {}).items():

@@ -150,11 +150,32 @@ def _sh_heredoc_body(text: str, i: int, tag: str) -> tuple[int, int] | None:
     return None if term is None else (term.start(), term.end())
 
 
+# #11127: `trap 'cmds' SIG` runs the quoted text when the signal arrives, so its commands are code. Matched against
+# the 80 characters before the quote: `trap` in command position, its `--` if any, then the quote.
+_SH_TRAP_HEAD = re.compile(r"(?:[;&|({)\n]|\b(?:then|do|else)\b)[ \t]{0,40}trap[ \t]{1,8}(?:--[ \t]{1,8})?\Z")
+# the closing quote and the signal that makes the first argument an action (`trap 'x'` alone names a signal)
+_SH_TRAP_ACTION = {
+    "'": re.compile(r"'(?P<body>[^']*)'(?=[ \t]+[\w$\"'])"),
+    '"': re.compile(r'"(?P<body>(?:[^"\\]|\\.)*+)"(?=[ \t]+[\w$"\'])', re.S),
+}
+
+
+def _sh_trap_action(text: str, i: int) -> tuple[str, int] | None:
+    """(the action as `$( ... )` commands, its end) for the quoted trap action opening at `i`, or None."""
+    head = ("\n" if i <= 80 else "") + text[max(0, i - 80) : i]
+    if _SH_TRAP_HEAD.search(head) is None or (m := _SH_TRAP_ACTION[text[i]].match(text, i)) is None:
+        return None
+    body = m.group("body")
+    if text[i] == '"':
+        body = body.replace('\\"', '"')
+    return f"$( {_sh_expose_subshells(body)} )", m.end()
+
+
 def _sh_expose_subshells(text: str) -> str:
     """`_calls_out_pre_shield`: expose the command substitutions the literal shield would blank -- `$(...)`
     and backticks, bare or inside double-quoted strings (`target="$(readlink "$1")"`), and in the body of an
-    unquoted here-document (#10709). Single-pass linear scan."""
-    if "$(" not in text and "`" not in text:
+    unquoted here-document (#10709), and the quoted action of a `trap` (#11127). Single-pass linear scan."""
+    if "$(" not in text and "`" not in text and "trap" not in text:
         return text
     out: list[str] = []
     n, i = len(text), 0
@@ -200,6 +221,10 @@ def _sh_expose_subshells(text: str) -> str:
                 out.append(m.group(0))
                 i = m.end()
                 continue
+        if ch in "'\"" and (action := _sh_trap_action(text, i)) is not None:
+            out.append(action[0])
+            i = action[1]
+            continue
         if ch == "'":
             end = text.find("'", i + 1)
             j = n if end == -1 else end + 1
@@ -251,10 +276,19 @@ def _sh_expose_subshells(text: str) -> str:
 _SH_LINE_CONT = re.compile(r"\\(?:\r?\n)+[ \t]*")
 
 
+# #11127: `complete -F fn tool` (and `-C cmd`, `compgen -F`) runs the function or command it names. Each word
+# before it starts after blanks and holds none, so the repeat is linear.
+_SH_COMPLETION = re.compile(
+    r"(?:^|[;&|({)]|\b(?:then|do|else)\b)[ \t]*(?:builtin[ \t]+)?(?:complete|compgen)"
+    r"(?:[ \t]+(?!-[FC](?![\w-]))[^\s;&|]++){0,20}+[ \t]+-[FC][ \t]+(?P<fn>[A-Za-z_][\w.:-]*+)",
+    re.M,
+)
+
+
 def _blank_shell_heredocs(text: str) -> str:
     """Blank heredoc body + closing delimiter lines (`<<'EOF' ... EOF`) and join `\\` line
     continuations so continued argument lines (`cmd arg1 \\\n    arg2`) are never scanned as
-    new shell commands."""
+    new shell commands. It runs on shielded text, so it also names the function a completion runs (#11127)."""
     if "<<" in text:
         out: list[str] | None = None
         pos = 0
@@ -276,6 +310,8 @@ def _blank_shell_heredocs(text: str) -> str:
             text = "".join(out)
     if "\\\n" in text or "\\\r\n" in text:
         text = _SH_LINE_CONT.sub(" ", text)
+    if "comp" in text:
+        text = _SH_COMPLETION.sub(lambda m: f"{m.group(0)} ; $( {m.group('fn')} )", text)
     return text
 
 

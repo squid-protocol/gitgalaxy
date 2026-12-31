@@ -7637,7 +7637,7 @@ _KOTLIN_IMPORT_LINE = re.compile(r"(?m)^[ \t]*import\b")
 
 # #12185: what a `panics_and_aborts` name means when it is written bare. The import statement that brings it in is no
 # site, and the bare call is one only when the file imports the name from a class that ends the context.
-_ENDING_IMPORT_HEAD = re.compile(r"[ \t]*(?:(?:global[ \t]+)?using[ \t]+static|import)\b[^;\n]*")
+_ENDING_IMPORT_HEAD = re.compile(r"(?m:^)[ \t]*(?:(?:global[ \t]+)?using[ \t]+static|import)\b")
 _JAVA_STATIC_IMPORT = re.compile(r"(?m)^[ \t]*import[ \t]+static[ \t]+([\w.]{1,200})\.(\*|\w{1,100})[ \t]*;")
 _CSHARP_USING_STATIC = re.compile(
     r"(?m)^[ \t]*(?:global[ \t]+)?using[ \t]+static[ \t]+(?:global::)?([\w.]{1,200})[ \t]*;"
@@ -7674,7 +7674,9 @@ def _imported_ending_matches(seg_lang: str, code: str, matches: list[re.Match[st
     declared: set[str] = set()
     for m in matches:
         start = m.start()
-        if _ENDING_IMPORT_HEAD.fullmatch(code, code.rfind("\n", 0, start) + 1, start):
+        line_start = code.rfind("\n", 0, start) + 1
+        # on an import statement: the line opens one and no `;` has closed it before the match
+        if _ENDING_IMPORT_HEAD.match(code, line_start, start) and code.find(";", line_start, start) < 0:
             continue
         bare = _BARE_ENDING_CALL.fullmatch(m.group(0))
         name = bare.group(1) if bare else ""

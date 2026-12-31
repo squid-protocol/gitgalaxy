@@ -3,6 +3,10 @@
 ## Unreleased
 
 - **Changed: the time-blindness grade and the clock card are hidden.** v2.14.0 showed both in the audit JSON and the AI brief before they had been checked against repositories whose behaviour is known. Do not rely on them in v2.14.0 output. Each returns when it passes that test (#11526). The databases still hold the columns, unvalidated.
+- **Security: reports no longer contain the secrets they find.** A secret in a comment was copied into the architecture brief and both databases, and SARIF showed the text of every secret. They now say `[REDACTED]`, with the same file and line (#12620). SARIF results that were compared by message text will look new once.
+- **Security: a password in a dependency address is caught and hidden.** An address such as `https://user:password@host` in a manifest now fails `scan --fail-on-secrets` and `check secrets`, and is hidden in the SBOM and the log. A user name alone or a variable does not count (#12621).
+- **Security: every hardcoded secret gets its own SARIF result.** A file used to show at most three. Other rules still show up to three different examples per file, and now say how many matches there are (#12623).
+- **Security: folders that were not read are named.** `check secrets` lists them and takes `--include-vendor`, and `_audit.json` lists them for a folder that is not a Git repository (#12622).
 
 ## v2.14.0 (2026-12-30)
 

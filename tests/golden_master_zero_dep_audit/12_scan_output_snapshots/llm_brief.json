@@ -223,7 +223,7 @@
     "| connectivity | 30112 | 1640 | 12 | `typescript/typescript_compiler/types.ts` |",
     "| io | 10992 | 1119 | 5 | `fortran/wrf/regtest.csh` |",
     "| crypto | 19 | 11 | 0 | `python/twisted/transport.py` |",
-    "| ipc | 1450 | 293 | 0 | `livecode/livecode/arithmetic.lcb` |",
+    "| ipc | 1497 | 300 | 0 | `livecode/livecode/arithmetic.lcb` |",
     "| time | 1242 | 283 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",
     "| serialization | 612 | 161 | 0 | `lua/cosmopolitan/calls.lua` |",
     "| regex | 4132 | 322 | 0 | `perl/exiftool/ExifTool.pm` |",

@@ -12,6 +12,9 @@ code with the client and is itself checked with curl). Compared: every byte of e
 the return code, and that the job leaves its data sets as they were. The JCL's host is replaced by the test server's and its
 logon by a test one: nothing is sent to the address the JCL names.
 
+In an operating cycle (`"cycle": true`) it is one step of the chain and names its JCL `job`. No data reaches it from another
+step: what it sends is the made-up file, so a cycle that holds it says nothing about sending the cycle's own data.
+
 Made up (`MADE_UP_INPUTS`, owner ruling 2026-12-23): the data set sent and its record length, which the estate does not ship.
 ASSUMED (register X89): the client's settings and messages, so the step reports `assumed` and the job is never `proven`.
 """
@@ -47,7 +50,10 @@ _CD = re.compile(r"CD\s+(\S+)", re.I)
 def check(job: dict[str, Any], step: dict[str, Any]) -> None:
     """The case's shape; the JCL itself is read, and refused, when the case runs."""
     name, spec = step["case"], step["ftp"]
-    if len(job.get("steps", [])) != 1 or set(step) != {"case", "ftp"}:
+    in_cycle = job.get("cycle") is True
+    if set(step) != ({"case", "ftp", "job"} if in_cycle else {"case", "ftp"}) or (
+        not in_cycle and len(job["steps"]) != 1
+    ):
         raise Unsupported(f"step {name}: an ftp step is its job case's only step, with nothing wired to it")
     if not job.get("job") or not job.get("corpus"):
         raise Unsupported(f"step {name}: an ftp job case needs 'job' (the JCL's JOB) and 'corpus'")
@@ -56,7 +62,7 @@ def check(job: dict[str, Any], step: dict[str, Any]) -> None:
     made = spec["made_up"]
     if set(made) != {"dsn", "file", "why"} or not all(isinstance(v, str) and v.strip() for v in made.values()):
         raise Unsupported(f"step {name}: made_up needs a dsn, a file and why it is made up")
-    if (job["corpus"], job["job"], made["dsn"]) not in harness.MADE_UP_INPUTS:
+    if (job["corpus"], step.get("job", job["job"]), made["dsn"]) not in harness.MADE_UP_INPUTS:
         raise Unsupported(f"step {name}: made-up input for {made['dsn']} is not covered by an owner ruling")
     if Path(made["file"]).name != made["file"] or not (harness.JOBS / made["file"]).is_file():
         raise Unsupported(f"step {name}: made_up: no file {made['file']} beside the job case")
@@ -102,11 +108,12 @@ def run(
     entry: dict[str, Any] = {"case": name, "program": "FTP", "ok": False, "assumed": [ASSUMED]}
     entry["made_up"] = {**made, "statement": MADE_UP}
     report["steps"].append(entry)
-    work = (work / f"step1-{name}").resolve()
+    work = (work / f"step{len(report['steps'])}-{name}").resolve()
     work.mkdir(parents=True, exist_ok=True)
+    jcl_job = str(step.get("job", job["job"]))
     jcl = corpus / spec["jcl"][len(harness.CORPUS_PREFIX) :]
     try:
-        jcl_step, sent = call(read_source(jcl).text, job["job"])
+        jcl_step, sent = call(read_source(jcl).text, jcl_job)
         records = (harness.JOBS / made["file"]).read_text(encoding="ascii").splitlines()
         if not records or any(len(r) != reclen for r in records) or set(sent.values()) != {made["dsn"]}:
             raise Unsupported(f"the made-up file is not {reclen}-byte records of the one data set the job sends")
@@ -116,8 +123,8 @@ def run(
             return True
         with FtpServer(USER, PASSWORD) as server:
             conf = {"host": server.host, "user": USER, "password": PASSWORD, "lrecl": reclen}
-            jvm = [f"-Dgitgalaxy.ftp.{job['job']}.{jcl_step}.{k}={v}" for k, v in conf.items()]
-            got = generated.run_generated(work / "java", None, jcl, job["job"], {made["dsn"]: (reclen, held)},
+            jvm = [f"-Dgitgalaxy.ftp.{jcl_job}.{jcl_step}.{k}={v}" for k, v in conf.items()]
+            got = generated.run_generated(work / "java", None, jcl, jcl_job, {made["dsn"]: (reclen, held)},
                                           ("-Dgitgalaxy.data.charset=IBM037", *jvm))  # fmt: skip
         entry["generated_job"] = got["generated_job"]
         want = {path: wire(records) for path in sent}

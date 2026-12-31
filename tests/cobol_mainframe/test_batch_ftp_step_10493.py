@@ -290,3 +290,14 @@ def test_the_job_counts_as_assumed_and_never_as_proven():
     assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X89"
     assert key in s2_job_proofs.ASSUMED_CREDIT
     assert (key[0], "FTP") not in s2_job_proofs.NO_ORACLE_STEP
+
+
+def test_in_a_cycle_the_step_names_its_job_and_is_fed_nothing():
+    day = {**JOB, "job": "DAY", "cycle": True}
+    step = {**JOB["steps"][0], "job": "FTPJCLS"}
+    ftp.check(day, step)
+    for bad in (JOB["steps"][0], {**step, "feeds": {}}):
+        with pytest.raises(ftp.Unsupported, match="nothing wired"):
+            ftp.check(day, bad)
+    with pytest.raises(ftp.Unsupported, match="owner ruling"):
+        ftp.check(day, {**step, "job": "OTHER"})

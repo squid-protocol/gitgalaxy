@@ -11024,7 +11024,9 @@
          "covered": 16,
          "live": 16
         },
-        "uncovered_branches": []
+        "uncovered_branches": [
+         "line 148 None false (None)"
+        ]
        },
        "db2": false,
        "facade": null,
@@ -11063,7 +11065,9 @@
         "covered": 16,
         "live": 16
        },
-       "uncovered_branches": []
+       "uncovered_branches": [
+        "line 148 None false (None)"
+       ]
       },
       "db2": false,
       "facade": null,

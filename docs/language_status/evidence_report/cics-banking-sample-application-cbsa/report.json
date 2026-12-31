@@ -7510,10 +7510,10 @@
        "fault_runs": 15,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc",
+       "oracle_image": "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009",
        "oracle_matches_pin": true,
-       "records_compared": 88,
-       "records_equal": 88,
+       "records_compared": 91,
+       "records_equal": 91,
        "runs": 29,
        "runtime_rules": {
         "assumed": [],
@@ -7591,12 +7591,8 @@
        },
        "scenarios": 29,
        "scenarios_equal": 29,
-       "stale_inputs": [
-        "harness",
-        "oracle",
-        "generator"
-       ],
-       "status_at_build": "stale",
+       "stale_inputs": [],
+       "status_at_build": "shown equal, unapproved",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -22267,10 +22263,10 @@
        "fault_runs": 15,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc",
+       "oracle_image": "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009",
        "oracle_matches_pin": true,
-       "records_compared": 88,
-       "records_equal": 88,
+       "records_compared": 91,
+       "records_equal": 91,
        "runs": 29,
        "runtime_rules": {
         "assumed": [],
@@ -22348,12 +22344,8 @@
        },
        "scenarios": 29,
        "scenarios_equal": 29,
-       "stale_inputs": [
-        "harness",
-        "oracle",
-        "generator"
-       ],
-       "status_at_build": "stale",
+       "stale_inputs": [],
+       "status_at_build": "shown equal, unapproved",
        "verdict": "all equal"
       },
       "role": "program"
@@ -22406,10 +22398,10 @@
       "fault_runs": 15,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc",
+      "oracle_image": "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009",
       "oracle_matches_pin": true,
-      "records_compared": 88,
-      "records_equal": 88,
+      "records_compared": 91,
+      "records_equal": 91,
       "runs": 29,
       "runtime_rules": {
        "assumed": [],
@@ -22487,12 +22479,8 @@
       },
       "scenarios": 29,
       "scenarios_equal": 29,
-      "stale_inputs": [
-       "harness",
-       "oracle",
-       "generator"
-      ],
-      "status_at_build": "stale",
+      "stale_inputs": [],
+      "status_at_build": "shown equal, unapproved",
       "verdict": "all equal"
      },
      "role": "program"
@@ -25751,7 +25739,7 @@
   "levels_stale": 31,
   "levels_stale_survey": 31,
   "programs": 31,
-  "records_current": 1,
+  "records_current": 2,
   "refused_whole": 0,
   "source_unread": 0,
   "translated_whole": 31,

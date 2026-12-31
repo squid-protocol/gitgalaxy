@@ -25,6 +25,7 @@ public final class Screen {
     public static final char PROTECTED = 0x61;
     public static final char LOCKED = 0x60;
     public static final char BRIGHT = 0xC8;
+    public static final char BRIGHT_LOCKED = 0xF8;
     public static final char DARK = 0x4C;
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("MM/dd/yy", Locale.ROOT);

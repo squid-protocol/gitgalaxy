@@ -39,6 +39,9 @@ Translator milestone and `docs/language_status/det_port_design.md`.
 | CardDemo CODATE01 | MQ request and reply under CICS | 17/17 + 17 via the facade | 436 vs 1,060 | 4.6 vs 43.4 | 33% vs 23% | 0 vs 3% |
 | CardDemo COACTUPC | CICS BMS screen program, 51 GO TO, field edits | 249/249 + 249 via the REST facade | 1,630 vs 6,316 | 1.9 vs 91.7 | 0% vs 62% | 1% vs 8% |
 
+Two rows are history: READACCT and COACTUPC were rewritten on CardDemo's shared classes on 2026-12-31. Today's sizes and proofs
+are in [carddemo.md](carddemo.md).
+
 The TRANTYPE row is not like for like: the job has no det port, so its other side is the control-card interpreter
 `cobolrt/job/Idcams.java`, which handles far more than these three cards. Its evidence is also lower than the rows
 above it ([its README](../../tests/java_targets/carddemo-job-trantype/README.md)).

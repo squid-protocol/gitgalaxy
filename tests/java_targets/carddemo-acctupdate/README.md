@@ -1,74 +1,94 @@
-# Target: CardDemo COACTUPC, written by hand
+# Target: CardDemo account update (COACTUPC), readable Java
 
 [GitGalaxy](../../../README.md) / [tests](../../README.md) / [java_targets](../README.md) / **carddemo-acctupdate**
 
-The Java we would like the translator to produce for COACTUPC, a 3270 screen program: search an account, show it,
-edit about 40 fields, confirm, and rewrite the account and customer records. It is proved against the same
-equivalence case as the rule-based port (`tests/equivalence/carddemo-acctupdate`): 249 scenarios, and the same 249
-again through the REST facade.
+The account update screen, transaction CAUP: it finds an account and its customer, checks about 40 fields, asks for PF5
+and saves both records. It does not save when someone else has changed one of them in the meantime. The Java was written
+from the COBOL and passed the same scenarios as the rule-based port. The reference side is GnuCOBOL with a CICS stub,
+not z/OS.
 
-## Layout (laid over `src/main/java/com/gitgalaxy/modernized/`)
-
-| file | role | uses cobolrt? |
-|---|---|---|
-| `account/AccountUpdate.java` | the turn: keys, fetch, what changed, confirm, write; records and the `Region` port | no |
-| `account/FieldEdits.java` | the field edit rules (mandatory, yes/no, letters, amounts, phone, SSN, state, zip, dates) | no |
-| `account/UpdateScreen.java` | screen values, attributes, colours, cursor, messages | no |
-| `service/CoactupcService.java` | the `@Service` CICS entry, the CICS / VSAM adapter, COMMAREA, map and record codecs | yes (boundary) |
-
-## Against the det port
-
-Det port: `--style structured --typed --groups --idiomatic`, `CoactupcService` with its records class. Measured with
-`java_likeness_score.code_markers`.
-
-| | det port | target |
-|---|---|---|
-| code lines | 6,316 | 1,630 |
-| runtime calls / 100 lines | 91.7 | 1.9 |
-| byte-backed field share | 62% | 0% |
-| paragraph dispatch markers / 100 lines | 0.016 | 0 |
-| method lines, 90th percentile | 46 | 25 |
-| methods over 60 lines | 8% | 1% |
-
-## Prove it
-
-With `JAVA_HOME` set to a JDK 17 and `GITGALAXY_MAINFRAME_CORPORA` set to the corpora directory:
+What `prove` printed for the case:
 
 ```
-python3 tests/tools/java_cleanup.py prove carddemo-acctupdate --clean tests/java_targets/carddemo-acctupdate/port --work W --first-difference
+carddemo-acctupdate: PROVED (321 scenarios through runTask; 321 through the facade, 321 entered by a facade method)
 ```
 
-## What the proof does and does not say
+## Layout
 
-The oracle is GnuCOBOL with our CICS stub, not z/OS. The claim is for the 249 scenarios: they do not take every
-branch of the program, so rules read from the source and not reached by a scenario are unproven. The det port stays
-the reference for those.
+| file | role | runtime use |
+|---|---|---|
+| `accountupdate/AccountUpdate.java` | the turn: which key means what, find, check, confirm, save, and what the screen shows | none |
+| `accountupdate/AccountLookup.java`, `AccountSaver.java` | reads an account and its customer; saves them | none |
+| `accountupdate/ChangeChecks.java` | the rules for the fields, in the order they complain | none |
+| `accountupdate/FieldChecks.java`, `DateChecks.java`, `DateVerdict.java` | one check per kind of field; dates | none |
+| `accountupdate/UsCodes.java` | area codes, states and their zip codes | none |
+| `accountupdate/Findings.java` | what a turn finds wrong, and its message | none |
+| `accountupdate/FormField.java`, `TypedScreen.java`, `Page.java` | the fields of the screen; what was typed; what is shown | none |
+| `accountupdate/Details.java`, `AccountDetails.java`, `CustomerDetails.java`, `DateText.java` | an account and its customer as the screen holds them | none |
+| `accountupdate/Stage.java`, `UpdateState.java` | how far an update has come; what is remembered between two turns | none |
+| `service/CoactupcService.java` | the CICS side: the screen, the files, the date service, the entry points | through `online` |
+
+The rest comes from the shared package, [`carddemo-online`](../carddemo-online/README.md). Through it, `EnteredNumber`
+reads typed numbers with the runtime's NUMVAL and NUMVAL-C.
+
+## Size
+
+Measured with `java_likeness_score.code_markers`. The rule-based port is `CoactupcService` with its companion classes;
+the first target is the one this folder held before it moved onto the shared package. The shared package is not counted.
+
+| | rule-based port | first target | this target |
+|---|---|---|---|
+| code lines | 7,216 | 1,630 | 1,181 |
+| byte-backed field share | 56% | 0% | 0% |
+| methods | 204 | 98 | 142 |
+| method lines, 90th percentile | 18 | 25 | 12 |
+| methods over 60 lines | 5% | 1% | 0% |
+
+## Prove it again
+
+With `JAVA_HOME` set to a JDK 17 and `GITGALAXY_MAINFRAME_CORPORA` to the corpora directory, and any scratch directory `W`:
+
+```
+python3 tests/tools/java_cleanup.py brief carddemo-acctupdate --work W
+python3 tests/tools/java_cleanup.py prove carddemo-acctupdate --work W \
+    --shared tests/java_targets/carddemo-online/port --clean tests/java_targets/carddemo-acctupdate/port
+```
+
+`prove` also says that `runProgram()` and `runBatch(..)` are missing. They are left out on purpose: this is a CICS program.
+The scenarios do not take every branch, so a rule none of them reaches is read from the source and not proved.
 
 ## Source behaviour kept
 
-The target keeps these because the COBOL does them; fixing one is a decision for the program's owner.
+- Saving an account loses its group: the new record has no zip code, so the group is written where the zip code belongs.
+- A record that is not found does not stop the search, because the test for it looks for a message that is never set.
+  When the account is missing, its customer is still read, and the screen shows zeros for the account.
+- When the customer cannot be locked for saving, the update is reported as saved, though nothing was written. The same
+  happens when the account cannot be locked and a message is already on the screen.
+- When someone else has changed a record, the screen shows the old details again, not the new ones.
+- The number typed now, not the account shown before, decides whether details are shown.
+- A date the date service refuses is complained about, but its fields are not marked.
+- A month needs two digits, a day does not.
+- A zero in a yes/no field counts as nothing typed.
+- A zip code that starts with 0 always fails the check against its state: the table leaves that 0 out (`MA21` for 021).
+- A label holds 25 characters, so a message says `Current Cycle Credit Limi`.
+- PF3 always sets the user type to user, for an administrator too.
+- The abend routine has a default message, but it tests for LOW-VALUES in a field that holds spaces, so the message is
+  never set.
 
-- The "account not found" and "customer not found" tests after the reads never hold (the message they test for is
-  built with STRING). The customer is read after a failed account read, and the result, or an empty record, is
-  remembered.
-- A field name is held in 25 characters, so a message says `Current Cycle Credit Limi`.
-- The abend routine's default message tests for low-values in a field that holds spaces, so an unexpected abend is
-  reported without one.
-- The account typed, not the account remembered, decides whether the old and new values are shown.
+One detail belongs to the reference side: GnuCOBOL gives an amount a sign when it is shown. The zeros of an account that
+is not found are remembered with a sign when they were shown (`00000000000{`), and without one when they were not.
 
-One behaviour is copied from the oracle without an explanation from the source: the old balances of an unread account
-are written as signed zeros (`00000000000{`), and unsigned (`000000000000`) when the customer was not read either.
+Left out because it can never run: two branches of the decision after the checks (details shown and changed, and a
+finished update), the test for a user who comes from the menu before the session is loaded, and the checks for letters
+and digits together.
 
 ## Stage map
 
 | piece of the target | what would produce it | state |
 |---|---|---|
-| `Region` interface with one method per command, adapter keeping the exact command | `ports` stage (#10906) | prototype |
+| `Terminal` interface with one method per command | `ports` stage (#10906) | promoted |
 | straight control flow for the 51 `GO TO` exits | `jumps` (default of `structured`, #10901) | promoted |
-| `Details`, `AccountData`, `CustomerData` records instead of COMMAREA byte storage | typed records from `typed` / `groups`, extended to the COMMAREA | open |
-| one edit method per field shape, called with the field's name | house-idiom folding of the `12xx` EDIT paragraphs and their COPY REPLACING attribute blocks | open |
-| screen attribute and colour tables as maps over an enum of fields | BMS map record with per-field attributes | open |
-| rules split from screen building and from the adapter; domain names | the LLM cleanup pass over the proven port | not a det rule |
-
-The largest gain is the second data copy that disappears: the det port moves each value through the map, the
-working-storage item and the COMMAREA bytes, and the target decodes once at the boundary.
+| `AccountDetails`, `CustomerDetails` instead of COMMAREA byte storage | typed records from `typed` / `groups`, extended to the COMMAREA | open |
+| one check per kind of field, called with the field and its label | folding of the `12xx` EDIT paragraphs and their COPY REPLACING attribute blocks | open |
+| a page of values, marks and a cursor over one enum of fields | BMS map record with per-field attributes | open |
+| rules split from the screen and the files; domain names | the LLM cleanup pass over the proven port | not a det rule |

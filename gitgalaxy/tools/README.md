@@ -56,11 +56,11 @@ The GitHub Action runs one tool per step.
       - name: Run GitGalaxy Tool
         uses: squid-protocol/gitgalaxy@main
         with:
-          tool: 'vault-sentinel'  # or: galaxyscope, xray-inspector, pii-leak-hunter, terabyte-log-scanner, api-network-map
+          tool: 'check secrets'  # or: scan, check binaries, check imports, check apis, logs pii, logs search
           target: '.'
 ```
 
-Those are the names in the Action's pinned release (v2.11.0 as of 2026-12-06), which it installs by default. That release also names the import gate `supply-chain-firewall`. With `version: local` the Action takes the subcommands instead, such as `tool: check secrets`. The [supply chain README](supply_chain_security/README.md) shows how to run `gitgalaxy check imports` in the Action.
+The Action installs a hash-pinned release (v2.14.2 as of 2026-12-31) by default. It also takes the older command names, such as `vault-sentinel`. The [supply chain README](supply_chain_security/README.md) shows how to run `gitgalaxy check imports` in the Action.
 
 ## Explore further
 

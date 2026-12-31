@@ -1317,7 +1317,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": "Large Core Modules",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": "Encapsulated Accessors Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": "Large Core Modules",
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": "Type Conversions Files",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": "State Mutators Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": "Encapsulated Accessors Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": "Many-Argument Workhorses Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": "Defensive Guards Files",
@@ -1344,7 +1344,7 @@
     "csharp/roslyn": {
       "csharp/roslyn/CSharpCompilation.cs": "Large Core Modules",
       "csharp/roslyn/CSharpSyntaxTree.cs": "Large Core Modules",
-      "csharp/roslyn/DiagnosticAnalyzer.cs": "Type Conversions Files",
+      "csharp/roslyn/DiagnosticAnalyzer.cs": "State Mutators Files",
       "csharp/roslyn/LanguageParser.cs": "Large Core Modules",
       "csharp/roslyn/License.txt": "Data / Markup / Trivial",
       "csharp/roslyn/MethodCompiler.cs": "Large Core Modules",

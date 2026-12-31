@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-billpay": {
       "case": "a3354b148ad49d35",
-      "java": "39154f5e312f3721",
+      "java": "57803b847d2ecda3",
       "shared": [
         "carddemo-online"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-billpay-generated": {
       "case": "e0d9559d33a6fd10",
-      "java": "39154f5e312f3721",
+      "java": "57803b847d2ecda3",
       "shared": [
         "carddemo-online"
       ],
@@ -20,7 +20,7 @@
     },
     "carddemo-billpay-linked": {
       "case": "45045b8fa9a1d0ac",
-      "java": "39154f5e312f3721",
+      "java": "57803b847d2ecda3",
       "shared": [
         "carddemo-online"
       ],

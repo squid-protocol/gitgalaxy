@@ -14,11 +14,18 @@ public final class BatchFile {
 
     private final DetFiles.DetFile file;
     private final Storage area;
+    private final boolean variable;
     private String status = OK;
 
     BatchFile(DetFiles.DetFile file, Storage area) {
+        this(file, area, false);
+    }
+
+    /** {@code variable}: a record is written at its own length instead of the file's. */
+    BatchFile(DetFiles.DetFile file, Storage area, boolean variable) {
         this.file = file;
         this.area = area;
+        this.variable = variable;
     }
 
     public String status() {
@@ -74,7 +81,7 @@ public final class BatchFile {
 
     public BatchFile write(String record) {
         put(record);
-        status = file.write(area.bytes.length);
+        status = file.write(variable ? record.length() : area.bytes.length);
         return this;
     }
 

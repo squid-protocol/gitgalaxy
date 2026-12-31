@@ -63,6 +63,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the shared hover-card module sits beside this file
+import chart_scale  # noqa: E402
 import predicted_marks  # noqa: E402
 from svg_hover_cards import Card, HoverLayer  # noqa: E402
 
@@ -436,6 +437,19 @@ _STYLE = """<style>
 </style>"""
 
 
+# Which test a cell shows, as a symbol: color is only ever the score.
+TEST_SYMBOL = {"scored": "\u25cf", "model": "\u25c6", "planted": "\u25b2", "blind": "\u25a0", "decoy": "\u25cb"}
+
+
+def _cell(p: list[str], x: float, y: float, w: float, h: float, state: str, pct: int, text: str, tip: str, italic: bool = False) -> None:
+    """One scored cell: the score's color, the number, and under it the symbol of the test."""
+    ink, style = chart_scale.ink(pct), ' font-style="italic"' if italic else ""
+    title = f"<title>{escape(tip)}</title>" if tip else ""
+    p.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{chart_scale.fill(pct)}">{title}</rect>')
+    p.append(f'<text x="{x + w / 2}" y="{y + 13}" font-size="11" font-weight="700" text-anchor="middle" fill="{ink}"{style}>{text}</text>')
+    p.append(f'<text x="{x + w / 2}" y="{y + h - 4}" font-size="8" text-anchor="middle" fill="{ink}">{TEST_SYMBOL[state]}</text>')
+
+
 def _svg_open(width: int, height: int) -> list[str]:
     return [
         (
@@ -536,23 +550,34 @@ def render_summary_svg(
         f"({s['scored_languages']} languages), {_fmt_int(s['planted_only'])} planted test (SOP-004), {model_said}{_fmt_int(s['blind_only'])} blind set (SOP-003), {_fmt_int(s['decoy_only'])} decoy test only (SOP-002), "
         f"{_fmt_int(s['untested_any'])} untested or first-pass.</text>"
     )
-    # coverage bar
+    # every rule by its best score, worst to best
+    tally = [0, 0, 0, 0]
+    for lang in languages:
+        for fam in families:
+            shown, cell = cell_state(lang, fam.key, defined, cells, decoys, planted, model, blind)
+            how = tested_as(shown, lang, fam.key, decoys, planted, model, blind)
+            if how == "scored" and cell is not None:
+                got_pct = 100 * (cell_score(cell) or 0.0)
+            elif how == "model":
+                got_pct = model_pct(model[lang][fam.key])
+            elif how == "planted":
+                got_pct = 100 * planted[lang][fam.key]["score"]
+            elif how == "blind":
+                got_pct = 100 * blind_score(blind[lang][fam.key])
+            else:
+                continue
+            tally[chart_scale.level(round(got_pct))] += 1
     bar_x, bar_y, bar_w, bar_h = left, 56, width - left * 2, 16
     parts = (
-        (s["scored"], PARSER_BLUE, "measured against a parser"),
-        (s["model_only"], MODEL_AMBER, "model-judged (SOP-005)"),
-        (s["planted_only"], PLANTED_GREEN, "planted-construct test (SOP-004)"),
-        (s["blind_only"], BLIND_VIOLET, "blind set (SOP-003)"),
-        (s["decoy_only"], NEUTRAL, "spec-grade decoy test only (SOP-002)"),
-        (s["untested_any"], TRACK, "not tested yet, or first-pass decoy only"),
+        (s["untested_any"], chart_scale.UNTESTED, "not tested yet"),
+        (s["decoy_only"], chart_scale.NO_SCORE, "decoy test only, no score"),
+        *((n, color, label) for n, (color, label) in zip(tally, chart_scale.SCALE, strict=True)),
     )
-    parts = tuple(part for part in parts if part[0] or part[1] != MODEL_AMBER)
     total = max(sum(n for n, _, _ in parts), 1)
-    x = float(bar_x)
-    lx = bar_x
+    x, lx = float(bar_x), bar_x
     for n, color, label in parts:
         w = bar_w * n / total
-        p.append(f'<rect x="{x:.1f}" y="{bar_y}" width="{w:.1f}" height="{bar_h}" fill="{color}"/>')
+        p.append(f'<rect x="{x:.1f}" y="{bar_y}" width="{max(w - 2, 0.5):.1f}" height="{bar_h}" fill="{color}"/>')
         x += w
         p.append(f'<rect x="{lx}" y="{bar_y + 24}" width="9" height="9" fill="{color}"/>')
         text = f"{_fmt_int(n)} {label}"
@@ -560,7 +585,7 @@ def render_summary_svg(
         lx += 22 + int(len(text) * 5.6)
     # panel A: parser table, language names rotated so 15+ columns stay narrow
     p.append(
-        f'<text class="h" x="{left}" y="{top_a - 80}">Score in %: blue = parser, light green = SOP-004 planted test, violet = SOP-003 blind set. Grey = SOP-002 decoy test, % of checks passed. Thin x / check = SOP-007 prediction, no test</text>'
+        f'<text class="h" x="{left}" y="{top_a - 80}">Color = score. Symbol = test: \u25cf parser, \u25c6 model-judged, \u25b2 planted, \u25a0 blind set, \u25cb decoy only (gray: no score). Thin x / check = prediction, no test</text>'
     )
     for i, lang in enumerate(langs):
         cx = colx[i] + colw[i] / 2 + 4
@@ -583,36 +608,17 @@ def render_summary_svg(
                     )
                     p.append(f'<text class="thin" x="{x0 + cw / 2}" y="{y + 13}">{pct}</text>')
                     continue
-                b = score_bin(sc_)
-                stroke = f' stroke="{FAIL}" stroke-width="1.6"' if b == 0 else ""
-                p.append(f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{BIN_FILLS[b]}"{stroke}/>')
-                bright = b == 4
                 dagger = "" if cell["pinned"] else "\u2020"
-                p.append(
-                    f'<text class="{"numd" if bright else "num"}" x="{x0 + cw / 2}" y="{y + 13}">{pct}{dagger}</text>'
-                )
-                p.append(
-                    f'<text class="{"sided" if bright else "side"}" x="{x0 + 3}" y="{y + 8}">{cell_side(cell)}</text>'
-                )
+                _cell(p, x0, y, cw, ch, state, pct, f"{pct}{dagger}", "")
+                p.append(f'<text x="{x0 + 3}" y="{y + 8}" font-size="7" font-weight="700" fill="{chart_scale.ink(pct)}">{cell_side(cell)}</text>')
             elif state == "planted":
                 row = planted[lang][fam.key]
-                p.append(
-                    f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{PLANTED_GREEN}"><title>{escape(_planted_tip(lang, fam.key, row))}</title></rect>'
-                )
-                p.append(f'<text class="numd" x="{x0 + cw / 2}" y="{y + 13}">{round(row["score"] * 100)}</text>')
-                if cw >= 30:
-                    p.append(f'<text class="sided" x="{x0 + 3}" y="{y + 8}">{row["side"]}</text>')
+                pct = round(row["score"] * 100)
+                _cell(p, x0, y, cw, ch, state, pct, str(pct), _planted_tip(lang, fam.key, row))
             elif state == "blind":
                 row = blind[lang][fam.key]
                 pct = round(100 * blind_score(row))
-                red = f' stroke="{FAIL}" stroke-width="1.6"' if pct < 50 else ""
-                p.append(
-                    f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{BLIND_VIOLET}"{red}><title>{escape(_blind_tip(lang, fam.key, row))}</title></rect>'
-                )
-                style = (
-                    "" if row["counts"] else ' font-style="italic"'
-                )  # italic: the family's total, not this cell's own score
-                p.append(f'<text class="numd" x="{x0 + cw / 2}" y="{y + 13}"{style}>{pct}</text>')
+                _cell(p, x0, y, cw, ch, state, pct, str(pct), _blind_tip(lang, fam.key, row), italic=not row["counts"])
             elif state == "model":
                 row = model[lang][fam.key]
                 _model_box(p, x0 + 0.5, y + 0.5, cw - 1, ch - 1, row, _model_tip(lang, fam.key, row), y + 13, cw < 30)
@@ -621,7 +627,7 @@ def render_summary_svg(
             elif state == "decoy" and _quotable(decoys[lang][fam.key]):
                 dec = decoys[lang][fam.key]
                 p.append(
-                    f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{decoy_fill(dec)}" fill-opacity="0.55"><title>{escape(_decoy_tip(lang, fam.key, dec))}</title></rect>'
+                    f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{chart_scale.NO_SCORE}" fill-opacity="0.55"><title>{escape(_decoy_tip(lang, fam.key, dec))}</title></rect>'
                 )
                 p.append(
                     f'<text class="{"numd" if cw >= 22 else "sided"}" x="{x0 + cw / 2}" y="{y + 13}">{decoy_gate_pct(dec)}</text>'
@@ -642,27 +648,20 @@ def render_summary_svg(
     key_lines = (
         "R = the family misses constructs the parser sees; P = it fires where the parser sees none. \u2020 corpus not pinned (exploratory).",
         f"Dashed grey italic: under {SMALL_N} functions. \N{MIDDLE DOT} not tested yet. \N{EN DASH} tested, construct never occurs. Rows best first.",
-        "Light green cell = a planted-construct test (SOP-004), no parser: R / P = the weaker side, the number is its score. Grey cell = a spec-grade decoy test (SOP-002) only; the number is the % of its checks passed.",
-        "Violet cell = a blind set (SOP-003): the lower of forms found and precision, on the one look at a sealed set. Italic = only the family's total was kept. Red outline = under 50%.",
+        "Gray cell with a number = a decoy test only (SOP-002): the number is the % of its checks passed, not a score.",
+        "\u25a0 Blind set: the lower of forms found and precision, on the one look at a sealed set. Italic = only the family's total was kept.",
         "One result per cell, the first of: parser, SOP-005, SOP-004, SOP-003, SOP-002. The full matrix lists every result. Narrow columns at the right: languages with no parser score.",
         "SOP-005: sampled lines of real code (one per file) a model judged. False alarms only, misses not measured.",
-        f"  Grey outline, right/judged: indicative, not quoted, not counted as tested ({s['indicative']} cells). Amber % = 30+ lines and language audited.",
+        f"  Grey outline, right/judged: indicative, not quoted, not counted as tested ({s['indicative']} cells). \u25c6 = 30+ lines and language audited.",
         "Dark = not tested, or only a first-pass decoy test (SOP-001), which is too light to quote.",
         "Draft = the family's contract is a draft.",
     )
     for k, line in enumerate(key_lines):
         p.append(f'<text class="note" x="{left}" y="{ya + k * 13}">{escape(line)}</text>')
-    kx = float(left)
-    for i, label in enumerate(BIN_LABELS):
-        stroke = f' stroke="{FAIL}" stroke-width="1.4"' if i == 0 else ""
-        p.append(
-            f'<rect x="{kx:.0f}" y="{ya + len(key_lines) * 13 - 8}" width="12" height="9" fill="{BIN_FILLS[i]}"{stroke}/>'
-        )
-        p.append(f'<text class="legend" x="{kx + 16:.0f}" y="{ya + len(key_lines) * 13}">{label}</text>')
-        kx += 28 + len(label) * 5.6
+    p.extend(chart_scale.legend(left, ya + len(key_lines) * 13 + 2, "legend"))
     # the decoy ladder, then the footnotes: only the parser cells above carry score colours (owner ruling 2026-11-27)
     ladder_y = ya + len(key_lines) * 13 + 15
-    _ladder_legend(p, left, ladder_y)
+    _test_key(p, left, ladder_y + 4)
     ladder_y += PREDICTED_KEY_H
     for i, line in enumerate(
         (
@@ -670,7 +669,7 @@ def render_summary_svg(
             f"Cells are measurements on one corpus, not proof a family is right everywhere. Full {len(languages)} x {len(families)} matrix: docs/self_scan/family_validity_matrix.svg",
         )
     ):
-        p.append(f'<text class="note" x="{left}" y="{ladder_y + 74 + i * 13}">{escape(line)}</text>')
+        p.append(f'<text class="note" x="{left}" y="{ladder_y + 88 + i * 13}">{escape(line)}</text>')
     p.append("</svg>")
     return "\n".join(p) + "\n"
 
@@ -719,6 +718,30 @@ def _ladder_legend(p: list[str], x0: int, y: int, items: tuple = LADDER_ITEMS) -
             f'<rect x="{x0}" y="{yy - 8}" width="14" height="{CELL}" fill="{color}" stroke="#4a4f5c" stroke-width="0.4"/>'
         )
         p.append(f'<text class="legend" x="{x0 + 20}" y="{yy}">{escape(text)}</text>')
+
+
+TEST_ITEMS = (
+    ("decoy", "Decoy test (SOP-002): a keyword planted in a comment, string or identifier is handled. It gives no score."),
+    ("blind", "Blind set (SOP-003): forms and lookalikes written by a model that never saw the rules, sealed, scored once."),
+    ("planted", "Planted test (SOP-004): known constructs in several forms among fake-outs."),
+    ("model", "Model-judged audit (SOP-005): real counted lines judged against the contract. False alarms only."),
+    ("scored", "Parser: scored against a real parser on a real corpus."),
+)
+
+
+def _test_key(p: list[str], x0: int, y: int) -> None:
+    """Which test each symbol stands for. They are different tests, not levels."""
+    p.append(f'<text class="legend" x="{x0}" y="{y}">The tests (different tests, not levels):</text>')
+    y += 14
+    for k, rating in enumerate(predicted_marks.INK):
+        p.append(predicted_marks.mark(x0 + 13 * k, y - 9, CELL, rating))
+    p.append(f'<text class="legend" x="{x0 + 34}" y="{y}">{escape(PREDICTED_ITEM)}</text>')
+    for k, line in enumerate(_predicted_caveats()):
+        p.append(f'<text class="note" x="{x0 + 34}" y="{y + 13 + 12 * k}">{escape(line)}</text>')
+    y += 40
+    for k, (state, text) in enumerate(TEST_ITEMS):
+        p.append(f'<text class="legend" x="{x0 + 3}" y="{y + k * 14}">{TEST_SYMBOL[state]}</text>')
+        p.append(f'<text class="legend" x="{x0 + 20}" y="{y + k * 14}">{escape(text)}</text>')
 
 
 def _legend_row(p: list[str], x0: int, y: int, items: tuple) -> None:

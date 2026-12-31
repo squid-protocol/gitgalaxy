@@ -3794,6 +3794,8 @@ class _ChartMetric(NamedTuple):
     ts_den: str
 
 
+import chart_scale
+
 _CHART_METRICS = (
     _ChartMetric(
         "func_recall_pct", "Func Recall", "found_functions", "real_functions", "ts_found_functions", "real_functions"
@@ -3861,41 +3863,21 @@ _CHART_STYLE = """<style><![CDATA[
      query are more portable and render identically in real browsers. CDATA-wrapped because this
      text otherwise contains a literal "style" tag-like substring that trips strict XML parsers
      (confirmed: Inkscape read it as a nested element and broke tag matching). */
-  .surface { fill: #fcfcfb; }
-  .title { fill: #0b0b0b; font-weight: 600; font-size: 15px; }
-  .subtitle { fill: #52514e; font-size: 11px; }
-  .scope-note { fill: #52514e; font-size: 9.5px; }
-  .legend-label { fill: #52514e; font-size: 10px; }
-  .col-title { fill: #0b0b0b; font-weight: 600; font-size: 11px; }
-  .row-label { fill: #0b0b0b; font-size: 11px; }
-  .value-label { fill: #52514e; font-size: 10px; font-variant-numeric: tabular-nums; }
-  .na-dash { fill: #52514e; font-size: 10px; opacity: 0.55; }
-  .stripe { fill: #f1f0ed; }
-  .axis { stroke: #e4e2dd; stroke-width: 1; }
-  .footer { fill: #52514e; font-size: 9px; }
-  .diff-outline { fill: none; stroke: #c9971f; stroke-width: 1.25; }
-  .badge-gg { fill: #0d9488; }
-  .badge-ts { fill: #7c3aed; }
-  .badge-text { fill: #ffffff; font-weight: 700; font-size: 8px; text-anchor: middle; }
-  .bar-neutral { fill: #9a988f; }
-  @media (prefers-color-scheme: dark) {
-    .surface { fill: #1a1a19; }
-    .title { fill: #ffffff; }
-    .subtitle { fill: #c3c2b7; }
-    .scope-note { fill: #c3c2b7; }
-    .legend-label { fill: #c3c2b7; }
-    .col-title { fill: #ffffff; }
-    .row-label { fill: #ffffff; }
-    .value-label { fill: #c3c2b7; }
-    .na-dash { fill: #c3c2b7; }
-    .stripe { fill: #242422; }
-    .axis { stroke: #33322f; }
-    .footer { fill: #c3c2b7; }
-    .diff-outline { stroke: #e0ab35; }
-    .badge-gg { fill: #14b8a6; }
-    .badge-ts { fill: #a78bfa; }
-    .bar-neutral { fill: #7a7972; }
-  }
+  .surface { fill: #0f1117; }
+  .title { fill: #f0efec; font-weight: 600; font-size: 15px; }
+  .subtitle { fill: #c3c2b7; font-size: 11px; }
+  .scope-note { fill: #c3c2b7; font-size: 9.5px; }
+  .legend-label { fill: #f0efec; font-size: 10px; }
+  .col-title { fill: #f0efec; font-weight: 600; font-size: 11px; }
+  .row-label { fill: #f0efec; font-size: 11px; }
+  .value-label { fill: #c3c2b7; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .na-dash { fill: #77766f; font-size: 10px; }
+  .stripe { fill: #171a22; }
+  .axis { stroke: #22252e; stroke-width: 1; }
+  .footer { fill: #c3c2b7; font-size: 9px; }
+  .tool { fill: #8f8e86; font-size: 8px; text-anchor: end; }
+  .ahead { fill: #ffffff; font-weight: 700; font-size: 8px; text-anchor: end; }
+  .bar-neutral { fill: #6b6f7b; }
 ]]></style>
 """
 
@@ -4039,7 +4021,7 @@ def generate_chart_svg() -> str:
     gg_only_count = sum(1 for lang in langs_all if data[lang].get("gg_only"))
 
     shared_label_col_w = 112  # wide enough for "embedded_python", the longest current name
-    badge_col_w = 15  # per-panel gutter for the G/T "who scored higher here" stamp
+    badge_col_w = 24  # per-panel gutter for the G/T "who scored higher here" stamp
     bar_col_w = 158
     panel_gap = 28
     row_h = 28  # tall enough for two stacked sub-bars (GitGalaxy on top, tree-sitter below)
@@ -4090,17 +4072,10 @@ def generate_chart_svg() -> str:
         f'<text class="scope-note" x="{left_margin}" y="112">GitGalaxy-only languages (gray bar, no tree-sitter '
         f"grammar mapped -- see NODE_MAPS's own comment for which and why) show a plain found-count instead of "
         f'a scored ratio; "awaiting data" means language-crucible has no corpus for that language yet.</text>',
-        f'<rect x="{left_margin}" y="124" width="140" height="8" rx="2" fill="url(#rainbow-legend)"/>',
-        f'<text class="legend-label" x="{left_margin}" y="140">0%</text>',
-        f'<text class="legend-label" x="{left_margin + 140}" y="140" text-anchor="end">100% (bar color = value)</text>',
-        f'<circle cx="{left_margin + 220}" cy="134" r="6" class="badge-gg"/>',
-        f'<text class="badge-text" x="{left_margin + 220}" y="136.5">G</text>',
-        f'<text class="legend-label" x="{left_margin + 232}" y="140">GitGalaxy scored higher</text>',
-        f'<circle cx="{left_margin + 360}" cy="134" r="6" class="badge-ts"/>',
-        f'<text class="badge-text" x="{left_margin + 360}" y="136.5">T</text>',
-        f'<text class="legend-label" x="{left_margin + 372}" y="140">Tree-sitter scored higher (outlined cell)</text>',
-        f'<rect x="{left_margin + 620}" y="130" width="24" height="8" rx="2" class="bar-neutral"/>',
-        f'<text class="legend-label" x="{left_margin + 650}" y="140">GitGalaxy-only found-count (no tree-sitter side)</text>',
+        *chart_scale.legend(left_margin, 138, "legend-label"),
+        f'<text class="legend-label" x="{left_margin + 350}" y="138">GG = GitGalaxy, TS = Tree-sitter; white = scored higher</text>',
+        f'<rect x="{left_margin + 700}" y="130" width="24" height="8" rx="2" class="bar-neutral"/>',
+        f'<text class="legend-label" x="{left_margin + 730}" y="138">GitGalaxy-only found-count (no tree-sitter side)</text>',
     ]
 
     # Shared row order: plain alphabetical (langs_all is already sorted), identical in every
@@ -4177,21 +4152,14 @@ def generate_chart_svg() -> str:
             # color perception alone. Ties (equal values) get neither: nothing to call out. GG-only
             # rows never reach here (ts_val is always None for them), by construction.
             gg_val, ts_val = gg_values[lang], ts_values[lang]
-            if gg_val is not None and ts_val is not None and gg_val != ts_val:
-                parts.append(
-                    f'<rect class="diff-outline" x="{panel_x + 0.75:.1f}" y="{row_y + 0.75:.1f}" '
-                    f'width="{panel_w - 1.5:.1f}" height="{row_h - 1.5:.1f}" rx="3"/>'
-                )
-                winner, badge_class = ("G", "badge-gg") if gg_val > ts_val else ("T", "badge-ts")
-                badge_cx = panel_x + badge_col_w / 2
-                badge_cy = row_y + row_h / 2
-                parts.append(f'<circle cx="{badge_cx:.1f}" cy="{badge_cy:.1f}" r="6" class="{badge_class}"/>')
-                parts.append(f'<text class="badge-text" x="{badge_cx:.1f}" y="{badge_cy + 2.5:.1f}">{winner}</text>')
-
             gg_bar_y = row_y + (row_h - 2 * bar_h - sub_gap) / 2
             ts_bar_y = gg_bar_y + bar_h + sub_gap
 
             gg_text_y = gg_bar_y + bar_h / 2 + 3.5
+            for tool, val, other, bar_y in (("GG", gg_val, ts_val, gg_bar_y), ("TS", ts_val, gg_val, ts_bar_y)):
+                if val is not None:
+                    cls = "ahead" if other is not None and val > other else "tool"
+                    parts.append(f'<text class="{cls}" x="{col_x - 4}" y="{bar_y + 7:.1f}">{tool}</text>')
             if gg_count.get(lang) is not None:
                 parts.append(
                     f'<rect x="{col_x}" y="{gg_bar_y:.1f}" width="{bar_max_w:.1f}" height="{bar_h}" rx="2.5" '
@@ -4208,7 +4176,7 @@ def generate_chart_svg() -> str:
                 bar_w = max(1.5, (gg_val / 100.0) * bar_max_w)
                 parts.append(
                     f'<rect x="{col_x}" y="{gg_bar_y:.1f}" width="{bar_w:.1f}" height="{bar_h}" rx="2.5" '
-                    f'fill="{_rainbow_hex(gg_val)}"/>'
+                    f'fill="{chart_scale.fill(gg_val)}"/>'
                 )
                 parts.append(
                     f'<text class="value-label" x="{col_x + bar_w + 5:.1f}" y="{gg_text_y:.1f}">{num}/{den}</text>'
@@ -4222,7 +4190,7 @@ def generate_chart_svg() -> str:
                 bar_w = max(1.5, (ts_val / 100.0) * bar_max_w)
                 parts.append(
                     f'<rect x="{col_x}" y="{ts_bar_y:.1f}" width="{bar_w:.1f}" height="{bar_h}" rx="2.5" '
-                    f'fill="{_rainbow_hex(ts_val)}"/>'
+                    f'fill="{chart_scale.fill(ts_val)}"/>'
                 )
                 parts.append(
                     f'<text class="value-label" x="{col_x + bar_w + 5:.1f}" y="{ts_text_y:.1f}">{num}/{den}</text>'
@@ -4241,7 +4209,7 @@ def generate_chart_svg() -> str:
         f"found-count means many false positives, not just misses -- read the two numbers, not just the bar.</text>"
     )
     parts.append(
-        f'<text class="footer" x="{left_margin}" y="{height - 8}">A "T" badge means tree-sitter\'s raw reading '
+        f'<text class="footer" x="{left_margin}" y="{height - 8}">A white "TS" means tree-sitter\'s raw reading '
         f"scored higher on THIS metric in THIS run -- for a language with no documented hallucination/noise "
         f"correction (see docs/why_gitgalaxy_beats_ast_here.md), its raw reading equals ground truth by "
         f"construction, so any unrelated GitGalaxy precision defect alone is enough to trigger it. Not a "

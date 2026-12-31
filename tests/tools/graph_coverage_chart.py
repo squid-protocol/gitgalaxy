@@ -48,6 +48,7 @@ from pathlib import Path
 from typing import Any
 
 TOOLS = Path(__file__).resolve().parent
+import chart_scale
 REPO_ROOT = TOOLS.parents[1]
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
@@ -361,10 +362,7 @@ def render_markdown(
     return "\n".join(lines)
 
 
-# Precision and recall get their own pair, distinct from the tool colours of the charts above it
-# (blue / orange / aqua): the dataviz palette's violet and yellow slots, validated as a pair
-# (CVD dE 41). Yellow is under 3:1 on the surface, so every bar carries its value as text.
-_COLOR = {"P": "#4a3aa7", "R": "#eda100"}
+# Colour is the score (chart_scale.py); precision and recall are told apart by their labels and fixed order.
 _SIDE_LABEL = {"P": "Precision", "R": "Recall"}
 _SMALL_OPACITY = 0.35
 _STYLE = """<style>
@@ -432,13 +430,10 @@ def render_svg(
         + f" of {len(languages)} languages. "
         "Bars are GitGalaxy's score.</text>",
     ]
-    lx = left
-    for side in ("P", "R"):
-        p.append(f'<rect x="{lx}" y="53" width="14" height="8" rx="2" fill="{_COLOR[side]}"/>')
-        p.append(f'<text class="legend" x="{lx + 19}" y="61">{_SIDE_LABEL[side]}</text>')
-        lx += 90
+    p.extend(chart_scale.legend(left, 61, "legend"))
+    lx = left + 420
     p.append(
-        f'<rect x="{lx}" y="53" width="14" height="8" rx="2" fill="{_COLOR["P"]}" opacity="{_SMALL_OPACITY}"/>'
+        f'<rect x="{lx}" y="53" width="14" height="8" rx="2" fill="{chart_scale.BLUE}" opacity="{_SMALL_OPACITY}"/>'
         f'<text class="legend" x="{lx + 19}" y="61">faded: n below {SMALL_N} (hubs: a single repo), too few to quote</text>'
     )
     for i, panel in enumerate(PANELS):
@@ -484,7 +479,7 @@ def render_svg(
                     w = max(track_w * val / 100.0, 2.0)
                     p.append(
                         f'<rect x="{x + track_x}" y="{by}" width="{w:.1f}" height="8" rx="2" '
-                        f'fill="{_COLOR[side]}"{fade}/>'
+                        f'fill="{chart_scale.fill(val)}"{fade}/>'
                     )
                 p.append(
                     f'<text class="val" x="{x + track_x + track_w + 5}" y="{by + 8}">{_pct(val)}{_mark(c, side)}</text>'
@@ -503,10 +498,10 @@ def render_svg(
             tip = f"{lang} hubs: {_hub_text(h)} (overlap@10 / Spearman)"
             p.append(f"<g><title>{escape(tip)}</title>")
             rho = h.spearman
-            for j, (label, side, frac, text) in enumerate(
+            for j, (label, frac, text) in enumerate(
                 (
-                    ("overlap@10", "P", h.overlap, f"{h.overlap * 100:.0f}%"),
-                    ("Spearman", "R", None if rho is None else max(rho, 0.0), "-" if rho is None else f"{rho:.2f}"),
+                    ("overlap@10", h.overlap, f"{h.overlap * 100:.0f}%"),
+                    ("Spearman", None if rho is None else max(rho, 0.0), "-" if rho is None else f"{rho:.2f}"),
                 )
             ):
                 by = y + 7 + j * 12
@@ -515,7 +510,7 @@ def render_svg(
                 if frac is not None:
                     w = max(track_w * frac, 2.0)
                     p.append(
-                        f'<rect x="{hx + 52}" y="{by}" width="{w:.1f}" height="8" rx="2" fill="{_COLOR[side]}"{fade}/>'
+                        f'<rect x="{hx + 52}" y="{by}" width="{w:.1f}" height="8" rx="2" fill="{chart_scale.fill(frac * 100)}"{fade}/>'
                     )
                 p.append(f'<text class="val" x="{hx + 52 + track_w + 5}" y="{by + 8}">{text}</text>')
             p.append(f'<text class="n" x="{hx + 52 + track_w + 40}" y="{y + 15}">repos={h.repos}</text>')

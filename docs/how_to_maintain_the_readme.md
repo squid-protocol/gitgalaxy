@@ -79,7 +79,8 @@ closing morals, dates as YYYY-MM-DD.
    does not claim.
 9. **Every size, in seconds**: the chart, the batch average and one labeled single run. Refresh the tile, the text and the log link together when a new batch is published.
 10. **What GitGalaxy is, and isn't**: two paragraphs and the tool table.
-11. **CICS to Java, built on the scanner**: a short pointer, the progress chart, and a collapsed "how a port is made
+11. **CICS to Java, built on the scanner**: a short pointer, the progress chart, the CardDemo blog series as the
+   worked example (owner, 2026-12-31), and a collapsed "how a port is made
    and checked" with its limit.
 12. **Privacy and deployment**: a paragraph. Collapsed: the offline guarantee, command by command.
 13. **Installation**: the three install lines and CI templates. Collapsed: zero-dependency mode.

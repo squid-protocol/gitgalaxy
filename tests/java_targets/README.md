@@ -37,3 +37,32 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`carddemo-job-trantype/`](carddemo-job-trantype/README.md) | CardDemo job TRANTYPE, three IDCAMS steps (delete, define, load a KSDS) | compared with the IDCAMS model, 12 cases over four same-shape jobs (no compiler oracle: GnuCOBOL has no IDCAMS) |
 | [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, a CICS account-update screen (BMS) | 249/249 scenarios, and 249/249 through the REST facade |
 | [`carddemo-codate01/`](carddemo-codate01/README.md) | CardDemo CODATE01, a triggered MQ service under CICS | 17/17 scenarios, and 17/17 through the facade |
+| [`carddemo-signon/`](carddemo-signon/README.md) | CardDemo COSGN00C, sign-on screen | 92/92 scenarios over 3 cases, and 92/92 through the facade |
+| [`carddemo-menu/`](carddemo-menu/README.md) | CardDemo COMEN01C, main menu | 61/61 scenarios over 2 cases, and 61/61 through the facade; 2 more not judged |
+| [`carddemo-adminmenu/`](carddemo-adminmenu/README.md) | CardDemo COADM01C, administrators' menu | 102/102 scenarios over 3 cases, and 102/102 through the facade |
+| [`carddemo-userlist/`](carddemo-userlist/README.md) | CardDemo COUSR00C, user list | 88/88 scenarios over 2 cases, and 88/88 through the facade |
+| [`carddemo-useradd/`](carddemo-useradd/README.md) | CardDemo COUSR01C, add a user | 64/64 scenarios over 3 cases, and 64/64 through the facade |
+| [`carddemo-userupd/`](carddemo-userupd/README.md) | CardDemo COUSR02C, change a user | 77/77 scenarios over 3 cases, and 77/77 through the facade |
+| [`carddemo-userdel/`](carddemo-userdel/README.md) | CardDemo COUSR03C, delete a user | 77/77 scenarios over 3 cases, and 77/77 through the facade |
+| [`carddemo-acctview/`](carddemo-acctview/README.md) | CardDemo COACTVWC, account view | 107/107 scenarios over 2 cases, and 107/107 through the facade |
+| [`carddemo-cardlist/`](carddemo-cardlist/README.md) | CardDemo COCRDLIC, card list | 62/62 scenarios, and 62/62 through the facade; 16 more not judged |
+| [`carddemo-cardview/`](carddemo-cardview/README.md) | CardDemo COCRDSLC, card view | 65/65 scenarios over 2 cases, and 65/65 through the facade |
+| [`carddemo-cardupdate/`](carddemo-cardupdate/README.md) | CardDemo COCRDUPC, card update | 59/59 scenarios, and 59/59 through the facade |
+| [`carddemo-tranlist/`](carddemo-tranlist/README.md) | CardDemo COTRN00C, transaction list | 42/42 scenarios over 2 cases, and 42/42 through the facade |
+| [`carddemo-tranview/`](carddemo-tranview/README.md) | CardDemo COTRN01C, transaction view | 70/70 scenarios over 3 cases, and 70/70 through the facade |
+| [`carddemo-tranadd/`](carddemo-tranadd/README.md) | CardDemo COTRN02C, add a transaction | 80/80 scenarios, and 80/80 through the facade |
+| [`carddemo-billpay/`](carddemo-billpay/README.md) | CardDemo COBIL00C, bill payment | 98/98 scenarios over 3 cases, and 98/98 through the facade |
+| [`carddemo-report/`](carddemo-report/README.md) | CardDemo CORPT00C, report request | 83/83 scenarios over 2 cases, and 83/83 through the facade |
+| [`carddemo-posttran/`](carddemo-posttran/README.md) | CardDemo CBTRN02C, daily transaction posting | 36/36 runs over 2 cases |
+| [`carddemo-intcalc/`](carddemo-intcalc/README.md) | CardDemo CBACT04C, interest calculation | 27/27 runs over 2 cases |
+| [`carddemo-trnrpt/`](carddemo-trnrpt/README.md) | CardDemo CBTRN03C, transaction report | 33/33 runs |
+| [`carddemo-cbstm03a/`](carddemo-cbstm03a/README.md) | CardDemo CBSTM03A, account statements (text and HTML) | 25/25 runs |
+| [`carddemo-cbstm03b/`](carddemo-cbstm03b/README.md) | CardDemo CBSTM03B, file access for the statements | 99/99 calls |
+| [`carddemo-readcard/`](carddemo-readcard/README.md) | CardDemo CBACT02C, card listing | 8/8 runs over 2 cases |
+| [`carddemo-readxref/`](carddemo-readxref/README.md) | CardDemo CBACT03C, card cross-reference listing | 8/8 runs over 2 cases |
+| [`carddemo-readcust/`](carddemo-readcust/README.md) | CardDemo CBCUS01C, customer listing | 8/8 runs over 2 cases |
+
+The CardDemo screens share [`carddemo-online/`](carddemo-online/README.md) and the batch jobs
+[`carddemo-batch/`](carddemo-batch/README.md): classes written once and laid down first with `prove --shared`, for example
+`--shared tests/java_targets/carddemo-online/port`. Sizes and what they show: [CardDemo in readable
+Java](../../docs/java_like/carddemo.md).

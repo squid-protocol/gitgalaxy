@@ -293,7 +293,13 @@ DEFINITION: dict[str, Any] = {
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(TC\s+JOBSLEEP|VARDELAY)\b", re.I),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"\b(MASK|AD|SU|MULT|DV)\b", re.I),
+        "bitwise_ops": re.compile(
+            # #12200: the Boolean instructions (MASK, and the channel RAND/WAND/ROR/WOR/RXOR), the complements COM /
+            # DCOM and the interpretive shifts. AD / SU / MULT / DV are arithmetic. A bare `SR` / `SL` is also an
+            # editing register (`TS SR`), so the shift needs what follows it on the line.
+            r"\b(?:MASK|RAND|WAND|ROR|WOR|RXOR|COM|DCOM|S[LR](?:[1-4]R?|R)|S[LR](?=\*|[ \t]+[\w$]))\b",
+            re.I,
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(INHINT|RELINT|LOCK|UNLOCK)\b", re.I),
         # 45. immutability_locks (Immutability (const/readonly/final))

@@ -78,5 +78,9 @@
   "time_date_logic": {"ada": 0.383, "assembly": 0.551, "dockerfile": 0.429, "fortran": 0.627, "fsharp": 0.251, "hcl": 0.321, "julia": 0.417, "livecode": 0.375, "lua": 0.471, "makefile": 0.653, "matlab": 0.28, "nim": 0.289, "ocaml": 0.467, "perl": 0.26, "postgresql": 0.134, "powershell": 0.306, "r": 0.251, "shell": 0.263, "solidity": 0.334, "sqlite": 0.205},
   "ui_framework": {"abap": 0.715, "agc_assembly": 0.813, "apex": 0.877, "crystal": 0.848, "css": 0.522, "dockerfile": 0.824, "elixir": 0.867, "erlang": 0.933, "fsharp": 0.815, "haskell": 0.748, "hcl": 0.875, "html": 0.483, "julia": 0.883, "livecode": 0.596, "lua": 0.905, "matlab": 0.616, "nim": 0.828, "ocaml": 0.843, "perl": 0.742, "powershell": 0.891, "r": 0.706, "shell": 0.816, "tcl": 0.75}
  },
- "outcomes": {}
+ "outcomes": {
+  "bitwise_ops/agc_assembly": {"date": "2026-12-30", "found": 1, "total": 8},
+  "bitwise_ops/assembly": {"date": "2026-12-30", "found": 7, "total": 10},
+  "bitwise_ops/yacc": {"date": "2026-12-30", "found": 10, "total": 10}
+ }
 }

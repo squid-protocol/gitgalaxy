@@ -132,6 +132,8 @@ paths:
   full repo path.
 * **`call_graph_accuracy.py --regenerate --ledger` rewrites other languages' baseline rows** and reorders examples:
   scope both files to your language before committing (#6550).
+  A local run from the selfscan venv also changed unrelated languages and dropped Zig: read the diff before committing
+  it (#12577).
 * **An oracle can lag or mislead.** A new engine resolution rule can drop `import_graph_accuracy` precision until the
   oracle models it: extend it in the same PR (#8722). Oracle and engine can agree only by accident of include
   visibility: measure engine-only rows before changing either (#6895).
@@ -191,6 +193,8 @@ paths:
   stepname fall into one group and `len(group) > 1` is not a concatenation test: run a new rule over the burned corpora
   before and after (#10207). `BatchForge._deck` keys on `proc_step`: a job-level override of the same DD must drop the proc's
   deck or both concatenate (#10226).
+* **`job_class.read_estate` merges cataloged procs that share a `PROC` label:** when expanding `EXEC X`, resolve it by the
+  member name (#12556).
 * **Forge-emitted Java records are parsed as text with a fixed argument count** (`equivalence_forged_job.py`, tests): add a
   chained method, never a constructor argument (#10193).
 * **DLICMD's `W-Q` is `PIC 99`:** DL/I fixture calls past Q99 print Q00 onward, so number expected lines modulo 100 (#10179).
@@ -284,6 +288,10 @@ paths:
 
 ## Test, detector and regex traps (inbox, 2026-12-27)
 
+* **A `module_level_unit: True` flag does nothing on a slicer path that never reads it:** the keyword (Mode D) path, Ruby's,
+  needs the dispatcher to call `_module_level_unit` (#12624).
+* **A new module-level unit changes older per-language tests that list every unit:** run every `tests/**/*<lang>*` file,
+  not only the gate's affected set (#12624).
 * **A header captured per file is dropped when the file has several** (PHP namespace blocks) (#11714).
 * **After any language rule change run `tests/decoys/test_decoy_<lang>*.py`:** targeted tests miss pinned decoy
   expectations (#11721).
@@ -364,3 +372,6 @@ paths:
   verdict locally. A rerun passed once; the cause is not confirmed (#11886).
 - An A/B scan against an exported `origin/main` tree must run from inside that tree: `python -m` puts the current
   directory ahead of `PYTHONPATH`, so from your worktree both scans run the branch and the diff is falsely empty (#12468).
+- A new directory or harness module under `tests/equivalence/` that the det sweep never reads goes in
+  `tests/tools/det_sweep_plan.py`'s ignore lists, with the reachability test in `tests/tools/test_det_sweep_plan.py`
+  covering it (#12625).

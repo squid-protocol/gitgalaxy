@@ -9453,8 +9453,17 @@ class StructuralExtractor:
                     for line_no in set(threat_locations["api"])
                     if 0 < line_no <= len(code_lines)
                 )
+                # #12614: a plain word name matches exactly the `\w+` tokens equal to it, so one pass over the text
+                # answers all of them; one search per name took minutes on a 72k-line file. Other names keep the search.
+                api_words = set(_WORD_NAME_RE.findall(api_blob))
                 api_declared_orphans = sum(
-                    1 for name in orphan_names if re.search(_name_boundary_pattern(name), api_blob)
+                    1
+                    for name in orphan_names
+                    if (
+                        name in api_words
+                        if _WORD_NAME_RE.fullmatch(name)
+                        else re.search(_name_boundary_pattern(name), api_blob)
+                    )
                 )
 
             if orphan_count > 0:

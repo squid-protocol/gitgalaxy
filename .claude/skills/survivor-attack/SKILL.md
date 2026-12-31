@@ -198,6 +198,10 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 - Faults: RECEIVE-MAP INVREQ takes no resp2 (X71); SEND MAP INVREQ always carries RESP2 200, so use TSIOERR to separate the
   two (#11890, #11971). `ims_seed` record numbers are 0-based, and inserted keys stay unique and ascending (#11903).
 - On a call case every `file_faults` fault must fire: prepend the case's own calls under new names (#11705).
+- The same holds for any planned fault (`le_faults` too): give inputs that fire it, or the trial fails on "never fired"
+  instead of judging the mutant (#12588).
+- Before calling something a facade gap, check that the case's committed hand port calls `task.planned()` for that
+  command (#12619).
 - `try --apply` rewrites the whole case.json: insert the scenario by hand to keep the diff small (#11777).
 - A scenario's `"device"` overrides the case-level one: `"3270"` makes RECEIVE return NORMAL, not the LUTYPE2 EOC, and can
   kill mutants the EOC path hides. A fault `resp` must be a name the harness knows (`ec.CICS_RESP`) (#11133).

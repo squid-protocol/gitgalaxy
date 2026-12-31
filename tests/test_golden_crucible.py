@@ -24,6 +24,7 @@ from gitgalaxy.galaxyscope import HAS_PYYAML, HAS_TIKTOKEN
 
 sys.path.insert(0, str(Path(__file__).parent))
 import golden_diff
+import golden_movement
 import golden_store
 import golden_timeout_guard
 from _crucible_pin import PINNED_TAG, pin_mismatch
@@ -107,10 +108,13 @@ def test_golden_crucible_matches_baseline(crucible_audit):
     if timed_out:
         pytest.fail(golden_timeout_guard.refusal_message(timed_out, "check"), pytrace=False)
 
+    record = golden_master_path.name
     if golden_diff.generate_deterministic_hash(golden_data) == golden_diff.generate_deterministic_hash(actual_data):
+        golden_movement.write(record, [])
         return
 
     diffs = golden_diff.deep_compare(golden_data, actual_data)
+    golden_movement.write(record, map(golden_movement.golden_key, diffs))
     if not diffs:
         # Hash mismatched but every leaf compared equal under tolerance --
         # e.g. sub-epsilon float noise the hash-time rounding didn't fully absorb.

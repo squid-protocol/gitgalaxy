@@ -7661,6 +7661,88 @@ def _java_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match
 
 _KOTLIN_IMPORT_LINE = re.compile(r"(?m)^[ \t]*import\b")
 
+# #12185: what a `panics_and_aborts` name means when it is written bare. The import statement that brings it in is no
+# site, and the bare call is one only when the file imports the name from a class that ends the context.
+_ENDING_IMPORT_HEAD = re.compile(r"(?m:^)[ \t]*(?:(?:global[ \t]+)?using[ \t]+static|import)\b")
+_JAVA_STATIC_IMPORT = re.compile(r"(?m)^[ \t]*import[ \t]+static[ \t]+([\w.]{1,200})\.(\*|\w{1,100})[ \t]*;")
+_CSHARP_USING_STATIC = re.compile(
+    r"(?m)^[ \t]*(?:global[ \t]+)?using[ \t]+static[ \t]+(?:global::)?([\w.]{1,200})[ \t]*;"
+)
+_KOTLIN_IMPORTED_NAME = re.compile(r"(?m)^[ \t]*import[ \t]+([\w.]{1,200})\.(\*|\w{1,100})(?![\w.]|[ \t]+as\b)")
+_ASSERTJ_FAILS = frozenset({"fail", "failBecauseExceptionWasNotThrown", "shouldHaveThrown"})
+_STATIC_ENDING_NAMES: dict[str, frozenset[str]] = {
+    "org.junit.Assert": frozenset({"fail"}),
+    "org.junit.jupiter.api.Assertions": frozenset({"fail"}),
+    "junit.framework.Assert": frozenset({"fail"}),
+    "junit.framework.TestCase": frozenset({"fail"}),
+    "org.testng.Assert": frozenset({"fail"}),
+    "org.testng.AssertJUnit": frozenset({"fail"}),
+    "org.assertj.core.api.Assertions": _ASSERTJ_FAILS,
+    "org.assertj.core.api.Fail": _ASSERTJ_FAILS,
+    "java.lang.System": frozenset({"exit"}),
+    "NUnit.Framework.Assert": frozenset({"Fail"}),
+    "Xunit.Assert": frozenset({"Fail"}),
+    "Microsoft.VisualStudio.TestTools.UnitTesting.Assert": frozenset({"Fail"}),
+    "System.Diagnostics.Debug": frozenset({"Fail"}),
+    "System.Environment": frozenset({"Exit"}),
+}
+# Kotlin also imports a package's top-level `fail`
+_KOTLIN_FAIL_SOURCES = frozenset({"kotlin.test", "org.junit.jupiter.api"})
+_JUNIT3_CLASS = re.compile(r"\bextends[ \t\n]{1,40}(?:junit\.framework\.)?(?:TestCase|Assert)\b")
+_BARE_ENDING_CALL = re.compile(r"(fail|failBecauseExceptionWasNotThrown|shouldHaveThrown|exit|Fail|Exit)[ \t]*\(")
+
+
+def _imported_ending_matches(seg_lang: str, code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop the matches on an import statement, and the bare ending calls the file does not import (#12185).
+
+    `fail("x")` counts under `import static org.junit.Assert.fail;` (or `.*`, or in a JUnit 3 `extends TestCase`
+    class), and C#'s `Fail("x")` under `using static NUnit.Framework.Assert;`. A method of that name declared in the
+    file takes every bare call of it, and `job.fail()` is another object's method.
+    """
+    kept: list[tuple[re.Match[str], str]] = []
+    declared: set[str] = set()
+    for m in matches:
+        start = m.start()
+        line_start = code.rfind("\n", 0, start) + 1
+        # on an import statement: the line opens one and no `;` has closed it before the match
+        if _ENDING_IMPORT_HEAD.match(code, line_start, start) and code.find(";", line_start, start) < 0:
+            continue
+        bare = _BARE_ENDING_CALL.fullmatch(m.group(0))
+        name = bare.group(1) if bare else ""
+        if name:
+            before = code[max(0, start - 120) : start].rstrip()
+            if before.endswith((".", "::")):
+                continue
+            i = len(before)
+            while i > 0 and (before[i - 1].isalnum() or before[i - 1] in "_$"):
+                i -= 1
+            tail = before[i:]
+            # `->` / `=>` open a lambda or switch arm; a lone `>` or `]` ends a return type
+            if (before.endswith((">", "]")) and not before.endswith(("->", "=>"))) or (
+                tail and tail not in _JAVA_NOT_A_TYPE
+            ):
+                declared.add(name)
+        kept.append((m, name))
+    imported: set[str] = set()
+    if seg_lang == "csharp":
+        for found in _CSHARP_USING_STATIC.finditer(code):
+            imported |= _STATIC_ENDING_NAMES.get(found.group(1), frozenset())
+    elif seg_lang == "kotlin":
+        for found in _KOTLIN_IMPORTED_NAME.finditer(code):
+            source = found.group(1)
+            names = _STATIC_ENDING_NAMES.get(source, frozenset())
+            if source in _KOTLIN_FAIL_SOURCES:
+                names |= {"fail"}
+            imported |= names if found.group(2) == "*" else names & {found.group(2)}
+    else:
+        for found in _JAVA_STATIC_IMPORT.finditer(code):
+            names = _STATIC_ENDING_NAMES.get(found.group(1), frozenset())
+            imported |= names if found.group(2) == "*" else names & {found.group(2)}
+        if _JUNIT3_CLASS.search(code):
+            imported.add("fail")
+    return [m for m, name in kept if not name or (name in imported and name not in declared)]
+
+
 # #12198: the name a `test` call or brace form starts with
 _KOTLIN_CALL_WORD = re.compile(r"[A-Za-z_]\w{0,100}")
 # #11121: a Kotlin declaration `fun [<T>] [Receiver.]name(`; Kotlin has no `;`, so only the `fun` keyword proves a declaration
@@ -17180,6 +17262,8 @@ class StructuralExtractor:
             return [m for i, m in enumerate(matches) if i == 0 or m.group(1) in entries]
         if filter_name == "java_test_declared":
             return _java_test_matches(code, matches)
+        if filter_name == "imported_ending_call":
+            return _imported_ending_matches(seg_lang, code, matches)
         if filter_name == "kotlin_import_alias":
             # #9425 / #11123: `import a.b.Bar as Baz` renames an import; it converts nothing
             return [m for m in matches if not _KOTLIN_IMPORT_LINE.match(code, code.rfind("\n", 0, m.start()) + 1)]

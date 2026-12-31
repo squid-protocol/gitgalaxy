@@ -196,6 +196,7 @@ DEFINITION: dict[str, Any] = {
             "short_circuit": "outside_literals",
             "args": "outside_literals",
             "high_risk_execution": "outside_literals+typed_receiver",
+            "panics_and_aborts": "outside_literals+imported_ending_call",  # #12185
         },  # #9784
         "_typed_receivers": {"high_risk_execution": {"r_thread": ("Thread",)}},
         # Epic #3264: Explicitly declare the structural invocation paradigm
@@ -948,6 +949,8 @@ DEFINITION: dict[str, Any] = {
             # #12185: the test and diagnostics fails, the UI process exit, and a captured exception rethrown.
             r"|\b(?:Assert|Debug|Trace)\.Fail[ \t]*\(|\bApplication\.Exit[ \t]*\("
             r"|\bExceptionDispatchInfo\b[^;{}\n]{0,120}?\.Throw[ \t]*\("
+            # #12185: the bare names `using static` brings in (`imported_ending_call` checks the import)
+            r"|(?<![\w.])(?:Fail|Exit)[ \t]*\("
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # BUG FIX: `Wait\(\)` ends on `)` (non-word), so the shared

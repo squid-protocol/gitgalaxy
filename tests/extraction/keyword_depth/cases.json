@@ -36796,8 +36796,7 @@
   "group": "fatal",
   "form": "testing.T.Fatalf test fatal",
   "expected": 1,
-  "code": "if err != nil {\n\tt.Fatalf(\"open db: %v\", err)\n}",
-  "xfail": true
+  "code": "if err != nil {\n\tt.Fatalf(\"open db: %v\", err)\n}"
  },
  {
   "id": "go-panics_and_aborts-first-06",
@@ -36807,8 +36806,7 @@
   "group": "fatal",
   "form": "testing.T.FailNow test abort",
   "expected": 1,
-  "code": "if got != want {\n\tt.FailNow()\n}",
-  "xfail": true
+  "code": "if got != want {\n\tt.FailNow()\n}"
  },
  {
   "id": "go-panics_and_aborts-first-07",
@@ -36818,8 +36816,7 @@
   "group": "fatal",
   "form": "testing.B.Fatal benchmark fatal",
   "expected": 1,
-  "code": "if err != nil {\n\tb.Fatal(err)\n}",
-  "xfail": true
+  "code": "if err != nil {\n\tb.Fatal(err)\n}"
  },
  {
   "id": "go-panics_and_aborts-first-08",
@@ -67945,5 +67942,1166 @@
   "form": "XCTest assertion call",
   "expected": 0,
   "code": "XCTAssertEqual(response.statusCode, 200)"
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-01",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "raise",
+  "form": "raise exception statement",
+  "expected": 1,
+  "code": "raise ValueError(f\"invalid port: {port}\")"
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-02",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "raise",
+  "form": "bare re-raise in except",
+  "expected": 1,
+  "code": "try:\n    conn.send(frame)\nexcept OSError:\n    raise"
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-03",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "raise",
+  "form": "chained raise from",
+  "expected": 1,
+  "code": "raise RuntimeError(\"config load failed\") from parse_err"
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-04",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "sys.exit call",
+  "expected": 1,
+  "code": "if not auth_token:\n    sys.exit(1)"
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-05",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "os._exit call",
+  "expected": 1,
+  "code": "os._exit(2)"
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-06",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "abort",
+  "form": "os.abort call",
+  "expected": 1,
+  "code": "os.abort()"
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-07",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "unreachable",
+  "form": "typing.assert_never call",
+  "expected": 1,
+  "code": "typing.assert_never(packet_kind)"
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-08",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "pytest.fail call",
+  "expected": 1,
+  "code": "pytest.fail(\"worker failed to acknowledge\")"
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-09",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "conditional assert statement",
+  "expected": 0,
+  "code": "assert len(records) > 0, \"expected non-empty batch\""
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-10",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "logging fatal call",
+  "expected": 0,
+  "code": "logger.fatal(\"disk usage exceeded threshold: %s\", mount_point)"
+ },
+ {
+  "id": "python-panics_and_aborts-holdout-11",
+  "lang": "python",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "declare",
+  "form": "exception class declaration",
+  "expected": 0,
+  "code": "class SyncError(Exception):\n    pass"
+ },
+ {
+  "id": "javascript-panics_and_aborts-holdout-01",
+  "lang": "javascript",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "throw Error statement",
+  "expected": 1,
+  "code": "throw new RangeError(\"offset out of bounds\");"
+ },
+ {
+  "id": "javascript-panics_and_aborts-holdout-02",
+  "lang": "javascript",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "process.exit call",
+  "expected": 1,
+  "code": "if (!configPath) {\n  process.exit(1);\n}"
+ },
+ {
+  "id": "javascript-panics_and_aborts-holdout-03",
+  "lang": "javascript",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "abort",
+  "form": "process.abort call",
+  "expected": 1,
+  "code": "process.abort();"
+ },
+ {
+  "id": "javascript-panics_and_aborts-holdout-04",
+  "lang": "javascript",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "assert.fail call",
+  "expected": 1,
+  "code": "assert.fail(\"unexpected transition state\");"
+ },
+ {
+  "id": "javascript-panics_and_aborts-holdout-05",
+  "lang": "javascript",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "conditional assert.strictEqual",
+  "expected": 0,
+  "code": "assert.strictEqual(resp.status, 200);"
+ },
+ {
+  "id": "javascript-panics_and_aborts-holdout-06",
+  "lang": "javascript",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "logger fatal call",
+  "expected": 0,
+  "code": "logger.fatal({ err }, \"fatal database pool exhaustion\");"
+ },
+ {
+  "id": "javascript-panics_and_aborts-holdout-07",
+  "lang": "javascript",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "handle",
+  "form": "try-catch error handling",
+  "expected": 0,
+  "code": "try {\n  data = JSON.parse(rawText);\n} catch (err) {\n  data = null;\n}"
+ },
+ {
+  "id": "javascript-panics_and_aborts-holdout-08",
+  "lang": "javascript",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "return",
+  "form": "returning Error value",
+  "expected": 0,
+  "code": "if (!session) {\n  return new Error(\"missing session\");\n}"
+ },
+ {
+  "id": "java-panics_and_aborts-holdout-01",
+  "lang": "java",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "throw exception statement",
+  "expected": 1,
+  "code": "throw new IllegalStateException(\"pool already shut down\");"
+ },
+ {
+  "id": "java-panics_and_aborts-holdout-02",
+  "lang": "java",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "JUnit Assertions.fail call",
+  "expected": 1,
+  "code": "Assertions.fail(\"expected request to time out\");"
+ },
+ {
+  "id": "java-panics_and_aborts-holdout-03",
+  "lang": "java",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "Preconditions.checkArgument check",
+  "expected": 0,
+  "code": "Preconditions.checkArgument(batchSize > 0, \"batchSize must be positive\");"
+ },
+ {
+  "id": "java-panics_and_aborts-holdout-04",
+  "lang": "java",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "conditional assert statement",
+  "expected": 0,
+  "code": "assert queue.size() <= maxCapacity;"
+ },
+ {
+  "id": "java-panics_and_aborts-holdout-05",
+  "lang": "java",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "handle",
+  "form": "try-catch error handling",
+  "expected": 0,
+  "code": "try {\n    loadProperties(stream);\n} catch (IOException ex) {\n    logger.warn(\"using defaults\", ex);\n}"
+ },
+ {
+  "id": "java-panics_and_aborts-holdout-06",
+  "lang": "java",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "logger fatal call",
+  "expected": 0,
+  "code": "logger.fatal(\"replication lag exceeded critical limit: {}\", lagMs);"
+ },
+ {
+  "id": "go-panics_and_aborts-holdout-01",
+  "lang": "go",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "panic",
+  "form": "panic builtin call",
+  "expected": 1,
+  "code": "panic(\"unexpected nil database handle\")"
+ },
+ {
+  "id": "go-panics_and_aborts-holdout-02",
+  "lang": "go",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "os.Exit call",
+  "expected": 1,
+  "code": "if cfgPath == \"\" {\n\tos.Exit(1)\n}"
+ },
+ {
+  "id": "go-panics_and_aborts-holdout-03",
+  "lang": "go",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "syscall.Exit call",
+  "expected": 1,
+  "code": "syscall.Exit(2)"
+ },
+ {
+  "id": "go-panics_and_aborts-holdout-04",
+  "lang": "go",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "log.Fatalf call",
+  "expected": 1,
+  "code": "log.Fatalf(\"cannot bind listener on %s: %v\", addr, err)"
+ },
+ {
+  "id": "go-panics_and_aborts-holdout-05",
+  "lang": "go",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "panic",
+  "form": "log.Panicf call",
+  "expected": 1,
+  "code": "log.Panicf(\"corrupt WAL record at offset %d\", offset)"
+ },
+ {
+  "id": "go-panics_and_aborts-holdout-06",
+  "lang": "go",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "testing.T.Fatalf call",
+  "expected": 1,
+  "code": "if err != nil {\n\tt.Fatalf(\"dial failed: %v\", err)\n}"
+ },
+ {
+  "id": "go-panics_and_aborts-holdout-07",
+  "lang": "go",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "testing.T.FailNow call",
+  "expected": 1,
+  "code": "t.FailNow()"
+ },
+ {
+  "id": "go-panics_and_aborts-holdout-08",
+  "lang": "go",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "return",
+  "form": "returning wrapped error",
+  "expected": 0,
+  "code": "if err != nil {\n\treturn fmt.Errorf(\"open config: %w\", err)\n}"
+ },
+ {
+  "id": "go-panics_and_aborts-holdout-09",
+  "lang": "go",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "non-fatal testing.T.Errorf",
+  "expected": 0,
+  "code": "if got != want {\n\tt.Errorf(\"got %d, want %d\", got, want)\n}"
+ },
+ {
+  "id": "go-panics_and_aborts-holdout-10",
+  "lang": "go",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "recover",
+  "form": "deferred panic recovery",
+  "expected": 0,
+  "code": "defer func() {\n\tif r := recover(); r != nil {\n\t\tslog.Error(\"recovered\", \"panic\", r)\n\t}\n}()"
+ },
+ {
+  "id": "rust-panics_and_aborts-holdout-01",
+  "lang": "rust",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "panic",
+  "form": "panic macro",
+  "expected": 1,
+  "code": "panic!(\"unexpected empty routing table\");"
+ },
+ {
+  "id": "rust-panics_and_aborts-holdout-02",
+  "lang": "rust",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "unreachable",
+  "form": "unreachable macro",
+  "expected": 1,
+  "code": "unreachable!(\"handled all protocol versions\");"
+ },
+ {
+  "id": "rust-panics_and_aborts-holdout-03",
+  "lang": "rust",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "unreachable",
+  "form": "unimplemented macro",
+  "expected": 1,
+  "code": "unimplemented!(\"streaming compression not supported\");"
+ },
+ {
+  "id": "rust-panics_and_aborts-holdout-04",
+  "lang": "rust",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "unreachable",
+  "form": "todo macro",
+  "expected": 1,
+  "code": "todo!(\"implement token refresh\");"
+ },
+ {
+  "id": "rust-panics_and_aborts-holdout-05",
+  "lang": "rust",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "std::process::exit call",
+  "expected": 1,
+  "code": "if !config_valid {\n    std::process::exit(1);\n}"
+ },
+ {
+  "id": "rust-panics_and_aborts-holdout-06",
+  "lang": "rust",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "panic",
+  "form": "std::panic::panic_any call",
+  "expected": 1,
+  "code": "std::panic::panic_any(shutdown_reason);"
+ },
+ {
+  "id": "rust-panics_and_aborts-holdout-07",
+  "lang": "rust",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "panic",
+  "form": "std::panic::resume_unwind call",
+  "expected": 1,
+  "code": "std::panic::resume_unwind(caught_payload);"
+ },
+ {
+  "id": "rust-panics_and_aborts-holdout-08",
+  "lang": "rust",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "conditional assert_eq macro",
+  "expected": 0,
+  "code": "assert_eq!(header.len(), EXPECTED_LEN);"
+ },
+ {
+  "id": "rust-panics_and_aborts-holdout-09",
+  "lang": "rust",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Option.expect forced unwrap",
+  "expected": 0,
+  "code": "let port = config.port.expect(\"missing port\");"
+ },
+ {
+  "id": "rust-panics_and_aborts-holdout-10",
+  "lang": "rust",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "handle",
+  "form": "catch_unwind panic handler",
+  "expected": 0,
+  "code": "let outcome = std::panic::catch_unwind(|| compute_hash(&buf));"
+ },
+ {
+  "id": "csharp-panics_and_aborts-holdout-01",
+  "lang": "csharp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "throw exception statement",
+  "expected": 1,
+  "code": "throw new InvalidOperationException(\"connection pool closed\");"
+ },
+ {
+  "id": "csharp-panics_and_aborts-holdout-02",
+  "lang": "csharp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "bare rethrow in catch",
+  "expected": 1,
+  "code": "try {\n    stream.Flush();\n} catch (IOException) {\n    throw;\n}"
+ },
+ {
+  "id": "csharp-panics_and_aborts-holdout-03",
+  "lang": "csharp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "Environment.Exit call",
+  "expected": 1,
+  "code": "if (string.IsNullOrEmpty(configPath)) {\n    Environment.Exit(1);\n}"
+ },
+ {
+  "id": "csharp-panics_and_aborts-holdout-04",
+  "lang": "csharp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "abort",
+  "form": "Environment.FailFast call",
+  "expected": 1,
+  "code": "Environment.FailFast(\"unrecoverable state corruption\");"
+ },
+ {
+  "id": "csharp-panics_and_aborts-holdout-05",
+  "lang": "csharp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "Assert.Fail call",
+  "expected": 1,
+  "code": "Assert.Fail(\"worker did not complete in time\");"
+ },
+ {
+  "id": "csharp-panics_and_aborts-holdout-06",
+  "lang": "csharp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "conditional Assert.True check",
+  "expected": 0,
+  "code": "Assert.True(response.IsSuccessStatusCode);"
+ },
+ {
+  "id": "csharp-panics_and_aborts-holdout-07",
+  "lang": "csharp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "handle",
+  "form": "try-catch error handling",
+  "expected": 0,
+  "code": "try {\n    LoadSettings(path);\n} catch (IOException ex) {\n    logger.LogWarning(ex, \"falling back to defaults\");\n}"
+ },
+ {
+  "id": "csharp-panics_and_aborts-holdout-08",
+  "lang": "csharp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "logger Fatal call",
+  "expected": 0,
+  "code": "logger.Fatal(\"fatal replication stall on shard {ShardId}\", shardId);"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-01",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "throw exception expression",
+  "expected": 1,
+  "code": "throw std::runtime_error(\"connection pool exhausted\");"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-02",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "rethrow",
+  "form": "bare rethrow statement",
+  "expected": 1,
+  "code": "try { session.commit(); }\ncatch (const std::exception& err) {\n    auditLog.record(err.what());\n    throw;\n}"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-03",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "std::throw_with_nested call",
+  "expected": 1,
+  "code": "std::throw_with_nested(std::runtime_error(\"failed to load manifest\"));"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-04",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "rethrow",
+  "form": "std::rethrow_exception call",
+  "expected": 1,
+  "code": "std::rethrow_exception(workerFailure);"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-05",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "abort",
+  "form": "std::abort call",
+  "expected": 1,
+  "code": "if (!headerValid) {\n    std::abort();\n}"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-06",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "std::terminate call",
+  "expected": 1,
+  "code": "std::terminate();"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-07",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "std::exit call",
+  "expected": 1,
+  "code": "if (!config.loaded()) {\n    std::exit(EXIT_FAILURE);\n}"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-08",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "unreachable",
+  "form": "std::unreachable marker",
+  "expected": 1,
+  "code": "if (state == State::Invalid) {\n    std::unreachable();\n}"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-09",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "GoogleTest FAIL macro",
+  "expected": 1,
+  "code": "FAIL() << \"broker closed connection before ack\";"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-10",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "assert macro check",
+  "expected": 0,
+  "code": "assert(header.payloadSize <= maxFrameBytes);"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-11",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "return",
+  "form": "return std::error_code",
+  "expected": 0,
+  "code": "return std::make_error_code(std::errc::timed_out);"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-12",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "catch",
+  "form": "catch block handling exception",
+  "expected": 0,
+  "code": "try {\n    cache.evict(entryKey);\n} catch (const std::out_of_range& err) {\n    metrics.recordMiss(entryKey);\n}"
+ },
+ {
+  "id": "cpp-panics_and_aborts-holdout-13",
+  "lang": "cpp",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "stderr fatal log message",
+  "expected": 0,
+  "code": "std::cerr << \"fatal: unable to open cache file \" << cachePath << \"\\n\";"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-01",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "abort",
+  "form": "abort call",
+  "expected": 1,
+  "code": "if (header == NULL) {\n    abort();\n}"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-02",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "exit call",
+  "expected": 1,
+  "code": "if (config_fd < 0) {\n    exit(EXIT_FAILURE);\n}"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-03",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "longjmp",
+  "form": "longjmp non-local jump",
+  "expected": 1,
+  "code": "if (parse_status != 0) {\n    longjmp(parser_env, parse_status);\n}"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-04",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "signal",
+  "form": "raise SIGABRT signal",
+  "expected": 1,
+  "code": "raise(SIGABRT);"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-05",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "unreachable",
+  "form": "C23 unreachable marker",
+  "expected": 1,
+  "code": "if (mode > MODE_MAX) {\n    unreachable();\n}"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-06",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "trap",
+  "form": "compiler builtin trap",
+  "expected": 1,
+  "code": "if (corrupt_magic) {\n    __builtin_trap();\n}"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-07",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "unreachable",
+  "form": "GLib g_assert_not_reached",
+  "expected": 1,
+  "code": "if (packet_type == PKT_INVALID) {\n    g_assert_not_reached();\n}"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-08",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "assert macro check",
+  "expected": 0,
+  "code": "assert(packet_len > 0 && packet_len <= MAX_PACKET_LEN);"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-09",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "return",
+  "form": "return negative errno",
+  "expected": 0,
+  "code": "if (fd < 0) {\n    return -ENOENT;\n}"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-10",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "fprintf fatal log line",
+  "expected": 0,
+  "code": "fprintf(stderr, \"fatal: checksum mismatch in block %zu\\n\", block_idx);"
+ },
+ {
+  "id": "c-panics_and_aborts-holdout-11",
+  "lang": "c",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "catch",
+  "form": "setjmp recovery handler",
+  "expected": 0,
+  "code": "if (setjmp(parser_env) != 0) {\n    reset_parser_state(ctx);\n    return -1;\n}"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-01",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "raise",
+  "form": "Kernel raise exception",
+  "expected": 1,
+  "code": "raise ArgumentError, \"invalid shard index: #{shard_id}\""
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-02",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "reraise",
+  "form": "bare raise in rescue",
+  "expected": 1,
+  "code": "begin\n  client.publish(event)\nrescue Timeout::Error\n  raise\nend"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-03",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "abort",
+  "form": "Kernel abort call",
+  "expected": 1,
+  "code": "abort(\"missing required DATABASE_URL environment variable\")"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-04",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "Kernel exit call",
+  "expected": 1,
+  "code": "exit(1) unless config_loaded"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-05",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "Kernel exit! immediate exit",
+  "expected": 1,
+  "code": "exit!(127)"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-06",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "Kernel throw symbol",
+  "expected": 1,
+  "code": "throw(:halt_pipeline, response) if response.rate_limited?"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-07",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "Minitest flunk call",
+  "expected": 1,
+  "code": "flunk(\"unexpected redirect returned by auth endpoint\")"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-08",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "unreachable",
+  "form": "Sorbet T.absurd marker",
+  "expected": 1,
+  "code": "T.absurd(payment_state)"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-09",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "Minitest assert_equal check",
+  "expected": 0,
+  "code": "assert_equal(200, response.status)"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-10",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "rescue",
+  "form": "rescue handling exception",
+  "expected": 0,
+  "code": "begin\n  cache.delete(session_key)\nrescue Redis::BaseError => err\n  logger.warn(err.message)\nend"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-11",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "Logger fatal log call",
+  "expected": 0,
+  "code": "logger.fatal(\"replication lag exceeded threshold on #{replica_host}\")"
+ },
+ {
+  "id": "ruby-panics_and_aborts-holdout-12",
+  "lang": "ruby",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "return",
+  "form": "return error tuple",
+  "expected": 0,
+  "code": "return [:error, \"rate limit exceeded\"] if quota.exhausted?"
+ },
+ {
+  "id": "php-panics_and_aborts-holdout-01",
+  "lang": "php",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "throw exception statement",
+  "expected": 1,
+  "code": "throw new \\InvalidArgumentException('Batch size must be positive');"
+ },
+ {
+  "id": "php-panics_and_aborts-holdout-02",
+  "lang": "php",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "null-coalesce throw expression",
+  "expected": 1,
+  "code": "$apiKey = $env['API_KEY'] ?? throw new \\RuntimeException('Missing API_KEY');"
+ },
+ {
+  "id": "php-panics_and_aborts-holdout-03",
+  "lang": "php",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "exit",
+  "form": "exit language construct",
+  "expected": 1,
+  "code": "if (!$lockAcquired) {\n    exit(1);\n}"
+ },
+ {
+  "id": "php-panics_and_aborts-holdout-04",
+  "lang": "php",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "trigger_error E_USER_ERROR",
+  "expected": 1,
+  "code": "trigger_error('Corrupted session payload detected', E_USER_ERROR);"
+ },
+ {
+  "id": "php-panics_and_aborts-holdout-05",
+  "lang": "php",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "PHPUnit fail call",
+  "expected": 1,
+  "code": "$this->fail('Expected queue consumer to acknowledge message');"
+ },
+ {
+  "id": "php-panics_and_aborts-holdout-06",
+  "lang": "php",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "abort",
+  "form": "Laravel abort helper",
+  "expected": 1,
+  "code": "if (!$user->canPublish()) {\n    abort(403, 'Insufficient permissions');\n}"
+ },
+ {
+  "id": "php-panics_and_aborts-holdout-07",
+  "lang": "php",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "assert condition check",
+  "expected": 0,
+  "code": "assert($batchSize > 0 && $batchSize <= 1000);"
+ },
+ {
+  "id": "php-panics_and_aborts-holdout-08",
+  "lang": "php",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "catch",
+  "form": "catch block handling exception",
+  "expected": 0,
+  "code": "try {\n    $cache->delete($sessionKey);\n} catch (\\RuntimeException $err) {\n    $logger->warning($err->getMessage());\n}"
+ },
+ {
+  "id": "php-panics_and_aborts-holdout-09",
+  "lang": "php",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "error_log fatal message",
+  "expected": 0,
+  "code": "error_log('fatal: unable to connect to metrics collector');"
+ },
+ {
+  "id": "php-panics_and_aborts-holdout-10",
+  "lang": "php",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "return",
+  "form": "return error array",
+  "expected": 0,
+  "code": "if (!$isValid) {\n    return ['ok' => false, 'error' => 'invalid signature'];\n}"
+ },
+ {
+  "id": "kotlin-panics_and_aborts-holdout-01",
+  "lang": "kotlin",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "throw exception expression",
+  "expected": 1,
+  "code": "throw IllegalArgumentException(\"Retry limit must be positive\")"
+ },
+ {
+  "id": "kotlin-panics_and_aborts-holdout-02",
+  "lang": "kotlin",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "stdlib error call",
+  "expected": 1,
+  "code": "if (endpoint.isBlank()) {\n    error(\"Missing required endpoint URL\")\n}"
+ },
+ {
+  "id": "kotlin-panics_and_aborts-holdout-03",
+  "lang": "kotlin",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "unreachable",
+  "form": "stdlib TODO marker",
+  "expected": 1,
+  "code": "TODO(\"Support streaming decompression for v2 frames\")"
+ },
+ {
+  "id": "kotlin-panics_and_aborts-holdout-04",
+  "lang": "kotlin",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "JUnit Assertions.fail call",
+  "expected": 1,
+  "code": "Assertions.fail(\"Expected replication stream to terminate\")"
+ },
+ {
+  "id": "kotlin-panics_and_aborts-holdout-05",
+  "lang": "kotlin",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "require precondition check",
+  "expected": 0,
+  "code": "require(timeoutMs > 0) { \"Timeout must be positive\" }"
+ },
+ {
+  "id": "kotlin-panics_and_aborts-holdout-06",
+  "lang": "kotlin",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "return",
+  "form": "return Result.failure",
+  "expected": 0,
+  "code": "return Result.failure(IOException(\"Upstream broker unreachable\"))"
+ },
+ {
+  "id": "kotlin-panics_and_aborts-holdout-07",
+  "lang": "kotlin",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "catch",
+  "form": "catch block handling exception",
+  "expected": 0,
+  "code": "try {\n    cache.invalidate(recordId)\n} catch (err: IOException) {\n    metrics.increment(\"cache.errors\")\n}"
+ },
+ {
+  "id": "kotlin-panics_and_aborts-holdout-08",
+  "lang": "kotlin",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "logger fatal message",
+  "expected": 0,
+  "code": "logger.fatal(\"Fatal disk threshold reached on node $nodeName\")"
+ },
+ {
+  "id": "swift-panics_and_aborts-holdout-01",
+  "lang": "swift",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "throw",
+  "form": "throw error statement",
+  "expected": 1,
+  "code": "throw NetworkError.invalidPayload(code: statusCode)"
+ },
+ {
+  "id": "swift-panics_and_aborts-holdout-02",
+  "lang": "swift",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "fatalError call",
+  "expected": 1,
+  "code": "fatalError(\"Unreachable serializer state for version \\(version)\")"
+ },
+ {
+  "id": "swift-panics_and_aborts-holdout-03",
+  "lang": "swift",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "preconditionFailure call",
+  "expected": 1,
+  "code": "preconditionFailure(\"Unsupported codec identifier: \\(codecId)\")"
+ },
+ {
+  "id": "swift-panics_and_aborts-holdout-04",
+  "lang": "swift",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "abort",
+  "form": "abort process call",
+  "expected": 1,
+  "code": "abort()"
+ },
+ {
+  "id": "swift-panics_and_aborts-holdout-05",
+  "lang": "swift",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "raise",
+  "form": "NSException raise call",
+  "expected": 1,
+  "code": "NSException(name: .internalInconsistencyException, reason: \"Corrupted cache index\").raise()",
+  "xfail": true
+ },
+ {
+  "id": "swift-panics_and_aborts-holdout-06",
+  "lang": "swift",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "check",
+  "form": "precondition guard check",
+  "expected": 0,
+  "code": "precondition(retryLimit > 0, \"Retry limit must be positive\")"
+ },
+ {
+  "id": "swift-panics_and_aborts-holdout-07",
+  "lang": "swift",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "return",
+  "form": "return Result.failure",
+  "expected": 0,
+  "code": "return .failure(StorageError.quotaExceeded)"
+ },
+ {
+  "id": "swift-panics_and_aborts-holdout-08",
+  "lang": "swift",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "catch",
+  "form": "do-catch handling error",
+  "expected": 0,
+  "code": "do {\n    try cache.evict(key: entryKey)\n} catch {\n    metrics.increment(\"cache.evict.errors\")\n}"
+ },
+ {
+  "id": "swift-panics_and_aborts-holdout-09",
+  "lang": "swift",
+  "family": "panics_and_aborts",
+  "set": "holdout",
+  "group": "log",
+  "form": "Logger critical fatal message",
+  "expected": 0,
+  "code": "logger.critical(\"fatal error syncing offline queue for \\(accountId)\")"
  }
 ]

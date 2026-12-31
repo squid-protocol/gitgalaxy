@@ -23,22 +23,22 @@
 </style>
 <rect class="surface" x="0" y="0" width="2542" height="2442"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,900 rules defined: 429 measured against a parser (49 languages), 25 planted test (SOP-004), 987 blind set (SOP-003), 210 decoy test only (SOP-002), 1,249 untested or first-pass.</text>
-<rect x="16.0" y="56" width="371.3" height="16" fill="#4f9be8"/>
+<text class="subtitle" x="16" y="43">2,904 rules defined: 429 measured against a parser (49 languages), 25 planted test (SOP-004), 987 blind set (SOP-003), 210 decoy test only (SOP-002), 1,253 untested or first-pass.</text>
+<rect x="16.0" y="56" width="370.8" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
 <text class="legend" x="30" y="88">429 measured against a parser</text>
-<rect x="387.3" y="56" width="21.6" height="16" fill="#8fd694"/>
+<rect x="386.8" y="56" width="21.6" height="16" fill="#8fd694"/>
 <rect x="200" y="80" width="9" height="9" fill="#8fd694"/>
 <text class="legend" x="214" y="88">25 planted-construct test (SOP-004)</text>
-<rect x="408.9" y="56" width="854.3" height="16" fill="#b9a3e3"/>
+<rect x="408.4" y="56" width="853.1" height="16" fill="#b9a3e3"/>
 <rect x="418" y="80" width="9" height="9" fill="#b9a3e3"/>
 <text class="legend" x="432" y="88">987 blind set (SOP-003)</text>
-<rect x="1263.2" y="56" width="181.8" height="16" fill="#8b949e"/>
+<rect x="1261.5" y="56" width="181.5" height="16" fill="#8b949e"/>
 <rect x="568" y="80" width="9" height="9" fill="#8b949e"/>
 <text class="legend" x="582" y="88">210 spec-grade decoy test only (SOP-002)</text>
-<rect x="1445.0" y="56" width="1081.0" height="16" fill="#30363d"/>
+<rect x="1443.0" y="56" width="1083.0" height="16" fill="#30363d"/>
 <rect x="814" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="828" y="88">1,249 not tested yet, or first-pass decoy only</text>
+<text class="legend" x="828" y="88">1,253 not tested yet, or first-pass decoy only</text>
 <text class="h" x="16" y="120">Score in %: blue = parser, light green = SOP-004 planted test, violet = SOP-003 blind set. Grey = SOP-002 decoy test, % of checks passed. Thin x / check = SOP-007 prediction, no test</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>
@@ -3512,6 +3512,7 @@
 <path class="pm" d="M850.4 1230.4L857.6 1237.6M857.6 1230.4L850.4 1237.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
 <rect x="876" y="1220" width="40" height="28" fill="#b9a3e3"><title>hlasm / auth_middleware: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text class="numd" x="896.0" y="1233">100</text>
+<text class="dim" x="938.0" y="1233">·</text>
 <rect x="960" y="1220" width="40" height="28" fill="#b9a3e3"><title>cobol / auth_middleware: blind set (SOP-003): 8 of 8 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text class="numd" x="980.0" y="1233">100</text>
 <rect x="1002" y="1220" width="40" height="28" fill="#b9a3e3" stroke="#e5534b" stroke-width="1.6"><title>dart / auth_middleware: blind set (SOP-003): 3 of 7 forms found, 0 of 4 lookalikes counted, score 43%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
@@ -3520,6 +3521,7 @@
 <g><title>nim / auth_middleware: predicted likely bad (68% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
 <rect x="1170" y="1220" width="40" height="28" fill="#2b2f3a"/>
 <path class="pm" d="M1186.4 1230.4L1193.6 1237.6M1193.6 1230.4L1186.4 1237.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
+<text class="dim" x="1232.0" y="1233">·</text>
 <text class="dim" x="1274.0" y="1233">·</text>
 <g><title>haskell / auth_middleware: predicted likely bad (74% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
 <rect x="1296" y="1220" width="40" height="28" fill="#2b2f3a"/>
@@ -3541,6 +3543,7 @@
 <g><title>perl / auth_middleware: predicted likely bad (84% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
 <rect x="1632" y="1220" width="40" height="28" fill="#2b2f3a"/>
 <path class="pm" d="M1648.4 1230.4L1655.6 1237.6M1655.6 1230.4L1648.4 1237.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
+<text class="dim" x="1694.0" y="1233">·</text>
 <g><title>elixir / auth_middleware: predicted likely bad (68% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
 <rect x="1800" y="1220" width="40" height="28" fill="#2b2f3a"/>
 <path class="pm" d="M1816.4 1230.4L1823.6 1237.6M1823.6 1230.4L1816.4 1237.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>

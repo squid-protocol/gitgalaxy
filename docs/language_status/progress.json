@@ -1,5 +1,5 @@
 {
- "commit": "9b416bde6",
+ "commit": "35c4f6016",
  "components": {
   "capabilities": {
    "groups": [
@@ -1407,7 +1407,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-31T11:15:47Z",
+  "as_of": "2026-12-31T13:06:27Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1445,8 +1445,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 598,
-   "open": 40,
+   "closed": 604,
+   "open": 34,
    "total": 638
   },
   "measured": true,
@@ -1529,9 +1529,9 @@
     "total": 13
    },
    {
-    "closed": 122,
+    "closed": 127,
     "number": 14,
-    "open": 18,
+    "open": 13,
     "title": "Compiler call-graph comparison",
     "total": 140
    },
@@ -1760,16 +1760,16 @@
     "total": 21
    },
    {
-    "closed": 4,
+    "closed": 6,
     "number": 50,
-    "open": 55,
+    "open": 53,
     "title": "Vocabulary Depth \ud83d\udcda \u2014 Do Keyword Rules Find Every Form Their Contracts Name?",
     "total": 59
    }
   ],
   "sweep": {
-   "closed": 142,
-   "open": 14,
+   "closed": 143,
+   "open": 13,
    "total": 156
   },
   "title_counts": {

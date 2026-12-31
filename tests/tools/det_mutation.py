@@ -174,7 +174,7 @@ GAPS = tuple(v for v in VERDICTS if v not in ACCOUNTED)
 # The mutants an owner ruling names `undefined-by-ibm` although no kill can be recorded. By (case, id): each needs its
 # own ruling (mainframe-evidence-policy.md section 7). The value is (the result the attack on the ruled input answers,
 # the ruling): `port-differs` where the unmutated port already differs from the COBOL run, `refused` where the oracle
-# refuses the input itself.
+# refuses the input itself, `survived` where both sides stop at the reference IBM leaves undefined.
 RULED_UNDEFINED = {
     ("carddemo-intcalc", "8b0eeee56a"): (
         "port-differs",
@@ -184,6 +184,10 @@ RULED_UNDEFINED = {
     ("carddemo-cbstm03a", "f6287a0ed1"): (
         "port-differs",
         "owner ruling 2026-12-22 (#11193): CBSTM03A's non-numeric ACCT-ID",
+    ),
+    ("carddemo-acctupdate", "e56d69dc07"): (
+        "survived",
+        "owner ruling 2026-12-31 (#11193): COACTUPC's DFHCOMMAREA past EIBCALEN",
     ),
 }
 # what must stand behind an accounted verdict in `state`: an attack the mutant survived, or a fact of the port's own
@@ -882,7 +886,7 @@ def describe(s: dict[str, Any] | None) -> str:
            + (f", {len(s['lost_kills'])} sibling kills no longer die (re-run the case)"
               if s.get("lost_kills") else ""))  # fmt: skip
     if s.get("undefined_by_ibm"):
-        acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, "
+        acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, "
                 f"not equivalent): {'; '.join(s['undefined_by_ibm'])}")  # fmt: skip
     if s.get("outside_kills"):
         acc += f"; killed by a proof outside the case run: {'; '.join(s['outside_kills'])}"

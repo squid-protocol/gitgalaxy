@@ -57,67 +57,9 @@ _HS_BACKTICK_OP = re.compile(
 
 
 def _hs_backtick_ops(text: str) -> str:
-    """#6454: a backtick operator (`a `catch` h e`, `x `M.elem` ys`) becomes plain operators before the literal shield,
-    which would blank it to the same `""` as a string. #11127: between them its name stands applied to a `0`, since
-    `a `go` b` calls `go`; the right operand still follows an operator."""
-    if "`" not in text:
-        return text
-    return _HS_BACKTICK_OP.sub(lambda m: " + " + m.group(0).strip("` \t") + " 0 + ", text)
-
-
-# #11127: a `do` statement that is one name runs that action (`act`, `r <- act`), so it gets a `0` argument to be
-# read as a head. The column of a block's first statement is its layout: only a line there starts a statement.
-_HS_DO_WORD = re.compile("(?<![" + ID_CONTINUE + "'.])m?do(?![" + ID_CONTINUE + "'])")
-# Anchored, and matched against the line cut at the statement column, so it has one possible start.
-_HS_DO_ACTION = re.compile(
-    r"\A"
-    # the binder of `pat <- act` may be a record pattern, whose braces hold `=`
-    '(?:(?:[^\n=<>|"{}]|\\{[^\n{}]{0,120}\\}){0,80}?<-[ \t]{0,20})?(?:['
-    + CAPITAL
-    + "]["
-    + ID_CONTINUE
-    + "']{0,100}\\.){0,4}"
-    "(?P<name>(?!_)[" + SMALL + "][" + ID_CONTINUE + "']{0,100})(?=[ \t\r]{0,200}(?:;|$))"
-)
-
-
-def _hs_do_actions(text: str) -> str:
-    """#11127: give the bare actions of `do` blocks an argument. One pass over the lines."""
-    if "do" not in text:
-        return text
-    lines = text.split("\n")
-    below = 0  # indent of the next line of code: a deeper one carries the statement on (`foo` / `>>= bar`)
-    indents = [0] * len(lines)
-    for at in range(len(lines) - 1, -1, -1):
-        indents[at] = below
-        code = lines[at].lstrip(" \t")
-        if code.strip() and not code.startswith("--"):
-            below = len(lines[at]) - len(code)
-    blocks: list[int] = []  # the statement column of each open `do` block
-    opening = -1  # indent of a line that ends in `do`: its block starts on the next, deeper line
-    for at, line in enumerate(lines):
-        indent = len(line) - len(line.lstrip(" \t"))
-        if not line.strip():
-            continue
-        if opening >= 0 and indent > opening:
-            blocks.append(indent)
-        while blocks and indent < blocks[-1]:
-            blocks.pop()
-        start = indent if blocks and indent == blocks[-1] else -1
-        opening = -1
-        if (do := _HS_DO_WORD.search(line)) is not None:
-            rest = line[do.end() :].lstrip(" \t")
-            if rest.strip() and not rest.startswith("{"):
-                start = len(line) - len(rest)  # `do act`: the first statement shares the line
-                blocks.append(start)
-            elif not rest.strip():
-                opening = indent
-        if start < 0 or indents[at] > start or (m := _HS_DO_ACTION.match(line[start:])) is None:
-            continue
-        if m.group("name") not in _HS_NOT_ATOM:
-            end = start + m.end("name")
-            lines[at] = line[:end] + " 0" + line[end:]
-    return "\n".join(lines)
+    """#6454: a backtick operator (`a `catch` h e`, `x `M.elem` ys`) becomes a plain operator before the literal shield,
+    which would blank it to the same `""` as a string. The head after it then follows an operator."""
+    return _HS_BACKTICK_OP.sub(" + ", text) if "`" in text else text
 
 
 _HS_BARE_HEAD = re.compile(
@@ -628,8 +570,7 @@ def _hs_mark_continued_args(text: str) -> str:
 
 def _hs_calls_out_pre_shield(text: str) -> str:
     """Module-level, not a lambda: spawn-start pool workers pickle each language's rules (#3913, #7852)."""
-    text = _hs_do_actions(_hs_backtick_ops(_hs_join_continuations(text)))
-    return _hs_mask_primes(_hs_mark_continued_args(text))
+    return _hs_mask_primes(_hs_mark_continued_args(_hs_backtick_ops(_hs_join_continuations(text))))
 
 
 # #10128: `when` / `unless` are functions, so the name after one is its first argument, not a head.
@@ -659,13 +600,6 @@ _JUXTAPOSITION = (
     + "|"
     + _HS_REC_BRACE
     + ")"
-    # #10128: a constructor compared against (`s /= Just w -> ..`) is an expression, whatever follows on the line
-    # #11127: reverse application (`n & go`) applies the name after `&`, which may have no argument of its own
-    + "|(?<=[ \t]&[ \t])["
-    + SMALL
-    + "]"
-    + _HS_ID
-    + "(?=[ \t]*(?:[)\\],;}]|(?m:$)))"
     # #10128: a constructor compared against (`s /= Just w -> ..`) is an expression, whatever follows on the line
     + "|(?<=[=/]=[ \t])["
     + CAPITAL

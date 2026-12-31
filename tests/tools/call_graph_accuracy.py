@@ -364,23 +364,12 @@ def _is_subscript(node: Any) -> bool:
 
 def _hs_callee(node: Any) -> str | None:
     """haskell `f x y` is apply(apply(f, x), y): the callee is the leftmost function of the chain.
-    `f $ x` applies its left operand, so a `$` infix is a call too. #11127: so does a backtick operator its own
-    name and `x & f` its right operand, and a `do` statement that is one name (`act`, `r <- act`) runs it."""
-    if node.type in ("left_section", "right_section"):  # `(`elem` xs)` applies elem, as `elem x` does
-        op = next((c for c in node.named_children if c.type == "infix_id"), None)
-        fn = op.named_children[0] if op is not None and op.named_children else None
-    elif node.type == "infix":
+    `f $ x` applies its left operand, so a `$` infix is a call too."""
+    if node.type == "infix":
         op = node.child_by_field_name("operator")
-        if op is not None and op.type == "infix_id" and op.named_children:
-            fn = op.named_children[0]
-        elif op is not None and op.text in (b"$", b"&"):
-            fn = node.child_by_field_name("left_operand" if op.text == b"$" else "right_operand")
-        else:
+        if op is None or op.text != b"$":
             return None
-    elif node.type in ("exp", "bind"):
-        fn = node.named_children[-1] if node.named_children else None
-        if fn is None or fn.type not in ("variable", "qualified"):
-            return None
+        fn = node.child_by_field_name("left_operand")
     else:
         fn = node.child_by_field_name("function")
     for _ in range(64):
@@ -541,7 +530,7 @@ def _callee(node: Any) -> str | None:
         return None if name in ("and", "or", "xor", "shl", "shr", "ushr") else name
     if node.type in ("application_expression", "infix_expression"):  # f# (see ts_functions)
         return _fs_callee(node)
-    if node.type in ("apply", "infix", "exp", "bind", "left_section", "right_section"):
+    if node.type in ("apply", "infix"):
         return _hs_callee(node)
     if node.type == "func1op_call_expression":  # perl `shift`, `defined $x`: the built-in is the first token
         if not node.children:
@@ -760,10 +749,6 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
     while stack:
         node, owners = stack.pop()
         owners = body_owners.pop(node.id, owners)
-        # `r <- act`: the grammar's `bind` is also a definition node below, so its call is read here
-        hs_bind = lang == "haskell" and node.type == "bind" and owners and _is_call_node(node, lang)
-        if hs_bind and (run := _hs_callee(node)) and run != owners[-1][0]:
-            owners[-1][1].add(run)
         if node.type in func_types:
             name = _func_name_for_lang(node, lang, audit)
             # C8 (#3641): an anonymous function is no unit of its own -- its calls stay with the
@@ -969,10 +954,6 @@ def _is_call_node(node: Any, lang: str) -> bool:
     infix is no call."""
     if node.type == "implicit_object_call":  # crystal's `&.name` block shorthand only, not `when .name?`
         return node.parent is not None and node.parent.type == "block_argument"
-    if lang == "haskell" and node.type in ("left_section", "right_section"):
-        return True
-    if lang == "haskell" and node.type in ("exp", "bind"):  # a `do` statement, not a comprehension's generator
-        return node.parent is not None and node.parent.type == "do"
     return node.type in CALL_NODE_TYPES or (lang in ("fsharp", "kotlin") and node.type == "infix_expression")
 
 

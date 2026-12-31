@@ -51,7 +51,7 @@ def test_application_heads_are_captured(body, callees):
     "body, absent",
     [
         ("run x = if x then y else z\n", {"then", "else", "y", "z"}),
-        ("run a b = a `div` b\n", {"a", "b"}),
+        ("run a b = a `div` b\n", {"a", "div"}),
         ("run x = case parseIt x of\n  Left e -> Nothing\n", {"Left", "e"}),
     ],
 )
@@ -151,8 +151,8 @@ def test_string_literal_argument_ends_an_application(body, callees):
 @pytest.mark.parametrize(
     "body, absent",
     [
-        # an operand before or after a backtick operator is no head (#11127: the operator's own name is one)
-        ("run a b = a `op` b\n", {"a", "b"}),
+        # the shield makes a backtick operator the same `""` as a string: an operand after it is no argument
+        ("run a b = a `op` b\n", {"a", "op"}),
         ("run b = Foo `op` b\n", {"Foo"}),
         ('run t = t `elem` "abc"\n', {"t"}),
         ('run y = case y of\n  Foo "a" -> 1\n', {"Foo"}),
@@ -265,26 +265,14 @@ def test_heads_after_backtick_operators_and_strings(body, callees):
 
 
 @pytest.mark.parametrize(
-    "body, callee",
-    [
-        ("run a b = a `div` b\n", "div"),
-        ("run x = x `M.elem` ys\n", "elem"),
-        ("run x = do\n  foo\n  bar x\n", "foo"),
-    ],
-)
-def test_infix_names_and_bare_do_actions_are_calls(body, callee):
-    assert callee in _callees(body)
-
-
-@pytest.mark.parametrize(
     "body, absent",
     [
-        ("run a = a `catch` handler\n", {"a", "handler"}),
-        ("run x = x `M.elem` ys\n", {"x", "M", "ys"}),
+        ("run a = a `catch` handler\n", {"a", "catch"}),
+        ("run x = x `M.elem` ys\n", {"x", "M", "elem"}),
         ("-- a `catch` handler e\nrun x = x\n", {"handler"}),
     ],
 )
-def test_backtick_operands_and_comments_are_no_calls(body, absent):
+def test_backtick_operator_names_and_comments_are_no_calls(body, absent):
     assert not absent & _callees(body)
 
 
@@ -344,8 +332,8 @@ def test_head_with_arguments_on_following_lines_keeps_its_head(body, callees):
 @pytest.mark.parametrize(
     "body, absent",
     [
-        # same indent: a new statement, not an argument (#11127: the bare action `foo` itself is a call)
-        ("run x = do\n  foo\n  bar x\n  pure x\n", {"x"}),
+        # same indent: a new statement, not an argument
+        ("run x = do\n  foo\n  bar x\n  pure x\n", {"foo"}),
         # a layout keyword, an operator line and a declaration are not heads
         ("run x = do\n  foo\n    >>= bar\n", {"foo"}),
         ("run x = case x of\n  Just y -> y\n", {"of"}),

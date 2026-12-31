@@ -25,6 +25,7 @@ on:
       - "zizmor.yml"
       - ".poutine.yml"
       - ".checkov.yaml"
+      - "tests/tools/check_muninn_log.py"
   schedule:
     - cron: "17 5 * * 1"  # Mondays 05:17 UTC
   workflow_dispatch:
@@ -75,6 +76,7 @@ jobs:
             /action.yml
             /.claude/
             /tests/requirements-mypy.txt
+            /tests/tools/check_muninn_log.py
             /.checkov.yaml
             /.poutine.yml
             /muninn.yml
@@ -86,13 +88,55 @@ jobs:
         with:
           persist-credentials: false
 
-      # the ignore comment leads the trailing comment (zizmor's documented form); the version follows as its explanation
-      - name: Run Muninn
-        uses: skaldlab/muninn@cc2e1a21933e0a7de9ad238571cb84a1744dc79b # zizmor: ignore[github_action_from_unverified_creator_used] v0.6.0
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fail-on: info
-          format: sarif,comment
+      # #12074: Muninn v0.6.0's runScanner() logs scanner crashes to stderr and exits 0, so a broken scanner
+      # reads as a clean run. Build and run the exact pinned commit directly so we can tee stdout+stderr and
+      # fail the job if any enabled scanner crashes, is missing, or never reports completion.
+      - name: Run Muninn and verify every enabled scanner completed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MUNINN_SHA: cc2e1a21933e0a7de9ad238571cb84a1744dc79b  # v0.6.0
+        run: |
+          set -uo pipefail
+          git clone --quiet --no-checkout https://github.com/skaldlab/muninn.git "$RUNNER_TEMP/muninn-src"
+          git -C "$RUNNER_TEMP/muninn-src" checkout --quiet --detach "$MUNINN_SHA"
+          actual_sha=$(git -C "$RUNNER_TEMP/muninn-src" rev-parse HEAD)
+          if [ "$actual_sha" != "$MUNINN_SHA" ]; then
+            echo "Unexpected muninn commit: $actual_sha != $MUNINN_SHA" >&2
+            exit 1
+          fi
+          docker build --quiet -t muninn:pinned "$RUNNER_TEMP/muninn-src"
+
+          event_dir=$(dirname "$GITHUB_EVENT_PATH")
+          event_file=$(basename "$GITHUB_EVENT_PATH")
+          docker run --rm \
+            --workdir /github/workspace \
+            -v "$GITHUB_WORKSPACE:/github/workspace" \
+            -v "$event_dir:/github/workflow:ro" \
+            -e GITHUB_TOKEN \
+            -e FAIL_ON=info \
+            -e CONFIG_PATH=muninn.yml \
+            -e OUTPUT_FORMATS=sarif,comment \
+            -e OUTPUT_PATH=muninn.sarif \
+            -e JSON_PATH=muninn.json \
+            -e SCAN_TARGET=. \
+            -e GITHUB_ACTIONS=true \
+            -e CI=true \
+            -e GITHUB_REPOSITORY \
+            -e GITHUB_EVENT_NAME \
+            -e GITHUB_EVENT_PATH="/github/workflow/$event_file" \
+            -e GITHUB_SHA \
+            -e GITHUB_REF \
+            -e GITHUB_API_URL \
+            -e GITHUB_SERVER_URL \
+            muninn:pinned 2>&1 | tee "$RUNNER_TEMP/muninn.log"
+          muninn_rc=${PIPESTATUS[0]}
+
+          python3 tests/tools/check_muninn_log.py "$RUNNER_TEMP/muninn.log" --config muninn.yml
+          log_rc=$?
+
+          if [ "$muninn_rc" -ne 0 ] || [ "$log_rc" -ne 0 ]; then
+            exit 1
+          fi
 
       - name: Upload SARIF to code scanning
         if: ${{ always() && hashFiles('muninn.sarif') != '' }}

@@ -1087,9 +1087,10 @@ class LLMRecorder:
         # --- 4.7 TIME ARCHITECTURE (THE CLOCK CARD, #11525) ---
         clock_card = summary.get("clock_card")
         if isinstance(clock_card, dict):
-            from gitgalaxy.core.clock_card import render_clock_card_markdown
+            from gitgalaxy.core import clock_card as time_verdicts
 
-            lines.extend(render_clock_card_markdown(clock_card))
+            if time_verdicts.SHOW_CLOCK_CARD:  # hidden until it passes the separation test (#11526)
+                lines.extend(time_verdicts.render_clock_card_markdown(clock_card))
 
         # --- 5. EXCLUDED ARTIFACTS ---
         lines.append("## 5. EXCLUDED ARTIFACTS (Unparsable or Shielded Files)")

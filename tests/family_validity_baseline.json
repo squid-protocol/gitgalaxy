@@ -10573,7 +10573,7 @@
     "keyword": "GET",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": null,

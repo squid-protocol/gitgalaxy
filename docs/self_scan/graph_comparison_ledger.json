@@ -30612,7 +30612,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-31T12:52:33Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -30642,7 +30642,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-31T12:52:33Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -30706,7 +30706,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-31T12:52:33Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -30768,7 +30768,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-31T12:52:33Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -30814,7 +30814,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-31T12:52:33Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -30854,7 +30854,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-31T12:52:33Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -30876,7 +30876,7 @@
       ],
       "metric": "not-a-call-in-ts:modifier_invocation<function_definition",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy right. Read in AccessControl.sol:120 and :135: `onlyRole(getRoleAdmin(role))` invokes the modifier with an argument (C1)."
     },
@@ -30892,7 +30892,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-31T12:52:33Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -30954,7 +30954,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-31T12:52:33Z",
       "last_seen_count": 16,
       "last_seen_examples": [
         {
@@ -31016,7 +31016,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-31T12:52:33Z",
       "last_seen_count": 18,
       "last_seen_examples": [
         {
@@ -35373,8 +35373,7 @@
         "fp:ts-parse-error": 2
       },
       "solidity": {
-        "fn:bare-name-call": 1,
-        "fp:not-a-call-in-ts": 2
+        "fn:bare-name-call": 1
       },
       "swift": {
         "fn:engine-attributes-to-another-function": 1,

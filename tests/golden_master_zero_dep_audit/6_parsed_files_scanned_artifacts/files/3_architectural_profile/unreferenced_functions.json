@@ -4503,7 +4503,7 @@
       "solidity/openzeppelin/AccessControl.sol": 1,
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 2,
       "solidity/openzeppelin/ERC2771Forwarder.sol": 0,
-      "solidity/openzeppelin/Governor.sol": 1,
+      "solidity/openzeppelin/Governor.sol": 0,
       "solidity/openzeppelin/Proxy.sol": 0,
       "solidity/openzeppelin/ReentrancyGuard.sol": 2,
       "solidity/openzeppelin/StorageSlot.sol": 4

@@ -341,10 +341,8 @@ id = "CALL-SOL-010"
 kind = "call"
 title = "call on a cast to a contract type"
 shape = "call:member+in-function+receiver-chained"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
-observed = ["contracts/Main.sol:go -> contracts/Helper.sol:Helper", "contracts/Main.sol:go -> contracts/Helper.sol:run"]
 [case.files]
 "contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go(address a) public {\n        Helper(a).run();\n    }\n}\n"
 "contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
@@ -387,10 +385,8 @@ id = "CALL-SOL-014"
 kind = "call"
 title = "new of a contract with a constructor"
 shape = "call:new+in-function"
-status = "gap"
-issue = 10710
+status = "supported"
 expect = ["contracts/Main.sol:go -> contracts/Helper.sol:constructor"]
-observed = ["contracts/Main.sol:go -> contracts/Helper.sol:Helper"]
 [case.files]
 "contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go() public {\n        new Helper();\n    }\n}\n"
 "contracts/Helper.sol" = "contract Helper {\n    constructor() {}\n}\n"
@@ -421,10 +417,8 @@ id = "CALL-SOL-017"
 kind = "call"
 title = "modifier applied with no parentheses"
 shape = "call:modifier+bare+in-function"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["contracts/Main.sol:go -> contracts/Main.sol:guard"]
-observed = []
 [case.files]
 "contracts/Main.sol" = "contract Main {\n    modifier guard() {\n        _;\n    }\n    function go() public guard {\n        \n    }\n}\n"
 
@@ -505,10 +499,8 @@ id = "CALL-SOL-025"
 kind = "call"
 title = "struct constructor is no function call"
 shape = "call:type-named+in-function"
-status = "gap"
-issue = 11125  # struct is now a class_start symbol (#11125), so the engine draws an edge to it
+status = "supported"
 expect = []
-observed = ["contracts/Main.sol:go -> contracts/Main.sol:Point"]
 [case.files]
 "contracts/Main.sol" = "contract Main {\n    struct Point { uint x; }\n\n    function go() public {\n        Point(1);\n    }\n}\n"
 
@@ -694,3 +686,48 @@ status = "supported"
 expect = ["contracts/Main.sol:constructor -> contracts/Main.sol:lock"]
 [case.files]
 "contracts/Main.sol" = "contract Main {\n    modifier lock(uint k) {\n        _;\n    }\n    constructor() lock(2) {}\n}\n"
+
+[[case]]
+id = "CALL-SOL-039"
+kind = "call"
+title = "modifier with no parentheses between visibility and returns, over two lines"
+shape = "call:modifier+bare+in-function"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:guard"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main is Helper {\n    function go() external\n        guard returns (uint) {\n        return 1;\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    modifier guard() {\n        _;\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-041"
+kind = "call"
+title = "call on a cast to an imported interface"
+shape = "call:member+in-function+receiver-chained"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go(address a) public {\n        IHelper(a).run();\n    }\n}\n"
+"contracts/Helper.sol" = "interface IHelper {\n    function run() external;\n}\n"
+
+[[case]]
+id = "CALL-SOL-042"
+kind = "call"
+title = "a contract cast passed as a value is no call"
+shape = "call:type-named+in-function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go(address a) public {\n        Helper h = Helper(a);\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    constructor() {}\n}\n"
+
+[[case]]
+id = "CALL-SOL-043"
+kind = "call"
+title = "new of a contract with call options"
+shape = "call:new+in-function+options"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:constructor"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go() public {\n        new Helper{value: 1}();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    constructor() payable {}\n}\n"

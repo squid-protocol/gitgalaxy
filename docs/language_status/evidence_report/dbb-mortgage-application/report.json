@@ -3505,7 +3505,7 @@
      "covered": 19,
      "total": 19
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [
      "A300-SEND-MAP:156:WHEN@157",
      "A300-SEND-MAP:156:none"
@@ -3537,11 +3537,8 @@
      "live": 6
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4019,9 +4016,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -4055,7 +4050,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4065,11 +4060,8 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4287,9 +4279,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -4348,7 +4338,7 @@
      "covered": 15,
      "total": 15
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4358,11 +4348,8 @@
      "live": 6
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4776,9 +4763,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -4812,7 +4797,7 @@
      "covered": 12,
      "total": 12
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4822,11 +4807,8 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4862,12 +4844,7 @@
     "accounted": 18,
     "chosen": 271,
     "current": true,
-    "det_port": "raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 60 of 78 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness",
-     "oracle"
-    ],
+    "det_port": "raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 60 of 78 survivors unaccounted",
     "killed": 188,
     "l5": false,
     "mutants": 271,
@@ -4878,7 +4855,7 @@
     "unaccounted": 60
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 60 of 78 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 60 of 78 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -5035,9 +5012,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -5071,7 +5046,7 @@
      "covered": 22,
      "total": 22
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -5081,11 +5056,8 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -5121,12 +5093,7 @@
     "accounted": 24,
     "chosen": 303,
     "current": true,
-    "det_port": "raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 60 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness",
-     "oracle"
-    ],
+    "det_port": "raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 60 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them)",
     "killed": 216,
     "l5": false,
     "mutants": 306,
@@ -5154,7 +5121,7 @@
     "unaccounted": 60
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 60 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 60 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them))"
    ],
    "options": {
     "assumed": 6,
@@ -5311,9 +5278,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,

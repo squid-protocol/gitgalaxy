@@ -3535,7 +3535,7 @@
      "covered": 20,
      "total": 20
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -3545,11 +3545,8 @@
      "live": 15
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -3650,12 +3647,7 @@
     "accounted": 235,
     "chosen": 771,
     "current": true,
-    "det_port": "raw 55% (415/754 caught; 771 of 771 mutants, seed 0); 104 of 339 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness",
-     "oracle"
-    ],
+    "det_port": "raw 55% (415/754 caught; 771 of 771 mutants, seed 0); 104 of 339 survivors unaccounted",
     "killed": 415,
     "l5": false,
     "mutants": 771,
@@ -3666,7 +3658,7 @@
     "unaccounted": 104
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (415/754 caught; 771 of 771 mutants, seed 0); 104 of 339 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (415/754 caught; 771 of 771 mutants, seed 0); 104 of 339 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -4102,9 +4094,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -4237,7 +4227,7 @@
      "covered": 48,
      "total": 48
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4247,11 +4237,8 @@
      "live": 38
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4880,9 +4867,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -5023,7 +5008,7 @@
      "covered": 206,
      "total": 206
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [
      "1310-TTL:718:false"
     ],
@@ -5045,11 +5030,8 @@
      "live": 119
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded",
     "undefined_by_ibm": [
@@ -5743,9 +5725,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -5779,7 +5759,7 @@
      "covered": 70,
      "total": 70
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [
      "SY-0110:202:OTHER",
      "SY-0110:202:WHEN@209",
@@ -7511,11 +7491,8 @@
      "live": 24
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8328,9 +8305,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -8424,7 +8399,7 @@
      "covered": 30,
      "total": 30
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8434,11 +8409,8 @@
      "live": 21
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8528,12 +8500,7 @@
     "accounted": 408,
     "chosen": 1110,
     "current": true,
-    "det_port": "raw 44% (471/1078 caught; 1110 of 1110 mutants, seed 0); 199 of 607 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness",
-     "oracle"
-    ],
+    "det_port": "raw 44% (471/1078 caught; 1110 of 1110 mutants, seed 0); 199 of 607 survivors unaccounted",
     "killed": 471,
     "l5": false,
     "mutants": 1110,
@@ -8544,7 +8511,7 @@
     "unaccounted": 199
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (471/1078 caught; 1110 of 1110 mutants, seed 0); 199 of 607 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (471/1078 caught; 1110 of 1110 mutants, seed 0); 199 of 607 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -8912,9 +8879,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -8948,7 +8913,7 @@
      "covered": 10,
      "total": 10
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8958,11 +8923,8 @@
      "live": 13
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9090,12 +9052,7 @@
     "accounted": 183,
     "chosen": 445,
     "current": true,
-    "det_port": "raw 43% (185/434 caught; 445 of 544 mutants, seed 0); 66 of 249 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness",
-     "oracle"
-    ],
+    "det_port": "raw 43% (185/434 caught; 445 of 544 mutants, seed 0); 66 of 249 survivors unaccounted",
     "killed": 185,
     "l5": false,
     "mutants": 544,
@@ -9106,7 +9063,7 @@
     "unaccounted": 66
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (185/434 caught; 445 of 544 mutants, seed 0); 66 of 249 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (185/434 caught; 445 of 544 mutants, seed 0); 66 of 249 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -9228,9 +9185,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -9291,7 +9246,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9301,11 +9256,8 @@
      "live": 11
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9395,12 +9347,7 @@
     "accounted": 142,
     "chosen": 324,
     "current": true,
-    "det_port": "raw 42% (131/310 caught; 324 of 324 mutants, seed 0); 37 of 179 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness",
-     "oracle"
-    ],
+    "det_port": "raw 42% (131/310 caught; 324 of 324 mutants, seed 0); 37 of 179 survivors unaccounted",
     "killed": 131,
     "l5": false,
     "mutants": 324,
@@ -9411,7 +9358,7 @@
     "unaccounted": 37
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (131/310 caught; 324 of 324 mutants, seed 0); 37 of 179 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (131/310 caught; 324 of 324 mutants, seed 0); 37 of 179 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -9706,9 +9653,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,

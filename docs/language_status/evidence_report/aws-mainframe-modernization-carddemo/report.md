@@ -44,8 +44,8 @@ Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f
 | L1 | 0 | 0 |
 | L2 | 0 | 0 |
 | L3 | 0 | 0 |
-| L4 | 4 | 4 |
-| L5 | 38 | 38 |
+| L4 | 2 | 2 |
+| L5 | 40 | 40 |
 
 - stale (`*`, last measured): 42 of 44 programs; the rest are current
 - of which stale because the translation survey predates the translator: 42
@@ -100,6 +100,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 | app/app-transaction-type-db2/cbl/COBTUPDT.cbl | L5* | 58/58 | 0 | carddemo-cobtupdt | equal | None | none | 9/9 (100.0%) | 17/20 (85.0%) | 17/17 (100.0%) | 80% | raw 80% (115/144 caught; 150 of 258 mutants, seed 0); every survivor accounted for (29) (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | — |
 | app/app-transaction-type-db2/cbl/COTRTLIC.cbl | L5* | 632/632 | 0 | carddemo-cotrtlic | equal | 71 | none | 59/59 (100.0%) | 218/230 (94.8%) | 218/218 (100.0%) | 75% | raw 75% (111/148 caught; 150 of 5140 mutants, seed 0); every survivor accounted for (37) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 5/6 |
 | app/app-transaction-type-db2/cbl/COTRTUPC.cbl | L5* | 436/436 | 0 | carddemo-cotrtupc | equal | 58 | none | 63/63 (100.0%) | 140/166 (84.3%) | 140/140 (100.0%) | 64% | raw 64% (95/149 caught; 150 of 3177 mutants, seed 0); every survivor accounted for (54) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 7/8 |
+| app/app-vsam-mq/cbl/COACCT01.cbl | L5* | 205/205 | 0 | carddemo-coacct01 | equal | 24 | none | 13/13 (100.0%) | 33/33 (100.0%) | 33/33 (100.0%) | 56% | raw 56% (88/158 caught; 162 of 1903 mutants, seed 0); every survivor accounted for (70) | 2/4 |
 | app/app-vsam-mq/cbl/CODATE01.cbl | L5* | 182/182 | 0 | carddemo-codate01 | equal | 22 | none | 13/13 (100.0%) | 28/28 (100.0%) | 28/28 (100.0%) | 58% | raw 58% (72/125 caught; 126 of 1635 mutants, seed 0); every survivor accounted for (53) | 2/5 |
 | app/cbl/CBACT01C.cbl | L5* | 190/190 | 0 | carddemo-readacct | equal | 0 | not measured | 16/16 (100.0%) | 43/44 (97.7%) | 43/43 (100.0%) | 79% | raw 79% (102/129 caught; 132 of 963 mutants, seed 0); every survivor accounted for (27) | — |
 | app/cbl/CBACT02C.cbl | L5* | 63/63 | 0 | carddemo-readcard | equal | 0 | shown equal, unapproved | 5/5 (100.0%) | 21/22 (95.5%) | 21/21 (100.0%) | 66% | raw 66% (80/122 caught; 127 of 295 mutants, seed 0); every survivor accounted for (42) | — |
@@ -108,6 +109,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 | app/cbl/CBCUS01C.cbl | L5* | 64/64 | 0 | carddemo-readcust | equal | 0 | shown equal, unapproved | 5/5 (100.0%) | 21/22 (95.5%) | 21/21 (100.0%) | 57% | raw 57% (70/123 caught; 125 of 377 mutants, seed 0); every survivor accounted for (53) | — |
 | app/cbl/CBSTM03A.CBL | L5* | 424/424 | 0 | carddemo-cbstm03a | equal | 2 | shown equal, unapproved | 25/25 (100.0%) | 44/46 (95.7%) | 44/44 (100.0%) | 41% | raw 41% (1605/3922 caught; 4163 of 4163 mutants, seed 0); every survivor accounted for (2317), of which 2 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): f6287a0ed1 (ACCT-ID PIC 9(11) (ACCTFILE record): account '0000000090X' with an XREF record pointing to it (non-digit data in a numeric DISPLAY item)); 6e64d5a4cd (CUST-FICO-CREDIT-SCORE PIC 9(3) (CUSTFILE record): FICO score '1X3' (non-digit data in a numeric DISPLAY item), customer 902 with an XREF record pointing to it) | — |
 | app/cbl/CBSTM03B.CBL | L5* | 53/53 | 0 | carddemo-cbstm03b | equal | None | none | 14/14 (100.0%) | 29/29 (100.0%) | 29/29 (100.0%) | 71% | raw 71% (302/423 caught; 444 of 444 mutants, seed 0); every survivor accounted for (121), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): b0a0dbd3bf (LK-M03B-KEY (1:LK-M03B-KEY-LN): a CALL with DD CUSTFILE, OPER K and LK-M03B-KEY-LN 26, past the 25-byte field) | — |
+| app/cbl/CBTRN01C.cbl | L5* | 216/216 | 0 | carddemo-dailyval | equal | 0 | shown equal, unapproved | 18/18 (100.0%) | 65/66 (98.5%) | 65/65 (100.0%) | 67% | raw 67% (88/131 caught; 133 of 992 mutants, seed 0); every survivor accounted for (43) | — |
 | app/cbl/CBTRN02C.cbl | L5* | 339/339 | 0 | carddemo-posttran | equal | 4 | shown equal, unapproved | 26/26 (100.0%) | 95/96 (99.0%) | 95/95 (100.0%) | 71% | raw 71% (105/147 caught; 150 of 1615 mutants, seed 0); every survivor accounted for (42) | — |
 | app/cbl/CBTRN03C.cbl | L5* | 315/315 | 0 | carddemo-trnrpt | equal | 1 | shown equal, unapproved | 26/26 (100.0%) | 81/82 (98.8%) | 81/81 (100.0%) | 80% | raw 80% (119/148 caught; 150 of 1408 mutants, seed 0); every survivor accounted for (29) | — |
 | app/cbl/COACTVWC.cbl | L5* | 275/275 | 0 | carddemo-acctview | equal | 44 | shown equal, unapproved | 32/32 (100.0%) | 61/69 (88.4%) | 61/61 (100.0%) | 66% | raw 66% (97/147 caught; 150 of 3173 mutants, seed 0); every survivor accounted for (50) | 7/8 |
@@ -127,8 +129,6 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 | app/cbl/COUSR01C.cbl | L5* | 94/94 | 0 | carddemo-useradd | equal | 29 | shown equal, unapproved | 9/9 (100.0%) | 20/21 (95.2%) | 20/20 (100.0%) | 51% | raw 51% (671/1323 caught; 1339 of 1339 mutants, seed 0); every survivor accounted for (652) | 4/5 |
 | app/cbl/COUSR02C.cbl | L5* | 148/148 | 0 | carddemo-userupd | equal | 42 | shown equal, unapproved | 11/11 (100.0%) | 44/46 (95.7%) | 44/44 (100.0%) | 58% | raw 58% (902/1548 caught; 1566 of 1566 mutants, seed 0); every survivor accounted for (646) | 4/6 |
 | app/cbl/COUSR03C.cbl | L5* | 115/115 | 0 | carddemo-userdel | equal | 40 | shown equal, unapproved | 11/11 (100.0%) | 31/32 (96.9%) | 31/31 (100.0%) | 54% | raw 54% (783/1443 caught; 1461 of 1461 mutants, seed 0); every survivor accounted for (660) | 4/6 |
-| app/app-vsam-mq/cbl/COACCT01.cbl | L4* | 205/205 | 0 | carddemo-coacct01 | equal | 24 | none | 13/13 (100.0%) | 33/33 (100.0%) | 33/33 (100.0%) | 55% | raw 55% (87/158 caught; 162 of 1903 mutants, seed 0); 1 of 71 survivors unaccounted | 2/4 |
-| app/cbl/CBTRN01C.cbl | L4* | 216/216 | 0 | carddemo-dailyval | equal | 0 | shown equal, unapproved | 18/18 (100.0%) | 65/66 (98.5%) | 65/65 (100.0%) | 66% | raw 66% (87/131 caught; 133 of 992 mutants, seed 0); 1 of 44 survivors unaccounted | — |
 | app/cbl/COACTUPC.cbl | L4* | 1415/1415 | 0 | carddemo-acctupdate | equal | 321 | none | 95/95 (100.0%) | 377/397 (95.0%) | 377/377 (100.0%) | 75% | raw 75% (101/134 caught; 135 of 14088 mutants, seed 0); 1 of 33 survivors unaccounted | 7/11 |
 | app/cbl/CSUTLDTC.cbl | L4* | 27/27 | 0 | carddemo-dateutil | equal | 1 | shown equal, unapproved | 2/2 (100.0%) | 8/10 (80.0%) | 8/8 (100.0%) | 54% | raw 54% (69/127 caught; 129 of 330 mutants, seed 0); 0 of 58 survivors unaccounted, 11 gap entries no run still measures (#11662: delete or re-triage them) | — |
 | app/cbl/CBEXPORT.cbl | L0 | 217/224 | 7 | — | — | — | — | not measured | not measured | not measured | — | not measured (no det_mutation/ entry) | — |
@@ -483,6 +483,32 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 - **Det-port mutation:** raw 64% (95/149 caught; 150 of 3177 mutants, seed 0); every survivor accounted for (54) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** 26 branch outcomes unrun; ASSUMED / DIFFERS entries named: X27, X31, X42; commands without oracle backing: SYNCPOINT; assumption reach (where not stated above) and the migration dimensions above: not measured
 
+### app/app-vsam-mq/cbl/COACCT01.cbl -- L5*
+
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+
+- **Executed equivalent** on the 24 scenarios of carddemo-coacct01 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** 
+- **Translation:** 205/205 statements, 0 holes; whole: yes
+- **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
+  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.CURRENTDATA=YES [no effect; found at samples/proc/BLDCIDB2.prc:149]; db2.bind.ISOLATION=CS [no effect; found at samples/proc/BLDCIDB2.prc:148]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; db2.precompile.PARM=HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST [no effect; found at samples/proc/BLDCIDB2.prc:47]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; found at samples/proc/BUILDONL.prc:40]
+- **Executed equivalence** (carddemo-coacct01, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
+  - evidence record: none (24 scenarios in case.json)
+- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 13/13 (100.0%), branch outcomes 33/33 (100.0%) raw, 33/33 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
+- **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
+
+  | command | spec entry | hand-traced crucible cases (stub / Java runtime agree) | backed |
+  |---|---|---|---|
+  | READ | full | none | no |
+  | RETRIEVE | full | gt-start-options (yes / no), gt-start-retrieve (yes / yes), gt-terminal-coalesce (yes / yes) | yes |
+  | RETURN | full | ca-channel-containers (yes / no), ca-link-lengths (yes / yes), ca-xctl-versions (yes / yes), gt-assign-startcode (yes / no), gt-start-options (yes / no), gt-start-retrieve (yes / yes), gt-terminal-coalesce (yes / yes), hc-abend-link (yes / yes), hc-eoc-error (yes / no), hc-handle-aid (yes / no), hc-ignore-error (yes / no), hc-perform-range (yes / yes), hc-terminal-eoc (yes / no), hc-terminal-receive (yes / no), hx-attr-bytes (yes / yes), hx-extended-cursor (yes / yes), pc-aid-menu (yes / yes), pc-wizard (yes / yes) | yes |
+  | SYNCPOINT | full | none | no |
+
+- **Assumptions relied on:** named by its commands' spec entries: X3 (MATCHED), X14 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X22 (ASSUMED (REFUSED where IBM is silent or the layout decides)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
+  - z/OS-calibrated: 0 of 6 named assumptions (none measured on z/OS)
+- **Det-port mutation:** raw 56% (88/158 caught; 162 of 1903 mutants, seed 0); every survivor accounted for (70)
+- **Residual risk:** ASSUMED / DIFFERS entries named: X14, X18, X22, X27, X42; commands without oracle backing: READ, SYNCPOINT; assumption reach (where not stated above) and the migration dimensions above: not measured
+
 ### app/app-vsam-mq/cbl/CODATE01.cbl -- L5*
 
 - **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
@@ -656,6 +682,25 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
   - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
 - **Det-port mutation:** raw 71% (302/423 caught; 444 of 444 mutants, seed 0); every survivor accounted for (121), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): b0a0dbd3bf (LK-M03B-KEY (1:LK-M03B-KEY-LN): a CALL with DD CUSTFILE, OPER K and LK-M03B-KEY-LN 26, past the 25-byte field)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
+
+### app/cbl/CBTRN01C.cbl -- L5*
+
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+
+- **Executed equivalent** on the batch runs of carddemo-dailyval against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** 
+- **Translation:** 216/216 statements, 0 holes; whole: yes
+- **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
+  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.CURRENTDATA=YES [no effect; found at samples/proc/BLDCIDB2.prc:149]; db2.bind.ISOLATION=CS [no effect; found at samples/proc/BLDCIDB2.prc:148]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; db2.precompile.PARM=HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST [no effect; found at samples/proc/BLDCIDB2.prc:47]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; found at samples/proc/BUILDONL.prc:40]
+- **Executed equivalence** (carddemo-dailyval, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
+  - evidence record (the case's committed port): shown equal, unapproved; its proof: all equal, 0/0 scenarios equal, 0/0 records equal, 24 runs (23 fault runs)
+- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 18/18 (100.0%), branch outcomes 65/66 (98.5%) raw, 65/65 (100.0%) net of 1 stated infeasible; unrun paragraphs by name: not recorded
+- **Oracle backing:** no EXEC CICS command
+- **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
+  - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
+  - stated infeasible branch outcome (reviewed claim, family C): MAIN-PARA:165:false (IF) -- `IF END-OF-DAILY-TRANS-FILE = 'N'` (the outer test of the read loop) runs only inside `PERFORM UNTIL END-OF-DAILY-TRANS-FILE = 'Y'` (line 164), so END-OF-DAILY-TRANS-FILE is not 'Y' on entry; END-OF-DAILY-TRANS-FILE has VALUE 'N' and the only statement that writes it is `MOVE 'Y' TO END-OF-DAILY-TRANS-FILE` (line 217), so it holds only 'N' or 'Y' and the false outcome (neither) is never reached
+- **Det-port mutation:** raw 67% (88/131 caught; 133 of 992 mutants, seed 0); every survivor accounted for (43)
+- **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### app/cbl/CBTRN02C.cbl -- L5*
 
@@ -1290,51 +1335,6 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
   - stated infeasible branch outcome (reviewed claim, family G): RETURN-TO-PREV-SCREEN:199:true (IF) -- `IF CDEMO-TO-PROGRAM = LOW-VALUES OR SPACES` in RETURN-TO-PREV-SCREEN: the paragraph is only PERFORMed, and every PERFORM of it comes right after a MOVE of a non-blank program name into CDEMO-TO-PROGRAM (lines 91, 113 and 124 move 'COSGN00C' / 'COADM01C', and line 116 moves CDEMO-FROM-PROGRAM only after testing it is neither SPACES nor LOW-VALUES; both fields PIC X(08), COCOM01Y). COUSR03C never moves SPACES or LOW-VALUES into it in between.
 - **Det-port mutation:** raw 54% (783/1443 caught; 1461 of 1461 mutants, seed 0); every survivor accounted for (660)
 - **Residual risk:** 1 branch outcomes unrun; ASSUMED / DIFFERS entries named: X14, X22, X27, X31, X42; commands without oracle backing: DELETE, READ; assumption reach (where not stated above) and the migration dimensions above: not measured
-
-### app/app-vsam-mq/cbl/COACCT01.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
-
-- **Executed equivalent** on the 24 scenarios of carddemo-coacct01 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (87/158 caught; 162 of 1903 mutants, seed 0); 1 of 71 survivors unaccounted)
-- **Translation:** 205/205 statements, 0 holes; whole: yes
-- **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
-  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.CURRENTDATA=YES [no effect; found at samples/proc/BLDCIDB2.prc:149]; db2.bind.ISOLATION=CS [no effect; found at samples/proc/BLDCIDB2.prc:148]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; db2.precompile.PARM=HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST [no effect; found at samples/proc/BLDCIDB2.prc:47]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; found at samples/proc/BUILDONL.prc:40]
-- **Executed equivalence** (carddemo-coacct01, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (24 scenarios in case.json)
-- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 13/13 (100.0%), branch outcomes 33/33 (100.0%) raw, 33/33 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
-- **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
-
-  | command | spec entry | hand-traced crucible cases (stub / Java runtime agree) | backed |
-  |---|---|---|---|
-  | READ | full | none | no |
-  | RETRIEVE | full | gt-start-options (yes / no), gt-start-retrieve (yes / yes), gt-terminal-coalesce (yes / yes) | yes |
-  | RETURN | full | ca-channel-containers (yes / no), ca-link-lengths (yes / yes), ca-xctl-versions (yes / yes), gt-assign-startcode (yes / no), gt-start-options (yes / no), gt-start-retrieve (yes / yes), gt-terminal-coalesce (yes / yes), hc-abend-link (yes / yes), hc-eoc-error (yes / no), hc-handle-aid (yes / no), hc-ignore-error (yes / no), hc-perform-range (yes / yes), hc-terminal-eoc (yes / no), hc-terminal-receive (yes / no), hx-attr-bytes (yes / yes), hx-extended-cursor (yes / yes), pc-aid-menu (yes / yes), pc-wizard (yes / yes) | yes |
-  | SYNCPOINT | full | none | no |
-
-- **Assumptions relied on:** named by its commands' spec entries: X3 (MATCHED), X14 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X22 (ASSUMED (REFUSED where IBM is silent or the layout decides)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
-  - z/OS-calibrated: 0 of 6 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 55% (87/158 caught; 162 of 1903 mutants, seed 0); 1 of 71 survivors unaccounted
-- **Residual risk:** ASSUMED / DIFFERS entries named: X14, X18, X22, X27, X42; commands without oracle backing: READ, SYNCPOINT; assumption reach (where not stated above) and the migration dimensions above: not measured
-
-### app/cbl/CBTRN01C.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
-
-- **Executed equivalent** on the batch runs of carddemo-dailyval against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 66% (87/131 caught; 133 of 992 mutants, seed 0); 1 of 44 survivors unaccounted)
-- **Translation:** 216/216 statements, 0 holes; whole: yes
-- **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
-  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.CURRENTDATA=YES [no effect; found at samples/proc/BLDCIDB2.prc:149]; db2.bind.ISOLATION=CS [no effect; found at samples/proc/BLDCIDB2.prc:148]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; db2.precompile.PARM=HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST [no effect; found at samples/proc/BLDCIDB2.prc:47]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; found at samples/proc/BUILDONL.prc:40]
-- **Executed equivalence** (carddemo-dailyval, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): shown equal, unapproved; its proof: all equal, 0/0 scenarios equal, 0/0 records equal, 24 runs (23 fault runs)
-- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 18/18 (100.0%), branch outcomes 65/66 (98.5%) raw, 65/65 (100.0%) net of 1 stated infeasible; unrun paragraphs by name: not recorded
-- **Oracle backing:** no EXEC CICS command
-- **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
-  - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
-  - stated infeasible branch outcome (reviewed claim, family C): MAIN-PARA:165:false (IF) -- `IF END-OF-DAILY-TRANS-FILE = 'N'` (the outer test of the read loop) runs only inside `PERFORM UNTIL END-OF-DAILY-TRANS-FILE = 'Y'` (line 164), so END-OF-DAILY-TRANS-FILE is not 'Y' on entry; END-OF-DAILY-TRANS-FILE has VALUE 'N' and the only statement that writes it is `MOVE 'Y' TO END-OF-DAILY-TRANS-FILE` (line 217), so it holds only 'N' or 'Y' and the false outcome (neither) is never reached
-- **Det-port mutation:** raw 66% (87/131 caught; 133 of 992 mutants, seed 0); 1 of 44 survivors unaccounted
-- **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### app/cbl/COACTUPC.cbl -- L4*
 

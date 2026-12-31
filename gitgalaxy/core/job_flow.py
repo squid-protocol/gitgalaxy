@@ -732,9 +732,9 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                 deck = cards.get(line)  # #10086: any step's data DD (or a call override's), card images
             # #10086: a control deck IBM would substitute symbols in is not carried as written. A procedure's keeps its
             # body: job_sysin marks it `symbolic`.
-            unsubstituted = bool(not in_proc and deck and deck[0] and "&" in deck[0] and _asks_symbols(field))
-            if unsubstituted:
-                deck = (None, deck[1])
+            unsubstituted = False
+            if not in_proc and deck and deck[0] and "&" in deck[0] and _asks_symbols(field):
+                unsubstituted, deck = True, (None, deck[1])
             # a call override whose body is not kept stays a DD_STAR row (below), not an INSTREAM one; an unsubstituted
             # control deck stays INSTREAM, so the procedure's own deck does not run in its place
             if deck is not None and (

@@ -646,8 +646,8 @@ class BatchForge:
                     st.refused = self._ieb_refusal(unit, s["ordinal"], st)
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
                 # after the runner, whose own answer replaces `st.refused`; None: an unqualified override
-                at = {(unit, s["ordinal"], st.proc_step), (unit, s["ordinal"], None)}
-                if not st.refused and at & self.sysin_symbolic:
+                decks_at = {(unit, s["ordinal"], st.proc_step), (unit, s["ordinal"], None)}
+                if not st.refused and decks_at & self.sysin_symbolic:
                     st.refused = _SYMBOLIC_DECK
                 self._hand_decks(st, unit, s["ordinal"])
                 self._assume(unit, s["ordinal"], st)

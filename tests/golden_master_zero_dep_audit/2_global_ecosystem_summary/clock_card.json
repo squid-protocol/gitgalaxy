@@ -600,13 +600,6 @@
         },
         {
           "file": "go/core/proc.go",
-          "function": "handoffp",
-          "line": 3137,
-          "lock_kind": "unresolved_lock_block",
-          "reach_size": 28
-        },
-        {
-          "file": "go/core/proc.go",
           "function": "mexit",
           "line": 1990,
           "lock_kind": "unresolved_lock_block",
@@ -666,6 +659,12 @@
           "line": 964,
           "lock_kind": "unresolved_acquire",
           "reach_size": 41
+        },
+        {
+          "file": "go/core/server.go",
+          "function": "ServeHTTP",
+          "line": 3942,
+          "lock_kind": "defer_unlock"
         }
       ],
       "no_timeout": [

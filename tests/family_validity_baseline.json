@@ -2176,11 +2176,11 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 949,
-    "n_family": 246,
+    "n_family": 256,
     "n_oracle": 283,
     "pinned": true,
     "precision": 0.996,
-    "recall": 0.866,
+    "recall": 0.901,
     "status": "ok"
    }
   },

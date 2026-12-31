@@ -40,7 +40,7 @@ it states no verdict, and the list is `docs/language_status/cluster_worklist.md`
 `tools/mutant_file_report.py` (#11660) lays out each program's mutants, survivors, statements and lines as one table;
 Evidence Refresh publishes it to the `generated` branch.
 `tools/l5_eta.py` (#11660) estimates the PRs and days to L5 from the open survivors and the yield of merged PRs,
-and prints its assumptions.
+and prints its assumptions. Evidence Refresh writes it to the `cluster-audit` job summary each run.
 
 ## Index
 

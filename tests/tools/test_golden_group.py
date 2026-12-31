@@ -68,7 +68,6 @@ def test_another_red_check_still_needs_a_fix():
         {"draft": True},
         {"state": "merged"},
         {"head_fork": True},
-        {"mergeable_state": "dirty"},
         {"depends_open": [5]},
         {"gate_pending": ["det"]},
         {"required_missing": ["det"]},
@@ -148,6 +147,12 @@ def repo(tmp_path):
     git(here, "config", "user.name", "t")
     git(here, "config", "user.email", "t@t")
     here_git = lambda *a: git(here, *a)  # noqa: E731
+
+    def land(files, message):
+        commit(files, message)
+        git(here, "fetch", "-q", "origin")
+
+    member.land = land
     return here, member, here_git
 
 
@@ -162,7 +167,7 @@ def test_members_are_combined_without_their_snapshots(repo, tmp_path):
     assert (tmp_path / "out/group.bundle").stat().st_size
 
 
-def test_a_member_that_does_not_apply_is_left_out_and_the_rest_go(repo, tmp_path):
+def test_a_member_that_clashes_with_another_waits_for_the_next_group_and_the_rest_go(repo, tmp_path):
     here, member, _ = repo
     prs = [
         member(1, {"a.py": "ONE\ntwo\nthree\n"}),
@@ -171,8 +176,28 @@ def test_a_member_that_does_not_apply_is_left_out_and_the_rest_go(repo, tmp_path
     ]
     built = gg.build(prs, here, tmp_path / "out")
     assert [m["number"] for m in built["members"]] == [1, 3]
-    assert built["left_out"][0]["number"] == 2 and "together with #1" in built["left_out"][0]["why"]
-    assert (here / "a.py").read_text().startswith("ONE")
+    assert built["left_out"] == [] and [m["number"] for m in built["later"]] == [2]
+    assert (here / "a.py").read_text().startswith("ONE") and (here / "b.py").read_text() == "B\n"
+
+
+def test_a_member_that_clashes_with_main_is_left_out(repo, tmp_path):
+    here, member, _ = repo
+    prs = [member(1, {"b.py": "B\n"}), member(2, {"a.py": "UNO\ntwo\nthree\n"})]
+    member.land({"a.py": "ONE\ntwo\nthree\n"}, "main moved")
+    built = gg.build(prs, here, tmp_path / "out")
+    assert [m["number"] for m in built["members"]] == [1] and built["later"] == []
+    assert built["left_out"][0]["number"] == 2 and "does not apply on main" in built["left_out"][0]["why"]
+
+
+def test_two_members_that_each_add_a_changelog_entry_both_go(repo, tmp_path):
+    here, member, _ = repo
+    old = "# Changes\n\n## v1\n\n- old\n"
+    member.land({"CHANGELOG.md": old}, "a changelog")
+    new = lambda n: {"CHANGELOG.md": old.replace("## v1", f"## Unreleased\n\n- entry {n}\n\n## v1"), f"{n}.py": "x\n"}  # noqa: E731
+    built = gg.build([member(1, new(1)), member(2, new(2))], here, tmp_path / "out")
+    assert [m["number"] for m in built["members"]] == [1, 2]
+    text = (here / "CHANGELOG.md").read_text()
+    assert text.count("## Unreleased") == text.count("entry 1") == text.count("entry 2") == text.count("- old") == 1
 
 
 def test_a_workflow_edit_or_a_snapshot_only_change_is_left_out(repo, tmp_path):

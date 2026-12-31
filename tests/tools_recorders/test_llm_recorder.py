@@ -487,9 +487,7 @@ def test_fact_lines_table_drives_the_section(recorder):
     assert {c.key for c in FACT_LINES if not c.volume} == {
         "special_names",
         "compiler_options",
-        "scarcity_bounds",
         "temporal_verbs",
-        "dispatch_role_sites",
     }
 
     only_special = {"path": "a.cbl", "lang_id": "cobol", "special_names": [{"clause": "X", "value": "Y"}]}

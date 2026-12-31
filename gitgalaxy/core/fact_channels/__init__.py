@@ -88,17 +88,20 @@ CHANNELS_BY_NAME: dict[str, FactChannel] = {c.name: c for c in CHANNELS}
 CALL_SITE_CHANNEL = call_site.CHANNEL
 TRANSACTION_CHANNEL = transaction.CHANNEL
 
-AUDIT_SECTIONS: tuple[AuditSection, ...] = tuple(c.audit_section for c in CHANNELS if c.audit_section is not None)
+# What a report may show: channels that did not fail a hand check (`FactChannel.validated`).
+_REPORTED: tuple[FactChannel, ...] = tuple(c for c in CHANNELS if c.validated)
+
+AUDIT_SECTIONS: tuple[AuditSection, ...] = tuple(c.audit_section for c in _REPORTED if c.audit_section is not None)
 
 FACT_LINES: tuple[FactLine, ...] = tuple(
     line
     for _, _, line in sorted(
-        ((c.llm_order, i, c.llm_line) for i, c in enumerate(CHANNELS) if c.llm_line is not None),
+        ((c.llm_order, i, c.llm_line) for i, c in enumerate(_REPORTED) if c.llm_line is not None),
         key=lambda t: (t[0], t[1]),
     )
 )
 
-FACT_SUMMARIES: tuple[FactSummary, ...] = tuple(c.llm_summary for c in CHANNELS if c.llm_summary is not None)
+FACT_SUMMARIES: tuple[FactSummary, ...] = tuple(c.llm_summary for c in _REPORTED if c.llm_summary is not None)
 
 
 def create_channel_table(cursor: sqlite3.Cursor, name: str, ensure_columns: Callable) -> None:

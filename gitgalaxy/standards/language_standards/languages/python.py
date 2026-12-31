@@ -200,6 +200,22 @@ _PY_PROCESS_TYPES = ("Popen", "Process", "create_subprocess_exec", "create_subpr
 # runs to its first `:`, so one that holds a colon itself (`if x[1:]:`) is not read.
 _HEADER = r"(?:(?:try|else|finally|except|(?:if|elif|while|with|for|except)\b[^:\n]{1,200}):[ \t]*)?"
 
+# #12204: shared with embedded_python.
+PY_IPC_BRIDGES = (
+    r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"
+    r"|\.send(?:all|to|msg)[ \t]*\(|\b(?:sock|socket|conn|connection)\.send[ \t]*\("
+    r"|(?<!class )\b(?:Simple|DocCGI|Doc|CGI)XMLRPC(?:Server|RequestHandler)[ \t]*\(|(?<!class )\bServerProxy[ \t]*\("
+    r"|\bgrpc\.(?:aio\.)?(?:insecure_channel|secure_channel|server)[ \t]*\("
+    r"|\bctypes\.(?:C|Win|Ole|Py)DLL[ \t]*\(|\b(?:cdll|windll|oledll)\.LoadLibrary[ \t]*\(|\bffi\.dlopen[ \t]*\("
+    r"|\bsocket\.create_(?:connection|server)[ \t]*\("  # ruling 2026-12-29: a TCP socket opened
+    r"|\bos\.(?:fork|pipe2?|mkfifo|system|popen|spawn[lv]p?e?)[ \t]*\("
+    # A raw socket, a bare CDLL, a cffi declaration, asyncio streams and subprocesses, ZeroMQ, gRPC stubs, rpyc, websockets and shared memory.
+    r"|\bsocket\.socket[ \t]*\(|(?<![\w.])(?<!class )(?<!def )CDLL[ \t]*\(|\bffi\.cdef[ \t]*\("
+    r"|\basyncio\.(?:open_(?:unix_)?connection|start_(?:unix_)?server|create_subprocess_(?:exec|shell))[ \t]*\("
+    r"|\.socket\([ \t]*zmq\.|\b\w{1,60}_pb2_grpc\.\w{1,60}Stub[ \t]*\(|\brpyc\.(?:classic\.|ssl_)?connect[ \t]*\("
+    r"|\bwebsockets\.(?:connect|serve)[ \t]*\(|\.ws_connect[ \t]*\(|\bshared_memory\.SharedMemory[ \t]*\("
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Python 3.14",
@@ -1081,20 +1097,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w.])calendar\.(?!__)\w+(?=[ \t]*[(\[])"
         ),
         # #12170: the socket sends, the XML-RPC server class, gRPC channels and servers, a ctypes / cffi library load, and os.fork / pipe / mkfifo.
-        "ipc_rpc_bridges": re.compile(
-            r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"
-            r"|\.send(?:all|to|msg)[ \t]*\(|\b(?:sock|socket|conn|connection)\.send[ \t]*\("
-            r"|(?<!class )\b(?:Simple|DocCGI|Doc|CGI)XMLRPC(?:Server|RequestHandler)[ \t]*\(|(?<!class )\bServerProxy[ \t]*\("
-            r"|\bgrpc\.(?:aio\.)?(?:insecure_channel|secure_channel|server)[ \t]*\("
-            r"|\bctypes\.(?:C|Win|Ole|Py)DLL[ \t]*\(|\b(?:cdll|windll|oledll)\.LoadLibrary[ \t]*\(|\bffi\.dlopen[ \t]*\("
-            r"|\bsocket\.create_(?:connection|server)[ \t]*\("  # ruling 2026-12-29: a TCP socket opened
-            r"|\bos\.(?:fork|pipe2?|mkfifo|system|popen|spawn[lv]p?e?)[ \t]*\("
-            # A raw socket, a bare CDLL, a cffi declaration, asyncio streams and subprocesses, ZeroMQ, gRPC stubs, rpyc, websockets and shared memory.
-            r"|\bsocket\.socket[ \t]*\(|(?<![\w.])(?<!class )(?<!def )CDLL[ \t]*\(|\bffi\.cdef[ \t]*\("
-            r"|\basyncio\.(?:open_(?:unix_)?connection|start_(?:unix_)?server|create_subprocess_(?:exec|shell))[ \t]*\("
-            r"|\.socket\([ \t]*zmq\.|\b\w{1,60}_pb2_grpc\.\w{1,60}Stub[ \t]*\(|\brpyc\.(?:classic\.|ssl_)?connect[ \t]*\("
-            r"|\bwebsockets\.(?:connect|serve)[ \t]*\(|\.ws_connect[ \t]*\(|\bshared_memory\.SharedMemory[ \t]*\("
-        ),
+        "ipc_rpc_bridges": re.compile(PY_IPC_BRIDGES),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg
         # exists but crucible incidence is 0; host config is otherwise file I/O
         # or subprocess (their owners').

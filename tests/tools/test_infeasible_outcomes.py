@@ -20,6 +20,60 @@ def test_adjust_takes_out_only_what_the_proof_left_uncovered():
     assert io.adjust("other", (3, 3, 4, 5), [], ledger) == ((3, 3, 4, 5), [], [])
 
 
+P1 = dict(E, line=11)  # a second branch claim
+PARA = {"unit": "Q", "kind": "PARAGRAPH", "outcome": "entered", "family": "G", "reason": "nothing performs it"}
+
+
+@pytest.mark.parametrize(
+    ("counts", "want", "netted", "reached"),
+    [
+        ((3, 4, 4, 7), (3, 3, 4, 5), 3, 0),  # fewer stated than uncovered
+        ((3, 4, 4, 6), (3, 3, 4, 4), 3, 0),  # as many
+        ((3, 4, 4, 5), (3, 3, 4, 5), 1, 2),  # more branches: no branch claim is netted, the paragraph still is
+        ((4, 4, 4, 6), (4, 4, 4, 4), 2, 1),  # more paragraphs: the other kind still is
+        ((4, 4, 5, 6), (4, 4, 5, 6), 0, 3),  # both
+    ],
+)
+def test_counts_only_never_nets_more_than_is_uncovered(counts, want, netted, reached):
+    """#12653: COBTUPDT stated 4 branches with 3 uncovered and read 17/16."""
+    cov, taken, refuted = io.adjust("c", counts, None, {"c": [E, P1, PARA]})
+    assert (cov, len(taken), len(refuted)) == (want, netted, reached)
+    assert cov[0] <= cov[1] and cov[2] <= cov[3]
+
+
+def _measured(covered, total, uncovered=None):
+    row = {"paragraphs": {"covered": 3, "live": 3}, "branches": {"covered": covered, "total": total}}
+    return {"c": row | ({"uncovered": {"branches": uncovered}} if uncovered is not None else {})}
+
+
+def test_contradictions_name_an_over_netted_case_and_a_cancelled_pair():
+    stated = {"c": [E, P1]}
+    (p,) = io.contradictions(_measured(5, 6), stated)
+    assert "c: 2 branches stated unreachable but only 1 uncovered" in p
+    # the counts add up (two uncovered, two stated), yet 11:true ran and 12:false, stated by nobody, did not
+    (p,) = io.contradictions(_measured(4, 6, ["9:true", "12:false"]), stated)
+    assert "P:11:true" in p and "does not list it" in p
+    assert io.contradictions(_measured(4, 6, ["9:true", "11:true"]), stated) == []
+    assert io.contradictions(_measured(4, 6), stated) == []  # no list: only the counts can be held
+    assert io.contradictions(_measured(4, 7, ["9:true"]), stated) == []  # incomplete list: not judged
+
+
+def test_the_committed_claims_hold_against_the_committed_coverage_ledger():
+    import det_coverage_ledger as dcl
+
+    measured, stated = dcl.load(dcl.LEDGER_DIR), io.load()
+    assert io.contradictions(measured, stated) == []
+    # an entry with stated branch outcomes and no complete uncovered list cannot show a cancelled pair
+    listless = [
+        case
+        for case, row in measured.items()
+        if any(not io.is_paragraph(e) for e in stated.get(case, []))
+        and len(io.outcome_set((row.get("uncovered") or {}).get("branches") or []))
+        < row["branches"]["total"] - row["branches"]["covered"]
+    ]
+    assert listless == [], "re-sweep these and run det_coverage_ledger.py update"
+
+
 def test_a_sweep_that_reaches_a_stated_outcome_fails():
     ledger = {"c": [E]}
     ok = {"c": {"proved": True, "uncovered": ["9:true", "12:false"]}}
@@ -299,12 +353,11 @@ def test_cbsa_custctrl_reaches_the_sysiderr_retry_with_a_scenario():
     assert "cbsa-custctrl" not in io.load()
 
 
-def test_cobtupdt_open_guard_and_sqlcode_evaluates_are_stated_for_both_cases():
-    """#4507: COBTUPDT's proofs leave 16/20 branches; the four others are the OPEN status guard (84) and the three
-    `EVALUATE TRUE` that name no positive SQLCODE but +100 (151 insert, 177 update, 207 delete), stated on both cases."""
+def test_cobtupdt_sqlcode_evaluates_are_stated_for_both_cases_and_the_open_guard_is_not():
+    """#4507: the three `EVALUATE TRUE` that name no positive SQLCODE but +100 (151 insert, 177 update, 207 delete).
+    #12653: the OPEN status guard (84) is reached by the fault run open-fails-reads-end (#11334), so it is not stated."""
     ledger = io.load()
     want = [
-        ("0001-OPEN-FILES", 84, "IF", "false", "G"),
         ("10031-INSERT-DB", 151, "EVALUATE", "none", "R"),
         ("10032-UPDATE-DB", 177, "EVALUATE", "none", "R"),
         ("10033-DELETE-DB", 207, "EVALUATE", "none", "R"),
@@ -313,7 +366,7 @@ def test_cobtupdt_open_guard_and_sqlcode_evaluates_are_stated_for_both_cases():
         assert [(e["unit"], e["line"], e["kind"], e["outcome"], e["family"]) for e in ledger[case]] == want
         assert all(e["reason"] for e in ledger[case])
         uncovered = [{"line": line, "kind": kind, "outcome": outcome} for _, line, kind, outcome, _ in want]
-        assert io.adjust(case, (9, 9, 16, 20), uncovered, ledger)[0] == (9, 9, 16, 16)
+        assert io.adjust(case, (9, 9, 17, 20), uncovered, ledger)[0] == (9, 9, 17, 17)
 
 
 def test_undefined_by_ibm_is_its_own_class_netted_but_named():

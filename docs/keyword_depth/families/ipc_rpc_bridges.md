@@ -34,12 +34,12 @@ Group taxonomy: not yet fixed (V1).
 | cobol | 2 | V4~ | 5/8 | 0/4 | 28 | 26 | 38 | 16 | 15 |
 | cpp | 1 | V4~ | 9/10 | 0/4 | 18 | 14 | 22 | 10 | 0 |
 | crystal | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
+| csharp | 1 | V4~ | 10/10 | 0/4 | 31 | 14 | 32 | 13 | 0 |
 | dart | 3 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
 | db2_sql | 2 | V4~ | 3/3 | 0/4 | 8 | 7 | 7 | 8 | 0 |
 | dockerfile | 3 | V3~ | - | - | 6 | 0 | 2 | 4 | 1 |
 | elixir | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| embedded_python | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| embedded_python | 3 | V3~ | - | - | 21 | 0 | 16 | 5 | 0 |
 | erlang | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -49,7 +49,7 @@ Group taxonomy: not yet fixed (V1).
 | hcl | 3 | V0 | - | - | 4 | 0 | 0 | 4 | 0 |
 | hlasm | 2 | V4~ | 7/7 | 0/2 | 14 | 9 | 17 | 6 | 0 |
 | java | 1 | V4~ | 10/10 | 0/3 | 33 | 13 | 35 | 11 | 0 |
-| javascript | 1 | V4~ | 6/7 | 0/4 | 18 | 11 | 19 | 10 | 0 |
+| javascript | 1 | V4~ | 6/7 | 0/4 | 25 | 11 | 24 | 12 | 0 |
 | julia | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V4~ | 8/8 | 0/4 | 22 | 12 | 24 | 10 | 0 |
 | livecode | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -57,10 +57,10 @@ Group taxonomy: not yet fixed (V1).
 | makefile | 3 | V3~ | - | - | 7 | 0 | 3 | 4 | 1 |
 | matlab | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | nim | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| objective-c | 3 | V4~ | 7/9 | 1/4 | 14 | 13 | 19 | 8 | 3 |
+| objective-c | 3 | V4~ | 7/9 | 1/4 | 48 | 13 | 47 | 14 | 1 |
 | ocaml | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V4~ | 10/10 | 1/3 | 12 | 13 | 18 | 7 | 0 |
+| php | 1 | V4~ | 10/10 | 1/3 | 27 | 13 | 29 | 11 | 0 |
 | pli | 2 | V4~ | 9/9 | 0/4 | 13 | 13 | 18 | 8 | 0 |
 | postgresql | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -68,14 +68,14 @@ Group taxonomy: not yet fixed (V1).
 | r | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V4~ | 6/7 | 2/4 | 12 | 11 | 15 | 8 | 6 |
 | ruby | 1 | V4~ | 3/4 | 1/4 | 20 | 8 | 18 | 10 | 0 |
-| rust | 1 | V4~ | 8/9 | 0/4 | 11 | 13 | 16 | 8 | 0 |
+| rust | 1 | V4~ | 8/9 | 0/4 | 40 | 13 | 36 | 17 | 0 |
 | scala | 3 | V4~ | 8/10 | 0/4 | 22 | 14 | 26 | 10 | 0 |
 | shell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V4~ | 10/10 | 0/3 | 13 | 13 | 19 | 7 | 0 |
-| typescript | 3 | V4~ | 7/8 | 0/3 | 14 | 11 | 18 | 7 | 1 |
+| swift | 1 | V4~ | 10/10 | 0/3 | 33 | 13 | 36 | 10 | 0 |
+| typescript | 3 | V4~ | 7/8 | 0/3 | 50 | 11 | 48 | 13 | 0 |
 | zig | 3 | V4~ | 7/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
 | zscript | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 
-692 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/ipc_rpc_bridges.json`.
+871 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/ipc_rpc_bridges.json`.

@@ -52852,8 +52852,7 @@
   "group": "macro",
   "form": "Swift Testing #expect macro",
   "expected": 1,
-  "code": "#expect(count > 0)",
-  "xfail": true
+  "code": "#expect(count > 0)"
  },
  {
   "id": "swift-calls_out-first-10",

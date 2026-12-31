@@ -15,13 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import language_sheets as ls
 
 
-def test_chip_bins_follow_the_keyword_quality_chart():
-    assert [ls.chip_bin(p) for p in (0, 49.9, 50, 79.9, 80, 89.9, 90, 97.9, 98, 100)] == [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]
-
-
 def test_keyword_bins_run_high_to_low_and_lower_edge_is_inclusive():
-    assert [ls.kw_bin(s) for s in (1.0, 0.90, 0.899, 0.75, 0.749, 0.50, 0.499, 0.0)] == [0, 0, 1, 1, 2, 2, 3, 3]
-    assert ls.KW_LABELS == (">90", "90-75", "75-50", "<50")
+    assert [ls.kw_bin(s) for s in (1.0, 0.98, 0.979, 0.80, 0.799, 0.50, 0.499, 0.0)] == [0, 0, 1, 1, 2, 2, 3, 3]
+    assert ls.KW_LABELS == ("98-100", "80-97", "50-79", "<50")
 
 
 def test_rosetta_snapshot_counts_open_defects_and_variations(tmp_path):
@@ -324,7 +320,7 @@ def test_keyword_bar_fills_the_gaps_with_decoy_tested_families_in_grey():
         source="s",
         extra={"bins": [2, 1, 0, 0], "scored": 3, "decoy_only": 5, "decoy_spec": 2, "defined": 10},
     )
-    assert ls.cell_text("keywords", stat) == "3 of 10 families: 2 >90, 1 90-75; 5 more decoy-tested only"
+    assert ls.cell_text("keywords", stat) == "3 of 10 families: 2 98-100, 1 80-97; 5 more decoy-tested only"
     stats = {name: {} for name in ls.STATS}
     stats["keywords"] = {"zz": stat}
     svg = ls.render_matrix_svg(["zz"], stats)
@@ -490,7 +486,7 @@ def test_keyword_card_lists_the_five_weakest_families_with_their_planted_scores(
     rows = ls.stat_card("keywords", "zz", s, {}).rows
     text = " | ".join(f"{a}:{b}" for a, b in rows)
     assert (
-        ">90: 1, 90-75: 2, 75-50: 3, <50: 4" in text
+        "98-100: 1, 80-97: 2, 50-79: 3, <50: 4" in text
         and "3 families checked only by decoy tests (1 at the SOP-002" in text
     )
     weakest = [b for a, b in rows if a == "Weakest 5" or (a == "" and b.startswith("fam"))]

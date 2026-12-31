@@ -51,6 +51,7 @@ REPO_ROOT = TOOLS.parents[1]
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import chart_scale  # noqa: E402
 import graph_shapes  # noqa: E402
 
 OUT_DIR = REPO_ROOT / "docs" / "graph_shapes"
@@ -59,6 +60,7 @@ MAX_BYTES = 2_000_000  # a larger file is generated or minified: skipped, and co
 FILE_SECONDS = (
     60  # a file the extractor needs longer for (a bundled or minified file under MAX_BYTES) is skipped, counted
 )
+
 GRAPHS = ("calls", "imports")
 STATUSES = ("supported", "partial", "gap", "out-of-contract", "untested")
 STATUS_LABEL = {
@@ -68,15 +70,15 @@ STATUS_LABEL = {
     "out-of-contract": "Out of contract",
     "untested": "Untested",
 }
-# Status palette: the house good/bad scheme of family_validity_chart.py (blue good, red bad, grey neutral), with a mid
-# blue for "partly supported", on the house dark surface of graph_coverage_chart.py (owner 2026-12-15).
+# Status palette: the scale every validation chart shares (chart_scale.py).
 FILL = {
-    "supported": "#4f9be8",
-    "partial": "#2f6aa8",
-    "gap": "#e5534b",
-    "out-of-contract": "#6b6f7b",
-    "untested": "#2a2d36",
+    "supported": chart_scale.BLUE,
+    "partial": chart_scale.AMBER,
+    "gap": chart_scale.RED,
+    "out-of-contract": chart_scale.NO_SCORE,
+    "untested": chart_scale.UNTESTED,
 }
+BAR_ORDER = ("untested", "out-of-contract", "gap", "partial", "supported")  # worst to best, left to right
 STROKE = {"untested": "#6b6f7b"}
 TOP_BARS = 80  # bars drawn per panel; the rest are summarised under the panel
 
@@ -522,7 +524,7 @@ def _rect(x: float, y: float, w: float, h: float, status: str, title: str = "", 
 
 def _legend(x: float, y: float) -> list[str]:
     out = []
-    for status in STATUSES:
+    for status in BAR_ORDER:
         out.append(_rect(x, y - 9, 10, 10, status, rx=2))
         out.append(f'<text class="small" x="{x + 14:.1f}" y="{y:.1f}">{STATUS_LABEL[status]}</text>')
         x += 24 + 6.2 * len(STATUS_LABEL[status])
@@ -530,19 +532,23 @@ def _legend(x: float, y: float) -> list[str]:
 
 
 def _strip(x: float, y: float, w: float, h: float, g: dict[str, Any]) -> list[str]:
-    """A 100% bar of the graph's uses by status, segments in STATUSES order, a 2px gap between them."""
+    """A 100% bar of the graph's uses by status, segments worst to best, a 2px gap between them."""
     out, total = [], g["total"]
     if not total:
         return [f'<text class="small" x="{x}" y="{y + h - 3}">not written in the mined sources</text>']
     cx = x
-    for status in STATUSES:
+    for status in BAR_ORDER:
         n = g["uses"].get(status, 0)
         if not n:
             continue
         sw = w * n / total
         tip = f"{STATUS_LABEL[status]}: {n:,} of {total:,} uses ({_pct(n, total)}), {g['shapes'][status]} shapes"
         out.append(_rect(cx, y, max(sw - 2, 0.5), h, status, tip))
-        if sw > 46 and status != "untested":
+        if sw > 46 and status == "supported":
+            out.append(
+                f'<text class="seg" x="{cx + sw - 6:.1f}" y="{y + h - 4:.1f}" text-anchor="end" style="fill:#ffffff">{_pct(n, total)}</text>'
+            )
+        elif sw > 46 and status != "untested":
             out.append(f'<text class="seg" x="{cx + 4:.1f}" y="{y + h - 4:.1f}">{_pct(n, total)}</text>')
         elif sw > 46:
             out.append(f'<text class="small" x="{cx + 4:.1f}" y="{y + h - 4:.1f}">{_pct(n, total)}</text>')

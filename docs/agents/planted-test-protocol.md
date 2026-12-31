@@ -120,12 +120,10 @@ Use the language's **own** comment and string syntax. Never swap in a foreign co
 
 ## 7. Where the score goes
 
-The rigor ladder on the README chart, lowest to highest: **grey** = a SOP-002 decoy test (no score); **light green** = a SOP-004 planted-construct
-test (more rigorous: known constructs among fake-outs, scored like a parser); **blue** = a parser score. A cell with a baseline `planted` row is
-drawn light green with its score and weaker side printed (hover: recall, precision, `n_plants`, `n_fakeouts`), ranked ahead of the grey cells.
-Where a parser score also exists for the cell, the parser owns the colour and the cell stays blue, with the planted score shown beside it: the
-parser number on top, and the planted number, starred, in a light-green strip along the bottom (the matrix shows a green corner and the hover). Planted cells do not tint further toward blue; whether
-they ever should is a separate owner decision after the calibration below.
+On the keyword charts a cell's color is its score and a symbol says which test gave it (owner 2026-12-31: different tests, not levels;
+`tests/tools/chart_scale.py`). A cell with a baseline `planted` row and no parser score carries the planted symbol, its score and its weaker
+side (hover: recall, precision, `n_plants`, `n_fakeouts`). Where a parser score also exists, the cell shows the parser's result and the matrix
+card keeps the planted score beside it. A decoy test (SOP-002) gives no score, so its cell is gray.
 
 ## 8. Calibration (optional, cheap, later)
 

@@ -2,19 +2,18 @@
 
 [GitGalaxy](../../README.md) / [docs](../README.md) / [java_like](README.md) / **carddemo**
 
-24 CardDemo programs, 16 screens and 8 batch programs, written as readable Java from their COBOL. Each target passed the
-same equivalence cases as the rule-based port: 1,227 screen scenarios (each through `runTask` and through the facade),
-145 batch runs and 99 subprogram calls, 49 cases in all. 18 more scenarios have no result to compare with, because the COBOL
+26 CardDemo programs, 17 screens and 9 batch programs, written as readable Java from their COBOL. Each target passed the
+same equivalence cases as the rule-based port: 1,548 screen scenarios (each through `runTask` and through the facade),
+162 batch runs and 99 subprogram calls, 51 cases in all. 18 more scenarios have no result to compare with, because the COBOL
 reads outside its table there. The reference side is GnuCOBOL with a CICS stub, not z/OS.
 
-COACTUPC ([account update](../../tests/java_targets/carddemo-acctupdate/README.md)) and CBACT01C
-([account extract](../../tests/java_targets/carddemo-readacct/README.md)) were written earlier and are not counted here. They do not
-use the shared classes yet.
+The account update (COACTUPC) and the account extract (CBACT01C) were the first two, on 2026-12-12 and 2026-12-11, with their own
+plumbing. On the shared classes they went from 1,630 to 1,181 and from 353 to 135 code lines.
 
 ## Size
 
 Code lines without comments and blank lines. "Rule-based" is the program's generated service. "Readable" is the target's own
-files; the shared classes add 1,418 lines for all screens and 378 for all batch jobs.
+files; the shared classes add 1,456 lines for all screens and 405 for all batch jobs.
 
 | program | what it does | COBOL | rule-based | readable | passed |
 |---|---|---|---|---|---|
@@ -28,6 +27,7 @@ files; the shared classes add 1,418 lines for all screens and 378 for all batch 
 | [COACTVWC](../../tests/java_targets/carddemo-acctview/README.md) | account view | 703 | 2,307 | 235 | 107 scenarios |
 | [COCRDLIC](../../tests/java_targets/carddemo-cardlist/README.md) | card list | 1,093 | 2,686 | 536 | 62 scenarios (16 not judged) |
 | [COCRDSLC](../../tests/java_targets/carddemo-cardview/README.md) | card view | 642 | 1,947 | 203 | 65 scenarios |
+| [COACTUPC](../../tests/java_targets/carddemo-acctupdate/README.md) | account update | 3,368 | 7,216 | 1,181 | 321 scenarios |
 | [COCRDUPC](../../tests/java_targets/carddemo-cardupdate/README.md) | card update | 1,194 | 2,807 | 537 | 59 scenarios |
 | [COTRN00C](../../tests/java_targets/carddemo-tranlist/README.md) | transaction list | 529 | 2,078 | 168 | 42 scenarios |
 | [COTRN01C](../../tests/java_targets/carddemo-tranview/README.md) | transaction view | 231 | 1,192 | 147 | 70 scenarios |
@@ -39,25 +39,26 @@ files; the shared classes add 1,418 lines for all screens and 378 for all batch 
 | [CBTRN03C](../../tests/java_targets/carddemo-trnrpt/README.md) | transaction report | 545 | 1,313 | 212 | 33 runs |
 | [CBSTM03A](../../tests/java_targets/carddemo-cbstm03a/README.md) | account statements (text and HTML) | 784 | 2,793 | 337 | 25 runs |
 | [CBSTM03B](../../tests/java_targets/carddemo-cbstm03b/README.md) | file access for the statements | 162 | 508 | 154 | 99 calls |
+| [CBACT01C](../../tests/java_targets/carddemo-readacct/README.md) | account extract | 358 | 799 | 135 | 17 runs |
 | [CBACT02C](../../tests/java_targets/carddemo-readcard/README.md) | card listing | 129 | 307 | 21 | 8 runs |
 | [CBACT03C](../../tests/java_targets/carddemo-readxref/README.md) | card cross-reference listing | 130 | 297 | 21 | 8 runs |
 | [CBCUS01C](../../tests/java_targets/carddemo-readcust/README.md) | customer listing | 130 | 355 | 21 | 8 runs |
-| **total** | | **10,832** | **34,375** | **4,406** (+ 1,796 shared) | |
+| **total** | | **14,558** | **42,390** | **5,722** (+ 1,861 shared) | |
 
 - No target has a method over 60 lines or a field backed by raw bytes. (The score reports one in the card update: an enum
   that is called `Field`.)
 - Only the shared classes use `cobolrt`. A screen's service names CICS types;
   the rules classes name no runtime, database or CICS type. Two batch runs read the mainframe clock.
-- The rule-based services make 43 runtime calls per 100 lines (`tests/tools/java_likeness_score.py`).
+- The rule-based services make 47 runtime calls per 100 lines (`tests/tools/java_likeness_score.py`).
 
 ## What the translator would need
 
 | piece of the targets | det stage | status |
 |---|---|---|
 | one session class, screen header and file set for the whole estate | recognise a copybook that every program shares | needs design; pays off in every screen |
-| receive, check, show, return as one turn | the pseudo-conversational pattern: EIBCALEN, EIBAID, RETURN TRANSID | needs design; 16 of 16 screens |
+| receive, check, show, return as one turn | the pseudo-conversational pattern: EIBCALEN, EIBAID, RETURN TRANSID | needs design; 17 of 17 screens |
 | page forward and back as a `Pager` | the STARTBR / READNEXT / READPREV pattern with a screen table | needs design; three lists |
-| open, read, check the status, abend as `BatchStep` | the file-status pattern (`APPL-RESULT`) | needs design; 6 of 8 batch programs |
+| open, read, check the status, abend as `BatchStep` | the file-status pattern (`APPL-RESULT`) | needs design; 7 of 9 batch programs |
 | early returns instead of flags | flow of a flag that is set and tested once | needs design |
 | names such as `CardUpdate` and `Rejection` | none | needs judgement |
 

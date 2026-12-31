@@ -11,7 +11,6 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | Folder | Case | Proof |
 |---|---|---|
 | [`cbsa-inqcust/`](cbsa-inqcust/README.md) | CBSA INQCUST, a CICS customer inquiry | 30/30 scenarios, and 30/30 through the REST facade |
-| [`carddemo-readacct/`](carddemo-readacct/README.md) | CardDemo READACCT (CBACT01C), a batch account extract | 16/16 runs (main run and 15 fault runs) |
 | [`genapp-lgucus01/`](genapp-lgucus01/README.md) | GenApp update customer: LGUCUS01, LGUCDB01, LGUCVS01, LGSTSQ | 56/56 scenarios over four cases, and 56/56 through the facade |
 | [`genapp-lgacvs01/`](genapp-lgacvs01/README.md) | GenApp add customer to the file: LGACVS01, on the shared domain records | 9/9 scenarios, and 9/9 through the facade |
 | [`genapp-lgapvs01/`](genapp-lgapvs01/README.md) | GenApp add policy to the file: LGAPVS01, the policy record and its four views as shared domain records | 14/14 scenarios, and 14/14 through the facade |
@@ -35,7 +34,6 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`genapp-lgwebst5/`](genapp-lgwebst5/README.md) | GenApp statistics collector: LGWEBST5 (named counters, TS queues, START) | 4/4 scenarios, and 4/4 through the facade; counter queries are not compared |
 | [`carddemo-sort-sorttest/`](carddemo-sort-sorttest/README.md) | CardDemo SORTTEST STEP05R (DFSORTST), a DFSORT include-and-sort step | 2/2 runs (SORTOUT 20/20 records, and the `sortin-eof` fault run) |
 | [`carddemo-job-trantype/`](carddemo-job-trantype/README.md) | CardDemo job TRANTYPE, three IDCAMS steps (delete, define, load a KSDS) | compared with the IDCAMS model, 12 cases over four same-shape jobs (no compiler oracle: GnuCOBOL has no IDCAMS) |
-| [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, a CICS account-update screen (BMS) | 249/249 scenarios, and 249/249 through the REST facade |
 | [`carddemo-codate01/`](carddemo-codate01/README.md) | CardDemo CODATE01, a triggered MQ service under CICS | 17/17 scenarios, and 17/17 through the facade |
 | [`carddemo-signon/`](carddemo-signon/README.md) | CardDemo COSGN00C, sign-on screen | 92/92 scenarios over 3 cases, and 92/92 through the facade |
 | [`carddemo-menu/`](carddemo-menu/README.md) | CardDemo COMEN01C, main menu | 61/61 scenarios over 2 cases, and 61/61 through the facade; 2 more not judged |
@@ -47,6 +45,7 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`carddemo-acctview/`](carddemo-acctview/README.md) | CardDemo COACTVWC, account view | 107/107 scenarios over 2 cases, and 107/107 through the facade |
 | [`carddemo-cardlist/`](carddemo-cardlist/README.md) | CardDemo COCRDLIC, card list | 62/62 scenarios, and 62/62 through the facade; 16 more not judged |
 | [`carddemo-cardview/`](carddemo-cardview/README.md) | CardDemo COCRDSLC, card view | 65/65 scenarios over 2 cases, and 65/65 through the facade |
+| [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, account update | 321/321 scenarios, and 321/321 through the facade |
 | [`carddemo-cardupdate/`](carddemo-cardupdate/README.md) | CardDemo COCRDUPC, card update | 59/59 scenarios, and 59/59 through the facade |
 | [`carddemo-tranlist/`](carddemo-tranlist/README.md) | CardDemo COTRN00C, transaction list | 42/42 scenarios over 2 cases, and 42/42 through the facade |
 | [`carddemo-tranview/`](carddemo-tranview/README.md) | CardDemo COTRN01C, transaction view | 70/70 scenarios over 3 cases, and 70/70 through the facade |
@@ -58,6 +57,7 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`carddemo-trnrpt/`](carddemo-trnrpt/README.md) | CardDemo CBTRN03C, transaction report | 33/33 runs |
 | [`carddemo-cbstm03a/`](carddemo-cbstm03a/README.md) | CardDemo CBSTM03A, account statements (text and HTML) | 25/25 runs |
 | [`carddemo-cbstm03b/`](carddemo-cbstm03b/README.md) | CardDemo CBSTM03B, file access for the statements | 99/99 calls |
+| [`carddemo-readacct/`](carddemo-readacct/README.md) | CardDemo CBACT01C, account extract | 17/17 runs |
 | [`carddemo-readcard/`](carddemo-readcard/README.md) | CardDemo CBACT02C, card listing | 8/8 runs over 2 cases |
 | [`carddemo-readxref/`](carddemo-readxref/README.md) | CardDemo CBACT03C, card cross-reference listing | 8/8 runs over 2 cases |
 | [`carddemo-readcust/`](carddemo-readcust/README.md) | CardDemo CBCUS01C, customer listing | 8/8 runs over 2 cases |

@@ -956,12 +956,16 @@ _GO_CONVERSION_PREFIX = (
 # the name and `(` as `[type args]`. `fns[i](x)` (an index, then a call of the element) is the same
 # shape, so the bracket must READ as type arguments: a pointer, slice, map, func or predeclared type
 # first, a `,` between two, or a qualified `pkg.T`. One level of nested `[...]`; bounded, disjoint.
+# #12187: so do `struct{}` / `interface{}` (not followed by `{` or `(`, which makes it a value),
+# `<-chan T`, `[N]T` and `Name[int]`. A bare `f[T](x)` needs file evidence: `go_blank_type_args`.
 _GO_TYPE_ARG_BODY = r"[^\[\]\n]{0,64}(?:\[[^\[\]\n]{0,64}\][^\[\]\n]{0,64}){0,2}"
 _GO_PREDECLARED_TYPE = (
     r"(?:u?int(?:8|16|32|64)?|uintptr|float(?:32|64)|complex(?:64|128)|string|bool|byte|rune|error|any|comparable)\b"
 )
 _GO_TYPE_ARGS = (
-    r"\[(?:[*]|\[\]|map(?=\[)|func\b|chan\b|"
+    r"\[(?:[*]|\[\]|map(?=\[)|func\b|chan\b|<-[ \t]?chan\b|"
+    r"(?:struct|interface)[ \t]?\{[^{}\n]{0,64}\}(?![ \t]{0,4}[{(])|"
+    r"\[[0-9A-Za-z_]{1,32}\](?=[*\[A-Za-z_])|"
     + _GO_PREDECLARED_TYPE
     + r"|[^\[\]\n,]{1,64},|["
     + ID_START
@@ -969,7 +973,15 @@ _GO_TYPE_ARGS = (
     + ID_CONTINUE
     + r"]{0,63}\.["
     + ID_START
-    + r"])"
+    + r"]|["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]{0,63}\[(?="
+    + _GO_PREDECLARED_TYPE
+    + r"\])"
+    + _GO_PREDECLARED_TYPE
+    + r"\])"
     + _GO_TYPE_ARG_BODY
     + r"\]"
 )
@@ -989,6 +1001,93 @@ CALLS_OUT_GO = re.compile(
     + _GO_TYPE_ARGS
     + r")?\s*\())"
 )
+
+
+# #12187: `f[T](x)` with a bare name reads the same as `fns[i](x)` (index, then call the element).
+# A type cannot be an index and a function cannot be indexed, so the bracket is blanked (and the
+# callee read) only on evidence from the file: the name is a type parameter of the unit or a type
+# declared in the file, or the callee is a generic func declared there.
+_GO_NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"]{0,63}"
+_GO_DECLARED_TYPE_RE = re.compile(r"^[ \t]{0,8}type[ \t]{1,8}(" + _GO_NAME + r")", re.MULTILINE)
+_GO_TYPE_GROUP_RE = re.compile(r"^[ \t]{0,8}type[ \t]{0,8}\($", re.MULTILINE)
+_GO_GROUP_MEMBER_RE = re.compile(r"[ \t]{0,8}(" + _GO_NAME + r")")
+_GO_GENERIC_FUNC_RE = re.compile(r"^func[ \t]{1,8}(" + _GO_NAME + r")\[", re.MULTILINE)
+_GO_INDEXED_CALL_RE = re.compile(
+    r"(?<![" + ID_CONTINUE + r"])(" + _GO_NAME + r")(\[" + _GO_TYPE_ARG_BODY + r"\])(?=[ \t]{0,4}\()"
+)
+_GO_BARE_TYPE_ARG_RE = re.compile(r"\[(" + _GO_NAME + r")(?:\[" + _GO_TYPE_ARG_BODY + r"\])?\]")
+_GO_FUNC_PARAMS_RE = re.compile(r"\bfunc[ \t]{1,8}" + _GO_NAME + r"\[([^\[\]\n]{0,200})\]")
+_GO_RECEIVER_PARAMS_RE = re.compile(
+    r"\bfunc[ \t]{0,8}\([ \t]{0,8}(?:" + _GO_NAME + r"[ \t]{1,8})?\*?" + _GO_NAME + r"\[([^\[\]\n]{0,200})\]"
+)
+
+
+def go_file_generics(code: str) -> tuple[frozenset[str], frozenset[str]]:
+    """The type names and the generic func names a Go file declares (`code` has no literals or comments)."""
+    types = set(_GO_DECLARED_TYPE_RE.findall(code))
+    for group in _GO_TYPE_GROUP_RE.finditer(code):
+        depth = 0
+        pos = group.end() + 1
+        while pos < len(code):
+            end = code.find("\n", pos)
+            end = len(code) if end < 0 else end
+            line = code[pos:end]
+            if depth == 0:
+                if line.lstrip().startswith(")"):
+                    break
+                member = _GO_GROUP_MEMBER_RE.match(line)
+                if member:
+                    types.add(member.group(1))
+            depth += line.count("{") - line.count("}")
+            pos = end + 1
+    return frozenset(types), frozenset(_GO_GENERIC_FUNC_RE.findall(code))
+
+
+def _go_type_params(block: str) -> set[str]:
+    """The type parameters of the func or method whose header opens `block`."""
+    header = block.partition("\n")[0]
+    found = _GO_FUNC_PARAMS_RE.search(header) or _GO_RECEIVER_PARAMS_RE.search(header)
+    if not found:
+        return set()
+    # `K, V comparable`: the name is the first word of each comma part
+    return {part.split()[0] for part in found.group(1).split(",") if part.split()}
+
+
+def _go_is_variable(name: str, block: str) -> bool:
+    """Whether the unit binds `name` as a value, which hides a file-level type or func of that name."""
+    word = re.escape(name)
+    if re.search(rf"(?<![\w.]){word}(?:[ \t]{{0,4}},[ \t]{{0,4}}\w{{1,64}}){{0,8}}[ \t]{{0,4}}:=", block):
+        return True
+    if re.search(rf"\b(?:var|const)[ \t]{{1,8}}{word}\b", block):
+        return True
+    header = block.partition("{")[0]
+    param = rf"[(,][ \t]{{0,4}}{word}(?:[ \t]{{0,4}},[ \t]{{0,4}}\w{{1,64}}){{0,8}}[ \t]{{1,8}}[A-Za-z_*\[]"
+    return re.search(param, header) is not None
+
+
+def go_blank_type_args(block: str, types: frozenset[str], funcs: frozenset[str]) -> str:
+    """`block` with the `[..]` of each call that the evidence shows to be generic blanked, same length."""
+    if "[" not in block:
+        return block
+    params = _go_type_params(block)
+    spans: list[tuple[int, int]] = []
+    for call in _GO_INDEXED_CALL_RE.finditer(block):
+        callee = call.group(1)
+        before = block[max(0, call.start() - 8) : call.start()]
+        if callee == "map" or before.rstrip().endswith("func"):
+            continue
+        arg = _GO_BARE_TYPE_ARG_RE.fullmatch(call.group(2))
+        name = arg.group(1) if arg else ""
+        if (
+            name in params
+            or (name in types and not _go_is_variable(name, block))
+            or (callee in funcs and not before.endswith(".") and not _go_is_variable(callee, block))
+        ):
+            spans.append(call.span(2))
+    for start, end in reversed(spans):
+        block = block[:start] + " " * (end - start) + block[end:]
+    return block
+
 
 # Python calls: same-line `[ \t]*\(` (a newline starts a new statement in Python,
 # so `False\n\n(l, rl) = ...` or `m1\n(a, b) = ...` is not a call) and a `class `

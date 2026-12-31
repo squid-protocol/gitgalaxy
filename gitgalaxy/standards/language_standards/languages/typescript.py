@@ -33,6 +33,7 @@ from .javascript import (
     _JS_CHAIN_REST,
     _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
+    _JS_CONVERSION_METHOD,
     _JS_DEBUG_PRINTS,
     _JS_IPC,
     _JS_LISTENERS,
@@ -1249,10 +1250,12 @@ DEFINITION: dict[str, Any] = {
             # #11123: a conversion call is a cast too, the same calls JavaScript counts
             r"|"
             + _JS_CONVERSION_CALL
-            # #12170 (ruling 2026-12-28): value to text, a collection to an array, and text to a date
-            + r"|\.to(?:String|Array)[ \t]*\((?![^()\n]*\)[ \t]*(?::|\{))|(?<![\w$.])Date\.parse[ \t]*\("
+            # #12170 (ruling 2026-12-28), #12203: value to text, text to a date and the other conversion methods
+            + r"|"
+            + _JS_CONVERSION_METHOD
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            r"|" + _JS_BYTES_TEXT,
+            + r"|"
+            + _JS_BYTES_TEXT,
             re.M,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)

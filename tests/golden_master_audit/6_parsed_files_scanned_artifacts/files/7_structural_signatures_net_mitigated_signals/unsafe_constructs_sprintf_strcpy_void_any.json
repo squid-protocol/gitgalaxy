@@ -3274,7 +3274,7 @@
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 0,
-      "php/guzzle/CurlFactory.php": 2,
+      "php/guzzle/CurlFactory.php": 0,
       "php/guzzle/CurlMultiHandler.php": 1,
       "php/guzzle/Middleware.php": 0,
       "php/guzzle/Pool.php": 0,
@@ -3282,36 +3282,36 @@
       "php/guzzle/StreamHandler.php": 1
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 2,
-      "php/laravel_core/BladeCompiler.php": 4,
-      "php/laravel_core/Collection.php": 4,
-      "php/laravel_core/Container.php": 2,
+      "php/laravel_core/Application.php": 0,
+      "php/laravel_core/BladeCompiler.php": 1,
+      "php/laravel_core/Collection.php": 0,
+      "php/laravel_core/Container.php": 0,
       "php/laravel_core/Facade.php": 0,
       "php/laravel_core/LICENSE.md": 0,
       "php/laravel_core/Model.php": 1,
-      "php/laravel_core/Router.php": 1
+      "php/laravel_core/Router.php": 0
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 0,
       "php/laravel_validation_rules/LICENSE.md": 0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 3,
-      "php/magento2/AbstractModel.php": 3,
+      "php/magento2/AbstractBlock.php": 2,
+      "php/magento2/AbstractModel.php": 2,
       "php/magento2/Application.php": 0,
-      "php/magento2/Http.php": 1,
+      "php/magento2/Http.php": 0,
       "php/magento2/Interceptor.php": 0,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 52,
+      "php/magento2/Mysql.php": 8,
       "php/magento2/ObjectManager.php": 1
     },
     "php/symfony": {
-      "php/symfony/Application.php": 7,
+      "php/symfony/Application.php": 6,
       "php/symfony/ContainerBuilder.php": 0,
-      "php/symfony/EventDispatcher.php": 2,
+      "php/symfony/EventDispatcher.php": 0,
       "php/symfony/HttpKernel.php": 0,
-      "php/symfony/Parser.php": 1,
-      "php/symfony/Request.php": 10,
+      "php/symfony/Parser.php": 0,
+      "php/symfony/Request.php": 2,
       "php/symfony/Router.php": 0
     },
     "php/symfony_emoji_data": {
@@ -3319,7 +3319,7 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
-      "php/wordpress/class-wp-query.php": 19,
+      "php/wordpress/class-wp-query.php": 0,
       "php/wordpress/formatting.php": 7,
       "php/wordpress/functions.php": 26,
       "php/wordpress/license.txt": 0,

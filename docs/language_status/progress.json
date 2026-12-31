@@ -1,5 +1,5 @@
 {
- "commit": "da464be6f",
+ "commit": "cb4652f69",
  "components": {
   "capabilities": {
    "groups": [
@@ -1407,16 +1407,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-31T02:28:36Z",
+  "as_of": "2026-12-31T04:04:33Z",
   "core": {
    "closed": 310,
-   "open": 62,
-   "total": 372
+   "open": 63,
+   "total": 373
   },
   "core_last_window": {
    "closed": 8,
-   "net_closed": -47,
-   "opened": 55
+   "net_closed": -48,
+   "opened": 56
   },
   "core_milestone": {
    "closed": 57,
@@ -1433,10 +1433,10 @@
   },
   "eta": "not converging",
   "frontier": {
-   "closed": 188,
-   "found_last_window": 20,
+   "closed": 190,
+   "found_last_window": 22,
    "open": 80,
-   "total": 268
+   "total": 270
   },
   "frontier_milestone": {
    "closed": 18,
@@ -1445,8 +1445,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 597,
-   "open": 41,
+   "closed": 598,
+   "open": 40,
    "total": 638
   },
   "measured": true,
@@ -1690,9 +1690,9 @@
     "total": 25
    },
    {
-    "closed": 27,
+    "closed": 28,
     "number": 38,
-    "open": 6,
+    "open": 5,
     "title": "Charisma +10 \ud83d\udcac \u2014 Public Face & Product Presentation",
     "total": 33
    },
@@ -1720,9 +1720,9 @@
    {
     "closed": 152,
     "number": 44,
-    "open": 18,
+    "open": 19,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
-    "total": 170
+    "total": 171
    },
    {
     "closed": 79,
@@ -1753,11 +1753,11 @@
     "total": 6
    },
    {
-    "closed": 15,
+    "closed": 17,
     "number": 49,
-    "open": 9,
-    "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
-    "total": 24
+    "open": 4,
+    "title": "Unbounded waits \u23f3 \u2014 which calls can hang forever because nothing limits them?",
+    "total": 21
    },
    {
     "closed": 4,
@@ -1768,8 +1768,8 @@
    }
   ],
   "sweep": {
-   "closed": 140,
-   "open": 16,
+   "closed": 141,
+   "open": 15,
    "total": 156
   },
   "title_counts": {

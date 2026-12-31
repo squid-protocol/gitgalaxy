@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-tranview": {
       "case": "e0ce2bc62412cc96",
-      "java": "fec6e76d90dfb8d6",
+      "java": "4e445383ccc042d4",
       "shared": [
         "carddemo-online"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-tranview-generated": {
       "case": "d45f5d79169e3f73",
-      "java": "fec6e76d90dfb8d6",
+      "java": "4e445383ccc042d4",
       "shared": [
         "carddemo-online"
       ],
@@ -20,7 +20,7 @@
     },
     "carddemo-tranview-linked": {
       "case": "b00cca3054813923",
-      "java": "fec6e76d90dfb8d6",
+      "java": "4e445383ccc042d4",
       "shared": [
         "carddemo-online"
       ],

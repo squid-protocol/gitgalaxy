@@ -43980,7 +43980,7 @@
     "cases": [
      {
       "case": "cruc-hc-handle-aid",
-      "case_scenarios": 14,
+      "case_scenarios": 19,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -43992,7 +43992,7 @@
     ],
     "chosen": {
      "case": "cruc-hc-handle-aid",
-     "case_scenarios": 14,
+     "case_scenarios": 19,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -44007,19 +44007,21 @@
    "mutation": {
     "accounted": 157,
     "chosen": 542,
-    "current": true,
-    "det_port": "raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted",
     "killed": 238,
     "l5": false,
     "mutants": 542,
     "orphaned_gaps": [],
     "score": 0.4499,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 291,
     "unaccounted": 134
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -56056,7 +56058,7 @@
      },
      {
       "case": "cruc-gt-assign-startcode",
-      "case_scenarios": 8,
+      "case_scenarios": 9,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -56522,7 +56524,7 @@
     "cases": [
      {
       "case": "cruc-gt-assign-startcode",
-      "case_scenarios": 8,
+      "case_scenarios": 9,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -56534,7 +56536,7 @@
     ],
     "chosen": {
      "case": "cruc-gt-assign-startcode",
-     "case_scenarios": 8,
+     "case_scenarios": 9,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -56549,19 +56551,21 @@
    "mutation": {
     "accounted": 186,
     "chosen": 548,
-    "current": true,
-    "det_port": "raw 41% (220/536 caught; 548 of 548 mutants, seed 0); 130 of 316 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 41% (220/536 caught; 548 of 548 mutants, seed 0); 130 of 316 survivors unaccounted",
     "killed": 220,
     "l5": false,
     "mutants": 548,
     "orphaned_gaps": [],
     "score": 0.4104,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 316,
     "unaccounted": 130
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (220/536 caught; 548 of 548 mutants, seed 0); 130 of 316 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 41% (220/536 caught; 548 of 548 mutants, seed 0); 130 of 316 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -57168,7 +57172,7 @@
      },
      {
       "case": "cruc-gt-assign-startcode",
-      "case_scenarios": 8,
+      "case_scenarios": 9,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -58057,7 +58061,7 @@
     "cases": [
      {
       "case": "cruc-gt-post-wait-event",
-      "case_scenarios": 9,
+      "case_scenarios": 10,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -58069,7 +58073,7 @@
     ],
     "chosen": {
      "case": "cruc-gt-post-wait-event",
-     "case_scenarios": 9,
+     "case_scenarios": 10,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -58084,19 +58088,21 @@
    "mutation": {
     "accounted": 177,
     "chosen": 492,
-    "current": true,
-    "det_port": "raw 43% (210/484 caught; 492 of 492 mutants, seed 0); 97 of 274 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 43% (210/484 caught; 492 of 492 mutants, seed 0); 97 of 274 survivors unaccounted",
     "killed": 210,
     "l5": false,
     "mutants": 492,
     "orphaned_gaps": [],
     "score": 0.4339,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 274,
     "unaccounted": 97
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (210/484 caught; 492 of 492 mutants, seed 0); 97 of 274 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 43% (210/484 caught; 492 of 492 mutants, seed 0); 97 of 274 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -59173,10 +59179,13 @@
    "level": "L4",
    "level_current": false,
    "mutation": {
-    "accounted": 200,
+    "accounted": 202,
     "chosen": 347,
     "current": true,
-    "det_port": "raw 25% (85/340 caught; 347 of 352 mutants, seed 0); 55 of 255 survivors unaccounted",
+    "det_port": "raw 25% (85/340 caught; 347 of 352 mutants, seed 0); 53 of 255 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "survivors"
+    ],
     "killed": 85,
     "l5": false,
     "mutants": 352,
@@ -59184,10 +59193,10 @@
     "score": 0.25,
     "stale_inputs": [],
     "survived": 255,
-    "unaccounted": 55
+    "unaccounted": 53
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (85/340 caught; 347 of 352 mutants, seed 0); 55 of 255 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (85/340 caught; 347 of 352 mutants, seed 0); 53 of 255 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -59749,7 +59758,7 @@
      },
      {
       "case": "cruc-gt-start-options",
-      "case_scenarios": 8,
+      "case_scenarios": 9,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -60172,7 +60181,7 @@
     "cases": [
      {
       "case": "cruc-gt-start-options",
-      "case_scenarios": 8,
+      "case_scenarios": 9,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -60184,7 +60193,7 @@
     ],
     "chosen": {
      "case": "cruc-gt-start-options",
-     "case_scenarios": 8,
+     "case_scenarios": 9,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -60199,19 +60208,21 @@
    "mutation": {
     "accounted": 309,
     "chosen": 630,
-    "current": true,
-    "det_port": "raw 34% (210/616 caught; 630 of 630 mutants, seed 0); 97 of 406 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 34% (210/616 caught; 630 of 630 mutants, seed 0); 97 of 406 survivors unaccounted",
     "killed": 210,
     "l5": false,
     "mutants": 630,
     "orphaned_gaps": [],
     "score": 0.3409,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 406,
     "unaccounted": 97
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 34% (210/616 caught; 630 of 630 mutants, seed 0); 97 of 406 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 34% (210/616 caught; 630 of 630 mutants, seed 0); 97 of 406 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -60797,7 +60808,7 @@
      },
      {
       "case": "cruc-gt-start-options",
-      "case_scenarios": 8,
+      "case_scenarios": 9,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -61246,7 +61257,7 @@
      },
      {
       "case": "cruc-gt-start-options",
-      "case_scenarios": 8,
+      "case_scenarios": 9,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -61696,7 +61707,7 @@
     "cases": [
      {
       "case": "cruc-gt-start-retrieve",
-      "case_scenarios": 6,
+      "case_scenarios": 7,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -61708,7 +61719,7 @@
     ],
     "chosen": {
      "case": "cruc-gt-start-retrieve",
-     "case_scenarios": 6,
+     "case_scenarios": 7,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -61723,19 +61734,21 @@
    "mutation": {
     "accounted": 228,
     "chosen": 426,
-    "current": true,
-    "det_port": "raw 33% (139/419 caught; 426 of 433 mutants, seed 0); 52 of 280 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 33% (139/419 caught; 426 of 433 mutants, seed 0); 52 of 280 survivors unaccounted",
     "killed": 139,
     "l5": false,
     "mutants": 433,
     "orphaned_gaps": [],
     "score": 0.3317,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 280,
     "unaccounted": 52
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (139/419 caught; 426 of 433 mutants, seed 0); 52 of 280 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 33% (139/419 caught; 426 of 433 mutants, seed 0); 52 of 280 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -62267,7 +62280,7 @@
     "cases": [
      {
       "case": "cruc-gt-start-retrieve",
-      "case_scenarios": 6,
+      "case_scenarios": 7,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -63250,10 +63263,13 @@
    "level": "L4",
    "level_current": false,
    "mutation": {
-    "accounted": 212,
+    "accounted": 214,
     "chosen": 406,
     "current": true,
-    "det_port": "raw 33% (131/399 caught; 406 of 411 mutants, seed 0); 56 of 268 survivors unaccounted",
+    "det_port": "raw 33% (131/399 caught; 406 of 411 mutants, seed 0); 54 of 268 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "survivors"
+    ],
     "killed": 131,
     "l5": false,
     "mutants": 411,
@@ -63261,10 +63277,10 @@
     "score": 0.3283,
     "stale_inputs": [],
     "survived": 268,
-    "unaccounted": 56
+    "unaccounted": 54
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (131/399 caught; 406 of 411 mutants, seed 0); 56 of 268 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (131/399 caught; 406 of 411 mutants, seed 0); 54 of 268 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -64733,7 +64749,7 @@
     "cases": [
      {
       "case": "cruc-gt-web-client",
-      "case_scenarios": 3,
+      "case_scenarios": 4,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -64745,7 +64761,7 @@
     ],
     "chosen": {
      "case": "cruc-gt-web-client",
-     "case_scenarios": 3,
+     "case_scenarios": 4,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -64760,19 +64776,21 @@
    "mutation": {
     "accounted": 156,
     "chosen": 353,
-    "current": true,
-    "det_port": "raw 36% (124/349 caught; 353 of 358 mutants, seed 0); 69 of 225 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 36% (124/349 caught; 353 of 358 mutants, seed 0); 69 of 225 survivors unaccounted",
     "killed": 124,
     "l5": false,
     "mutants": 358,
     "orphaned_gaps": [],
     "score": 0.3553,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 225,
     "unaccounted": 69
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (124/349 caught; 353 of 358 mutants, seed 0); 69 of 225 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 36% (124/349 caught; 353 of 358 mutants, seed 0); 69 of 225 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -67293,7 +67311,7 @@
     "cases": [
      {
       "case": "cruc-gt-web-parse-url",
-      "case_scenarios": 8,
+      "case_scenarios": 9,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -67305,7 +67323,7 @@
     ],
     "chosen": {
      "case": "cruc-gt-web-parse-url",
-     "case_scenarios": 8,
+     "case_scenarios": 9,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -67320,19 +67338,21 @@
    "mutation": {
     "accounted": 169,
     "chosen": 510,
-    "current": true,
-    "det_port": "raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted",
     "killed": 227,
     "l5": false,
     "mutants": 578,
     "orphaned_gaps": [],
     "score": 0.4504,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 277,
     "unaccounted": 108
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -73490,7 +73510,7 @@
     "cases": [
      {
       "case": "cruc-pc-aid-menu",
-      "case_scenarios": 13,
+      "case_scenarios": 14,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -74009,7 +74029,7 @@
     "cases": [
      {
       "case": "cruc-pc-aid-menu",
-      "case_scenarios": 13,
+      "case_scenarios": 14,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -74021,7 +74041,7 @@
     ],
     "chosen": {
      "case": "cruc-pc-aid-menu",
-     "case_scenarios": 13,
+     "case_scenarios": 14,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -74036,19 +74056,21 @@
    "mutation": {
     "accounted": 157,
     "chosen": 661,
-    "current": true,
-    "det_port": "raw 39% (253/646 caught; 661 of 661 mutants, seed 0); 236 of 393 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 39% (253/646 caught; 661 of 661 mutants, seed 0); 236 of 393 survivors unaccounted",
     "killed": 253,
     "l5": false,
     "mutants": 661,
     "orphaned_gaps": [],
     "score": 0.3916,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 393,
     "unaccounted": 236
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 39% (253/646 caught; 661 of 661 mutants, seed 0); 236 of 393 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 39% (253/646 caught; 661 of 661 mutants, seed 0); 236 of 393 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -74583,7 +74605,7 @@
     "cases": [
      {
       "case": "cruc-pc-return-channel",
-      "case_scenarios": 5,
+      "case_scenarios": 6,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -74595,7 +74617,7 @@
     ],
     "chosen": {
      "case": "cruc-pc-return-channel",
-     "case_scenarios": 5,
+     "case_scenarios": 6,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -74610,19 +74632,21 @@
    "mutation": {
     "accounted": 323,
     "chosen": 772,
-    "current": true,
-    "det_port": "raw 25% (187/759 caught; 772 of 772 mutants, seed 0); 249 of 572 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 25% (187/759 caught; 772 of 772 mutants, seed 0); 249 of 572 survivors unaccounted",
     "killed": 187,
     "l5": false,
     "mutants": 772,
     "orphaned_gaps": [],
     "score": 0.2464,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 572,
     "unaccounted": 249
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (187/759 caught; 772 of 772 mutants, seed 0); 249 of 572 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 25% (187/759 caught; 772 of 772 mutants, seed 0); 249 of 572 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -75617,7 +75641,7 @@
     "cases": [
      {
       "case": "cruc-pc-return-channel",
-      "case_scenarios": 5,
+      "case_scenarios": 6,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -76065,7 +76089,7 @@
     "cases": [
      {
       "case": "cruc-pc-immediate-a",
-      "case_scenarios": 6,
+      "case_scenarios": 7,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -76077,7 +76101,7 @@
     ],
     "chosen": {
      "case": "cruc-pc-immediate-a",
-     "case_scenarios": 6,
+     "case_scenarios": 7,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -76092,19 +76116,21 @@
    "mutation": {
     "accounted": 216,
     "chosen": 600,
-    "current": true,
-    "det_port": "raw 38% (221/586 caught; 600 of 600 mutants, seed 0); 149 of 365 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 38% (221/586 caught; 600 of 600 mutants, seed 0); 149 of 365 survivors unaccounted",
     "killed": 221,
     "l5": false,
     "mutants": 600,
     "orphaned_gaps": [],
     "score": 0.3771,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 365,
     "unaccounted": 149
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (221/586 caught; 600 of 600 mutants, seed 0); 149 of 365 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 38% (221/586 caught; 600 of 600 mutants, seed 0); 149 of 365 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -77001,7 +77027,7 @@
     "cases": [
      {
       "case": "cruc-pc-immediate-a",
-      "case_scenarios": 6,
+      "case_scenarios": 7,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -78976,7 +79002,7 @@
  "survey_translator": {
   "current": false,
   "fingerprint": "4451b8fe8708a5477fd631afde5822a6d2e99b3f1582fa4e0c23977ed99712da",
-  "now": "b669ed2393e4aae0a4989498ae1945d5fed469ba83078ed1d21d0655f7e4212f",
+  "now": "e0c6c45547f93d8f8c575d6b748bb6509039c65e6867a400e88ccfc943c42f09",
   "why": "the translator changed since the survey ran"
  }
 }

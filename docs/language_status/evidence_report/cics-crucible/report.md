@@ -6,7 +6,7 @@
 
 Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
-> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `b669ed2393e4`. The 139 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
+> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `e0c6c45547f9`. The 139 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
 
 ## How to read this report
 
@@ -155,7 +155,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 | cases/condition-handling/hc-freemain-datapointer/src/HCFMIV.cbl | L4* | 27/27 | 0 | cruc-hc-freemain-datapointer-invreq | equal | 1 | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not measured (no det_mutation/ entry) | 2/4 |
 | cases/condition-handling/hc-freemain-datapointer/src/HCFMRL.cbl | L4* | 34/34 | 0 | cruc-hc-freemain-datapointer | equal | 1 | none | 2/2 (100.0%) | 1/2 (50.0%) | 1/1 (100.0%) | — | not measured (no det_mutation/ entry) | 2/4 |
 | cases/condition-handling/hc-handle-aid-pf-keys/src/HCAIDK.cbl | L4* | 17/17 | 0 | cruc-hc-handle-aid-pf-keys | equal | 5 | none | 5/5 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not measured (no det_mutation/ entry) | 4/4 |
-| cases/condition-handling/hc-handle-aid/src/HCAID.cbl | L4* | 46/46 | 0 | cruc-hc-handle-aid | equal | 14 | none | 6/6 (100.0%) | 7/7 (100.0%) | 7/7 (100.0%) | 45% | raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted | 6/6 |
+| cases/condition-handling/hc-handle-aid/src/HCAID.cbl | L4* | 46/46 | 0 | cruc-hc-handle-aid | equal | 19 | none | 6/6 (100.0%) | 7/7 (100.0%) | 7/7 (100.0%) | 45% (stale) | stale (case moved), last measured: raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted | 6/6 |
 | cases/condition-handling/hc-handle-mapfail/src/HCMAPF.cbl | L4* | 21/21 | 0 | cruc-hc-handle-mapfail | equal | 7 | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not measured (no det_mutation/ entry) | 5/5 |
 | cases/condition-handling/hc-handle-pgmiderr/src/HCPGMI.cbl | L4* | 17/17 | 0 | cruc-hc-handle-pgmiderr | equal | 4 | none | 3/3 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not measured (no det_mutation/ entry) | 5/5 |
 | cases/condition-handling/hc-handle-pgmiderr/src/HCPGMT.cbl | L4* | 1/1 | 0 | cruc-hc-handle-pgmiderr-callee | equal | 1 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | — | not measured (no det_mutation/ entry) | 1/1 |
@@ -177,28 +177,28 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 | cases/condition-handling/hc-terminal-receive/src/HCTERM.cbl | L4* | 37/37 | 0 | cruc-hc-terminal-receive | equal | 7 | none | 10/10 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 35% | raw 35% (48/137 caught; 139 of 473 mutants, seed 0); 33 of 89 survivors unaccounted | 4/5 |
 | cases/condition-handling/hc-writeq-ts-forms/src/HCWQTS.cbl | L4* | 41/41 | 0 | cruc-hc-writeq-ts-forms | equal | 1 | none | 2/2 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
 | cases/ghost-tasks/gt-assign-startcode/src/GTASAB.cbl | L4* | 4/4 | 0 | cruc-gt-asab | equal | 5 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 22% | raw 22% (52/241 caught; 245 of 245 mutants, seed 0); 27 of 189 survivors unaccounted | 3/3 |
-| cases/ghost-tasks/gt-assign-startcode/src/GTASGN.cbl | L4* | 27/27 | 0 | cruc-gt-assign-startcode | equal | 8 | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 41% | raw 41% (220/536 caught; 548 of 548 mutants, seed 0); 130 of 316 survivors unaccounted | 6/6 |
+| cases/ghost-tasks/gt-assign-startcode/src/GTASGN.cbl | L4* | 27/27 | 0 | cruc-gt-assign-startcode | equal | 9 | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 41% (stale) | stale (case moved), last measured: raw 41% (220/536 caught; 548 of 548 mutants, seed 0); 130 of 316 survivors unaccounted | 6/6 |
 | cases/ghost-tasks/gt-assign-startcode/src/GTASNT.cbl | L4* | 14/14 | 0 | cruc-gt-asnt | equal | 4 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 33% | raw 33% (107/324 caught; 328 of 328 mutants, seed 0); 74 of 217 survivors unaccounted | 3/3 |
 | cases/ghost-tasks/gt-http-inbound/src/GTHECHO.cbl | L4* | 5/5 | 0 | cruc-gt-http-inbound | equal | 2 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 27% | raw 27% (65/244 caught; 248 of 248 mutants, seed 0); 34 of 179 survivors unaccounted | 1/3 |
-| cases/ghost-tasks/gt-post-wait-event/src/GTPOST.cbl | L4* | 36/36 | 0 | cruc-gt-post-wait-event | equal | 9 | none | 5/5 (100.0%) | 7/9 (77.8%) | 7/7 (100.0%) | 43% | raw 43% (210/484 caught; 492 of 492 mutants, seed 0); 97 of 274 survivors unaccounted | 4/7 |
+| cases/ghost-tasks/gt-post-wait-event/src/GTPOST.cbl | L4* | 36/36 | 0 | cruc-gt-post-wait-event | equal | 10 | none | 5/5 (100.0%) | 7/9 (77.8%) | 7/7 (100.0%) | 43% (stale) | stale (case moved), last measured: raw 43% (210/484 caught; 492 of 492 mutants, seed 0); 97 of 274 survivors unaccounted | 4/7 |
 | cases/ghost-tasks/gt-send-text-terminal/src/GTSTXS.cbl | L4* | 6/6 | 0 | cruc-gt-stxs | equal | 2 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 26% | raw 26% (65/249 caught; 253 of 257 mutants, seed 0); 32 of 184 survivors unaccounted | 4/4 |
-| cases/ghost-tasks/gt-send-text-terminal/src/GTSTXT.cbl | L4* | 8/8 | 0 | cruc-gt-send-text-terminal | equal | 1 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 25% | raw 25% (85/340 caught; 347 of 352 mutants, seed 0); 55 of 255 survivors unaccounted | 5/5 |
+| cases/ghost-tasks/gt-send-text-terminal/src/GTSTXT.cbl | L4* | 8/8 | 0 | cruc-gt-send-text-terminal | equal | 1 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 25% | raw 25% (85/340 caught; 347 of 352 mutants, seed 0); 53 of 255 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh) | 5/5 |
 | cases/ghost-tasks/gt-start-options/src/GTCHLD.cbl | L4* | 2/2 | 0 | cruc-gt-chld | equal | 1 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 16% | raw 16% (30/183 caught; 187 of 187 mutants, seed 0); 12 of 153 survivors unaccounted | 2/2 |
-| cases/ghost-tasks/gt-start-options/src/GTOPTS.cbl | L4* | 31/31 | 0 | cruc-gt-start-options | equal | 8 | none | 2/2 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | 34% | raw 34% (210/616 caught; 630 of 630 mutants, seed 0); 97 of 406 survivors unaccounted | 5/6 |
+| cases/ghost-tasks/gt-start-options/src/GTOPTS.cbl | L4* | 31/31 | 0 | cruc-gt-start-options | equal | 9 | none | 2/2 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | 34% (stale) | stale (case moved), last measured: raw 34% (210/616 caught; 630 of 630 mutants, seed 0); 97 of 406 survivors unaccounted | 5/6 |
 | cases/ghost-tasks/gt-start-options/src/GTREAD.cbl | L4* | 10/10 | 0 | cruc-gt-read | equal | 4 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 35% | raw 35% (108/309 caught; 313 of 313 mutants, seed 0); 59 of 201 survivors unaccounted | 3/3 |
 | cases/ghost-tasks/gt-start-options/src/GTRTRN.cbl | L4* | 10/10 | 0 | cruc-gt-rtrn | equal | 2 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 25% | raw 25% (56/224 caught; 228 of 228 mutants, seed 0); 27 of 168 survivors unaccounted | 3/3 |
-| cases/ghost-tasks/gt-start-retrieve/src/GTSTART.cbl | L4* | 13/13 | 0 | cruc-gt-start-retrieve | equal | 6 | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 33% | raw 33% (139/419 caught; 426 of 433 mutants, seed 0); 52 of 280 survivors unaccounted | 5/5 |
+| cases/ghost-tasks/gt-start-retrieve/src/GTSTART.cbl | L4* | 13/13 | 0 | cruc-gt-start-retrieve | equal | 7 | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 33% (stale) | stale (case moved), last measured: raw 33% (139/419 caught; 426 of 433 mutants, seed 0); 52 of 280 survivors unaccounted | 5/5 |
 | cases/ghost-tasks/gt-start-retrieve/src/GTWORK.cbl | L4* | 13/13 | 0 | cruc-gt-work | equal | 4 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 28% | raw 28% (69/245 caught; 249 of 249 mutants, seed 0); 35 of 176 survivors unaccounted | 3/3 |
 | cases/ghost-tasks/gt-terminal-coalesce/src/GTSHOW.cbl | L4* | 11/11 | 0 | cruc-gt-show | equal | 3 | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 33% | raw 33% (84/254 caught; 258 of 265 mutants, seed 0); 33 of 170 survivors unaccounted | 3/3 |
-| cases/ghost-tasks/gt-terminal-coalesce/src/GTTERM.cbl | L4* | 18/18 | 0 | cruc-gt-terminal-coalesce | equal | 4 | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 33% | raw 33% (131/399 caught; 406 of 411 mutants, seed 0); 56 of 268 survivors unaccounted | 5/5 |
+| cases/ghost-tasks/gt-terminal-coalesce/src/GTTERM.cbl | L4* | 18/18 | 0 | cruc-gt-terminal-coalesce | equal | 4 | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 33% | raw 33% (131/399 caught; 406 of 411 mutants, seed 0); 54 of 268 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh) | 5/5 |
 | cases/ghost-tasks/gt-urimap-browse/src/GTUBROW.cbl | L4* | 35/35 | 0 | cruc-gt-urimap-browse | equal | 2 | none | 2/2 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | 38% | raw 38% (173/450 caught; 458 of 531 mutants, seed 0); 95 of 277 survivors unaccounted | 3/5 |
 | cases/ghost-tasks/gt-urimap-browse/src/GTUNEXT.cbl | L4* | 3/3 | 0 | cruc-gt-unext | equal | 1 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 18% | raw 18% (37/203 caught; 207 of 207 mutants, seed 0); 21 of 166 survivors unaccounted | 3/3 |
-| cases/ghost-tasks/gt-web-client/src/GTWCLI.cbl | L4* | 15/15 | 0 | cruc-gt-web-client | equal | 3 | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 36% | raw 36% (124/349 caught; 353 of 358 mutants, seed 0); 69 of 225 survivors unaccounted | 3/6 |
+| cases/ghost-tasks/gt-web-client/src/GTWCLI.cbl | L4* | 15/15 | 0 | cruc-gt-web-client | equal | 4 | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 36% (stale) | stale (case moved), last measured: raw 36% (124/349 caught; 353 of 358 mutants, seed 0); 69 of 225 survivors unaccounted | 3/6 |
 | cases/ghost-tasks/gt-web-converse-status/src/GTWCVS.cbl | L4* | 19/19 | 0 | cruc-gt-web-converse-status | equal | 4 | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 3/6 |
 | cases/ghost-tasks/gt-web-extract-scheme-type/src/GTWEXT.cbl | L4* | 26/26 | 0 | cruc-gt-web-extract-scheme-type | equal | 5 | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 1/3 |
 | cases/ghost-tasks/gt-web-header-browse/src/GTWHBR.cbl | L4* | 44/44 | 0 | cruc-gt-web-header-browse | equal | 6 | none | 3/3 (100.0%) | 7/7 (100.0%) | 7/7 (100.0%) | — | not measured (no det_mutation/ entry) | 1/6 |
 | cases/ghost-tasks/gt-web-open-port/src/GTWPRT.cbl | L4* | 13/13 | 0 | cruc-gt-web-open-port | equal | 2 | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not measured (no det_mutation/ entry) | 3/6 |
-| cases/ghost-tasks/gt-web-parse-url/src/GTWPARS.cbl | L4* | 72/72 | 0 | cruc-gt-web-parse-url | equal | 8 | none | 5/5 (100.0%) | 8/10 (80.0%) | 8/8 (100.0%) | 45% | raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted | 4/5 |
+| cases/ghost-tasks/gt-web-parse-url/src/GTWPARS.cbl | L4* | 72/72 | 0 | cruc-gt-web-parse-url | equal | 9 | none | 5/5 (100.0%) | 8/10 (80.0%) | 8/8 (100.0%) | 45% (stale) | stale (case moved), last measured: raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted | 4/5 |
 | cases/ghost-tasks/gt-web-query-form/src/GTWFRM.cbl | L4* | 44/44 | 0 | cruc-gt-web-formfield | equal | 7 | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 1/6 |
 | cases/ghost-tasks/gt-web-query-form/src/GTWQRY.cbl | L4* | 44/44 | 0 | cruc-gt-web-query-form | equal | 5 | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 1/6 |
 | cases/ghost-tasks/gt-web-receive-set/src/GTWRSET.cbl | L4* | 11/11 | 0 | cruc-gt-web-receive-set | equal | 3 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not measured (no det_mutation/ entry) | 1/3 |
@@ -213,11 +213,11 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 | cases/hex-attributes/hx-extended-cursor/src/HXEXT.cbl | L4* | 26/26 | 0 | cruc-hx-extended-cursor | equal | 36 | none | 3/3 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 49% | raw 49% (231/472 caught; 479 of 479 mutants, seed 0); 7 of 241 survivors unaccounted | 3/3 |
 | cases/hex-attributes/hx-mdt-reset/src/HXRST.cbl | L4* | 25/25 | 0 | cruc-hx-mdt-reset | equal | 5 | none | 4/4 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
 | cases/pseudo-conversational/pc-aid-menu/src/PCDETL.cbl | L4* | 11/11 | 0 | cruc-pc-detl | equal | 21 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 43% | raw 43% (94/220 caught; 225 of 295 mutants, seed 0); 48 of 126 survivors unaccounted | 3/3 |
-| cases/pseudo-conversational/pc-aid-menu/src/PCMENU.cbl | L4* | 32/32 | 0 | cruc-pc-aid-menu | equal | 13 | none | 4/4 (100.0%) | 9/9 (100.0%) | 9/9 (100.0%) | 39% | raw 39% (253/646 caught; 661 of 661 mutants, seed 0); 236 of 393 survivors unaccounted | 6/6 |
-| cases/pseudo-conversational/pc-return-channel/src/PCRCA.cbl | L4* | 23/23 | 0 | cruc-pc-return-channel | equal | 5 | none | 5/5 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 25% | raw 25% (187/759 caught; 772 of 772 mutants, seed 0); 249 of 572 survivors unaccounted | 4/5 |
+| cases/pseudo-conversational/pc-aid-menu/src/PCMENU.cbl | L4* | 32/32 | 0 | cruc-pc-aid-menu | equal | 14 | none | 4/4 (100.0%) | 9/9 (100.0%) | 9/9 (100.0%) | 39% (stale) | stale (case moved), last measured: raw 39% (253/646 caught; 661 of 661 mutants, seed 0); 236 of 393 survivors unaccounted | 6/6 |
+| cases/pseudo-conversational/pc-return-channel/src/PCRCA.cbl | L4* | 23/23 | 0 | cruc-pc-return-channel | equal | 6 | none | 5/5 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 25% (stale) | stale (case moved), last measured: raw 25% (187/759 caught; 772 of 772 mutants, seed 0); 249 of 572 survivors unaccounted | 4/5 |
 | cases/pseudo-conversational/pc-return-channel/src/PCRCB.cbl | L4* | 45/45 | 0 | cruc-pc-return-channel-b | equal | 5 | none | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 37% | raw 37% (199/540 caught; 550 of 550 mutants, seed 0); 150 of 341 survivors unaccounted | 3/6 |
 | cases/pseudo-conversational/pc-return-channel/src/PCRCL.cbl | L4* | 12/12 | 0 | cruc-pc-return-channel-l | equal | 1 | none | 2/2 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 18% | raw 18% (58/322 caught; 327 of 327 mutants, seed 0); 110 of 264 survivors unaccounted | 2/3 |
-| cases/pseudo-conversational/pc-return-immediate/src/PCIMMA.cbl | L4* | 34/34 | 0 | cruc-pc-immediate-a | equal | 6 | none | 6/6 (100.0%) | 5/5 (100.0%) | 5/5 (100.0%) | 38% | raw 38% (221/586 caught; 600 of 600 mutants, seed 0); 149 of 365 survivors unaccounted | 5/5 |
+| cases/pseudo-conversational/pc-return-immediate/src/PCIMMA.cbl | L4* | 34/34 | 0 | cruc-pc-immediate-a | equal | 7 | none | 6/6 (100.0%) | 5/5 (100.0%) | 5/5 (100.0%) | 38% (stale) | stale (case moved), last measured: raw 38% (221/586 caught; 600 of 600 mutants, seed 0); 149 of 365 survivors unaccounted | 5/5 |
 | cases/pseudo-conversational/pc-return-immediate/src/PCIMMB.cbl | L4* | 12/12 | 0 | cruc-pc-return-immediate-b | equal | 18 | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 48% | raw 48% (86/178 caught; 184 of 184 mutants, seed 0); 12 of 92 survivors unaccounted | 2/2 |
 | cases/pseudo-conversational/pc-return-immediate/src/PCIMML.cbl | L4* | 7/7 | 0 | cruc-pc-immediate-l | equal | 19 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 48% | raw 48% (81/168 caught; 173 of 173 mutants, seed 0); 2 of 87 survivors unaccounted | 2/2 |
 | cases/pseudo-conversational/pc-return-immediate/src/PCIMMS.cbl | L4* | 5/5 | 0 | cruc-pc-immediate-s | equal | 2 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 24% | raw 24% (51/210 caught; 214 of 214 mutants, seed 0); 3 of 159 survivors unaccounted | 2/2 |
@@ -2226,13 +2226,13 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 14 scenarios of cruc-hc-handle-aid against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted)
+- **Executed equivalent** on the 19 scenarios of cruc-hc-handle-aid against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted)
 - **Translation:** 46/46 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-hc-handle-aid, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (14 scenarios in case.json)
+  - evidence record: none (19 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 6/6 (100.0%), branch outcomes 7/7 (100.0%) raw, 7/7 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -2247,7 +2247,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Assumptions relied on:** named by its commands' spec entries: X15 (ASSUMED (REFUSED where IBM is silent)), X16 (MATCHED (REFUSED where IBM is silent)), X20 (MATCHED (REFUSED where the region cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted
+- **Det-port mutation:** stale (case moved), last measured: raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted
 - **Residual risk:** ASSUMED / DIFFERS entries named: X15, X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/condition-handling/hc-handle-mapfail/src/HCMAPF.cbl -- L4*
@@ -2824,7 +2824,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Executed equivalence** (cruc-gt-asab, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (5 scenarios in case.json)
 - **Executed equivalence** (cruc-gt-assign-startcode, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (8 scenarios in case.json)
+  - evidence record: none (9 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 0/0 (—%) raw, 0/0 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -2844,13 +2844,13 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 8 scenarios of cruc-gt-assign-startcode against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (220/536 caught; 548 of 548 mutants, seed 0); 130 of 316 survivors unaccounted)
+- **Executed equivalent** on the 9 scenarios of cruc-gt-assign-startcode against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 41% (220/536 caught; 548 of 548 mutants, seed 0); 130 of 316 survivors unaccounted)
 - **Translation:** 27/27 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-gt-assign-startcode, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (8 scenarios in case.json)
+  - evidence record: none (9 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 2/2 (100.0%), branch outcomes 6/6 (100.0%) raw, 6/6 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -2866,7 +2866,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Assumptions relied on:** named by its commands' spec entries: X15 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X19 (ASSUMED (REFUSED where the harness cannot decide)), X20 (MATCHED (REFUSED where the region cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 6 named assumptions (none measured on z/OS)
   - runtime facts the harness states for its commands: facility, screen, startcode, userid
-- **Det-port mutation:** raw 41% (220/536 caught; 548 of 548 mutants, seed 0); 130 of 316 survivors unaccounted
+- **Det-port mutation:** stale (case moved), last measured: raw 41% (220/536 caught; 548 of 548 mutants, seed 0); 130 of 316 survivors unaccounted
 - **Residual risk:** ASSUMED / DIFFERS entries named: X15, X18, X19, X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/ghost-tasks/gt-assign-startcode/src/GTASNT.cbl -- L4*
@@ -2881,7 +2881,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Executed equivalence** (cruc-gt-asnt, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (4 scenarios in case.json)
 - **Executed equivalence** (cruc-gt-assign-startcode, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (8 scenarios in case.json)
+  - evidence record: none (9 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 2/2 (100.0%) raw, 2/2 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -2928,13 +2928,13 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 9 scenarios of cruc-gt-post-wait-event against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (210/484 caught; 492 of 492 mutants, seed 0); 97 of 274 survivors unaccounted)
+- **Executed equivalent** on the 10 scenarios of cruc-gt-post-wait-event against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 43% (210/484 caught; 492 of 492 mutants, seed 0); 97 of 274 survivors unaccounted)
 - **Translation:** 36/36 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-gt-post-wait-event, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (9 scenarios in case.json)
+  - evidence record: none (10 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 5/5 (100.0%), branch outcomes 7/9 (77.8%) raw, 7/7 (100.0%) net of 2 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -2952,7 +2952,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
   - stated infeasible branch outcome (reviewed claim, family R): POST-WAIT-CANCEL:70:false (IF) -- IBM CICS POST (SET): the timer-event control area is created as binary zeros, and POST AFTER SECONDS(5) with no condition (RESP NORMAL, the only answer the scenario's fixed request can get) hands its address over; 'IF LS-TEC = LOW-VALUES' false needs a non-zero area before any WAIT, which IBM never describes. Register X63.
   - stated infeasible branch outcome (reviewed claim, family R): POST-WAIT-CANCEL:76:false (IF) -- IBM CICS POST / WAIT EVENT: once WAIT EVENT ECADDR on a POST's area returns NORMAL, the area is posted ('its first byte is set to X'40' and its third byte to X'80''), so 'IF LS-TEC(1:1) = X'40' AND LS-TEC(3:1) = X'80'' always holds; the fixed POST AFTER SECONDS(5) and WAIT give no scenario input that makes either answer a condition. Register X63.
-- **Det-port mutation:** raw 43% (210/484 caught; 492 of 492 mutants, seed 0); 97 of 274 survivors unaccounted
+- **Det-port mutation:** stale (case moved), last measured: raw 43% (210/484 caught; 492 of 492 mutants, seed 0); 97 of 274 survivors unaccounted
 - **Residual risk:** 2 branch outcomes unrun; ASSUMED / DIFFERS entries named: X15, X18, X27, X42, X63; commands without oracle backing: (unlisted) , CONVERSE, POST; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/ghost-tasks/gt-send-text-terminal/src/GTSTXS.cbl -- L4*
@@ -2989,7 +2989,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the 1 scenarios of cruc-gt-send-text-terminal against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (85/340 caught; 347 of 352 mutants, seed 0); 55 of 255 survivors unaccounted)
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (85/340 caught; 347 of 352 mutants, seed 0); 53 of 255 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))
 - **Translation:** 8/8 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
@@ -3008,7 +3008,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Assumptions relied on:** named by its commands' spec entries: X15 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X20 (MATCHED (REFUSED where the region cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 25% (85/340 caught; 347 of 352 mutants, seed 0); 55 of 255 survivors unaccounted
+- **Det-port mutation:** raw 25% (85/340 caught; 347 of 352 mutants, seed 0); 53 of 255 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X15, X18, X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/ghost-tasks/gt-start-options/src/GTCHLD.cbl -- L4*
@@ -3023,7 +3023,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Executed equivalence** (cruc-gt-chld, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (1 scenarios in case.json)
 - **Executed equivalence** (cruc-gt-start-options, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (8 scenarios in case.json)
+  - evidence record: none (9 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 0/0 (—%) raw, 0/0 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -3041,13 +3041,13 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 8 scenarios of cruc-gt-start-options against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 34% (210/616 caught; 630 of 630 mutants, seed 0); 97 of 406 survivors unaccounted)
+- **Executed equivalent** on the 9 scenarios of cruc-gt-start-options against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 34% (210/616 caught; 630 of 630 mutants, seed 0); 97 of 406 survivors unaccounted)
 - **Translation:** 31/31 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-gt-start-options, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (8 scenarios in case.json)
+  - evidence record: none (9 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 2/2 (100.0%), branch outcomes 8/8 (100.0%) raw, 8/8 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -3062,7 +3062,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Assumptions relied on:** named by its commands' spec entries: X15 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X20 (MATCHED (REFUSED where the region cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 34% (210/616 caught; 630 of 630 mutants, seed 0); 97 of 406 survivors unaccounted
+- **Det-port mutation:** stale (case moved), last measured: raw 34% (210/616 caught; 630 of 630 mutants, seed 0); 97 of 406 survivors unaccounted
 - **Residual risk:** ASSUMED / DIFFERS entries named: X15, X18, X27, X42; commands without oracle backing: RUN; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/ghost-tasks/gt-start-options/src/GTREAD.cbl -- L4*
@@ -3077,7 +3077,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Executed equivalence** (cruc-gt-read, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (4 scenarios in case.json)
 - **Executed equivalence** (cruc-gt-start-options, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (8 scenarios in case.json)
+  - evidence record: none (9 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 2/2 (100.0%) raw, 2/2 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -3104,7 +3104,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Executed equivalence** (cruc-gt-rtrn, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (2 scenarios in case.json)
 - **Executed equivalence** (cruc-gt-start-options, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (8 scenarios in case.json)
+  - evidence record: none (9 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 2/2 (100.0%) raw, 2/2 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -3123,13 +3123,13 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 6 scenarios of cruc-gt-start-retrieve against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (139/419 caught; 426 of 433 mutants, seed 0); 52 of 280 survivors unaccounted)
+- **Executed equivalent** on the 7 scenarios of cruc-gt-start-retrieve against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 33% (139/419 caught; 426 of 433 mutants, seed 0); 52 of 280 survivors unaccounted)
 - **Translation:** 13/13 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-gt-start-retrieve, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (6 scenarios in case.json)
+  - evidence record: none (7 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 6/6 (100.0%) raw, 6/6 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -3143,7 +3143,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Assumptions relied on:** named by its commands' spec entries: X15 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X20 (MATCHED (REFUSED where the region cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 33% (139/419 caught; 426 of 433 mutants, seed 0); 52 of 280 survivors unaccounted
+- **Det-port mutation:** stale (case moved), last measured: raw 33% (139/419 caught; 426 of 433 mutants, seed 0); 52 of 280 survivors unaccounted
 - **Residual risk:** ASSUMED / DIFFERS entries named: X15, X18, X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/ghost-tasks/gt-start-retrieve/src/GTWORK.cbl -- L4*
@@ -3156,7 +3156,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-gt-start-retrieve, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (6 scenarios in case.json)
+  - evidence record: none (7 scenarios in case.json)
 - **Executed equivalence** (cruc-gt-work, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (4 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 2/2 (100.0%) raw, 2/2 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
@@ -3205,7 +3205,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the 4 scenarios of cruc-gt-terminal-coalesce against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (131/399 caught; 406 of 411 mutants, seed 0); 56 of 268 survivors unaccounted)
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (131/399 caught; 406 of 411 mutants, seed 0); 54 of 268 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))
 - **Translation:** 18/18 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
@@ -3224,7 +3224,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Assumptions relied on:** named by its commands' spec entries: X15 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X20 (MATCHED (REFUSED where the region cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 33% (131/399 caught; 406 of 411 mutants, seed 0); 56 of 268 survivors unaccounted
+- **Det-port mutation:** raw 33% (131/399 caught; 406 of 411 mutants, seed 0); 54 of 268 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X15, X18, X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/ghost-tasks/gt-urimap-browse/src/GTUBROW.cbl -- L4*
@@ -3286,13 +3286,13 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 3 scenarios of cruc-gt-web-client against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (124/349 caught; 353 of 358 mutants, seed 0); 69 of 225 survivors unaccounted)
+- **Executed equivalent** on the 4 scenarios of cruc-gt-web-client against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 36% (124/349 caught; 353 of 358 mutants, seed 0); 69 of 225 survivors unaccounted)
 - **Translation:** 15/15 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-gt-web-client, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (3 scenarios in case.json)
+  - evidence record: none (4 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 4/4 (100.0%) raw, 4/4 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -3308,7 +3308,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Assumptions relied on:** named by its commands' spec entries: X15 (ASSUMED (REFUSED where IBM is silent)), X20 (MATCHED (REFUSED where the region cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X35 (ASSUMED (REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
   - runtime facts the harness states for its commands: http_peers
-- **Det-port mutation:** raw 36% (124/349 caught; 353 of 358 mutants, seed 0); 69 of 225 survivors unaccounted
+- **Det-port mutation:** stale (case moved), last measured: raw 36% (124/349 caught; 353 of 358 mutants, seed 0); 69 of 225 survivors unaccounted
 - **Residual risk:** ASSUMED / DIFFERS entries named: X15, X27, X35, X42; commands without oracle backing: WEB CLOSE, WEB CONVERSE, WEB OPEN; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/ghost-tasks/gt-web-converse-status/src/GTWCVS.cbl -- L4*
@@ -3428,13 +3428,13 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 8 scenarios of cruc-gt-web-parse-url against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted)
+- **Executed equivalent** on the 9 scenarios of cruc-gt-web-parse-url against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted)
 - **Translation:** 72/72 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-gt-web-parse-url, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (8 scenarios in case.json)
+  - evidence record: none (9 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 5/5 (100.0%), branch outcomes 8/10 (80.0%) raw, 8/8 (100.0%) net of 2 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -3450,7 +3450,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
   - stated infeasible branch outcome (reviewed claim, family C): DO-PARSE:139:false (IF) -- Every URL the program parses is a constant in PARSE-PARA / LENGTH-PARA (each has a path) and the only scenario input is the mode letter; the parsed PATH keeps its leading '/' (register X36, ASSUMED: IBM does not say; a URL with no path is REFUSED by the model), so 'IF WS-PATH(1:1) = '/'' is false only for a URL the program never holds.
   - stated infeasible branch outcome (reviewed claim, family C): DO-PARSE:144:true (IF) -- QUERYSTRING is returned without its question mark (register X36, ASSUMED, as IBM's WEB CONVERSE takes it), and the URLs are the program's constants, so the first byte of WS-QRY is never '?' on a successful parse: the true arm ('MOVE WS-QRY(2:10)') runs for no input.
-- **Det-port mutation:** raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted
+- **Det-port mutation:** stale (case moved), last measured: raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted
 - **Residual risk:** 2 branch outcomes unrun; ASSUMED / DIFFERS entries named: X15, X27, X36, X42; commands without oracle backing: WEB PARSE URL; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/ghost-tasks/gt-web-query-form/src/GTWFRM.cbl -- L4*
@@ -3815,7 +3815,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-pc-aid-menu, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (13 scenarios in case.json)
+  - evidence record: none (14 scenarios in case.json)
 - **Executed equivalence** (cruc-pc-detl, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (21 scenarios in case.json)
 - **Executed equivalence** (cruc-pc-detl-top, program): det port equal (CI det-sweep ratchet on main)
@@ -3838,13 +3838,13 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 13 scenarios of cruc-pc-aid-menu against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 39% (253/646 caught; 661 of 661 mutants, seed 0); 236 of 393 survivors unaccounted)
+- **Executed equivalent** on the 14 scenarios of cruc-pc-aid-menu against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 39% (253/646 caught; 661 of 661 mutants, seed 0); 236 of 393 survivors unaccounted)
 - **Translation:** 32/32 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-pc-aid-menu, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (13 scenarios in case.json)
+  - evidence record: none (14 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 4/4 (100.0%), branch outcomes 9/9 (100.0%) raw, 9/9 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -3859,20 +3859,20 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Assumptions relied on:** named by its commands' spec entries: X16 (MATCHED (REFUSED where IBM is silent)), X20 (MATCHED (REFUSED where the region cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X31 (ASSUMED (REFUSED where IBM is silent: the mapset itself undefined, a non-constant name)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 39% (253/646 caught; 661 of 661 mutants, seed 0); 236 of 393 survivors unaccounted
+- **Det-port mutation:** stale (case moved), last measured: raw 39% (253/646 caught; 661 of 661 mutants, seed 0); 236 of 393 survivors unaccounted
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X31, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/pseudo-conversational/pc-return-channel/src/PCRCA.cbl -- L4*
 
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 5 scenarios of cruc-pc-return-channel against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (187/759 caught; 772 of 772 mutants, seed 0); 249 of 572 survivors unaccounted)
+- **Executed equivalent** on the 6 scenarios of cruc-pc-return-channel against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 25% (187/759 caught; 772 of 772 mutants, seed 0); 249 of 572 survivors unaccounted)
 - **Translation:** 23/23 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-pc-return-channel, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (5 scenarios in case.json)
+  - evidence record: none (6 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 5/5 (100.0%), branch outcomes 4/4 (100.0%) raw, 4/4 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -3886,7 +3886,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Assumptions relied on:** named by its commands' spec entries: X15 (ASSUMED (REFUSED where IBM is silent)), X17 (ASSUMED (REFUSED where IBM is silent)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 4 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 25% (187/759 caught; 772 of 772 mutants, seed 0); 249 of 572 survivors unaccounted
+- **Det-port mutation:** stale (case moved), last measured: raw 25% (187/759 caught; 772 of 772 mutants, seed 0); 249 of 572 survivors unaccounted
 - **Residual risk:** ASSUMED / DIFFERS entries named: X15, X17, X27, X42; commands without oracle backing: PUT CONTAINER; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/pseudo-conversational/pc-return-channel/src/PCRCB.cbl -- L4*
@@ -3928,7 +3928,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-pc-return-channel, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (5 scenarios in case.json)
+  - evidence record: none (6 scenarios in case.json)
 - **Executed equivalence** (cruc-pc-return-channel-l, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (1 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 2/2 (100.0%), branch outcomes 0/0 (—%) raw, 0/0 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
@@ -3949,13 +3949,13 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 6 scenarios of cruc-pc-immediate-a against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (221/586 caught; 600 of 600 mutants, seed 0); 149 of 365 survivors unaccounted)
+- **Executed equivalent** on the 7 scenarios of cruc-pc-immediate-a against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 38% (221/586 caught; 600 of 600 mutants, seed 0); 149 of 365 survivors unaccounted)
 - **Translation:** 34/34 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-pc-immediate-a, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (6 scenarios in case.json)
+  - evidence record: none (7 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 6/6 (100.0%), branch outcomes 5/5 (100.0%) raw, 5/5 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -3969,7 +3969,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 - **Assumptions relied on:** named by its commands' spec entries: X15 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 4 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 38% (221/586 caught; 600 of 600 mutants, seed 0); 149 of 365 survivors unaccounted
+- **Det-port mutation:** stale (case moved), last measured: raw 38% (221/586 caught; 600 of 600 mutants, seed 0); 149 of 365 survivors unaccounted
 - **Residual risk:** ASSUMED / DIFFERS entries named: X15, X18, X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/pseudo-conversational/pc-return-immediate/src/PCIMMB.cbl -- L4*
@@ -4006,7 +4006,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (cruc-pc-immediate-a, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (6 scenarios in case.json)
+  - evidence record: none (7 scenarios in case.json)
 - **Executed equivalence** (cruc-pc-immediate-l, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (19 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 2/2 (100.0%) raw, 2/2 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded

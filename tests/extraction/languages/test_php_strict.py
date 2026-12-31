@@ -230,6 +230,41 @@ def test_php_safety_bypasses_at_operator_on_variable_regression():
     assert pattern.search("@file_get_contents($url);")
 
 
+@pytest.mark.parametrize(
+    "code",
+    [
+        "@$x;",
+        "@$a['k'];",
+        "@file_get_contents($url);",
+        "$c = @\\file_get_contents($url);",
+        "return (int)@$x;",
+        "$o = @new Foo();",
+        "@include 'x.php';",
+        "if (!@mkdir($d)) {}",
+    ],
+)
+def test_php_safety_bypasses_at_operator_positions_11125(code):
+    assert PHP_RULES["safety_bypasses"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "usr/lib/@DEB_HOST_MULTIARCH@/php",
+        "prefix = @prefix@",
+        "$to = 'a@example.com';",
+        "mail(a.b@example.com);",
+        "$css = '@media screen';",
+        '$p = "/@scope/pkg";',
+        "if ($a == $b) {}",
+        "if ($a != $b) {}",
+        "if ($a === $b && $a !== $c) {}",
+    ],
+)
+def test_php_safety_bypasses_placeholders_text_and_equality_11125(code):
+    assert not PHP_RULES["safety_bypasses"].search(code), code
+
+
 def test_php_ui_framework_view_and_render_boundary_regression():
     """
     Regression test: `view\\s*\\(`/`render\\s*\\(` both end on `(`
@@ -448,7 +483,14 @@ def test_php_internal_discriminator():
     """#4973: PHP internal discriminator for shared .inc files."""
     php_def = LANGUAGE_DEFINITIONS["php"]
     assert php_def.get("internal_discriminator") is not None
-    assert php_def.get("extensions_needing_discriminator") == [".inc"]
+    assert php_def.get("extensions_needing_discriminator") == [
+        ".inc",
+        ".install",
+        ".profile",
+        ".module",
+        ".engine",
+        ".theme",
+    ]
     disc = php_def["internal_discriminator"]
 
     # Positive matches

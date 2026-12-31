@@ -57,7 +57,7 @@ CHANNEL = FactChannel(
     columns=("wait_kind", "construct", "limit_source", "line_number"),
     to_row=lambda w: (w.get("wait_kind"), w.get("construct"), w.get("limit"), int(w.get("line", 0) or 0)),
     restore_select=(
-        "SELECT fd.file_path AS _fp, ws.wait_kind, ws.construct, ws.limit_source, "
+        'SELECT fd.file_path AS _fp, ws.wait_kind, ws.construct, ws.limit_source AS "limit", '
         'ws.line_number AS "line" '
         "FROM wait_site_data ws JOIN file_data fd ON ws.file_id = fd.id "
         "WHERE fd.repo_name = ? AND fd.commit_hash = ? ORDER BY ws.id"
@@ -65,7 +65,7 @@ CHANNEL = FactChannel(
     to_payload=lambda r: {
         "wait_kind": r["wait_kind"],
         "construct": r["construct"],
-        "limit": r["limit_source"],
+        "limit": r["limit"],
         "line": int(r["line"] or 0),
     },
     audit_section=AuditSection(

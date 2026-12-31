@@ -3,11 +3,10 @@
 # The wiki is on squid-protocol.github.io, which gitgalaxy.io's server cannot redirect. So each page listed here is
 # published as a small page that sends the reader (and search engines) to the new address.
 #
-# live: false keeps every wiki page as it is. Publishing the wiki happens on every push to main, so set this to true
-# only after the new docs are on gitgalaxy.io (site/DEPLOY.md, section 7).
+# On since the launch of 2026-12-30. live: false puts every wiki page back as it was (site/DEPLOY.md, section 7).
 #
 # A wiki page that is not listed stays where it is. List one only when a new page answers the same question.
-live: false
+live: true
 moved:
   index: ""
   01-01-project-overview: ""

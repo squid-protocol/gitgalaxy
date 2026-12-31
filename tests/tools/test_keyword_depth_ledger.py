@@ -53,6 +53,19 @@ def test_the_committed_ledger_audits_clean():
     assert kdl.audit() == []
 
 
+def test_every_family_has_its_own_child_issue():
+    # #12204: the numbers were derived from the rank, which moved after the issues were filed (10 ledgers were wrong).
+    data = kdl.all_cells()
+    assert set(data["order"]) == set(kdl.CHILD_ISSUES)
+    assert len(set(kdl.CHILD_ISSUES.values())) == len(kdl.CHILD_ISSUES)
+    for family in data["order"]:
+        assert (
+            data["ledgers"][family]["child_issue"]
+            == kdl.CHILD_ISSUES[family]
+            == kdl.blank_ledger(family)["child_issue"]
+        )
+
+
 def test_no_core_cell_is_below_a_scored_first_set():
     data = kdl.all_cells()
     assert sum(kdl.tally(data, wave=1)[:3]) == 0
@@ -96,6 +109,8 @@ def test_a_family_look_adds_the_rounds_of_its_latest_day():
         (lambda d: d["ledgers"]["cleanup"].update({"rounds": []}), "no hidden round recorded"),
         (lambda d: d["ledgers"]["branch"]["rounds"][-1].update({"found": 1}), "cells add up to"),
         (lambda d: d["ledgers"].pop("cleanup"), "no ledger file"),
+        (lambda d: d["ledgers"]["sync_locks"].update({"child_issue": 12204}), "the family's issue is 12202"),
+        (lambda d: d["ledgers"]["sync_locks"].update({"child_issue": None}), "the family's issue is 12202"),
     ],
 )
 def test_the_audit_names_each_kind_of_problem(edit, expect):

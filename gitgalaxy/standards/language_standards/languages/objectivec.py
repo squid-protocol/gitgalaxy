@@ -941,11 +941,22 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.>\w])(?:clock_gettime|gettimeofday|(?:local|gm)time(?:_r)?|strftime|strptime|difftime|mktime|timegm|time|clock)[ \t]*\("
         ),
         "ipc_rpc_bridges": re.compile(
-            r"\b(NSXPCConnection|NSTask|NSPipe|NSURLConnection|NSURLSession|NSMachPort)\b"
+            # #12204: NSURLSession and NSURLConnection are plain HTTP, io's (ruling 2026-12-29); their WebSocket forms are below
+            r"\b(NSXPCConnection|NSTask|NSPipe|NSMachPort)\b"
             # #12170: XPC, message ports and Mach, a pipe's writing end, sockets and forks, a foreign symbol, script in a web view
             r"|\bNSXPCListener\b|\b(?:synchronousRemote|remote)ObjectProxy(?:WithErrorHandler\b|(?=[ \t]*\]))|\bxpc_(?:connection|session)_(?:create|send)\w{0,40}[ \t]*\("
-            r"|\bCFMessagePort(?:SendRequest|Create\w{1,10})[ \t]*\(|\bmach_msg(?:_overwrite|_send)?[ \t]*\(|\bfileHandleForWriting[ \t]+write"
+            r"|\bCFMessagePort(?:SendRequest|Create\w{1,10})[ \t]*\(|\bmach_msg(?:_overwrite|_send)?[ \t]*\(|\bfileHandleForWriting\]?[ \t]+write"
             r"|(?<![.>\w])(?:fork|pipe|shmget|shmat|socketpair|socket|bind|listen|accept|sendto|sendmsg|recvfrom|recvmsg|dlsym|mkfifo)[ \t]*\(|\bevaluateJavaScript:"
+            # #12204: C's connected sockets, spawns, loaded libraries and message queues; CF and Foundation endpoints,
+            # cross-process notifications, platform channels, peer messaging and script run by a bridge
+            r"|(?<![.>\w])(?:connect|send|recv|posix_spawnp?|popen|system(?=\()|exec(?:l|le|lp|v|ve|vp)|dlopen|shm_open|msgget|msgsnd|msgrcv"
+            r"|mq_(?:open|send|receive)|notify_post|bootstrap_look_up|nw_(?:connection|listener)_create(?:_with_port)?|nw_connection_send)[ \t]*\("
+            r"|\b(?:CFSocketCreate\w{0,30}|CFSocketConnectToAddress|CFSocketSendData|CFStreamCreatePairWithSocket\w{0,20})[ \t]*\("
+            r"|\bgetStreamsToHost\w{0,10}:|\b(?:NSPort|NSSocketPort|NSConnection|NSDistributedNotificationCenter|NSAppleScript)[ \t]+\w"
+            r"|\bCFNotificationCenterGetDarwinNotifyCenter[ \t]*\(|\bNSURLSessionWebSocketTask[ \t]+(?:alloc|new)\b|\bwebSocketTaskWith\w{1,20}:"
+            r"|\bFlutter(?:Method|Event|BasicMessage)Channel[ \t]+\w{1,40}With|\binvokeMethod:|\bsendMessage(?:Data)?:[^\n\]]{0,120}\breplyHandler:"
+            r"|\bsendData:[^\n\]]{0,120}\btoPeers:|\bMCSession[ \t]+alloc\b|\bsendMessage:[^\n\]]{0,120}\bcompletionHandler:"
+            r"|\bevaluateScript:|\bstringByEvaluatingJavaScriptFromString:|\bGCD(?:Async(?:Udp)?)Socket[ \t]+alloc\b"
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- same file-I/O reasoning as c; NSUserDefaults

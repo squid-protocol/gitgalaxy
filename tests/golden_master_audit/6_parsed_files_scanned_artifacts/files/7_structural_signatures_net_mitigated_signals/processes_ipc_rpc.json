@@ -1749,7 +1749,7 @@
       "go/core/mutex.go": 0,
       "go/core/proc.go": 0,
       "go/core/server.go": 2,
-      "go/core/syscall_linux.go": 1,
+      "go/core/syscall_linux.go": 0,
       "go/core/value.go": 0
     },
     "go/go_runtime_rand": {
@@ -2401,9 +2401,9 @@
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 0,
-      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0,
-      "javascript/node_tls_security_tests/test-tls-psk-server.js": 0,
-      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 0
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 2,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 4,
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 4
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
@@ -2411,10 +2411,10 @@
       "javascript/react/ReactFiberWorkLoop.js": 0,
       "javascript/react/ReactFlightServer.js": 0,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 0
+      "javascript/react/build.js": 1
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 0
+      "javascript/react_error_codes/extract-errors.js": 1
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
@@ -3154,7 +3154,7 @@
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 0,
       "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 0,
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 0,
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 61,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 0,
@@ -4871,9 +4871,9 @@
       "typescript/playwright/README.md": 0,
       "typescript/playwright/SECURITY.md": 0,
       "typescript/playwright/SUPPORT.md": 0,
-      "typescript/playwright/api.ts": 1,
+      "typescript/playwright/api.ts": 0,
       "typescript/playwright/bidiConnection.ts": 0,
-      "typescript/playwright/connection.ts": 3,
+      "typescript/playwright/connection.ts": 2,
       "typescript/playwright/crConnection.ts": 0,
       "typescript/playwright/dispatcher.ts": 0,
       "typescript/playwright/frames.ts": 0,
@@ -4894,7 +4894,7 @@
       "typescript/vscode/codeEditorWidget.ts": 0,
       "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 0,
-      "typescript/vscode/gulpfile.vscode.ts": 0,
+      "typescript/vscode/gulpfile.vscode.ts": 3,
       "typescript/vscode/instantiationService.ts": 0,
       "typescript/vscode/ipc.ts": 0,
       "typescript/vscode/lifecycle.ts": 0,

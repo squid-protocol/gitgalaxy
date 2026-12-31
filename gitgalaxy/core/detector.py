@@ -5759,6 +5759,32 @@ _COBOL_ENTRY_STATEMENT_RE = re.compile(r"^(?:[0-9a-zA-Z \t]{6}[ \-]?)?[ \t]*ENTR
 _ERLANG_ATTRIBUTE_END = re.compile(r"\)[ \t\r\n]*\.(?=\s|$)")
 
 
+# #10707: the base list of `class Box : Base, IThing`
+_PS_BASE_LIST = re.compile(r":\s{0,40}([A-Za-z_][\w.]*(?:[ \t]*,\s{0,40}[A-Za-z_][\w.]*){0,20})")
+# #10714: the module a command is qualified with (`lib\Get-Thing`)
+_PS_MODULE_PREFIX = re.compile(r"(?<![\\\w.$:/-])([A-Za-z_][\w.]{0,80})\\$")
+
+
+def _powershell_class_parents(stream: str, pos: int) -> list[str]:
+    while stream[pos : pos + 1] in (" ", "\t"):
+        pos += 1
+    bases = _PS_BASE_LIST.match(stream, pos)
+    return [b.strip() for b in bases.group(1).split(",")] if bases else []
+
+
+def _record_ps_modules(pattern: re.Pattern, text: str, qualifiers_seen: dict[str, list[str]]) -> None:
+    """#10714: record each callee's module qualifier; a callee also run bare keeps "" beside it."""
+    if "\\" not in text:
+        return
+    seen: dict[str, dict[str, None]] = {}
+    for m in pattern.finditer(text):
+        module = _PS_MODULE_PREFIX.search(text, max(0, m.start(1) - 90), m.start(1))
+        seen.setdefault(m.group(1), {})[module.group(1) if module else ""] = None
+    for callee, modules in seen.items():
+        if any(modules):
+            qualifiers_seen[callee] = list(modules)
+
+
 def _resolve_class_start_match(match: re.Match, groups_count: int) -> tuple[int | None, str, list[str]]:
     """Given a `class_start` regex match and its pattern's total capture-group
     count, return `(name_group_idx, name, inheritance)`.
@@ -8868,6 +8894,8 @@ class StructuralExtractor:
                     classes[-1]["inheritance"] = _solidity_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "kotlin" and not inheritance and name != "Anonymous_Class":
                     classes[-1]["inheritance"] = _kotlin_class_parents(class_safe_stream, match.end(), end_idx)
+                elif self.primary_lang_id == "powershell" and not inheritance:
+                    classes[-1]["inheritance"] = _powershell_class_parents(class_safe_stream, match.end())
                 elif self.primary_lang_id == "cpp" and name != "Anonymous_Class":
                     cpp_parents = _cpp_class_parents(class_safe_stream, match.start(), end_idx)
                     if cpp_parents:
@@ -18930,6 +18958,8 @@ class StructuralExtractor:
                                 continue
                             member_kept.add(callee)
                         raw_calls.append(callee)
+                    if self._call_lang() == "powershell":
+                        _record_ps_modules(invocation_pattern, safe_block, qualifiers_seen)
                 else:
                     raw_calls = invocation_pattern.findall(safe_block)
                     if invocation_pattern.groups > 1:

@@ -53,7 +53,7 @@
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
 #     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, SDSF's ISFIN, #4268, #10493) is an INSTREAM row: step_name, dd_name, in_proc, line,
 #     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). An unqualified SYSUT1 of PGM=IEBGENER / ICEGENER with no operand but DLM= is an INSTREAM row too (#10492), `instream` one
-#     newline-ended line per card, so a trailing blank card is kept. An unqualified in-stream data DD (or unnamed concatenation member) of any PGM= step, a utility's included, is an INSTREAM row too (#10086), `instream` card images as above; so is a call override's qualified data DD (`//STEP.INFILE DD *` of an EXEC PROC step outside a procedure; the program is the procedure step's, so the forge binds it only for an estate program). An operand that cannot change a card (DLM=, BLKSIZE=, BUFNO=, LRECL=80, RECFM=F|FB, bare or in DCB=; SYMBOLS= over a deck with no `&`) keeps the content; an unqualified data DD coded with any other (another LRECL= or RECFM=, a DCB referback, SYMBOLS= over a deck with `&`) is a row with no `instream` (not the "" of an empty deck): the DD is allocated, its body is not carried (#10086). A qualified one is not kept. A control deck outside a procedure whose DD codes SYMBOLS= and whose body holds `&` is likewise a row with no `instream`, a call override's included (it still replaces the procedure's deck),
+#     newline-ended line per card, so a trailing blank card is kept. An unqualified in-stream data DD (or unnamed concatenation member) of any PGM= step, a utility's included, is an INSTREAM row too (#10086), `instream` card images as above; so is a call override's data DD, qualified or not (`//STEP.INFILE DD *` / `//INFILE DD *` of an EXEC PROC step outside a procedure; the program is the procedure step's, so the forge binds it only for an estate program). An operand that cannot change a card (DLM=, BLKSIZE=, BUFNO=, LRECL=80, RECFM=F|FB, bare or in DCB=; SYMBOLS= over a deck with no `&`) keeps the content; an unqualified data DD coded with any other (another LRECL= or RECFM=, a DCB referback, SYMBOLS= over a deck with `&`) is a row with no `instream` (not the "" of an empty deck): the DD is allocated, its body is not carried (#10086). A qualified one is not kept. A control deck outside a procedure whose DD codes SYMBOLS= and whose body holds `&` is likewise a row with no `instream`, a call override's included (it still replaces the procedure's deck),
 #     except that a qualified (call override) one leaves a DD_STAR row: step_name, dd_name, in_proc, line (#4891). SYSTSIN's commands
 #     are also read by the runs / systsin_member channel (RUN PROGRAM).
 #   - Its own statement reader, bounded per statement: a DD with a dotted
@@ -726,8 +726,9 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
             elif (
                 deck is None
                 and dd_name  # an unnamed member of a concatenation takes the name above it
-                # a call override's target program is the procedure step's, known only to the IR: keep the deck
-                and ((step_program and "." not in name) or (not step_program and "." in name and not in_proc))
+                # a call override's target program is the procedure step's, known only to the IR: keep the deck, qualified
+                # or not (#10086: with no procstepname it is the procedure step IBM gives it, not nothing)
+                and ((step_program and "." not in name) or (not step_program and not in_proc))
             ):
                 deck = cards.get(line)  # #10086: any step's data DD (or a call override's), card images
             # #10086: a control deck IBM would substitute symbols in is not carried as written. A procedure's keeps its

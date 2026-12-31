@@ -241,6 +241,20 @@ def _ps_new_object(m: "re.Match[str]") -> str:
     return m.group(1) + ";".ljust(len(m.group(2))) + m.group(3) + (";" if m.group(4) else "")
 
 
+# #10714: `& 'Get-Thing'` / `. "Get-Thing"` runs the command the string names; only a plain name, never a path
+_PS_QUOTED_COMMAND = re.compile(r"(?<![^\s|;{(=])([&.])([ \t]+|(?<=&))(['\"])([A-Za-z_]\w*(?:-\w+)*)\3")
+# #10707: `Box() : base(1)` runs the base class's constructor
+_PS_BASE_CTOR = re.compile(r"\)\s{0,40}:\s{0,40}base[ \t]*\(", re.I)
+
+
+def _ps_calls_pre_shield(text: str) -> str:
+    """`_calls_out_pre_shield`: unquote a command name run by `&` or `.` before the literal shield blanks it, then
+    expose the subexpressions. Same length."""
+    if "'" in text or '"' in text:
+        text = _PS_QUOTED_COMMAND.sub(lambda m: f"{m[1]}{m[2]} {m[4]} ", text)
+    return _ps_expose_subexpressions(text)
+
+
 def _ps_blank_non_calls(text: str) -> str:
     """`_calls_out_rewrite`: blank `enum { ... }` bodies and `[Parameter(...)]` attribute args, and put the class a
     `[Box]::new(` or `New-Object Box` constructs at command position."""
@@ -250,6 +264,8 @@ def _ps_blank_non_calls(text: str) -> str:
         text = _PS_ATTR_BLOCK.sub(_blank_preserving_newlines, text)
     if "::" in text:
         text = _PS_STATIC_NEW.sub(_ps_static_new, text)
+    if ":" in text:
+        text = _PS_BASE_CTOR.sub(lambda m: m[0].lower(), text)
     if "-object" in text.lower():
         text = _PS_NEW_OBJECT.sub(_ps_new_object, text)
     return text
@@ -258,8 +274,11 @@ def _ps_blank_non_calls(text: str) -> str:
 _PS_CALLS_OUT = re.compile(
     r"(?:"
     r"(?:(?<!\.)\.|::)(?=[" + ID_START + r"][" + ID_CONTINUE + r"]*(?:\[[^\]\n]{1,120}\])?[ \t]*\()"
+    r"|\)\s{0,40}:\s{0,40}(?=base[ \t]*\()"
     r"|(?:^[ \t]*|(?:[|;{&]|&&|\|\||(?<![=!<>])=|\$\(|@\(|\()[ \t]*|\b(?:return|throw|else)\b[ \t]+)"
+    r"(?:\.[ \t]+)?"  # #10714: `. Get-Thing` dot-invokes the command
     r"(?:(?:global|script|local|private):)?"
+    r"(?:[A-Za-z_][\w.]{0,80}\\(?=[A-Za-z]\w*-))?"  # #10714: `Module\Verb-Noun`; the detector records the module
     r"(?=["
     + ID_START
     + r"]["
@@ -331,7 +350,7 @@ DEFINITION: dict[str, Any] = {
     "rules": {
         # Epic #3264: PowerShell commands (statement/pipeline/RHS/subexpression) + .NET method/static calls
         "calls_out": _PS_CALLS_OUT,
-        "_calls_out_pre_shield": _ps_expose_subexpressions,
+        "_calls_out_pre_shield": _ps_calls_pre_shield,
         "_calls_out_rewrite": _ps_blank_non_calls,
         "_calls_out_ignore": frozenset(
             {
@@ -472,7 +491,10 @@ DEFINITION: dict[str, Any] = {
             + r"]*)(?=\s*\()"
             r"|^[ \t]*(?:(?:hidden|static)\s+)*(?!(?:if|elseif|switch|while|for|foreach|until|trap|catch|param)\b)"
             # `)\s*\{`: was `\s*[ \t\n]*`, quadratic (#3641)
-            r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)\s*\((?:[^()]|\([^()]*\))*\)\s*\{",
+            r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)\s*\((?:[^()]|\([^()]*\))*\)"
+            # #10707: a constructor's `: base(...)` sits between its parameters and its body
+            r"(?:\s{0,40}:\s{0,40}base[ \t]*\((?:[^()]|\([^()]*\)){0,400}\))?"
+            r"\s*\{",
             re.I | re.M,
         ),
         # class_start: Object / Entity Declarations. Defines OO boundaries (Classes and Enums).

@@ -29,6 +29,7 @@ from .python import (
     _PY_RAW_SUPPRESSIONS,
     _PY_RISK,
     _PY_TEST_SKIPS,
+    PY_IPC_BRIDGES,
 )
 
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
@@ -40,6 +41,10 @@ _ITEM = r"(?:" + _TARGET + r"|" + _WRAPPED + r")"
 _UNPACK_LVALUE = (
     r"(?:" + _ITEM + r"(?:[ \t]*,[ \t]*" + _ITEM + r"){1,40}(?:[ \t]*,)?|" + _WRAPPED + r"|" + _ITEM + r"[ \t]*,)"
 )
+
+# #11125: a statement may follow a one-line compound header (`else: total = 0`, `with lock: n += 1`). The header
+# runs to its first `:`, so one that holds a colon itself (`if x[1:]:`) is not read.
+_HEADER = r"(?:(?:try|else|finally|except|(?:if|elif|while|with|for|except)\b[^:\n]{1,200}):[ \t]*)?"
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -234,10 +239,12 @@ DEFINITION: dict[str, Any] = {
             #     read as a mutation.
             # #9596: an augmented assignment (`x += 1`, `d[k] |= v`, `x **= 2`, no-space `x+=1`) rewrites existing state
             # too. Only `=` needs the space anchor (kwarg `x=1`); an operator-prefixed `=` is never a kwarg.
-            r"(?:^|;)[ \t]*(?:"
+            r"(?:^|;)[ \t]*"
+            + _HEADER
+            + r"(?:"
             + _UNPACK_LVALUE
             + r"[ \t]+=|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
-            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?(?<!\bos)\.(?:append|extend|update|pop|remove|insert|clear)\s*\("
+            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?(?<!\bos)\.(?:append|appendleft|extend|update|setdefault|pop|popleft|popitem|remove|discard|add|insert|clear|sort|reverse)\s*\("
             r"|\bdel[ \t]+[\w.]{1,100}[ \t]*\["  # #12170: python twin
             r"|\.value\s*\(\s*[^)\s]|\.(?:on|off|high|low|toggle)\s*\(\s*\)",
             re.M,
@@ -480,7 +487,14 @@ DEFINITION: dict[str, Any] = {
         # #2898: the peripheral handles (machine.Pin/I2C/UART, network.WLAN, busio.I2C)
         # removed -- io's tokens (its rule already counts them). A socket is the one
         # genuine process/host boundary this dialect has.
-        "ipc_rpc_bridges": re.compile(r"\busocket\.socket\b"),
+        "ipc_rpc_bridges": re.compile(
+            PY_IPC_BRIDGES
+            # #12204: MicroPython / CircuitPython sockets and pools, uasyncio streams, ffi, ESP-NOW peers and websockets
+            + r"|\busocket\.socket\b|\bsocketpool\.SocketPool[ \t]*\(|\bpool\.socket[ \t]*\("
+            r"|\buasyncio\.(?:open_connection|start_server)[ \t]*\(|\bffi\.(?:open|func)[ \t]*\("
+            r"|\b(?:aio)?espnow\.(?:AIO)?ESPNow[ \t]*\(|\b(?:espnow|esp_now|enow)\.a?send[ \t]*\("
+            r"|\buwebsockets\.(?:client\.)?connect[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. same surface
         # as python: stdlib winreg exists but crucible incidence is 0; host
         # config is otherwise file I/O or subprocess (their owners').

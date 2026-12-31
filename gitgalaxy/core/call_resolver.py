@@ -86,7 +86,7 @@ from gitgalaxy.core.python_outside_receivers import (
     outside_names,
     repo_module_names,
 )
-from gitgalaxy.core.receiver_types import ZIG_MADE_PREFIX, ZIG_TYPE_PREFIX
+from gitgalaxy.core.receiver_types import ZIG_FILE_PREFIX, ZIG_MADE_PREFIX, ZIG_TYPE_PREFIX
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
@@ -1716,7 +1716,7 @@ def _run_included_hooks(
         parents[(group, "+" + module)] = {**prepended, **mixed}
 
 
-_PARENT_CTOR_WORDS = {"csharp": "base"}
+_PARENT_CTOR_WORDS = {"csharp": "base", "powershell": "base"}
 _CSHARP_INTERFACE_NAME = re.compile(r"I[A-Z][a-z]")
 
 
@@ -1730,7 +1730,7 @@ def _expand_super_ctor(
 ) -> None:
     """#3772: a constructor's `super(...)` becomes a call to its in-repo superclass's constructor.
 
-    C#'s word is `base` (#12187). The detector keeps the word (with its argument counts) only in a
+    C#'s and PowerShell's word is `base` (#12187, #10707). The detector keeps the word (with its argument counts) only in a
     constructor; here it is replaced by the direct parent classes the scan knows. A parent outside the repo
     (`Exception`) leaves no call. The counts move to the parent name for overload choice.
     """
@@ -1745,7 +1745,8 @@ def _expand_super_ctor(
     known = [
         p
         for p in named
-        if _is_class(index, group, p, lang) and not (lang == "csharp" and _CSHARP_INTERFACE_NAME.match(p))
+        if _is_class(index, group, p, lang)
+        and not (lang in ("csharp", "powershell") and _CSHARP_INTERFACE_NAME.match(p))
     ]
     # #12187: `X<T, K> : X<T>` beside `X<T> : Y` merges both base lists under one name: no guess
     if lang == "csharp" and len(known) > 1 and any(_key(p, lang) == okey for p in known):
@@ -3525,6 +3526,22 @@ def _in_test_dir(path: str) -> bool:
     return any(seg in _TEST_DIRS for seg in path.lower().split("/")[:-1])
 
 
+def _ps_module_function(bucket: "_Bucket | None", module: str) -> "_Definition | None":
+    """#10714: the one function of this name in the module: its file (`lib.psm1`) or a folder above it."""
+    wanted = module.lower()
+    held = [
+        d
+        for d in (bucket.defs if bucket else [])
+        if d.kind != "class" and not d.owner_key and wanted in _ps_module_names(d.path)
+    ]
+    return held[0] if len(held) == 1 else None
+
+
+def _ps_module_names(path: str) -> set[str]:
+    *folders, file = path.replace("\\", "/").lower().split("/")
+    return {*folders, file.rsplit(".", 1)[0]}
+
+
 def _resolve_one(
     bucket: _Bucket | None,
     caller: _File,
@@ -4498,6 +4515,7 @@ def _unit_ends(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], int]
         for f in parsed_files
         if str(f.get("lang_id", "")).lower() in ("javascript", "typescript", "zig")
         for u in f.get("functions", []) or []
+        if u.get("name") != "__global_context__"  # the whole file, not a unit inside it
     }
 
 
@@ -4556,7 +4574,20 @@ def _zig_typed_member(
 
     `p: *Parser` under `const Parser = @import("Parser.zig");` is that file's struct: its methods are the file's
     top-level functions. `const IntBox = Box(i32);` is what the type function `Box` builds (see `_zig_type_member`).
+    #10711: `self: *Motor` under `const Motor = @This();` is this file's own struct.
     """
+    if receiver_types.get(ZIG_FILE_PREFIX + q) and member is not None:
+        # not a method of a struct a function of the file builds, which has no owning class either
+        spans = [(line, end) for (path, line), end in unit_ends.items() if path == caller.path]
+        own = [
+            d
+            for d in member.all.defs
+            if d.path == caller.path
+            and d.owner_key is None
+            and d.kind == "function"
+            and not any(line < d.line <= end for line, end in spans)
+        ]
+        return own[0] if len(own) == 1 else None
     made = receiver_types.get(ZIG_MADE_PREFIX + q)
     if made:
         found = _zig_type_member(
@@ -4850,7 +4881,11 @@ def resolve_calls(
             # resolves by the same ladder (it names a unit the same way) but is
             # its own `kind`: it never counts toward the call-resolution rates.
             word = _PARENT_CTOR_WORDS.get(lang, "super")
-            if lang in OVERLOAD_LANGS and lang != "kotlin" and word in (func.get("calls_out_to") or []):
+            if (
+                (lang in OVERLOAD_LANGS or lang == "powershell")
+                and lang != "kotlin"
+                and word in (func.get("calls_out_to") or [])
+            ):
                 _expand_super_ctor(func, index, parents, group, lang, file_parents)
             proven: dict[str, Target] = {}
             if lang == "fortran":
@@ -5463,6 +5498,11 @@ def resolve_calls(
 
                         if (imported_bare := _js_imported_bare(_named, _caller, _callee)) is not None:
                             return imported_bare[0], imported_bare[1], q
+                    if _lang == "powershell" and q is not None:
+                        if q:  # #10714: `Module\Name` reaches only that module's function
+                            named = _ps_module_function(_bucket, q)
+                            return ("qualified", named, q) if named else ("none", None, q)
+                        q = None  # "" = the same name also run bare in this unit
                     written_q = _swift_aliases.get(q, q) if q else q
                     st, d = _resolve_one(
                         _bucket, _caller, _lineage, written_q, cache, _typed, _typed_scope, _qual_lineage, external_base

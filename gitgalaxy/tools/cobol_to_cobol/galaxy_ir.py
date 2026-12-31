@@ -5652,17 +5652,19 @@ class GalaxyIR:
                             for deck in decks:
                                 if (deck.step_name or "").upper() != (ps.step_name or "").upper():
                                     continue
-                                at = next((i for i, x in enumerate(rows_) if x["dd"] == deck.dd_name), None)
-                                kind = None if at is None else rows_[at].get("kind")
+                                pos = next((i for i, x in enumerate(rows_) if x["dd"] == deck.dd_name), None)
+                                if pos is None:
+                                    continue
+                                kind = rows_[pos].get("kind")
                                 if deck.kind == "INSTREAM" and kind in (
                                     "DUMMY",
                                     "SYSOUT",
                                 ):  # `job_sysin` lists the deck
-                                    del rows_[at]
+                                    del rows_[pos]
                                 elif deck.kind == "DD_STAR" and kind in ("DUMMY", "SYSOUT", "TEMP"):  # no body kept
                                     gone = ("sysout", "output_refs", "output_unresolved", "intrdr")
-                                    refused = {k: v for k, v in rows_[at].items() if k not in gone}
-                                    rows_[at] = {**refused, "kind": "UNCARRIED", "line": deck.line}
+                                    refused = {k: v for k, v in rows_[pos].items() if k not in gone}
+                                    rows_[pos] = {**refused, "kind": "UNCARRIED", "line": deck.line}
                             out += overlaid(
                                 rows_,
                                 job_stream(

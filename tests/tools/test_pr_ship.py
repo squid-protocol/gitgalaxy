@@ -170,9 +170,11 @@ def _checks(failed=(), pending=(), passed=("det",)):
 
 
 def test_an_owed_prs_golden_checks_are_red_on_purpose_and_no_other_is():
-    golden = ["crucible-audit (full-precision)", "shard 2 (1675695 LOC)"]
+    # as pr_check names a red check: with its conclusion (#12643)
+    golden = ["crucible-audit (full-precision) (failure)", "shard 2 (1675695 LOC) (failure)"]
     code, text = ship.verdict(_checks(golden, ["ci-gate"]), owed=True)
     assert code == 0 and "2 golden check(s) wait" in text
     assert ship.verdict(_checks(golden, ["ci-gate"]))[0] == 1
-    assert ship.verdict(_checks([*golden, "full-suite"]), owed=True)[0] == 1
+    assert ship.verdict(_checks([*golden, "full-suite (failure)"]), owed=True)[0] == 1
+    assert ship.verdict(_checks(["crucible-audit (full-precision) (timed_out)"]), owed=True)[0] == 1
     assert ship.verdict(_checks(golden, ["full-suite"]), owed=True)[0] is None

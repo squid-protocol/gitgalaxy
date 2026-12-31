@@ -168,7 +168,7 @@
     "nim/nim_stdlib": {
       "nim/nim_stdlib/asyncfile.nim": "8 instances",
       "nim/nim_stdlib/asyncfutures.nim": "2 instances",
-      "nim/nim_stdlib/asynchttpserver.nim": "14 instances",
+      "nim/nim_stdlib/asynchttpserver.nim": "16 instances",
       "nim/nim_stdlib/asyncmacro.nim": "8 instances",
       "nim/nim_stdlib/asyncnet.nim": "19 instances",
       "nim/nim_stdlib/asyncstreams.nim": "1 instances"

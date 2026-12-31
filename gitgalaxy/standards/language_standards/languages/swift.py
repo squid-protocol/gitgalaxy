@@ -664,7 +664,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bString\s*\((?![ \t\n]*(?:format|repeating|localized|contentsOf|contentsOfFile):)"
             # #12203: the cast functions, collection conversions and a raw value to its enum (a literal builds a constant)
             r"|\b(?:unsafeBitCast|unsafeDowncast|numericCast)[ \t]*\("
-            r"|(?<![\w.])(?:Array|ContiguousArray|Set)[ \t]*(?:<[^()\n]{0,60}>)?[ \t]*\("
+            r"|(?<![\w.])(?:Array|ContiguousArray|Set)[ \t]*(?:<[^()\n]{0,60}>[ \t]*)?\("
             r"[ \t]*(?![ \t\n)]|(?:repeating|arrayLiteral|minimumCapacity|unsafeUninitializedCapacity):)"
             r"|(?<![\w.])Dictionary[ \t]*\([ \t]*uniqueKeysWithValues:"
             r"|\b[A-Z]\w{0,80}\??[ \t]*\([ \t]*rawValue:(?![ \t]*[\d\"])"

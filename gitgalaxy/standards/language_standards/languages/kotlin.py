@@ -702,11 +702,11 @@ DEFINITION: dict[str, Any] = {
             r"|(?:Boolean|Char|Short|Int|Long|Float|Double|UByte|UShort|UInt|ULong)Array"
             r"|(?:Mutable|Hash)?(?:List|Set|Map)|Sorted(?:Set|Map))\b"
             # #12203: text to an enum
-            r"|(?<![\w.])enumValueOf(?:[ \t]*<[^<>\n]{0,80}>)?[ \t]*\("
+            r"|(?<![\w.])enumValueOf[ \t]*(?:<[^<>\n]{0,80}>[ \t]*)?\("
             r"|\b[A-Z]\w{0,80}\.valueOf[ \t]*\("
             # #12203: a collection copy constructor: an argument that is not a capacity or a comparator
             r"|(?<![\w.])(?<!class )(?:ArrayList|LinkedList|ArrayDeque|HashSet|LinkedHashSet|TreeSet|HashMap|LinkedHashMap"
-            r"|TreeMap|ConcurrentHashMap|CopyOnWriteArrayList)[ \t]*(?:<[^()\n]{0,80}>)?[ \t]*\([ \t]*(?![ \t\d){\n])"
+            r"|TreeMap|ConcurrentHashMap|CopyOnWriteArrayList)[ \t]*(?:<[^()\n]{0,80}>[ \t]*)?\([ \t]*(?![ \t\d){\n])"
             r"(?![\w.]{0,60}(?:[sS]ize|[cC]apacity|[cC]ount|[cC]omparator)\b|compare)"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![sS]tream)(?<!\bbaos)(?<!\bbos)(?<!\bout)(?<!\bos)(?<!utput)(?<!uffer)(?<!Writer)(?<!Array)(?<![uU][uU][iI][dD])(?<![cC]hannel)(?<![cC]hannel\(\))(?<!Stream\(\))(?<!\bbody)(?<!\bbody\?)(?<!\bit)(?<!\bthis)\.toByteArray\(\)(?![ \t]*[:={])|\.toByteArray\([ \t]*"

@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-trnrpt": {
-      "case": "c2904a2e2645a2c9",
+      "case": "f0089c7f8ac7fb32",
       "java": "829c9a98438a0077",
       "shared": [
         "carddemo-batch"

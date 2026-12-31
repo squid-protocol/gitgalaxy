@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-intcalc": {
-      "case": "43b80afe64853102",
+      "case": "eff162949917ef2f",
       "java": "7ad6a20283cfdc46",
       "shared": [
         "carddemo-batch"

@@ -328,7 +328,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 
 ### Input-generation blockers (highest value first)
 
-1. Provide DDL or sample rows for the Db2 tables (generated rows cover only some programs): 66 input(s) in carddemo-copaus1c, carddemo-copaus2c, carddemo-cotrtlic, carddemo-cotrtupc, cbsa-acctctrl, cbsa-bnk1cac, cbsa-bnk1cca, cbsa-bnk1ccs, cbsa-bnk1cra, cbsa-bnk1dac, cbsa-bnk1dcs, cbsa-bnk1tfn, cbsa-bnk1uac, cbsa-custctrl, cbsa-dbcrfun, cbsa-delacc, cbsa-inqacc, cbsa-inqacccu, cbsa-updacc, cbsa-xfrfun, genapp-lgacdb02, genapp-lgacus01, genapp-lgapdb01, genapp-lgdpdb01-generated, genapp-lgdpol01-generated, genapp-lgicdb01, genapp-lgicus01, genapp-lgipdb01, genapp-lgipol01, genapp-lgtestc1, genapp-lgtestp1, genapp-lgtestp2, genapp-lgtestp3, genapp-lgtestp4, genapp-lgucdb01-generated, genapp-lgucus01-generated, genapp-lgupdb01, genapp-lgupol01, health-hcapdb01, health-hcapdb02, health-hcatdb01, health-hcavdb01, health-hcimdb01, health-hcipdb01, health-hcitdb01, health-hcivdb01, health-hcm1bi01, health-hcm1pl01, health-hcmaba01, health-hcmadb01, health-hcmadb02, health-hcmapl01, health-hcmrestw, health-hcp1ba01, health-hcp1bi01, health-hcp1bu01, health-hcp1pl01, health-hcprestw, health-hct1ba01, health-hct1bi01, health-hct1pl01, health-hctrestw, health-hcv1ba01, health-hcv1bi01, health-hcv1pl01, mortgage-cmort. Holds back 1343 tests across 71 programs.
+1. Provide DDL or sample rows for the Db2 tables (generated rows cover only some programs): 66 input(s) in carddemo-copaus1c, carddemo-copaus2c, carddemo-cotrtlic, carddemo-cotrtupc, cbsa-acctctrl, cbsa-bnk1cac, cbsa-bnk1cca, cbsa-bnk1ccs, cbsa-bnk1cra, cbsa-bnk1dac, cbsa-bnk1dcs, cbsa-bnk1tfn, cbsa-bnk1uac, cbsa-custctrl, cbsa-dbcrfun, cbsa-delacc, cbsa-inqacc, cbsa-inqacccu, cbsa-updacc, cbsa-xfrfun, genapp-lgacdb02, genapp-lgacus01, genapp-lgapdb01, genapp-lgdpdb01-generated, genapp-lgdpol01-generated, genapp-lgicdb01, genapp-lgicus01, genapp-lgipdb01, genapp-lgipol01, genapp-lgtestc1, genapp-lgtestp1, genapp-lgtestp2, genapp-lgtestp3, genapp-lgtestp4, genapp-lgucdb01-generated, genapp-lgucus01-generated, genapp-lgupdb01, genapp-lgupol01, health-hcapdb01, health-hcapdb02, health-hcatdb01, health-hcavdb01, health-hcimdb01, health-hcipdb01, health-hcitdb01, health-hcivdb01, health-hcm1bi01, health-hcm1pl01, health-hcmaba01, health-hcmadb01, health-hcmadb02, health-hcmapl01, health-hcmrestw, health-hcp1ba01, health-hcp1bi01, health-hcp1bu01, health-hcp1pl01, health-hcprestw, health-hct1ba01, health-hct1bi01, health-hct1pl01, health-hctrestw, health-hcv1ba01, health-hcv1bi01, health-hcv1pl01, mortgage-cmort. Holds back 1344 tests across 71 programs.
    - carddemo-copaus1c: case input
    - carddemo-copaus2c: case input
    - carddemo-cotrtlic: case input
@@ -399,7 +399,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
    - carddemo-copaua0c: case input
    - carddemo-copaus0c: case input
    - carddemo-copaus1c: case input
-3. Add an MQ queue model for the input messages (no generated MQ inputs yet): 3 input(s) in carddemo-coacct01, carddemo-codate01, carddemo-copaua0c. Holds back 88 tests across 3 programs.
+3. Add an MQ queue model for the input messages (no generated MQ inputs yet): 3 input(s) in carddemo-coacct01, carddemo-codate01, carddemo-copaua0c. Holds back 90 tests across 3 programs.
    - carddemo-coacct01: case input
    - carddemo-codate01: case input
    - carddemo-copaua0c: case input
@@ -414,15 +414,15 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-cardfile | `CARDFILE` | 1 | proven | 0/0/0 | - |
 | carddemo-job-cbpaup0j | `CBPAUP0J` | 1 | proven | 0/0/0 | - |
 | carddemo-job-creastmt-forged | `CREASTMT` | 4 | proven | 0/0/2 | - |
-| carddemo-job-creastmt-padded | `CREASTMT` | 3 | proven | 0/0/2 | - |
-| carddemo-job-creastmt | `CREASTMT` | 3 | proven | 0/0/2 | - |
+| carddemo-job-creastmt-padded | `CREASTMT` | 4 | proven | 0/0/2 | - |
+| carddemo-job-creastmt | `CREASTMT` | 4 | proven | 0/0/2 | - |
 | carddemo-job-custfile | `CUSTFILE` | 1 | proven | 0/0/0 | - |
 | carddemo-job-defgdgd | `DEFGDGD` | 1 | proven | 0/0/0 | - |
 | carddemo-job-discgrp | `DISCGRP` | 1 | proven | 0/0/0 | - |
 | carddemo-job-dusrsecj | `DUSRSECJ` | 1 | proven | 0/0/0 | - |
 | carddemo-job-esdsrrds | `ESDSRRDS` | 1 | proven | 0/0/0 | - |
 | carddemo-job-ftpjcls | `FTPJCLS` | 1 | assumed | 0/0/0 | - |
-| carddemo-job-intcalc-combtran-gdg | `INTCALC` | 2 | proven | 0/0/2 | - |
+| carddemo-job-intcalc-combtran-gdg | `INTCALC` | 3 | proven | 0/0/3 | - |
 | carddemo-job-intrdrj1 | `INTRDRJ1` | 2 | proven | 0/0/1 | - |
 | carddemo-job-intrdrj2 | `INTRDRJ2` | 1 | proven | 0/0/0 | - |
 | carddemo-job-loadpadb | `LOADPADB` | 1 | proven | 0/0/0 | - |
@@ -452,7 +452,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-unldgsam | `UNLDGSAM` | 1 | proven | 0/0/0 | - |
 | carddemo-job-unldpadb | `UNLDPADB` | 1 | proven | 0/0/0 | - |
 | carddemo-job-xreffile | `XREFFILE` | 1 | proven | 0/0/0 | - |
-| carddemo-nightly | `POSTTRAN` | 9 | assumed | 0/2/11 | - |
+| carddemo-nightly | `POSTTRAN` | 10 | assumed | 0/2/11 | - |
 | cbsa-job-bankdata | `BANKDATA` | 3 | proven | 0/0/1 | - |
 | cbsa-job-btchsql | `BTCHSQL` | 1 | assumed | 0/0/0 | - |
 | cbsa-job-s4-accounts | `S4-ACCOUNTS` | 5 | assumed | 0/0/3 | - |

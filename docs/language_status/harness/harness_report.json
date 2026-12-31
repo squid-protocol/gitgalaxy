@@ -99,7 +99,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 20
+   "tests": 22
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -108,7 +108,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 308
+   "tests": 321
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -117,7 +117,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 43
+   "tests": 44
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -144,7 +144,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 77
+   "tests": 78
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -522,7 +522,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 44
+   "tests": 45
   },
   {
    "corpus": "cics-genapp",
@@ -1642,7 +1642,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 308
+   "tests": 321
   },
   "carddemo-acctview": {
    "generated": [],
@@ -1653,7 +1653,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 43
+   "tests": 44
   },
   "carddemo-adminmenu": {
    "generated": [],
@@ -1680,7 +1680,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 77
+   "tests": 78
   },
   "carddemo-cardupdate": {
    "generated": [],
@@ -1717,7 +1717,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 20,
+   "tests": 22,
    "non_vsam": [
     "mq"
    ]
@@ -2161,7 +2161,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 44,
+   "tests": 45,
    "non_vsam": [
     "db2"
    ]
@@ -3459,7 +3459,7 @@
     "src/base/cobol_src/XFRFUN.cbl",
     "zBuilder/MortgageApplication/cobol/epscmort.cbl"
    ],
-   "tests_held": 1343
+   "tests_held": 1344
   },
   {
    "cause": "ims",
@@ -3499,7 +3499,7 @@
     "app/app-vsam-mq/cbl/COACCT01.cbl",
     "app/app-vsam-mq/cbl/CODATE01.cbl"
    ],
-   "tests_held": 88
+   "tests_held": 90
   }
  ],
  "jobs": {
@@ -3574,8 +3574,8 @@
     "coverage": {
      "steps_measured": 2,
      "paragraphs": {
-      "covered": 26,
-      "live": 26,
+      "covered": 28,
+      "live": 28,
       "pct": 100.0
      },
      "branches": {
@@ -3589,7 +3589,7 @@
     "case": "carddemo-job-creastmt-padded",
     "corpus": "aws-mainframe-modernization-carddemo",
     "job": "CREASTMT",
-    "steps": 3,
+    "steps": 4,
     "status": "proven",
     "inputs": {
      "generated": 0,
@@ -3599,8 +3599,8 @@
     "coverage": {
      "steps_measured": 2,
      "paragraphs": {
-      "covered": 26,
-      "live": 26,
+      "covered": 28,
+      "live": 28,
       "pct": 100.0
      },
      "branches": {
@@ -3614,7 +3614,7 @@
     "case": "carddemo-job-creastmt",
     "corpus": "aws-mainframe-modernization-carddemo",
     "job": "CREASTMT",
-    "steps": 3,
+    "steps": 4,
     "status": "proven",
     "inputs": {
      "generated": 0,
@@ -3624,8 +3624,8 @@
     "coverage": {
      "steps_measured": 2,
      "paragraphs": {
-      "covered": 26,
-      "live": 26,
+      "covered": 28,
+      "live": 28,
       "pct": 100.0
      },
      "branches": {
@@ -3711,12 +3711,12 @@
     "case": "carddemo-job-intcalc-combtran-gdg",
     "corpus": "aws-mainframe-modernization-carddemo",
     "job": "INTCALC",
-    "steps": 2,
+    "steps": 3,
     "status": "proven",
     "inputs": {
      "generated": 0,
      "shipped": 0,
-     "fed": 2
+     "fed": 3
     },
     "coverage": {
      "steps_measured": 2,
@@ -3894,8 +3894,8 @@
     "coverage": {
      "steps_measured": 1,
      "paragraphs": {
-      "covered": 1,
-      "live": 1,
+      "covered": 4,
+      "live": 4,
       "pct": 100.0
      },
      "branches": {
@@ -4081,13 +4081,13 @@
     "coverage": {
      "steps_measured": 12,
      "paragraphs": {
-      "covered": 164,
-      "live": 164,
+      "covered": 168,
+      "live": 168,
       "pct": 100.0
      },
      "branches": {
-      "covered": 523,
-      "total": 542,
+      "covered": 527,
+      "total": 546,
       "pct": 96.5
      }
     }
@@ -4118,14 +4118,14 @@
     "coverage": {
      "steps_measured": 1,
      "paragraphs": {
-      "covered": 1,
-      "live": 1,
+      "covered": 3,
+      "live": 3,
       "pct": 100.0
      },
      "branches": {
-      "covered": 0,
-      "total": 0,
-      "pct": null
+      "covered": 2,
+      "total": 2,
+      "pct": 100.0
      }
     }
    },
@@ -4191,13 +4191,13 @@
     "coverage": {
      "steps_measured": 2,
      "paragraphs": {
-      "covered": 27,
-      "live": 27,
+      "covered": 29,
+      "live": 29,
       "pct": 100.0
      },
      "branches": {
-      "covered": 81,
-      "total": 82,
+      "covered": 83,
+      "total": 84,
       "pct": 98.8
      }
     }
@@ -4266,7 +4266,7 @@
     "case": "carddemo-nightly",
     "corpus": "aws-mainframe-modernization-carddemo",
     "job": "POSTTRAN",
-    "steps": 9,
+    "steps": 10,
     "status": "assumed",
     "inputs": {
      "generated": 0,
@@ -4276,8 +4276,8 @@
     "coverage": {
      "steps_measured": 5,
      "paragraphs": {
-      "covered": 75,
-      "live": 75,
+      "covered": 77,
+      "live": 77,
       "pct": 100.0
      },
      "branches": {

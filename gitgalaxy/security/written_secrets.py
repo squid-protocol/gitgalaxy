@@ -48,7 +48,7 @@ _FILE = re.compile(
     re.I,
 )
 _REFERENCE = re.compile(
-    r"\A[a-z]{2,}(?:-(?:[a-z]{2,}|v?\d{1,2}))+\Z"
+    r"\A[a-z]{2,}(?:-(?:[a-z]{2,}|v?\d{1,4}))+\Z"
 )  # `stripe-v3`, `billing-db-2`: a name, not a secret
 _UUID = re.compile(r"\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\Z", re.I)
 _TRIM = "\"'`\u201c\u201d\u2018\u2019*_.,;:!?)]}>|"
@@ -154,6 +154,10 @@ _NEXT_SENTENCE = re.compile(
 )
 _DIRECT = re.compile(rf"(?<![\w-]){_WORD}\s?[:=]\s?(?P<v>[^\s\"'`,;]{{4,80}}?)(?=[.,;\"'`)]{{0,3}}(?:\s|\Z))", re.I)
 # `ask Dave for the login, or just use tangerine77`, `the gateway secret should come from env, for now it's gw-Satsuma-6620`
+_IS = re.compile(
+    rf"(?<![\w-]){_WORD}(?:\s(?:is|was)(?:\s\w{{2,10}}ly|\snow|\sstill|\salways)?|\s?it'?s|,?\sit\sis)\s{_OPEN}(?P<v>[a-z]+(?:[-_][a-z]+)*[-_]?\d{{1,4}})(?![\w-])",
+    re.I,
+)
 _LATER = re.compile(
     rf"(?<![\w-])(?:{_WORD}|log[ -]?in|secret|creds?|credentials?|api\skey|token)(?![\w-])[^.;\n]{{0,60}}?\b(?:use|try|for\snow|currently|hard-?coded|same\sas)\b"
     rf"(?:\s(?:it'?s|is|to|as|\w{{3,12}}\s(?=\()))?\s\(?{_OPEN}{_V}",
@@ -193,7 +197,7 @@ _PRODUCT_KEY = re.compile(
 _PASSWORD_HEAD = re.compile(r"\W*(?:\w{1,20}\s)?(?:pass(?:word|wd)?|pw|pwd|secret|credentials?)\W*", re.I)
 # A plain word only where nothing else can stand: `password: sunflower` at the end of a line or of the text.
 _PLAIN = re.compile(
-    r"(?<![\w.$-])(?:[A-Za-z0-9_.]{0,30}[_.])?(?:password|passwd|passphrase|pwd|pw|pgpassword|db_?pass)\s{0,2}(?:=\s{0,2}|:\s{1,3})"
+    r"(?<![\w.$-])(?:[A-Za-z0-9_.]{0,30}[_.])?(?:password|passwd|passphrase|pwd|pw|pgpassword|db_?pass)\s{0,2}(?:=\s{0,2}|:\s{1,3}|\s-\s)"
     r"(?P<v>[A-Za-z]{6,40})(?=[ \t]*(?:\"\"\"|'''|\*/|\r?\n|\Z)|\s(?:before|and|then|psql|to\sa|\S*sql)\b)",
     re.I,
 )
@@ -518,6 +522,72 @@ _NEEDS_WORD = (
 )
 
 
+# People word it in more ways than any list holds. So near a credential word, every word that reads as a password is one.
+_CREDENTIAL_WORD = re.compile(
+    rf"(?<![\w-])(?:{_WORD}|creds?|credentials?|log[ -]?(?:in|on)|logons?|sign[ -]?(?:on|in)|secret|ssh|telnet|ftp|vpn|firecall)(?![\w-])",
+    re.I,
+)
+_PROSE_WORD = re.compile(r"(?<!<)[^\s,;\"'`|/<>]{5,80}")
+# What stands near a credential word and only looks like a password: an anchor, a host and port, an archive, a cipher, a hash,
+# the name of a type.
+_NOT_NEAR = re.compile(
+    r"\A[#?+!_@:.*$]|&nbsp|:\d+\Z|\.(?:git|tar|t?gz|zip|bz2|xz|png|jpe?g|gif|svg|jar|war|exe|dll|so|rpm|deb|h|c|cpp|java|cob|cbl|cpy|jcl)\b"
+    r"|aes|sha-?\d|rc4|cbc|gcm|pkcs|hmac|xxh|oauth|\A(?:[0-9a-f]{7,}|[0-9A-F]{12,}|(?:[0-9a-f]{2}:){3,}[0-9a-f]{2})\Z|\.\w+\?|%[0-9A-F]{2}"
+    r"|(?-i:[A-Z][a-z]{1,20}[A-Z][a-z]{1,20}[A-Z][a-z]{1,20}\d?\w?\Z|(?:[A-Z][a-z]{1,20}\d?){4})"
+    r"|(?-i:(?:Reserved|Length|Param|Arg|Type|Value|Field|Name|Interface|User|Ex)\d?\Z)|\A\d(?:st|nd|rd|th)-|\Assh-|\A[a-z]+-\d+\.\d+\Z|(?-i:\A[a-z]{3,}@[a-z][\w.-]*\Z)|\A(?:rfc|bpo|cve|gh|pr|jira|issue)-",
+    re.I,
+)
+_LITERAL = re.compile(r"(['\"`])([^'\"`\n]{5,120})\1")
+_CREDENTIAL_CODE = re.compile(
+    r"pass(?:word|wd|phrase|code)|passwd|pwd|api_?key|(?<![a-z])p(?:ass|w)(?![a-z])|pw(?=\s|['\")\]:=,])|secret|credential|(?<![a-z])creds?(?![a-z])|basic_?auth"
+    r"|authenticat|log_?in\(|signon|logon|hmac|cipher|(?:jwt|token)\.(?:sign|verify|encode|decode)|(?:real_|mysqli?_|pg_|db_|\.)connect\(|new\s+(?:pdo|mysqli)\(",
+    re.I,
+)
+_NAMED_ONE = re.compile(
+    r"\A(?:[a-z]+[-_.:/ ])*[a-z]+\d?\Z|\A[A-Z][A-Z_]+\Z|\A[\w.-]+/[\w./-]*\Z|\A[a-z]+[A-Z]\w*[a-z]\Z"
+)
+
+
+def near_credentials(text: str) -> Iterator[str]:
+    """In a stretch of prose: the password-like words within a line or so of `password`, `login` or `credentials`."""
+    for m in _CREDENTIAL_WORD.finditer(text):
+        near = text[max(0, m.start() - 60) : m.end() + 90]
+        cut = near[: near.rfind(" ")] if m.end() + 90 < len(text) else near  # not half a word
+        for word in _PROSE_WORD.finditer(cut, 0 if m.start() < 60 else cut.find(" ") + 1):
+            if dense(value := trimmed(word.group(0))) and not _NOT_NEAR.search(value):
+                yield value
+
+
+_LONG_PLAIN_WORD = re.compile(r"(?<![\w/+=.%~?-])(?!0x|_)[A-Za-z0-9_]{16,200}(?![\w/+=.%-])")
+
+
+def random_words(text: str) -> Iterator[str]:
+    """A long word in a comment that no person would write: both cases and digits, changing back and forth."""
+    for m in _LONG_PLAIN_WORD.finditer(text):
+        value = m.group(0)
+        before = text[text.rfind("\n", 0, m.start()) + 1 : m.start()]
+        if not before.strip() and text[m.end() : m.end() + 1] in ("", "\n"):
+            continue  # a line of an encoded block
+        changes = len(re.findall(r"[0-9](?=[A-Za-z])|[A-Za-z](?=[0-9])", value))
+        if changes >= 5 and re.search("[a-z]", value) and re.search("[G-Z]", value):
+            yield value
+
+
+def literals_near_credentials(text: str) -> Iterator[str]:
+    """In code: the password-like string literals on a line that also names a credential or signs somebody in."""
+    for m in _CREDENTIAL_CODE.finditer(text):
+        start = max(text.rfind("\n", 0, m.start()) + 1, m.start() - 160)
+        end = text.find("\n", m.end())
+        for literal in _LITERAL.finditer(text, start, min(len(text) if end < 0 else end, m.end() + 200)):
+            if (
+                dense(value := literal[2])
+                and " " not in value
+                and not _NAMED_ONE.match(value)
+                and not _NOT_NEAR.search(value)
+            ):
+                yield value
+
+
 def in_prose(text: str) -> Iterator[str]:
     """The passwords in a stretch of English: a comment, a docstring, a TODO, a page of notes."""
     low = text.lower()
@@ -547,6 +617,11 @@ def in_prose(text: str) -> Iterator[str]:
             and not _CODE_WORD.match(value)
         ):
             yield value
+    yield from (
+        m["v"]
+        for m in _IS.finditer(text)
+        if len(m["v"]) >= 8 and not technical(m["v"]) and not _NOT_NEAR.search(m["v"])
+    )
     for m in _FROM_TO.finditer(text):
         yield from filter(dense, (trimmed(v) for v in (m["a"], m["b"]) if v))
     for end in ends:  # `passwords: A1xx, B2xx` and `A1xx or B2xx`
@@ -862,6 +937,16 @@ HASHES = re.compile(
     r"\$(?:2[abxy]|[156]|apr1|y|sha1)\$[^\s\"'`:]{16,}|\$argon2(?:id|i|d)\$[^\s\"'`]{20,}|pbkdf2_sha\d+\$\d+\$[^\s\"'`]{20,}|\{S?SHA(?:\d{3})?\}[0-9A-Za-z+/=]{20,}"
     r"|SCRAM-SHA-\d+\$\d+:[^\s\"'`]{40,}|(?<=:)[0-9a-f]{32}:[0-9a-f]{32}(?=:::)|(?<![\w*])\*[0-9A-F]{40}(?!\w)|(?<=:)md5[0-9a-f]{32}(?!\w)"
 )
+_KEY_FLAG = re.compile(  # `--secret-key X`, `aws configure set aws_secret_access_key X`, `proxy_set_header X-Api-Key X;`
+    r"(?:--?(?:[a-z]{1,20}-){0,3}(?:secret|api|access|private|auth|account|encryption)[-_]?key|aws_secret_access_key|x-api-key|--(?:[a-z]{1,20}-)?(?:token|secret))"
+    r"[ \t]+['\"]?((?=[^\s'\";]{0,60}\d)(?=[^\s'\";]{0,60}[A-Za-z])[0-9A-Za-z+/=_.-]{12,400})",
+    re.I,
+)
+_ONE_ARGUMENT = re.compile(
+    r"\b(?:TOTP|HOTP)\(\s*['\"]([A-Z2-7]{16,64})['\"]|\bfrom_?(?:phrase|mnemonic)\(\s*['\"]([a-z]+(?: [a-z]+){11,23})['\"]"
+    r"|['\"]([a-z]{4} [a-z]{4} [a-z]{4} [a-z]{4})['\"]",  # the last: a Google app password
+    re.I,
+)
 _SPACED = re.compile(  # Dockerfile: `ENV API_TOKEN 4c1f...`
     r"\b[A-Z][A-Z0-9_]{0,40}(?:TOKEN|SECRET|PASSWORD|API_KEY)[ \t]((?=[\w-]{0,60}\d)(?=[\w-]{0,60}[A-Za-z])[\w-]{12,200})"
     r"|\b(?i:snyk)\w{0,12}\W{1,4}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b"
@@ -946,6 +1031,10 @@ def by_shape(text: str) -> Iterator[str]:
             yield value
     for near in _near(text, low, ("token ", "secret ", "password ", "api_key ", "snyk")):
         yield from (m[1] or m[2] for m in _SPACED.finditer(near))
+    for near in _near(text, low, ("-key ", "_key ", "-token ", "-secret ")):
+        yield from _KEY_FLAG.findall(near)
+    for near in _near(text, low, ("totp(", "hotp(", "phrase(", "mnemonic(", "login(")):
+        yield from (next(filter(None, m.groups())) for m in _ONE_ARGUMENT.finditer(near))
     for near in _near(text, low, ("license", "licence", "serial", "product key", "activation")):
         yield from (v for v in _PRODUCT_KEY.findall(near) if v.upper() == v)
     if "secret" in low and "data:" in low:
@@ -1026,7 +1115,7 @@ _CODE_ITEM = re.compile(
     re.I,
 )
 _DECK = re.compile(
-    r"\b(?:USERID|SNODEID|PNODEID)=\([^,()\s]{1,64},(?P<a>[^,()\s]{3,64})|^\.LOGON\s+[^\s,]{1,80},(?P<b>[^\s;,]{3,64})|\bCESN\b[^\n]{0,80}?\bPS=(?P<c>[A-Z0-9@#$]{3,64})"
+    r"['\"]user [^\s'\"]{1,64} (?P<z>[^\s'\"]{4,64})['\"]|\b(?:USERID|SNODEID|PNODEID)=\([^,()\s]{1,64},(?P<a>[^,()\s]{3,64})|^\.LOGON\s+[^\s,]{1,80},(?P<b>[^\s;,]{3,64})|\bCESN\b[^\n]{0,80}?\bPS=(?P<c>[A-Z0-9@#$]{3,64})"
     r"|\bSSIGNON\(KEY(?:MASKED|ENCRYPTED)\((?P<d>[0-9A-F]{8,64})|\bUSERID=[A-Z0-9_$#]{1,30}/(?P<e>[^\s@'\",/)]{4,64})"
     r"|\bPASS(?:WORD)?\(\s*[+-][ \t]*\n\s*(?P<f>[^\s)&]{3,64})|\b(?:PSW|PSWD|PASSWORD|PASSWD|PWD)=(?P<g>[A-Z][A-Z@#$]{4,7})(?=[,\s]|\Z)"
     r"|\b(?:RMTPWD|PASSWORD)\((?P<h>(?=[^()\s]{0,60}\d)[A-Z0-9@#$]{5,64})\)|\bVAR\(&(?:PWD|PASSWORD|PSW)\)[^\n]{0,80}?\bVALUE\('(?P<i>[^'\n]{4,64})'",
@@ -1083,7 +1172,10 @@ _FTP_COMMANDS = frozenset(
 def on_the_mainframe(text: str) -> Iterator[str]:
     """Passwords that reach a password field by way of another field, a comparison, or a product's own logon statement."""
     up = text.upper()
-    if any(w in up for w in ("USERID=", "SNODEID=", "PNODEID=", ".LOGON", "CESN", "SSIGNON", "PASS", "PSW", "PWD")):
+    if any(
+        w in up
+        for w in ("USERID=", "'USER ", "SNODEID=", "PNODEID=", ".LOGON", "CESN", "SSIGNON", "PASS", "PSW", "PWD")
+    ):
         for m in _DECK.finditer(text):
             value = next(v for v in m.groups() if v)
             if value.lower() not in ORDINARY and value[0] not in "&:":

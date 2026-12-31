@@ -42,7 +42,10 @@ from gitgalaxy.security.written_secrets import (
     in_code,
     in_commands,
     in_prose,
+    literals_near_credentials,
+    near_credentials,
     on_the_mainframe,
+    random_words,
     reference,
     specification,
     technical,
@@ -429,7 +432,7 @@ _SIGNING_SETTING = re.compile(
     r"(?:jwt|session|cookie|signing|hmac|encryption|flask|django)_?(?:secret|key|secret_?key)\Z", re.I
 )
 _SIGNING_NAME = re.compile(r"(?:secret|secret[_-]?key|api[_-]?key|api_?token)\Z", re.I)
-_PASSPHRASE = re.compile(r"phrase|password\Z", re.I)
+_PASSPHRASE = re.compile(r"phrase|(?:password|secret)\Z", re.I)
 
 
 def _holds_no_secret(value: str, quoted: bool = False) -> bool:
@@ -807,10 +810,15 @@ def find_secrets(text: str, language: str | None = None) -> Found:
         if quoted:
             found.extend(_values(quoted.replace('\\\\\\"', '"').replace('\\"', '"').replace("\\n", "\n"), False))
     for prose in _prose_of(text, language):
-        for value in in_prose(prose):  # a sentence is weak evidence: never strong enough to rename code
+        for value in (
+            *in_prose(prose),
+            *near_credentials(prose),
+            *random_words(prose),
+        ):  # a sentence is weak evidence: never strong enough to rename code
             digits = value.replace("-", "").isdigit()  # a PIN or a recovery code
             if digits or not _holds_no_secret(value, quoted=True):
                 (loose if dense(value) else weak).add(value)
+    loose.update(v for v in literals_near_credentials(text) if not _holds_no_secret(v, quoted=True))
     for raw in (*found, *filter(None, map(_unescaped, found))):
         value = raw.strip()
         if len(value) < 2 or _holds_no_secret(value, quoted=True) or value.lower() in ORDINARY:

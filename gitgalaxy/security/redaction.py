@@ -13,10 +13,14 @@ These patterns feed redaction only. They never fail a build and never reach a sc
 own signatures is hidden, not reported.
 """
 
+import base64
+import binascii
+import html
 import itertools
 import json
 import logging
 import re
+import urllib.parse
 from collections.abc import Iterable, Iterator
 from typing import Any, NamedTuple
 
@@ -28,6 +32,20 @@ from gitgalaxy.security.secret_text import (
     redact_secrets,
     secret_patterns,
     url_logins,
+)
+from gitgalaxy.security.written_secrets import (
+    HASHES,
+    ORDINARY,
+    VENDOR_TOKENS,
+    by_shape,
+    dense,
+    in_code,
+    in_commands,
+    in_prose,
+    on_the_mainframe,
+    reference,
+    specification,
+    technical,
 )
 
 # Set to "1" by the COBOL translator for its own scan: it ports the literals, so its database must hold them.
@@ -53,6 +71,8 @@ _TOKENS = re.compile(
     r"|cf(?:k|ut|at|oat)_[0-9A-Za-z._-]{40,}|sntry[a-z]_[0-9A-Za-z+/=_-]{40,}|rubygems_[0-9a-f]{48}|ATATT3[0-9A-Za-z_=-]{50,}"
     r"|eyJ[0-9A-Za-z_-]{8,}\.[0-9A-Za-z_-]{8,}(?:\.[0-9A-Za-z_-]*){1,3})"
 )
+# `sk-loading-indicator-2x-large`, `hf_tokenizerloader`: a prefix that is also the start of ordinary names
+_WORDED = re.compile(r"\A(?:sk|hf|sk_test|npm)[-_](?:[a-z]+|\d[a-z]{0,2})(?:[-_](?:[a-z]+|\d[a-z]?))*\Z")
 _HOOKS = re.compile(  # a secret that is part of an address's path
     r"(?:hooks\.slack\.com/(?:services|workflows|triggers)/|discord(?:app)?\.com/api/webhooks/\d+/|api\.telegram\.org/bot"
     r"|webhook\.office\.com/webhookb?\d?/)"
@@ -60,7 +80,7 @@ _HOOKS = re.compile(  # a secret that is part of an address's path
     re.I,
 )
 _QUERY = re.compile(
-    r"[?&;](?:[A-Za-z0-9_.-]{0,30}(?:token|secret|password|passwd|pwd|api[_-]?key|signature|credential)|sig|key|auth)"
+    r"[?&;](?!(?:page|next|cursor|continuation)[_-]?token)(?:[A-Za-z0-9_.-]{0,30}(?:token|secret|password|passwd|pwd|api[_-]?key|signature|credential)|sig|key|auth)"
     r"=([^\s&#\"'<>`;,)]{6,})",
     re.I,
 )
@@ -77,7 +97,7 @@ _CURL_USER = re.compile(
     r"\bcurl\b(?:\\\r?\n|[^\n]){0,300}?\s(?:-u|--user)[ =]?[\"']?[^\s:\"']{0,100}:([^\s\"']{3,})", re.I
 )
 _FLAG = re.compile(
-    r"\bsshpass\s{1,3}-p\s{0,3}[\"']?([^\s\"']{3,200})|\bmysql\w{0,10}\b[^\n]{0,200}?\s-p([^\s\"']{4,200})"
+    r"\bsshpass\s{1,3}-p\s{0,3}[\"']?([^\s\"']{3,200})|\bmysql\w{0,10}\b[^\n]{0,200}?\s-p(?!ort)([^\s\"']{4,200})"
     r"|\b(?:docker|podman|buildah|skopeo|nerdctl|registry|oc)\s{1,3}login\b[^\n]{0,200}?\s-p[ =]?[\"']?([^\s\"'$<{-][^\s\"']{2,200})"
     r"|\bredis-cli\b[^\n]{0,200}?\s-a[ ]?[\"']?([^\s\"'$<{-][^\s\"']{2,200})"
     r"|(?<!\S)-{1,2}(?:password|passwd|passphrase|pass|storepass|keypass|srcstorepass|deststorepass|token|secret|api-key)[= ][\"']?(?=[^\s\"']{0,200}\d)([^\s\"'$<{-][^\s\"']{5,200})",
@@ -121,7 +141,7 @@ _GATED = (
 
 # --- a value named as a password ---------------------------------------------------------------------------------------
 _PASSWORD_NAME = (
-    r"(?<!by)(?<!com)(?<!tres)(?<!sur)(?<!sub)pass(?!ed|es|ing|eng|ive|age|ion)(?:word|wd|phrase|code)?|pwd|pswd|psw|passwort|kennwort"  # noqa: S105 -- names, not a password
+    r"(?<!by)(?<!com)(?<!tres)(?<!sur)(?<!sub)pass(?!ed|es|ing|eng|ive|age|ion|thr|port)(?:word|wd|phrase|code)?|pwd|pswd|psw|passw|psswd|paswo?r?d|pwrd|passwort|kennwort"  # noqa: S105 -- names, not a password
     r"|senha|contrase(?:n|ñ)a|wachtwoord|passord"
 )
 _NAME = re.compile(
@@ -180,7 +200,7 @@ _SQL_VERB = re.compile(r"(?i:\b(?:create|alter|grant|connect|set)\b)|IDENTIFIED\
 
 # A name that talks about a password without holding one.
 _NOT_THE_VALUE = re.compile(
-    r"^(?:num|max|min|n|total|count)_?tokens?|public_?key|(?:flag|(?<!p)sw|switch|prompt|msg|message|expired?|expiry|len|length|file|path|name|label|field|column|header|title|(?<!plain)(?<!clear)text"
+    r"^(?:num|max|min|n|total|count)_?tokens?|public_?key|(?:flag|(?<!p)sw|switch|stat|result|hasher|hash_?algo(?:rithm)?|required|invalid|incorrect|forgot|mismatch|prompt|msg|message|expired?|expiry|len|length|file|path|name|label|field|column|header|title|(?<!plain)(?<!clear)text"
     r"|hint|help|error|url|uri|type|status|count|cnt|min|max|attempts?|policy|regex|pattern|id|ind|format|days|date|env|var)"
     r"s?\d{0,3}$",
     re.I,
@@ -234,7 +254,8 @@ _MAINFRAME = (
         re.I,
     ),
     re.compile(
-        r"\bUSER[ \t]+[^\s]{1,64}[ \t\r\n]+USING[ \t]+(?![:&?])(?P<quote>['\"])?(?P<value>[^\s'\";:)]{1,64})", re.I
+        r"\bCONNECT\b[^;.]{0,120}?\bUSER[ \t]+[^\s]{1,64}[ \t\r\n]+USING[ \t]+(?![:&?])(?P<quote>['\"])?(?P<value>[^\s'\";:)]{1,64})",
+        re.I,
     ),
     re.compile(r"^[ \t]*USER[ \t]+[^\s&]+[ \t]+(?![&:])(\S{1,32})[ \t]*(?:\d{8})?$", re.I | re.M),
     re.compile(r"^[ \t]*PASS[ \t]+(?![&:])(\S{1,32})[ \t]*(?:\d{8})?$", re.I | re.M),
@@ -291,6 +312,10 @@ STEMS = (
         "pwd",
         "pswd",
         "psw",
+        "psswd",
+        "paswd",
+        "paswrd",
+        "pwrd",
         "secret",
         "token",
         "credential",
@@ -395,7 +420,25 @@ _NEXT_SETTING = re.compile(
 )
 
 
-def _holds_no_secret(value: str) -> bool:
+_DATA_NAME = re.compile(r"\A[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){2,}\Z")  # COBOL: `IF SEC-USR-PWD = WS-SEC-X1`
+_SECRET_ID = re.compile(r"secret_?id\Z", re.I)
+_LABEL_NAME = re.compile(
+    r"tokeni[sz]er|passthr|passport|(?:page|next|cursor|csrf_?field)_?token|(?:forgot|reset|change|confirm)_?pass", re.I
+)
+_SIGNING_SETTING = re.compile(
+    r"(?:jwt|session|cookie|signing|hmac|encryption|flask|django)_?(?:secret|key|secret_?key)\Z", re.I
+)
+_SIGNING_NAME = re.compile(r"(?:secret|secret[_-]?key|api[_-]?key|api_?token)\Z", re.I)
+_PASSPHRASE = re.compile(r"phrase|password\Z", re.I)
+
+
+def _holds_no_secret(value: str, quoted: bool = False) -> bool:
+    if quoted and value[:1] in "$&<" and dense(value[1:]) and value[-1:] not in ">;}":
+        return False  # '$ummer2024', '&hT9kLm2q'
+    if value.startswith("arn:") or value[:2] in ('""', "''"):  # the second: a docstring after `password):`
+        return True
+    if HASHES.match(value):
+        return False
     if _PLACEHOLDER.fullmatch(value) or _DULL.match(value) or REDACTED in value or _FILE_NAME.match(value):
         return True
     if value[:1] in "$%":  # a variable, unless it holds a sign no variable has: `$ecret99!Mango`
@@ -406,12 +449,18 @@ def _holds_no_secret(value: str) -> bool:
 def _named(name: str, value: str, bare: bool) -> str | None:
     """The value of `name = value` when it is one: a password under any quoted literal, a token or key only when dense."""
     value = value.strip()
-    if _NOT_THE_VALUE.search(name) or len(value) < 2 or _holds_no_secret(value):
+    held = not bare and dense(value) and name.lower().endswith("field")  # passwordField = 'Walnut-Desk3'
+    if _NOT_THE_VALUE.search(name) and not _SECRET_ID.search(name) and not held:
         return None
+    if len(value) < 2 or _holds_no_secret(value, quoted=not bare) or specification(value) or _LABEL_NAME.search(name):
+        return None
+    if value.lower() in ORDINARY or (bare and technical(value) and not value.isdigit()):
+        return None  # `password="admin"`: hiding a word everyone uses would only blank it out of the comments
     if re.sub(r"\W|_", "", value).lower() in re.sub(r"\W|_", "", name).lower():
         return None  # S3_SECRET_KEY = "s3_secret_key"
     if bare and (
         _CODE_NAME.match(value)
+        or _DATA_NAME.match(value)
         or _NEXT_SETTING.match(value)
         or not _mixed(value)
         or _TYPE_NAME.match(value)
@@ -420,9 +469,16 @@ def _named(name: str, value: str, bare: bool) -> str | None:
     ):
         return None  # `password = user.password`, `token: String`
     if _BROAD_NAME.search(name) and not _PASSWORD_WORD.search(name):
-        if len(value) < 8 or not _mixed(value) or " " in value:
+        letters = not bare and len(value) >= 12 and value.isalpha() and _SIGNING_NAME.search(name)
+        signing = len(value) >= 12 and _SIGNING_SETTING.search(name)  # JWT_SECRET=kettle-orchard-violet-91
+        if (
+            len(value) < 8
+            or not (_mixed(value) or letters or signing)
+            or " " in value
+            or (reference(value) and not signing)
+        ):
             return None
-    elif value.count(" ") > 3:
+    elif value.count(" ") > 3 and (value[:1].isupper() or value[-1:] in ".?!:" or not _PASSPHRASE.search(name)):
         return None  # a sentence shown to a user
     return value
 
@@ -494,7 +550,8 @@ def _named_values(near: str, cobol: bool) -> Iterator[str]:
                 yield value
         yield from _named_by_place(near, name)
         if items := _AFTER_LIST.match(near, end):
-            yield from filter(_mixed, re.findall(r"[\"']([^\s\"']{16,400})[\"']", items["items"]))
+            listed = re.findall(r"[\"']([^\s\"']{8,400})[\"']", items["items"])
+            yield from (v for v in listed if _mixed(v) and (len(v) >= 16 or dense(v)))
     for m in _PIECES.finditer(near):
         yield from filter(_mixed, filter(None, m.groups()))
 
@@ -504,12 +561,18 @@ def _values(text: str, cobol: bool) -> Iterator[str]:
     if len(low) != len(text):  # the lower case of U+0130 is two characters and would shift every position
         low = text.replace("\u0130", "I").lower()
         low = low if len(low) == len(text) else text
-    for m in _TOKENS.finditer(text):
-        yield m.group(0)
+    yield from (m.group(0) for m in _TOKENS.finditer(text) if not _WORDED.match(m.group(0)))
+    yield from by_shape(text)
+    yield from in_commands(text)
+    yield from in_code(text)
     for pattern, needs in _GATED:
         if any(word in low for word in needs):
             for m in pattern.finditer(text):
-                yield next(group for group in m.groups() if group)
+                value = next(group for group in m.groups() if group)
+                if not (
+                    pattern is _HEADER and re.fullmatch(r"[a-z]+(?:-[a-z0-9]+)*\d{0,4}", value)
+                ):  # `basic configuration2026`
+                    yield value
     for _, secret in url_logins(text):
         yield secret
     at = text.find("@")
@@ -568,6 +631,10 @@ _MAINFRAME_NEEDS = (
     ("file(|dataset(",),
     ("call ",),
 )
+_FTP_LINES = tuple(
+    p for p, needs in zip(_MAINFRAME, _MAINFRAME_NEEDS, strict=True) if needs in (("user ",), ("pass ",))
+)
+_CONTROL_LANGUAGE = re.compile(r"\b(?:CRTUSRPRF|CHGUSRPRF|STRPASTHR|DCL\s+VAR\(&)")  # IBM i
 _BARE_PASS = re.compile(r"(?:^|[-_])PASS(?:[-_]|$)", re.I)
 
 
@@ -591,12 +658,15 @@ def _mainframe_values(text: str, language: str | None) -> Iterator[str]:
                     continue  # `TEST-PASS VALUE 'FAIL'`: a result, not a password
                 yield m["value"]
             elif "quote" in pattern.groupindex:
-                if (
-                    m["quote"] or language in _DECKS or _is_operand(m["value"])
+                if m["quote"] or (
+                    "(" not in m["value"] and (language in _DECKS or _is_operand(m["value"]))
                 ):  # not `USING WS-FIELD`, `PASSWORD(WS-PW)`
                     yield m["value"]
-            else:
+            elif (
+                language in _DECKS or language is None or pattern not in _FTP_LINES or _mixed(m[1])
+            ):  # not `PASS TOTALS`
                 yield from filter(None, m.groups())
+    yield from on_the_mainframe(text)
     if _FTP_STEP.search(text):
         lines = text.splitlines()
         for i, line in enumerate(lines):
@@ -622,8 +692,76 @@ def _unescaped(value: str) -> str | None:
 
 # The start of a token: one stays a secret even as the name of a function.
 _VENDOR = re.compile(
-    r"gh[pousr]_|github_pat_|glpat|sk_|rk_|npm_|hf_|gsk_|shp|dckr_|hv[sbr]|A[KS]IA|AIza|eyJ|xox|whsec_", re.I
+    r"ntn_|secret_\w{40}|gh[pousr]_|github_pat_|glpat|sk_|rk_|npm_|hf_|gsk_|shp|dckr_|hv[sbr]|A[KS]IA|AIza|eyJ|xox|whsec_",
+    re.I,
 )
+
+
+# A setting in one of these is data: nothing in the file is called or imported.
+_SETTINGS = frozenset({"yaml", "json", "toml", "ini", "properties", "env", "dotenv", "plaintext"})
+_NOTES = frozenset({"", "markdown", "plaintext", "text", "restructuredtext", "asciidoc"})
+_COMMENTS = re.compile(
+    r"(?:^|(?<=[\s;{}),]))(?:#|//|--|\*>|<!--|%|;|(?i:rem\b))[^\n]{4,2000}|(?P<open>/\*|\"{3}|'{3})"
+    r"|^[^\n]{6}[*/][^\n]{4,200}|^[ \t]{0,40}\*[^\n]{4,400}",
+    re.M,
+)
+
+
+def _comments(text: str) -> Iterator[tuple[int, int]]:
+    """Where each comment and docstring starts and ends. The end of a block is looked up once, so the time stays linear."""
+    at = 0
+    closed = {"/*": True, '"""': True, "'''": True}
+    while m := _COMMENTS.search(text, at):
+        at = m.end()
+        if (sign := m["open"]) is None:
+            yield m.start(), at
+        elif closed[sign]:
+            end = text.find("*/" if sign == "/*" else sign, at)
+            if end < 0:
+                closed[sign] = False
+            else:
+                yield m.start(), min(end, m.start() + 8000)
+                at = end + (2 if sign == "/*" else 3)
+
+
+def _prose_of(text: str, language: str | None) -> Iterator[str]:
+    """The parts of a file written for people. Neighboring comment lines stay together, since a sentence runs over them."""
+    if language in _NOTES or language is None:
+        yield text
+        return
+    block: list[str] = []
+    last = -1
+    for start, end in _comments(text):
+        if block and start - last > 80:
+            yield "\n".join(block)
+            block = []
+        block.append(text[start:end])
+        last = end
+    if block:
+        yield "\n".join(block)
+
+
+def _twins(value: str) -> Iterator[str]:
+    """The same secret as an address, an XML file or a Kubernetes Secret spells it, and the other way round."""
+    for other in (
+        urllib.parse.unquote(value),
+        html.unescape(value),
+        urllib.parse.quote(value, safe=""),
+        html.escape(value, quote=False),
+    ):
+        if other != value and len(other) >= 8:
+            yield other
+    if len(value) >= 12 and len(value) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", value):
+        try:
+            plain = base64.b64decode(value, validate=True).decode("ascii")
+        except (binascii.Error, ValueError):
+            plain = ""
+        if len(plain) >= 8 and plain.isprintable() and (_mixed(plain) or dense(plain)):
+            yield plain
+            if ":" in plain:
+                yield plain.split(":", 1)[1]
+    elif 8 <= len(value) <= 64 and value.isascii():
+        yield base64.b64encode(value.encode()).decode()
 
 
 def _may_be_a_name(value: str, text: str) -> bool:
@@ -657,25 +795,39 @@ def find_secrets(text: str, language: str | None = None) -> Found:
     loose: set[str] = set()
     mainframe = language is None or language in _MAINFRAME_LANGUAGES
     found = list(_values(text, mainframe))
+    if not mainframe and _CONTROL_LANGUAGE.search(text):
+        found.extend(on_the_mainframe(text))
     if mainframe and (language or _MAINFRAME_HINT.search(text)):
         found.extend(_mainframe_values(text, language))
         if language in ("cobol", None):
             for blanks in (False, True):
                 found.extend(_mainframe_values(_joined_cobol(text, blanks), language))
+    if '\\"' in text:  # a notebook or a JSON file holds its code as a string
+        quoted = "\n".join(near for near in _windows(text, text.lower(), False) if '\\"' in near)
+        if quoted:
+            found.extend(_values(quoted.replace('\\\\\\"', '"').replace('\\"', '"').replace("\\n", "\n"), False))
+    for prose in _prose_of(text, language):
+        for value in in_prose(prose):  # a sentence is weak evidence: never strong enough to rename code
+            digits = value.replace("-", "").isdigit()  # a PIN or a recovery code
+            if digits or not _holds_no_secret(value, quoted=True):
+                (loose if dense(value) else weak).add(value)
     for raw in (*found, *filter(None, map(_unescaped, found))):
         value = raw.strip()
-        if len(value) < 2 or _holds_no_secret(value):
+        if len(value) < 2 or _holds_no_secret(value, quoted=True) or value.lower() in ORDINARY:
             continue
         if re.fullmatch(r"\w{1,100}\(.*", value) and not any(map(str.isdigit, value)):
             continue  # a call, `password=hash(raw)`
         if value.isidentifier() and _mixed(value) and not _VENDOR.match(value) and _defined(value, text):
             continue  # `password = sha256_hash`, `token: OAuth2Client`
-        dense = " " not in value and (_mixed(value) or re.search(r"[^\w./-]", value) is not None)
-        sure = dense and (len(value) >= STRONG or (_mixed(value) and len(value) >= 8))
-        (weak if not sure else loose if _may_be_a_name(value, text) else strong).add(value)
+        solid = " " not in value and (_mixed(value) or re.search(r"[^\w./-]", value) is not None)
+        sure = solid and (len(value) >= STRONG or (_mixed(value) and len(value) >= 8))
+        named = _may_be_a_name(value, text) and not (language in _SETTINGS and len(value) >= STRONG)
+        (weak if not sure else loose if named else strong).add(value)
+        if sure:
+            strong.update(_twins(value))
         # a parser may keep only the part up to a quote or an operator
         pieces = re.split(r"['\"=~<>!,;@\s]+", value)
-        if len(pieces) > 1:
+        if len(pieces) > 1 and not HASHES.match(value):
             strong.update(p for p in pieces if len(p) >= 8 and _mixed(p))
     return Found(frozenset(strong), frozenset(weak), frozenset(loose - strong))
 
@@ -795,6 +947,10 @@ FREE_TEXT = frozenset(
         "hardcoded_secrets",
         "purpose",
         "detail",
+        "commarea",
+        "channel",
+        "container",
+        "queue",
     ]
 )
 # Never touched: they identify a snapshot or a file's content.
@@ -804,6 +960,19 @@ _CUT_LOGIN = re.compile(r"(://[^\s:/@\[\]]{1,200}:)(?!\d{0,5}\Z)(?![$%{*\[])[^\s
 _CONTAINERS = (str, dict, list, tuple, set, frozenset)
 
 
+def _free_texts(data: Any, free: bool = False) -> Iterator[str]:
+    if isinstance(data, str):
+        if free:
+            yield data
+    elif isinstance(data, dict):
+        for key, value in data.items():
+            if isinstance(value, _CONTAINERS) and key != "secret_values":
+                yield from _free_texts(value, free or key in FREE_TEXT)
+    elif isinstance(data, _CONTAINERS):
+        for value in data:
+            yield from _free_texts(value, free)
+
+
 class Redactor:
     """Replaces the secrets of a scan in whatever is handed to it. Holds the values in memory; never writes them."""
 
@@ -811,6 +980,8 @@ class Redactor:
         self._strong: set[str] = set()
         self._loose: set[str] = set()
         self._loose_pattern: re.Pattern[str] | None = None
+        self._words: set[str] = set()
+        self._words_pattern: re.Pattern[str] | None = None
         self._fronts: dict[str, set[str]] = {}
         self._ends: dict[str, set[str]] = {}
         self._longest = 0
@@ -821,6 +992,8 @@ class Redactor:
         self._plain_keys: set[str] = set()
 
     def learn(self, found: "Found | None") -> None:
+        if found:  # a plain word, `persimmons`: hidden in other files' text too, unless `settle` finds it in common use
+            self._words |= {w for w in found.weak if len(w) >= (6 if _mixed(w) else 7) and w.lower() not in ORDINARY}
         if found and not found.loose <= self._loose:
             self._loose |= found.loose
             self._stale = True
@@ -832,9 +1005,24 @@ class Redactor:
             self._strong |= found.strong
             self._stale = True
 
+    def settle(self, records: Iterable[Any]) -> None:
+        """Decide which plain-word passwords may be hidden in every file's text. A word the project's own comments use
+        often is an ordinary word there, and hiding it would blank the reports; it stays hidden in the file that names it."""
+        pattern = values_regex(self._words, bounded=True)
+        if pattern is None:
+            return
+        seen: dict[str, int] = {}
+        for text in _free_texts(records):
+            for word in {w.lower() for w in pattern.findall(text)}:
+                seen[word] = seen.get(word, 0) + 1
+        self._words_pattern = values_regex((w for w in self._words if seen.get(w.lower(), 0) <= 3), bounded=True)
+
     def _mark(self, match: "re.Match[str]") -> str:
         key = match.group(0).lower()
         return self._marks.setdefault(key, f"{REDACTED}#{len(self._marks) + 1}")
+
+    def _mark_token(self, match: "re.Match[str]") -> str:
+        return match.group(0) if _WORDED.match(match.group(0)) else self._mark(match)
 
     def text(self, value: str, weak: "re.Pattern[str] | None" = None, free: bool = False) -> str:
         """`value` with every known secret replaced, then every shape. `free`: it is text, not a name."""
@@ -853,12 +1041,14 @@ class Redactor:
                 if self._pattern:
                     done = self._pattern.sub(self._mark, done)
                 # what is left came from a database written before this version, or from a file that was not read whole
-                done = redact_secrets(_TOKENS.sub(self._mark, done))
+                done = redact_secrets(VENDOR_TOKENS.sub(self._mark, _TOKENS.sub(self._mark_token, done)))
                 if "://" in done:
                     done = _CUT_LOGIN.sub(rf"\1{REDACTED}", done)
             self._clean[value] = done
         if free and self._loose_pattern:
             done = self._loose_pattern.sub(self._mark, done)
+        if free and self._words_pattern:
+            done = self._words_pattern.sub(self._mark, done)
         return weak.sub(self._mark, done) if weak and done else done
 
     def source_line(self, line: str, found: Found) -> str:

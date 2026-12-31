@@ -114,7 +114,7 @@ jobs:
       # A pull request that changes a readable Java target, or classes it shares, must hold a new proof of it. A changed
       # case only gives a notice. Stdlib only, a few seconds.
       - name: java-target-proofs -- a changed Java target is proved again
-        if: ${{ always() }}
+        if: ${{ always() && steps.plan.outputs.mode != 'none' }}
         env:
           BASE_REF: ${{ github.base_ref }}
         run: python3 tests/tools/java_target_proofs.py --base "origin/${BASE_REF}"

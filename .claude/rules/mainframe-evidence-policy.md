@@ -85,6 +85,11 @@ in `tests/equivalence/infeasible_outcomes/<case>.json`.
   first content of PA-RQ-MERCHANT-CATAGORY-CODE) is separated only by a first request that ends before the field. IBM leaves
   the first content of WORKING-STORAGE with no VALUE clause undefined (register L3), so it is `undefined-by-ibm`. The kill on
   record rests on GnuCOBOL's spaces, so the input stays out of the case. This mutant only: another needs its own ruling.
+  **COMMAREA past EIBCALEN, COACTUPC only (owner, 2026-12-31, #11193):** CardDemo COACTUPC `e56d69dc07` (the reset of the
+  DFHCOMMAREA storage at task start) shows only in bytes past EIBCALEN, and IBM is silent on what a program reads there
+  (register X23), so it is `undefined-by-ibm`. No kill can be recorded: the oracle and the port both stop at that
+  reference. The evidence is that `survived` attack, and the mutant is named in `det_mutation.RULED_UNDEFINED`. This
+  mutant only.
 * **CBSTM03B null DTO (owner, 2026-12-22, #11193):** `carddemo-cbstm03b` `073664bc44` deletes the early return the Java
   port takes when its DTO argument is null. A COBOL CALL cannot pass a null DTO, so it is `unreachable`.
 * Report it by name with counts (the evidence report's "undefined by IBM" line). Never as proven, never as infeasible: an

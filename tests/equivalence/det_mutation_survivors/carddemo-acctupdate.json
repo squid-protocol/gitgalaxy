@@ -678,6 +678,23 @@
    ]
   },
   {
+   "id": "e56d69dc07",
+   "op": "DEL",
+   "line": 3317,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "undefined-by-ibm",
+   "reason": "Owner ruling 2026-12-31 (#11193), this mutant only: initialState resets the DFHCOMMAREA storage, and the COMMAREA binding then writes the bytes the caller passed, so a missing reset shows only in bytes past EIBCALEN. IBM is silent on what a program reads there (register X23). No kill can be recorded: with a COMMAREA cut at 160 bytes after a full one, the oracle and the port both stop at MOVE DFHCOMMAREA(161:...). The input stays out of the case.",
+   "undefined": {
+    "item": "DFHCOMMAREA past EIBCALEN (COACTUPC reads WS-THIS-PROGCOMMAREA from byte 161)",
+    "input": "a caller's COMMAREA of 160 bytes (EIBCALEN 160), after a task that was passed the full one"
+   },
+   "tried": [
+    "commarea-cut-at-160",
+    "full-reentry-first"
+   ]
+  },
+  {
    "id": "c6c0fb2757",
    "op": "LIT",
    "line": 3420,

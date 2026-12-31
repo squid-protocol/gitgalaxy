@@ -32,7 +32,7 @@ jobs:
             !reports/*_sbom.json
 ```
 
-**This uploads the reports only when the check passes.** Keep it that way. In v2.14.0, `_sarif.json` contains the text of any secret found, and a secret written in a comment can also appear in the architecture brief and the databases. A password inside a dependency's web address is copied to `_sbom.json` and the job log, and the check does not recognize every kind.
+**This uploads the reports only when the check passes.** Keep it that way. From v2.14.1, the reports say `[REDACTED]` in place of each secret the check recognizes, but it does not recognize every kind. Version 2.14.0 and earlier copied secrets into the reports, so upgrade before you upload any, and delete reports and databases that an older version made.
 
 ## Exit codes
 

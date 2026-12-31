@@ -55,10 +55,11 @@ closing morals, dates as YYYY-MM-DD.
    count is test-pinned to the registry and the speed is the latest batch average in the first tile), a
    one-line statement of the problem it solves, a three-sentence description that ends with the license, three stat tiles (average scan
    rate, languages, install dependencies), the nav row.
-2. **Quickstart**: install, the free-tier key, `gitgalaxy scan`, `--llm-only`, the Python floor, the other modes.
+2. **Quickstart**: install, the free-tier key, `gitgalaxy scan`, `--llm-only`, the Python floor, a short excerpt of a
+   published brief with its link, the other modes.
 3. **How it works** (owner, 2026-12-24: the call graph film goes front and center): the one-function film, then the
    call graph film with one paragraph on what each layer is checked against (the figures are in the validation
-   section; only the call link precision is repeated here), then the BLAST origin.
+   section; only the call link precision and recall ranges are repeated here, always together), then the BLAST origin.
 4. **What a scan gives you**: the scan film, the "You ask" table. Collapsed: the curl example, the seven reports,
    the brief's contents with the cics-genapp example, the language table.
 5. **Is GitGalaxy a good scanner for your repo?**: what it reads and what hides from it, and the table of program types, labeled as a

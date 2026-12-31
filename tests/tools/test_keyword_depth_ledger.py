@@ -148,8 +148,9 @@ def test_the_svg_matrix_matches_the_ledger_and_is_deterministic():
     assert page == svg.render(data)
     # every level's count on the legend is the ledger's tally, and every cell with a rule is drawn once
     total = kdl.tally(data)
+    words = " ".join(re.findall(r"<text [^>]*>([^<]*)</text>", page))  # a long label wraps, so read across the lines
     for level in kdl.LEVELS:
-        assert re.search(rf">{total[level]:,}</text>\n<text [^>]*>V{level} {re.escape(svg.LEVEL_NAME[level])}<", page)
+        assert f" {total[level]:,} V{level} {svg.LEVEL_NAME[level]} " in f" {words} "
     drawn = sum(page.count(f'fill="{svg.level_fill(level)}"') for level in kdl.LEVELS)
     assert drawn >= sum(total) and f"{sum(total):,} cells" in page
 

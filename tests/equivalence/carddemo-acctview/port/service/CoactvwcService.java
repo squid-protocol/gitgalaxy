@@ -172,7 +172,7 @@ public class CoactvwcService {
                 // no RESP / HANDLE CONDITION: CICS default action abends the task, and the HANDLE ABEND exit of
                 // line 264 takes it: ABEND-ROUTINE (#6072)
                 if (task.abendOnCondition(resp) != null) {
-                    abendRoutine(task);
+                    abendRoutine(task, "    ");
                 }
             }
             return;
@@ -188,6 +188,14 @@ public class CoactvwcService {
             sendMap(task, ca, w);
         } else {
             // WHEN OTHER: SEND-PLAIN-TEXT, which ends the task with a plain RETURN.
+            int[] planned = task.planned("SEND-TEXT", "-");
+            if (planned[0] != 0) {
+                // no RESP on the SEND TEXT: the default action abends, and the HANDLE ABEND exit takes it (#12394)
+                if (task.abendOnCondition(sendTextCondition(planned[0])) != null) {
+                    abendRoutine(task, "0001");   // MOVE '0001' TO ABEND-CODE, before the SEND TEXT
+                }
+                return;
+            }
             task.sendText(fit("UNEXPECTED DATA SCENARIO", 75), 75, "ERASE", "FREEKB");
             task.returnTransid(null, null);
             return;
@@ -506,13 +514,23 @@ public class CoactvwcService {
         return request;
     }
 
+    /** The SEND TEXT conditions (IBM CICS TS, EXEC CICS SEND TEXT) by their RESP value. */
+    private static String sendTextCondition(int resp) {
+        return switch (resp) {
+            case 22 -> "LENGERR";
+            case 35 -> "TSIOERR";
+            case 81 -> "TERMERR";
+            default -> "INVREQ";
+        };
+    }
+
     /**
      * ABEND-ROUTINE (app/cbl/COACTVWC.cbl:916). DEFECT (kept): ABEND-MSG is initialised to SPACES, never LOW-VALUES,
      * so the test of line 918 is never true and the 'UNEXPECTED ABEND OCCURRED.' text is never shown.
      */
-    private void abendRoutine(CicsTask task) {
+    private void abendRoutine(CicsTask task, String abendCode) {
         // MOVE LIT-THISPGM TO ABEND-CULPRIT; EXEC CICS SEND FROM(ABEND-DATA) LENGTH(LENGTH OF ABEND-DATA) NOHANDLE
-        String data = " ".repeat(4) + "COACTVWC" + " ".repeat(50 + 72);
+        String data = abendCode + "COACTVWC" + " ".repeat(50 + 72);
         task.sendText(data, 134);
         task.handleAbendCancel();       // EXEC CICS HANDLE ABEND CANCEL
         task.abend("9999");             // EXEC CICS ABEND ABCODE('9999')

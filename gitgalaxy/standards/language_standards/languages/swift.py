@@ -658,11 +658,16 @@ DEFINITION: dict[str, Any] = {
             + CAPITAL
             + r"]["
             + ID_CONTINUE
-            + r"]*|\bis\s+["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\b(?:Int|Double|Float|Float16|CGFloat|String|Bool)\s*\("
+            + r"]*"
+            # #12170 (2026-12-28): a type test (`is`, `case is`) converts nothing; a formatting call is not a cast
+            r"|\b(?:(?:U?Int(?:8|16|32|64)?)|Double|Float|Float16|CGFloat|Bool|Character|Substring|Decimal)\s*\("
+            r"|\bString\s*\((?![ \t\n]*(?:format|repeating|localized|contentsOf|contentsOfFile):)"
+            # #12203: the cast functions, collection conversions and a raw value to its enum (a literal builds a constant)
+            r"|\b(?:unsafeBitCast|unsafeDowncast|numericCast)[ \t]*\("
+            r"|(?<![\w.])(?:Array|ContiguousArray|Set)[ \t]*(?:<[^()\n]{0,60}>)?[ \t]*\("
+            r"[ \t]*(?![ \t\n)]|(?:repeating|arrayLiteral|minimumCapacity|unsafeUninitializedCapacity):)"
+            r"|(?<![\w.])Dictionary[ \t]*\([ \t]*uniqueKeysWithValues:"
+            r"|\b[A-Z]\w{0,80}\??[ \t]*\([ \t]*rawValue:(?![ \t]*[\d\"])"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|\.(?:data|cString)[ \t]*\([ \t]*using[ \t]*:|\b(?:Data|Array|ContiguousArray)[ \t]*\([ \t]*[^()\n]{1,80}(?:\([^()\n]{0,80}\))?\.utf8[ \t]*\)|\[UInt8\]\([ \t]*[^()\n]{1,80}\.utf8[ \t]*\)|\.utf8CString\b"
         ),

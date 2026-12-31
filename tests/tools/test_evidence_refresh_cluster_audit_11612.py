@@ -53,7 +53,7 @@ def test_the_estimate_reaches_the_summary_and_a_tool_failure_fails_the_step(tmp_
     stub = tmp_path / "python"
     stub.write_text(f'#!/bin/sh\necho "ran $1"\nexit {rc}\n', encoding="utf-8")
     stub.chmod(0o755)
-    summary = tmp_path / "summary.md"
+    summary = tmp_path / "summary"
     env = {
         "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
         "RUNNER_TEMP": str(tmp_path),

@@ -15221,6 +15221,22 @@ class StructuralExtractor:
                     paren_depth -= 1
                 sig_scan += 1
 
+            # #11125: Nim's func_start ends at the name, so a wrapped parameter list closing `): T =` at the def's
+            # own indent read as a dedent. Walk the header's brackets to its first balanced line end, never past the
+            # next routine; an unbalanced header keeps the position above.
+            if lang_id == "nim":
+                header_end = matches[match_idx + 1].start() if match_idx + 1 < len(matches) else len(safe_code)
+                header_depth = 0
+                for pos in range(match.end(), header_end):
+                    ch = safe_code[pos]
+                    if ch in "([{":
+                        header_depth += 1
+                    elif ch in ")]}":
+                        header_depth -= 1
+                    elif ch == "\n" and header_depth <= 0:
+                        sig_scan = max(sig_scan, pos)
+                        break
+
             scan_pos = safe_code.find("\n", sig_scan)
             if scan_pos == -1:
                 scan_pos = len(safe_code)

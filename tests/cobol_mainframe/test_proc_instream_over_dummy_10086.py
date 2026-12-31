@@ -83,3 +83,15 @@ def test_a_later_concatenated_member_stays(tmp_path):
 def test_without_an_override_the_dummy_stays(tmp_path):
     _, dummies, _ = _read(tmp_path, _inline(PROG, ""))
     assert dummies == [("S1", "INFILE"), ("S1", "OTHER")]
+
+
+@pytest.mark.parametrize("ref", ["S1.SYSUT1", "SYSUT1"])
+def test_iebgener_copies_the_cards_that_replace_a_dummy_sysut1(tmp_path, ref):
+    steps = (
+        "//S1       EXEC PGM=IEBGENER\n//SYSPRINT DD SYSOUT=*\n//SYSIN    DD DUMMY\n//SYSUT1   DD DUMMY\n"
+        "//SYSUT2   DD DSN=A.B,DISP=(NEW,CATLG),DCB=(RECFM=FB,LRECL=80)\n"
+    )
+    (one,), dummies, rows = _read(tmp_path, _inline(steps, f"//{ref:<9} DD *\n{CARDS}"))
+    assert dummies == [("S1", "SYSIN")]
+    assert [r["dd"] for r in rows] == ["SYSPRINT", "SYSIN", "SYSUT2"]
+    assert 'Dd.instream("SYSUT1"' in one

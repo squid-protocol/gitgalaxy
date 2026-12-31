@@ -5633,13 +5633,13 @@ class GalaxyIR:
                             # override nullifies DUMMY. An override reaches the first member of a concatenation only.
                             for deck in decks:
                                 if (deck.step_name or "").upper() == (ps.step_name or "").upper():
-                                    at = next((i for i, x in enumerate(rows_) if x["dd"] == deck.dd_name), None)
-                                    if at is None or rows_[at].get("kind") != "DUMMY":
+                                    dummy = next((i for i, x in enumerate(rows_) if x["dd"] == deck.dd_name), None)
+                                    if dummy is None or rows_[dummy].get("kind") != "DUMMY":
                                         continue
                                     if deck.kind == "INSTREAM":  # `job_sysin` lists the cards
-                                        del rows_[at]
+                                        del rows_[dummy]
                                     else:  # DD_STAR: no body kept, so refused by name, never an empty data set
-                                        rows_[at] = {**rows_[at], "kind": "UNCARRIED", "line": deck.line}
+                                        rows_[dummy] = {**rows_[dummy], "kind": "UNCARRIED", "line": deck.line}
                             out += overlaid(
                                 rows_,
                                 job_stream(

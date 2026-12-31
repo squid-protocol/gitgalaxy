@@ -8834,20 +8834,20 @@
     "nim/nim_stdlib": {
       "Average Risk Exposures": {
         "API Exposure": "5.87%",
-        "Cognitive Load Exposure": "40.62%",
+        "Cognitive Load Exposure": "41.74%",
         "Commented Logic Exposure": "10.83%",
         "Concurrency Exposure": "18.81%",
         "Documentation Exposure": "72.34%",
-        "Error & Exception Exposure": "53.42%",
+        "Error & Exception Exposure": "55.58%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "48.39%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "86.93%",
+        "State Flux Exposure": "87.52%",
         "Tech Debt Exposure": "67.61%",
         "Testing Exposure": "37.41%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 8383.24,
+      "Directory Group Magnitude": 8801.24,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "16.1%",
         "Closure-Heavy Files": "9.7%",

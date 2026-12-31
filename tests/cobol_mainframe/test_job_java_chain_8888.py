@@ -104,7 +104,7 @@ def test_a_chain_of_equal_steps_is_proven(java_first, tmp_path):
         (_job(java_chain=True, restart="b"), {}, "restart is not carried"),
         (_job(java_chain=True, ibm_stops={}), {}, "ibm_stops is not carried"),
         (_job(java_chain=True), {"mq": {}}, "a batch step's queue"),
-        ({"java_chain": True, "steps": [{"case": "a", "ftp": {}}]}, {}, "ftp is not carried"),
+        ({"java_chain": True, "steps": [{"case": "a", "ieb": {}}]}, {}, "ieb is not carried"),
     ],
 )
 def test_what_the_java_side_does_not_carry_is_refused(job, case, said):

@@ -96,11 +96,6 @@ time_date_logic:
     yaml: "Do timestamp scalars or cron: schedules compute with time?"
   absent: [csd, css, hlo, m4, markdown, mlir]
 ipc_rpc_bridges:
-  missing:
-    abap: "CALL FUNCTION ... DESTINATION"
-    apex: "WebServiceCallout.invoke"
-    scheme: "Racket ffi-lib"
-    tcl: "open \"|command\""
   unchecked:
     batch: "| pipes"
     csd: "Does DEFINE IPCONN / TCPIPSERVICE construct an IPC endpoint?"

@@ -528,6 +528,17 @@ DEFINITION: dict[str, Any] = {
             r"|\bfile[ \t]+(?:exists|mkdir|delete|rename|copy|size|isfile|isdirectory|stat|atime|mtime)\b",
             re.M,
         ),
+        # ipc_rpc_bridges (#12597): a command pipeline, a socket, a shared library or C binding, and a message to another process.
+        # `thread::send` stays in the process; `http::geturl` is io's.
+        "ipc_rpc_bridges": re.compile(
+            _TCL_CMD + r"(?:open[ \t]+(?:\"\||\{\||\||\[[ \t]*list[ \t]+\|)"
+            r"|socket(?![\w:-])(?=[ \t]+[^\s;\]])|chan[ \t]+pipe(?![\w:-])"
+            r"|load(?![\w:-])[ \t]+(?:-(?:global|lazy)[ \t]+){0,2}(?:--[ \t]+)?\"?"
+            r"(?:\$|\[(?:file|info)\b|\{\}[ \t]|[^\s;\[\]{}\"]{0,120}\.(?:so|dll|dylib)\b)"
+            r"|(?:critcl::(?:cproc|ccommand)|ffidl::callout|udp_open)(?![\w:-])"
+            r"|comm::comm[ \t]+send(?![\w:-])|dde[ \t]+(?:execute|poke|request)(?![\w:-]))",
+            re.M,
+        ),
         # 10. api (Public / Exported Surface)
         # Exposing packages or namespace exports.
         "api": re.compile(r"^[ \t]*(?:package[ \t]+provide|namespace[ \t]+export)\b", re.M),

@@ -260,3 +260,24 @@ def test_the_bill_payment_cycle_states_the_id_that_follows_the_posted_ones():
     steps = {s["case"]: s.get("cics") for s in job["steps"]}
     assert steps["carddemo-tranview"]["shows"]["TRNID"] == after
     assert after in steps["carddemo-billpay"]["shows"]["ERRMSG"]
+
+
+def test_our_own_variant_of_the_jcl_credits_no_job_at_or_after_it(monkeypatch):
+    case = copy.deepcopy(CASE)
+    next(s for s in case["steps"] if s["case"] == "copy")["authored"] = "padded"
+    proven, missing = _credit(case=case)
+    assert proven == ["POST"]
+    assert all("our own variant" in missing[job] for job in ("BKP", "COMB"))
+    monkeypatch.setitem(s4.s2_job_proofs.ASSUMED_BLOCKERS, ("None", "COMB"), BLOCKER)
+    assert _full(case=case, sort={"assumed": ["x"]}, held={"COMB": BLOCKER})[2] == {}
+
+
+def test_every_committed_cycle_marks_the_authored_steps_it_runs():
+    ran = 0
+    for case in s4.cycles():
+        for step in case["steps"]:
+            path = s4.REPO / "tests/equivalence" / step["case"] / "case.json"
+            if path.is_file() and "AUTHORED VARIANT" in json.loads(path.read_text(encoding="utf-8")).get("notes", ""):
+                assert step.get("authored"), f"{case['name']}: {step['case']}"
+                ran += 1
+    assert ran == 1  # the business day's padded sort

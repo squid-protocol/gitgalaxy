@@ -164,6 +164,19 @@ DEFINITION: dict[str, Any] = {
             r"|\bCALL\s+FUNCTION\s+'(?:GUI|WS)_(?:UPLOAD|DOWNLOAD)'|\b\w{0,40}(?:http|client)\w{0,40}->(?:send|receive)\(?(?=\s)",
             re.I | re.M,
         ),
+        # ipc_rpc_bridges (#12597): an RFC (another session or system), a database procedure or connection, a socket client, a
+        # pipe to an OS command. A local CALL FUNCTION is not one; an HTTP client is io's.
+        "ipc_rpc_bridges": re.compile(
+            r"(?<![\w-])CALL\s+FUNCTION\s+(?:'[^'\n]{1,61}'|`[^`\n]{1,61}`|[\w/<>~-]{1,61})\s+"
+            r"(?:(?:STARTING\s+NEW\s+TASK\s+(?:'[^'\n]{1,60}'|[^\s.']{1,60})\s+)?DESTINATION(?![\w-])"
+            r"|IN\s+BACKGROUND\s+(?:TASK|UNIT)(?![\w-]))"
+            r"|(?<![\w-])CALL\s+DATABASE\s+PROCEDURE(?![\w-])"
+            r"|\bcl_apc_(?:tcp|wsp)_client_manager=>create\w{0,20}\(|\bcl_sql_connection=>get_connection\("
+            # A statement, not message text. `(?<![^\n])` is a line start: CodeQL reads a `^` here as unmatchable.
+            r"|(?<![^\n])[ \t]*(?:EXEC\s+SQL\s*\.\s*)?CONNECT\s+TO\s"
+            r"|(?<![\w-])OPEN\s+DATASET\s(?:'[^'\n]{0,100}'|[^.']){0,200}?(?<=\s)FILTER(?=\s)",
+            re.I,
+        ),
         # 10. api (Public / Exported Surface). Exposed RFCs, OData publishing, and Public sections.
         # BUG FIX: `@OData\.publish` is `@`-prefixed -- the shared
         # leading \b could only fire when a word char immediately

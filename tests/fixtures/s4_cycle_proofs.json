@@ -1,6 +1,6 @@
 {
   "format": "s4-cycle-proofs/1",
-  "commit": "b0fd76514",
+  "commit": "6b1a4b710",
   "cycles": [
     {
       "case": "carddemo-job-s4-authorizations",
@@ -36,6 +36,43 @@
       ],
       "not_proven": {
         "TRANIDX": "rests on an assumed or uncompared step: carddemo-tranidx"
+      },
+      "all_java": true
+    },
+    {
+      "case": "carddemo-job-s4-business-day",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 31,
+      "tasks": [
+        "carddemo-userupd",
+        "carddemo-acctupdate",
+        "carddemo-cardupdate",
+        "carddemo-acctview",
+        "carddemo-tranadd"
+      ],
+      "proven_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "CUSTFILE",
+        "DISCGRP",
+        "DUSRSECJ",
+        "INTCALC",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "TCATBALF",
+        "TRANREPT",
+        "XREFFILE"
+      ],
+      "not_proven": {
+        "TRANBKP": "no forged run of the job",
+        "COMBTRAN": "no forged run of the job",
+        "REPRTEST": "no forged run of the job",
+        "SORTTEST": "no forged run of the job",
+        "CREASTMT-PADDED": "rests on our own variant of the JCL: carddemo-sort-creastmt-padded",
+        "TXT2PDF1": "rests on our own variant of the JCL: carddemo-sort-creastmt-padded",
+        "FTPJCLS": "rests on an assumed or uncompared step: ftpjcls"
       },
       "all_java": true
     },
@@ -323,7 +360,15 @@
     "estate-crucible": {
       "proven_jobs": [],
       "not_proven": {
-        "BDLDSET": "in no cycle case"
+        "BDLDCKJ": "in no cycle case",
+        "BDLDGDG": "in no cycle case",
+        "BDLDINC": "in no cycle case",
+        "BDLDNITE": "in no cycle case",
+        "BDLDOUT": "in no cycle case",
+        "BDLDOVR": "in no cycle case",
+        "BDLDSET": "in no cycle case",
+        "BDLDSYS": "in no cycle case",
+        "BDLDUTIL": "in no cycle case"
       },
       "s5": {
         "proven_jobs": [],

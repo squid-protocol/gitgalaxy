@@ -43,18 +43,16 @@ It is free for noncommercial use. A company can evaluate it free for 30 days, an
 ## Quickstart
 
 ```bash
-pip install gitgalaxy                              # zero install dependencies
-export GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER" # free tier, for noncommercial use
-gitgalaxy scan path/to/repo                        # six reports
-gitgalaxy scan path/to/repo --llm-only             # just the architecture brief, for you or your agent
+pip install gitgalaxy                    # zero install dependencies
+gitgalaxy scan path/to/repo              # six reports
+gitgalaxy scan path/to/repo --llm-only   # just the architecture brief, for you or your agent
 ```
 
-GitGalaxy needs Python 3.11 or newer. The free-tier key is for noncommercial use under the
-[PolyForm Noncommercial license](#license). It is the same string for everyone, with no signup. In PowerShell,
-set it with `$env:GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER"`. With the key, the scan prints a noncommercial-use notice
-to stderr and starts at once. Without a key the scan still runs, after a license notice and a 5-second wait. A company
-can use the same key for a free 30-day evaluation, and gets a commercial key from
-[joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
+GitGalaxy needs Python 3.11 or newer. It is free for noncommercial use under the
+[PolyForm Noncommercial license](#license), with no key and no signup. A company can evaluate it free for 30 days, and
+then gets a commercial key from [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io). Set that key as `GITGALAXY_LICENSE_KEY`, and
+the two-line license notice goes away. Versions up to v2.14.2 wait 5 seconds when no key is set. To skip the wait there,
+set the variable to `COMMUNITY_FREE_TIER`.
 
 The reports are written to the folder you run from. Start with the one ending in
 `_galaxy_llm.md`, the architecture brief. These lines are from the
@@ -76,6 +74,9 @@ Core function hitlist (heaviest functions)
 *"Read this architecture brief, then tell me where to start reading this codebase"*, or ask the scan about one function
 with [`gitgalaxy calls`](#go-further). Other modes are `--sarif-only`, `--sbom-only`, `--db-only` and `--audit-only`. See
 [Installation](#installation) for the optional extras and CI templates.
+
+The [documentation](https://gitgalaxy.io/docs/) goes on from here: reading the reports, checking what a change could
+affect, and running scans in CI.
 
 <a id="how-it-does-it"></a>
 <a id="how-it-works"></a>
@@ -669,6 +670,10 @@ The translator produces:
 
 [![CICS to Java: where we stand](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/language_status/progress.svg)](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md)
 
+**A worked example:** [Taking Apart AWS CardDemo](https://gitgalaxy.io/blog/carddemo/) is an eight-post series on AWS's
+sample credit-card application for the mainframe. It goes from the first scan and the dependency map to the Java
+translation, the equivalence tests and the programs that were hardest to port.
+
 **Start with** [the translator's own README](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/README.md)
 and [the definition of done](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/language_status/definition_of_done.md).
 
@@ -763,7 +768,7 @@ pip install "gitgalaxy[full]"        # + tiktoken, pyyaml
 pip install "gitgalaxy[translator]"  # + tree-sitter-language-pack, for the CICS to Java translator
 ```
 
-The [documentation](https://gitgalaxy.io/docs/) has the full command and configuration reference.
+Every scan option and environment variable is in the [command reference](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/01-02-galaxyscope-cli-reference.md).
 CI templates are provided for GitHub Actions, GitLab CI, Bitbucket Pipelines and Azure Pipelines in
 [`templates/`](https://github.com/squid-protocol/gitgalaxy/tree/main/templates), with a
 [guide to the GitHub Action](https://github.com/squid-protocol/gitgalaxy/blob/main/github-action-readme.md).
@@ -811,7 +816,8 @@ them.
 
 | Resource | What it contains |
 |---|---|
-| [Documentation](https://gitgalaxy.io/docs/) | Architecture, claims and methodology |
+| [Documentation](https://gitgalaxy.io/docs/) | Using GitGalaxy, how it works, languages, accuracy, security checks and COBOL to Java |
+| [Taking Apart AWS CardDemo](https://gitgalaxy.io/blog/carddemo/) | Eight posts on one mainframe application, from first scan to tested Java |
 | [The validation program](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/validation.md) | The full validation record: thesis, benchmarks, validity ladder, experiments |
 | [Vector reference](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/vectors.md) · [vector formulas](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/vector_formulas.md) | The 13 per-file vectors: names, meaning, evidence and formulas |
 | [Museum of Code](https://squid-protocol.github.io/gitgalaxy/museum-of-code/) | Teardowns of real codebases (Apollo 11, DOOM, Linux, Kubernetes, SQLite and more) |

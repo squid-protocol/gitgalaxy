@@ -51,6 +51,7 @@ NO_JCL = {
     "carddemo-job-posttran-tranidx-onekey": {"POSTTRAN-TRANIDX-ONEKEY"},
     "carddemo-job-s4-authorizations": {"S4-AUTHORIZATIONS"},
     "carddemo-job-s4-billpay": {"S4-BILLPAY"},
+    "carddemo-job-s4-business-day": {"BUSINESS-DAY", "CREASTMT-PADDED"},
     "carddemo-job-s4-first-day": {"S4-FIRST-DAY"},
     "carddemo-job-s4-transaction-types": {"S4-TRANSACTION-TYPES"},
     "cbsa-job-s4-accounts": {"S4-ACCOUNTS"},

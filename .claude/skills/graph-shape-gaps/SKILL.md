@@ -172,6 +172,8 @@ fix leaves the mechanism tested in the forms real code uses most.
 - A call-pair count can move with no edge added (a self-recursion reading turns external once the receiver is known
   outside): diff `fcall_rate_data` / `fcall_external` / `fcall_data` from two `--db-only` scans (#11866).
 - `call_graph_accuracy.py` has no `--lang` option (#11886).
+- A call-resolution change that strips a qualifier needs the same rule in the callee reader of
+  `tests/tools/call_graph_accuracy.py`, or `engine_ship_check.py` fails `call-names` (#12659).
 - The selfscan venv's parser pack is older than the CI pin and reports false Zig / Fortran / Tcl / Rust-import failures
   and doom-rosetta callgraph drift: `pip install --target <scratch>/pack -r ci/requirements/treesitter.txt` and put it
   first on `PYTHONPATH` (#11886, #12086).

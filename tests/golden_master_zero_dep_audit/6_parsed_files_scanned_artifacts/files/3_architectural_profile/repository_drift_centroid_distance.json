@@ -3274,7 +3274,7 @@
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 6.456,
-      "php/guzzle/CurlFactory.php": 7.092,
+      "php/guzzle/CurlFactory.php": 7.082,
       "php/guzzle/CurlMultiHandler.php": 5.162,
       "php/guzzle/Middleware.php": 5.578,
       "php/guzzle/Pool.php": 5.546,
@@ -3282,36 +3282,36 @@
       "php/guzzle/StreamHandler.php": 7.695
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 6.052,
-      "php/laravel_core/BladeCompiler.php": 4.894,
-      "php/laravel_core/Collection.php": 5.371,
-      "php/laravel_core/Container.php": 5.192,
+      "php/laravel_core/Application.php": 6.035,
+      "php/laravel_core/BladeCompiler.php": 4.879,
+      "php/laravel_core/Collection.php": 5.345,
+      "php/laravel_core/Container.php": 5.173,
       "php/laravel_core/Facade.php": 5.756,
       "php/laravel_core/LICENSE.md": 0.0,
       "php/laravel_core/Model.php": 5.319,
-      "php/laravel_core/Router.php": 5.915
+      "php/laravel_core/Router.php": 5.906
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 4.027,
       "php/laravel_validation_rules/LICENSE.md": 0.0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 4.963,
-      "php/magento2/AbstractModel.php": 5.748,
+      "php/magento2/AbstractBlock.php": 4.958,
+      "php/magento2/AbstractModel.php": 5.747,
       "php/magento2/Application.php": 4.335,
-      "php/magento2/Http.php": 6.001,
+      "php/magento2/Http.php": 5.981,
       "php/magento2/Interceptor.php": 5.729,
       "php/magento2/LICENSE.txt": 0.0,
-      "php/magento2/Mysql.php": 6.93,
+      "php/magento2/Mysql.php": 6.968,
       "php/magento2/ObjectManager.php": 4.088
     },
     "php/symfony": {
-      "php/symfony/Application.php": 6.05,
+      "php/symfony/Application.php": 6.051,
       "php/symfony/ContainerBuilder.php": 6.588,
-      "php/symfony/EventDispatcher.php": 9.761,
+      "php/symfony/EventDispatcher.php": 9.762,
       "php/symfony/HttpKernel.php": 6.73,
-      "php/symfony/Parser.php": 5.162,
-      "php/symfony/Request.php": 6.169,
+      "php/symfony/Parser.php": 5.148,
+      "php/symfony/Request.php": 6.155,
       "php/symfony/Router.php": 5.238
     },
     "php/symfony_emoji_data": {
@@ -3319,7 +3319,7 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 3.425,
-      "php/wordpress/class-wp-query.php": 6.417,
+      "php/wordpress/class-wp-query.php": 6.407,
       "php/wordpress/formatting.php": 7.063,
       "php/wordpress/functions.php": 5.19,
       "php/wordpress/license.txt": 0.0,
@@ -4178,7 +4178,7 @@
       "scheme/racket/cpnanopass.ss": 7.545,
       "scheme/racket/eval.c": 6.865,
       "scheme/racket/fun.c": 7.716,
-      "scheme/racket/io.ss": 6.488,
+      "scheme/racket/io.ss": 6.498,
       "scheme/racket/schemify.rkt": 6.764,
       "scheme/racket/thread.rkt": 5.92
     },
@@ -4187,8 +4187,8 @@
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 6.3,
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 8.155,
       "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 9.157,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 4.625,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 4.23,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 4.972,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 4.833,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 4.644,
       "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.715,
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 5.513,
@@ -4775,8 +4775,8 @@
     },
     "tcl/macports_registry": {
       "tcl/macports_registry/common.tcl": 3.01,
-      "tcl/macports_registry/depends.tcl": 5.186,
-      "tcl/macports_registry/entry.tcl": 5.302,
+      "tcl/macports_registry/depends.tcl": 5.271,
+      "tcl/macports_registry/entry.tcl": 5.334,
       "tcl/macports_registry/portimage.tcl": 7.75,
       "tcl/macports_registry/portuninstall.tcl": 7.409,
       "tcl/macports_registry/receipt_flat.tcl": 6.191,
@@ -4788,9 +4788,9 @@
       "tcl/sqlite/LICENSE.md": 0.0,
       "tcl/sqlite/README.md": 0.0,
       "tcl/sqlite/malloc_common.tcl": 5.569,
-      "tcl/sqlite/speedtest.tcl": 4.236,
+      "tcl/sqlite/speedtest.tcl": 4.246,
       "tcl/sqlite/tester.tcl": 8.282,
-      "tcl/sqlite/testrunner.tcl": 6.333
+      "tcl/sqlite/testrunner.tcl": 6.334
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0.0

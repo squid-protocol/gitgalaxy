@@ -216,6 +216,32 @@ _JS_BYTES_TEXT = (
     r"|\.toString[ \t]*\([ \t]*" + CHARSET_NAME
 )
 
+# #12170, #12204: the bridge forms javascript and typescript share: child / parent IPC and process spawns, Electron, sockets,
+# a send on a socket-like receiver, RPC clients and servers, and foreign-function loads. `res.send(` answers an HTTP request and
+# is no bridge. A bare `spawn(` / `fork(` / `exec(` counts only with a literal command, as `fork(saga)` and `re.exec(` are calls.
+_JS_IPC = (
+    r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"
+    r"|\bprocess\.send(?:\?\.)?[ \t]*\(|(?:[cC]hild|[wW]orker|[pP]roc(?:ess)?)\w{0,10}\??\.send(?:\?\.)?[ \t]*\("
+    r"|(?:\b(?:ws|wss|socket|sock|conn|dc|dataChannel|ws[A-Z]\w{0,30})|[a-z0-9_](?:Socket|Sock|Ws|WS))\??\.send[ \t]*\("
+    r"|[sS]ocket\.(?:write|emit)[ \t]*\(|\.stdin!?\??\.write[ \t]*\("
+    r"|\bipcRenderer\.(?:invoke|send(?:Sync|To|ToHost)?|postMessage|on|once)[ \t]*\(|\bipcMain\.(?:handle(?:Once)?|on|once)[ \t]*\("
+    r"|\bwebContents\.send[ \t]*\(|\bcontextBridge\.exposeInMainWorld[ \t]*\(|\butilityProcess\.fork[ \t]*\("
+    r"|\bchrome\.(?:runtime|tabs)\.(?:sendMessage|sendNativeMessage|connect|connectNative)[ \t]*\("
+    r"|(?<![\w$.])(?<!function )(?:execSync|execFile|execFileSync|spawnSync)[ \t]*\("
+    r"|(?<![\w$.])(?<!function )(?:spawn|fork|exec)[ \t]*\([ \t]*[\"'`]"
+    r"|(?:child_?[pP]rocess|\bcp)\.(?:spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)[ \t]*\("
+    r"|\b(?:net|tls)\.(?:connect|createConnection|createServer)[ \t]*\(|\bdgram\.createSocket[ \t]*\(|\bhttp2\.connect[ \t]*\("
+    r"|\bio\.connect[ \t]*\(|\.listen[ \t]*\([ \t]*[\"'`](?:/|\\\\)"
+    r"|\bnew[ \t]+(?:net\.(?:Socket|Server)\b|WebSocket(?:Server)?\b|grpc\.(?:Server|Client)\b"
+    r"|BroadcastChannel\b|SharedWorker\b|RTCPeerConnection\b|zmq\.(?:Request|Reply|Dealer|Router|Publisher|Subscriber|Push|Pull|Pair)\b)"
+    r"|\bzmq\.socket[ \t]*\(|\bgrpc\.credentials\.create(?:Insecure|Ssl)[ \t]*\(|\bcreateTRPC(?:Proxy)?Client\b[ \t]*[<(]"
+    r"|(?<![\w$.])(?<!function )invoke(?:<[^<>()\n]{0,80}>)?[ \t]*\([ \t]*[\"'`]"
+    r"|\brequireNativeModule(?:<[^<>()\n]{0,80}>)?[ \t]*\(|\bNativeModules\.\w{1,60}\.\w{1,60}[ \t]*\("
+    r"|\bffi\.Library[ \t]*\(|\bkoffi\.load[ \t]*\(|\bprocess\.dlopen[ \t]*\(|(?<![\w$.])(?<!function )dlopen[ \t]*\([ \t]*[\"'`]"
+    r"|\bWebAssembly\.instantiate(?:Streaming)?[ \t]*\("
+    r"|\bDeno\.(?:connect|connectTls|listen|listenTls|dlopen|run)[ \t]*\(|\bnew[ \t]+Deno\.Command\b|\bBun\.(?:spawn|spawnSync|connect|listen)[ \t]*\("
+)
+
 # #12170: shared with typescript. `re.exec(` and `$.fork(` are methods, so a bare call or a child_process receiver is needed.
 _JS_RISK = (
     r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort|kill|dlopen|reallyExit)|execSync|new\s+Function|importScripts)\b"
@@ -1049,17 +1075,8 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:toISOString|toLocale(?:Date|Time)String|toUTCString|toDateString|toTimeString|toGMTString|getTimezoneOffset)\s*\("
             r"|\bIntl\.DateTimeFormat\b"
         ),
-        # #12170: node's net / dgram sockets, a socket or WebSocket send, `process.send`, Electron's ipcRenderer / ipcMain, a gRPC server.
-        # `res.send(` answers an HTTP request and is no bridge.
-        "ipc_rpc_bridges": re.compile(
-            r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"
-            r"|\bnet\.(?:createConnection|connect|createServer)[ \t]*\(|\bdgram\.createSocket[ \t]*\(|\bnew[ \t]+WebSocket(?:Server)?[ \t]*\("
-            r"|(?:\b(?:ws|wss|socket|sock|ws[A-Z]\w{0,30})|[a-z0-9_](?:Socket|Sock|Ws|WS))\.send[ \t]*\(|\bprocess\.send[ \t]*\("
-            r"|\bipcRenderer\.(?:invoke|send|sendSync|sendToHost|postMessage)[ \t]*\(|\bipcMain\.handle(?:Once)?[ \t]*\(|\bwebContents\.send[ \t]*\("
-            r"|\bnew[ \t]+(?:grpc\.(?:Server|Client)|BroadcastChannel|SharedWorker)[ \t]*\("
-            r"|\bzmq\.socket[ \t]*\(|\bffi\.Library[ \t]*\(|\bprocess\.dlopen[ \t]*\("
-            r"|\bchrome\.runtime\.(?:sendMessage|sendNativeMessage|connect|connectNative)[ \t]*\("
-        ),
+        # #12170: see `_JS_IPC`.
+        "ipc_rpc_bridges": re.compile(_JS_IPC),
         # system_config_mutation (#3084): contract-level absence. runtime/app
         # layer; host configuration is reachable only through child_process
         # command text (high_risk_execution's exec boundary).

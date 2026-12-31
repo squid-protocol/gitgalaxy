@@ -753,8 +753,8 @@
         "Many-Argument Workhorses": 2
       },
       "assembly/blst_generated_asm/ct_inverse_mod_256-x86_64.s": {
-        "Compute Cores": 2,
-        "Many-Argument Workhorses": 5
+        "Compute Cores": 3,
+        "Many-Argument Workhorses": 4
       },
       "assembly/blst_generated_asm/ct_is_square_mod_384-x86_64.s": {
         "Compute Cores": 1,
@@ -997,8 +997,8 @@
         "State Mutators": 1
       },
       "assembly/freebsd_kernel_arch/amd64_amd64_locore.S": {
-        "Compute Cores": 1,
         "Interface Declarations": 1,
+        "Parameter Forwarders": 1,
         "State Mutators": 1
       },
       "assembly/freebsd_kernel_arch/amd64_amd64_mpboot.S": {
@@ -3875,10 +3875,10 @@
       },
       "cobol/gnucobol_internals/parser.y": {
         "Branch-Dense Kernels": 170,
-        "Compute Cores": 14,
+        "Compute Cores": 7,
         "Defensive Guards": 4,
         "Many-Argument Workhorses": 109,
-        "State Mutators": 848,
+        "State Mutators": 855,
         "Type Conversions": 3
       },
       "cobol/gnucobol_internals/scanner.l": {

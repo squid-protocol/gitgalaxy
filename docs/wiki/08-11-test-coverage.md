@@ -1,7 +1,7 @@
 ---
 description: "This subsystem measures the risk of unverified logic execution. It solves the problem of naive line-coverage metrics by structurally evaluating the…"
 ---
-# Verification Risk Exposure (Test Coverage)
+# Test Surface (Test Coverage)
 
 > **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor.py)
 >

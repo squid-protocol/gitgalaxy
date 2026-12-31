@@ -1007,6 +1007,7 @@ class RecordKeeper:
                 is_interruptible INTEGER DEFAULT 0,
                 in_critical_section INTEGER DEFAULT 0,
                 lock_scope_info TEXT,
+                has_blocking_sleep INTEGER,
                 deadline_status TEXT,
                 deadline_frontier_depth INTEGER,
                 deadline_info TEXT,
@@ -1491,6 +1492,8 @@ class RecordKeeper:
         self._heal_column(cursor, "function_data", "is_interruptible", "INTEGER DEFAULT 0")
         self._heal_column(cursor, "function_data", "in_critical_section", "INTEGER DEFAULT 0")
         self._heal_column(cursor, "function_data", "lock_scope_info", "TEXT")
+        # #12434: 1 = really sleeps, 0 = only arms a timer, NULL = no sleep-family call; a delta scan reads it back.
+        self._heal_column(cursor, "function_data", "has_blocking_sleep", "INTEGER")
         # #11523: deadline propagation status, frontier depth, and per-function deadline info JSON.
         self._heal_column(cursor, "function_data", "deadline_status", "TEXT")
         self._heal_column(cursor, "function_data", "deadline_frontier_depth", "INTEGER")
@@ -2300,6 +2303,7 @@ class RecordKeeper:
                         int(bool(func.get("is_interruptible", False))),
                         int(bool(func.get("in_critical_section", False))),
                         json.dumps(func["lock_scope_info"], sort_keys=True) if func.get("lock_scope_info") else None,
+                        None if (_hbs := func.get("has_blocking_sleep")) is None else int(_hbs),
                         func.get("deadline_status"),
                         func.get("deadline_frontier_depth"),
                         json.dumps(func["deadline_info"], sort_keys=True) if func.get("deadline_info") else None,
@@ -2376,7 +2380,7 @@ class RecordKeeper:
             cursor.executemany(
                 f"""
                 INSERT INTO function_data
-                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, is_unreferenced, reached_by, is_interruptible, in_critical_section, lock_scope_info, deadline_status, deadline_frontier_depth, deadline_info, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact, macros_used, macro_guards)
+                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, is_unreferenced, reached_by, is_interruptible, in_critical_section, lock_scope_info, has_blocking_sleep, deadline_status, deadline_frontier_depth, deadline_info, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact, macros_used, macro_guards)
                 VALUES ({func_placeholders})
             """,  # noqa: S608
                 all_func_rows,

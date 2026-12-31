@@ -120,6 +120,8 @@ fix leaves the mechanism tested in the forms real code uses most.
 
 **Writing a case** (run `tests/tools/test_graph_shapes.py` after editing; the grid script does not check all of these):
 
+- Before working an unticked checklist line, read the named cases' `status` in the catalog: a line can be unticked while
+  its cases are already `supported` (#12546).
 - `shape` must be a key the miner reports for that case's own files; an identifier passed as an argument adds
   `+name-argument`, so use literals when the shape does not name it (#10499, #10559, #10833).
 - A new catalog needs a string, comment and name decoy for each edge kind (#10870).

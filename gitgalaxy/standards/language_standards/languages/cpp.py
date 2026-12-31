@@ -26,6 +26,7 @@ from .._shared_patterns import (
 )
 from .._tree_and_bytes import ARGS
 from .c import (
+    _C_ALLOC_CALLS,
     _C_CALL_SITE,
     _C_CHECK_OFF,
     _C_CONCURRENCY_CALLS,
@@ -44,8 +45,8 @@ from .c import (
     _C_REFLECTION_CALLS,
     _C_REGEX_CALLS,
     _C_RELEASE_CALLS,
-    _C_SAFETY_CALLS,
     _C_RISK_CALLS,
+    _C_SAFETY_CALLS,
     _C_SERIALIZATION,
     _C_STATE_MUTATION,
     _C_SYNC_CALLS,
@@ -998,7 +999,9 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(
             r"\b(new|malloc|calloc|realloc|reallocarray|posix_memalign|memalign|aligned_alloc|mmap|alloca"
             r"|make_unique|make_shared|make_unique_for_overwrite|allocate_shared)\b"
-            r"|\.[ \t]*(?:reserve|resize)[ \t]*\([ \t]*[^)\s]|(?:::|\.|->)allocate(?:_at_least)?[ \t]*\("
+            r"|\.[ \t]*(?:reserve|resize)[ \t]*\([ \t]*[^)\s]|(?:::|\.|->)allocate(?:_at_least)?[ \t]*\(|"
+            # #12208: the C requests under their call form (`strdup(`, `HeapAlloc(`, the kernel's), the same list as C.
+            + _C_ALLOC_CALLS
         ),
         # 37. inline_asm (The Bare Metal)
         # GCC stacks its qualifiers (`asm volatile goto (`, `asm inline (`, `__asm__ __volatile__ (`).

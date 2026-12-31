@@ -131,7 +131,10 @@ def test_a_class_method_of_a_concern_answers_a_class_method():
 def test_only_defs_inside_class_methods_are_class_level():
     code = CLASS_METHODS.replace("\n  end\nend\n", "\n  end\n  def b\n    2\n  end\nend\n")
     out = StructuralExtractor("ruby", LANGUAGE_DEFINITIONS).splice(code, "")
-    assert {f["name"]: f.get("def_shape") for f in out["functions"]} == {"run": "singleton:Greets", "b": None}
+    assert {f["name"]: f.get("def_shape") for f in out["functions"] if f["name"] != "__global_context__"} == {
+        "run": "singleton:Greets",
+        "b": None,
+    }
 
 
 def test_many_concern_blocks_scale_linearly():

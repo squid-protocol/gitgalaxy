@@ -1477,9 +1477,6 @@
 <text class="numd" x="2273.0" y="603">90</text>
 <rect x="2286" y="590" width="22" height="28" fill="#b9a3e3"><title>livecode / bitwise_ops: blind set (SOP-003): 4 of 4 forms found, 0 of 3 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text class="numd" x="2297.0" y="603">100</text>
-<g><title>yacc / bitwise_ops: predicted likely good (10% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="2502" y="590" width="22" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M2509.4 604.6L2512.0 607.6L2516.6 600.4" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g>
 <text class="fam" x="16" y="633">explicit_casts</text>
 <rect x="204" y="620" width="40" height="28" fill="#4f9be8"/>
 <text class="num" x="224.0" y="633">94</text>

@@ -290,6 +290,15 @@ public final class OnlineTask {
         check(planned);
     }
 
+    /** Undoes what the task changed since the last {@link #commit}. */
+    public void rollback() {
+        int planned = task.planned("ROLLBACK", "-")[0];
+        if (planned == 0) {
+            task.rollback();
+        }
+        check(planned);
+    }
+
     // ---- leaving the program ----
 
     /** Ends the task with nothing to follow. */

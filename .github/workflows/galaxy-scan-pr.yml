@@ -63,7 +63,7 @@ jobs:
         continue-on-error: true
         env:
           GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
-        run: galaxyscope . --config .galaxyscope.yaml --sarif-only --output "$RUNNER_TEMP/pr.json"
+        run: gitgalaxy scan . --config .galaxyscope.yaml --sarif-only --output "$RUNNER_TEMP/pr.json"
 
       - name: Report the findings this PR adds
         if: steps.scan.outcome == 'success'

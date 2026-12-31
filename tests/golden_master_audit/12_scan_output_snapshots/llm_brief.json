@@ -217,7 +217,7 @@
     "| guards | 68712 | 1976 | 21 | `zig/zig/Sema.zig` |",
     "| danger | 31563 | 1797 | 15 | `zig/zig/Sema.zig` |",
     "| concurrency | 5584 | 575 | 1 | `typescript/playwright/frames.ts` |",
-    "| connectivity | 30115 | 1641 | 12 | `typescript/typescript_compiler/types.ts` |",
+    "| connectivity | 30112 | 1640 | 12 | `typescript/typescript_compiler/types.ts` |",
     "| io | 10992 | 1119 | 5 | `fortran/wrf/regtest.csh` |",
     "| crypto | 19 | 11 | 0 | `python/twisted/transport.py` |",
     "| ipc | 1450 | 293 | 0 | `livecode/livecode/arithmetic.lcb` |",

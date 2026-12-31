@@ -2,8 +2,10 @@
   "cases": {
     "carddemo-readacct": {
       "case": "a0ec8326c555687c",
-      "java": "36637f754e1255d6",
-      "shared": [],
+      "java": "d343a23bcbb808b1",
+      "shared": [
+        "carddemo-batch"
+      ],
       "result": "PROVED (17 runs)",
       "proved": "2026-12-31"
     }

@@ -50,6 +50,13 @@ public final class BatchStep {
         return new BatchFile(new DetFiles.Sequential(files, dd, () -> datasets.path(allocation(dd)), area, 0, length), area);
     }
 
+    /** A sequential dataset whose records are {@code shortest} to {@code longest} bytes long. */
+    public BatchFile variable(String dd, int shortest, int longest) {
+        Storage area = new Storage(longest);
+        return new BatchFile(new DetFiles.VarSequential(files, dd, () -> datasets.path(allocation(dd)), area, 0,
+                shortest, longest), area, true);
+    }
+
     /** A keyed file read in key order. */
     public <E> BatchFile keyedInOrder(String dd, Master<E> master) {
         Storage area = new Storage(master.length());

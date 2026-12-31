@@ -9,8 +9,8 @@ plus per-regex/per-file tails). This skill is how #3069, #3072, and #3173 were
 measured. Follow it or you will ship a number that is noise.
 
 ## 0. Setup (do this first, every time)
-- `export GITGALAXY_LICENSE_KEY=COMMUNITY_FREE_TIER` -- without it a ~5s license
-  delay skews every timing.
+- `export GITGALAXY_LICENSE_KEY=COMMUNITY_FREE_TIER` -- without it an engine up to
+  v2.14.2 waits 5s, which skews every timing of an older baseline.
 - Run mega-repo scans with the **Bash sandbox OFF** -- batch scans get reaped on
   large repos otherwise.
 - Drive the engine by **importing `gitgalaxy.galaxyscope.main()` over PYTHONPATH**,

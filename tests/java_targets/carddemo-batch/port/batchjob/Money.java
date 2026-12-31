@@ -2,6 +2,7 @@ package com.gitgalaxy.modernized.batchjob;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.HexFormat;
 
 /** Signed amounts with two decimals, as the records hold them: digits only, the last one carrying the sign. */
 public final class Money {
@@ -26,6 +27,12 @@ public final class Money {
         String digits = Text.digits(cents(amount), width);
         int last = digits.charAt(width - 1) - '0';
         return digits.substring(0, width - 1) + (amount.signum() < 0 ? NEGATIVE : POSITIVE).charAt(last);
+    }
+
+    /** {@code amount} as a packed field of {@code width} bytes: two digits a byte, the last half byte the sign. */
+    public static String packed(BigDecimal amount, int width) {
+        String halves = Text.digits(cents(amount), 2 * width - 1) + (amount.signum() < 0 ? 'D' : 'C');
+        return new String(HexFormat.of().parseHex(halves), BatchStep.CHARSET);
     }
 
     /** What a field of {@code width} digits keeps of {@code amount}: no third decimal, no digits above its width. */

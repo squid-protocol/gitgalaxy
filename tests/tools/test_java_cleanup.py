@@ -459,14 +459,22 @@ def test_the_brief_states_the_record_shapes_and_the_worked_example_has_them():
     for rule in ("A written record is a row value", "A carried field is explicit state", "A fixed `OCCURS n` table"):
         assert rule in brief
     port = jc.TARGETS / "carddemo-readacct" / "port"
-    rules = (port / "account" / "AccountExtract.java").read_text(encoding="utf-8")
-    service = (port / "service" / "Cbact01cService.java").read_text(encoding="utf-8")
-    for row, write in (("snapshot", "writeSnapshot"), ("balances", "writeBalances")):
-        assert f"io.{write}(records.{row}(rows.{row}()))" in service
-    for row in ("statusRow", "balanceRow"):
-        assert f"records.{row}(rows.{row}())" in service
+    extract = port / "accountextract"
+    rules = (extract / "AccountExtract.java").read_text(encoding="utf-8")
+    rows = (extract / "ExtractRows.java").read_text(encoding="utf-8")
+    codec = (extract / "ExtractRecords.java").read_text(encoding="utf-8")
+    for row, record in (
+        ("snapshot", "Snapshot"),
+        ("balances", "Balances"),
+        ("statusRow", "StatusRow"),
+        ("balanceRow", "BalanceRow"),
+    ):
+        assert (
+            f"ExtractRecords.format(extracted.{row}())" in rules
+        )  # the rules hand over a row, the codec makes its bytes
+        assert f"record {record}(" in rows and f"static String format(ExtractRows.{record} row)" in codec
     assert "private BigDecimal snapshotDebit;" in rules
-    assert "List<BalanceSlot> slots" in rules and "static final BalanceSlot EMPTY" in rules
+    assert "List<BalanceSlot> slots" in rows and "static final BalanceSlot EMPTY" in rows
 
 
 _DET_SERVICE = """public class AaaService {

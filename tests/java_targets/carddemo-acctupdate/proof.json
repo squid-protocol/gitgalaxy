@@ -1,0 +1,13 @@
+{
+  "cases": {
+    "carddemo-acctupdate": {
+      "case": "4bf479bc9ce0ba30",
+      "java": "c9989101ae809a85",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (321 scenarios through runTask; 321 through the facade, 321 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

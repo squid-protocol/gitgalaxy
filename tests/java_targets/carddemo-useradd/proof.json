@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-useradd": {
       "case": "e5f5ad637d9d8457",
-      "java": "74693bf1c2438574",
+      "java": "ab8901284c3d9200",
       "shared": [
         "carddemo-online"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-useradd-generated": {
       "case": "43f9285168eb171d",
-      "java": "74693bf1c2438574",
+      "java": "ab8901284c3d9200",
       "shared": [
         "carddemo-online"
       ],
@@ -20,7 +20,7 @@
     },
     "carddemo-useradd-linked": {
       "case": "54314603e0d5b33f",
-      "java": "74693bf1c2438574",
+      "java": "ab8901284c3d9200",
       "shared": [
         "carddemo-online"
       ],

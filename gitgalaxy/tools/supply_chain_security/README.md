@@ -72,7 +72,7 @@ repos:
 (`gitgalaxy check secrets` takes one target, a directory or a file, so the hook scans the repository root rather than receiving the staged file list.)
 
 **GitHub Actions Integration:**
-The tools can run through the [GitGalaxy GitHub Action](https://github.com/marketplace/actions/gitgalaxy-scanner). By default the Action installs its hash-pinned release (`templates/requirements/`, v2.11.0 as of 2026-12-06). That release names the gate `supply-chain-firewall` and always passes (#8428). The example below sets `version` to v2.13.0, which the Action installs by exact pin without hash verification. The step fails the job when the gate counts a threat. `BLACKLISTED_IMPORTS` ships empty and `STRICT_IMPORT_MODE` is off, so configure them first or the step passes.
+The tools can run through the [GitGalaxy GitHub Action](https://github.com/marketplace/actions/gitgalaxy-scanner). By default the Action installs its hash-pinned release (`templates/requirements/`, v2.14.2 as of 2026-12-31). The step fails the job when the gate counts a threat. `BLACKLISTED_IMPORTS` ships empty and `STRICT_IMPORT_MODE` is off, so configure them first or the step passes.
 
 ~~~yaml
 name: GitGalaxy Import Policy Audit
@@ -86,6 +86,5 @@ jobs:
       - name: Run GitGalaxy Import Policy Gate
         uses: squid-protocol/gitgalaxy@main
         with:
-          tool: 'import-policy-gate'
-          version: '2.13.0'
+          tool: 'check imports'
 ~~~

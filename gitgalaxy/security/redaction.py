@@ -161,14 +161,14 @@ _AFTER_WRAPPED = re.compile(  # secret := []byte("x"), Buffer.from("x"); not get
     re.I,
 )
 _AFTER_LINE = re.compile(
-    r"[ \t]{0,30}[=:][ \t]{0,30}(?P<value>[^\s\"'`]{6,200})[ \t]*(?=\r?\n|\Z)"
+    r"[ \t]{0,30}[=:][ \t]{0,30}(?![=:])(?P<value>[^\s\"'`]{6,200})[ \t]*(?=\r?\n|\Z)"
 )  # db.password   = x
 _AFTER_BLANK = re.compile(r"[ \t]{1,8}(?P<value>[^\s\"'=]{6,200})")
 _LINE_START = re.compile(r"(?:\A|\n)[\s#*/;!>-]{0,40}(?:export\s|set\s)?\Z", re.I)
 _ENV_WORD = re.compile(r"\b(?:ENV|ARG|setenv)[ \t]{1,5}\Z")
 _GETTER = re.compile(r"(?:getenv|environ\.get|\benv|fetch|getProperty|getOrDefault)\(\s{0,3}[\"']\Z", re.I)
 _SETTER = re.compile(r"(?:\A|[._])(?:set|with|use)", re.I)
-_AFTER_LIST = re.compile(r"\s{0,3}[:=]\s{0,3}\[(?P<items>[^\]\n]{1,2000})\]")
+_AFTER_LIST = re.compile(r"\s{0,3}[:=]\s{0,3}\[(?P<items>[^\[\]\n]{1,2000})\]")
 _SQL_PASSWORD = re.compile(
     r"\b(?:(?:ROLE|USER)\s{1,20}[^\s;]{1,64}[^;\n]{0,80}?\sPASSWORD|IDENTIFIED\s{1,20}BY(?:\s{1,20}VALUES)?|ENCRYPTION\s{1,20}PASSWORD(?:\s{0,20}=)?)\s{0,40}(?P<quote>[\"'])?(?P<value>[^\s\"';,)]{3,200})",
     re.I,

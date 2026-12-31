@@ -3025,10 +3025,17 @@ class Orchestrator:
             [(rel, str(self.root / self.disk_paths.get(rel, rel))) for rel in self.gate_manifests],
             ManifestParser(parent_logger=logger),
         )
-        # The folders whose manifest holds an address with a written-out password, for --fail-on-secrets (#12621)
-        self.manifest_password_dirs = sorted(
-            folder for folder, names in alias_map.items() if has_url_password((*names, *names.values()))
-        )
+        # Manifests that hold an address with a written-out password, for --fail-on-secrets (#12621). Read as text, as
+        # `check secrets` does: the parser keeps only some of the places an address can stand.
+        self.manifests_with_password = []
+        for rel in sorted(self.gate_manifests):
+            try:
+                text = read_source(self.root / self.disk_paths.get(rel, rel)).text
+            except OSError as e:
+                logger.warning(f"Could not read {rel} to look for a password in an address: {e}")
+                continue
+            if has_url_password([text]):
+                self.manifests_with_password.append(rel)
 
         audits = {
             "api_mapper": run_api_audit(self.root),
@@ -3158,10 +3165,10 @@ class Orchestrator:
             from gitgalaxy.metrics.signal_processor import SignalProcessor
 
             if self.config.get("FAIL_ON_SECRETS"):
-                for folder in getattr(self, "manifest_password_dirs", ()):
-                    if path_allowlisted("" if folder == "." else folder, self.config.get("ALLOWLIST_PATHS", [])):
+                for rel in getattr(self, "manifests_with_password", ()):
+                    if path_allowlisted(rel, self.config.get("ALLOWLIST_PATHS", [])):
                         continue
-                    logger.critical(f"BUILD FAILED: Password in a dependency address, in a manifest in {folder}")
+                    logger.critical(f"BUILD FAILED: Password in a dependency address in {rel}")
                     self.policy_failed = True
 
             for file_data in repository_graph or []:

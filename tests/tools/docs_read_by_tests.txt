@@ -208,6 +208,7 @@
 /ord	tests/cobol_mainframe
 /other	tests/cobol_mainframe
 /other.py	tests/core_engine
+/p*	tests/security_auditing
 /package.json	gitgalaxy,tests/security_auditing
 /page.html	tests/core_engine
 /pairs.json	tests/tools/port_invariance.py

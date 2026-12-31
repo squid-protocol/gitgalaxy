@@ -149,7 +149,7 @@ class ManifestParser:
             if resolved_url and not resolved_url.startswith("https://registry.npmjs.org/"):
                 resolution_map[pkg_name] = resolved_url
                 self.logger.info(
-                    f"Manifest Parser: Flagged non-standard registry resolution for '{pkg_name}' -> {resolved_url}"
+                    f"Manifest Parser: Flagged non-standard registry resolution for '{pkg_name}' -> {redact_secrets(resolved_url)}"
                 )
 
     def _parse_requirements_txt(self, filepath: Path, resolution_map: dict):
@@ -252,7 +252,7 @@ class ManifestParser:
                 elif url_match:
                     resolution_map[pkg_name] = url_match.group(1)
                     self.logger.warning(
-                        f"Manifest Parser: Flagged direct URL reference for '{pkg_name}' -> {url_match.group(1)}"
+                        f"Manifest Parser: Flagged direct URL reference for '{pkg_name}' -> {redact_secrets(url_match.group(1))}"
                     )
 
     def _parse_yarn_lock(self, filepath: Path, resolution_map: dict):
@@ -280,7 +280,7 @@ class ManifestParser:
             if not resolved_url.startswith(("https://registry.yarnpkg.com/", "https://registry.npmjs.org/")):
                 resolution_map[pkg_name] = resolved_url
                 self.logger.info(
-                    f"Manifest Parser: Flagged non-standard registry resolution for '{pkg_name}' -> {resolved_url}"
+                    f"Manifest Parser: Flagged non-standard registry resolution for '{pkg_name}' -> {redact_secrets(resolved_url)}"
                 )
 
     def _parse_gradle(self, filepath: Path, resolution_map: dict):

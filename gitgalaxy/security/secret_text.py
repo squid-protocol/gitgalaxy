@@ -25,10 +25,11 @@ _WORTH_READING = re.compile(r"[A-Za-z0-9_+/=!@#$%^&*~-]{16}|-----BEGIN|\bVALUE\b
 _KEY_BLOCK = re.compile(r"-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----.*?(?:-----END [A-Z ]{0,30}-----|\Z)", re.S)
 # The last quoted value of a match, such as `PASSWORD = "..."`: the name in front of it is not a secret.
 _QUOTED_VALUE = re.compile(r"([\"'])[^\"']+\1\Z")
-# What stands between `//` and `@` in an address.
-_USERINFO = re.compile(r"(?P<scheme>\b[a-z][a-z0-9+.-]{0,20})://(?P<info>[^\s/@\"'<>]{1,300})@", re.I)
-# A placeholder is not a password: `${TOKEN}`, `$TOKEN`, `{{ token }}`, `<token>`, `%TOKEN%`, `****`.
-_PLACEHOLDER = re.compile(r"[$%{<].*|[*xX.]+")
+# What stands between `//` and `@` in an address. Up to the last `@`: a password may hold one that was not escaped.
+_USERINFO = re.compile(r"(?P<scheme>\b[a-z][a-z0-9+.-]{0,20})://(?P<info>[^\s/\"'<>]{1,300})@", re.I)
+# A placeholder is not a password: `${TOKEN}`, `$TOKEN`, `{{ token }}`, `{token}`, `<token>`, `%TOKEN%`, `****`. Only the whole
+# shape counts, since a password may start with any of these signs (`%40...` is an escaped `@`).
+_PLACEHOLDER = re.compile(r"\$\{[^}]*\}|\$[A-Za-z_]\w*|\{\{.*\}\}|\{[A-Za-z_]\w*\}|<.*|%[A-Za-z_]\w*%|[*xX.]+")
 
 
 @functools.lru_cache(maxsize=1)
@@ -70,7 +71,9 @@ def has_url_password(values: Iterable[str]) -> bool:
     """Whether any address carries a written-out password. A user name alone or a variable is no leak."""
     for value in values:
         for match in _USERINFO.finditer(value):
-            password = match["info"].partition(":")[2]
+            user, _, password = match["info"].partition(":")
+            if password == "x-oauth-basic":  # GitHub's fixed filler: the token is in front of it
+                password = user
             if password and not _PLACEHOLDER.fullmatch(password):
                 return True
     return False

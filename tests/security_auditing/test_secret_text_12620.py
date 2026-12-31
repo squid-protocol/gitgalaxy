@@ -70,7 +70,7 @@ def test_the_finding_is_still_reported_where_it_is(leaky):
     }
     assert any(uri == "a.py" and line == 4 for uri, line, *_ in places), places
     assert all(REDACTED in r["message"]["text"] for r in found)
-    assert code == 1 and "BUILD FAILED: Password in a dependency address" in log
+    assert code == 1 and "BUILD FAILED: Password in a dependency address in" in log
 
 
 @pytest.mark.parametrize(
@@ -81,6 +81,7 @@ def test_the_finding_is_still_reported_where_it_is(leaky):
         (f"see https://bot:{ADDRESS_WORD}@h.example/x", f"see https://{REDACTED}@h.example/x"),
         (f"-----BEGIN RSA {'PRIVATE'} KEY-----\nMIIabc\ndef", REDACTED),
         ("Load the file, then call save_everything_to_disk(path).", None),
+        (f"see https://bot:ab@{ADDRESS_WORD}@h.example/x", f"see https://{REDACTED}@h.example/x"),  # an unescaped @
         ("clone ssh://git@h.example/x.git", None),
         ("See https://h.example/a/very/long/path?q=1#part", None),
         ("# ---------------------------------- setup", None),
@@ -100,6 +101,11 @@ def test_only_the_secret_is_replaced(text, shown):
         ("https://${USER}:${TOKEN}@h.example/simple", False),
         ("https://bot:{{ token }}@h.example/x", False),
         ("https://bot:****@h.example/x", False),
+        ("https://bot:%TOKEN%@h.example/x", False),
+        ("https://$TOKEN:x-oauth-basic@h.example/x", False),
+        (f"https://{ADDRESS_WORD}:x-oauth-basic@h.example/x", True),
+        (f"https://bot:%40{ADDRESS_WORD}@h.example/x", True),  # %40 is an escaped @
+        (f"https://bot:$9{ADDRESS_WORD}@h.example/x", True),
         ("https://h.example/x@1.2", False),
         ("^1.2.3", False),
     ],
@@ -121,3 +127,38 @@ def test_check_secrets_reads_dependency_addresses(tmp_path, monkeypatch, capsys)
         sentinel.main()
     assert stop.value.code == 1
     assert ADDRESS_WORD not in capsys.readouterr().out
+
+
+# Every place an address can stand in a manifest the scan reads, and the file it stands in.
+ADDRESS = f"https://bot:{ADDRESS_WORD}@h.example/x"
+PLACES = {
+    "requirements index": ("requirements.txt", f"--index-url {ADDRESS}\nflask==3.0\n"),
+    "requirements named": ("requirements.txt", f"foo @ git+{ADDRESS}.git\n"),
+    "requirements editable": ("requirements.txt", f"-e git+{ADDRESS}.git#egg=foo\n"),
+    "pip.conf": ("pip.conf", f"[global]\nindex-url = {ADDRESS}\n"),
+    "poetry url": ("pyproject.toml", f'[tool.poetry.dependencies]\nfoo = {{url = "{ADDRESS}.whl"}}\n'),
+    "poetry source": ("pyproject.toml", f'[[tool.poetry.source]]\nname = "a"\nurl = "{ADDRESS}"\n'),
+    "gradle": ("build.gradle", f'repositories {{\n  maven {{ url "{ADDRESS}" }}\n}}\n'),
+    "yarn.lock": ("yarn.lock", f'foo@^1.0.0:\n  version "1.0.0"\n  resolved "{ADDRESS}.tgz"\n'),
+    "package.json ssh": ("package.json", json.dumps({"dependencies": {"q": ADDRESS.replace("https", "ssh")}})),
+    "package-lock.json": (
+        "package-lock.json",
+        json.dumps({"packages": {"node_modules/q": {"version": "1.0.0", "resolved": f"{ADDRESS}.tgz"}}}),
+    ),
+}
+
+
+def test_an_address_is_caught_and_hidden_wherever_a_manifest_holds_it(tmp_path_factory):
+    repo, out = tmp_path_factory.mktemp("places"), tmp_path_factory.mktemp("out")
+    for number, (name, text) in enumerate(PLACES.values()):
+        (repo / f"p{number}").mkdir()
+        (repo / f"p{number}" / name).write_text(text, encoding="utf-8")
+    code, log = _scan(repo, out)
+    missed = [
+        place
+        for number, (place, (name, _)) in enumerate(PLACES.items())
+        if f"Password in a dependency address in p{number}/{name}" not in log
+    ]
+    assert code == 1 and not missed
+    assert ADDRESS_WORD not in log
+    assert [r.name for r in out.iterdir() if ADDRESS_WORD.encode() in r.read_bytes()] == []

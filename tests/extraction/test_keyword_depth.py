@@ -51,6 +51,8 @@ WRAP = {
     "hlasm": ("A        CSECT\n", "\n         END\n", ""),
     "rexx": ("/* REXX */\n", "\n", ""),
     "db2_sql": ("", "\n", ""),
+    "clist": ("PROC 0\n", "\n", ""),
+    "easytrieve": ("JOB INPUT NULL\n", "\n", "  "),
 }
 
 
@@ -102,6 +104,29 @@ _IO_FORMS = [
     ("pli", 1, "CALL MQOPEN(H);"),
     ("jcl", 1, "//A DD SPACE=(1,1),\n//  VOL=SER=X,\n//  UNIT=X,\n//  DSN=A.B"),
     ("jcl", 0, "//A DD DSN=&&T,\n//  UNIT=X\n//B DD DUMMY"),
+    ("hlasm", 1, "         BLDL  PDSDCB,MEMLIST"),
+    ("hlasm", 1, "         STOW  PDSDCB,DIRENT,A"),
+    ("hlasm", 1, "         PUTX  MASTDCB"),
+    ("hlasm", 0, "FIND     DS    CL8"),
+    ("rexx", 1, "call lineout outpath, outrec"),
+    ("rexx", 1, "ADDRESS TSO \"PRINTDS DATASET('A.B')\""),
+    ("rexx", 1, 'ADDRESS ISPEXEC "LMDLIST LISTID(&ID)"'),
+    ("rexx", 0, "call import_totals x"),
+    ("clist", 1, "LISTCAT ENTRIES('A.B') ALL"),
+    ("clist", 1, "REPRO INFILE(IN1) OUTFILE(OUT1)"),
+    ("clist", 1, "ISPEXEC DSINFO DATASET(&DSN)"),
+    ("clist", 0, "SET &EXPORT = REPRO"),
+    ("db2_sql", 1, "CALL UTL_FILE.FOPEN(v_dir, 'a.txt', 'r', h);"),
+    ("db2_sql", 1, "BACKUP DATABASE PAYDB TO /backups;"),
+    ("db2_sql", 1, "VALUES QSYS2.HTTP_GET('http://x');"),
+    ("db2_sql", 0, "CALL UTL_FILE.FCLOSE(h);"),
+    ("db2_sql", 0, "CALL DBMS_OUTPUT.PUT_LINE('x');"),
+    ("easytrieve", 1, "JOB NAME LOADIT INPUT CUSTFILE"),
+    ("easytrieve", 1, "SORT INFILE TO OUTFILE USING (K1 D)"),
+    ("easytrieve", 1, "POINT CUSTFILE GE WS-KEY"),
+    ("easytrieve", 1, "WS-A = 'O''BRIEN'\n  PUT OUTFILE"),
+    ("easytrieve", 0, "WS-MSG = 'GET PUT READ WRITE'"),
+    ("easytrieve", 0, "WS-POINT = WS-SORT + 1"),
 ]
 
 

@@ -357,6 +357,11 @@ def test_solidity_value_call_names_the_call_and_apex_constructors_and_methods():
     assert apex == {"f": {"Map", "Foo", "go"}}
 
 
+def test_solidity_modifiers_in_a_header_are_calls():
+    sol = _calls("solidity", "contract A{function f() public onlyOwner onlyRole(x) {}}")
+    assert sol["f"] == {"onlyOwner", "onlyRole"}
+
+
 def test_solidity_and_apex_are_measured():
     assert {"solidity", "apex"} <= set(cga.LANGS)
 

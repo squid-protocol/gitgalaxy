@@ -363,6 +363,11 @@ DEFINITION: dict[str, Any] = {
             + _L
             + r"(?:LINEIN|LINEOUT|CHARIN|CHAROUT|STREAM|OUTTRAP)[ \t]*\("
             + r"|"
+            # The same stream functions invoked as a CALL instruction.
+            + _L
+            + r"CALL[ \t]+(?:LINEIN|LINEOUT|CHARIN|CHAROUT)"
+            + _R
+            + r"|"
             + _L
             # #12170: PARSE EXTERNAL / LINEIN read the terminal; LISTDSI( and SYSDSN( ask the catalog about a dataset.
             + r"PARSE[ \t]+(?:UPPER[ \t]+|LOWER[ \t]+)?(?:PULL|EXTERNAL|LINEIN)"
@@ -375,9 +380,15 @@ DEFINITION: dict[str, Any] = {
             + r"SOCKET[ \t]*\([ \t]*['\"](?:READV?|WRITEV?|RECV(?:FROM|MSG)?|SEND(?:TO|MSG)?)['\"]"
             # The dataset, library-member, table-file, z/OS UNIX and SQL commands that move data.
             + r"|"
-            + _host("TSO|MVS", "RENAME|REN")
+            + _host(
+                "TSO|MVS",
+                "RENAME|REN|LISTCAT|LISTC|LISTDS|PRINTDS|OPUTX?|OGETX?|OCOPY|TRANSMIT|XMIT|RECEIVE|REPRO|EXPORT|IMPORT",
+            )
             + r"|"
-            + _host("ISPEXEC", "LM(?:OPEN|GET|PUT|COPY|MOVE|MADD|MREP|MREN|MLIST|MFIND)|TBOPEN|TBSAVE")
+            + _host(
+                "ISPEXEC",
+                r"LM(?:OPEN|GET|PUT|COPY|MOVE|MADD|MREP|MREN|MLIST|MFIND|MDISP|MSTATS|DLIST|DDISP|PRINT|RENAME|COMP)|DSINFO|TBOPEN|TBSAVE",
+            )
             + r"|"
             + _host(
                 "SYSCALL", "READFILE|WRITEFILE|READDIR|READLINK|READ|WRITE|OPEN|OPENDIR|CREAT|[LF]?STAT|RENAME|MKDIR"

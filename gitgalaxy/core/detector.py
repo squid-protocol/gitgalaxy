@@ -5440,9 +5440,22 @@ _SOLIDITY_UNIT_HEADER = re.compile(
 )
 # The words a Solidity header may hold that name no modifier
 _SOLIDITY_HEADER_KEYWORDS = frozenset(
-    "public private internal external view pure payable virtual override returns constant".split()
+    (
+        "public",
+        "private",
+        "internal",
+        "external",
+        "view",
+        "pure",
+        "payable",
+        "virtual",
+        "override",
+        "returns",
+        "constant",
+    )
 )
 _SOLIDITY_HEADER_TOKEN = re.compile(r"([A-Za-z_$][\w$]*+)|[(){};]")
+_SOLIDITY_CALL_OR_PATH = re.compile(r"\s*+[(.]")
 _SOLIDITY_NEW_BEFORE = re.compile(r"\bnew[ \t\n]++(?:\w++\.){0,4}$")
 
 
@@ -5467,7 +5480,7 @@ def _solidity_bare_modifiers(text: str) -> "Iterator[re.Match[str]]":
             params_closed
             and depth == 0
             and word not in _SOLIDITY_HEADER_KEYWORDS
-            and not text[token.end() :].lstrip().startswith(("(", "."))
+            and not _SOLIDITY_CALL_OR_PATH.match(text, token.end())
             and text[token.start() - 1] != "."
         ):
             yield token

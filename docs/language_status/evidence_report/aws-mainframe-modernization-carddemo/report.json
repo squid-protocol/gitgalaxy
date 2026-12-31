@@ -381,7 +381,7 @@
    "carddemo-dateutil": [
     2,
     2,
-    8,
+    4,
     10
    ],
    "carddemo-datfmt-hlasm": [
@@ -3975,10 +3975,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "debef0be9ab202fac77aec809cefe292d9ebcd95",
+   "sha": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "translator": {
     "files": 245,
-    "sha256": "37c5a76828d8817ee8dab50162299bafdb083ebe9f42f85f2e30a80227dc75af"
+    "sha256": "4451b8fe8708a5477fd631afde5822a6d2e99b3f1582fa4e0c23977ed99712da"
    }
   },
   "sweeps": {}
@@ -4339,8 +4339,11 @@
        },
        "scenarios": 1,
        "scenarios_equal": 1,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -4445,20 +4448,27 @@
       },
       "scenarios": 1,
       "scenarios_equal": 1,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "oracle",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 48,
     "chosen": 150,
     "current": true,
-    "det_port": "raw 67% (96/144 caught; 150 of 627 mutants, seed 0); every survivor accounted for (48); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py)",
+    "det_port": "raw 67% (96/144 caught; 150 of 627 mutants, seed 0); every survivor accounted for (48); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 96,
     "l5": true,
     "mutants": 627,
@@ -4695,9 +4705,11 @@
     "summary": "uses 5 rules; 2 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
     "total_rules": 5
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -4771,7 +4783,7 @@
      "covered": 66,
      "total": 66
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "6000-MAKE-DECISION:700:OTHER",
      "6000-MAKE-DECISION:700:WHEN@707",
@@ -4833,8 +4845,11 @@
      "live": 41
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4948,8 +4963,12 @@
        },
        "scenarios": 44,
        "scenarios_equal": 44,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -5063,20 +5082,29 @@
       },
       "scenarios": 44,
       "scenarios_equal": 44,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 55,
     "chosen": 180,
     "current": true,
-    "det_port": "raw 69% (121/176 caught; 180 of 2556 mutants, seed 0); every survivor accounted for (55), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): 3152768062 (PA-RQ-MERCHANT-CATAGORY-CODE PIC X(04), no VALUE clause (CCPAURQY): the task's first request message cut after the amount, so the item is read before anything sets it)",
+    "det_port": "raw 69% (121/176 caught; 180 of 2556 mutants, seed 0); every survivor accounted for (55), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): 3152768062 (PA-RQ-MERCHANT-CATAGORY-CODE PIC X(04), no VALUE clause (CCPAURQY): the task's first request message cut after the amount, so the item is read before anything sets it) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 121,
     "l5": true,
     "mutants": 2556,
@@ -5493,9 +5521,13 @@
     "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
     "total_rules": 4
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5581,7 +5613,7 @@
      "covered": 90,
      "total": 90
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "POPULATE-AUTH-LIST:542:OTHER",
      "INITIALIZE-AUTH-DATA:612:OTHER",
@@ -5623,8 +5655,11 @@
      "live": 20
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -5762,8 +5797,12 @@
        },
        "scenarios": 48,
        "scenarios_equal": 48,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -5912,20 +5951,29 @@
       },
       "scenarios": 48,
       "scenarios_equal": 48,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 46,
     "chosen": 160,
     "current": true,
-    "det_port": "raw 71% (111/157 caught; 160 of 3889 mutants, seed 0); every survivor accounted for (46)",
+    "det_port": "raw 71% (111/157 caught; 160 of 3889 mutants, seed 0); every survivor accounted for (46) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 111,
     "l5": true,
     "mutants": 3889,
@@ -6408,9 +6456,13 @@
     "summary": "uses 7 rules; 4 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER, RT-NUM-NONDIGIT-ARITHMETIC, RT-NUM-NONDIGIT-GET-SIGN); 7 uncalibrated",
     "total_rules": 7
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -6484,7 +6536,7 @@
      "covered": 50,
      "total": 50
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -6494,8 +6546,11 @@
      "live": 15
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6539,7 +6594,7 @@
        "fault_runs": 15,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009",
+       "oracle_image": "sha256:95ffd5b53792bbee71472fd1a850f0434575e4663674f4723ce6b3afac0ce3fd",
        "oracle_matches_pin": true,
        "records_compared": 207,
        "records_equal": 207,
@@ -6602,8 +6657,12 @@
        },
        "scenarios": 42,
        "scenarios_equal": 42,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -6647,7 +6706,7 @@
       "fault_runs": 15,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009",
+      "oracle_image": "sha256:95ffd5b53792bbee71472fd1a850f0434575e4663674f4723ce6b3afac0ce3fd",
       "oracle_matches_pin": true,
       "records_compared": 207,
       "records_equal": 207,
@@ -6710,15 +6769,19 @@
       },
       "scenarios": 42,
       "scenarios_equal": 42,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 66,
     "chosen": 161,
@@ -7206,9 +7269,13 @@
     "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
     "total_rules": 4
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -7258,7 +7325,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7268,8 +7335,11 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -7313,7 +7383,7 @@
        "fault_runs": 15,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009",
+       "oracle_image": "sha256:95ffd5b53792bbee71472fd1a850f0434575e4663674f4723ce6b3afac0ce3fd",
        "oracle_matches_pin": true,
        "records_compared": 207,
        "records_equal": 207,
@@ -7376,8 +7446,12 @@
        },
        "scenarios": 42,
        "scenarios_equal": 42,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -7472,7 +7546,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 50,
     "chosen": 150,
@@ -7783,9 +7857,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -7816,7 +7894,7 @@
      "covered": 18,
      "total": 18
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7826,8 +7904,10 @@
      "live": 14
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "oracle"
+    ],
+    "stale_since": "07c550ce8c6afc6d5dcfd99bdfe0edfb16aa8301",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -7858,12 +7938,16 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 81,
     "chosen": 167,
     "current": true,
-    "det_port": "raw 51% (83/164 caught; 167 of 526 mutants, seed 0); every survivor accounted for (81)",
+    "det_port": "raw 51% (83/164 caught; 167 of 526 mutants, seed 0); every survivor accounted for (81) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 83,
     "l5": true,
     "mutants": 526,
@@ -8035,9 +8119,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "oracle"
+   ],
+   "stale_since": "07c550ce8c6afc6d5dcfd99bdfe0edfb16aa8301",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8122,12 +8209,17 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 159,
     "chosen": 401,
     "current": true,
-    "det_port": "raw 60% (234/393 caught; 401 of 581 mutants, seed 0); every survivor accounted for (159)",
+    "det_port": "raw 60% (234/393 caught; 401 of 581 mutants, seed 0); every survivor accounted for (159) (recorded generator, oracle, survivors differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle",
+     "survivors"
+    ],
     "killed": 234,
     "l5": true,
     "mutants": 581,
@@ -8299,9 +8391,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8310,258 +8404,6 @@
     "source_defects": [],
     "statements": 88,
     "translated": 88,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [],
-    "facts_unstated": [],
-    "named_by_commands": [],
-    "reach": "not measured",
-    "source_read": true
-   },
-   "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 100.0,
-    "branches": {
-     "covered": 22,
-     "total": 22
-    },
-    "branches_net": {
-     "covered": 22,
-     "total": 22
-    },
-    "current": true,
-    "infeasible_netted": [],
-    "infeasible_refuted": [],
-    "infeasible_stated": [],
-    "paragraph_pct": 100.0,
-    "paragraphs": {
-     "covered": 10,
-     "live": 10
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "carddemo-paudbunl",
-      "case_scenarios": null,
-      "db2": false,
-      "det": {
-       "source": "CI det-sweep ratchet on main",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "carddemo-paudbunl",
-     "case_scenarios": null,
-     "db2": false,
-     "det": {
-      "source": "CI det-sweep ratchet on main",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L5",
-   "level_current": true,
-   "mutation": {
-    "accounted": 168,
-    "chosen": 351,
-    "current": true,
-    "det_port": "raw 51% (173/341 caught; 351 of 515 mutants, seed 0); every survivor accounted for (168)",
-    "killed": 173,
-    "l5": true,
-    "mutants": 515,
-    "orphaned_gaps": [],
-    "score": 0.5073,
-    "stale_inputs": [],
-    "survived": 168,
-    "unaccounted": 0
-   },
-   "next": [],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": "6.3"
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.CURRENTDATA",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:149",
-      "value": "YES"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.ISOLATION",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:148",
-      "value": "CS"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.ccsid.SQLCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DATE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DEC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "15"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DECPT",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "."
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.TIME",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.precompile.PARM",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:47",
-      "value": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "found",
-      "source": "samples/proc/BUILDONL.prc:40",
-      "value": "CICS"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [],
-   "program": "app/app-authorization-ims-db2-mq/cbl/PAUDBUNL.CBL",
-   "residual": {
-    "assumed_or_differs_named": [],
-    "branch_outcomes_unrun": 0,
-    "commands": 0,
-    "commands_backed": 0,
-    "commands_not_backed": [],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 0,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 73,
-    "translated": 73,
     "whole": true
    }
   },
@@ -8584,7 +8426,7 @@
      "covered": 17,
      "total": 17
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "10031-INSERT-DB:151:none",
      "10032-UPDATE-DB:177:none",
@@ -8626,8 +8468,10 @@
      "live": 9
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "0d2a05b3b18a2a6618250ad815a5fdef1e0e562f",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8669,7 +8513,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 29,
     "chosen": 150,
@@ -8852,9 +8696,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "0d2a05b3b18a2a6618250ad815a5fdef1e0e562f",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8916,7 +8763,7 @@
      "covered": 218,
      "total": 218
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0000-MAIN:799:false",
      "0000-MAIN:843:false",
@@ -9048,8 +8895,11 @@
      "live": 59
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9102,7 +8952,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 37,
     "chosen": 150,
@@ -9582,9 +9432,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9652,7 +9506,7 @@
      "covered": 140,
      "total": 140
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0001-CHECK-PFKEYS:605:false",
      "1200-EDIT-MAP-INPUTS:701:true",
@@ -9924,8 +9778,11 @@
      "live": 63
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9956,7 +9813,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 54,
     "chosen": 150,
@@ -10471,9 +10328,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10482,455 +10343,6 @@
     "source_defects": [],
     "statements": 436,
     "translated": 436,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [],
-    "facts_unstated": [],
-    "named_by_commands": [
-     {
-      "area": "CICS",
-      "entry": "Backout: recoverable files and Db2 undone, RECOVERY(NONE) files kept",
-      "id": "X3",
-      "status": "MATCHED"
-     },
-     {
-      "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
-      "id": "X18",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
-      "id": "X27",
-      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
-      "id": "X42",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "FORMATTIME YYDDD / YYYYDDD / YYDDMM / YYYYDDMM (the date's parts in IBM's order, the day of the year three digits) and DAYCOUNT (1 January 1900 is day 1) / DAYOFMONTH / DAYOFWEEK (Sunday=0) / MONTHOFYEAR / YEAR / MILLISECONDS (binary integers, written by the receiving area's declared usage); DATE / DATEFORM / FULLDATE (the installation's DATFORM), DATESTRING / STRINGFORMAT / STRINGZONE (the zone) refused by name; DUMP TRANSACTION and the bare DUMP form refused by name (the outcome is the region's dump setup)",
-      "id": "X46",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     }
-    ],
-    "reach": "not measured",
-    "source_read": true
-   },
-   "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 100.0,
-    "branches": {
-     "covered": 28,
-     "total": 28
-    },
-    "branches_net": {
-     "covered": 28,
-     "total": 28
-    },
-    "current": true,
-    "infeasible_netted": [],
-    "infeasible_refuted": [],
-    "infeasible_stated": [],
-    "paragraph_pct": 100.0,
-    "paragraphs": {
-     "covered": 13,
-     "live": 13
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "carddemo-codate01",
-      "case_scenarios": 22,
-      "db2": false,
-      "det": {
-       "source": "CI det-sweep ratchet on main",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "carddemo-codate01",
-     "case_scenarios": 22,
-     "db2": false,
-     "det": {
-      "source": "CI det-sweep ratchet on main",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L5",
-   "level_current": true,
-   "mutation": {
-    "accounted": 53,
-    "chosen": 126,
-    "current": true,
-    "det_port": "raw 58% (72/125 caught; 126 of 1635 mutants, seed 0); every survivor accounted for (53)",
-    "killed": 72,
-    "l5": true,
-    "mutants": 1635,
-    "orphaned_gaps": [],
-    "score": 0.576,
-    "stale_inputs": [],
-    "survived": 53,
-    "unaccounted": 0
-   },
-   "next": [],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": "6.3"
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.CURRENTDATA",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:149",
-      "value": "YES"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.ISOLATION",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:148",
-      "value": "CS"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.ccsid.SQLCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DATE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DEC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "15"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DECPT",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "."
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.TIME",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.precompile.PARM",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:47",
-      "value": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "found",
-      "source": "samples/proc/BUILDONL.prc:40",
-      "value": "CICS"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [
-    {
-     "backed": false,
-     "command": "ASKTIME",
-     "crucible_cases": [],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "FORMATTIME",
-     "crucible_cases": [],
-     "facts_stated": [],
-     "registers": [
-      "X46"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RETRIEVE",
-     "crucible_cases": [
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X18"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RETURN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "SYNCPOINT",
-     "crucible_cases": [],
-     "facts_stated": [],
-     "registers": [
-      "X3"
-     ],
-     "spec_entry": "full"
-    }
-   ],
-   "program": "app/app-vsam-mq/cbl/CODATE01.cbl",
-   "residual": {
-    "assumed_or_differs_named": [
-     "X18",
-     "X27",
-     "X42",
-     "X46"
-    ],
-    "branch_outcomes_unrun": 0,
-    "commands": 5,
-    "commands_backed": 2,
-    "commands_not_backed": [
-     "ASKTIME",
-     "FORMATTIME",
-     "SYNCPOINT"
-    ],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 0,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 182,
-    "translated": 182,
     "whole": true
    }
   },
@@ -11000,9 +10412,7 @@
          "covered": 16,
          "live": 16
         },
-        "uncovered_branches": [
-         "line 148 None false (None)"
-        ]
+        "uncovered_branches": []
        },
        "db2": false,
        "facade": null,
@@ -11041,9 +10451,7 @@
         "covered": 16,
         "live": 16
        },
-       "uncovered_branches": [
-        "line 148 None false (None)"
-       ]
+       "uncovered_branches": []
       },
       "db2": false,
       "facade": null,
@@ -11065,12 +10473,16 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 27,
     "chosen": 132,
     "current": true,
-    "det_port": "raw 79% (102/129 caught; 132 of 963 mutants, seed 0); every survivor accounted for (27)",
+    "det_port": "raw 79% (102/129 caught; 132 of 963 mutants, seed 0); every survivor accounted for (27) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 102,
     "l5": true,
     "mutants": 963,
@@ -11242,9 +10654,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -11338,8 +10752,12 @@
        "runs": 7,
        "scenarios": 0,
        "scenarios_equal": 0,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -11390,20 +10808,28 @@
       "runs": 7,
       "scenarios": 0,
       "scenarios_equal": 0,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 42,
     "chosen": 127,
     "current": true,
-    "det_port": "raw 66% (80/122 caught; 127 of 295 mutants, seed 0); every survivor accounted for (42)",
+    "det_port": "raw 66% (80/122 caught; 127 of 295 mutants, seed 0); every survivor accounted for (42) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 80,
     "l5": true,
     "mutants": 295,
@@ -11575,9 +11001,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -11671,8 +11099,12 @@
        "runs": 7,
        "scenarios": 0,
        "scenarios_equal": 0,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -11723,20 +11155,28 @@
       "runs": 7,
       "scenarios": 0,
       "scenarios_equal": 0,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 43,
     "chosen": 127,
     "current": true,
-    "det_port": "raw 65% (79/122 caught; 127 of 276 mutants, seed 0); every survivor accounted for (43)",
+    "det_port": "raw 65% (79/122 caught; 127 of 276 mutants, seed 0); every survivor accounted for (43) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 79,
     "l5": true,
     "mutants": 276,
@@ -11908,9 +11348,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12004,8 +11446,12 @@
        "runs": 26,
        "scenarios": 2,
        "scenarios_equal": 2,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -12056,20 +11502,28 @@
       "runs": 26,
       "scenarios": 2,
       "scenarios_equal": 2,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 37,
     "chosen": 136,
     "current": true,
-    "det_port": "raw 72% (97/134 caught; 136 of 1391 mutants, seed 0); every survivor accounted for (37), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): f93124fa95 (PARM-DATE PIC X(10) (CBACT04C EXTERNAL-PARMS): over-long PARM of 16 characters `2022071800ABCDEF` (reference past the item))",
+    "det_port": "raw 72% (97/134 caught; 136 of 1391 mutants, seed 0); every survivor accounted for (37), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): f93124fa95 (PARM-DATE PIC X(10) (CBACT04C EXTERNAL-PARMS): over-long PARM of 16 characters `2022071800ABCDEF` (reference past the item)) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 97,
     "l5": true,
     "mutants": 1391,
@@ -12241,9 +11695,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12337,8 +11793,12 @@
        "runs": 7,
        "scenarios": 0,
        "scenarios_equal": 0,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -12389,20 +11849,28 @@
       "runs": 7,
       "scenarios": 0,
       "scenarios_equal": 0,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 53,
     "chosen": 125,
     "current": true,
-    "det_port": "raw 57% (70/123 caught; 125 of 377 mutants, seed 0); every survivor accounted for (53)",
+    "det_port": "raw 57% (70/123 caught; 125 of 377 mutants, seed 0); every survivor accounted for (53) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 70,
     "l5": true,
     "mutants": 377,
@@ -12574,9 +12042,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12745,8 +12215,11 @@
        },
        "scenarios": 2,
        "scenarios_equal": 2,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -12851,20 +12324,27 @@
       },
       "scenarios": 2,
       "scenarios_equal": 2,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "oracle",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 2317,
     "chosen": 4163,
     "current": true,
-    "det_port": "raw 41% (1605/3922 caught; 4163 of 4163 mutants, seed 0); every survivor accounted for (2317), of which 2 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): f6287a0ed1 (ACCT-ID PIC 9(11) (ACCTFILE record): account '0000000090X' with an XREF record pointing to it (non-digit data in a numeric DISPLAY item)); 6e64d5a4cd (CUST-FICO-CREDIT-SCORE PIC 9(3) (CUSTFILE record): FICO score '1X3' (non-digit data in a numeric DISPLAY item), customer 902 with an XREF record pointing to it)",
+    "det_port": "raw 41% (1605/3922 caught; 4163 of 4163 mutants, seed 0); every survivor accounted for (2317), of which 2 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): f6287a0ed1 (ACCT-ID PIC 9(11) (ACCTFILE record): account '0000000090X' with an XREF record pointing to it (non-digit data in a numeric DISPLAY item)); 6e64d5a4cd (CUST-FICO-CREDIT-SCORE PIC 9(3) (CUSTFILE record): FICO score '1X3' (non-digit data in a numeric DISPLAY item), customer 902 with an XREF record pointing to it) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 1605,
     "l5": true,
     "mutants": 4163,
@@ -13100,9 +12580,11 @@
     "summary": "uses 5 rules; 1 differs, 4 matched; differs (RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
     "total_rules": 5
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13133,7 +12615,7 @@
      "covered": 29,
      "total": 29
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -13143,8 +12625,11 @@
      "live": 14
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -13175,12 +12660,17 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 121,
     "chosen": 444,
     "current": true,
-    "det_port": "raw 71% (302/423 caught; 444 of 444 mutants, seed 0); every survivor accounted for (121), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): b0a0dbd3bf (LK-M03B-KEY (1:LK-M03B-KEY-LN): a CALL with DD CUSTFILE, OPER K and LK-M03B-KEY-LN 26, past the 25-byte field)",
+    "det_port": "raw 71% (302/423 caught; 444 of 444 mutants, seed 0); every survivor accounted for (121), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): b0a0dbd3bf (LK-M03B-KEY (1:LK-M03B-KEY-LN): a CALL with DD CUSTFILE, OPER K and LK-M03B-KEY-LN 26, past the 25-byte field) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 302,
     "l5": true,
     "mutants": 444,
@@ -13352,9 +12842,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13448,8 +12942,12 @@
        "runs": 35,
        "scenarios": 4,
        "scenarios_equal": 4,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -13500,20 +12998,28 @@
       "runs": 35,
       "scenarios": 4,
       "scenarios_equal": 4,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 42,
     "chosen": 150,
     "current": true,
-    "det_port": "raw 71% (105/147 caught; 150 of 1615 mutants, seed 0); every survivor accounted for (42)",
+    "det_port": "raw 71% (105/147 caught; 150 of 1615 mutants, seed 0); every survivor accounted for (42) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 105,
     "l5": true,
     "mutants": 1615,
@@ -13685,9 +13191,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13781,8 +13289,12 @@
        "runs": 33,
        "scenarios": 1,
        "scenarios_equal": 1,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -13822,20 +13334,28 @@
       "runs": 33,
       "scenarios": 1,
       "scenarios_equal": 1,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 29,
     "chosen": 150,
     "current": true,
-    "det_port": "raw 80% (119/148 caught; 150 of 1408 mutants, seed 0); every survivor accounted for (29)",
+    "det_port": "raw 80% (119/148 caught; 150 of 1408 mutants, seed 0); every survivor accounted for (29) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 119,
     "l5": true,
     "mutants": 1408,
@@ -14007,9 +13527,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -14018,887 +13540,6 @@
     "source_defects": [],
     "statements": 315,
     "translated": 315,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [],
-    "facts_unstated": [],
-    "named_by_commands": [
-     {
-      "area": "CICS",
-      "entry": "READ ... INTO LENGTH: in-out, truncation and LENGERR; a VSAM file's LENGTH need not equal its record length; LENGERR on READ UPDATE refused",
-      "id": "X14",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "SEND TEXT on the det port and the stub: TERMINAL accepted as the default output disposition (the principal facility; the event is that of SEND TEXT without it); ACCUM, PAGING, SET, REQID, HEADER, TRAILER, JUSTIFY / JUSFIRST / JUSLAST, the printer, partition and LDC options, MSR, FMHPARM, DEFAULT / ALTERNATE refused",
-      "id": "X20",
-      "status": "MATCHED (REFUSED where the region cannot decide)"
-     },
-     {
-      "area": "CICS",
-      "entry": "READ GTEQ / GENERIC on a KSDS: the first record whose key (or its first KEYLENGTH bytes) equals RIDFLD's or, with GTEQ, is greater, in the browse's key order (D1); NOTFND RESP2 80; READ UPDATE holds the record found; RIDFLD not updated; #4771: on a file named at run time the full key is that file's (looked up then), and DELETE GENERIC deletes every record with the generic key (NOTFND RESP2 80 when none); DELETE INVREQ RESP2 21 (ESDS), 22 (generic on a non-KSDS), 25 / 42 (GENERIC KEYLENGTH not shorter than the key / below zero) and 26 (KEYLENGTH without GENERIC) on both runtimes (#5092, as READ's: X52); refused: a GENERIC KEYLENGTH of zero, a non-constant KEYLENGTH and a RIDFLD shorter than the key searched",
-      "id": "X22",
-      "status": "ASSUMED (REFUSED where IBM is silent or the layout decides)"
-     },
-     {
-      "area": "CICS",
-      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
-      "id": "X27",
-      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "SEND MAP / RECEIVE MAP for a map its mapset does not hold (MAPSET omitted: IBM defaults it to the MAP name, so `SEND MAP('BNK1CCM')` looks for map BNK1CCM in mapset BNK1CCM): abend ABM0, the transaction terminated, no condition raised (RESP / RESP2 / HANDLE CONDITION do not see it; a HANDLE ABEND exit does), recorded as an ABEND event with cause `system`",
-      "id": "X31",
-      "status": "ASSUMED (REFUSED where IBM is silent: the mapset itself undefined, a non-constant name)"
-     },
-     {
-      "area": "CICS",
-      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
-      "id": "X42",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "EXEC CICS HANDLE ABEND PROGRAM(name) names a program that gets control when the task abends. The det translator honours LABEL, CANCEL and RESET and refuses PROGRAM by name with this entry; the cobol-stub refuses it too (equivalence_cics.Unsupported), so the two sides agree",
-      "id": "X67",
-      "status": "REFUSED"
-     }
-    ],
-    "reach": {
-     "case": "carddemo-acctview",
-     "commands_run": [
-      "ABEND",
-      "READ",
-      "RECEIVE MAP",
-      "RETURN",
-      "SEND MAP",
-      "SEND TEXT",
-      "XCTL"
-     ],
-     "registers": [
-      "X14",
-      "X20",
-      "X22",
-      "X27",
-      "X31",
-      "X42"
-     ]
-    },
-    "source_read": true
-   },
-   "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 88.4,
-    "branches": {
-     "covered": 61,
-     "total": 69
-    },
-    "branches_net": {
-     "covered": 61,
-     "total": 61
-    },
-    "current": true,
-    "infeasible_netted": [
-     "1300-SETUP-SCREEN-ATTRS:567:true",
-     "2210-EDIT-ACCOUNT:657:false",
-     "2210-EDIT-ACCOUNT:670:false",
-     "9000-READ-ACCT:704:true",
-     "9000-READ-ACCT:713:true",
-     "9200-GETCARDXREF-BYACCT:744:false",
-     "9300-GETACCTDATA-BYACCT:793:false",
-     "ABEND-ROUTINE:918:true"
-    ],
-    "infeasible_refuted": [],
-    "infeasible_stated": [
-     {
-      "family": "G",
-      "key": "1300-SETUP-SCREEN-ATTRS:567:true",
-      "kind": "IF",
-      "line": 567,
-      "outcome": "true",
-      "reason": "`IF WS-NO-INFO-MESSAGE` (WS-INFO-MSG SPACES or LOW-VALUES) is only reached through 1000-SEND-MAP (421), which performs 1200-SETUP-SCREEN-VARS first: 1200 has no GO TO and runs `IF WS-NO-INFO-MESSAGE SET WS-PROMPT-FOR-INPUT TO TRUE` (528-530), so WS-INFO-MSG holds 'Enter or update id of account to display' or an earlier non-blank message when 1300 tests it; nothing else clears it between 1200 and 1300.",
-      "unit": "1300-SETUP-SCREEN-ATTRS"
-     },
-     {
-      "family": "G",
-      "key": "2210-EDIT-ACCOUNT:657:false",
-      "kind": "IF",
-      "line": 657,
-      "outcome": "false",
-      "reason": "`IF WS-RETURN-MSG-OFF` (blank account id) is false only if WS-RETURN-MSG is already non-blank. 0000-MAIN sets it to SPACES at 278 on every entry, and the only writers before 2210 (reached from 2200, 636, under 2000-PROCESS-INPUTS at 362) are 2210's own branches (673) and the EIBCALEN/OTHER arm at 380, which ends the task; 2100-RECEIVE-MAP and 2200 write no message, so the test is always true.",
-      "unit": "2210-EDIT-ACCOUNT"
-     },
-     {
-      "family": "G",
-      "key": "2210-EDIT-ACCOUNT:670:false",
-      "kind": "IF",
-      "line": 670,
-      "outcome": "false",
-      "reason": "`IF WS-RETURN-MSG-OFF` (non-numeric or zero account id) is false only if WS-RETURN-MSG is already non-blank: it is SPACES from 278, and nothing between that and 2210 writes it (2100-RECEIVE-MAP and 2200-EDIT-MAP-INPUTS move nothing into WS-RETURN-MSG; the blank-id arm at 657-661 writes it only on the path that leaves 2210 before this test), so the test is always true.",
-      "unit": "2210-EDIT-ACCOUNT"
-     },
-     {
-      "family": "C",
-      "key": "9000-READ-ACCT:704:true",
-      "kind": "IF",
-      "line": 704,
-      "outcome": "true",
-      "reason": "`IF DID-NOT-FIND-ACCT-IN-ACCTDAT` tests WS-RETURN-MSG for the text 'Did not find this account in account master file', which only the `SET DID-NOT-FIND-ACCT-IN-ACCTDAT TO TRUE` at 792 would put there, and that statement is commented out (`*`); 9300's other writers store 'Account:... not found in Acct Master file.Resp:...' (793-805) or WS-FILE-ERROR-MESSAGE (816), neither equal to the 88 value, so the test is always false.",
-      "unit": "9000-READ-ACCT"
-     },
-     {
-      "family": "C",
-      "key": "9000-READ-ACCT:713:true",
-      "kind": "IF",
-      "line": 713,
-      "outcome": "true",
-      "reason": "`IF DID-NOT-FIND-CUST-IN-CUSTDAT` tests WS-RETURN-MSG for 'Did not find associated customer in master file', which only the `SET DID-NOT-FIND-CUST-IN-CUSTDAT TO TRUE` at 842 would put there, and that statement is commented out; 9400's other writers store 'CustId:... not found in customer master.Resp:...' (845-855) or WS-FILE-ERROR-MESSAGE (865), so the test is always false.",
-      "unit": "9000-READ-ACCT"
-     },
-     {
-      "family": "G",
-      "key": "9200-GETCARDXREF-BYACCT:744:false",
-      "kind": "IF",
-      "line": 744,
-      "outcome": "false",
-      "reason": "`IF WS-RETURN-MSG-OFF` in the NOTFND arm of the xref READ is false only if WS-RETURN-MSG is already non-blank. 9200 is performed from 9000 (693), which is reached only from the `ELSE` of `IF INPUT-ERROR` (364-369): no error means no earlier path wrote the message after the SPACES set at 278, so it is blank and the test is always true.",
-      "unit": "9200-GETCARDXREF-BYACCT"
-     },
-     {
-      "family": "G",
-      "key": "9300-GETACCTDATA-BYACCT:793:false",
-      "kind": "IF",
-      "line": 793,
-      "outcome": "false",
-      "reason": "`IF WS-RETURN-MSG-OFF` in the NOTFND arm of the account READ is false only if WS-RETURN-MSG is already non-blank. 9300 is performed from 9000 (701) only after 9200 left FLG-ACCTFILTER-NOT-OK unset (697-699), i.e. after a NORMAL xref READ, which writes no message (WHEN OTHER and NOTFND both set FLG-ACCTFILTER-NOT-OK and leave 9000 first), so WS-RETURN-MSG is still the SPACES set at 278 and the test is always true.",
-      "unit": "9300-GETACCTDATA-BYACCT"
-     },
-     {
-      "family": "C",
-      "key": "ABEND-ROUTINE:918:true",
-      "kind": "IF",
-      "line": 918,
-      "outcome": "true",
-      "reason": "`IF ABEND-MSG EQUAL LOW-VALUES`: ABEND-MSG is `PIC X(72) VALUE SPACES` (CSMSG02Y, lines 19-20) inside ABEND-DATA, which no INITIALIZE of the program names (the INITIALIZEs at 268 and 285 are CC-WORK-AREA and CARDDEMO-COMMAREA), and the program writes ABEND-MSG only at 919, inside this very test. It is never LOW-VALUES when ABEND-ROUTINE runs.",
-      "unit": "ABEND-ROUTINE"
-     }
-    ],
-    "paragraph_pct": 100.0,
-    "paragraphs": {
-     "covered": 32,
-     "live": 32
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "carddemo-acctview",
-      "case_scenarios": 44,
-      "db2": false,
-      "det": {
-       "source": "CI det-sweep ratchet on main",
-       "state": "equal"
-      },
-      "record": {
-       "commands_run": [
-        "ABEND",
-        "READ",
-        "RECEIVE-MAP",
-        "RETURN",
-        "SEND-MAP",
-        "SEND-TEXT",
-        "XCTL"
-       ],
-       "coverage": {
-        "branches": {
-         "covered": 61,
-         "total": 69
-        },
-        "paragraphs": {
-         "covered": 32,
-         "live": 32
-        },
-        "uncovered_branches": [
-         "line 567 IF true (1300-SETUP-SCREEN-ATTRS)",
-         "line 657 IF false (2210-EDIT-ACCOUNT)",
-         "line 670 IF false (2210-EDIT-ACCOUNT)",
-         "line 704 IF true (9000-READ-ACCT)",
-         "line 713 IF true (9000-READ-ACCT)",
-         "line 744 IF false (9200-GETCARDXREF-BYACCT)",
-         "line 793 IF false (9300-GETACCTDATA-BYACCT)",
-         "line 918 IF true (ABEND-ROUTINE)"
-        ]
-       },
-       "db2": false,
-       "facade": {
-        "passed": 44,
-        "runs": 44
-       },
-       "fault_runs": 8,
-       "java_failed": false,
-       "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-       "oracle_matches_pin": true,
-       "records_compared": 112,
-       "records_equal": 112,
-       "runs": 44,
-       "scenarios": 44,
-       "scenarios_equal": 44,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
-       "verdict": "all equal"
-      },
-      "role": "program"
-     },
-     {
-      "case": "carddemo-acctview-generated",
-      "case_scenarios": 39,
-      "db2": false,
-      "det": {
-       "source": "CI det-sweep ratchet on main",
-       "state": "equal"
-      },
-      "record": {
-       "coverage": {
-        "branches": {
-         "covered": 58,
-         "total": 69
-        },
-        "paragraphs": {
-         "covered": 31,
-         "live": 32
-        },
-        "uncovered_branches": [
-         "line 307 IF false (0000-MAIN)",
-         "line 312 IF true (0000-MAIN)",
-         "line 567 IF true (1300-SETUP-SCREEN-ATTRS)",
-         "line 657 IF false (2210-EDIT-ACCOUNT)",
-         "line 670 IF false (2210-EDIT-ACCOUNT)",
-         "line 704 IF true (9000-READ-ACCT)",
-         "line 713 IF true (9000-READ-ACCT)",
-         "line 744 IF false (9200-GETCARDXREF-BYACCT)",
-         "line 793 IF false (9300-GETACCTDATA-BYACCT)",
-         "line 918 IF true (ABEND-ROUTINE)",
-         "line 918 IF false (ABEND-ROUTINE)"
-        ]
-       },
-       "db2": false,
-       "facade": {
-        "passed": 63,
-        "runs": 63
-       },
-       "fault_runs": 6,
-       "java_failed": false,
-       "option_differences": [],
-       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
-       "oracle_matches_pin": true,
-       "records_compared": 174,
-       "records_equal": 174,
-       "runs": 63,
-       "scenarios": 63,
-       "scenarios_equal": 63,
-       "stale_inputs": [],
-       "status_at_build": "not measured",
-       "verdict": "all equal"
-      },
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "carddemo-acctview",
-     "case_scenarios": 44,
-     "db2": false,
-     "det": {
-      "source": "CI det-sweep ratchet on main",
-      "state": "equal"
-     },
-     "record": {
-      "commands_run": [
-       "ABEND",
-       "READ",
-       "RECEIVE-MAP",
-       "RETURN",
-       "SEND-MAP",
-       "SEND-TEXT",
-       "XCTL"
-      ],
-      "coverage": {
-       "branches": {
-        "covered": 61,
-        "total": 69
-       },
-       "paragraphs": {
-        "covered": 32,
-        "live": 32
-       },
-       "uncovered_branches": [
-        "line 567 IF true (1300-SETUP-SCREEN-ATTRS)",
-        "line 657 IF false (2210-EDIT-ACCOUNT)",
-        "line 670 IF false (2210-EDIT-ACCOUNT)",
-        "line 704 IF true (9000-READ-ACCT)",
-        "line 713 IF true (9000-READ-ACCT)",
-        "line 744 IF false (9200-GETCARDXREF-BYACCT)",
-        "line 793 IF false (9300-GETACCTDATA-BYACCT)",
-        "line 918 IF true (ABEND-ROUTINE)"
-       ]
-      },
-      "db2": false,
-      "facade": {
-       "passed": 44,
-       "runs": 44
-      },
-      "fault_runs": 8,
-      "java_failed": false,
-      "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-      "oracle_matches_pin": true,
-      "records_compared": 112,
-      "records_equal": 112,
-      "runs": 44,
-      "scenarios": 44,
-      "scenarios_equal": 44,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
-      "verdict": "all equal"
-     },
-     "role": "program"
-    }
-   },
-   "level": "L5",
-   "level_current": true,
-   "mutation": {
-    "accounted": 50,
-    "chosen": 150,
-    "current": true,
-    "det_port": "raw 66% (97/147 caught; 150 of 3173 mutants, seed 0); every survivor accounted for (50)",
-    "killed": 97,
-    "l5": true,
-    "mutants": 3173,
-    "orphaned_gaps": [],
-    "score": 0.6599,
-    "stale_inputs": [],
-    "survived": 50,
-    "unaccounted": 0
-   },
-   "next": [],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": "6.3"
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.CURRENTDATA",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:149",
-      "value": "YES"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.ISOLATION",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:148",
-      "value": "CS"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.ccsid.SQLCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DATE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DEC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "15"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DECPT",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "."
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.TIME",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.precompile.PARM",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:47",
-      "value": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "found",
-      "source": "samples/proc/BUILDONL.prc:40",
-      "value": "CICS"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [
-    {
-     "backed": true,
-     "command": "ABEND",
-     "crucible_cases": [
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "HANDLE ABEND",
-     "crucible_cases": [
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X67"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "READ",
-     "crucible_cases": [],
-     "facts_stated": [],
-     "registers": [
-      "X14",
-      "X22"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RECEIVE MAP",
-     "crucible_cases": [
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X31"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RETURN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "SEND MAP",
-     "crucible_cases": [
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X31"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "SEND TEXT",
-     "crucible_cases": [
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X20"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "XCTL",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X42"
-     ],
-     "spec_entry": "full"
-    }
-   ],
-   "program": "app/cbl/COACTVWC.cbl",
-   "residual": {
-    "assumed_or_differs_named": [
-     "X14",
-     "X22",
-     "X27",
-     "X31",
-     "X42"
-    ],
-    "branch_outcomes_unrun": 8,
-    "commands": 8,
-    "commands_backed": 7,
-    "commands_not_backed": [
-     "READ"
-    ],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 0,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 275,
-    "translated": 275,
     "whole": true
    }
   },
@@ -14960,7 +13601,7 @@
      "covered": 20,
      "total": 20
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "PROCESS-ENTER-KEY:141:false",
      "BUILD-MENU-OPTIONS:241:OTHER",
@@ -15032,8 +13673,11 @@
      "live": 8
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -15088,8 +13732,13 @@
        "runs": 38,
        "scenarios": 38,
        "scenarios_equal": 38,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -15203,20 +13852,30 @@
       "runs": 38,
       "scenarios": 38,
       "scenarios_equal": 38,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 62,
     "chosen": 153,
     "current": true,
-    "det_port": "raw 59% (89/151 caught; 153 of 1444 mutants, seed 0); every survivor accounted for (62)",
+    "det_port": "raw 59% (89/151 caught; 153 of 1444 mutants, seed 0); every survivor accounted for (62) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 89,
     "l5": true,
     "mutants": 1444,
@@ -15634,9 +14293,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -15732,7 +14395,7 @@
      "covered": 46,
      "total": 46
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "RETURN-TO-PREV-SCREEN:275:true",
      "UPDATE-ACCTDAT-FILE:387:WHEN@390"
@@ -15764,8 +14427,11 @@
      "live": 16
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -15821,8 +14487,13 @@
        "runs": 37,
        "scenarios": 37,
        "scenarios_equal": 37,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -15935,20 +14606,30 @@
       "runs": 37,
       "scenarios": 37,
       "scenarios_equal": 37,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 57,
     "chosen": 157,
     "current": true,
-    "det_port": "raw 63% (97/154 caught; 157 of 1928 mutants, seed 0); every survivor accounted for (57)",
+    "det_port": "raw 63% (97/154 caught; 157 of 1928 mutants, seed 0); every survivor accounted for (57) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 97,
     "l5": true,
     "mutants": 1928,
@@ -16406,9 +15087,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -16439,7 +15124,7 @@
      "covered": 0,
      "total": 0
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -16449,8 +15134,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -16481,12 +15168,16 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 20,
     "chosen": 45,
     "current": true,
-    "det_port": "raw 51% (21/41 caught; 45 of 45 mutants, seed 0); every survivor accounted for (20)",
+    "det_port": "raw 51% (21/41 caught; 45 of 45 mutants, seed 0); every survivor accounted for (20) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle"
+    ],
     "killed": 21,
     "l5": true,
     "mutants": 45,
@@ -16658,9 +15349,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -16741,7 +15435,7 @@
      "covered": 147,
      "total": 147
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1250-SETUP-ARRAY-ATTRIBS:757:true",
      "1400-SETUP-MESSAGE:897:OTHER"
@@ -16773,8 +15467,11 @@
      "live": 36
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "ed7cb2bd1d49c7f5bea4c20eae0eb3633113385a",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -16822,15 +15519,20 @@
        "fault_runs": 9,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
        "records_compared": 167,
        "records_equal": 167,
        "runs": 62,
        "scenarios": 62,
        "scenarios_equal": 62,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -16878,33 +15580,46 @@
       "fault_runs": 9,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
       "records_compared": 167,
       "records_equal": 167,
       "runs": 62,
       "scenarios": 62,
       "scenarios_equal": 62,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 50,
     "chosen": 148,
-    "current": true,
-    "det_port": "raw 66% (97/147 caught; 148 of 4066 mutants, seed 0); every survivor accounted for (50)",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 66% (97/147 caught; 148 of 4066 mutants, seed 0); every survivor accounted for (50)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle",
+     "survivors"
+    ],
     "killed": 97,
     "l5": true,
     "mutants": 4066,
     "orphaned_gaps": [],
     "score": 0.6599,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 50,
     "unaccounted": 0
    },
@@ -17398,9 +16113,14 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle",
+    "det_mutation:case"
+   ],
+   "stale_since": "ed7cb2bd1d49c7f5bea4c20eae0eb3633113385a",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -17493,7 +16213,7 @@
      "covered": 69,
      "total": 69
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1300-SETUP-SCREEN-ATTRS:553:true",
      "2210-EDIT-ACCOUNT:656:false",
@@ -17565,8 +16285,11 @@
      "live": 30
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "f8626a42ab6fa3b76603f5d8d9f2af59524f1cbf",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -17623,8 +16346,13 @@
        "runs": 30,
        "scenarios": 30,
        "scenarios_equal": 30,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -17692,20 +16420,30 @@
       "runs": 30,
       "scenarios": 30,
       "scenarios_equal": 30,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 55,
     "chosen": 134,
     "current": true,
-    "det_port": "raw 58% (77/132 caught; 134 of 2607 mutants, seed 0); every survivor accounted for (55)",
+    "det_port": "raw 58% (77/132 caught; 134 of 2607 mutants, seed 0); every survivor accounted for (55) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 77,
     "l5": true,
     "mutants": 2607,
@@ -18213,9 +16951,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "f8626a42ab6fa3b76603f5d8d9f2af59524f1cbf",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -18301,7 +17043,7 @@
      "covered": 175,
      "total": 175
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1210-EDIT-ACCOUNT:730:false",
      "1210-EDIT-ACCOUNT:743:false",
@@ -18453,8 +17195,11 @@
      "live": 45
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "96ea876e017fe089504140d7ce9866236b3286c8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -18485,12 +17230,17 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 40,
     "chosen": 150,
     "current": true,
-    "det_port": "raw 73% (109/149 caught; 150 of 4286 mutants, seed 0); every survivor accounted for (40)",
+    "det_port": "raw 73% (109/149 caught; 150 of 4286 mutants, seed 0); every survivor accounted for (40) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 109,
     "l5": true,
     "mutants": 4286,
@@ -19021,9 +17771,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "96ea876e017fe089504140d7ce9866236b3286c8",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -19093,7 +17847,7 @@
      "covered": 29,
      "total": 29
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "PROCESS-ENTER-KEY:136:true",
      "PROCESS-ENTER-KEY:146:WHEN@169",
@@ -19145,8 +17899,11 @@
      "live": 7
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -19199,8 +17956,13 @@
        "runs": 20,
        "scenarios": 20,
        "scenarios_equal": 20,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -19299,20 +18061,30 @@
       "runs": 20,
       "scenarios": 20,
       "scenarios_equal": 20,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 58,
     "chosen": 168,
     "current": true,
-    "det_port": "raw 65% (108/166 caught; 168 of 1488 mutants, seed 0); every survivor accounted for (58)",
+    "det_port": "raw 65% (108/166 caught; 168 of 1488 mutants, seed 0); every survivor accounted for (58) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 108,
     "l5": true,
     "mutants": 1488,
@@ -19697,9 +18469,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -19764,7 +18540,7 @@
      "covered": 52,
      "total": 52
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "PROCESS-ENTER-KEY:347:true",
      "PROCESS-ENTER-KEY:373:true",
@@ -19846,8 +18622,11 @@
      "live": 10
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -19897,15 +18676,19 @@
        "fault_runs": 2,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
        "records_compared": 196,
        "records_equal": 196,
        "runs": 32,
        "scenarios": 32,
        "scenarios_equal": 32,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -19966,27 +18749,36 @@
       "fault_runs": 2,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
       "records_compared": 196,
       "records_equal": 196,
       "runs": 32,
       "scenarios": 32,
       "scenarios_equal": 32,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 65,
     "chosen": 165,
     "current": true,
-    "det_port": "raw 60% (99/164 caught; 165 of 2515 mutants, seed 0); every survivor accounted for (65)",
+    "det_port": "raw 60% (99/164 caught; 165 of 2515 mutants, seed 0); every survivor accounted for (65) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 99,
     "l5": true,
     "mutants": 2515,
@@ -20368,9 +19160,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -20468,7 +19264,7 @@
      "covered": 17,
      "total": 17
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -20478,8 +19274,11 @@
      "live": 6
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -20529,8 +19328,13 @@
        "runs": 36,
        "scenarios": 36,
        "scenarios_equal": 36,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -20632,20 +19436,30 @@
       "runs": 36,
       "scenarios": 36,
       "scenarios_equal": 36,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 663,
     "chosen": 1296,
     "current": true,
-    "det_port": "raw 48% (620/1283 caught; 1296 of 1296 mutants, seed 0); every survivor accounted for (663)",
+    "det_port": "raw 48% (620/1283 caught; 1296 of 1296 mutants, seed 0); every survivor accounted for (663) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 620,
     "l5": true,
     "mutants": 1296,
@@ -21150,9 +19964,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -21227,7 +20045,7 @@
      "covered": 96,
      "total": 96
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "PROCESS-PAGE-BACKWARD:339:false",
      "PROCESS-PAGE-BACKWARD:361:false",
@@ -21289,8 +20107,11 @@
      "live": 16
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "c6f7a12f671aaf5c8950ad22cad4b3205f757845",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -21341,15 +20162,20 @@
        "fault_runs": 6,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
        "records_compared": 113,
        "records_equal": 113,
        "runs": 40,
        "scenarios": 40,
        "scenarios_equal": 40,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -21411,27 +20237,37 @@
       "fault_runs": 6,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
       "records_compared": 113,
       "records_equal": 113,
       "runs": 40,
       "scenarios": 40,
       "scenarios_equal": 40,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 37,
     "chosen": 156,
     "current": true,
-    "det_port": "raw 76% (117/154 caught; 156 of 2996 mutants, seed 0); every survivor accounted for (37)",
+    "det_port": "raw 76% (117/154 caught; 156 of 2996 mutants, seed 0); every survivor accounted for (37) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 117,
     "l5": true,
     "mutants": 2996,
@@ -21845,9 +20681,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "c6f7a12f671aaf5c8950ad22cad4b3205f757845",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -21926,7 +20766,7 @@
      "covered": 23,
      "total": 23
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "RETURN-TO-PREV-SCREEN:199:true"
     ],
@@ -21948,8 +20788,11 @@
      "live": 9
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -22000,8 +20843,13 @@
        "runs": 29,
        "scenarios": 29,
        "scenarios_equal": 29,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -22106,20 +20954,30 @@
       "runs": 29,
       "scenarios": 29,
       "scenarios_equal": 29,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 46,
     "chosen": 145,
     "current": true,
-    "det_port": "raw 68% (97/143 caught; 145 of 1630 mutants, seed 0); every survivor accounted for (46)",
+    "det_port": "raw 68% (97/143 caught; 145 of 1630 mutants, seed 0); every survivor accounted for (46) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 97,
     "l5": true,
     "mutants": 1630,
@@ -22506,9 +21364,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -22597,7 +21459,7 @@
      "covered": 72,
      "total": 72
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "VALIDATE-INPUT-DATA-FIELDS:237:true",
      "COPY-LAST-TRAN-DATA:480:false",
@@ -22639,8 +21501,11 @@
      "live": 18
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -22689,15 +21554,19 @@
        "fault_runs": 11,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
        "records_compared": 231,
        "records_equal": 231,
        "runs": 80,
        "scenarios": 80,
        "scenarios_equal": 80,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -22746,27 +21615,36 @@
       "fault_runs": 11,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
       "records_compared": 231,
       "records_equal": 231,
       "runs": 80,
       "scenarios": 80,
       "scenarios_equal": 80,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 50,
     "chosen": 166,
     "current": true,
-    "det_port": "raw 70% (115/165 caught; 166 of 2756 mutants, seed 0); every survivor accounted for (50)",
+    "det_port": "raw 70% (115/165 caught; 166 of 2756 mutants, seed 0); every survivor accounted for (50) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 115,
     "l5": true,
     "mutants": 2756,
@@ -23192,9 +22070,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -23269,7 +22151,7 @@
      "covered": 95,
      "total": 95
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "PROCESS-PAGE-BACKWARD:342:false",
      "PROCESS-PAGE-BACKWARD:364:false",
@@ -23331,8 +22213,11 @@
      "live": 16
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "c6f7a12f671aaf5c8950ad22cad4b3205f757845",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -23383,15 +22268,20 @@
        "fault_runs": 16,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
        "records_compared": 222,
        "records_equal": 222,
        "runs": 75,
        "scenarios": 75,
        "scenarios_equal": 75,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -23453,27 +22343,37 @@
       "fault_runs": 16,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
       "records_compared": 222,
       "records_equal": 222,
       "runs": 75,
       "scenarios": 75,
       "scenarios_equal": 75,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 34,
     "chosen": 134,
     "current": true,
-    "det_port": "raw 75% (100/134 caught; 134 of 2957 mutants, seed 0); every survivor accounted for (34)",
+    "det_port": "raw 75% (100/134 caught; 134 of 2957 mutants, seed 0); every survivor accounted for (34) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 100,
     "l5": true,
     "mutants": 2957,
@@ -23887,9 +22787,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "c6f7a12f671aaf5c8950ad22cad4b3205f757845",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -23953,7 +22857,7 @@
      "covered": 20,
      "total": 20
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "RETURN-TO-PREV-SCREEN:167:true"
     ],
@@ -23975,8 +22879,11 @@
      "live": 9
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -24026,8 +22933,13 @@
        "runs": 29,
        "scenarios": 29,
        "scenarios_equal": 29,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -24099,20 +23011,30 @@
       "runs": 29,
       "scenarios": 29,
       "scenarios_equal": 29,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 652,
     "chosen": 1339,
     "current": true,
-    "det_port": "raw 51% (671/1323 caught; 1339 of 1339 mutants, seed 0); every survivor accounted for (652)",
+    "det_port": "raw 51% (671/1323 caught; 1339 of 1339 mutants, seed 0); every survivor accounted for (652) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 671,
     "l5": true,
     "mutants": 1339,
@@ -24494,9 +23416,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -24583,7 +23509,7 @@
      "covered": 44,
      "total": 44
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "RETURN-TO-PREV-SCREEN:252:true",
      "UPDATE-USER-SEC-FILE:368:WHEN@377"
@@ -24615,8 +23541,11 @@
      "live": 11
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -24669,8 +23598,13 @@
        "runs": 42,
        "scenarios": 42,
        "scenarios_equal": 42,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -24745,20 +23679,30 @@
       "runs": 42,
       "scenarios": 42,
       "scenarios_equal": 42,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 646,
     "chosen": 1566,
     "current": true,
-    "det_port": "raw 58% (902/1548 caught; 1566 of 1566 mutants, seed 0); every survivor accounted for (646)",
+    "det_port": "raw 58% (902/1548 caught; 1566 of 1566 mutants, seed 0); every survivor accounted for (646) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 902,
     "l5": true,
     "mutants": 1566,
@@ -25157,9 +24101,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -25238,7 +24186,7 @@
      "covered": 31,
      "total": 31
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "RETURN-TO-PREV-SCREEN:199:true"
     ],
@@ -25260,8 +24208,11 @@
      "live": 11
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -25312,8 +24263,13 @@
        "runs": 40,
        "scenarios": 40,
        "scenarios_equal": 40,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -25386,20 +24342,30 @@
       "runs": 40,
       "scenarios": 40,
       "scenarios_equal": 40,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 660,
     "chosen": 1461,
     "current": true,
-    "det_port": "raw 54% (783/1443 caught; 1461 of 1461 mutants, seed 0); every survivor accounted for (660)",
+    "det_port": "raw 54% (783/1443 caught; 1461 of 1461 mutants, seed 0); every survivor accounted for (660) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 783,
     "l5": true,
     "mutants": 1461,
@@ -25797,9 +24763,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -25808,6 +24778,272 @@
     "source_defects": [],
     "statements": 115,
     "translated": 115,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
+    "facts_stated": [],
+    "facts_unstated": [],
+    "named_by_commands": [],
+    "reach": "not measured",
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
+    "branch_pct": 100.0,
+    "branches": {
+     "covered": 22,
+     "total": 22
+    },
+    "branches_net": {
+     "covered": 22,
+     "total": 22
+    },
+    "current": false,
+    "infeasible_netted": [],
+    "infeasible_refuted": [],
+    "infeasible_stated": [],
+    "paragraph_pct": 100.0,
+    "paragraphs": {
+     "covered": 10,
+     "live": 10
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [
+     "oracle"
+    ],
+    "stale_since": "46800c9091860f8ba3fed7fac9b828fd329c21d5",
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded"
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "carddemo-paudbunl",
+      "case_scenarios": null,
+      "db2": false,
+      "det": {
+       "source": "CI det-sweep ratchet on main",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "carddemo-paudbunl",
+     "case_scenarios": null,
+     "db2": false,
+     "det": {
+      "source": "CI det-sweep ratchet on main",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L4",
+   "level_current": false,
+   "mutation": {
+    "accounted": 168,
+    "chosen": 351,
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 48% (163/341 caught; 351 of 515 mutants, seed 0); 10 of 178 survivors unaccounted",
+    "drifted": [
+     "generator",
+     "oracle",
+     "survivors"
+    ],
+    "killed": 163,
+    "l5": false,
+    "mutants": 515,
+    "orphaned_gaps": [],
+    "score": 0.478,
+    "stale_inputs": [
+     "case"
+    ],
+    "survived": 178,
+    "unaccounted": 10
+   },
+   "next": [
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 48% (163/341 caught; 351 of 515 mutants, seed 0); 10 of 178 survivors unaccounted)"
+   ],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "6.3"
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.CURRENTDATA",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:149",
+      "value": "YES"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.ISOLATION",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:148",
+      "value": "CS"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.ccsid.SQLCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DATE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DEC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "15"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DECPT",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "."
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.TIME",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.precompile.PARM",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:47",
+      "value": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "found",
+      "source": "samples/proc/BUILDONL.prc:40",
+      "value": "CICS"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [],
+   "program": "app/app-authorization-ims-db2-mq/cbl/PAUDBUNL.CBL",
+   "residual": {
+    "assumed_or_differs_named": [],
+    "branch_outcomes_unrun": 0,
+    "commands": 0,
+    "commands_backed": 0,
+    "commands_not_backed": [],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 0,
+    "refused": null
+   },
+   "stale_inputs": [
+    "translator",
+    "oracle"
+   ],
+   "stale_since": "46800c9091860f8ba3fed7fac9b828fd329c21d5",
+   "survey_stale": true,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 73,
+    "translated": 73,
     "whole": true
    }
   },
@@ -25867,7 +25103,7 @@
      "covered": 33,
      "total": 33
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -25877,8 +25113,11 @@
      "live": 13
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -25909,12 +25148,17 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 70,
     "chosen": 162,
     "current": true,
-    "det_port": "raw 55% (87/158 caught; 162 of 1903 mutants, seed 0); 1 of 71 survivors unaccounted",
+    "det_port": "raw 55% (87/158 caught; 162 of 1903 mutants, seed 0); 1 of 71 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 87,
     "l5": false,
     "mutants": 1903,
@@ -25925,7 +25169,7 @@
     "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (87/158 caught; 162 of 1903 mutants, seed 0); 1 of 71 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (87/158 caught; 162 of 1903 mutants, seed 0); 1 of 71 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -26247,9 +25491,13 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -26258,6 +25506,472 @@
     "source_defects": [],
     "statements": 205,
     "translated": 205,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
+    "facts_stated": [],
+    "facts_unstated": [],
+    "named_by_commands": [
+     {
+      "area": "CICS",
+      "entry": "Backout: recoverable files and Db2 undone, RECOVERY(NONE) files kept",
+      "id": "X3",
+      "status": "MATCHED"
+     },
+     {
+      "area": "CICS",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
+      "id": "X18",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
+      "id": "X27",
+      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
+      "id": "X42",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "FORMATTIME YYDDD / YYYYDDD / YYDDMM / YYYYDDMM (the date's parts in IBM's order, the day of the year three digits) and DAYCOUNT (1 January 1900 is day 1) / DAYOFMONTH / DAYOFWEEK (Sunday=0) / MONTHOFYEAR / YEAR / MILLISECONDS (binary integers, written by the receiving area's declared usage); DATE / DATEFORM / FULLDATE (the installation's DATFORM), DATESTRING / STRINGFORMAT / STRINGZONE (the zone) refused by name; DUMP TRANSACTION and the bare DUMP form refused by name (the outcome is the region's dump setup)",
+      "id": "X46",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     }
+    ],
+    "reach": "not measured",
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
+    "branch_pct": 100.0,
+    "branches": {
+     "covered": 28,
+     "total": 28
+    },
+    "branches_net": {
+     "covered": 28,
+     "total": 28
+    },
+    "current": false,
+    "infeasible_netted": [],
+    "infeasible_refuted": [],
+    "infeasible_stated": [],
+    "paragraph_pct": 100.0,
+    "paragraphs": {
+     "covered": 13,
+     "live": 13
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "41f051082b7b5530e700bd326a80dcb0b0834a41",
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded"
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "carddemo-codate01",
+      "case_scenarios": 22,
+      "db2": false,
+      "det": {
+       "source": "CI det-sweep ratchet on main",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "carddemo-codate01",
+     "case_scenarios": 22,
+     "db2": false,
+     "det": {
+      "source": "CI det-sweep ratchet on main",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L4",
+   "level_current": false,
+   "mutation": {
+    "accounted": 53,
+    "chosen": 126,
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 56% (70/125 caught; 126 of 1635 mutants, seed 0); 2 of 55 survivors unaccounted",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle",
+     "survivors"
+    ],
+    "killed": 70,
+    "l5": false,
+    "mutants": 1635,
+    "orphaned_gaps": [],
+    "score": 0.56,
+    "stale_inputs": [
+     "case"
+    ],
+    "survived": 55,
+    "unaccounted": 2
+   },
+   "next": [
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 56% (70/125 caught; 126 of 1635 mutants, seed 0); 2 of 55 survivors unaccounted)"
+   ],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "6.3"
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.CURRENTDATA",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:149",
+      "value": "YES"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.ISOLATION",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:148",
+      "value": "CS"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.ccsid.SQLCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DATE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DEC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "15"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DECPT",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "."
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.TIME",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.precompile.PARM",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:47",
+      "value": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "found",
+      "source": "samples/proc/BUILDONL.prc:40",
+      "value": "CICS"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [
+    {
+     "backed": false,
+     "command": "ASKTIME",
+     "crucible_cases": [],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "FORMATTIME",
+     "crucible_cases": [],
+     "facts_stated": [],
+     "registers": [
+      "X46"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RETRIEVE",
+     "crucible_cases": [
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X18"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RETURN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "SYNCPOINT",
+     "crucible_cases": [],
+     "facts_stated": [],
+     "registers": [
+      "X3"
+     ],
+     "spec_entry": "full"
+    }
+   ],
+   "program": "app/app-vsam-mq/cbl/CODATE01.cbl",
+   "residual": {
+    "assumed_or_differs_named": [
+     "X18",
+     "X27",
+     "X42",
+     "X46"
+    ],
+    "branch_outcomes_unrun": 0,
+    "commands": 5,
+    "commands_backed": 2,
+    "commands_not_backed": [
+     "ASKTIME",
+     "FORMATTIME",
+     "SYNCPOINT"
+    ],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 0,
+    "refused": null
+   },
+   "stale_inputs": [
+    "translator",
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "41f051082b7b5530e700bd326a80dcb0b0834a41",
+   "survey_stale": true,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 182,
+    "translated": 182,
     "whole": true
    }
   },
@@ -26343,8 +26057,12 @@
        "runs": 24,
        "scenarios": 0,
        "scenarios_equal": 0,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -26384,20 +26102,29 @@
       "runs": 24,
       "scenarios": 0,
       "scenarios_equal": 0,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 43,
     "chosen": 133,
     "current": true,
-    "det_port": "raw 66% (87/131 caught; 133 of 992 mutants, seed 0); 1 of 44 survivors unaccounted",
+    "det_port": "raw 66% (87/131 caught; 133 of 992 mutants, seed 0); 1 of 44 survivors unaccounted (recorded generator, oracle, survivors differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "oracle",
+     "survivors"
+    ],
     "killed": 87,
     "l5": false,
     "mutants": 992,
@@ -26408,7 +26135,7 @@
     "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 66% (87/131 caught; 133 of 992 mutants, seed 0); 1 of 44 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 66% (87/131 caught; 133 of 992 mutants, seed 0); 1 of 44 survivors unaccounted (recorded generator, oracle, survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -26571,9 +26298,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -26659,7 +26388,7 @@
      "covered": 377,
      "total": 377
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1210-EDIT-ACCOUNT:1791:false",
      "1210-EDIT-ACCOUNT:1805:false",
@@ -26871,8 +26600,10 @@
      "live": 95
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "bd1f99b9f849d4dda358d8f9b8f1badc18171023",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -26903,23 +26634,31 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 32,
     "chosen": 135,
-    "current": true,
-    "det_port": "raw 75% (101/134 caught; 135 of 14088 mutants, seed 0); 1 of 33 survivors unaccounted",
-    "killed": 101,
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 63% (84/134 caught; 135 of 14088 mutants, seed 0); 18 of 50 survivors unaccounted",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle",
+     "survivors"
+    ],
+    "killed": 84,
     "l5": false,
     "mutants": 14088,
     "orphaned_gaps": [],
-    "score": 0.7537,
-    "stale_inputs": [],
-    "survived": 33,
-    "unaccounted": 1
+    "score": 0.6269,
+    "stale_inputs": [
+     "case"
+    ],
+    "survived": 50,
+    "unaccounted": 18
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 75% (101/134 caught; 135 of 14088 mutants, seed 0); 1 of 33 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 63% (84/134 caught; 135 of 14088 mutants, seed 0); 18 of 50 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -27452,9 +27191,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "bd1f99b9f849d4dda358d8f9b8f1badc18171023",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -27463,6 +27205,909 @@
     "source_defects": [],
     "statements": 1415,
     "translated": 1415,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
+    "facts_stated": [],
+    "facts_unstated": [],
+    "named_by_commands": [
+     {
+      "area": "CICS",
+      "entry": "READ ... INTO LENGTH: in-out, truncation and LENGERR; a VSAM file's LENGTH need not equal its record length; LENGERR on READ UPDATE refused",
+      "id": "X14",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "SEND TEXT on the det port and the stub: TERMINAL accepted as the default output disposition (the principal facility; the event is that of SEND TEXT without it); ACCUM, PAGING, SET, REQID, HEADER, TRAILER, JUSTIFY / JUSFIRST / JUSLAST, the printer, partition and LDC options, MSR, FMHPARM, DEFAULT / ALTERNATE refused",
+      "id": "X20",
+      "status": "MATCHED (REFUSED where the region cannot decide)"
+     },
+     {
+      "area": "CICS",
+      "entry": "READ GTEQ / GENERIC on a KSDS: the first record whose key (or its first KEYLENGTH bytes) equals RIDFLD's or, with GTEQ, is greater, in the browse's key order (D1); NOTFND RESP2 80; READ UPDATE holds the record found; RIDFLD not updated; #4771: on a file named at run time the full key is that file's (looked up then), and DELETE GENERIC deletes every record with the generic key (NOTFND RESP2 80 when none); DELETE INVREQ RESP2 21 (ESDS), 22 (generic on a non-KSDS), 25 / 42 (GENERIC KEYLENGTH not shorter than the key / below zero) and 26 (KEYLENGTH without GENERIC) on both runtimes (#5092, as READ's: X52); refused: a GENERIC KEYLENGTH of zero, a non-constant KEYLENGTH and a RIDFLD shorter than the key searched",
+      "id": "X22",
+      "status": "ASSUMED (REFUSED where IBM is silent or the layout decides)"
+     },
+     {
+      "area": "CICS",
+      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
+      "id": "X27",
+      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "SEND MAP / RECEIVE MAP for a map its mapset does not hold (MAPSET omitted: IBM defaults it to the MAP name, so `SEND MAP('BNK1CCM')` looks for map BNK1CCM in mapset BNK1CCM): abend ABM0, the transaction terminated, no condition raised (RESP / RESP2 / HANDLE CONDITION do not see it; a HANDLE ABEND exit does), recorded as an ABEND event with cause `system`",
+      "id": "X31",
+      "status": "ASSUMED (REFUSED where IBM is silent: the mapset itself undefined, a non-constant name)"
+     },
+     {
+      "area": "CICS",
+      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
+      "id": "X42",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "EXEC CICS HANDLE ABEND PROGRAM(name) names a program that gets control when the task abends. The det translator honours LABEL, CANCEL and RESET and refuses PROGRAM by name with this entry; the cobol-stub refuses it too (equivalence_cics.Unsupported), so the two sides agree",
+      "id": "X67",
+      "status": "REFUSED"
+     }
+    ],
+    "reach": {
+     "case": "carddemo-acctview",
+     "commands_run": [
+      "ABEND",
+      "READ",
+      "RECEIVE MAP",
+      "RETURN",
+      "SEND MAP",
+      "SEND TEXT",
+      "XCTL"
+     ],
+     "registers": [
+      "X14",
+      "X20",
+      "X22",
+      "X27",
+      "X31",
+      "X42"
+     ]
+    },
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
+    "branch_pct": 88.4,
+    "branches": {
+     "covered": 61,
+     "total": 69
+    },
+    "branches_net": {
+     "covered": 61,
+     "total": 61
+    },
+    "current": false,
+    "infeasible_netted": [
+     "1300-SETUP-SCREEN-ATTRS:567:true",
+     "2210-EDIT-ACCOUNT:657:false",
+     "2210-EDIT-ACCOUNT:670:false",
+     "9000-READ-ACCT:704:true",
+     "9000-READ-ACCT:713:true",
+     "9200-GETCARDXREF-BYACCT:744:false",
+     "9300-GETACCTDATA-BYACCT:793:false",
+     "ABEND-ROUTINE:918:true"
+    ],
+    "infeasible_refuted": [],
+    "infeasible_stated": [
+     {
+      "family": "G",
+      "key": "1300-SETUP-SCREEN-ATTRS:567:true",
+      "kind": "IF",
+      "line": 567,
+      "outcome": "true",
+      "reason": "`IF WS-NO-INFO-MESSAGE` (WS-INFO-MSG SPACES or LOW-VALUES) is only reached through 1000-SEND-MAP (421), which performs 1200-SETUP-SCREEN-VARS first: 1200 has no GO TO and runs `IF WS-NO-INFO-MESSAGE SET WS-PROMPT-FOR-INPUT TO TRUE` (528-530), so WS-INFO-MSG holds 'Enter or update id of account to display' or an earlier non-blank message when 1300 tests it; nothing else clears it between 1200 and 1300.",
+      "unit": "1300-SETUP-SCREEN-ATTRS"
+     },
+     {
+      "family": "G",
+      "key": "2210-EDIT-ACCOUNT:657:false",
+      "kind": "IF",
+      "line": 657,
+      "outcome": "false",
+      "reason": "`IF WS-RETURN-MSG-OFF` (blank account id) is false only if WS-RETURN-MSG is already non-blank. 0000-MAIN sets it to SPACES at 278 on every entry, and the only writers before 2210 (reached from 2200, 636, under 2000-PROCESS-INPUTS at 362) are 2210's own branches (673) and the EIBCALEN/OTHER arm at 380, which ends the task; 2100-RECEIVE-MAP and 2200 write no message, so the test is always true.",
+      "unit": "2210-EDIT-ACCOUNT"
+     },
+     {
+      "family": "G",
+      "key": "2210-EDIT-ACCOUNT:670:false",
+      "kind": "IF",
+      "line": 670,
+      "outcome": "false",
+      "reason": "`IF WS-RETURN-MSG-OFF` (non-numeric or zero account id) is false only if WS-RETURN-MSG is already non-blank: it is SPACES from 278, and nothing between that and 2210 writes it (2100-RECEIVE-MAP and 2200-EDIT-MAP-INPUTS move nothing into WS-RETURN-MSG; the blank-id arm at 657-661 writes it only on the path that leaves 2210 before this test), so the test is always true.",
+      "unit": "2210-EDIT-ACCOUNT"
+     },
+     {
+      "family": "C",
+      "key": "9000-READ-ACCT:704:true",
+      "kind": "IF",
+      "line": 704,
+      "outcome": "true",
+      "reason": "`IF DID-NOT-FIND-ACCT-IN-ACCTDAT` tests WS-RETURN-MSG for the text 'Did not find this account in account master file', which only the `SET DID-NOT-FIND-ACCT-IN-ACCTDAT TO TRUE` at 792 would put there, and that statement is commented out (`*`); 9300's other writers store 'Account:... not found in Acct Master file.Resp:...' (793-805) or WS-FILE-ERROR-MESSAGE (816), neither equal to the 88 value, so the test is always false.",
+      "unit": "9000-READ-ACCT"
+     },
+     {
+      "family": "C",
+      "key": "9000-READ-ACCT:713:true",
+      "kind": "IF",
+      "line": 713,
+      "outcome": "true",
+      "reason": "`IF DID-NOT-FIND-CUST-IN-CUSTDAT` tests WS-RETURN-MSG for 'Did not find associated customer in master file', which only the `SET DID-NOT-FIND-CUST-IN-CUSTDAT TO TRUE` at 842 would put there, and that statement is commented out; 9400's other writers store 'CustId:... not found in customer master.Resp:...' (845-855) or WS-FILE-ERROR-MESSAGE (865), so the test is always false.",
+      "unit": "9000-READ-ACCT"
+     },
+     {
+      "family": "G",
+      "key": "9200-GETCARDXREF-BYACCT:744:false",
+      "kind": "IF",
+      "line": 744,
+      "outcome": "false",
+      "reason": "`IF WS-RETURN-MSG-OFF` in the NOTFND arm of the xref READ is false only if WS-RETURN-MSG is already non-blank. 9200 is performed from 9000 (693), which is reached only from the `ELSE` of `IF INPUT-ERROR` (364-369): no error means no earlier path wrote the message after the SPACES set at 278, so it is blank and the test is always true.",
+      "unit": "9200-GETCARDXREF-BYACCT"
+     },
+     {
+      "family": "G",
+      "key": "9300-GETACCTDATA-BYACCT:793:false",
+      "kind": "IF",
+      "line": 793,
+      "outcome": "false",
+      "reason": "`IF WS-RETURN-MSG-OFF` in the NOTFND arm of the account READ is false only if WS-RETURN-MSG is already non-blank. 9300 is performed from 9000 (701) only after 9200 left FLG-ACCTFILTER-NOT-OK unset (697-699), i.e. after a NORMAL xref READ, which writes no message (WHEN OTHER and NOTFND both set FLG-ACCTFILTER-NOT-OK and leave 9000 first), so WS-RETURN-MSG is still the SPACES set at 278 and the test is always true.",
+      "unit": "9300-GETACCTDATA-BYACCT"
+     },
+     {
+      "family": "C",
+      "key": "ABEND-ROUTINE:918:true",
+      "kind": "IF",
+      "line": 918,
+      "outcome": "true",
+      "reason": "`IF ABEND-MSG EQUAL LOW-VALUES`: ABEND-MSG is `PIC X(72) VALUE SPACES` (CSMSG02Y, lines 19-20) inside ABEND-DATA, which no INITIALIZE of the program names (the INITIALIZEs at 268 and 285 are CC-WORK-AREA and CARDDEMO-COMMAREA), and the program writes ABEND-MSG only at 919, inside this very test. It is never LOW-VALUES when ABEND-ROUTINE runs.",
+      "unit": "ABEND-ROUTINE"
+     }
+    ],
+    "paragraph_pct": 100.0,
+    "paragraphs": {
+     "covered": 32,
+     "live": 32
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "6f9e8774a96d9f3683e8d7c5ea8864650f6a0f99",
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded"
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "carddemo-acctview",
+      "case_scenarios": 44,
+      "db2": false,
+      "det": {
+       "source": "CI det-sweep ratchet on main",
+       "state": "equal"
+      },
+      "record": {
+       "commands_run": [
+        "ABEND",
+        "READ",
+        "RECEIVE-MAP",
+        "RETURN",
+        "SEND-MAP",
+        "SEND-TEXT",
+        "XCTL"
+       ],
+       "coverage": {
+        "branches": {
+         "covered": 61,
+         "total": 69
+        },
+        "paragraphs": {
+         "covered": 32,
+         "live": 32
+        },
+        "uncovered_branches": [
+         "line 567 IF true (1300-SETUP-SCREEN-ATTRS)",
+         "line 657 IF false (2210-EDIT-ACCOUNT)",
+         "line 670 IF false (2210-EDIT-ACCOUNT)",
+         "line 704 IF true (9000-READ-ACCT)",
+         "line 713 IF true (9000-READ-ACCT)",
+         "line 744 IF false (9200-GETCARDXREF-BYACCT)",
+         "line 793 IF false (9300-GETACCTDATA-BYACCT)",
+         "line 918 IF true (ABEND-ROUTINE)"
+        ]
+       },
+       "db2": false,
+       "facade": {
+        "passed": 44,
+        "runs": 44
+       },
+       "fault_runs": 8,
+       "java_failed": false,
+       "option_differences": [],
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
+       "oracle_matches_pin": true,
+       "records_compared": 112,
+       "records_equal": 112,
+       "runs": 44,
+       "scenarios": 44,
+       "scenarios_equal": 44,
+       "stale_inputs": [
+        "harness",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
+       "verdict": "all equal"
+      },
+      "role": "program"
+     },
+     {
+      "case": "carddemo-acctview-generated",
+      "case_scenarios": 39,
+      "db2": false,
+      "det": {
+       "source": "CI det-sweep ratchet on main",
+       "state": "equal"
+      },
+      "record": {
+       "coverage": {
+        "branches": {
+         "covered": 58,
+         "total": 69
+        },
+        "paragraphs": {
+         "covered": 31,
+         "live": 32
+        },
+        "uncovered_branches": [
+         "line 307 IF false (0000-MAIN)",
+         "line 312 IF true (0000-MAIN)",
+         "line 567 IF true (1300-SETUP-SCREEN-ATTRS)",
+         "line 657 IF false (2210-EDIT-ACCOUNT)",
+         "line 670 IF false (2210-EDIT-ACCOUNT)",
+         "line 704 IF true (9000-READ-ACCT)",
+         "line 713 IF true (9000-READ-ACCT)",
+         "line 744 IF false (9200-GETCARDXREF-BYACCT)",
+         "line 793 IF false (9300-GETACCTDATA-BYACCT)",
+         "line 918 IF true (ABEND-ROUTINE)",
+         "line 918 IF false (ABEND-ROUTINE)"
+        ]
+       },
+       "db2": false,
+       "facade": {
+        "passed": 63,
+        "runs": 63
+       },
+       "fault_runs": 6,
+       "java_failed": false,
+       "option_differences": [],
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
+       "oracle_matches_pin": true,
+       "records_compared": 174,
+       "records_equal": 174,
+       "runs": 63,
+       "scenarios": 63,
+       "scenarios_equal": 63,
+       "stale_inputs": [],
+       "status_at_build": "not measured",
+       "verdict": "all equal"
+      },
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "carddemo-acctview",
+     "case_scenarios": 44,
+     "db2": false,
+     "det": {
+      "source": "CI det-sweep ratchet on main",
+      "state": "equal"
+     },
+     "record": {
+      "commands_run": [
+       "ABEND",
+       "READ",
+       "RECEIVE-MAP",
+       "RETURN",
+       "SEND-MAP",
+       "SEND-TEXT",
+       "XCTL"
+      ],
+      "coverage": {
+       "branches": {
+        "covered": 61,
+        "total": 69
+       },
+       "paragraphs": {
+        "covered": 32,
+        "live": 32
+       },
+       "uncovered_branches": [
+        "line 567 IF true (1300-SETUP-SCREEN-ATTRS)",
+        "line 657 IF false (2210-EDIT-ACCOUNT)",
+        "line 670 IF false (2210-EDIT-ACCOUNT)",
+        "line 704 IF true (9000-READ-ACCT)",
+        "line 713 IF true (9000-READ-ACCT)",
+        "line 744 IF false (9200-GETCARDXREF-BYACCT)",
+        "line 793 IF false (9300-GETACCTDATA-BYACCT)",
+        "line 918 IF true (ABEND-ROUTINE)"
+       ]
+      },
+      "db2": false,
+      "facade": {
+       "passed": 44,
+       "runs": 44
+      },
+      "fault_runs": 8,
+      "java_failed": false,
+      "option_differences": [],
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
+      "oracle_matches_pin": true,
+      "records_compared": 112,
+      "records_equal": 112,
+      "runs": 44,
+      "scenarios": 44,
+      "scenarios_equal": 44,
+      "stale_inputs": [
+       "harness",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
+      "verdict": "all equal"
+     },
+     "role": "program"
+    }
+   },
+   "level": "L4",
+   "level_current": false,
+   "mutation": {
+    "accounted": 50,
+    "chosen": 150,
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 65% (96/147 caught; 150 of 3173 mutants, seed 0); 1 of 51 survivors unaccounted",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
+    "killed": 96,
+    "l5": false,
+    "mutants": 3173,
+    "orphaned_gaps": [],
+    "score": 0.6531,
+    "stale_inputs": [
+     "case"
+    ],
+    "survived": 51,
+    "unaccounted": 1
+   },
+   "next": [
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 65% (96/147 caught; 150 of 3173 mutants, seed 0); 1 of 51 survivors unaccounted)"
+   ],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "6.3"
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.CURRENTDATA",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:149",
+      "value": "YES"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.ISOLATION",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:148",
+      "value": "CS"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.ccsid.SQLCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DATE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DEC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "15"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DECPT",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "."
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.TIME",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.precompile.PARM",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:47",
+      "value": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "found",
+      "source": "samples/proc/BUILDONL.prc:40",
+      "value": "CICS"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [
+    {
+     "backed": true,
+     "command": "ABEND",
+     "crucible_cases": [
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "HANDLE ABEND",
+     "crucible_cases": [
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X67"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "READ",
+     "crucible_cases": [],
+     "facts_stated": [],
+     "registers": [
+      "X14",
+      "X22"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RECEIVE MAP",
+     "crucible_cases": [
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X31"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RETURN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "SEND MAP",
+     "crucible_cases": [
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X31"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "SEND TEXT",
+     "crucible_cases": [
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X20"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "XCTL",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X42"
+     ],
+     "spec_entry": "full"
+    }
+   ],
+   "program": "app/cbl/COACTVWC.cbl",
+   "residual": {
+    "assumed_or_differs_named": [
+     "X14",
+     "X22",
+     "X27",
+     "X31",
+     "X42"
+    ],
+    "branch_outcomes_unrun": 8,
+    "commands": 8,
+    "commands_backed": 7,
+    "commands_not_backed": [
+     "READ"
+    ],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 0,
+    "refused": null
+   },
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "6f9e8774a96d9f3683e8d7c5ea8864650f6a0f99",
+   "survey_stale": true,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 275,
+    "translated": 275,
     "whole": true
    }
   },
@@ -27485,7 +28130,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "A000-MAIN:128:OTHER",
      "A000-MAIN:128:WHEN@131"
@@ -27517,8 +28162,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "0d2a05b3b18a2a6618250ad815a5fdef1e0e562f",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -27552,15 +28199,19 @@
        "fault_runs": 0,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
        "records_compared": 41,
        "records_equal": 41,
        "runs": 1,
        "scenarios": 1,
        "scenarios_equal": 1,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -27594,28 +28245,38 @@
       "fault_runs": 0,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
       "records_compared": 41,
       "records_equal": 41,
       "runs": 1,
       "scenarios": 1,
       "scenarios_equal": 1,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 58,
     "chosen": 129,
-    "current": true,
-    "det_port": "raw 54% (69/127 caught; 129 of 330 mutants, seed 0); 0 of 58 survivors unaccounted, 11 gap entries no run still measures (#11662: delete or re-triage them)",
-    "killed": 69,
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 47% (60/127 caught; 129 of 330 mutants, seed 0); 9 of 67 survivors unaccounted, 11 gap entries no run still measures (#11662: delete or re-triage them)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle",
+     "survivors"
+    ],
+    "killed": 60,
     "l5": false,
     "mutants": 330,
     "orphaned_gaps": [
@@ -27631,13 +28292,15 @@
      "f846c036e1",
      "fa28fa0e2a"
     ],
-    "score": 0.5433,
-    "stale_inputs": [],
-    "survived": 58,
-    "unaccounted": 0
+    "score": 0.4724,
+    "stale_inputs": [
+     "case"
+    ],
+    "survived": 67,
+    "unaccounted": 9
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 54% (69/127 caught; 129 of 330 mutants, seed 0); 0 of 58 survivors unaccounted, 11 gap entries no run still measures (#11662: delete or re-triage them))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 47% (60/127 caught; 129 of 330 mutants, seed 0); 9 of 67 survivors unaccounted, 11 gap entries no run still measures (#11662: delete or re-triage them))"
    ],
    "options": {
     "assumed": 6,
@@ -27800,9 +28463,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "0d2a05b3b18a2a6618250ad815a5fdef1e0e562f",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -28277,15 +28943,15 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha debef0be9ab202fac77aec809cefe292d9ebcd95",
-   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha debef0be9ab202fac77aec809cefe292d9ebcd95",
+   "python tests/tools/cics_census.py survey --baseline --sha 05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases carddemo-acctupdate,carddemo-acctview,carddemo-acctview-generated,carddemo-adminmenu,carddemo-adminmenu-generated,carddemo-adminmenu-linked,carddemo-billpay,carddemo-billpay-generated,carddemo-billpay-linked,carddemo-cardlist,carddemo-cardupdate,carddemo-cardview,carddemo-cardview-generated,carddemo-cbpaup0c,carddemo-cbstm03a,carddemo-cbstm03b,carddemo-coacct01,carddemo-cobswait,carddemo-cobtupdt,carddemo-cobtupdt-generated,carddemo-codate01,carddemo-copaua0c,carddemo-copaus0c,carddemo-copaus0c-linked,carddemo-copaus1c,carddemo-copaus2c,carddemo-copaus2c-generated,carddemo-cotrtlic,carddemo-cotrtlic-generated,carddemo-cotrtlic-linked,carddemo-cotrtupc,carddemo-dailyval,carddemo-dateutil,carddemo-dbunldgs,carddemo-intcalc,carddemo-intcalc-generated,carddemo-menu,carddemo-menu-generated,carddemo-paudblod,carddemo-paudbunl,carddemo-posttran,carddemo-posttran-generated,carddemo-readacct,carddemo-readcard,carddemo-readcard-generated,carddemo-readcust,carddemo-readcust-generated,carddemo-readxref,carddemo-readxref-generated,carddemo-report,carddemo-report-generated,carddemo-signon,carddemo-signon-generated,carddemo-signon-linked,carddemo-tranadd,carddemo-tranlist,carddemo-tranlist-linked,carddemo-tranview,carddemo-tranview-generated,carddemo-tranview-linked,carddemo-trnrpt,carddemo-useradd,carddemo-useradd-generated,carddemo-useradd-linked,carddemo-userdel,carddemo-userdel-generated,carddemo-userdel-linked,carddemo-userlist,carddemo-userlist-linked,carddemo-userupd,carddemo-userupd-generated,carddemo-userupd-linked  # Db2 cases (9) need the Db2 container",
    "python tests/tools/evidence.py prove carddemo-acctview carddemo-acctview-generated carddemo-adminmenu carddemo-adminmenu-generated carddemo-billpay carddemo-billpay-generated carddemo-cardlist carddemo-cardview carddemo-cbpaup0c carddemo-cbstm03a carddemo-copaua0c carddemo-copaus0c carddemo-copaus1c carddemo-copaus2c carddemo-dailyval carddemo-dateutil carddemo-intcalc carddemo-menu carddemo-menu-generated carddemo-posttran carddemo-readacct carddemo-readcard carddemo-readcust carddemo-readxref carddemo-report carddemo-signon carddemo-signon-generated carddemo-tranadd carddemo-tranlist carddemo-tranview carddemo-tranview-generated carddemo-trnrpt carddemo-useradd carddemo-userdel carddemo-userlist carddemo-userupd",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
   ],
   "corpus_ref": "59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e",
-  "coverage_from": "det-sweep coverage ledger, freshness at build time",
+  "coverage_from": "det-sweep coverage ledger freshness recomputed now",
   "crucible_baseline_ref": "v0.19.0 (d0e7ebe9)",
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
@@ -28296,22 +28962,22 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-   "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009",
+   "sha256:95ffd5b53792bbee71472fd1a850f0434575e4663674f4723ce6b3afac0ce3fd",
    "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
-  "record_status_from": "evidence.py status at build time",
+  "record_status_from": "evidence.py status, recomputed now",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "debef0be9ab202fac77aec809cefe292d9ebcd95",
+   "sha": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "translator": {
     "files": 245,
-    "sha256": "37c5a76828d8817ee8dab50162299bafdb083ebe9f42f85f2e30a80227dc75af"
+    "sha256": "4451b8fe8708a5477fd631afde5822a6d2e99b3f1582fa4e0c23977ed99712da"
    }
   },
-  "translator_commit": "debef0be9ab202fac77aec809cefe292d9ebcd95",
-  "translator_from": "translator fingerprint as stored with the survey"
+  "translator_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+  "translator_from": "translator fingerprint compared with the tree now"
  },
  "summary": {
   "cics_programs": 25,
@@ -28321,30 +28987,30 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 4,
-   "L5": 38
+   "L4": 7,
+   "L5": 35
   },
   "histogram_stale": {
    "L0": 0,
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 0,
-   "L5": 0
+   "L4": 7,
+   "L5": 35
   },
   "histogram_stale_survey": {
    "L0": 0,
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 0,
-   "L5": 0
+   "L4": 7,
+   "L5": 35
   },
   "holes": 10,
-  "levels_stale": 0,
-  "levels_stale_survey": 0,
+  "levels_stale": 42,
+  "levels_stale_survey": 42,
   "programs": 44,
-  "records_current": 30,
+  "records_current": 2,
   "refused_whole": 0,
   "source_unread": 0,
   "translated_whole": 42,
@@ -28352,7 +29018,9 @@
   "with_record": 30
  },
  "survey_translator": {
-  "current": true,
-  "fingerprint": "37c5a76828d8817ee8dab50162299bafdb083ebe9f42f85f2e30a80227dc75af"
+  "current": false,
+  "fingerprint": "4451b8fe8708a5477fd631afde5822a6d2e99b3f1582fa4e0c23977ed99712da",
+  "now": "37c5a76828d8817ee8dab50162299bafdb083ebe9f42f85f2e30a80227dc75af",
+  "why": "the translator changed since the survey ran"
  }
 }

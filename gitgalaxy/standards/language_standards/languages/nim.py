@@ -71,7 +71,11 @@ DEFINITION: dict[str, Any] = {
         # #10704: `f(x)` and the command call `f x`; keywords and word operators are never callees.
         "calls_out": CALLS_OUT_NIM,
         # A keyword inside a string literal is not a decision.
-        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
+        "_scope_filters": {
+            "branch": "outside_literals",
+            "short_circuit": "outside_literals",
+            "state_mutation": "outside_literals+nim_declaration",
+        },
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # branch: if / elif / else / when / case / of arms / loops. A handler (try / except / finally) is not a decision (#8926). An `of` counts only as a
         # case arm (line-leading): `object of RootObj` is inheritance.
@@ -167,19 +171,25 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # #11125: `op=`, `inc` / `dec` / `incl` / `excl`, in-place mutators (`s.add(v)`, `s.add v`), and a plain `=`
-        # that cannot be a declaration: to `result`, to a field or element (`a.b =`, `a[i] =`), or after an inline
-        # condition (`if c: x = v`). A bare `x = v` on its own line reads like a line of a `var` section: left out.
+        # that cannot be a declaration: to `result`, to a field or element (`a.b =`, `a[i] =`, also through an empty-paren accessor, `a.get().b =`), or after an inline
+        # condition (`if c: x = v`). A bare `x = v` on its own line (`rebind`) is dropped by the `nim_declaration` filter
+        # in a `var` / `let` / `const` / `type` section or inside brackets.
         "state_mutation": re.compile(
             r"[+\-*/&]=(?!=)|\b(?:inc|dec|incl|excl)\b"
             r"|\.(?:add|delete|insert|setLen|clear|reset|del|pop|addFirst|addLast|popFirst|popLast|sort|reverse)"
             r"(?:\(|(?=[ \t]+[\"\w@]))"
             r"|(?:(?<![^\n])[ \t]*(?:(?:if|elif|else|of|for|while|except)\b[^\n:\"#]{0,80}:[ \t]*)?"
-            r"(?:result(?![\w])|[A-Za-z]\w{0,60}(?=[.\[]))(?:\.\w{1,60}|\[[^\]\n]{0,60}\]){0,8}"
+            r"(?:result(?![\w])|[A-Za-z]\w{0,60}(?=[.\[]))(?:\.\w{1,60}(?:\(\))?|\[[^\]\n]{0,60}\]){0,8}"
             r"|(?<![^\n])[ \t]*(?:if|elif|else|of|for|while|except)\b[^\n:\"#]{0,80}:[ \t]*[A-Za-z]\w{0,60})"
             r"[ \t]*=(?![=])(?![ \t]*(?:ref|ptr|object|enum|tuple|distinct)\b)"
             # #12170: `n = n + 1` reads its own name, so it re-assigns; also the call spelling `del(s, i)` and an atomic's `store`
             r"|(?<![^\n])[ \t]*+([A-Za-z]\w{0,60})[ \t]*=[ \t]*\1\b"
-            r"|(?<![^\n])[ \t]*+(?:add|del|delete|insert|setLen)\([ \t]*[a-z]\w{0,60}(?:\.\w{1,60}|\[[^\]\n]{0,60}\]){0,4}[ \t]*,"
+            # the call spelling, also in a one-line arm (`of 'x': add(s, c)`)
+            r"|(?<![^\n])[ \t]*+(?:(?:if|elif|else|of|for|while|except)\b[^\n:\"#]{0,80}:[ \t]*)?"
+            r"(?:(?:add|del|delete|insert|setLen)\([ \t]*[a-z]\w{0,60}(?:\.\w{1,60}|\[[^\]\n]{0,60}\]){0,4}[ \t]*,"
+            r"|(?:clear|reset|pop|popFirst|popLast|addFirst|addLast|sort|reverse)"
+            r"\([ \t]*[a-z]\w{0,60}(?:\.\w{1,60}|\[[^\]\n]{0,60}\]){0,4}[ \t]*[,)])"
+            r"|(?<![^\n])[ \t]*+(?P<rebind>[A-Za-z]\w{0,60})[ \t]*=(?![=>])(?![ \t]*(?:ref|ptr|object|enum|tuple|distinct)\b)"
             r"|\.(?:store|fetchAdd|fetchSub|exchange|compareExchange)\(|\b(?:atomicInc|atomicDec)\b"
         ),
         "dead_code": re.compile(

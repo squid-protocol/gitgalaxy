@@ -44,6 +44,7 @@ on:
       - "gitgalaxy/core/prism.py"
       - "gitgalaxy/standards/language_standards/**"
       - "tests/tools/tree_sitter_accuracy_audit.py"
+      - "tests/tools/chart_scale.py"
       - "tests/tree_sitter_accuracy_baseline_*.json"
       - "ci/requirements/treesitter.*"  # #8481: the tree-sitter pack is the ground truth
       - "ci/requirements/solver.*"  # #8481: pins the same pack

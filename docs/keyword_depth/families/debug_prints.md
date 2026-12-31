@@ -43,6 +43,7 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12193.
 | dart | 3 | V4~ | 6/6 | 0/3 | 10 | 9 | 12 | 7 | 0 |
 | db2_sql | 2 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
 | dockerfile | 3 | V4~ | 1/1 | 0/4 | 9 | 5 | 6 | 8 | 0 |
+| easytrieve | 2 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | elixir | 3 | V4~ | 7/8 | 0/4 | 11 | 12 | 15 | 8 | 1 |
 | embedded_python | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | erlang | 3 | V4~ | 5/6 | 0/4 | 11 | 10 | 13 | 8 | 1 |

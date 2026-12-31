@@ -142,6 +142,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import chart_scale
 import ctags_reader  # noqa: E402
 import tri_comparison_ledger as ledger_mod  # noqa: E402
 from tri_comparison_reconcile import ALL_TOOLS, MetricScore, reconcile_symbols  # noqa: E402
@@ -281,15 +282,7 @@ _ARGS_GRANULARITY_LEGEND: dict[str, str] = {
 }
 
 _TOOL_LABEL = {"gitgalaxy": "GitGalaxy", "tree_sitter": "tree-sitter", "ctags": "ctags"}
-_TOOL_BADGE_LETTER = {"gitgalaxy": "G", "tree_sitter": "T", "ctags": "C"}
-
-# Categorical palette slots 1-3 (validated all-pairs, both modes -- see dataviz skill's
-# references/palette.md). Light-mode values; this is a static, light-surface-only SVG, matching
-# tree_sitter_accuracy_chart.svg's own precedent.
-_COLOR_GITGALAXY = "#2a78d6"
-_COLOR_TREE_SITTER = "#eb6834"
-_COLOR_CTAGS = "#1baf7a"
-_COLOR_TOOL = {"gitgalaxy": _COLOR_GITGALAXY, "tree_sitter": _COLOR_TREE_SITTER, "ctags": _COLOR_CTAGS}
+_TOOL_SHORT = {"gitgalaxy": "GG", "tree_sitter": "TS", "ctags": "CT"}
 
 
 def all_languages() -> list[str]:
@@ -622,12 +615,13 @@ _CHART_STYLE = """<style>
   .panel-title { font-size: 10.5px; font-weight: 600; fill: #f0efec; text-anchor: middle; }
   .summary-title { font-size: 10.5px; font-weight: 600; fill: #f0efec; text-anchor: start; }
   .lang-label { font-size: 13px; font-weight: 700; fill: #f0efec; }
-  .bar-value-label { font-size: 8px; fill: #ffffff; text-anchor: middle; font-weight: 600; }
+  .bar-value-label { font-size: 8px; fill: #ffffff; text-anchor: middle; font-weight: 600; paint-order: stroke; stroke: #0f1117; stroke-width: 2px; }
   .legend-label { font-size: 10px; fill: #f0efec; }
   .stripe { fill: #171a22; }
   .awaiting { font-size: 9.5px; fill: #77766f; font-style: italic; }
   .bar-track { fill: #22252e; }
-  .badge-label { font-size: 8.5px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+  .tool { font-size: 8px; fill: #8f8e86; text-anchor: end; }
+  .ahead { font-size: 8px; font-weight: 700; fill: #ffffff; text-anchor: end; }
 </style>"""
 
 
@@ -645,9 +639,8 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
 
     label_col_w = 138  # room for "embedded_python" (longest name) bold at 13px
     bar_max_w = 88
-    badge_col_w = 20
-    inner_gap = 6
-    panel_w = bar_max_w + inner_gap + badge_col_w
+    tool_col_w = 20  # which tool a bar is, left of it: GG, TS or CT
+    panel_w = tool_col_w + bar_max_w
     panel_gap = 18
     left_margin, right_margin = 16, 16
     top_margin = 142  # +14 vs. the old 128 -- room for the args-granularity legend line below
@@ -719,14 +712,16 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
     # The caveats are wrapped to the chart's width: one <text> per line, and everything below moves down with them.
     markers = "; ".join(f"{_ARGS_GRANULARITY_MARKER[k]} = {v}" for k, v in _ARGS_GRANULARITY_LEGEND.items())
     notes = [
-        "No tool is ground truth. Found-count panels are unranked raw counts (no badge) -- a shared "
+        "No tool is ground truth. Found-count panels are unranked raw counts (no winner) -- a shared "
         + '"how many are real" denominator turned out as corruptible as any one tool\'s own noise. '
         + "Precision is each tool's own claims vs. what another tool corroborated.",
         "Bar groups vary 1-3 by language's tool coverage -- order is always GitGalaxy, tree-sitter, ctags. "
         + "css/html class panels are out of scope by design (selectors, not OOP classes).",
         "`*` marks EVERY tool's label in a cell with any unvalidated disagreement, not just GitGalaxy's -- not a "
-        + "verdict either way. Badge = the tool that scored strictly highest on a RANKED, UN-disputed panel (blank on "
-        + "a tie, a disputed cell, or a found-count panel).",
+        + "verdict either way. A white tool label = the highest score on a RANKED, UN-disputed panel, or the only tool "
+        + "there with its finds confirmed by inspection (none on a tie or a disputed cell).",
+        "Color is the precision score. Gray = no score: a found count, or a language only GitGalaxy reads, where no "
+        + "other tool could confirm its finds.",
         "See docs/self_scan/how_to_investigate_a_discrepancy.md for what `*` is asking for. Every number describes "
         + "these tool versions on this pinned corpus only, not the tools in general.",
         f"Args Found markers -- {markers}",
@@ -755,21 +750,18 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
     ]
 
     legend_y = 108 + note_shift
-    lx = left_margin
-    for tool in ALL_TOOLS:
-        parts.append(f'<rect x="{lx}" y="{legend_y - 8}" width="14" height="8" rx="2" fill="{_COLOR_TOOL[tool]}"/>')
-        parts.append(f'<text class="legend-label" x="{lx + 18}" y="{legend_y}">{_TOOL_LABEL[tool]}</text>')
-        lx += 18 + 9 * len(_TOOL_LABEL[tool]) + 20
-    parts.append(f'<text class="legend-label" x="{lx}" y="{legend_y}">* = unvalidated disagreement here</text>')
+    parts += chart_scale.legend(left_margin, legend_y, "legend-label", ((chart_scale.NO_SCORE, "no score"),))
+    names = ", ".join(f"{_TOOL_SHORT[tool]} = {_TOOL_LABEL[tool]}" for tool in ALL_TOOLS)
+    parts.append(f'<text class="legend-label" x="{left_margin + 440}" y="{legend_y}">{names}</text>')
     parts.append(
         f'<text class="legend-label" x="{left_margin}" y="{legend_y + 14}">** = validated by human/LLM '
-        + "inspection in lieu of another function-finding tool</text>"
+        + "inspection in lieu of another function-finding tool. * = unvalidated disagreement here</text>"
     )
 
     for i, (_, _, _, title, _, _) in enumerate(panels):
         px = panels_x_start + i * (panel_w + panel_gap)
         parts.append(
-            f'<text class="panel-title" x="{px + (bar_max_w + inner_gap + badge_col_w) / 2}" '
+            f'<text class="panel-title" x="{px + tool_col_w + bar_max_w / 2}" '
             f'y="{top_margin + header_h - 4}">{title}</text>'
         )
 
@@ -789,7 +781,7 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
             continue
 
         for panel_i, (attr, symbol_type, ledger_metric, _, ranked, found_field) in enumerate(panels):
-            px = panels_x_start + panel_i * (panel_w + panel_gap)
+            px = panels_x_start + panel_i * (panel_w + panel_gap) + tool_col_w
             scores: dict[str, MetricScore] = getattr(data, attr)
             if not scores:
                 continue  # class panel on a css/html row, or a metric with no comparable data
@@ -819,6 +811,7 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
                 if not ranked
                 else 0
             )
+            drawn: dict[str, float] = {}  # tool -> the top of its bar, for the labels once the winner is known
             for tool in data.available_tools:
                 if tool not in scores or scores[tool].rate_pct is None:
                     # Args Found's own found_field (total_slots) is structurally always 0
@@ -835,7 +828,6 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
                     # `lang in ARGS_GRANULARITY` directly, not tool count, unlike the plain
                     # manual-verification fallback further down which really is gg-only-specific.
                     if attr == "args" and tool == "gitgalaxy":
-                        color = _COLOR_TOOL[tool]
                         label = None
                         granularity = ARGS_GRANULARITY.get(lang)
                         if granularity == "none":
@@ -864,8 +856,9 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
                             if disputed:
                                 label += "*"
                             parts.append(
-                                f'<rect x="{px}" y="{bar_y}" width="{bar_max_w}" height="{bar_h}" rx="2" fill="{color}"/>'
+                                f'<rect x="{px}" y="{bar_y}" width="{bar_max_w}" height="{bar_h}" rx="2" fill="{chart_scale.NO_SCORE}"/>'
                             )
+                            drawn[tool] = bar_y
                             parts.append(
                                 f'<text class="bar-value-label" x="{px + bar_max_w / 2}" '
                                 f'y="{bar_y + bar_h - 2}">{label}</text>'
@@ -873,8 +866,10 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
                             bar_y += bar_h + sub_gap
                     continue
                 score = scores[tool]
-                color = _COLOR_TOOL[tool]
+                color = chart_scale.NO_SCORE
                 if ranked:
+                    if len(data.available_tools) > 1:  # alone, a 0 only says nobody else could confirm it
+                        color = chart_scale.fill(score.rate_pct)
                     w = max(2, bar_max_w * score.rate_pct / 100.0)
                     label = f"{score.matched_consensus}/{score.total_slots}"
                     # A manual-verification override only makes sense for a genuine 1-tool
@@ -886,6 +881,7 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
                         mv = _manual_verification_entry(manual_verification, lang, symbol_type)
                         if mv is not None and mv["total"] == score.total_slots:
                             w = bar_max_w
+                            color = chart_scale.fill(100.0 * mv["verified"] / mv["total"] if mv["total"] else 0.0)
                             label = f"{mv['verified']}/{mv['total']}**"
                 else:
                     found = getattr(score, found_field)
@@ -894,6 +890,7 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
                     if attr == "args" and lang in ARGS_GRANULARITY:
                         label += _ARGS_GRANULARITY_MARKER[ARGS_GRANULARITY[lang]]
                 parts.append(f'<rect x="{px}" y="{bar_y}" width="{w:.1f}" height="{bar_h}" rx="2" fill="{color}"/>')
+                drawn[tool] = bar_y
                 if disputed:
                     label += "*"
                 parts.append(
@@ -905,6 +902,7 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
             # panels have no cross-tool "winner" concept, more-found isn't more-correct), so
             # it's included here ONLY for the manual-verification fallback path, never for a
             # real _winner() cross-tool comparison -- there's no such thing to compute for it.
+            winner = None
             if (ranked or attr == "args") and not disputed:
                 winner = _winner(scores, data.available_tools) if ranked else None
                 if winner is None:
@@ -920,11 +918,9 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
                     winner = _ledger_credited_lone_claimant_winner(
                         scores, data.available_tools, lang, symbol_type, ledger_metric
                     )
-                if winner:
-                    bx = px + bar_max_w + inner_gap + badge_col_w / 2
-                    by = y + row_h / 2
-                    parts.append(f'<circle cx="{bx}" cy="{by}" r="8" fill="{_COLOR_TOOL[winner]}"/>')
-                    parts.append(f'<text class="badge-label" x="{bx}" y="{by + 3}">{_TOOL_BADGE_LETTER[winner]}</text>')
+            for tool, top in drawn.items():
+                cls = "ahead" if tool == winner else "tool"
+                parts.append(f'<text class="{cls}" x="{px - 3}" y="{top + bar_h - 2}">{_TOOL_SHORT[tool]}</text>')
 
     summary_top = rows_top + n * row_h + 20
     parts.append(
@@ -932,24 +928,20 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
     )
     parts.append(
         f'<text class="summary-title" x="{left_margin}" y="{summary_top + 4}">'
-        f"Summary -- best tool per (language, metric), ranked panels only "
-        f"(Func/Class Precision), {total_votes} real comparisons "
-        f"(1-bar groups and empty panels don't count)</text>"
+        f"Summary -- best tool per language on the two precision panels, "
+        f"{total_votes} real comparisons</text>"
     )
     stat_y = summary_top + 26
     sx = left_margin
     for tool in ALL_TOOLS:
         count = tally.get(tool, 0)
         pct = 100.0 * count / total_votes if total_votes else 0.0
-        parts.append(f'<circle cx="{sx + 7}" cy="{stat_y - 4}" r="7" fill="{_COLOR_TOOL[tool]}"/>')
-        parts.append(f'<text class="badge-label" x="{sx + 7}" y="{stat_y - 1}">{_TOOL_BADGE_LETTER[tool]}</text>')
-        stat_text = f"{_TOOL_LABEL[tool]} best: {count} ({pct:.0f}%)"
-        parts.append(f'<text class="legend-label" x="{sx + 20}" y="{stat_y}">{stat_text}</text>')
-        sx += 20 + 6.2 * len(stat_text) + 24
+        stat_text = f"{_TOOL_LABEL[tool]} ({_TOOL_SHORT[tool]}) best: {count} ({pct:.0f}%)"
+        parts.append(f'<text class="legend-label" x="{sx}" y="{stat_y}">{stat_text}</text>')
+        sx += 6.2 * len(stat_text) + 24
     tie_count = tally.get("tie", 0)
     tie_pct = 100.0 * tie_count / total_votes if total_votes else 0.0
-    parts.append(f'<circle cx="{sx + 7}" cy="{stat_y - 4}" r="7" fill="#77766f"/>')
-    parts.append(f'<text class="legend-label" x="{sx + 20}" y="{stat_y}">Ties: {tie_count} ({tie_pct:.0f}%)</text>')
+    parts.append(f'<text class="legend-label" x="{sx}" y="{stat_y}">Ties: {tie_count} ({tie_pct:.0f}%)</text>')
 
     footer_y = summary_top + 46
     parts.append(

@@ -21,6 +21,8 @@ Group taxonomy: not yet fixed (V1).
 
 | language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| abap | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4~ | 5/8 | 0/3 | 12 | 11 | 16 | 7 | 3 |
 | cobol | 2 | V4~ | 8/8 | 0/4 | 26 | 26 | 36 | 16 | 3 |
 | cpp | 1 | V4~ | 4/7 | 0/4 | 12 | 11 | 15 | 8 | 3 |
@@ -32,11 +34,13 @@ Group taxonomy: not yet fixed (V1).
 | erlang | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | go | 1 | V4~ | 4/7 | 0/3 | 12 | 10 | 15 | 7 | 3 |
+| groovy | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | java | 1 | V4~ | 7/7 | 0/3 | 13 | 10 | 16 | 7 | 0 |
 | javascript | 1 | V4~ | 8/10 | 0/2 | 9 | 12 | 15 | 6 | 2 |
+| jcl | 2 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | julia | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V4~ | 3/4 | 0/3 | 12 | 7 | 12 | 7 | 1 |
 | nim | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |

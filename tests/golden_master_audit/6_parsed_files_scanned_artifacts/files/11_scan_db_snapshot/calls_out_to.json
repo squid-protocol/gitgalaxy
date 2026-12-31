@@ -142671,7 +142671,14 @@
           "cmp"
         ],
         "lowerBound@258": [],
-        "merge@555": [],
+        "merge@555": [
+          "merge",
+          "assert",
+          "setLen",
+          "dup",
+          "inc",
+          "cmp"
+        ],
         "merge@632": [
           "merge",
           "assert"
@@ -143232,7 +143239,37 @@
           "close"
         ],
         "processRequest@251": [
-          "sink"
+          "sink",
+          "mget",
+          "sleepAsync",
+          "expired",
+          "clear",
+          "defined",
+          "shallowCopy",
+          "assert",
+          "setLen",
+          "clean",
+          "recvLineInto",
+          "close",
+          "respondError",
+          "split",
+          "parseUri",
+          "parseProtocol",
+          "inc",
+          "isValidHeaderLine",
+          "parseHeader",
+          "add",
+          "sendStatus",
+          "checkFraming",
+          "hasKey",
+          "parseSaturatedNatural",
+          "respond",
+          "recv",
+          "hasChunkedEncoding",
+          "parseChunkSize",
+          "callback",
+          "getOrDefault",
+          "cmpIgnoreCase"
         ],
         "request@261": [
           "mget"

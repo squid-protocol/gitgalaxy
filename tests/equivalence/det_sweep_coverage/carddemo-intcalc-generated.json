@@ -9,21 +9,68 @@
   "covered": 49,
   "total": 86
  },
+ "uncovered": {
+  "paragraphs": [
+   "9999-ABEND-PROGRAM:628",
+   "9910-DISPLAY-IO-STATUS:635"
+  ],
+  "branches": [
+   "189:false",
+   "237:false",
+   "242:false",
+   "255:false",
+   "260:false",
+   "273:false",
+   "278:false",
+   "292:false",
+   "297:false",
+   "310:false",
+   "315:false",
+   "330:false",
+   "339:false",
+   "357:false",
+   "362:false",
+   "378:false",
+   "383:false",
+   "400:false",
+   "405:false",
+   "422:false",
+   "428:false",
+   "446:false",
+   "452:false",
+   "501:false",
+   "507:false",
+   "525:false",
+   "530:false",
+   "544:false",
+   "549:false",
+   "562:false",
+   "567:false",
+   "580:false",
+   "585:false",
+   "598:false",
+   "603:false",
+   "636:true",
+   "636:false",
+   "paragraph:9999-ABEND-PROGRAM",
+   "paragraph:9910-DISPLAY-IO-STATUS"
+  ]
+ },
  "inputs": {
   "case": "42dd552f63c876b4cf48c930c1ef01773d4f42b2d595f534b69e3db468905a62",
   "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-  "harness": "060a658102cc9ae5c9fe1483378fc637d1df117792e7c983fa4f37d4d26eaa9e",
-  "oracle": "caf3573d1fa57b3f2fb9d4be16159edef9c51bae2c0d12ba83d008ac2391cf48",
+  "harness": "6d89736d11397fce459f09c09a0d4b556eeddb4be9133f07526f205dacda476b",
+  "oracle": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
   "components": {
    "harness": {
-    "harness:core": "db3da1e2d4616e8a3c12978c2c48277aede38ba3d35eec5ff3735cceca79c776"
+    "harness:core": "abaa61b0901411838774cafe37c52fcc76daa7e6fdd88b35d569d3d2f327efbc"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
-    "oracle:file-io": "e74b2733865b6c48f5ccf8d292c81c28e4827e0229e7383baeb7a3a26327f501",
-    "oracle:le": "670c92cc59b722e108b688267be1fd89ecda9b7be62bb485da2ad4839b4f7011"
+    "oracle:file-io": "0ecd446034a89fc019cfe1c19c84014766059179c1628f2b3a5f6a98c85a332e",
+    "oracle:le": "f943de893ff1325ecfd8245d2835c7735edbe6b4f7f7d4598e9dadcbbeb95a5f"
    }
   }
  },
- "measured_at": "fe227983563ec6da3065f116d341555b7d45d707"
+ "measured_at": "debef0be9ab202fac77aec809cefe292d9ebcd95"
 }

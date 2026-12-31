@@ -438,7 +438,19 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w>:$])(?<!function )(?:wp_add_dashboard_widget|add_meta_box|add_menu_page|add_submenu_page|add_options_page"
             r"|add_settings_field|add_settings_section|register_widget|register_sidebar|dynamic_sidebar|register_block_type"
             r"|get_template_part)\s*\("
-            r'|@(?:if|foreach|yield|section|extends)\b|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%[^%]{0,2000}%\}'
+            # #12206: Filament's `::make`, Yii's widgets, PHP-GTK and the Symfony form builder.
+            r"|\b(?:TextInput|Textarea|Select|Checkbox|CheckboxList|Toggle|ToggleButtons|Radio|DatePicker|DateTimePicker|TimePicker"
+            r"|FileUpload|RichEditor|MarkdownEditor|Repeater|ColorPicker|KeyValue|TagsInput|Placeholder|TextColumn|IconColumn"
+            r"|ImageColumn|BadgeColumn|ToggleColumn|SelectColumn|CheckboxColumn|ColorColumn|SelectFilter|TernaryFilter|TextEntry"
+            r"|Section|Fieldset|Grid|Tabs|Wizard|Card|EditAction|DeleteAction|CreateAction|ViewAction|BulkAction|DeleteBulkAction"
+            r"|BulkActionGroup)::make\s*\("
+            r"|\b(?:GridView|ListView|DetailView|ActiveForm|Nav|NavBar|Breadcrumbs|Menu|Modal|Tabs|Alert|LinkPager|Pjax|DatePicker"
+            r"|Dropdown|ButtonDropdown|Carousel|Accordion|Progress|Select2)::(?:widget|begin)\s*\("
+            r"|\bnew[ \t]+\\?Gtk[A-Z]\w{0,60}(?=[ \t]*[(;])|\bGtk::(?:main|main_quit|init)\s*\("
+            r"|->(?:pack_start|pack_end|show_all|set_markup)\s*\("
+            r"|(?i:label|button|btn|entry|window|dialog)->(?:set_text|set_label|set_title)\s*\("
+            r"|->add\(\s{0,40}['\"]\w{1,60}['\"]\s{0,10},\s{0,40}[\w\\]{0,120}Type::class|->createForm(?:Builder)?\s*\("
+            r'|@(?:if|foreach|yield|section|extends)\b|@(?:include|livewire|component)[ \t]*\(|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%[^%]{0,2000}%\}'
         ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(r"\b(?:function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{|fn\s*\([^)]*\)[ \t]*=>)"),
@@ -665,6 +677,15 @@ DEFINITION: dict[str, Any] = {
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![\w>:$])(?<!function )(?:un)?pack[ \t]*\([ \t]*[\"'](?:[cC]|[aA])\*[\"']"
             r"|(?<![\w>:$])(?<!function )(?:mb_convert_encoding|iconv|utf8_encode|utf8_decode)[ \t]*\("
+            # #12203: the conversion functions, character codes and base converters (not a method or a declaration)
+            r"|(?<![\w>:$])(?<!function )(?:intval|floatval|doubleval|strval|boolval|ord|chr|bindec|octdec|hexdec|decbin"
+            r"|decoct|dechex|base_convert|iterator_to_array|strtotime|date_create(?:_immutable)?_from_format)[ \t]*\("
+            r"|(?<![\w>:$])(?<!function )date_create(?:_immutable)?[ \t]*\((?![ \t]*\))"  # no argument is now
+            # #12203: a validating filter returns the value as a bool, int or float
+            r"|(?<![\w>:$])(?<!function )filter_(?:var|input)[ \t]*\((?:[^;()]|\([^()\n]{0,80}\)){0,200}?"
+            r"\bFILTER_VALIDATE_(?:BOOL(?:EAN)?|INT|FLOAT)\b"
+            # #12203: backed enum and date factories
+            r"|\b[A-Z]\w{0,80}::(?:from|tryFrom)[ \t]*\(|::createFromFormat[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #12185: a fatal user error (only with E_USER_ERROR; a quoted argument may hold a `;`) and PHPUnit's fail.

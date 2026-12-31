@@ -45,11 +45,7 @@ inline_asm:
   absent: [abap, acs, agc_assembly, apex, assembly, batch, bms, clist, cobol, csd, css, dart, db2_sql, dockerfile, easytrieve, elixir, erlang, fortran, go, groovy, haskell, hcl, hlasm, hlo, html, java, javascript, jcl, kotlin, livecode, lua, m4, makefile, markdown, matlab, ocaml, php, pli, postgresql, powershell, python, r, rexx, ruby, scala, scheme, shell, sqlite, swift, tcl, typescript, yaml, zscript]
 auth_middleware:
   missing:
-    abap: "AUTHORITY-CHECK"
-    apex: "FeatureManagement.checkPermission"
     batch: "icacls /grant, runas"
-    groovy: "@Secured"
-    jcl: "USER= and PASSWORD= on JOB"
   unchecked:
     clist: "RACF PERMIT"
     html: "Is <input type=\"password\"> an authentication site?"
@@ -802,7 +798,6 @@ test_skip:
   absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, db2_sql, easytrieve, glsl, hlasm, jcl, markdown, pli, rexx, yacc, zscript]
 ui_framework:
   missing:
-    easytrieve: "SCREEN activities"
     scheme: "racket/gui frame%"
   unchecked:
     assembly: "Does Win32 call CreateWindowExA count as a UI framework?"
@@ -909,7 +904,6 @@ concurrency:
 globals:
   missing:
     batch: "%PATH%, setx"
-    easytrieve: "W and S fields"
     glsl: "uniform, in, out"
     mlir: "memref.global"
   unchecked:
@@ -943,7 +937,6 @@ import:
 ownership:
   missing:
     batch: "author tag in a comment"
-    easytrieve: "author tag in a comment"
     glsl: "author tag in a comment"
   unchecked:
     hlo: "author tag in a comment"
@@ -959,7 +952,6 @@ planned_debt:
 fragile_debt:
   missing:
     batch: "FIXME in a comment"
-    easytrieve: "FIXME in a comment"
     glsl: "FIXME in a comment"
     hlo: "FIXME in a comment"
     mlir: "FIXME in a comment"
@@ -967,7 +959,6 @@ fragile_debt:
 spec_exposure:
   missing:
     batch: "requirement tag in a comment"
-    easytrieve: "requirement tag in a comment"
     glsl: "requirement tag in a comment"
     hlo: "requirement tag in a comment"
     mlir: "requirement tag in a comment"
@@ -982,7 +973,6 @@ events:
 debug_prints:
   missing:
     batch: "ECHO"
-    easytrieve: "DISPLAY"
     glsl: "debugPrintfEXT"
     mlir: "vector.print"
   unchecked:
@@ -1008,7 +998,6 @@ bitwise_ops:
 cleanup:
   missing:
     batch: "DEL, RMDIR"
-    easytrieve: "CLOSE"
     mlir: "memref.dealloc"
   unchecked:
     csd: "DELETE GROUP"

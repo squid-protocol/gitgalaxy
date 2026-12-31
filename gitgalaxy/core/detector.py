@@ -8205,6 +8205,68 @@ class _JuliaScopes:
         return False
 
 
+# #11125: Nim declares every name, so a bare `name = v` statement writes an existing variable unless it sits in a
+# declaration section or inside brackets (a named argument, a parameter default).
+_NIM_SECTION = re.compile(
+    r"[ \t]*+(?:(?:var|let|const|type|using)(?:[ \t]*\{\.[^}\n]{0,100}\.\})?"
+    r"|[^\n=]{0,200}=[ \t]*enum(?:[ \t]*\{\.[^}\n]{0,100}\.\})?)[ \t]*"
+)
+_NIM_BLOCK_COMMENT = re.compile(r"#\[|\]#")
+
+
+class _NimDeclarations:
+    """The spans of the literal-shielded `safe` where a line-leading `name = v` is no assignment statement:
+    the indented body of a bare `var` / `let` / `const` / `type` / `using` or `... = enum` line, a `#[ ... ]#`
+    comment (it stays in the code stream), and a name that follows `(` `[` `{` `,` or `;` (a named argument or a
+    parameter default). An open bracket alone decides nothing: a callback's statements sit inside one.
+    One pass plus bisect."""
+
+    def __init__(self, safe: str) -> None:
+        self.safe = safe
+        self.starts: list[int] = []
+        self.ends: list[int] = []
+        opened, section, start, end, at = -1, -1, 0, 0, 0
+        for line in safe.splitlines(keepends=True):
+            body = line.strip()
+            if body:
+                indent = len(line) - len(line.lstrip(" \t"))
+                if section >= 0 and indent <= section:
+                    if opened >= 0:
+                        self.starts.append(start)
+                        self.ends.append(end)
+                    section = opened = -1
+                if section >= 0:
+                    if opened < 0:
+                        opened, start = indent, at
+                    end = at + len(line)
+                elif _NIM_SECTION.fullmatch(line.rstrip()):
+                    section = indent
+            at += len(line)
+        if opened >= 0:
+            self.starts.append(start)
+            self.ends.append(end)
+        self.comments: list[tuple[int, int]] = []
+        comment = -1
+        for m in _NIM_BLOCK_COMMENT.finditer(safe):
+            if m.group() == "#[":
+                comment = m.start() if comment < 0 else comment
+            elif comment >= 0:
+                self.comments.append((comment, m.end()))
+                comment = -1
+
+    def assigns(self, at: int) -> bool:
+        before = at - 1
+        while before >= 0 and self.safe[before] in " \t\r\n":
+            before -= 1
+        if before >= 0 and self.safe[before] in "([{,;":
+            return False
+        i = bisect.bisect_right(self.starts, at) - 1
+        if i >= 0 and at < self.ends[i]:
+            return False
+        i = bisect.bisect_right(self.comments, (at, at)) - 1
+        return not (i >= 0 and at < self.comments[i][1])
+
+
 def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
     """Drop the Kotlin `test` calls of a name the file declares with `fun` (the file's own helper).
 
@@ -15211,6 +15273,22 @@ class StructuralExtractor:
                     paren_depth -= 1
                 sig_scan += 1
 
+            # #11125: Nim's func_start ends at the name, so a wrapped parameter list closing `): T =` at the def's
+            # own indent read as a dedent. Walk the header's brackets to its first balanced line end, never past the
+            # next routine; an unbalanced header keeps the position above.
+            if lang_id == "nim":
+                header_end = matches[match_idx + 1].start() if match_idx + 1 < len(matches) else len(safe_code)
+                header_depth = 0
+                for pos in range(match.end(), header_end):
+                    ch = safe_code[pos]
+                    if ch in "([{":
+                        header_depth += 1
+                    elif ch in ")]}":
+                        header_depth -= 1
+                    elif ch == "\n" and header_depth <= 0:
+                        sig_scan = max(sig_scan, pos)
+                        break
+
             scan_pos = safe_code.find("\n", sig_scan)
             if scan_pos == -1:
                 scan_pos = len(safe_code)
@@ -17312,6 +17390,11 @@ class StructuralExtractor:
                 ):
                     kept.append(m)
             return kept
+        if filter_name == "nim_declaration":
+            if filter_name not in cache:
+                cache[filter_name] = _NimDeclarations(self._outside_literals_stream(seg_lang, rule_name, code, cache))
+            sections = cache[filter_name]
+            return [m for m in matches if m.lastgroup != "rebind" or sections.assigns(m.start("rebind"))]
         if filter_name == "julia_first_binding":
             if filter_name not in cache:
                 cache[filter_name] = _JuliaScopes(self._outside_literals_stream(seg_lang, rule_name, code, cache))
@@ -18956,7 +19039,8 @@ class StructuralExtractor:
                 # matches. Drop the leaf when it is unqualified or qualified by the
                 # unit's own class or `this`; `child->method(` stays a call.
                 unit_parts = _UNIT_NAME_SEPARATORS.split(name)
-                own_leaf = unit_parts[-1] if len(unit_parts) > 1 else None
+                # #11127: a shell `log::info` is one command name, so its `info` is another command
+                own_leaf = unit_parts[-1] if len(unit_parts) > 1 and self._call_lang() != "shell" else None
                 # #6266: a destructor `~X` names its header `X(`, which is no call
                 own_dtor = unit_parts[-1][1:] if unit_parts[-1].startswith("~") else None
                 own_qualifiers = {"", "this", "self", ".".join(unit_parts[:-1]), unit_parts[-2]} if own_leaf else set()

@@ -470,6 +470,16 @@ DEFINITION: dict[str, Any] = {
             r"|Center|Padded|AppTabs|DocTabs|TabItem\w{0,20}|(?:[VH])?Scroll|[VH]Split|WithoutLayout)\("
             r"|\bcanvas\.New(?:Text|Rectangle|Circle|Line|Image\w{1,30}|Raster\w{0,30})\("
             r"|\bdialog\.(?:Show|New)(?:Information|Error|Confirm|Custom\w{0,20}|Form|File\w{1,20}|Folder\w{1,20})\("
+            # #12206: GTK (gotk3 `gtk.ButtonNew`, gotk4 `gtk.NewButton`), Fyne's windows and properties, Gio and giu.
+            r"|\bgtk\.(?:New[A-Z]\w{0,60}|\w{1,60}New(?:[A-Z]\w{0,60})?|Init|Main(?:Quit)?)\("
+            r"|\.(?:PackStart|PackEnd|ShowAll|ShowAndRun|SetPlaceHolder)\("
+            r"|(?:\ba|\b\w{0,40}[aA]pp|\bCurrentApp\(\))\.NewWindow\("
+            r"|(?:\bw|\bwin|[wW]indow|Win|[pP]op[uU]p|[dD]ialog)\.SetContent\("
+            r"|(?:[lL]abel|[bB]utton|[bB]tn|[lL]bl|[eE]ntry|[sS]tatus[bB]ar)\.(?:SetText|SetMarkup|SetLabel)\("
+            r"|\bmaterial\.(?:Button|IconButton|ButtonLayout|Clickable|Label|H[1-6]|Body[12]|Caption|Subtitle[12]|Overline|Editor"
+            r"|CheckBox|RadioButton|Slider|Switch|List|Loader|ProgressBar|ProgressCircle)\("
+            r"|\blayout\.(?:Rigid|Flexed|Stacked|Expanded|UniformInset)\(|\blayout\.(?:Flex|Stack|Inset)\{"
+            r"|\bgiu\.[A-Z]\w{0,60}\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # BUG FIX (ReDoS): confirmed genuine O(n^2) scaling (0.32s/
@@ -822,7 +832,7 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         # Type assertions and conversions.
         "explicit_casts": re.compile(
-            r"\.\(["
+            r"\.\((?!type\))["  # #12170: a type switch `.(type)` tests a type, it converts nothing
             + ID_START
             + r"]["
             + ID_CONTINUE
@@ -835,6 +845,11 @@ DEFINITION: dict[str, Any] = {
             r"|reflect\.Kind|json\.RawMessage|sort\.(?:IntSlice|StringSlice|Float64Slice)|http\.HandlerFunc|template\.(?:HTML|JS|URL))\s*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|\bunsafe\.String[ \t]*\("
+            # #12203: parse and conversion calls (rulings 2026-12-27 / 2026-12-28): strconv, time and the address parsers
+            r"|\bstrconv\.(?:Atoi|Itoa|(?:Parse|Format|Append)(?:Bool|Complex|Float|Int|Uint))[ \t]*\("
+            r"|\btime\.(?:Parse|ParseInLocation|ParseDuration)[ \t]*\("
+            r"|\bnet\.(?:ParseIP|ParseCIDR|ParseMAC)[ \t]*\("
+            r"|\bnetip\.(?:Must)?Parse(?:Addr|AddrPort|Prefix)[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: panic/os.Exit/log.Fatal)
         # #9812: the formatted and line forms of log.Fatal, and log.Panic*, which logs and then panics

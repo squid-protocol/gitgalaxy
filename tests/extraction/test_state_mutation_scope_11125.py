@@ -1,6 +1,13 @@
 """#11125: `state_mutation` where the enclosing scope decides it -- Lua table-constructor fields, R first bindings."""
 
+import sys
+from pathlib import Path
+
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from _timing import assert_scales_linearly
 
 from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -131,3 +138,34 @@ def test_julia_plain_rebinding(source: str, writes: int) -> None:
 def test_julia_hostile_nesting_stays_fast() -> None:
     source = "function f(x)\n" + "if c\nfor i in v\n" * 500 + "x = 1\n" * 500
     assert _writes("julia", source) == 500
+
+
+@pytest.mark.parametrize(
+    ("source", "writes"),
+    [
+        ("proc f() =\n  x = 1\n", 1),
+        ("var\n  x = 1\n\n  y = 2\nx = 3\n", 1),
+        ("proc f() =\n  let\n    a = 1\n  a = 2\n", 1),
+        ("const {.used.}\n  a = 1\n", 0),
+        ("type\n  E = enum\n    a = 1\n  I = int\n", 0),
+        ("type E* = enum\n  a = 1,\n  b = 2\n", 0),
+        # a callback's statements sit inside a bracket; a named argument and a default follow `(` or `,`
+        ("g(proc () =\n  if c:\n    buffer = nil\n)\n", 1),
+        ("g(\n  a = 1,\n  b = 2)\nproc f(x = 1;\n       y = 2) = discard\n", 0),
+        ("#[\nx = 1\n]#\ny = 2\n", 1),
+        ("var\n  #[ note ]#\n  a = 1\n  b = 2\n", 0),
+        # one-line arms, and one hit for a statement another arm already reads
+        ("case c\nof '&': add(d, c)\nelse: add(d, c)\n", 2),
+        ("result = 1\nx = x + 1\n", 2),
+        # a write through an empty-paren accessor; a call's comparison or a named argument is none
+        ("request.mget().url = v\nrequest.mget().headers = h\nlineFut.mget() = v\n", 3),
+        ("a.b().c().d = v\nif c: a.get().b = v\n", 2),
+        ("x.len() == 0\nf() == v\nf(a = 1)\nwhen compiles(a.b()): discard\n", 0),
+    ],
+)
+def test_nim_plain_assignment(source: str, writes: int) -> None:
+    assert _writes("nim", source) == writes
+
+
+def test_nim_hostile_file_stays_fast() -> None:
+    assert_scales_linearly(lambda n: _writes("nim", "var\n  a = 1\nx = 1\n#[ ]#\n" * n), 200, 1600)

@@ -11795,7 +11795,6 @@
         "Closure-Heavy Files": "12.5%",
         "Closure/Test-Heavy Files": "37.5%",
         "Spiky Guard/Const-Heavy Files": "12.5%",
-        "State Mutators-Led Files": "12.5%",
         "Static: Literature & Documentation": "12.5%"
       },
       "File Count": 8,

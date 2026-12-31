@@ -32,7 +32,9 @@
 # (`socket`, `mmap`, `dlopen`) is `unexposed` and counted in `bridge_only_files`. Without named calls the
 # older rule applies: any control construct counts for the whole file.
 #
-# HOW A REPO IS GRADED (#12435). It takes the grade that `REPO_GRADE_SHARE` of its exposed files share, else `partial`.
+# HOW A REPO IS GRADED (#12435). It takes the grade that `REPO_GRADE_SHARE` of its exposed files share, else `partial`. Files in a language
+# whose calls are not read, exposed only by a raw signal, are left out of that share when other exposed files exist, and
+# counted in `unread_call_files`.
 #
 # EXPLICITLY NOT A SECURITY OR QUALITY SCORE:
 # This is an architectural description only. It never modifies risk_vector or
@@ -54,6 +56,7 @@ from collections import Counter
 from typing import Any
 
 from gitgalaxy.core.deadline_propagation import IO_WAIT_SIGNALS, SUPPORTED_LANG_MAP
+from gitgalaxy.core.dispatch_role import VIA_CALL_KIND
 from gitgalaxy.core.path_roles import is_non_production_path
 from gitgalaxy.core.wait_sites import OPEN_LIMITS, WAIT_DIALECTS
 
@@ -85,6 +88,9 @@ LOCAL_IO = "local_io"
 
 # `ipc_rpc_bridges` with no call that waits: `socket`, `bind`, `mmap`, `dlopen` open a channel and return. Also its own column.
 BRIDGE_ONLY = "bridge_only"
+
+# Exposed only by a raw signal, in a language whose calls are not read: it may wait or may only read a disk.
+UNREAD_CALLS = "unread_calls"
 
 # Cap on named unbounded files / entry points in repo summary JSON.
 TOP_K = 50
@@ -437,6 +443,7 @@ def grade_file_time_blindness(
             "exposure_kinds": [],
             LOCAL_IO: False,
             BRIDGE_ONLY: False,
+            UNREAD_CALLS: False,
             "waits": 0,
             "waits_without_limit": 0,
             "control_counts": {
@@ -491,6 +498,11 @@ def grade_file_time_blindness(
     wait_sites = [w for w in file_data.get("wait_sites") or () if isinstance(w, dict)]
     open_waits = [w for w in wait_sites if w.get("limit") in OPEN_LIMITS]
     exposure_kinds.extend(sorted({f"wait:{w.get('wait_kind')}" for w in wait_sites}))
+    if any(isinstance(d, dict) and d.get("kind") == VIA_CALL_KIND for d in file_data.get("dispatch_role_sites") or ()):
+        exposure_kinds.append("wait:via_call")  # a loop that waits in a function it calls
+    unread_calls = (
+        bool(exposure_kinds) and not waits_read and set(exposure_kinds) <= {*EXPOSURE_SIGNALS, "deadline_io_exposed"}
+    )
     local_io_only = waits_read and exposure_kinds == ["io"]
     bridge_only = (
         waits_read and "ipc_rpc_bridges" in exposure_kinds and set(exposure_kinds) <= {"io", "ipc_rpc_bridges"}
@@ -623,6 +635,7 @@ def grade_file_time_blindness(
         "exposure_kinds": sorted(set(exposure_kinds)),
         LOCAL_IO: local_io_only,
         BRIDGE_ONLY: bridge_only,
+        UNREAD_CALLS: unread_calls,
         "waits": len(wait_sites),
         "waits_without_limit": len(open_waits),
         "control_counts": control_counts,
@@ -759,7 +772,11 @@ def compute_time_blindness(
     dp_carried = int(dp_counts.get("carried", 0) or 0)
 
     # --- Repo-level grade ---
-    blind_files = grade_counts[GRADE_BLIND] + grade_counts[GRADE_BLIND_RUNTIME_DEFAULTS]
+    exposed = [i for i in (per_file[str(f.get("path") or "")] for f in scope_files) if i["grade"] != GRADE_UNEXPOSED]
+    # Files whose calls are read decide the share; the others only when there is nothing better.
+    voters = Counter(i["grade"] for i in ([i for i in exposed if not i[UNREAD_CALLS]] or exposed))
+    voter_count = sum(voters.values())
+    blind_files = voters[GRADE_BLIND] + voters[GRADE_BLIND_RUNTIME_DEFAULTS]
     if exposed_count == 0:
         repo_grade = GRADE_UNEXPOSED
     elif not has_any_repo_control:
@@ -768,10 +785,10 @@ def compute_time_blindness(
         has_edge_aware_file or (dp_dropped_d1 > 0 and dp_carried == 0 and dp_partial == 0)
     ):
         repo_grade = GRADE_EDGE_AWARE
-    elif grade_counts[GRADE_BOUNDED] / exposed_count >= REPO_GRADE_SHARE:
+    elif voters[GRADE_BOUNDED] / voter_count >= REPO_GRADE_SHARE:
         repo_grade = GRADE_BOUNDED
-    elif blind_files / exposed_count >= REPO_GRADE_SHARE:
-        runtime_led = grade_counts[GRADE_BLIND_RUNTIME_DEFAULTS] > grade_counts[GRADE_BLIND]
+    elif blind_files / voter_count >= REPO_GRADE_SHARE:
+        runtime_led = voters[GRADE_BLIND_RUNTIME_DEFAULTS] > voters[GRADE_BLIND]
         repo_grade = GRADE_BLIND_RUNTIME_DEFAULTS if runtime_led else GRADE_BLIND
     else:
         repo_grade = GRADE_PARTIAL
@@ -805,6 +822,7 @@ def compute_time_blindness(
         "bounded_file_ratio": bounded_ratio,
         "local_io_only_files": sum(1 for f in scope_files if per_file[str(f.get("path") or "")][LOCAL_IO]),
         "bridge_only_files": sum(1 for f in scope_files if per_file[str(f.get("path") or "")][BRIDGE_ONLY]),
+        "unread_call_files": sum(1 for f in scope_files if per_file[str(f.get("path") or "")][UNREAD_CALLS]),
         "waits": sum(per_file[str(f.get("path") or "")]["waits"] for f in scope_files),
         "waits_without_limit": sum(per_file[str(f.get("path") or "")]["waits_without_limit"] for f in scope_files),
         "file_grade_counts": {g: int(grade_counts.get(g, 0)) for g in ALL_GRADES},

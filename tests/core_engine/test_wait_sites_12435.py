@@ -141,3 +141,17 @@ def test_the_repo_takes_the_grade_two_thirds_of_its_files_share(limited, open_, 
     files = [_file(f"src/l{i}.py", "requests.get(u, timeout=5)\n") for i in range(limited)]
     files += [_file(f"src/o{i}.py", "requests.get(u)\n") for i in range(open_)]
     assert compute_time_blindness(files)[1]["grade"] == grade
+
+
+def test_scripts_whose_calls_are_not_read_do_not_set_the_repo_grade():
+    """curl: 59 Perl and shell scripts outvoted its own C."""
+    scripts = [_file(f"scripts/s{i}.pl", lang="perl", equations={"io": 2}) for i in range(5)]
+    limited = [_file("src/a.py", "requests.get(u, timeout=5)\n")]
+    summary = compute_time_blindness(scripts + limited)[1]
+    assert (summary["grade"], summary["unread_call_files"]) == (GRADE_BOUNDED, 5)
+    assert compute_time_blindness(scripts)[1]["grade"] == GRADE_BLIND
+
+
+def test_a_loop_that_waits_through_a_call_is_exposed():
+    site = {"role": "host", "kind": "event_demux_via_call", "construct": "f -> poll", "line": 3}
+    assert grade_file_time_blindness(_file("lib/a.c", lang="c", dispatch_role_sites=[site]))["grade"] == GRADE_BLIND

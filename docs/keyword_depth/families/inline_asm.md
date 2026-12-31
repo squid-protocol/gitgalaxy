@@ -2,7 +2,7 @@
 
 # Keyword depth: `inline_asm`
 
-Child issue #12216 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
+Child issue #12215 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
 
 > The opener of an embedded machine-code region -- an inline-assembly statement, block or intrinsic -- in the language's embedding syntax
 

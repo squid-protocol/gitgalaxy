@@ -220,7 +220,9 @@ _JS_BYTES_TEXT = (
 # a send on a socket-like receiver, RPC clients and servers, and foreign-function loads. `res.send(` answers an HTTP request and
 # is no bridge. A bare `spawn(` / `fork(` / `exec(` counts only with a literal command, as `fork(saga)` and `re.exec(` are calls.
 _JS_IPC = (
-    r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"
+    # #12204: a send, a construction and a fork are sites; the bare words `Worker` and `cluster` (a re-export, a field) are not
+    r"\b(child_process|worker_threads)\b|\bpostMessage(?:\?\.)?[ \t]*\(|\bcluster\.(?:fork|setupPrimary|setupMaster)[ \t]*\("
+    r"|\bnew[ \t]+(?:[\w$]{1,40}\.)?(?:Worker|MessageChannel)\b"
     r"|\bprocess\.send(?:\?\.)?[ \t]*\(|(?:[cC]hild|[wW]orker|[pP]roc(?:ess)?)\w{0,10}\??\.send(?:\?\.)?[ \t]*\("
     r"|(?:\b(?:ws|wss|socket|sock|conn|dc|dataChannel|ws[A-Z]\w{0,30})|[a-z0-9_](?:Socket|Sock|Ws|WS))\??\.send[ \t]*\("
     r"|[sS]ocket\.(?:write|emit)[ \t]*\(|\.stdin!?\??\.write[ \t]*\("

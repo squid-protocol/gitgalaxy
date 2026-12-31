@@ -9,7 +9,6 @@
 import argparse
 import fnmatch
 import os
-import re
 import sys
 import time
 from pathlib import Path
@@ -19,19 +18,14 @@ from gitgalaxy.core.aperture import ApertureFilter
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.security.long_lines import chunk_long_lines
 from gitgalaxy.security.mainframe_secrets import mainframe_secret_hits
+from gitgalaxy.security.secret_text import EXTRA_SECRETS, has_url_password
 from gitgalaxy.security.security_lens import SecurityLens
-from gitgalaxy.standards.config_resolver import path_allowlisted, resolve_config
+from gitgalaxy.standards.config_resolver import path_allowlisted, resolve_config, vendor_included
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 from gitgalaxy.tools.readiness.offline import add_flag, enforce
+from gitgalaxy.tools.supply_chain_security.import_policy_gate import GATE_MANIFEST_NAMES
 
 MAX_TEXT_BYTES = 5_000_000
-# Secret kinds SecurityLens has no signature for (#7179). Kept here, not in its signatures, because those feed the
-# engine's scoring and golden masters. Each opens with a literal and has bounded runs, so none can backtrack.
-EXTRA_SECRETS = (
-    re.compile(r"aws_secret_access_key['\"]?\s{0,4}[:=]\s{0,4}['\"]?[A-Za-z0-9/+]{40}\b", re.I),
-    re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
-    re.compile(r"\beyJ[A-Za-z0-9_-]{8,2000}\.eyJ[A-Za-z0-9_-]{8,4000}\.[A-Za-z0-9_-]{8,2000}"),
-)
 
 
 def is_readable_text(path: Path) -> bool:
@@ -63,6 +57,12 @@ def main():
         "same resolver galaxyscope.py uses, so standalone runs honor the same "
         "ALLOWLIST_PATHS / DENYLIST_PATTERNS / APERTURE_CONFIG overrides (#335).",
     )
+    parser.add_argument(
+        "--include-vendor",
+        action="store_true",
+        help="Also read vendor/, third_party/ and other copied-in source folders, as `gitgalaxy scan` does with this "
+        "option. Package folders such as node_modules/ stay out.",
+    )
     add_flag(parser)  # #8624
     args = parser.parse_args()
     enforce(args)
@@ -73,6 +73,8 @@ def main():
     allowlist_paths = resolved_config.ALLOWLIST_PATHS
     denylist_patterns = resolved_config.DENYLIST_PATTERNS
     aperture_config = resolved_config.APERTURE_CONFIG
+    if args.include_vendor:
+        aperture_config = {**aperture_config, **vendor_included(aperture_config)}
 
     target_path = Path(args.target).resolve()
     if not target_path.exists():
@@ -95,6 +97,7 @@ def main():
     scan_errors = 0  # a file that couldn't be scanned isn't a clean file: the summary says so
 
     files_to_deep_scan = []
+    skipped_folders = []  # a folder nobody read is not a clean folder: the summary names it (#12622)
 
     # ==============================================================================
     # PHASE 1: Path Filtering & Surface Threat Detection
@@ -104,8 +107,11 @@ def main():
 
         # Path Optimization: Evaluate top-level directories against ignore rules.
         if rel_root == ".":
-            dirs[:] = [d for d in dirs if filter_engine._check_ignore_rules(d)]
+            kept = [d for d in dirs if filter_engine._check_ignore_rules(d)]
+            skipped_folders += sorted(set(dirs) - set(kept))
+            dirs[:] = kept
         elif not filter_engine._check_ignore_rules(rel_root):
+            skipped_folders.append(rel_root)
             dirs[:] = []
             continue
 
@@ -156,6 +162,8 @@ def main():
 
             sec_results = security.scan_content(chunk_long_lines(content))
             extra_hits = sum(1 for pattern in EXTRA_SECRETS if pattern.search(content)) + mainframe_secret_hits(content)
+            if file_path.name.lower() in GATE_MANIFEST_NAMES and has_url_password([content]):
+                extra_hits += 1  # a dependency address with a password in it (#12621)
 
             if sec_results["counts"].get("hardcoded_secrets", 0) > 0 or extra_hits:
                 if is_whitelisted:
@@ -191,6 +199,14 @@ def main():
     print(f" Denylist Blocks      : {forbidden_blocked:,}")
     print(f" Allowlist Bypasses   : {leaks_allowed:,}")
     print(f" Files Not Scanned    : {scan_errors:,}{'  (errors: these were NOT checked)' if scan_errors else ''}")
+    shown = [folder for folder in skipped_folders if not Path(folder).name.startswith(".git")]
+    print(f" Folders Not Read     : {len(shown):,}{'  (these were NOT checked)' if shown else ''}")
+    for folder in shown[:20]:
+        print(f"   -> {folder}/")
+    if len(shown) > 20:
+        print(f"   -> and {len(shown) - 20:,} more")
+    if shown and not args.include_vendor:
+        print("   --include-vendor reads vendor/ and third_party/ too. Package folders stay out.")
     print("-" * 75)
 
     if leaks_found > 0:

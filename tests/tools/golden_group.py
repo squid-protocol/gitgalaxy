@@ -77,12 +77,23 @@ def left_out_heads(comments: list[dict[str, Any]], bots: set[str]) -> set[str]:
     return set(LEFT_OUT.findall(text)) | {h for h in failed if failed.count(h) >= BLESS_TRIES}
 
 
+def outdated(pr: dict[str, Any], api: sg.Api, bots: set[str]) -> bool:
+    """An open group that a merge to main has put in conflict (#12655): its bless is void, so it is built again."""
+    ours = (pr["head"].get("repo") or {}).get("full_name") == REPO and pr["user"]["login"] in bots
+    if not ours or sg.GROUP_FIX in {x["name"] for x in pr.get("labels") or []}:
+        return False
+    return api(f"repos/{REPO}/pulls/{pr['number']}").get("mergeable_state") == "dirty"
+
+
 def plan(api: sg.Api, now: float, say: Callable[[str], None] = print) -> list[dict[str, Any]]:
     prs = pr_check.paged(api, f"repos/{REPO}/pulls?state=open")
-    if busy := [p["number"] for p in prs if p["head"]["ref"].startswith(BRANCH)]:
-        say(f"group PR #{busy[0]} is open: one group at a time")
-        return []
     bots, waiting = sg.trusted_bots(api), []
+    for p in prs:
+        if p["head"]["ref"].startswith(BRANCH):
+            if not outdated(p, api, bots):
+                say(f"group PR #{p['number']} is open: one group at a time")
+                return []
+            say(f"group PR #{p['number']} conflicts with main: its members are grouped again")
     owed = [p for p in prs if sg.OWED in {x["name"] for x in p.get("labels") or []}]
     landed = {m for _, members in merged_groups(api, bots) for m in members} if owed else set()
     for p in owed:
@@ -341,8 +352,16 @@ def merged_groups(api: sg.Api, bots: set[str]) -> list[tuple[dict[str, Any], lis
 
 
 def settle(api: sg.Api, run: sg.Run, say: Callable[[str], None] = print) -> int:
-    """Close the members of each recently merged group, unless their head moved after the group took them."""
+    """Close the members of each recently merged group, unless their head moved after the group took them, and each open
+    group that main has put in conflict: `plan` groups its members again."""
     bots, failed = sg.trusted_bots(api), 0
+    for g in pr_check.paged(api, f"repos/{REPO}/pulls?state=open"):
+        if g["head"]["ref"].startswith(BRANCH) and outdated(g, api, bots):
+            number = str(g["number"])
+            text = "Closed: main moved and this group's bless conflicts with it. Its members are blessed again on the new main."
+            r = run(["gh", "pr", "close", number, "-R", REPO, "--delete-branch", "--comment", text])
+            failed += bool(r.returncode)
+            say(f"group #{number} closed: outdated" if not r.returncode else f"group #{number} close FAILED")
     for g, members in merged_groups(api, bots):
         for number, sha in members:
             pr = api(f"repos/{REPO}/pulls/{number}")

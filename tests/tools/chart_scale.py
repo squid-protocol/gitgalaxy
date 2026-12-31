@@ -38,7 +38,9 @@ def legend(x: float, y: float, cls: str, lead: tuple[tuple[str, str], ...] = ())
     """The key, worst first; `lead` entries (color, label) come before the scale."""
     out = []
     for color, label in (*lead, *SCALE):
-        out.append(f'<rect x="{x:.0f}" y="{y - 8:.0f}" width="14" height="9" rx="2" fill="{color}" stroke="#6b6f7b" stroke-width="0.5"/>')
+        out.append(
+            f'<rect x="{x:.0f}" y="{y - 8:.0f}" width="14" height="9" rx="2" fill="{color}" stroke="#6b6f7b" stroke-width="0.5"/>'
+        )
         out.append(f'<text class="{cls}" x="{x + 19:.0f}" y="{y:.0f}">{label}</text>')
         x += 40 + 5.8 * len(label)
     return out
@@ -60,13 +62,17 @@ def _wrapped(x: float, y: float, size: float, body: str, width: float) -> tuple[
     return [_text(x, y + i * size * 1.3, size, t, SOFT) for i, t in enumerate(lines)], y + len(lines) * size * 1.3
 
 
-def counted_bar(x: float, y: float, w: float, items: Sequence[tuple[int, str, str]], k: float = 1.0) -> tuple[list[str], float]:
+def counted_bar(
+    x: float, y: float, w: float, items: Sequence[tuple[int, str, str]], k: float = 1.0
+) -> tuple[list[str], float]:
     """A stacked bar, worst first, over an even row of (count, color, label): the bar's labels are also the color key."""
     out, total, cx = [], max(sum(n for n, _, _ in items), 1), x
     for n, color, _label in items:
         sw = w * n / total
         if n:
-            out.append(f'<rect x="{cx:.1f}" y="{y:.1f}" width="{max(sw - 2, 1):.1f}" height="{16 * k:.1f}" fill="{color}"/>')
+            out.append(
+                f'<rect x="{cx:.1f}" y="{y:.1f}" width="{max(sw - 2, 1):.1f}" height="{16 * k:.1f}" fill="{color}"/>'
+            )
         cx += sw
     col, ty = w / len(items), y + 34 * k
     for i, (n, color, label) in enumerate(items):
@@ -79,7 +85,9 @@ def counted_bar(x: float, y: float, w: float, items: Sequence[tuple[int, str, st
     return out, ty + 18 * k
 
 
-def columns(x: float, y: float, w: float, items: Sequence[tuple[str, str, str]], k: float = 1.0) -> tuple[list[str], float]:
+def columns(
+    x: float, y: float, w: float, items: Sequence[tuple[str, str, str]], k: float = 1.0
+) -> tuple[list[str], float]:
     """An even row of (mark, heading, text). A mark is a symbol, or ready svg drawn in a 12 by 12 box at the origin."""
     out, col, bottom = [], w / len(items), y
     for i, (mark, heading, body) in enumerate(items):

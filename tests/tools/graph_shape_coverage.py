@@ -51,6 +51,7 @@ REPO_ROOT = TOOLS.parents[1]
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import chart_scale  # noqa: E402
 import graph_shapes  # noqa: E402
 
 OUT_DIR = REPO_ROOT / "docs" / "graph_shapes"
@@ -59,7 +60,7 @@ MAX_BYTES = 2_000_000  # a larger file is generated or minified: skipped, and co
 FILE_SECONDS = (
     60  # a file the extractor needs longer for (a bundled or minified file under MAX_BYTES) is skipped, counted
 )
-import chart_scale
+
 GRAPHS = ("calls", "imports")
 STATUSES = ("supported", "partial", "gap", "out-of-contract", "untested")
 STATUS_LABEL = {
@@ -544,7 +545,9 @@ def _strip(x: float, y: float, w: float, h: float, g: dict[str, Any]) -> list[st
         tip = f"{STATUS_LABEL[status]}: {n:,} of {total:,} uses ({_pct(n, total)}), {g['shapes'][status]} shapes"
         out.append(_rect(cx, y, max(sw - 2, 0.5), h, status, tip))
         if sw > 46 and status == "supported":
-            out.append(f'<text class="seg" x="{cx + sw - 6:.1f}" y="{y + h - 4:.1f}" text-anchor="end" style="fill:#ffffff">{_pct(n, total)}</text>')
+            out.append(
+                f'<text class="seg" x="{cx + sw - 6:.1f}" y="{y + h - 4:.1f}" text-anchor="end" style="fill:#ffffff">{_pct(n, total)}</text>'
+            )
         elif sw > 46 and status != "untested":
             out.append(f'<text class="seg" x="{cx + 4:.1f}" y="{y + h - 4:.1f}">{_pct(n, total)}</text>')
         elif sw > 46:

@@ -48,11 +48,11 @@ from pathlib import Path
 from typing import Any
 
 TOOLS = Path(__file__).resolve().parent
-import chart_scale
 REPO_ROOT = TOOLS.parents[1]
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import chart_scale  # noqa: E402
 import graph_ledger as gl  # noqa: E402
 
 CHART_PATH = REPO_ROOT / "docs" / "self_scan" / "graph_coverage_chart.svg"

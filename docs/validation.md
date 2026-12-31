@@ -182,7 +182,7 @@ other out-of-band cell is a variation the ledger has validated (a strictness str
 construct the language cannot express, an echo of another row, or a deliberate scoring
 choice), not an open engine defect. The chart colours each deviation by *cause*, not
 size: red is an open engine defect (a rule matching the wrong construct, or a scoring
-weight sitting inside a count); grey is a documented variation the ledger has validated.
+weight sitting inside a count); grey is a documented variation the ledger has validated; blue is in band.
 The weakest metrics are named rather than hidden: `raw_arch_api` holds 73% of languages in
 band, `cog_raw` 75%, and `risk_safety_score`, `risk_state_flux` and `avg_func_args` 80%
 each. The work is tracked by cause family under the

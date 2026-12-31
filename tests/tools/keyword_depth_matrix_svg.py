@@ -140,16 +140,33 @@ def _key(total: list[int], drawn: dict[str, int], na_count: int, width: float) -
     """The key: the counted bar of the ladder, then the marks that sit on top of a cell."""
     items = [(total[lv], level_fill(lv), f"V{lv} {LEVEL_NAME[lv]}") for lv in kdl.LEVELS]
     out, y = chart_scale.counted_bar(LEFT, 60, width, items)
-    marks = "".join(f'<g transform="translate({6.5 * i - 2} 1)">{predicted_marks.mark(0, 0, CELL, r)}</g>' for i, r in enumerate(drawn))
-    scale = "".join(f'<rect x="{3.2 * i:g}" width="3.2" height="12" fill="{c}"/>' for i, (c, _l) in enumerate(chart_scale.SCALE))
+    marks = "".join(
+        f'<g transform="translate({6.5 * i - 2} 1)">{predicted_marks.mark(0, 0, CELL, r)}</g>'
+        for i, r in enumerate(drawn)
+    )
+    scale = "".join(
+        f'<rect x="{3.2 * i:g}" width="3.2" height="12" fill="{c}"/>' for i, (c, _l) in enumerate(chart_scale.SCALE)
+    )
     more, _ = chart_scale.columns(
         LEFT,
         y + 26,
         width,
         (
-            (f'<rect width="12" height="12" fill="{level_fill(4)}"/><rect x="7" width="5" height="5" fill="{SKIPPED}"/>', "Lower rung skipped", "Gold corner: the cell reached its rung without one below it."),
-            ('<rect width="12" height="12" fill="url(#na)"/>', f"No rule: {na_count:,}", "The language has no rule for the family."),
-            (marks, f"Predicted (SOP-007): {drawn['likely bad']:,} x, {drawn['likely good']:,} check", "Likely bad or likely good. An estimate to rank work; no test was run."),
+            (
+                f'<rect width="12" height="12" fill="{level_fill(4)}"/><rect x="7" width="5" height="5" fill="{SKIPPED}"/>',
+                "Lower rung skipped",
+                "Gold corner: the cell reached its rung without one below it.",
+            ),
+            (
+                '<rect width="12" height="12" fill="url(#na)"/>',
+                f"No rule: {na_count:,}",
+                "The language has no rule for the family.",
+            ),
+            (
+                marks,
+                f"Predicted (SOP-007): {drawn['likely bad']:,} x, {drawn['likely good']:,} check",
+                "Likely bad or likely good. An estimate to rank work; no test was run.",
+            ),
             (scale, "First-look score, at the right", "Red under 50%, amber 50-79%, green 80-97%, blue 98-100%."),
         ),
     )
@@ -243,7 +260,9 @@ def render(data: dict[str, Any]) -> str:
             found, tot, old_found, old_tot = look
             share = pct(found, tot)
             p.append(f'<rect x="{pct_x}" y="{y + 2}" width="60" height="7" fill="{TRACK}"/>')
-            p.append(f'<rect x="{pct_x}" y="{y + 2}" width="{60 * found / tot:.1f}" height="7" fill="{chart_scale.fill(share)}"/>')
+            p.append(
+                f'<rect x="{pct_x}" y="{y + 2}" width="{60 * found / tot:.1f}" height="7" fill="{chart_scale.fill(share)}"/>'
+            )
             p.append(f'<text class="pct" x="{pct_x + 66}" y="{y + 10}">{share}%</text>')
             if old_found is not None and old_tot:
                 p.append(f'<text class="was" x="{pct_x + 98}" y="{y + 10}">was {pct(old_found, old_tot)}%</text>')

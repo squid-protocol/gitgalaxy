@@ -114,7 +114,7 @@ _AFTER_NEXT_QUOTED = re.compile(r"[\"']?\s{0,3}[:=][ \t]{0,3}\\?\r?\n[\s#*/;!>-]
 _AFTER_SPACE = re.compile(r"[ \t]{1,3}" + _LITERAL, re.I)  # password 'x'
 _AFTER_LIST = re.compile(r"\s{0,3}[:=]\s{0,3}\[(?P<items>[^\]\n]{1,2000})\]")
 _SQL_PASSWORD = re.compile(
-    r"\b(?:IDENTIFIED\s+BY(?:\s+VALUES)?|ENCRYPTION\s+PASSWORD\s*=?)\s*(?P<quote>[\"'])?(?P<value>[^\s\"';,)]{3,200})",
+    r"\b(?:IDENTIFIED\s{1,20}BY(?:\s{1,20}VALUES)?|ENCRYPTION\s{1,20}PASSWORD(?:\s{0,20}=)?)\s{0,40}(?P<quote>[\"'])?(?P<value>[^\s\"';,)]{3,200})",
     re.I,
 )
 
@@ -128,8 +128,8 @@ _NOT_THE_VALUE = re.compile(
 _BROAD_NAME = re.compile(r"token|secret|key|clave|credentials|haslo|hasło", re.I)
 _PASSWORD_WORD = re.compile(_PASSWORD_NAME + r"|pw\b", re.I)
 _DULL = re.compile(
-    r"(?:true|false|null|none|name|path|value|user|username|key|nil|yes|no|on|off|undefined|optional|required|string|str|text|spaces?|zeros?|zeroes|low-values?"
-    r"|high-values?|change[-_ ]?me|password|passwd|secret|token|example|redacted|x+|\*+|\.+|-+|<[^>]*>|your[-_ ].*|.*[-_]here)$",
+    r"\A(?:true|false|null|none|name|path|value|user|username|key|nil|yes|no|on|off|undefined|optional|required|string|str|text|spaces?|zeros?|zeroes|low-values?"
+    r"|high-values?|change[-_ ]?me|password|passwd|secret|token|example|redacted|x{1,80}|\*{1,80}|\.{1,80}|-{1,80}|<[^>]{0,80}>|your[-_ ].{0,80}|.{0,80}[-_]here)\Z",
     re.I,
 )
 
@@ -346,10 +346,10 @@ def _named_values(near: str, cobol: bool) -> Iterator[str]:
         if near[end : end + 1].isalnum():
             continue
         for pattern, bare in after:
-            if (m := pattern.match(near, end)) and (value := _named(name["name"], m["value"], bare)):
+            if (hit := pattern.match(near, end)) and (value := _named(name["name"], hit["value"], bare)):
                 yield value
-        if m := _AFTER_LIST.match(near, end):
-            yield from filter(_mixed, re.findall(r"[\"']([^\s\"']{16,400})[\"']", m["items"]))
+        if items := _AFTER_LIST.match(near, end):
+            yield from filter(_mixed, re.findall(r"[\"']([^\s\"']{16,400})[\"']", items["items"]))
     for m in _PIECES.finditer(near):
         yield from filter(_mixed, filter(None, m.groups()))
 
@@ -444,10 +444,10 @@ def _mainframe_values(text: str, language: str | None) -> Iterator[str]:
     if _FTP_STEP.search(text):
         lines = text.splitlines()
         for i, line in enumerate(lines):
-            if re.match(r"//\S*\s+DD\s+(?:\*|DATA)", line, re.I):
+            if re.match(r"\A//\S{0,20}\s{1,40}DD\s{1,40}(?:\*|DATA)", line, re.I):
                 for follow in lines[i + 1 : i + 3]:
-                    if m := _FTP_LOGIN.match(follow):
-                        yield m.group(1)
+                    if login := _FTP_LOGIN.match(follow):
+                        yield login.group(1)
 
 
 def find_secrets(text: str, language: str | None = None) -> Found:
@@ -464,7 +464,7 @@ def find_secrets(text: str, language: str | None = None) -> Found:
         value = raw.strip()
         if len(value) < 2 or _holds_no_secret(value):
             continue
-        if re.fullmatch(r"\w+\(.*", value) and not any(map(str.isdigit, value)):
+        if re.fullmatch(r"\w{1,100}\(.*", value) and not any(map(str.isdigit, value)):
             continue  # a call, `password=hash(raw)`
         dense = " " not in value and (_mixed(value) or re.search(r"[^\w./-]", value) is not None)
         (strong if dense and (len(value) >= STRONG or (_mixed(value) and len(value) >= 8)) else weak).add(value)

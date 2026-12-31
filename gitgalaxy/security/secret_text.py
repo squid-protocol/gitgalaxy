@@ -59,7 +59,7 @@ def _hide_value(match: re.Match[str]) -> str:
 
 def key_spans(text: str) -> list[tuple[int, int]]:
     """Where each private key stands. A comment may be cut before the footer: then the block ends where prose begins."""
-    spans = []
+    spans: list[tuple[int, int]] = []
     for header in _KEY_HEADER.finditer(text):
         if spans and header.start() < spans[-1][1]:
             continue

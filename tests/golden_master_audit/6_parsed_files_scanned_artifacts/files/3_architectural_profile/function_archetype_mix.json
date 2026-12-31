@@ -8577,10 +8577,10 @@
       },
       "julia/dataframes_jl/groupeddataframe_complextransforms.jl": {
         "Annotated / Decorated Methods": 1,
-        "Compute Cores": 3,
+        "Compute Cores": 2,
         "Defensive Guards": 5,
         "Generic / Templated Code": 1,
-        "Many-Argument Workhorses": 1,
+        "Many-Argument Workhorses": 2,
         "State Mutators": 9
       },
       "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": {

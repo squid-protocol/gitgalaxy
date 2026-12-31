@@ -7524,20 +7524,20 @@
     "julia/dataframes_jl": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "32.03%",
+        "Cognitive Load Exposure": "35.27%",
         "Commented Logic Exposure": "25.87%",
         "Concurrency Exposure": "5.51%",
         "Documentation Exposure": "60.15%",
-        "Error & Exception Exposure": "61.94%",
+        "Error & Exception Exposure": "62.67%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "48.39%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "65.02%",
+        "State Flux Exposure": "68.36%",
         "Tech Debt Exposure": "10.99%",
         "Testing Exposure": "59.9%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 10061.08,
+      "Directory Group Magnitude": 10375.08,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "3.2%",
         "Const/Guard-Heavy Files": "3.2%",

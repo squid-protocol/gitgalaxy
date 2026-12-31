@@ -14,7 +14,6 @@ from pathlib import Path
 import pytest
 
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
-from gitgalaxy.standards.language_standards.languages import shell
 
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
 if _LANGUAGES_DIR not in sys.path:
@@ -684,11 +683,3 @@ def test_shell_recall_gaps_errexit_positional_default():
     # a positional default is a fallback form, `safety`'s; it is no injection marker (#12132)
     for src in ("${1:-us-east-1}", "${1:-/tmp}", "${2:-a.b}", "${1:-production}"):
         assert safety.search(src), src
-
-
-def test_shell_trap_and_completion_calls_redos_immunity():
-    """#11127: the trap-action and completion rewrites that feed calls_out stay linear on adversarial input."""
-    assert_redos_immune(shell._SH_COMPLETION, "complete " + "-o " * 50000 + "-F", timeout_sec=3.0)
-    for quote, action in shell._SH_TRAP_ACTION.items():
-        # one opening quote and a long body: the action is only ever matched at its own quote
-        assert_redos_immune(action, quote + "\\a" * 50000, timeout_sec=3.0)

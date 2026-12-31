@@ -69,8 +69,13 @@ def _hs_backtick_ops(text: str) -> str:
 # read as a head. The column of a block's first statement is its layout: only a line there starts a statement.
 _HS_DO_WORD = re.compile("(?<![" + ID_CONTINUE + "'.])m?do(?![" + ID_CONTINUE + "'])")
 _HS_DO_ACTION = re.compile(
-    '(?:[^\n=<>|"]{0,80}?<-[ \t]{0,20})?(?:[' + CAPITAL + "][" + ID_CONTINUE + "']{0,100}\\.){0,4}"
-    "(?P<name>(?!_)[" + SMALL + "][" + ID_CONTINUE + "']{0,100})(?=[ \t\r]{0,200}$)"
+    # the binder of `pat <- act` may be a record pattern, whose braces hold `=`
+    '(?:(?:[^\n=<>|"{}]|\\{[^\n{}]{0,120}\\}){0,80}?<-[ \t]{0,20})?(?:['
+    + CAPITAL
+    + "]["
+    + ID_CONTINUE
+    + "']{0,100}\\.){0,4}"
+    "(?P<name>(?!_)[" + SMALL + "][" + ID_CONTINUE + "']{0,100})(?=[ \t\r]{0,200}(?:;|$))"
 )
 
 

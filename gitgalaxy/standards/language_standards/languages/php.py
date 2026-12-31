@@ -184,6 +184,12 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         "safety": re.compile(
             r"\b(try|catch|finally|declare\s*\(\s*strict_types[ \t]*=\s*1\s*\)|readonly|Throwable|Exception|assert|isset|empty|is_null|instanceof)\b|\?\?|\?->|#\[Override\]"
+            # #12186 (keyword depth V4): input filtering, type and value checks, error-status reads, failure handlers
+            # and memory zeroing. Calls only: not a method, and not the name a `function` declares.
+            r"|(?<![\w$>:])(?<!function )(?:(?:filter_var|filter_input)(?:_array)?|set_(?:error|exception)_handler"
+            r"|sodium_memzero|array_key_exists|json_validate|json_last_error(?:_msg)?|preg_last_error(?:_msg)?|ctype_[a-z]{2,8}"
+            r"|is_(?:nan|finite|infinite|array|string|int|integer|long|bool|float|double|numeric|object|callable|iterable"
+            r"|countable|scalar|resource|a|subclass_of))(?=[ \t]{0,20}\()"
         ),
         # 7. safety_bypasses (Unsafe Constructs: error suppression, eval, loose equality)
         # Error suppression, dangerous eval, and loose equality.
@@ -795,10 +801,15 @@ DEFINITION: dict[str, Any] = {
         # #12170: call form (`$pdo->exec(` runs SQL and is no process call), the socket and stream-socket functions, System V queues and shared
         # memory, a named pipe, FFI, SOAP and a gRPC channel's credentials (the argument every generated client is constructed with).
         "ipc_rpc_bridges": re.compile(
-            r"(?<![\w$>:])(?<!function )(?:shell_exec|exec|system|passthru|proc_open|popen|p?fsockopen"
+            r"(?<![\w$>:])(?<!function )(?:shell_exec|exec|system|passthru|proc_open|popen|p?fsockopen|pcntl_exec|dl|ssh2_connect|ssh2_exec"
             r"|socket_(?:create|create_listen|create_pair|connect|send|sendto|sendmsg|write)"
             r"|stream_socket_(?:client|server|pair|sendto)|msg_(?:get_queue|send)|shm_attach|shmop_open|posix_mkfifo)[ \t]*\("
-            r"|\bFFI::(?:cdef|load)[ \t]*\(|\bnew[ \t]+\\?Soap(?:Client|Server)\b|\bChannelCredentials::create\w{1,20}[ \t]*\("
+            r"|\bFFI::(?:cdef|load|scope)[ \t]*\(|\bnew[ \t]+\\?Soap(?:Client|Server)\b|\bChannelCredentials::create\w{1,20}[ \t]*\("
+            # Symfony's and Laravel's process objects, ZeroMQ, Swoole (not its HTTP forms), COM, a write to a child's pipe
+            r"|\bnew[ \t]+\\?(?:Symfony\\Component\\Process\\)?Process[ \t]*\(|\bProcess::(?:fromShellCommandline|run|start)[ \t]*\("
+            r"|\bnew[ \t]+\\?(?:ZMQContext|ZMQSocket|swoole_server|swoole_client)\b"
+            r"|\bnew[ \t]+\\?(?:Open)?Swoole\\(?:(?:Coroutine|WebSocket)\\)?(?:Server|Client)\b"
+            r"|\bnew[ \t]+\\?(?:COM|DOTNET)[ \t]*\(|\bf(?:write|puts)[ \t]*\([ \t]*\$pipes\["
         ),
         # system_config_mutation (#3084): contract-level absence. web-app layer;
         # ini_set( tunes the current process only (program-own state, not

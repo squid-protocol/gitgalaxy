@@ -4178,7 +4178,7 @@
       "scheme/racket/cpnanopass.ss": 0,
       "scheme/racket/eval.c": 0,
       "scheme/racket/fun.c": 0,
-      "scheme/racket/io.ss": 0,
+      "scheme/racket/io.ss": 27,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0
     },
@@ -4187,8 +4187,8 @@
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 0,
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 0,
       "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 0,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 0,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 0,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 10,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 5,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 0,
       "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 0,
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 0,
@@ -4775,8 +4775,8 @@
     },
     "tcl/macports_registry": {
       "tcl/macports_registry/common.tcl": 0,
-      "tcl/macports_registry/depends.tcl": 0,
-      "tcl/macports_registry/entry.tcl": 0,
+      "tcl/macports_registry/depends.tcl": 1,
+      "tcl/macports_registry/entry.tcl": 1,
       "tcl/macports_registry/portimage.tcl": 0,
       "tcl/macports_registry/portuninstall.tcl": 0,
       "tcl/macports_registry/receipt_flat.tcl": 0,
@@ -4788,9 +4788,9 @@
       "tcl/sqlite/LICENSE.md": 0,
       "tcl/sqlite/README.md": 0,
       "tcl/sqlite/malloc_common.tcl": 0,
-      "tcl/sqlite/speedtest.tcl": 0,
+      "tcl/sqlite/speedtest.tcl": 1,
       "tcl/sqlite/tester.tcl": 0,
-      "tcl/sqlite/testrunner.tcl": 0
+      "tcl/sqlite/testrunner.tcl": 2
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0

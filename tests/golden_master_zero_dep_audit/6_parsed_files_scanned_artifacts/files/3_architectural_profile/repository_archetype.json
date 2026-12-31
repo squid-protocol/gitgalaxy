@@ -3094,7 +3094,7 @@
       "nim/nim_stdlib/async.nim": "Mixed Snippets",
       "nim/nim_stdlib/asyncfile.nim": "Pointer/Const-Heavy Modules",
       "nim/nim_stdlib/asyncfutures.nim": "Spiky Guard/Const-Heavy Files",
-      "nim/nim_stdlib/asynchttpserver.nim": "Spiky Guard/Const-Heavy Files",
+      "nim/nim_stdlib/asynchttpserver.nim": "Const/Pointer-Heavy Modules",
       "nim/nim_stdlib/asyncmacro.nim": "Const/Pointer-Heavy Modules",
       "nim/nim_stdlib/asyncnet.nim": "Spiky Guard/Const-Heavy Files",
       "nim/nim_stdlib/asyncstreams.nim": "Spiky Guard/Const-Heavy Files",

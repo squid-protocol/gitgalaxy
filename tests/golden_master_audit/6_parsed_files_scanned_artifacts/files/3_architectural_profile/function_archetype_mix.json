@@ -9964,8 +9964,8 @@
       "nim/nim_stdlib/algorithm.nim": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 2,
-        "Defensive Guards": 22,
-        "Generic / Templated Code": 6,
+        "Defensive Guards": 23,
+        "Generic / Templated Code": 5,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 1
       },
@@ -9991,12 +9991,12 @@
         "Parameter Forwarders": 10
       },
       "nim/nim_stdlib/asynchttpserver.nim": {
-        "Annotated / Decorated Methods": 8,
+        "Annotated / Decorated Methods": 7,
         "Branch-Dense Kernels": 3,
         "Compute Cores": 2,
         "Defensive Guards": 2,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 1,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 6
       },
       "nim/nim_stdlib/asyncmacro.nim": {

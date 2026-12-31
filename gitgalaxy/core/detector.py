@@ -151,6 +151,7 @@ from gitgalaxy.core.spatial_correlation import (
     correlate_signals as _correlate_signals_impl,
 )
 from gitgalaxy.core.ts_call_spellings import read_typed_calls
+from gitgalaxy.security.secret_text import redact_secrets
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import (
     COMPILED_HANDSHAKE_REGISTRY,
@@ -161,6 +162,8 @@ from gitgalaxy.standards.language_standards._shared_patterns import (
     C_MACRO_FUNC_START_GUARD,
     QUALIFIED_CALLS_OUT_PATTERNS,
     RUST_RAW_STRING_PATTERN,
+    go_blank_type_args,
+    go_file_generics,
     kotlin_infix_calls,
 )
 from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
@@ -8012,6 +8015,8 @@ class StructuralExtractor:
         self._file_declared_types: dict[str, str | None] | None = None
         self._js_field_namespaces: dict[str, str] = {}
         self._perl_subs: dict[str, int] = {}  # #11127, see perl_calls.known_subs
+        # #12187: the current Go file's declared types and generic funcs
+        self._go_generics: tuple[frozenset[str], frozenset[str]] = (frozenset(), frozenset())
         self._js_factories: Callable[[str], frozenset[str]] | None = None
         self._js_field_heads: dict[str, str] = {}
         self._js_module_values: dict[str, str] = {}
@@ -8506,7 +8511,7 @@ class StructuralExtractor:
             for _d_key, _d_class in (("planned_debt", "planned"), ("fragile_debt", "fragile")):
                 for _d_line in sorted(set(comment_positional_lines.get(_d_key, ()))):
                     _d_text = _header_pos_lines[_d_line - 1].strip() if 0 < _d_line <= len(_header_pos_lines) else ""
-                    debt_markers.append({"line": _d_line, "class": _d_class, "text": _d_text[:200]})
+                    debt_markers.append({"line": _d_line, "class": _d_class, "text": redact_secrets(_d_text)[:200]})
             debt_markers.sort(key=lambda m: (m["line"], m["class"]))
 
             # #2806: does this language reach its callable units BY NAME? The
@@ -9820,7 +9825,8 @@ class StructuralExtractor:
                     if nxt.endswith('"""') or nxt.endswith("'''") or nxt == "=end":
                         break
 
-        return "\n".join(doc_buffer)[:2000]  # Cap at 2000 chars to prevent DB bloat
+        # This text goes into the brief and the databases, so a secret in it is replaced first (#12620).
+        return redact_secrets("\n".join(doc_buffer))[:2000]  # Cap at 2000 chars to prevent DB bloat
 
     # Markers a below-header line can open that are genuinely invisible to
     # the positional `doc`-rule pass: a string-literal docstring
@@ -12897,6 +12903,11 @@ class StructuralExtractor:
             c_local_stmt_macro_body_calls(code) if lang_id == "c" and "#" in code and "define" in code else {}
         )
         self._det_dispatch = det_dispatch_table(code) if lang_id == "java" else {}
+        self._go_generics = (
+            go_file_generics(self._apply_literal_shield(code, lang_id))
+            if lang_id == "go"
+            else (frozenset(), frozenset())
+        )
         js_decorators: dict[int, tuple[int, str, str]] | None = None  # #10124: built on the first JS/TS unit
         self._kt_file_index = None
         self._scala_index = None
@@ -18016,6 +18027,11 @@ class StructuralExtractor:
             text = pre(text)
         return self._apply_literal_shield(text, self.primary_lang_id)
 
+    def _rewrite_calls(self, rules: dict[str, Any], text: str) -> str:
+        """The language's same-length rewrite, plus #12187's Go type arguments (which need file facts)."""
+        text = _rewrite_for_calls(rules, text)
+        return go_blank_type_args(text, *self._go_generics) if self._call_lang() == "go" else text
+
     def _drop_nested_unit_calls(
         self, sats: list[FunctionNode], code: str, scans: list[tuple[FunctionNode, str, dict[str, Any]]]
     ) -> None:
@@ -18039,7 +18055,7 @@ class StructuralExtractor:
             masked = rules.get("_calls_out_masked_blocks")
             if isinstance(masked, re.Pattern):
                 safe = masked.sub(_blank_masked_match, safe)
-            safe = _rewrite_for_calls(rules, safe)
+            safe = self._rewrite_calls(rules, safe)
             has_qualifiers = bool(sat.get("calls_out_qualifiers"))
             own_ignore = rules.get("_calls_out_ignore") or frozenset()
             fold = self.languages.get(self._call_lang(), {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE
@@ -18548,7 +18564,7 @@ class StructuralExtractor:
                 # #8161 (X3): typing reads the declarations, which the rewrite below blanks for Rust
                 typing_text = safe_block
                 # #6454: a same-length rewrite (rust `let` / `for` binding patterns) applies here too
-                safe_block = _rewrite_for_calls(rules, safe_block)
+                safe_block = self._rewrite_calls(rules, safe_block)
                 receiver_text = safe_block
                 # #3360 (C5): note which callees were captured only on a nested
                 # func_start header (`def inner(`). _function_slice drops them

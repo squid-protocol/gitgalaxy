@@ -75,7 +75,11 @@ word the language reserves even after the dot is not (`_NEVER_MEMBER_WORDS`), no
 **C3 · Constructors, conversions and macros are calls to the name written.** `new Foo(a)`,
 Python `Foo(a)`, rust `Some(x)`, go `uint32(x)`, C `Py_DECREF(o)` and m4 `AC_DEFUN(...)` are all
 calls to `Foo` / `Some` / `uint32` / `Py_DECREF` / `AC_DEFUN`. A go conversion to a parenthesized type,
-`(*T)(x)` or `(*unsafe.Pointer)(p)`, is a call to `T` / `Pointer` (#3645). The resolver matches the name to a
+`(*T)(x)` or `(*unsafe.Pointer)(p)`, is a call to `T` / `Pointer` (#3645). A go generic call is a call to the function, `f[T](x)` to `f` (#5634, #12187): the bracket is read as type
+arguments when its spelling is a type (`f[int]`, `f[*T]`, `f[pkg.T]`, `f[[]byte]`, `f[struct{}]`, `f[<-chan int]`,
+`f[[4]byte]`, `f[List[int]]`), or, for a bare name, on evidence from the same file (a type parameter in scope, a type the
+file declares, or a generic function the file declares). Otherwise `handlers[key](x)` is an indexed call and lists
+nothing. Not read: a bare type declared only in another file, and type arguments split over lines. The resolver matches the name to a
 class, type, variant or macro definition, or labels it `external`. A language whose indexing is
 spelled exactly like a call (matlab `x(1)`) cannot tell the two apart without types. That is an
 inherent limit, recorded per language, not something a rule fix can reach.

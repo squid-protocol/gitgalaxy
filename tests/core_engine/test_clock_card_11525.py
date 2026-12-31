@@ -339,7 +339,8 @@ def test_ratios_are_loc_and_repo_size_invariant() -> None:
     assert small["budget"]["by_kind"]["pool"]["file_share"] == large["budget"]["by_kind"]["pool"]["file_share"]
 
 
-def test_render_clock_card_markdown_sections() -> None:
+def test_render_clock_card_markdown_sections(monkeypatch) -> None:
+    monkeypatch.setattr("gitgalaxy.core.clock_card.SHOW_TIME_BLINDNESS_GRADE", True)  # hidden by default (#11526)
     files = [
         _file(
             "cron.go",

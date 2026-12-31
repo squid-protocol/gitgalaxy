@@ -104917,6 +104917,7 @@
         "TypeAssert@1529": [
           "panic",
           "makeMethodValue",
+          "TypeFor",
           "kind",
           "packIfaceValueIntoEmptyIface",
           "Kind",
@@ -170034,8 +170035,7 @@
     "powershell/roslyn": {
       "powershell/roslyn/CommonLibrary.psm1": {
         "DownloadAndExtract@26": [
-          "Get-TempPathFilename",
-          "Get-File",
+          "CommonLibrary",
           "Write-Error",
           "Test-Path",
           "Remove-Item"
@@ -170077,7 +170077,7 @@
           "Get-NativeInstallDirectory"
         ],
         "Get-TempPathFilename@295": [
-          "Get-TempDirectory",
+          "CommonLibrary",
           "Split-Path",
           "Join-Path"
         ],
@@ -170679,8 +170679,7 @@
     "powershell/runtime": {
       "powershell/runtime/CommonLibrary.psm1": {
         "DownloadAndExtract@26": [
-          "Get-TempPathFilename",
-          "Get-File",
+          "CommonLibrary",
           "Write-Error",
           "Test-Path",
           "Remove-Item"
@@ -170722,7 +170721,7 @@
           "Get-NativeInstallDirectory"
         ],
         "Get-TempPathFilename@295": [
-          "Get-TempDirectory",
+          "CommonLibrary",
           "Split-Path",
           "Join-Path"
         ],

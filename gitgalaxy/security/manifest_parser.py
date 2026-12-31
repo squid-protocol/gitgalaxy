@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 
 from gitgalaxy.core.source_text import open_source, read_source
+from gitgalaxy.security.secret_text import redact_secrets
 
 
 class ManifestParser:
@@ -98,7 +99,7 @@ class ManifestParser:
                 cmd = scripts.get(hook)
                 if isinstance(cmd, str) and self.install_hook_regex.search(cmd):
                     resolution_map[f"INSTALL_HOOK_{hook}"] = cmd
-                    self.logger.warning(f"Manifest Parser: SUSPICIOUS INSTALL HOOK '{hook}' -> {cmd}")
+                    self.logger.warning(f"Manifest Parser: SUSPICIOUS INSTALL HOOK '{hook}' -> {redact_secrets(cmd)}")
 
         deps = data.get("dependencies", {})
         dev_deps = data.get("devDependencies", {})
@@ -122,7 +123,9 @@ class ManifestParser:
             # These dependencies are not fetched from the registry and lack cryptographic hash guarantees.
             elif version_string.startswith(("file:", "github:", "git+", "http")):
                 resolution_map[alias] = version_string
-                self.logger.warning(f"Manifest Parser: Flagged Direct URI resolution for '{alias}' -> {version_string}")
+                self.logger.warning(
+                    f"Manifest Parser: Flagged Direct URI resolution for '{alias}' -> {redact_secrets(version_string)}"
+                )
 
     def _parse_package_lock(self, filepath: Path, resolution_map: dict):
         """
@@ -146,7 +149,7 @@ class ManifestParser:
             if resolved_url and not resolved_url.startswith("https://registry.npmjs.org/"):
                 resolution_map[pkg_name] = resolved_url
                 self.logger.info(
-                    f"Manifest Parser: Flagged non-standard registry resolution for '{pkg_name}' -> {resolved_url}"
+                    f"Manifest Parser: Flagged non-standard registry resolution for '{pkg_name}' -> {redact_secrets(resolved_url)}"
                 )
 
     def _parse_requirements_txt(self, filepath: Path, resolution_map: dict):
@@ -164,7 +167,7 @@ class ManifestParser:
                 uri_match = self.python_direct_uri_regex.match(line)
                 if uri_match:
                     resolution_map[line] = line
-                    self.logger.warning(f"Manifest Parser: Flagged direct URI reference -> {line}")
+                    self.logger.warning(f"Manifest Parser: Flagged direct URI reference -> {redact_secrets(line)}")
                     continue
 
                 # 2. Standard package capture
@@ -196,7 +199,9 @@ class ManifestParser:
                     # HTTP connections allow Man-in-the-Middle (MitM) package injection.
                     # Tunneling services (ngrok) in production configs indicate severe architectural risk.
                     if url.startswith("http://") or "ngrok" in url or "localtunnel" in url:
-                        self.logger.warning(f"🚨 Manifest Parser: INSECURE REGISTRY PROTOCOL DETECTED -> {url}")
+                        self.logger.warning(
+                            f"🚨 Manifest Parser: INSECURE REGISTRY PROTOCOL DETECTED -> {redact_secrets(url)}"
+                        )
                         # Prefix with INSECURE_REGISTRY so the Import Policy Gate can instantly block it
                         resolution_map[f"INSECURE_REGISTRY_{filepath.name}"] = url
 
@@ -220,7 +225,9 @@ class ManifestParser:
                 if self.python_direct_uri_regex.match(ref):
                     pkg_name = re.split(r"[\[;\s]", pkg_part.strip())[0]
                     resolution_map[pkg_name] = ref
-                    self.logger.warning(f"Manifest Parser: Flagged direct URI reference for '{pkg_name}' -> {ref}")
+                    self.logger.warning(
+                        f"Manifest Parser: Flagged direct URI reference for '{pkg_name}' -> {redact_secrets(ref)}"
+                    )
 
         # Poetry: requests = {git = "https://evil.com/x.git"} / {url = "..."}
         poetry_block = re.search(r"\[tool\.poetry\.dependencies\](.*?)(?=\n\[|\Z)", content, re.DOTALL)
@@ -239,11 +246,13 @@ class ManifestParser:
                 if git_match:
                     ref = f"git+{git_match.group(1)}"
                     resolution_map[pkg_name] = ref
-                    self.logger.warning(f"Manifest Parser: Flagged direct git reference for '{pkg_name}' -> {ref}")
+                    self.logger.warning(
+                        f"Manifest Parser: Flagged direct git reference for '{pkg_name}' -> {redact_secrets(ref)}"
+                    )
                 elif url_match:
                     resolution_map[pkg_name] = url_match.group(1)
                     self.logger.warning(
-                        f"Manifest Parser: Flagged direct URL reference for '{pkg_name}' -> {url_match.group(1)}"
+                        f"Manifest Parser: Flagged direct URL reference for '{pkg_name}' -> {redact_secrets(url_match.group(1))}"
                     )
 
     def _parse_yarn_lock(self, filepath: Path, resolution_map: dict):
@@ -271,7 +280,7 @@ class ManifestParser:
             if not resolved_url.startswith(("https://registry.yarnpkg.com/", "https://registry.npmjs.org/")):
                 resolution_map[pkg_name] = resolved_url
                 self.logger.info(
-                    f"Manifest Parser: Flagged non-standard registry resolution for '{pkg_name}' -> {resolved_url}"
+                    f"Manifest Parser: Flagged non-standard registry resolution for '{pkg_name}' -> {redact_secrets(resolved_url)}"
                 )
 
     def _parse_gradle(self, filepath: Path, resolution_map: dict):
@@ -285,7 +294,7 @@ class ManifestParser:
 
         insecure_urls = re.findall(r'url\s*+(?:[=(]\s*+)?["\']?(http://[^"\'\s)]+)', content)
         for idx, url in enumerate(insecure_urls):
-            self.logger.warning(f"🚨 Manifest Parser: INSECURE GRADLE REPOSITORY DETECTED -> {url}")
+            self.logger.warning(f"🚨 Manifest Parser: INSECURE GRADLE REPOSITORY DETECTED -> {redact_secrets(url)}")
             key = f"INSECURE_REGISTRY_{filepath.name}" if idx == 0 else f"INSECURE_REGISTRY_{filepath.name}_{idx}"
             resolution_map[key] = url
 

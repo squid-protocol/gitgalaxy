@@ -13461,6 +13461,7 @@
               <article class="md-content__inner md-typeset">
                 
   
+  
                   
 
 
@@ -13473,7 +13474,7 @@
 <p>A CICS program talks to its user through 3270 screens defined in BMS maps. Each <code>DFHMDF</code> macro places one field: its position (<code>POS</code>), <code>LENGTH</code>, attributes (<code>ATTRB</code>: protected or input, numeric, bright, dark, cursor), <code>INITIAL</code> text and <code>COLOR</code>. The program sends a map from its symbolic map and receives the user's input back into it, along with the key the user pressed (<code>EIBAID</code>).</p>
 <p>Moving those screens to Java usually means retyping them as web forms. That loses detail that the program logic depends on: which fields accept input, field lengths that the COBOL validation assumes, the field that holds the cursor, the password field that is not shown. And labels written as <code>INITIAL</code> literals are easy to drop.</p>
 <h2 id="a-carddemo-example">A CardDemo example</h2>
-<p>CardDemo's sign-on screen, map <code>COSGN0A</code> in mapset <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/bms/COSGN00.bms"><code>app/bms/COSGN00.bms</code></a> (commit 59cc6c2, lines 156 and 175), defines the user ID and password inputs:</p>
+<p>CardDemo is a sample credit card application published by AWS. Its sign-on screen, map <code>COSGN0A</code> in mapset <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/bms/COSGN00.bms"><code>app/bms/COSGN00.bms</code></a> (commit 59cc6c2, lines 156 and 175), defines the user ID and password inputs:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>USERID  DFHMDF ATTRB=(FSET,IC,NORM,UNPROT),
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>               COLOR=GREEN,
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>               HILIGHT=OFF,
@@ -13500,7 +13501,7 @@
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># 3. Generate the Spring Boot project</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>to-java<span class="w"> </span>carddemo_gitgalaxy_clean_&lt;TIMESTAMP&gt;<span class="w"> </span>--config<span class="w"> </span>modernize.yaml
 </code></pre></div>
-<p>The flavours:</p>
+<p>The flavors:</p>
 <ul>
 <li><code>none</code> (the default): view models only.</li>
 <li><code>thymeleaf</code>: a web controller per program and one generic page in the generated project (screen.html, under its Thymeleaf templates) that draws any screen on its 24x80 grid, with ENTER, PF3 and CLEAR.</li>
@@ -13539,9 +13540,9 @@
 <p>There are two layers here, and they carry different evidence.</p>
 <ul>
 <li><strong>The view models and controllers</strong> are generated skeleton code. They are checked by unit tests (<code>tests/cobol_mainframe/test_bms_screens.py</code>), and the BMS field extraction is marked field-tested on 5 public estates. They are not run against the COBOL, and they are not on the evidence ladder.</li>
-<li><strong>The translated program's screens are.</strong> For a CICS case, the equivalence harness compares every <code>SEND MAP</code> in order: the text, attribute bytes, extended colour, highlighting, cursor position and options. COSGN00C is at <strong>L4</strong> in the generated <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md">CardDemo evidence report</a> (main at <code>0cd2d311e</code>, 2026-12-16): 22 of 22 scenarios equal to the COBOL, 5 of them with injected faults, 6 of 6 paragraphs and 17 of 17 branches. Mutation testing caught 395 of 1,048 mutants and 538 survivors are not yet accounted for, so it is not L5.</li>
+<li><strong>The translated program's screens are.</strong> For a CICS case, the equivalence harness compares every <code>SEND MAP</code> in order: the text, attribute bytes, extended color, highlighting, cursor position and options. COSGN00C is at <strong>L4</strong> in the generated <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md">CardDemo evidence report</a> (main at <code>0cd2d311e</code>, 2026-12-16): 22 of 22 scenarios equal to the COBOL, 5 of them with injected faults, 6 of 6 paragraphs and 17 of 17 branches. Mutation testing caught 395 of 1,048 mutants and 538 survivors are not yet accounted for, so it is not L5.</li>
 </ul>
-<p>The oracle is GnuCOBOL plus GitGalaxy's CICS model and IBM's documentation, not a real CICS region or a real 3270. Known differences are in the <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">oracle-assumptions register</a>.</p>
+<p>The reference we compare with (the oracle) is GnuCOBOL plus GitGalaxy's CICS model and IBM's documentation, not a real CICS region or a real 3270. Known differences are in the <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">oracle-assumptions register</a>.</p>
 <h2 id="related">Related</h2>
 <ul>
 <li><a href="../cics-commarea-to-java/">CICS COMMAREA to Java</a></li>

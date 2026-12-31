@@ -13461,6 +13461,7 @@
               <article class="md-content__inner md-typeset">
                 
   
+  
                   
 
 
@@ -13478,7 +13479,7 @@
 <li><strong>Storing back truncates.</strong> <code>ADD 1 TO WS-LINE-COUNTER</code> on a <code>PIC 9(09) COMP-3</code> field keeps 9 digits and drops any sign. A plain <code>BigDecimal.add</code> keeps growing and keeps the sign.</li>
 </ul>
 <h2 id="a-carddemo-example">A CardDemo example</h2>
-<p>CardDemo's account reader <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBACT01C.cbl"><code>app/cbl/CBACT01C.cbl</code></a> (commit 59cc6c2, line 67) writes a packed field into its output record:</p>
+<p>CardDemo is a sample credit card application published by AWS. Its account reader <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBACT01C.cbl"><code>app/cbl/CBACT01C.cbl</code></a> (commit 59cc6c2, line 67) writes a packed field into its output record:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c">05  OU</span><span class="nv">T-ACCT-CURR-CYC-DEBIT</span><span class="w">    </span><span class="kt">PIC S9(10)V99</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kt">                              </span><span class="w"> </span><span class="kp">USAGE</span><span class="w"> </span><span class="kp">IS</span><span class="w"> </span><span class="kt">COMP-3</span><span class="p">.</span>
 </code></pre></div>
@@ -13519,7 +13520,7 @@
 <p>The runtime code is in <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/det/cobolrt/Field.java"><code>det/cobolrt/Field.java</code></a> (<code>Field.packed</code>), <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/det/cobolrt/Codec.java"><code>det/cobolrt/Codec.java</code></a> (the packed codec and its sign rule) and <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/det/cobolrt/Cobol.java"><code>det/cobolrt/Cobol.java</code></a> (<code>Cobol.packed</code>).</p>
 <p><strong>Reading packed bytes outside a translated program.</strong> Step 2 also writes <code>util/EbcdicDecoderUtil.java</code> into the project. Its <code>unpackComp3(byte[] packedBytes, int scale, String field)</code> returns a <code>BigDecimal</code>. A digit half-byte above 9 or a sign half-byte below <code>A</code> throws <code>PackedDecimalDataException</code>, the S0C7 the mainframe would raise, instead of returning zero. The generator is <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/cobol_to_java_decoder_forge.py"><code>cobol_to_java_decoder_forge.py</code></a>. To turn a whole packed file into CSV without Java, see <a href="../unpacking-etl-from-cbl-files/">Unpacking ETL from CBL files</a>.</p>
 <h2 id="evidence-level">Evidence level</h2>
-<p>GitGalaxy reports evidence levels, not "proven". The oracle is GnuCOBOL plus IBM's documentation, not z/OS. The figures below come from the generated <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md">CardDemo evidence report</a>, rendered from main at <code>0cd2d311e</code> on 2026-12-16.</p>
+<p>GitGalaxy reports evidence levels, not "proven". The reference we compare with (the oracle) is GnuCOBOL plus IBM's documentation, not z/OS. The figures below come from the generated <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md">CardDemo evidence report</a>, rendered from main at <code>0cd2d311e</code> on 2026-12-16.</p>
 <table>
 <thead>
 <tr>
@@ -13550,8 +13551,8 @@
 </tr>
 </tbody>
 </table>
-<p>The <code>carddemo-readacct</code> case compares the output files that hold the packed fields (<code>OUTFILE</code> and <code>ARRYFILE</code>) record by record against the COBOL's (<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/tests/equivalence/carddemo-readacct/case.json">case file</a>). Across the estate, 42 of CardDemo's 44 programs are at L4 or above, and the other two are source defects IBM's compiler rejects (<a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md">progress page</a>).</p>
-<p>What this does not show: the proofs run on Linux, not on z/OS. Every known difference between the oracle and z/OS is listed in the <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">oracle-assumptions register</a>.</p>
+<p>The <code>carddemo-readacct</code> case compares the output files that hold the packed fields (<code>OUTFILE</code> and <code>ARRYFILE</code>) record by record against the COBOL's (<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/tests/equivalence/carddemo-readacct/case.json">case file</a>). Across the estate, 42 of CardDemo's 44 programs are at L4 or above, and the other two have source defects that IBM's compiler rejects (<a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md">progress page</a>).</p>
+<p>What this does not show: the comparison runs are on Linux, not on z/OS. Every known difference between the oracle and z/OS is listed in the <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">oracle-assumptions register</a>.</p>
 <h2 id="related">Related</h2>
 <ul>
 <li><a href="../cobol-redefines-to-java/">COBOL REDEFINES to Java</a></li>

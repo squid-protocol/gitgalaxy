@@ -54,6 +54,13 @@ def _signature(layout: dict) -> tuple:
                  for f in layout.get("fields", []))  # fmt: skip
 
 
+def _detail(layout: dict) -> tuple[int, int]:
+    """How finely a layout describes its record: its named fields, then all of them. An FD that holds a balance and the
+    unused bytes after it as one field has as many names as the copybook, and one field less."""
+    fields = layout.get("fields", [])
+    return sum((f.get("name") or "FILLER").upper() != "FILLER" for f in fields), len(fields)
+
+
 def _qualifier(store: dict) -> str:
     """A readable name for a store: the dataset's most specific meaningful qualifier (ACCTDATA)."""
     if not store.get("dataset"):
@@ -682,10 +689,16 @@ class RepositoryForge:
         for u in raw["users"]:
             if u.get("via"):
                 continue  # a path read returns the base record too; the base users decide
-            for rec in u.get("records", []):
-                if rec.get("layout") and rec["layout"].get("fields"):
-                    o = options.setdefault(_signature(rec["layout"]), {"rec": rec, "users": 0})
-                    o["users"] += 1
+            records = [r for r in u.get("records", []) if r.get("layout") and r["layout"].get("fields")]
+            # An area the program reads the file into (or writes it from) and that describes the record more finely than its
+            # FD is the layout that program uses. The FD stays an option for a key only it has as fields.
+            fd = next((r for r in records if not r.get("area")), None)
+            detailed = [
+                r for r in records if r.get("area") and (fd is None or _detail(r["layout"]) > _detail(fd["layout"]))
+            ]
+            for rec in records:
+                o = options.setdefault(_signature(rec["layout"]), {"rec": rec, "users": 0})
+                o["users"] += rec in detailed if detailed else not rec.get("area")
         if not options:
             self.unmapped.append((label, "no program's record layout for it was resolved"))
             return None

@@ -4411,8 +4411,10 @@ class GalaxyIR:
             `length` in the program's record, None when not a field of it);
           - `batch`: `program`, `name` (the SELECT), `dd`, `access_mode`,
             `modes` (OPEN modes from the JCL lineage), `record_key` with its
-            `key_offset` / `key_length`, `alternate_keys`, and the FD record
-            (`records`, as above).
+            `key_offset` / `key_length`, `alternate_keys`, and `records`: the FD
+            record, then each area of its length the program READs it INTO or
+            WRITEs / REWRITEs it FROM (`area`: `INTO` / `FROM`), often the copybook
+            that names what the FD holds as one FILLER.
         A CICS file with no CSD DSNAME in the repository is its own store,
         `dataset` None and `name` the CICS file.
         An INDEXED SELECT whose DD name no JCL in the repository binds (#11410, P148)
@@ -4576,6 +4578,23 @@ class GalaxyIR:
                         }
                     )
 
+        def areas_of(ef: EngineFile, select: str, fd: dict) -> list[dict]:
+            names = {r.name.upper() for r in ef.records if (r.fd_name or "").upper() == select and r.name}
+            areas: dict[tuple, dict] = {}
+            for m in ef.data_moves:
+                if m.source_refmod or m.target_refmod:
+                    continue
+                if m.verb == "READ" and m.source_kind == "file" and (m.source or "").upper() == select:
+                    area, how = m.target, "INTO"
+                elif m.verb in ("WRITE", "REWRITE") and m.source_kind == "item" and m.target.upper() in names:
+                    area, how = m.source, "FROM"
+                else:
+                    continue
+                rec = record_of(ef, area)
+                if rec and rec["layout"].get("bytes") == fd["layout"].get("bytes") is not None:
+                    areas.setdefault((rec["file"], rec["record"]), {**rec, "area": how})
+            return list(areas.values())
+
         # batch: every keyed SELECT, through the datasets the JCL binds its DD to
         unbound: list[tuple[dict, dict]] = []
         modes: dict[tuple[str, str], set] = {}
@@ -4599,7 +4618,7 @@ class GalaxyIR:
                 "key_offset": v["key_offset"],
                 "key_length": v["key_length"],
                 "alternate_keys": v["alternate_keys"],
-                "records": [rec] if rec else [],
+                "records": [rec, *areas_of(f, v["select"].upper(), rec)] if rec else [],
             }
             for ds in v["datasets"] or []:
                 base, via = base_of(ds)

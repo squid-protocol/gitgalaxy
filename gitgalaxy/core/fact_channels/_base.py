@@ -118,6 +118,9 @@ class FactChannel:
     llm_summary: FactSummary | None = None
     # Tie-breaker for llm_recorder.FACT_LINES order; new channels keep the default (100).
     llm_order: int = 100
+    # False keeps the channel out of the audit JSON and the AI brief: its rows failed a hand check. They are still stored
+    # in the databases. Set back to True only with a passed check on repositories the rules were not fixed against (#11526).
+    validated: bool = True
 
     def select_sql(self, cursor: sqlite3.Cursor, has_table: Callable, has_column: Callable) -> str:
         if callable(self.restore_select):

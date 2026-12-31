@@ -39,10 +39,10 @@ def _scan_reports(tmp_path: Path, monkeypatch) -> dict[str, str]:
     }
 
 
-_VERDICT = re.compile(r"clock[ _]card|time[- _]blind", re.IGNORECASE)
+_VERDICT = re.compile(r"clock[ _]card|time[- _]blind|scarcity[ _]bound|dispatch[ _]role", re.IGNORECASE)
 
 
-def test_both_verdicts_are_hidden_by_default(tmp_path, monkeypatch):
+def test_what_failed_the_test_is_hidden_by_default(tmp_path, monkeypatch):
     reports = _scan_reports(tmp_path, monkeypatch)
     assert all(reports.values()), "a report was not written"
     assert {kind: _VERDICT.findall(text) for kind, text in reports.items()} == {"audit": [], "brief": []}

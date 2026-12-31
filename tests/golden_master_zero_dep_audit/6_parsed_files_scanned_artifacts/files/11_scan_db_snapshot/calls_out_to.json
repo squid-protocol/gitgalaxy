@@ -228723,7 +228723,8 @@
         "asyncDo@31": [
           "isolated",
           "body",
-          "Task"
+          "Task",
+          "finally"
         ]
       },
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": {

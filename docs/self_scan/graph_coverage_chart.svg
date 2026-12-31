@@ -1444,7 +1444,7 @@
 <text class="n" x="342" y="1413">n=870 imports</text>
 <text class="n" x="342" y="1425">repos 1 · files 419</text>
 </g>
-<g><title>solidity callee names: precision 100.0% of 338, recall 99.7% of 337</title>
+<g><title>solidity callee names: precision 100.0% of 342, recall 99.7% of 343</title>
 <text class="pr" x="458" y="1412.5">Precision</text>
 <rect class="track" x="504" y="1405" width="110" height="8" rx="2"/>
 <rect x="504" y="1405" width="110.0" height="8" rx="2" fill="#3568c0"/>
@@ -1453,7 +1453,7 @@
 <rect class="track" x="504" y="1417" width="110" height="8" rx="2"/>
 <rect x="504" y="1417" width="109.7" height="8" rx="2" fill="#3568c0"/>
 <text class="val" x="619" y="1425">99.7%</text>
-<text class="n" x="662" y="1413">n=337 calls</text>
+<text class="n" x="662" y="1413">n=343 calls</text>
 <text class="n" x="662" y="1425">functions 350</text>
 </g>
 <text class="none" x="778" y="1418.0">not measured</text>

@@ -42,6 +42,8 @@ _CASES = [
     ("c", "poll(fds, n, 100);", "network", "own"),
     ("c", "select(m, &r, NULL, NULL, NULL);", "network", "unlimited"),
     ("c", "waitpid(pid, &st, 0);", "process", "none"),
+    ("c", "send(fd, buf, n, 0);", "network", "none"),
+    ("c", "fcntl(fd, F_SETFL, O_NONBLOCK);\ngetaddrinfo(h, p, &a, &r);", "network", "none"),
     ("cpp", "WaitForSingleObject(h, INFINITE);", "queue", "unlimited"),
     ("cpp", "cv_.wait_for(lk, 5s);", "queue", "own"),
     ("csharp", "await http.GetAsync(url, cancellationToken);", "network", "passed_in"),
@@ -92,6 +94,14 @@ def test_local_file_io_is_its_own_column():
     assert (
         grade_file_time_blindness({"path": "a.rb", "lang_id": "ruby", "equations": {"io": 3}})["grade"] == GRADE_BLIND
     )
+
+
+def test_opening_a_channel_is_not_waiting_on_it():
+    f = _file("lib/a.c", "s = socket(AF_INET, SOCK_STREAM, 0);\n", "c", equations={"ipc_rpc_bridges": 1, "io": 1})
+    assert grade_file_time_blindness(f)["grade"] == GRADE_UNEXPOSED
+    assert compute_time_blindness([f])[1]["bridge_only_files"] == 1
+    f = _file("lib/a.c", "recv(s, b, n, 0);\n", "c", equations={"ipc_rpc_bridges": 1})
+    assert grade_file_time_blindness(f)["grade"] == GRADE_BLIND
 
 
 def test_one_limit_anywhere_does_not_bound_the_file():

@@ -28,7 +28,8 @@
 # HOW A FILE IS GRADED (#12435). Where the language's calls are read (`wait_sites.py`) and the file has some, each call
 # needs its own limit: all limited is `bounded`, none limited and no control at all is `blind`, anything between is
 # `partial`. One bound elsewhere in the file, or a handler for a timeout nobody sets, does not bound a call. A file whose
-# only sign of waiting is local file IO is `unexposed` and counted in `local_io_only_files`. Without named calls the
+# only sign of waiting is local file IO is `unexposed` and counted in `local_io_only_files`; one that only opens channels
+# (`socket`, `mmap`, `dlopen`) is `unexposed` and counted in `bridge_only_files`. Without named calls the
 # older rule applies: any control construct counts for the whole file.
 #
 # HOW A REPO IS GRADED (#12435). It takes the grade that `REPO_GRADE_SHARE` of its exposed files share, else `partial`.
@@ -81,6 +82,9 @@ REPO_GRADE_SHARE = 2 / 3
 
 # Local file IO: seen, and reported in its own column, but not a wait that could have a limit.
 LOCAL_IO = "local_io"
+
+# `ipc_rpc_bridges` with no call that waits: `socket`, `bind`, `mmap`, `dlopen` open a channel and return. Also its own column.
+BRIDGE_ONLY = "bridge_only"
 
 # Cap on named unbounded files / entry points in repo summary JSON.
 TOP_K = 50
@@ -432,6 +436,7 @@ def grade_file_time_blindness(
             "grade": GRADE_UNEXPOSED,
             "exposure_kinds": [],
             LOCAL_IO: False,
+            BRIDGE_ONLY: False,
             "waits": 0,
             "waits_without_limit": 0,
             "control_counts": {
@@ -487,7 +492,10 @@ def grade_file_time_blindness(
     open_waits = [w for w in wait_sites if w.get("limit") in OPEN_LIMITS]
     exposure_kinds.extend(sorted({f"wait:{w.get('wait_kind')}" for w in wait_sites}))
     local_io_only = waits_read and exposure_kinds == ["io"]
-    if local_io_only:
+    bridge_only = (
+        waits_read and "ipc_rpc_bridges" in exposure_kinds and set(exposure_kinds) <= {"io", "ipc_rpc_bridges"}
+    )
+    if local_io_only or bridge_only:
         exposure_kinds = []
 
     # --- 2. Control indicators ---
@@ -614,6 +622,7 @@ def grade_file_time_blindness(
         "grade": grade,
         "exposure_kinds": sorted(set(exposure_kinds)),
         LOCAL_IO: local_io_only,
+        BRIDGE_ONLY: bridge_only,
         "waits": len(wait_sites),
         "waits_without_limit": len(open_waits),
         "control_counts": control_counts,
@@ -795,6 +804,7 @@ def compute_time_blindness(
         "used_test_fallback": used_test_fallback,
         "bounded_file_ratio": bounded_ratio,
         "local_io_only_files": sum(1 for f in scope_files if per_file[str(f.get("path") or "")][LOCAL_IO]),
+        "bridge_only_files": sum(1 for f in scope_files if per_file[str(f.get("path") or "")][BRIDGE_ONLY]),
         "waits": sum(per_file[str(f.get("path") or "")]["waits"] for f in scope_files),
         "waits_without_limit": sum(per_file[str(f.get("path") or "")]["waits_without_limit"] for f in scope_files),
         "file_grade_counts": {g: int(grade_counts.get(g, 0)) for g in ALL_GRADES},

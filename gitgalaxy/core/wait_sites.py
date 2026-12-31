@@ -127,7 +127,7 @@ _CALLS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
         (
             "network",
             re.compile(
-                r"(?<![\w.>:])(?:::)?(?:connect|accept4?|recv|recvfrom|recvmsg|getaddrinfo|curl_easy_perform|select|pselect|poll|ppoll"
+                r"(?<![\w.>:])(?:::)?(?:connect|accept4?|recv|recvfrom|recvmsg|send|sendto|sendmsg|getaddrinfo|curl_easy_perform|select|pselect|poll|ppoll"
                 r"|epoll_p?wait)[ \t]{0,4}(?=\()"
             ),
         ),
@@ -175,7 +175,7 @@ _CALL_WORDS: dict[str, tuple[str, ...]] = {
     "java": ("Socket", ".openConnection", ".execute", ".send(", "estTemplate", "DriverManager", ".waitFor", ".take(", ".get(",
              ".await", ".join("),
     "javascript": ("fetch(", "axios", "http.", "https.", "execSync", "spawnSync", "execFileSync", "Atomics"),
-    "c_cpp": ("connect", "accept", "recv", "getaddrinfo", "curl_easy_perform", "select", "poll", "epoll", "wait", "system",
+    "c_cpp": ("connect", "accept", "recv", "send", "getaddrinfo", "curl_easy_perform", "select", "poll", "epoll", "wait", "system",
               "pclose", "pthread_join", "mq_", "WaitFor"),
     "csharp": ("Async(", "WaitForExit", ".Wait", ".Join("),
     "rust": ("TcpStream", "reqwest", ".send(", ".wait", ".output(", ".status(", ".recv", ".join("),
@@ -208,6 +208,8 @@ _ENCLOSING_LIMIT: dict[str, re.Pattern[str]] = {
     "kotlin": re.compile(r"\bwithTimeout(?:OrNull)?\("),
 }
 _ENCLOSING_SCAN = 300
+# A socket's limit or non-blocking mode does not reach a name lookup.
+_NEVER_CONFIGURED = frozenset({"getaddrinfo"})
 
 _LIMIT_WORD_RE = re.compile(r"time_?out|deadline|\bsignal\b", re.IGNORECASE)
 _TOKEN_ARG_RE = re.compile(r"\b(?:ctx|\w{0,20}Ctx|context|cancellation_?token|ct|token|stoppingToken)\b", re.IGNORECASE)
@@ -285,7 +287,9 @@ def extract_wait_sites(lang_id: str, code_stream: str) -> list[dict[str, Any]]:
             limit = _limit_of(dialect, kind, name, args, text)
             if limit == "none":
                 before = shielded[max(0, m.start() - _ENCLOSING_SCAN) : m.start()]
-                if kind in configured or (enclosing is not None and enclosing.search(before)):
+                if (kind in configured and name not in _NEVER_CONFIGURED) or (
+                    enclosing is not None and enclosing.search(before)
+                ):
                     limit = "configured"
             construct = " ".join(name.split())[-60:]
             hits.append(

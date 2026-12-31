@@ -56,7 +56,7 @@ never write a score color into a chart script.
 4. Add the counts up: the parts of a bar must equal the total it prints.
 5. Search the README and `docs/` for words that name the chart's old colors, and update them.
 6. A new color, or a new neighbor in the order, needs a color-blindness and contrast check on `#0f1117`: at least 3:1
-   against the background, and neighbors at least 8 apart (OKLab x100). The `dataviz` skill's `validate_palette.js` does it.
+   against the background, and neighbors at least 8 apart (OKLab x100). Claude Code's built-in dataviz skill has a validator script for it.
 7. When the look of a published figure changes, offer the owner before-and-after pictures.
 
 ## Where the pictures come from

@@ -23,22 +23,22 @@
 </style>
 <rect class="surface" x="0" y="0" width="2542" height="2442"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,900 rules defined: 429 measured against a parser (49 languages), 25 planted test (SOP-004), 982 blind set (SOP-003), 210 decoy test only (SOP-002), 1,254 untested or first-pass.</text>
+<text class="subtitle" x="16" y="43">2,900 rules defined: 429 measured against a parser (49 languages), 25 planted test (SOP-004), 986 blind set (SOP-003), 210 decoy test only (SOP-002), 1,250 untested or first-pass.</text>
 <rect x="16.0" y="56" width="371.3" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
 <text class="legend" x="30" y="88">429 measured against a parser</text>
 <rect x="387.3" y="56" width="21.6" height="16" fill="#8fd694"/>
 <rect x="200" y="80" width="9" height="9" fill="#8fd694"/>
 <text class="legend" x="214" y="88">25 planted-construct test (SOP-004)</text>
-<rect x="408.9" y="56" width="849.9" height="16" fill="#b9a3e3"/>
+<rect x="408.9" y="56" width="853.4" height="16" fill="#b9a3e3"/>
 <rect x="418" y="80" width="9" height="9" fill="#b9a3e3"/>
-<text class="legend" x="432" y="88">982 blind set (SOP-003)</text>
-<rect x="1258.9" y="56" width="181.8" height="16" fill="#8b949e"/>
+<text class="legend" x="432" y="88">986 blind set (SOP-003)</text>
+<rect x="1262.3" y="56" width="181.8" height="16" fill="#8b949e"/>
 <rect x="568" y="80" width="9" height="9" fill="#8b949e"/>
 <text class="legend" x="582" y="88">210 spec-grade decoy test only (SOP-002)</text>
-<rect x="1440.6" y="56" width="1085.4" height="16" fill="#30363d"/>
+<rect x="1444.1" y="56" width="1081.9" height="16" fill="#30363d"/>
 <rect x="814" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="828" y="88">1,254 not tested yet, or first-pass decoy only</text>
+<text class="legend" x="828" y="88">1,250 not tested yet, or first-pass decoy only</text>
 <text class="h" x="16" y="120">Score in %: blue = parser, light green = SOP-004 planted test, violet = SOP-003 blind set. Grey = SOP-002 decoy test, % of checks passed. Thin x / check = SOP-007 prediction, no test</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>
@@ -965,7 +965,8 @@
 <rect x="582" y="440" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="602.0" y="453">100</text>
 <text class="sided" x="585" y="448">P</text>
-<text class="dim" x="644.0" y="453">·</text>
+<rect x="624" y="440" width="40" height="28" fill="#b9a3e3"><title>swift / safety: blind set (SOP-003): 9 of 10 forms found, 0 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="644.0" y="453">90</text>
 <rect x="666.5" y="440.5" width="39" height="27" fill="#0f1117" stroke="#8b949e" stroke-width="1"><title>ruby / safety: model-judged audit (SOP-005): 12 of 13 sampled lines (one per file) right (95% range on that share 67-99%), 88% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
 <text class="modelt" x="686.0" y="453">12/13</text>
 <rect x="708" y="440" width="40" height="28" fill="#b9a3e3"><title>scala / safety: blind set (SOP-003): 8 of 9 forms found, 0 of 3 lookalikes counted, score 89%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>

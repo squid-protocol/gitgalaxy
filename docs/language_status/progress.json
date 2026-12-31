@@ -1,5 +1,5 @@
 {
- "commit": "6e83bfaa4",
+ "commit": "9691b329a",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "79 multi-step job cases (15 forged from JCL)",
+     "have": "80 multi-step job cases (16 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -952,7 +952,7 @@
      "sampled": 15942,
      "sampled_pct": 17.9,
      "survived": 7047,
-     "unreachable": 726
+     "unreachable": 723
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1091,7 +1091,7 @@
     "sampled": 42934,
     "sampled_pct": 27.7,
     "survived": 22527,
-    "unreachable": 2077
+    "unreachable": 2074
    }
   },
   "mutation": {
@@ -1407,7 +1407,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-31T00:38:26Z",
+  "as_of": "2026-12-31T02:20:11Z",
   "core": {
    "closed": 310,
    "open": 62,
@@ -1434,9 +1434,9 @@
   "eta": "not converging",
   "frontier": {
    "closed": 188,
-   "found_last_window": 19,
-   "open": 79,
-   "total": 267
+   "found_last_window": 20,
+   "open": 80,
+   "total": 268
   },
   "frontier_milestone": {
    "closed": 18,
@@ -1446,8 +1446,8 @@
   },
   "infra": {
    "closed": 597,
-   "open": 40,
-   "total": 637
+   "open": 41,
+   "total": 638
   },
   "measured": true,
   "milestones": [
@@ -1755,9 +1755,9 @@
    {
     "closed": 15,
     "number": 49,
-    "open": 8,
+    "open": 9,
     "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
-    "total": 23
+    "total": 24
    },
    {
     "closed": 4,

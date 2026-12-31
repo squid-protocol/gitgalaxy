@@ -577,7 +577,7 @@ def render_clock_card_markdown(card: dict[str, Any]) -> list[str]:
         ]
         lines.append(f"| **Shape Mixture** | **{card.get('dominant_shape')}** ({', '.join(non_zero)}) |")
 
-    if card.get("time_blindness_grade"):
+    if SHOW_TIME_BLINDNESS_GRADE and card.get("time_blindness_grade"):
         lines.append(f"| **Time-Blindness Grade** | `{card['time_blindness_grade']}` |")
     lines.append(
         f"| **Bounded File Share** | {round(100.0 * float(budget.get('bounded_file_share', 0.0)), 1)}% of production files |"

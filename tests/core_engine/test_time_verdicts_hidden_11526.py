@@ -52,6 +52,8 @@ def test_both_verdicts_are_hidden_by_default(tmp_path, monkeypatch):
 def test_each_switch_brings_back_its_own_verdict(tmp_path, monkeypatch, grade):
     monkeypatch.setattr(clock_card, "SHOW_CLOCK_CARD", True)
     monkeypatch.setattr(clock_card, "SHOW_TIME_BLINDNESS_GRADE", grade)
-    audit = _scan_reports(tmp_path, monkeypatch)["audit"]
+    reports = _scan_reports(tmp_path, monkeypatch)
+    audit = reports["audit"]
+    assert ("**Time-Blindness Grade**" in reports["brief"]) is grade
     assert '"Clock Card"' in audit
     assert ('"Time-Blindness Grade"' in audit) is grade

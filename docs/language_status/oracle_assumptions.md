@@ -2599,7 +2599,19 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
     (https://www.ibm.com/docs/en/SSLTBW_3.1.0/com.ibm.zos.v3r1.ieab600/iea3b6_Relationship_to_other_control_statements7.htm):
     a `*` or DATA parameter on the overriding DD nullifies DUMMY on the overridden one. `job_dds` drops the DUMMY row,
     so the step reads the cards; a deck whose body is not kept is refused by name, never an empty data set. Only the
-    first member of a concatenation is reached. Not done: nested procedures, and PATH= / SUBSYS overrides.
+    first member of a concatenation is reached. Not done: nested procedures.
+  - **A call override that names another source: DSN=, PATH=, SUBSYS=, SYSOUT= (#10086).** **IBM.** The same DUMMY
+    section: "a DSNAME parameter other than NULLFILE, a PATH parameter other than /dev/null," and "a SUBSYS, SYSOUT, *,
+    or DATA parameter, the system nullifies a DUMMY parameter.", and "You must code a subparameter value for SYSOUT to
+    nullify the DUMMY parameter." So PATH=/dev/null and a bare `SYSOUT=` leave a procedure DUMMY in place. PATH
+    "Relationship to other parameters"
+    (https://www.ibm.com/docs/en/SSLTBW_3.1.0/com.ibm.zos.v3r1.ieab600/iea3b6_Relationship_to_other_parameters42.htm)
+    does not list DSNAME or SYSOUT among the parameters used with PATH, and SUBSYS "Relationship to other parameters"
+    (.../iea3b6_Relationship_to_other_parameters57.htm) does not allow SYSOUT with SUBSYS; the mutually exclusive
+    parameter on the procedure statement is nullified (GC28-1757-07, quoted below). A PATH= or SUBSYS= override is an
+    `UNCARRIED` row: the DD is refused by name, and the procedure's DUMMY, spool or data set is never left bound. A
+    DSN= or SYSOUT= override takes the procedure's DUMMY or SYSOUT in place; a GDG restart over it is refused by name.
+    Not done: `jcl_dataflow` over procedure DDs, and nested-procedure in-stream data.
   - **An in-stream override of a procedure's SYSOUT or temporary DD (#10086).** **IBM.** MVS JCL Reference
     (GC28-1757-07), "Rules for Modifying OUTPUT JCL or DD Parameters": "If you add a parameter that is mutually
     exclusive with a parameter on a procedure statement, the override operation automatically nullifies the procedure

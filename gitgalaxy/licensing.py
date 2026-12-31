@@ -11,7 +11,6 @@ import datetime
 import hashlib
 import os
 import sys
-import time
 
 # ==============================================================================
 # ASYMMETRIC PUBLIC KEY (Zero-Dependency RSA)
@@ -31,11 +30,8 @@ def _validate_offline_key(license_key: str) -> str:
     MALFORMED means the key couldn't even be parsed into a well-formed candidate
     (wrong segment count, wrong prefix, non-hex signature, unparseable date) --
     consistent with a copy-paste error, not evidence of tampering. FORGED is
-    reserved for a well-formed key whose cryptographic signature doesn't verify,
-    which (short of breaking RSA) can't happen without the private key -- i.e.
-    genuine tampering evidence. Keep these separate: enforce_licensing_guard()
-    routes them to differently-worded messages and friction levels, and
-    conflating them means a fat-fingered paste gets accused of forgery.
+    reserved for a well-formed key whose cryptographic signature doesn't verify.
+    Both get the same plain message: a mistyped character can cause either one.
     """
     if not license_key:
         return "MISSING"
@@ -100,10 +96,19 @@ def _validate_offline_key(license_key: str) -> str:
         return "MALFORMED"
 
 
+FREE_TIER_KEY = "COMMUNITY_FREE_TIER"  # optional since the wait was removed; still accepted, so old setups keep working
+CONTACT = "joe@gitgalaxy.io"
+TERMS = (
+    f"GitGalaxy: free for noncommercial use. Companies: free for 30 days, then a license.\nPricing and keys: {CONTACT}"
+)
+
+
 def enforce_licensing_guard(tool_name: str = "GitGalaxy Engine v2"):
     """
-    Evaluates runtime environment for PolyForm compliance.
-    Injects operational friction or audit tripwires for unverified environments.
+    Prints the license terms to stderr, unless a valid commercial key is set.
+
+    It never waits, blocks or sends anything, and it does not time the 30-day evaluation: that is a term, not a check
+    (owner, 2026-12-31). `tool_name` is what the callers pass; the notice is the same for every tool.
     """
     # --- ZERO-DEPENDENCY .ENV LOADER ---
     # Python doesn't read .env files natively. This parses it manually
@@ -136,118 +141,16 @@ def enforce_licensing_guard(tool_name: str = "GitGalaxy Engine v2"):
 
     license_key = os.environ.get("GITGALAXY_LICENSE_KEY", "").strip()
 
-    # ==============================================================================
-    # 1. THE HONOR SYSTEM GATE (Community Free Tier)
-    # ==============================================================================
-    if license_key == "COMMUNITY_FREE_TIER":
-        print("\n" + "=" * 80, file=sys.stderr)
-        print(f" 🪐 {tool_name.upper()} ONLINE — COMMUNITY FREE TIER", file=sys.stderr)
-        print("=" * 80, file=sys.stderr)
-        print(
-            " LEGAL AUDIT TRIPWIRE: Executing under PolyForm Noncommercial License 1.0.0.",
-            file=sys.stderr,
-        )
-        print(
-            " WARNING: This key is NOT a legitimate license for commercial enterprise use.",
-            file=sys.stderr,
-        )
-        print(
-            " If this engine is running in a corporate CI/CD pipeline, you are out of compliance.",
-            file=sys.stderr,
-        )
-        print(
-            " Contact joe@gitgalaxy.io to acquire a commercial enterprise key.",
-            file=sys.stderr,
-        )
-        print("=" * 80 + "\n", file=sys.stderr)
-        sys.stderr.flush()
+    status = "MISSING" if license_key == FREE_TIER_KEY else _validate_offline_key(license_key)
+    if status == "VALID":
         return
-
-    # Verify the cryptographic status of the provided key
-    key_status = _validate_offline_key(license_key)
-
-    # 2. THE FULLY LICENSED CLEAN ROOM
-    if key_status == "VALID":
-        return
-
-    # 3. THE STANDARD FRICTION TRAP (Expired, Missing, or Malformed - 5 Seconds)
-    if key_status in ["EXPIRED", "MISSING", "MALFORMED"]:
-        print("\n" + "=" * 80, file=sys.stderr)
-        print(f" 🪐 {tool_name.upper()} ONLINE", file=sys.stderr)
-        print("=" * 80, file=sys.stderr)
-        if key_status == "EXPIRED":
-            print(
-                " ⚠️  LICENSE EXPIRED: Your GitGalaxy commercial license has lapsed.",
-                file=sys.stderr,
-            )
-            print(
-                " You are no longer authorized to use this software for commercial purposes.",
-                file=sys.stderr,
-            )
-        elif key_status == "MALFORMED":
-            print(
-                " ⚠️  LICENSE KEY MALFORMED: Could not parse the provided key.",
-                file=sys.stderr,
-            )
-            print(
-                " Double-check for a copy-paste error -- missing/extra characters or segments.",
-                file=sys.stderr,
-            )
-            print(
-                " Executing under PolyForm Noncommercial License 1.0.0.",
-                file=sys.stderr,
-            )
-        else:
-            print(
-                " ⚠️  LICENSE MISSING: No commercial key detected in the environment.",
-                file=sys.stderr,
-            )
-            print(
-                " Executing under PolyForm Noncommercial License 1.0.0.",
-                file=sys.stderr,
-            )
-            print(
-                " Commercial use in corporate networks or CI/CD pipelines requires a valid license.",
-                file=sys.stderr,
-            )
-        print(" Contact joe@gitgalaxy.io to acquire a commercial key.", file=sys.stderr)
-        print(
-            "\n >>> Enforcing 5-second synchronization delay for compliance visibility...",
-            file=sys.stderr,
+    if status == "EXPIRED":
+        notice = f"GitGalaxy: this commercial license key has expired. To renew it, write to {CONTACT}"
+    elif status == "MISSING":
+        notice = TERMS
+    else:  # MALFORMED or FORGED
+        notice = (
+            "GitGalaxy: the license key could not be verified. Check it for a missing or extra character, "
+            f"or write to {CONTACT}\n{TERMS}"
         )
-        print("=" * 80 + "\n", file=sys.stderr)
-        sys.stderr.flush()
-        time.sleep(5.0)
-        return
-
-    # 4. THE FORGERY HAMMER (Cryptographically Tampered - 10 Seconds)
-    # Reached only for key_status == "FORGED": a well-formed key whose signature
-    # doesn't verify, i.e. a genuinely bad cryptographic match rather than a
-    # copy-paste error (those are MALFORMED and routed above, tier 3).
-    print("\n" + "=" * 80, file=sys.stderr)
-    print(f" 🪐 {tool_name.upper()} ONLINE", file=sys.stderr)
-    print("=" * 80, file=sys.stderr)
-    print(
-        " 🚨 LICENSE FORGERY DETECTED: Cryptographic signature does not match.",
-        file=sys.stderr,
-    )
-    print(
-        " Tampering with GitGalaxy enterprise keys is a violation of the license agreement.",
-        file=sys.stderr,
-    )
-    print(
-        " This check runs entirely offline -- nothing is logged or transmitted anywhere.",
-        file=sys.stderr,
-    )
-    print(
-        " Executing under maximum compliance friction.",
-        file=sys.stderr,
-    )
-    print(" Contact joe@gitgalaxy.io to acquire a valid commercial key.", file=sys.stderr)
-    print(
-        "\n >>> Enforcing 10-second synchronization delay for compliance visibility...",
-        file=sys.stderr,
-    )
-    print("=" * 80 + "\n", file=sys.stderr)
-    sys.stderr.flush()
-    time.sleep(10.0)
+    print(notice, file=sys.stderr, flush=True)

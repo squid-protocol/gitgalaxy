@@ -53,7 +53,7 @@ A sample of each suite. Each folder's README has the full list.
 | `test_language_standards_strict.py` | Every regex in `LANGUAGE_DEFINITIONS` compiles, the ReDoS harness's self-tests pass, and one parametrized cross-language test holds (#713). The per-language tests live in `extraction/languages/`. |
 | `test_detector.py` | Nested functions and nested classes become their own nodes without truncating the enclosing scope. The ReDoS line-length limiter holds. |
 | `test_signal_processor.py` | The scoring math survives zero-signal input without dividing by zero, clamps overflow at high densities, and normalizes git-history time signals. |
-| `test_licensing.py` | The license gate. A key is verified offline by RSA signature over a SHA-256 digest, then checked for expiry. No key, a valid key, a forged key and a malformed key each take their own route. |
+| `test_licensing.py` | The license gate. A key is verified offline by RSA signature over a SHA-256 digest, then checked for expiry. No key prints the terms, a valid key prints nothing, and an expired or unverifiable key gets a plain message. Nothing waits. |
 | `test_chronometer_timeout.py` | The hard scan timeout. A hanging Git stream gets a `SIGKILL`, its pipes are flushed and its file descriptors are closed. |
 
 ### 2. `extraction/`

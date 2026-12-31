@@ -25,7 +25,7 @@ Top-level modules:
 |---|---|
 | `galaxyscope.py` | The `gitgalaxy scan` command. It runs a scan from the first file read to the last report written. |
 | `cli.py` | The `gitgalaxy` command and its subcommands: `scan`, `change`, `calls`, `reach`, `libraries`, `activity`, `evolution`, `similar`, `assess` and `aggregate`, and the `check`, `logs` and `cobol` groups. It is the only installed command. |
-| `licensing.py` | The license-key check that `gitgalaxy scan` runs. |
+| `licensing.py` | The license notice, and the offline check of a commercial key. |
 | `cobol_refractor_controller.py` | The `gitgalaxy cobol refractor` command, the entry point for the tools in [`tools/cobol_to_cobol/`](tools/cobol_to_cobol/README.md). |
 | `cobol_to_java_controller.py` | The `gitgalaxy cobol to-java` command, the entry point for [`tools/cobol_to_java/`](tools/cobol_to_java/README.md). |
 
@@ -74,8 +74,8 @@ pip install -e ".[yaml]"
 
 The `yaml` extra adds PyYAML, which the test suite needs. The scanner imports it lazily and runs without it.
 
-Set `GITGALAXY_LICENSE_KEY` before a run; without a key, a run prints a notice and waits five seconds. The value
-to use is in the root README's [Quickstart](../README.md#quickstart).
+A run needs no key. It prints a two-line license notice to stderr, unless `GITGALAXY_LICENSE_KEY` holds a valid
+commercial key. The terms are in the root README's [Quickstart](../README.md#quickstart).
 
 ~~~bash
 gitgalaxy scan /path/to/repo --debug

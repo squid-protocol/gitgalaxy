@@ -50,6 +50,7 @@ KEYWORD = {
     "sqlite": "SELECT",
     "bms": "END",
     "csd": "ADD GROUP",
+    "m4": "AC_REQUIRE",
     "html": "<div>",
     "yacc": "%token",
     "yaml": "steps:",
@@ -77,6 +78,7 @@ PROBE_OVERRIDES: dict[str, tuple[str, str]] = {
     "jcl": ("//* 'KW'\n", "//D DD DSN=A\n"),
     "bms": ("  DFHMDF INITIAL='KW'\n", "  END\n"),
     "csd": (" DEFINE FILE(A) GROUP(G) DESCRIPTION('KW')\n", " ADD GROUP(G) LIST(L)\n"),
+    "m4": ('echo "KW"\n', "AC_REQUIRE([X])\n"),
     "agc_assembly": ("\t\t# KW\n", "\t\tTC\tQ\n"),
     "julia": ('x = "KW"\n', "module X\n"),
     "nim": ('x = "KW"\n', "proc f()\n"),
@@ -85,7 +87,7 @@ PROBE_OVERRIDES: dict[str, tuple[str, str]] = {
 }
 
 # Outside STRING_MASKED_LANGS with the rule: no verified literal shield yet.
-UNMASKED_GAPS = frozenset({"clist", "easytrieve", "m4"})
+UNMASKED_GAPS = frozenset({"clist", "easytrieve"})
 
 
 def _probe(lang: str) -> tuple[str, str]:

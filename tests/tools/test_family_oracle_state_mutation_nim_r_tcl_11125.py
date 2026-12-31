@@ -34,6 +34,11 @@ _WRITES = {
         "a.setLen(0)",
         "if p: x = 1",
         "if p: result = 1",
+        "x = 1",
+        "x = g(a)",
+        'add(a, "v")',
+        "clear(a)",
+        "reset(x)",
     ],
     "r": [
         "x <<- 1",
@@ -76,12 +81,14 @@ _NOT_WRITES = {
         "discard a.add",
         'echo "x.y = 1"',
         "# a.b = 1",
+        "var\n    x = 1\n    y = 2",
+        "g(a,\n    k = 1)",
     ],
     "r": ["x <- 1", "g(k = 1)", "g(p = p)", "if (p == 1) stop()", "y <- g(p)"],
     "tcl": ["puts $p", "set p", "set a.b", "puts [set p]", "variable q", "global g", "dict get $p k"],
 }
-# Writes the oracle counts that one line cannot decide, so the rule leaves them out.
-_RULE_GAPS = {"nim": "x = 1"}
+# Writes the oracle counts that the rule leaves out: a one-line routine body.
+_RULE_GAPS = {"nim": "template t(i) = i.x = 0"}
 
 
 def _oracle_sites(lang, statement):
@@ -91,10 +98,10 @@ def _oracle_sites(lang, statement):
 
 
 def _rule_sites(lang, statement):
-    if lang == "r":  # a scope filter decides a plain assignment, so count through the engine
+    if lang in ("nim", "r") and not statement.startswith("#"):  # a scope filter decides a plain assignment
         equations = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(_WRAP[lang].format(statement), "")
         return equations["equations"].get("state_mutation", 0)
-    body = statement if not statement.startswith("#") else ""
+    body = statement if not statement.startswith("#") else ""  # the engine drops comments before the rules
     return len(LANGUAGE_DEFINITIONS[lang]["rules"]["state_mutation"].findall(f"  {body}\n"))
 
 

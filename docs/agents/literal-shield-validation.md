@@ -108,6 +108,17 @@ all were right; the traps carry the rest.
 * crystal (18 parse-error files): `/.../` regex literals and strings after `%w` / macros that tree-sitter dropped; tcl: the grammar
   fails on 143 of 146 files.
 
+## m4: held back in #12158, shipped in #9640 (2026-12-31)
+
+Only a `"..."` value is a literal; `[...]` and `` `...' `` hold macro bodies and stay code. A `"` not closed on its line is code
+too (the goldens showed it dropping two comment markers in COBOL embedded in an autotest `.at` file). Hand read (seed 1130, language-crucible
+`data/m4`, the 36 `.m4` / `.ac` / `.am` files via `--files`, 3144 literal spans, none over one line): 30/30 right. A/B of the engine's
+family counts on those files: no hit dropped, so the change shows only where a string holds rule text (traps and the blank-nothing
+mutant in `tests/test_literal_shields.py`). Prism now reads `#` after `$` or `${` as code (`$#`, `${#var}`); it cut the rest of the line.
+
+Limits: a macro m4 would expand inside `"..."` is masked; `changequote` / `changecom` are not followed; `#` inside `[...]` reads as a
+comment; a shell `'...'` stays code.
+
 ## Held back in batch 1, shipped in batch 2: tcl, nim, crystal
 
 Batch 1 held tcl back because a braced word is code (the body of `if`, `proc`) or data (a SQL text, a JSON value) depending on the

@@ -30,20 +30,22 @@ from gitgalaxy.core.unicode_paths import nfc
 # receiver facts); add a language the first time that happens to it. Nothing detects a missed bump.
 FACT_VERSIONS: dict[str, int] = {
     "agc_assembly": 1,
-    "c": 1,
-    "cobol": 1,
-    "cpp": 1,
-    "csharp": 2,
-    "embedded_python": 3,
-    "go": 3,
-    "hlasm": 1,
-    "java": 2,
-    "javascript": 5,
-    "kotlin": 2,
-    "pli": 1,
-    "python": 3,
-    "rust": 2,
-    "typescript": 5,
+    "c": 2,
+    "cobol": 2,
+    "cpp": 2,
+    "csharp": 3,
+    "embedded_python": 4,
+    "go": 4,
+    "groovy": 1,
+    "hlasm": 2,
+    "java": 3,
+    "javascript": 6,
+    "kotlin": 3,
+    "pli": 2,
+    "python": 4,
+    "rust": 3,
+    "scala": 1,
+    "typescript": 6,
 }
 
 
@@ -461,6 +463,11 @@ class StateRehydrator:
                         "lock_scope_info": (
                             _json_dict(r["lock_scope_info"])
                             if "lock_scope_info" in rk and r["lock_scope_info"] is not None
+                            else None
+                        ),
+                        "has_blocking_sleep": (
+                            bool(r["has_blocking_sleep"])
+                            if "has_blocking_sleep" in rk and r["has_blocking_sleep"] is not None
                             else None
                         ),
                         "deadline_status": r["deadline_status"] if "deadline_status" in rk else None,

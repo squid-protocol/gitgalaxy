@@ -11,32 +11,32 @@
     ],
     "Counts": {
       "ambiguous_call_sites_total": 13266,
-      "critical_section_hazard_count": 38,
+      "critical_section_hazard_count": 35,
       "in_critical_section_functions": 679,
       "in_critical_section_scoped": 181,
       "in_critical_section_unresolved_only": 498,
-      "interruptible_functions": 14265,
-      "lock_holder_functions": 329,
+      "interruptible_functions": 14264,
+      "lock_holder_functions": 328,
       "lock_holders_by_confidence": {
-        "non_acquiring_excluded": 421,
+        "non_acquiring_excluded": 422,
         "paired_linear": 79,
         "scoped": 96,
-        "unresolved": 154
+        "unresolved": 153
       },
       "surrender_by_kind": {
         "concurrency": 1811,
         "io": 3058,
         "lazy_evaluation": 203,
-        "sync_locks": 329,
-        "thread_sleeps": 205,
+        "sync_locks": 328,
+        "thread_sleeps": 165,
         "yield_call": 135
       },
-      "surrender_site_functions": 5201,
+      "surrender_site_functions": 5200,
       "total_functions": 61874,
       "work_budget_exhausted": false,
       "yield_free_ambiguous_regions": 6860,
       "yield_free_clean_regions": 27819,
-      "yield_free_functions": 47609,
+      "yield_free_functions": 47610,
       "yield_free_region_count": 34679
     },
     "Critical-Section Hazards": [
@@ -200,25 +200,6 @@
           "name": "createLogDirectory",
           "path": "scala/kafka/LogManager.scala",
           "start_line": 1116
-        }
-      },
-      {
-        "confidence": "unresolved",
-        "hazard_kinds": [
-          "network_io",
-          "sleep"
-        ],
-        "hop_depth": 0,
-        "lock_holder": {
-          "name": "DetectAiCapabilitiesAsync",
-          "path": "cpp/powertoys/main.cpp",
-          "start_line": 86
-        },
-        "mechanism": "unresolved_acquire",
-        "target": {
-          "name": "DetectAiCapabilitiesAsync",
-          "path": "cpp/powertoys/main.cpp",
-          "start_line": 86
         }
       },
       {
@@ -399,6 +380,24 @@
           "name": "updateCObject",
           "path": "zig/zig/Compilation.zig",
           "start_line": 6114
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 1,
+        "lock_holder": {
+          "name": "updateCObject",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 6114
+        },
+        "mechanism": "unresolved_acquire",
+        "target": {
+          "name": "parse",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 1148
         }
       }
     ],

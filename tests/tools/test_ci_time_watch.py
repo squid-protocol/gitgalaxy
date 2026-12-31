@@ -208,6 +208,59 @@ def test_update_refuses_a_rise_without_a_reason(world):
     assert json.loads(tw.BASELINE.read_text())["jobs"] == {KEY: 36.0, "PR only / pr job": 4.0}
 
 
+def _measured(monkeypatch, tmp_path, path: str, text: str | None) -> dict:
+    """measure() on one workflow whose nightlies ran `old` and whose pull requests run `shard`."""
+    monkeypatch.setattr(tw, "REPO_ROOT", tmp_path)
+    if text is not None:
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text, encoding="utf-8")
+
+    class Gh:
+        def workflows(self):
+            return [{"id": 1, "name": "W", "path": path}]
+
+        def runs(self, workflow, event, count, days):
+            return [{"id": (1 if event == "schedule" else 101) + n} for n in range(count)]
+
+        def jobs(self, run):
+            return [job("shard", 30), job("old", 18)] if run < 100 else [job("shard", 6)]
+
+    return tw.measure(Gh())[0]["jobs"]
+
+
+FLOW = ".github/workflows/w.yml"
+
+
+def test_a_removed_schedule_is_not_measured_nor_the_job_removed_with_it(monkeypatch, tmp_path):
+    """#12618: DOOM-rosetta dropped its schedule and `callgraph`; the old nightlies kept being reported."""
+    text = "on:\n  pull_request:\n# the old cron: is gone\n"
+    assert _measured(monkeypatch, tmp_path, FLOW, text) == {"W / shard": 6}
+
+
+@pytest.mark.parametrize(
+    "path,text",
+    [
+        (FLOW, "on:\n  schedule:\n    - cron: '1 2 * * *'\n"),
+        ("dynamic/github-code-scanning/codeql", None),
+    ],
+)
+def test_a_live_schedule_is_still_measured(monkeypatch, tmp_path, path, text):
+    assert _measured(monkeypatch, tmp_path, path, text) == {"W / shard": 30, "W / old": 18}
+
+
+def test_a_deleted_workflow_is_not_measured(monkeypatch, tmp_path):
+    assert _measured(monkeypatch, tmp_path, FLOW, None) == {}
+
+
+def test_every_scheduled_workflow_of_this_repo_is_seen_as_scheduled():
+    yaml = pytest.importorskip("yaml")
+    for file in sorted(WORKFLOWS.glob("*.yml")):
+        doc = yaml.safe_load(file.read_text(encoding="utf-8"))
+        on = doc.get("on") or doc.get(True)
+        flow = {"path": f".github/workflows/{file.name}"}
+        assert tw.declared(flow) == (True, "schedule" in on), file.name
+
+
 def test_test_times_are_read_from_the_nightly_artifacts(monkeypatch):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:

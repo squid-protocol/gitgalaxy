@@ -386,6 +386,7 @@ def test_detect_recognized_runtimes_handles_tuple_and_prefix_imports():
 def test_e2e_galaxyscope_persists_time_blindness_to_db_and_audit_json(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("GITGALAXY_DISABLE_GIT_HISTORY", "1")
     monkeypatch.setenv("GALAXYSCOPE_MAX_WORKERS", "1")
+    monkeypatch.setattr("gitgalaxy.core.clock_card.SHOW_TIME_BLINDNESS_GRADE", True)  # hidden by default (#11526)
 
     repo = tmp_path / "sample_repo"
     (repo / "src").mkdir(parents=True)

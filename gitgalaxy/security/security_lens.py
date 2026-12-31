@@ -290,6 +290,10 @@ def _must_consume_non_ascii(regex: re.Pattern[str]) -> bool:
     return False
 
 
+# A data file full of key-shaped values must not fill the report; past this, the count says how many there are.
+MAX_LISTED_SECRETS = 500
+
+
 class SecurityLens:
     """
     Static Application Security Testing (SAST) Engine.
@@ -925,6 +929,14 @@ class SecurityLens:
                     hits.append((line_no, lo + 1, m.group(0).strip()))
         return hits
 
+    @staticmethod
+    def _lists_match(key: str, snip: str, listed: list[str], is_auto_gen: bool) -> bool:
+        """Whether a report lists this match. Every secret has to be replaced, so each one is listed where it is (#12623);
+        for any other rule three different examples per file are enough, and the report gives the full count."""
+        if key == "hardcoded_secrets" and not is_auto_gen:
+            return len(listed) < MAX_LISTED_SECRETS
+        return len(listed) < 3 and snip not in listed
+
     def scan_content(
         self, content: str, code_stream: str | None = None, prose: bool = False, language: str | None = None
     ) -> dict:
@@ -1054,7 +1066,7 @@ class SecurityLens:
                     dead_code_lines.add(line_idx)
                 new_hits += 1
                 snip = match.group(0).strip()
-                if len(snippets[key]) < 3 and snip not in snippets[key]:
+                if self._lists_match(key, snip, snippets[key], is_auto_gen):
                     snippets[key].append(snip)
                     # The match starts inside the stripped line; add the indent back for the column.
                     col = match.start() - hay_starts[line_idx] + hay_indents[line_idx] + 1
@@ -1078,7 +1090,7 @@ class SecurityLens:
                 site_list = sites.setdefault(key, [])
                 site_list.extend([None] * (len(snips) - len(site_list)))
                 for line_no, col, label in mf_sites:
-                    if len(snips) < 3 and label not in snips:
+                    if self._lists_match(key, label, snips, is_auto_gen):
                         snips.append(label)
                         site_list.append(None if is_auto_gen else [line_no, col])
                     if not is_auto_gen:
@@ -1126,7 +1138,7 @@ class SecurityLens:
             site_list = sites.setdefault(key, [])
             site_list.extend([None] * (len(snips) - len(site_list)))
             for line_no, col, snip in long_hits:
-                if len(snips) < 3 and snip not in snips:
+                if self._lists_match(key, snip, snips, is_auto_gen):
                     snips.append(snip)
                     site_list.append(None if is_auto_gen else [line_no, col])
                 if not is_auto_gen:

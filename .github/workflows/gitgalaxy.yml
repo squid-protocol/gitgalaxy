@@ -189,9 +189,14 @@ jobs:
           path: docs/self_scan/gitgalaxy_master.db
 
       # --- everything below here REPLACES the old "Commit LLM Brief to Docs" step ---
+      # The scan above is the pinned release's. The published brief is the README's example, so it comes from this checkout.
       - name: Prepare LLM Brief
+        env:
+          GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
         run: |
           mkdir -p docs
+          rm -f ./*_galaxy_llm.md
+          gitgalaxy scan . --config .galaxyscope.yaml --llm-only
           mv *_galaxy_llm.md docs/gitgalaxy_architecture_brief.md
 
       # #4963: published to the `generated` branch (tests/tools/generated_branch.py), not committed to main through an

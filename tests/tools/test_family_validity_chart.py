@@ -76,7 +76,15 @@ def test_the_counted_bar_draws_its_segments_in_the_order_given():
     drawn, _bottom = chart_scale.counted_bar(0, 0, 100, ((1, "#111111", "a"), (0, "#222222", "b"), (3, "#333333", "c")))
     bars = [d for d in drawn if 'height="16.0"' in d]
     assert ["#111111" in bars[0], "#333333" in bars[1]] == [True, True] and len(bars) == 2  # a zero draws no segment
-    assert sum('rx="2"' in d for d in drawn) == 3  # but keeps its key
+    assert sum('text-anchor="middle"' in d for d in drawn) == 6  # but keeps its count and its label
+
+
+def test_a_bar_label_sits_under_its_own_segment_and_crowded_ones_share_the_shift():
+    assert chart_scale._spread([50, 200], [20, 20], 0, 300) == [40, 190]  # room enough: centered on the mark
+    lefts = chart_scale._spread([100, 110], [40, 40], 0, 300)
+    assert lefts == [65, 105]  # 40 apart, and the pair is still centered on 105
+    edge = chart_scale._spread([1, 2, 299], [40, 40, 40], 0, 300)
+    assert edge[0] == 0 and edge[1] >= 40 and edge[2] == 260  # nothing leaves the bar
 
 
 def test_cell_states():
@@ -111,22 +119,27 @@ def test_summary_figure_says_how_much_and_how_well_in_numbers():
     assert svg.startswith("<svg") and svg.rstrip().endswith("</svg>")
     assert "Keyword families: how much is checked, and how well" in svg
     assert "6 rules, one keyword family in one language each" in svg
-    assert "Parser: 3" in svg and "Blind set (SOP-003): 0" in svg and "Decoy (SOP-002): 0" in svg
-    assert "different tests, not levels" in svg
+    assert "Top: precision" in svg and "Bottom: recall" in svg
+    assert "SOP-" not in svg and not any(s in svg for s in fvc.TEST_SYMBOL.values())  # the matrix names the tests
     assert "In a comment: ignored" not in svg and "In a string literal: counted" not in svg
-    assert "The full matrix lists every result." in _words(svg)
+    assert "The full matrix lists every result and names each test." in _words(svg)
     assert "hover" not in svg.lower()  # a README figure cannot depend on tooltips
     assert "<title>" not in svg
 
 
-def test_summary_table_prints_the_score_marks_the_weaker_side_and_the_failures():
+def _pr(svg):
+    """Every (fill, (precision, weight), (recall, weight)) cell of the README figure."""
+    cell = r'<rect [^>]*fill="(#\w+)"[^>]*>(?:<title>[^<]*</title>)?</rect>\n<text [^>]*font-weight="(\d+)"[^>]*>([^<]+)</text>\n<text [^>]*font-weight="(\d+)"[^>]*>([^<]+)</text>'
+    return [(f, (p, pw), (r, rw)) for f, pw, p, rw, r in re.findall(cell, svg)]
+
+
+def test_summary_table_prints_precision_over_recall_on_the_color_of_the_lower_one():
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS)
-    assert ">98<" in svg  # go/branch: min(0.99, 0.98), printed
-    assert ">33†<" in svg  # go/io: 0.33, and the dagger marks an unpinned corpus
-    assert ">3<" in svg  # c/branch: 0.03 from only 4 functions, so shown thin and without fill
-    assert svg.count(f'fill="{chart_scale.RED}"') >= 3  # the failing cell, beside the bar segment and its key
-    assert re.search(r'font-size="7"[^>]*>[RP]</text>', svg)  # R / P marks
-    assert 'stroke-dasharray="3 2"' in svg  # the under-10-function cell is dashed, not filled
+    got = _pr(svg)
+    assert (chart_scale.BLUE, ("98", "700"), ("99", "400")) in got  # go/branch: precision is the lower one
+    assert (chart_scale.RED, ("62", "400"), ("33", "700")) in got  # go/io: 62 alone would be amber
+    assert (chart_scale.RED, ("3", "700"), ("100", "400")) in got  # c/branch, from only 4 functions
+    assert svg.count('fill-opacity="0.45"') == 1  # and so it is faded
 
 
 def test_summary_rows_are_best_first():
@@ -263,17 +276,6 @@ def test_a_decoy_protocol_that_is_not_registered_is_untiered():
     assert fvc.decoy_tier({"protocol": "nope"}) == fvc.decoy_tier({}) == "untiered"
 
 
-def test_the_readme_figure_shows_no_decoy_rates_only_the_ladder_key():
-    decoys = {
-        "c": {"io": {"comment": "pass", "string_counts": True, "keyword": "k", "corpus": "r", "protocol": "SOP-001-v1"}}
-    }
-    svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, decoys)
-    assert "In a comment: ignored" not in svg and "In a string literal: counted" not in svg
-    assert "A keyword in a comment or string is handled. Gives no score." in _words(svg)
-    assert "Known constructs in several forms, set among fake-outs." in _words(svg)
-    assert "Scored against a real parser on a real corpus." in _words(svg)
-
-
 def _gates(**over):
     return {
         "comment": "pass",
@@ -285,7 +287,7 @@ def _gates(**over):
     }
 
 
-def test_the_readme_figure_draws_only_spec_grade_decoy_cells_with_their_gate_percent():
+def test_the_readme_figure_draws_only_spec_grade_decoy_cells_and_gives_them_no_number():
     first = {
         "comment": "pass",
         "string_counts": True,
@@ -298,10 +300,10 @@ def test_the_readme_figure_draws_only_spec_grade_decoy_cells_with_their_gate_per
     decoys = {"c": {"io": first}, "zig": {"branch": spec}}
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, decoys)
     assert fvc.decoy_gate_pct(spec) == 80 and fvc.decoy_gate_pct(first) == 100
-    assert ">80</text>" in svg  # the spec-grade cell prints its percent of gates passed
+    assert ">80</text>" not in svg  # a share of gates passed is not a precision or a recall
     assert svg.count("<title>") == 1 and "decoy test (spec-grade)" in svg  # the first-pass cells are not drawn at all
     assert "decoy test (first-pass)" not in svg
-    assert "Decoy (SOP-002): 1" in svg
+    assert "decoy test only, no score" in " ".join(re.findall(r">([^<]+)</text>", svg))
 
 
 def test_a_decoy_only_language_gets_a_column_only_with_a_spec_grade_cell():
@@ -372,11 +374,9 @@ def test_summary_counts_planted_cells_once_and_apart_from_the_decoys():
     )
 
 
-def test_the_readme_figure_colors_planted_cells_by_score_and_marks_the_test():
+def test_the_readme_figure_colors_planted_cells_by_the_lower_side():
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)
-    assert f'text-anchor="middle" fill="{chart_scale.ink(80)}">{fvc.TEST_SYMBOL["planted"]}</text>' in svg
-    assert ">80</text>" in svg  # the planted cell prints its score, like a parser cell
-    assert "Planted (SOP-004): 1" in svg
+    assert (chart_scale.GREEN, ("80", "700"), ("100", "400")) in _pr(svg)
     assert (
         "c / io: planted-construct test (SOP-004): recall 1.00, precision 0.80, score 80% (weaker side P); 6 planted constructs and 7 fake-outs"
         in svg
@@ -483,7 +483,7 @@ def test_model_judged_cells_rank_under_a_parser_and_stay_grey_until_quotable():
     assert fvc.cell_state(lang, fam, DEFINED, {}, {}, {}, model)[0] == "model"
     assert fvc.cell_state(lang, fam, DEFINED, {}, {}, {lang: {fam: {}}}, model)[0] == "model"
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, model=model)
-    assert ">3/12</text>" in svg and "indicative only" in svg
+    assert ("25", "700") in [p for _f, p, r in _pr(svg) if r[0] == "\N{EN DASH}"] and "indicative only" in svg
     assert (
         fvc.summary(FAMILIES, LANGUAGES, DEFINED, {}, model=model)["model_only"] == 0
     )  # thin: shown, not counted as tested
@@ -505,14 +505,13 @@ def test_a_predicted_rating_marks_only_cells_with_no_better_result():
         "c": {"io": ("likely good", 0.1)},  # a decoy test only: marked
         "go": {"branch": ("likely bad", 0.9)},  # a parser score: the measurement wins
     }
-    for draw in (fvc.render_matrix_svg, fvc.render_summary_svg):
-        plain = draw(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS)
-        svg = draw(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, predicted=predicted)
-        assert svg == draw(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, predicted=predicted)
-        assert "go / branch: predicted" not in svg
-        assert "Predicted (SOP-007)" in svg and "no test was run" in _words(svg)
-        # the legend draws two either way; the summary has no zig column here
-        assert svg.count('class="pm"') - plain.count('class="pm"') == (2 if draw is fvc.render_matrix_svg else 1)
+    draw = fvc.render_matrix_svg  # the README figure shows measurements only
+    plain = draw(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS)
+    svg = draw(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, predicted=predicted)
+    assert svg == draw(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, predicted=predicted)
+    assert "go / branch: predicted" not in svg
+    assert "Predicted (SOP-007)" in svg and "no test was run" in _words(svg)
+    assert svg.count('class="pm"') - plain.count('class="pm"') == 2  # the legend draws two either way
     # a prediction is not a test: the counts do not move
     counts = "Parser: "
     assert [t for t in re.findall(r">([^<]*)<", svg) if counts in t] == [
@@ -526,9 +525,6 @@ def test_a_predicted_rating_gives_way_to_a_planted_test():
         FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, {"zig": PLANTED["go"]}, predicted=predicted
     )
     assert svg.count('class="pm"') == 2  # only the legend
-
-
-ITALIC_75 = 'font-style="italic">75'
 
 
 def _blind(found, total, false=0, counts=True):
@@ -562,14 +558,11 @@ def test_a_blind_score_is_the_weaker_side():
 def test_blind_cells_are_drawn_and_counted():
     blind = {"c": {"io": _blind(3, 4)}}
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, blind=blind)
-    assert (
-        ">75</text>" in svg
-        and "3 of 4 forms found, 0 of 4 lookalikes counted" in svg
-        and "Blind set (SOP-003): 1" in svg
-    )
-    assert ITALIC_75 not in svg
-    total = {"c": {"io": _blind(3, 4, counts=False)}}
-    assert ITALIC_75 in fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, blind=total)
+    assert (chart_scale.AMBER, ("100", "400"), ("75", "700")) in _pr(svg)
+    assert "3 of 4 forms found, 0 of 4 lookalikes counted" in svg
+    total = {"c": {"io": _blind(3, 4, counts=False)}}  # only the family's total was kept, so there is no precision
+    svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, blind=total)
+    assert (chart_scale.AMBER, ("\N{EN DASH}", "400"), ("75", "700")) in _pr(svg)
     assert "BLIND SET" in fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, blind=blind)
 
 
@@ -589,4 +582,4 @@ def test_the_published_charts_carry_every_sop():
         assert "model-judged audit (SOP-005)" in summary
         assert "MODEL AUDIT" in matrix
     if fvc.load_predicted():
-        assert summary.count('class="pm"') > 2 and matrix.count('class="pm"') > 2
+        assert 'class="pm"' not in summary and matrix.count('class="pm"') > 2

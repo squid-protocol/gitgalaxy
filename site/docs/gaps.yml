@@ -45,11 +45,7 @@ inline_asm:
   absent: [abap, acs, agc_assembly, apex, assembly, batch, bms, clist, cobol, csd, css, dart, db2_sql, dockerfile, easytrieve, elixir, erlang, fortran, go, groovy, haskell, hcl, hlasm, hlo, html, java, javascript, jcl, kotlin, livecode, lua, m4, makefile, markdown, matlab, ocaml, php, pli, postgresql, powershell, python, r, rexx, ruby, scala, scheme, shell, sqlite, swift, tcl, typescript, yaml, zscript]
 auth_middleware:
   missing:
-    abap: "AUTHORITY-CHECK"
-    apex: "FeatureManagement.checkPermission"
     batch: "icacls /grant, runas"
-    groovy: "@Secured"
-    jcl: "USER= and PASSWORD= on JOB"
   unchecked:
     clist: "RACF PERMIT"
     html: "Is <input type=\"password\"> an authentication site?"

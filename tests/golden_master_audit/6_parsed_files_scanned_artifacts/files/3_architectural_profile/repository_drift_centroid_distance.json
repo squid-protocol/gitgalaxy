@@ -166,9 +166,9 @@
       "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": 4.971,
       "apex/apex-recipes/LICENSE.md": 0.0,
       "apex/apex-recipes/QueueableRecipes.cls": 4.926,
-      "apex/apex-recipes/SOQLRecipes.cls": 5.895,
+      "apex/apex-recipes/SOQLRecipes.cls": 6.398,
       "apex/apex-recipes/SOQLRecipes.cls-meta.xml": 0.0,
-      "apex/apex-recipes/SOQLRecipes_Tests.cls": 4.835,
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": 4.839,
       "apex/apex-recipes/project-scratch-def.json": 1.469,
       "apex/apex-recipes/sfdx-project.json": 1.411
     },
@@ -181,7 +181,7 @@
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": 3.31,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": 4.985,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 6.151,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 6.052,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 6.059,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 5.586,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 4.651,
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 5.481

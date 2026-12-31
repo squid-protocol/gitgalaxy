@@ -24,6 +24,7 @@
 /*.jcl	tests/cobol_mainframe
 /*.json	tests/test_golden_store.py,tests/tools/test_gap_prevalence.py
 /*.out	tests/tools/porting_loop.py
+/*.prc	tests/cobol_mainframe
 /.bms-scratch	tests/tools/cics_crucible_det.py
 /.coverage	tests/tools/coverage_map.py
 /.crucible_venvs	tests/tools/crucible_check.py

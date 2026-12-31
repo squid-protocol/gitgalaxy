@@ -5097,8 +5097,8 @@ class GalaxyIR:
 
     @staticmethod
     def _unqualified_dds(call: EngineJobFlow, rows: list, inner: list) -> list:
-        """#10086: `rows` with each DUMMY / SYSOUT DD coded on `call` without a procstepname re-pointed at the step it
-        belongs to. JCL Reference, "Adding an OUTPUT JCL or DD statement": the step named by the previous DD / OUTPUT
+        """#10086: `rows` with each DUMMY / SYSOUT / in-stream DD coded on `call` without a procstepname re-pointed at
+        the step it belongs to. JCL Reference, "Adding an OUTPUT JCL or DD statement": the step named by the previous DD / OUTPUT
         statement that named one, else the procedure's first step. A qualifier spelled like the calling step reads as
         unqualified unless the procedure has a step of that name (job_flow rows do not keep the difference)."""
         if not inner:
@@ -5114,7 +5114,7 @@ class GalaxyIR:
                     qualifier = (r.step_name or "").upper()
                     if qualifier in names or (r.dd_name and qualifier != caller):
                         step = r.step_name
-                    elif r.dd_name and r.kind in ("DUMMY", "SYSOUT"):
+                    elif r.dd_name and r.kind in ("DUMMY", "SYSOUT", "INSTREAM"):
                         r = dataclasses.replace(r, step_name=step)
             out.append(r)
         return out
@@ -5391,7 +5391,8 @@ class GalaxyIR:
         in-stream DD core/job_flow.py keeps as an INSTREAM row (control decks such as SYSIN, and a step's data DDs,
         #10086; `jcl_dataflow` / the forge tell them apart by DD name), with `file`, `job`, `step` (the job step the DD follows), `ordinal`,
         `program` (EXEC PGM=, None for a PROC call), `proc_step` (the procedure step of a `//PROCSTEP.SYSIN`
-        override, else None), `dd`, `line`, `body` (as written) and `lines`. `not_kept` (only when true, #10086) marks an
+        override, else None; for a PROC call, an override with no procstepname is listed under the step IBM gives it,
+        `_unqualified_dds`), `dd`, `line`, `body` (as written) and `lines`. `not_kept` (only when true, #10086) marks an
         in-stream DD whose body is not carried (`body` is then ""; an empty deck has no such key). A deck inside a PROC definition (#4890)
         is listed under the job step that calls the procedure, with `proc_step` the procedure step it follows and
         `in_proc` the procedure; a job-level `//PROCSTEP.DD *` override of the same DD replaces it. `symbolic` (only
@@ -5402,6 +5403,7 @@ class GalaxyIR:
             for key, job, rows in self._jobs_of(f):
                 step = None
                 job_start = len(out)
+                applied: dict[int, str | None] = {}  # #10086: {id(row): procedure step} of a PROC call's decks
                 for r in rows:
                     if r.in_proc:
                         continue
@@ -5412,6 +5414,9 @@ class GalaxyIR:
                             pf = self.files.get(where or "")
                             if pf is None:
                                 continue
+                            for old, new in zip(rows, self._unqualified_dds(r, rows, inner), strict=True):
+                                if old.kind == "INSTREAM" and new is not old:  # re-pointed
+                                    applied[id(old)] = new.step_name
                             for ps in inner:
                                 if ps.proc:
                                     continue
@@ -5428,10 +5433,11 @@ class GalaxyIR:
                                                 **({"symbolic": True} if "&" in body else {})})  # fmt: skip
                     elif r.kind == "INSTREAM" and step is not None:
                         own = (r.step_name or "").upper() == (step.step_name or "").upper()
+                        proc_step = applied.get(id(r), None if own else r.step_name)
                         body = r.instream or ""
                         out.append({"file": f.file_path, "job": job.name, **key, "step": step.step_name,
                                     "ordinal": step.step_ordinal, "program": step.program,
-                                    "proc_step": None if own else r.step_name, "dd": r.dd_name, "line": r.line,
+                                    "proc_step": proc_step, "dd": r.dd_name, "line": r.line,
                                     "body": body, "lines": len(body.splitlines()),
                                     **({"not_kept": True} if r.instream is None else {})})  # fmt: skip
                 over = {(d["ordinal"], (d["proc_step"] or "").upper(), (d["dd"] or "").upper())

@@ -1748,8 +1748,8 @@
       "go/core/mgc.go": 0.347,
       "go/core/mutex.go": 0.893,
       "go/core/proc.go": -0.175,
-      "go/core/server.go": -0.948,
-      "go/core/syscall_linux.go": 0.214,
+      "go/core/server.go": -0.903,
+      "go/core/syscall_linux.go": 0.25,
       "go/core/value.go": 1.03
     },
     "go/go_runtime_rand": {
@@ -2709,7 +2709,7 @@
       "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": 0.0,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": -0.188,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 0.023,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 0.44,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 0.676,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": -0.343,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 1.533,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": -0.592,
@@ -3320,7 +3320,7 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": -0.224,
       "php/wordpress/class-wp-query.php": 0.363,
-      "php/wordpress/formatting.php": 1.123,
+      "php/wordpress/formatting.php": 1.064,
       "php/wordpress/functions.php": 0.708,
       "php/wordpress/license.txt": 0.0,
       "php/wordpress/plugin.php": 1.685,
@@ -4019,7 +4019,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 1.086,
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -0.114,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": -0.336,
-      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1.152,
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 0.75,
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0.262,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -0.066,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0.0,
@@ -4032,11 +4032,11 @@
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0.0,
       "ruby/rails/Rakefile": -0.582,
-      "ruby/rails/base.rb": 0.64,
-      "ruby/rails/blob.rb": -1.176,
+      "ruby/rails/base.rb": 0.74,
+      "ruby/rails/blob.rb": -1.259,
       "ruby/rails/generator.rb": -0.471,
       "ruby/rails/inbound_emails_controller.rb": 0.253,
-      "ruby/rails/metal.rb": 0.065,
+      "ruby/rails/metal.rb": -0.225,
       "ruby/rails/routing.rb": 0.331
     },
     "ruby/rails_http_token_auth": {
@@ -4055,7 +4055,7 @@
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": -1.237,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 1.011,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 1.654,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": -0.638
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": -0.364
     },
     "rust": {
       "rust/SOURCES.md": 0.0
@@ -4225,9 +4225,9 @@
       "shell/brew/Dockerfile": 2.858,
       "shell/brew/LICENSE.txt": 0.0,
       "shell/brew/brew": 0.38,
-      "shell/brew/brew.rb": 0.244,
+      "shell/brew/brew.rb": -0.158,
       "shell/brew/cask.rb": 0.687,
-      "shell/brew/download_strategy.rb": 0.101,
+      "shell/brew/download_strategy.rb": -0.303,
       "shell/brew/formula.rb": 0.576,
       "shell/brew/formula_installer.rb": 0.0,
       "shell/brew/sandbox.rb": 0.0
@@ -4670,11 +4670,11 @@
       "swift/alamofire/Package.swift": -0.306,
       "swift/alamofire/ParameterEncoder.swift": 1.344,
       "swift/alamofire/Request.swift": 0.818,
-      "swift/alamofire/Response.swift": -0.292,
+      "swift/alamofire/Response.swift": -0.303,
       "swift/alamofire/Session.swift": 1.016
     },
     "swift/ghostty_macos": {
-      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": -0.644,
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": -0.538,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": -0.979,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 0.124,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": -1.008,
@@ -4692,7 +4692,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": -0.544,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 0.757,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": -0.983,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 0.809,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 0.591,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 0.226,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": -0.371,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 2.902,
@@ -4705,7 +4705,7 @@
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": 0.0,
       "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": -0.227,
-      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 0.575,
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": -0.251,
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 0.835,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": -2.298,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 0.0,

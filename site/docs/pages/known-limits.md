@@ -39,6 +39,7 @@ From v2.14.2, GitGalaxy writes `[REDACTED]` in place of the secrets it recognize
 
 - A password with nothing near it that says so, such as a bare value passed to a `CALL`, or an SQL `INSERT` that does not name its columns.
 - A folder or file whose name is a password. Tokens with a known format are hidden in names too.
+- A password that could be a name in the code, such as `Harbor9Kite`, if a function, file or import also has that name. It is still hidden in comments and other text.
 - Files the COBOL translator writes. They hold the program's own literals.
 - Lines `gitgalaxy logs search` prints. It shows the log as it is.
 - Reports and databases that v2.14.1 or earlier made. Delete them.

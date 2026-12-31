@@ -10,7 +10,6 @@ import os
 import sqlite3
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 import pytest
@@ -19,6 +18,7 @@ from gitgalaxy.security.redaction import LogFilter, Redactor, find_secrets, reda
 from gitgalaxy.security.secret_text import REDACTED, has_url_password, key_spans, redact_secrets
 from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import redacted_literals, scan_to_db
 from gitgalaxy.tools.log_scanning.pii_leak_hunter import mask_pii
+from tests._timing import assert_cpu_below
 
 ROOT = Path(__file__).resolve().parents[2]
 GH = "gh" + "p_"
@@ -304,9 +304,7 @@ def test_a_thousand_secrets_that_share_a_start() -> None:
 
 def test_a_key_line_of_plus_signs_is_read_in_linear_time() -> None:
     text = "-----BEGIN RSA PRIVATE KEY-----\n" + "+" * 200_000 + "@"
-    start = time.perf_counter()
-    key_spans(text)
-    assert time.perf_counter() - start < 2
+    assert_cpu_below(lambda: key_spans(text), 2, what="key_spans")
 
 
 def test_a_traceback_in_the_log_is_cleaned() -> None:

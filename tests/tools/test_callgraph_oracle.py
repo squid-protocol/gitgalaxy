@@ -1307,3 +1307,23 @@ def test_a_csharp_base_initializer_calls_the_superclass_not_an_interface(monkeyp
 
     assert calls("Parent, IThing") == {"Parent"}
     assert calls("IThing") == set()
+
+
+def test_a_kotlin_named_infix_call_is_a_call_and_a_bitwise_one_is_not(monkeypatch):
+    """#12187: the DOOM-rosetta reference counts ``a to b`` as the engine now does; ``x and y`` stays an operator."""
+    pytest.importorskip("tree_sitter_language_pack")
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parent / "doom_speedrun"))
+    import ts_callgraph_oracle as oracle
+
+    if not oracle.available("kotlin"):
+        pytest.skip("no kotlin grammar in this language pack")
+
+    source = b"fun f() { for (i in 0 until n step 2) { x and y; a shl 1 } }"
+    stack = [oracle._parser("kotlin").parse(source).root_node]
+    while stack:
+        node = stack.pop()
+        if node.type == "function_declaration":
+            assert oracle.Body(node, oracle.SPECS["kotlin"]).calls == {"until", "step"}
+            return
+        stack.extend(node.children)
+    raise AssertionError("no function parsed")

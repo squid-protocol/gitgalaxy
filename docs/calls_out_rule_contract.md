@@ -75,10 +75,20 @@ word the language reserves even after the dot is not (`_NEVER_MEMBER_WORDS`), no
 **C3 · Constructors, conversions and macros are calls to the name written.** `new Foo(a)`,
 Python `Foo(a)`, rust `Some(x)`, go `uint32(x)`, C `Py_DECREF(o)` and m4 `AC_DEFUN(...)` are all
 calls to `Foo` / `Some` / `uint32` / `Py_DECREF` / `AC_DEFUN`. A go conversion to a parenthesized type,
-`(*T)(x)` or `(*unsafe.Pointer)(p)`, is a call to `T` / `Pointer` (#3645). The resolver matches the name to a
+`(*T)(x)` or `(*unsafe.Pointer)(p)`, is a call to `T` / `Pointer` (#3645). A go generic call is a call to the function, `f[T](x)` to `f` (#5634, #12187): the bracket is read as type
+arguments when its spelling is a type (`f[int]`, `f[*T]`, `f[pkg.T]`, `f[[]byte]`, `f[struct{}]`, `f[<-chan int]`,
+`f[[4]byte]`, `f[List[int]]`), or, for a bare name, on evidence from the same file (a type parameter in scope, a type the
+file declares, or a generic function the file declares). Otherwise `handlers[key](x)` is an indexed call and lists
+nothing. Not read: a bare type declared only in another file, and type arguments split over lines. The resolver matches the name to a
 class, type, variant or macro definition, or labels it `external`. A language whose indexing is
 spelled exactly like a call (matlab `x(1)`) cannot tell the two apart without types. That is an
 inherent limit, recorded per language, not something a rule fix can reach.
+A Swift freestanding macro expansion is a call of the name written, without the `#` (#12187): `#expect(x)`,
+`try #require(x)`, `#Preview { }`, `#Predicate<Item> { }`. The `#` forms that are Swift's own syntax are not calls:
+`#if` / `#elseif` condition lines, `#available`, `#unavailable`, `#selector`, `#keyPath`, the literal forms
+(`#colorLiteral`, `#fileLiteral`, `#imageLiteral`), `#sourceLocation`, `#warning` and `#error`. `#"..."#` is a
+string. Not read: a `\#(x())` hole inside a raw string. Swift reserves neither `require` nor `include`, so a call of
+either name is listed.
 JavaScript in a host file (a `<script>` block of an html file, #10124) is read with the JS call forms of a `.js` file: template-literal holes, tagged templates, JSX tags, keyword-named members, `$` calls, the module unit and the recursion rule. The scan takes the segment's language for these, not the host's (`StructuralExtractor._call_lang`). Open: the detector's segment split has no `<!-- -->` comment guard (prism has one, #9554), so a commented-out `<script>` is still read.
 A JSX / TSX element naming a component is a call to it (#10124, decided by Joe 2026-12-04, CALL-JS-030 /
 CALL-TS-015): `<Foo />`, `<Foo>…</Foo>` and `<UI.Button />` call `Foo` / `Button`. A lowercase intrinsic tag
@@ -240,6 +250,19 @@ Constructor chaining is a call wherever it reaches a real constructor. The entry
 
 A parent outside the repository leaves no entry. The same ruling makes `super(..)` in JavaScript / TypeScript a call
 and the C++ named casts (`static_cast<T>(x)` and its siblings) keywords, not calls: `T` is no callee.
+
+## Kotlin named infix calls (#12170, owner ruling 2026-12-28; #12187)
+
+A named infix call (`key to value`, `0 until n`, `n downTo 0`, `x shouldBe y`) is a call of that name. Its receiver is
+the left operand, as in `x.foo(y)`, and it passes one argument. Kotlin's bitwise operator functions written infix
+(`shl`, `shr`, `ushr`, `and`, `or`, `xor`) are operators, `bitwise_ops`' alone.
+
+It is read as `operand name operand` on one line: the left operand ends in a name, a literal, `)`, `]`, `}` or `!!`, the
+right one starts with a name, a literal, `-1` or `!`, and the word after an infix name is its operand
+(`0 until n step 2` calls `until` and `step`). A keyword, soft keyword or modifier is never such a name. Not read: an
+operator name broken onto its own line, a backtick name, a right operand that starts with `::`, a left operand ending in
+a generic `>`, and a soft-keyword name (`x set y`). `name (..)` and `name { .. }` are read as before. Scala's operand
+form (`0 until n`) is not read; its block form is (#10126).
 
 ## Rulings on call forms (#3799, owner decision 2026-12-04)
 

@@ -23563,7 +23563,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "std::process::Command",
+    "keyword": "UdpSocket::bind()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

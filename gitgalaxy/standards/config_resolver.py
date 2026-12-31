@@ -325,3 +325,12 @@ def resolve_config(
             resolved[key] = val
 
     return ResolvedConfig(_values=resolved)
+
+
+def vendor_included(aperture_config: dict[str, Any]) -> dict[str, Any]:
+    """What `--include-vendor` changes in the file filter: `vendor/`, `third_party/` and detected copies are read."""
+    ignored = aperture_config.get("IGNORED_DIRECTORIES", set())
+    return {
+        "INCLUDE_VENDOR": True,
+        "IGNORED_DIRECTORIES": {d for d in ignored if d.lower() not in _defaults.VENDOR_IGNORED_DIRECTORIES},
+    }

@@ -77,12 +77,23 @@ def left_out_heads(comments: list[dict[str, Any]], bots: set[str]) -> set[str]:
     return set(LEFT_OUT.findall(text)) | {h for h in failed if failed.count(h) >= BLESS_TRIES}
 
 
+def outdated(pr: dict[str, Any], api: sg.Api, bots: set[str]) -> bool:
+    """An open group that a merge to main has put in conflict (#12655): its bless is void, so it is built again."""
+    ours = (pr["head"].get("repo") or {}).get("full_name") == REPO and pr["user"]["login"] in bots
+    if not ours or sg.GROUP_FIX in {x["name"] for x in pr.get("labels") or []}:
+        return False
+    return api(f"repos/{REPO}/pulls/{pr['number']}").get("mergeable_state") == "dirty"
+
+
 def plan(api: sg.Api, now: float, say: Callable[[str], None] = print) -> list[dict[str, Any]]:
     prs = pr_check.paged(api, f"repos/{REPO}/pulls?state=open")
-    if busy := [p["number"] for p in prs if p["head"]["ref"].startswith(BRANCH)]:
-        say(f"group PR #{busy[0]} is open: one group at a time")
-        return []
     bots, waiting = sg.trusted_bots(api), []
+    for p in prs:
+        if p["head"]["ref"].startswith(BRANCH):
+            if not outdated(p, api, bots):
+                say(f"group PR #{p['number']} is open: one group at a time")
+                return []
+            say(f"group PR #{p['number']} conflicts with main: its members are grouped again")
     owed = [p for p in prs if sg.OWED in {x["name"] for x in p.get("labels") or []}]
     landed = {m for _, members in merged_groups(api, bots) for m in members} if owed else set()
     for p in owed:
@@ -121,8 +132,12 @@ def plan(api: sg.Api, now: float, say: Callable[[str], None] = print) -> list[di
 def build(members: list[dict[str, Any]], repo: Path, out: Path) -> dict[str, Any]:
     """Apply each member's hand-written change to main, one commit each. Leaves the branch checked out in `repo`."""
     git = lambda *a: rb.run("git", *a, cwd=repo)  # noqa: E731
-    base, taken, left = git("rev-parse", "origin/main"), [], []
+    base, taken, left, later = git("rev-parse", "origin/main"), [], [], []
     git("checkout", "-q", "-B", "golden-group-build", base)
+    attributes = repo / git("rev-parse", "--git-path", "info/attributes")
+    attributes.parent.mkdir(parents=True, exist_ok=True)
+    with attributes.open("a", encoding="utf-8") as fh:  # two PRs that each add a line to it do not clash (#12643)
+        fh.write("CHANGELOG.md merge=union\n")
     for m in members:
         sha = m["sha"]
         if not SHA.fullmatch(sha):
@@ -136,11 +151,21 @@ def build(members: list[dict[str, Any]], repo: Path, out: Path) -> dict[str, Any
         elif not files:
             why = "it changes nothing outside the snapshots"
         else:
-            ok, said = rb.apply_diff(repo, rb.hand_written_diff(repo, fork, sha))
-            if not ok:
+            diff = rb.hand_written_diff(repo, fork, sha)
+            ok, said = rb.apply_diff(repo, diff)
+            if not ok and taken:  # is it the PR, or the company it is in?
                 git("reset", "-q", "--hard", "HEAD")
-                on = f"main together with {', '.join('#' + str(t['number']) for t in taken)}" if taken else "main"
-                why = f"its change does not apply on {on}: {said[:600]}"
+                git("checkout", "-q", "--detach", base)
+                alone, said = rb.apply_diff(repo, diff)
+                git("reset", "-q", "--hard", "HEAD")
+                git("checkout", "-q", "golden-group-build")
+                if alone:
+                    later.append(m)
+                    continue
+            elif not ok:
+                git("reset", "-q", "--hard", "HEAD")
+            if not ok:
+                why = f"its change does not apply on main: {said[:600]}"
         if why:
             left.append({**m, "why": why})
             continue
@@ -151,7 +176,7 @@ def build(members: list[dict[str, Any]], repo: Path, out: Path) -> dict[str, Any
     out.mkdir(parents=True, exist_ok=True)
     if taken:
         git("bundle", "create", "-q", str(out / "group.bundle"), "golden-group-build", f"^{base}")
-    result = {"base": base, "members": taken, "left_out": left}
+    result = {"base": base, "members": taken, "left_out": left, "later": later}
     (out / "build.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result
 
@@ -327,8 +352,16 @@ def merged_groups(api: sg.Api, bots: set[str]) -> list[tuple[dict[str, Any], lis
 
 
 def settle(api: sg.Api, run: sg.Run, say: Callable[[str], None] = print) -> int:
-    """Close the members of each recently merged group, unless their head moved after the group took them."""
+    """Close the members of each recently merged group, unless their head moved after the group took them, and each open
+    group that main has put in conflict: `plan` groups its members again."""
     bots, failed = sg.trusted_bots(api), 0
+    for g in pr_check.paged(api, f"repos/{REPO}/pulls?state=open"):
+        if g["head"]["ref"].startswith(BRANCH) and outdated(g, api, bots):
+            number = str(g["number"])
+            text = "Closed: main moved and this group's bless conflicts with it. Its members are blessed again on the new main."
+            r = run(["gh", "pr", "close", number, "-R", REPO, "--delete-branch", "--comment", text])
+            failed += bool(r.returncode)
+            say(f"group #{number} closed: outdated" if not r.returncode else f"group #{number} close FAILED")
     for g, members in merged_groups(api, bots):
         for number, sha in members:
             pr = api(f"repos/{REPO}/pulls/{number}")
@@ -386,6 +419,8 @@ def main(argv: list[str] | None = None, api: sg.Api = pr_check.gh_api, run: sg.R
         output(go="true" if result["members"] else "false")
         for m in result["left_out"]:
             print(f"#{m['number']} left out: {m['why']}")
+        for m in result["later"]:
+            print(f"#{m['number']} waits for the next group: it clashes with a member of this one")
         return 0
     built = json.loads((args.build / "build.json").read_text(encoding="utf-8"))
     if args.cmd == "compare":

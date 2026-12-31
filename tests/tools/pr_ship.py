@@ -151,7 +151,7 @@ def verdict(checks: dict[str, list[str]], owed: bool = False) -> tuple[int | Non
     """(exit code, what to say) of one read of the checks; None while a check is pending and none has failed. The golden
     checks of an owed PR are expected to be red, and its ci-gate to wait for the group."""
     red = [c for c in checks["failed"] if not c.endswith(CANCELLED)]
-    failed = [c for c in red if not (owed and GOLDEN_CHECK.fullmatch(c))]
+    failed = [c for c in red if not (owed and GOLDEN_CHECK.fullmatch(c.removesuffix(" (failure)")))]
     if owed:
         checks = {**checks, "pending": [c for c in checks["pending"] if c != "ci-gate"]}
     cancelled = [c for c in checks["failed"] if c.endswith(CANCELLED)]

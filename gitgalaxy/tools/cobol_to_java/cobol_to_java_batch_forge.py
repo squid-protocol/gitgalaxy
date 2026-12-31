@@ -144,6 +144,7 @@ _IEBCOPY_NOTE = "IEBCOPY library copy not run (ASSUMED, X93): no member of {out}
 _IEBCOPY_COPY = re.compile(r"\A\s*COPY\s+OUTDD=([A-Z0-9#@$]+),INDD=([A-Z0-9#@$]+)\s*\Z")
 _IEBCOPY_MEMBERS = re.compile(r"\A\s*(?:SELECT|EXCLUDE)\s+MEMBER=(?:\([A-Z0-9#@$,]+\)|[A-Z0-9#@$]+)\s*\Z")
 _SYSIN = "SYSIN"  # a DD name of the step, not a config key
+_SYMBOLIC_DECK = "has an in-stream deck that holds symbols (not substituted here)"
 _DSNTIAD_NOTE = "DSNTIAD SQL not run (ASSUMED, Q12): no Db2 storage groups, databases or table spaces here"
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
@@ -486,12 +487,13 @@ class BatchForge:
             if d.get("dsn") and not _symbol_in(d["dsn"]):
                 self.estate_dds.setdefault(d["dsn"], []).append(d)
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
-        self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
+        self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a deck holding unsubstituted &SYMBOLS
         self.sysin_symbolic_dds: set[tuple] = set()
         self.sysin_lines: dict[tuple[tuple, int, str | None], list[tuple[int, str, str | None]]] = {}  # #10086
         self.card_datasets: set[str] = set()  # #10492: data sets an IEBGENER step fills with in-stream cards
         for d in (sections.get("job_sysin") or {}).get("facts", []):
-            if d.get("symbolic"):
+            # #10086: a control deck is left out by job_flow only when it asks for symbol substitution
+            if d.get("symbolic") or (d.get("not_kept") and is_control_dd(d.get("dd"))):
                 self.sysin_symbolic.add((_unit(d), d["ordinal"], d.get("proc_step")))
                 self.sysin_symbolic_dds.add((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""))
             # #10086: a DD whose body is not carried is no deck: no utility reads it, and a program is handed None
@@ -642,9 +644,11 @@ class BatchForge:
                     st.refused = self._sdsf_refusal(unit, s["ordinal"], st)
                 elif prog in IEB:
                     st.refused = self._ieb_refusal(unit, s["ordinal"], st)
-                if not st.refused and (unit, s["ordinal"], st.proc_step) in self.sysin_symbolic:
-                    st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
+                # after the runner, whose own answer replaces `st.refused`; None: an unqualified override
+                decks_at = {(unit, s["ordinal"], st.proc_step), (unit, s["ordinal"], None)}
+                if not st.refused and decks_at & self.sysin_symbolic:
+                    st.refused = _SYMBOLIC_DECK
                 self._hand_decks(st, unit, s["ordinal"])
                 self._assume(unit, s["ordinal"], st)
                 st.concat_refused = self._concat_refusal(st)
@@ -1714,7 +1718,7 @@ class BatchForge:
         st.instream = sorted(x for x in self.sysin_lines.get(where, []) if x[1] not in skip)
         # a runner's own refusal overwrote the symbolic-deck one, so it is asked again of the decks handed over
         if st.runner and not st.refused and any((*where, x[1]) in self.sysin_symbolic_dds for x in st.instream):
-            st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
+            st.refused = _SYMBOLIC_DECK
 
     def _through_runner(self, st: Step, runs: list[dict], unit: tuple = ("", None), ordinal: int = 0) -> None:
         """#3710: a runner step runs the program its SYSTSIN / PARM names -- the estate program

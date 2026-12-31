@@ -62,7 +62,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12187, headed se
 | javascript | 1 | V4 | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 0 |
 | jcl | 2 | V4~ | 3/3 | 0/4 | 18 | 18 | 20 | 16 | 5 |
 | julia | 3 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
-| kotlin | 1 | V4 | 8/10 | 0/4 | 13 | 14 | 19 | 8 | 3 |
+| kotlin | 1 | V4 | 8/10 | 0/4 | 13 | 14 | 19 | 8 | 1 |
 | livecode | 3 | V4~ | 7/7 | 2/4 | 10 | 11 | 13 | 8 | 5 |
 | lua | 3 | V4~ | 7/7 | 0/4 | 12 | 11 | 15 | 8 | 0 |
 | m4 | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -86,7 +86,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12187, headed se
 | scheme | 3 | V4~ | 6/6 | 0/3 | 11 | 9 | 13 | 7 | 0 |
 | shell | 3 | V4~ | 6/8 | 0/4 | 12 | 12 | 16 | 8 | 3 |
 | solidity | 3 | V4~ | 7/8 | 0/4 | 12 | 12 | 16 | 8 | 2 |
-| swift | 1 | V4 | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 2 |
+| swift | 1 | V4 | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 0 |
 | tcl | 3 | V4~ | 8/8 | 0/4 | 10 | 12 | 14 | 8 | 1 |
 | typescript | 3 | V4~ | 9/9 | 0/4 | 13 | 13 | 18 | 8 | 0 |
 | yacc | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -242,7 +242,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-calls_out-first-06` | first | higherorder | trailing-lambda call | counted |
 | `kotlin-calls_out-first-07` | first | conversion | toInt conversion call | counted |
 | `kotlin-calls_out-first-08` | first | staticcall | package-qualified stdlib call | counted |
-| `kotlin-calls_out-first-09` | first | infix | infix function call | missed |
+| `kotlin-calls_out-first-09` | first | infix | infix function call | counted |
 | `kotlin-calls_out-first-10` | first | declaration | local function declaration | left alone |
 | `kotlin-calls_out-first-11` | first | type | function type annotation | left alone |
 | `kotlin-calls_out-first-12` | first | reference | callable function reference | left alone |
@@ -328,7 +328,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-calls_out-first-06` | first | constructor | explicit .init constructor call | counted |
 | `swift-calls_out-first-07` | first | conversion | numeric conversion initializer | counted |
 | `swift-calls_out-first-08` | first | throwing | throwing function call with try | counted |
-| `swift-calls_out-first-09` | first | macro | Swift Testing #expect macro | missed |
+| `swift-calls_out-first-09` | first | macro | Swift Testing #expect macro | counted |
 | `swift-calls_out-first-10` | first | declaration | local function declaration | left alone |
 | `swift-calls_out-first-11` | first | type | function type annotation | left alone |
 | `swift-calls_out-first-12` | first | reference | function reference without call | left alone |

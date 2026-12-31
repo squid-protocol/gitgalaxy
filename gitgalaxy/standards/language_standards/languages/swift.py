@@ -53,12 +53,23 @@ _SWIFT_COND_CONT_BRACE = re.compile(
 )
 
 
+# #12187: `#` forms that are the language's own syntax, not macro expansions (C2): a `#if` condition line (`os(..)`,
+# `canImport(..)`), and the built-in expressions with their parentheses (`#selector(f(_:))` names `f`, calls nothing).
+_SWIFT_POUND_KEYWORD = re.compile(
+    r"^[ \t]*+#(?:if|elseif)\b[^\n]*"
+    r"|#(?:available|unavailable|selector|keyPath|colorLiteral|fileLiteral|imageLiteral|sourceLocation|warning|error)"
+    r"\b[ \t]*+\((?:[^()]|\((?:[^()]|\([^()]{0,200}\)){0,200}\)){0,400}\)",
+    re.M,
+)
+
+
 def _blank_swift_patterns(text: str) -> str:
     def _blank(m: "re.Match[str]") -> str:
         raw = m.group(0)
         lo, hi = m.start("pat") - m.start(), m.end("pat") - m.start()
         return raw[:lo] + " " * (hi - lo) + raw[hi:]
 
+    text = _SWIFT_POUND_KEYWORD.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), text)
     text = _SWIFT_CASE_PATTERN.sub(_blank, text)
     text = _SWIFT_BLOCK_HEADER_BRACE.sub(r"\1 ", text)
     text = _SWIFT_COMPUTED_PROPERTY_BRACE.sub(r"\1 ", text)
@@ -239,6 +250,12 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(?:guard\s+let|if\s+let|guard\s+var|if\s+var|catch|is|Sendable|Result|assert|precondition|Mutex)\b"
             r"|try\?|as\?|@MainActor|\?\?"
+            # #12186 (keyword depth V4): optional chaining and subscript (not the type `T?.self`), overflow-reporting
+            # arithmetic, non-finite checks and the uncaught-exception handler. A `guard` without a binding is a plain
+            # branch (the keyword-rosetta control), so it is not counted here.
+            r"|(?<=[\w)\]])(?<!\btry)(?<!\bas)\?(?:\.(?!self\b|none\b|some\b)(?=[A-Za-z_0-9])|\[)"
+            r"|\.(?:adding|subtracting|multiplied|divided|remainder)ReportingOverflow\b|\.is(?:NaN|Finite|Infinite)\b"
+            r"|\bNSSetUncaughtExceptionHandler\b"
         ),
         # 7. safety_bypasses (Unsafe Constructs: forced unwraps, unsafe casts, swallowed errors, linter disables)
         # #12190: a `!` on a value (`x!`, `as!`, `try!`, `f()!`) is this family's alone (owner ruling 2026-12-27);
@@ -759,13 +776,23 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             # #2898: DispatchQueue removed -- in-process dispatch is concurrency's
             # (its rule already counts it); a bridge crosses a process boundary.
-            r"\b(?:NSXPCConnection|NotificationCenter)\b|\bProcess\(\)"
+            r"\b(?:NSXPCConnection|NotificationCenter|DistributedNotificationCenter)\b|\bProcess\(\)"
             # #12170: the XPC listener and C messages, a CFMessagePort, a Network.framework or BSD socket, a pipe, gRPC and Flutter's channel.
             r"|(?<!class )\bNSXPCListener[ \t]*[(.]|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
             r"|\bCFMessagePort(?:SendRequest|Create(?:Local|Remote))[ \t]*\(|\bNW(?:Connection|Listener)[ \t]*\(|\.send[ \t]*\([ \t]*content:"
-            r"|(?<![\w])(?<!func )send(?:to|msg)[ \t]*\(|(?<![.\w])Pipe\(\)"
+            r"|(?<![\w])(?<!func )send(?:to|msg)[ \t]*\(|(?<![.\w])Pipe(?:\.init)?\(\)"
             r"|@_silgen_name\b"  # ruling 2026-12-29: a foreign-function declaration
             r"|\bGRPCChannelPool\.with[ \t]*\(|(?<!class )\bFlutterMethodChannel[ \t]*\(|\b(?:\w{0,40}C|c)hannel\??\.invokeMethod[ \t]*\("
+            # processes, loaded libraries, BSD and Mach endpoints
+            r"|\b(?:NSTask|Process\.init|NSMachPort)[ \t]*\(|\bProcess\.(?:launchedProcess|run)[ \t]*\("
+            r"|(?<!func )\b(?:posix_spawnp?|dlopen|dlsym|mkfifo|shm_open|mach_msg|CFSocketCreate\w{0,30})[ \t]*\("
+            r"|(?<!func )\bsocket[ \t]*\([ \t]*(?:AF|PF)_"
+            # WebSocket, NIO and grpc-swift, Flutter's other channels, the WebKit and watch bridges
+            r"|\.webSocketTask[ \t]*\(|\.send[ \t]*\([ \t]*\.(?:string|data)[ \t]*\("
+            r"|\b(?:Client|Server|Datagram)Bootstrap[ \t]*\(|\bGRPC(?:Client|Server)[ \t]*\("
+            r"|\b(?:ClientConnection|Server)\.(?:insecure|secure|usingTLS\w{0,30}|usingPlatformAppropriateTLS)[ \t]*\("
+            r"|\bFlutter(?:Event|BasicMessage)Channel[ \t]*\(|\.(?:evaluateJavaScript|callAsyncJavaScript)[ \t]*\("
+            r"|\b\w{0,30}[Ss]ession(?:\.default)?\??\.sendMessage(?:Data)?[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. app layer;
         # UserDefaults/plist writes are the app's own state (state_mutation's),

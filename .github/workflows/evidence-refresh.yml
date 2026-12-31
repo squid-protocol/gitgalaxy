@@ -2283,6 +2283,7 @@ jobs:
   # ledgers (no corpora, no Docker, ~1 s), so it needs none of the proof jobs and none of their outputs. A cluster of >= 20
   # survivors across >= 5 cases that tests/cluster_audit_baseline.json does not know files (or adds to) ONE open issue; the
   # job itself never fails the run over it (the proof lanes' status stays about proofs).
+  # #11660: it then re-estimates the time to L5 from the same ledgers into the job summary (tests/tools/l5_eta.py).
   cluster-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -2301,6 +2302,7 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch the published det mutation runs
+        id: fetch
         run: python tests/tools/det_mutation.py fetch
 
       - name: Audit the open survivor clusters against the baseline (#11612)
@@ -2320,3 +2322,10 @@ jobs:
           n=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 3 20 -- gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number -q '.[0].number')
           if [ -n "$n" ]; then tests/tools/ci_retry.sh 3 20 -- gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
           else tests/tools/ci_retry.sh 3 20 -- gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
+
+      # `!cancelled()`: a failed audit must not hide the estimate. No --worklist: it translates ports, which needs corpora.
+      - name: Estimate the time to L5 (#11660)
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: |
+          python tests/tools/l5_eta.py > "$RUNNER_TEMP/l5-eta.md"
+          cat "$RUNNER_TEMP/l5-eta.md" >> "$GITHUB_STEP_SUMMARY"

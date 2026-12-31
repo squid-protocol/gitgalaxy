@@ -4079,7 +4079,7 @@
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 4.793,
-      "rust/holylang/compile.rs": 7.222,
+      "rust/holylang/compile.rs": 7.306,
       "rust/holylang/error.rs": 3.701,
       "rust/holylang/main.rs": 6.631,
       "rust/holylang/parser.rs": 7.719,
@@ -4709,7 +4709,7 @@
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 6.241,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 5.256,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 5.446,
-      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 6.956,
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 6.991,
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 6.44,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 2.911,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 5.643,

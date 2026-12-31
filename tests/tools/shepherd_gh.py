@@ -225,7 +225,7 @@ def group_ready(s: dict[str, Any]) -> str:
         (MERGE not in labels or not s.get("approved"), f"no approved `{MERGE}` on this head"),
         (HOLD in labels, f"`{HOLD}` is set"),
         (s["head_fork"], "a fork"),
-        (s["mergeable_state"] == "dirty", "conflicts with main"),
+        # a conflict with main is not asked here: golden_group.build tries the change on main and says what clashes
         (bool(s.get("depends_open")), "depends on an open PR"),
         ((MATRIX in labels or bool(s.get("matrix_implied"))) and s["matrix"] != "green", "waits for the matrix"),
         (bool(other), "failing: " + _names([_base_name(c) for c in other])),

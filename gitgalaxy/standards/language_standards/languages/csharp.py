@@ -1095,11 +1095,18 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"\b(?:Process\.Start|NamedPipe(?:Server|Client)Stream|ChannelFactory|GrpcChannel)\b"
             r"|\bnew[ \t]+(?:AnonymousPipe(?:Server|Client)Stream|UnixDomainSocketEndPoint|Socket|TcpClient|TcpListener|UdpClient|ClientWebSocket)[ \t]*\("
-            r"|(?:\b(?:socket|udp)|[a-z0-9_]Socket|\b(?:udp|_udp)Client)\.Send(?:To)?(?:Async)?[ \t]*\("
+            r"|(?:\b(?:_?socket|_?ws|udp)|[a-z0-9_]Socket|\b(?:udp|_udp)Client)\??\.Send(?:To)?(?:Async)?[ \t]*\("
             r"|\[(?:DllImport|LibraryImport)\b"  # ruling 2026-12-29: a foreign-function declaration
             r"|\bNativeLibrary\.(?:Try)?(?:Load|GetExport)[ \t]*\("
             r"|\bMarshal\.Get(?:DelegateForFunctionPointer|FunctionPointerForDelegate)\b"
-            r"|\.(?:MapGrpcService|AddGrpcClient)[ \t]*<"
+            r"|\.(?:MapGrpcService|AddGrpcClient|MapHub)[ \t]*<"
+            # a process started through a variable, and a write to its stdin
+            r"|\b(?:_?proc|\w{0,30}[Pp]rocess)\.Start[ \t]*\([ \t]*\)|\bStandardInput\.(?:BaseStream\.)?Write\w{0,10}[ \t]*\("
+            r"|\bnew[ \t]+(?:HubConnectionBuilder\b|(?:Web)?ServiceHost[ \t]*\()"
+            r"|\bnew[ \t]+[A-Z]\w{0,60}\.[A-Z]\w{0,60}Client[ \t]*\([ \t]*\w{0,40}[Cc]hannel\b"
+            # shared memory between processes, COM and Blazor's JavaScript bridge
+            r"|\bMemoryMappedFile\.(?:CreateNew|CreateOrOpen|OpenExisting)[ \t]*\(|\[ComImport\b|\bType\.GetTypeFrom(?:ProgID|CLSID)[ \t]*\("
+            r"|\b(?:JSRuntime|JS|_?[Jj]s(?:Runtime)?)\.Invoke(?:Void)?Async(?:<[^;()\n]{0,60}>)?[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. deferred, see
         # 3084: the Microsoft.Win32.Registry/ServiceController surface is real,

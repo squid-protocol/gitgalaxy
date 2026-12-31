@@ -68,7 +68,6 @@ def test_another_red_check_still_needs_a_fix():
         {"draft": True},
         {"state": "merged"},
         {"head_fork": True},
-        {"mergeable_state": "dirty"},
         {"depends_open": [5]},
         {"gate_pending": ["det"]},
         {"required_missing": ["det"]},
@@ -95,9 +94,30 @@ def test_a_group_goes_when_it_is_large_enough_or_the_first_has_waited():
     assert len(gg.due(_waiting(*range(30)), 10_000)) == gg.GROUP_MAX
 
 
-def test_an_open_group_is_the_lock(monkeypatch):
-    monkeypatch.setattr(gg.pr_check, "paged", lambda *a, **k: [{"number": 9, "head": {"ref": "golden-group/1-abc"}}])
-    assert gg.plan(lambda path: None, 0.0, lambda text: None) == []
+def _group(labels=(), author="b[bot]"):
+    return {"number": 9, "head": {"ref": "golden-group/1-abc", "repo": {"full_name": gg.REPO}},
+            "user": {"login": author}, "labels": [{"name": x} for x in labels]}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("group", "state", "locks"),
+    [
+        (_group(), "blocked", True),
+        (_group(), "unknown", True),
+        (_group(), "dirty", False),  # a merge to main made its bless void (#12655)
+        (_group([sg.GROUP_FIX]), "dirty", True),  # a worker has it
+        (_group(author="someone"), "dirty", True),
+    ],
+)
+def test_an_open_group_is_the_lock_until_main_puts_it_in_conflict(monkeypatch, group, state, locks):
+    monkeypatch.setattr(gg.pr_check, "paged", lambda *a, **k: [group])
+    monkeypatch.setattr(sg, "trusted_bots", lambda api: {"b[bot]"})
+    said, ran = [], []
+    api = lambda path: [] if "?state=closed" in path else {"mergeable_state": state}  # noqa: E731
+    assert gg.plan(api, 0.0, said.append) == []
+    assert ("one group at a time" in said[0]) == locks
+    gg.settle(api, lambda argv: (ran.append(argv), subprocess.CompletedProcess(argv, 0, "", ""))[1], said.append)
+    assert [a[:4] for a in ran] == ([] if locks else [["gh", "pr", "close", "9"]])
 
 
 def test_only_the_bots_own_comment_leaves_a_head_out():
@@ -148,6 +168,12 @@ def repo(tmp_path):
     git(here, "config", "user.name", "t")
     git(here, "config", "user.email", "t@t")
     here_git = lambda *a: git(here, *a)  # noqa: E731
+
+    def land(files, message):
+        commit(files, message)
+        git(here, "fetch", "-q", "origin")
+
+    member.land = land
     return here, member, here_git
 
 
@@ -162,7 +188,7 @@ def test_members_are_combined_without_their_snapshots(repo, tmp_path):
     assert (tmp_path / "out/group.bundle").stat().st_size
 
 
-def test_a_member_that_does_not_apply_is_left_out_and_the_rest_go(repo, tmp_path):
+def test_a_member_that_clashes_with_another_waits_for_the_next_group_and_the_rest_go(repo, tmp_path):
     here, member, _ = repo
     prs = [
         member(1, {"a.py": "ONE\ntwo\nthree\n"}),
@@ -171,8 +197,28 @@ def test_a_member_that_does_not_apply_is_left_out_and_the_rest_go(repo, tmp_path
     ]
     built = gg.build(prs, here, tmp_path / "out")
     assert [m["number"] for m in built["members"]] == [1, 3]
-    assert built["left_out"][0]["number"] == 2 and "together with #1" in built["left_out"][0]["why"]
-    assert (here / "a.py").read_text().startswith("ONE")
+    assert built["left_out"] == [] and [m["number"] for m in built["later"]] == [2]
+    assert (here / "a.py").read_text().startswith("ONE") and (here / "b.py").read_text() == "B\n"
+
+
+def test_a_member_that_clashes_with_main_is_left_out(repo, tmp_path):
+    here, member, _ = repo
+    prs = [member(1, {"b.py": "B\n"}), member(2, {"a.py": "UNO\ntwo\nthree\n"})]
+    member.land({"a.py": "ONE\ntwo\nthree\n"}, "main moved")
+    built = gg.build(prs, here, tmp_path / "out")
+    assert [m["number"] for m in built["members"]] == [1] and built["later"] == []
+    assert built["left_out"][0]["number"] == 2 and "does not apply on main" in built["left_out"][0]["why"]
+
+
+def test_two_members_that_each_add_a_changelog_entry_both_go(repo, tmp_path):
+    here, member, _ = repo
+    old = "# Changes\n\n## v1\n\n- old\n"
+    member.land({"CHANGELOG.md": old}, "a changelog")
+    new = lambda n: {"CHANGELOG.md": old.replace("## v1", f"## Unreleased\n\n- entry {n}\n\n## v1"), f"{n}.py": "x\n"}  # noqa: E731
+    built = gg.build([member(1, new(1)), member(2, new(2))], here, tmp_path / "out")
+    assert [m["number"] for m in built["members"]] == [1, 2]
+    text = (here / "CHANGELOG.md").read_text()
+    assert text.count("## Unreleased") == text.count("entry 1") == text.count("entry 2") == text.count("- old") == 1
 
 
 def test_a_workflow_edit_or_a_snapshot_only_change_is_left_out(repo, tmp_path):
@@ -276,6 +322,7 @@ def _settle(monkeypatch, author="b[bot]", head="1" * 40, merged="2026-12-31"):
     }  # fmt: skip
     ran = []
     pr = {"state": "open", "head": {"sha": head}}
+    monkeypatch.setattr(gg.pr_check, "paged", lambda *a, **k: [])
     api = lambda path: [group] if "?state=closed" in path else pr  # noqa: E731
     gg.settle(api, lambda argv: (ran.append(argv), subprocess.CompletedProcess(argv, 0, "", ""))[1], lambda text: None)
     return ran, group["body"]

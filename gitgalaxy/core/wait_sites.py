@@ -201,7 +201,7 @@ _NO_LIMIT_RE = re.compile(r"(?:None|-[ \t]{0,2}\d{1,9}|(?:httpx\.|aiohttp\.Clien
 _CALL_RE = re.compile(r"(?<![\w.])([A-Za-z_]\w{0,60}(?:\.[A-Za-z_]\w{0,60}){0,5})[ \t]{0,4}(?=\()")
 _CHAIN_RE = re.compile(r"\s{0,200}\.\s{0,80}([A-Za-z_]\w{0,60})(?=\()")
 _ASSIGNED_RE = re.compile(
-    r"([A-Za-z_][\w.]{0,120})(?:[ \t]{0,4},[ \t]{0,4}\w{1,60})?[ \t]{0,4}(?::[^=\n(]{1,80})?:?=[ \t]{0,4}(?:await[ \t]{1,4})?[&*]?(\[?)\s{0,40}\Z"
+    r"(?<![\w.])([A-Za-z_][\w.]{0,120})(?:[ \t]{0,4},[ \t]{0,4}\w{1,60})?[ \t]{0,4}(?::[^=\n(]{1,80})?:?=[ \t]{0,4}(?:await[ \t]{1,4})?[&*]?(\[?)\s{0,40}\Z"
 )
 _FIELD_RE = re.compile(r"(?:^|[{,])[ \t]{0,40}([A-Za-z_]\w{0,60}):[ \t]{0,40}[&*]?\Z", re.MULTILINE)
 _AS_RE = re.compile(r"[ \t]{0,4}as[ \t]{1,4}([A-Za-z_][\w.]{0,120})")
@@ -398,7 +398,7 @@ def _python_imports(text: str) -> dict[str, str]:
 
 def _go_imports(raw: str) -> dict[str, str]:
     found: dict[str, str] = {}
-    blocks = [m.group(1) for m in re.finditer(r"^import[ \t]{0,4}\(([^)]{1,20000})\)", raw, re.MULTILINE)]
+    blocks = [m.group(1) for m in re.finditer(r"^import[ \t]{0,4}\(([^()]{1,20000})\)", raw, re.MULTILINE)]
     blocks += [m.group(1) for m in re.finditer(r"^import[ \t]{1,4}([^\n(]{1,300})", raw, re.MULTILINE)]
     for block in blocks:
         for m in re.finditer(r'^[ \t]*(?:([\w.]{1,60})[ \t]{1,8})?"([^"\n]{1,200})"', block, re.MULTILINE):
@@ -461,7 +461,7 @@ def _bind_target(f: _File, start: int, end: int, type_: str, limit: str) -> None
         if m:
             f.bind(m.group(1), start, type_, limit)
             return
-        m = re.search(r"([A-Za-z_][\w.]{0,120})\.append\(\s{0,40}\Z", before)
+        m = re.search(r"(?<![\w.])([A-Za-z_][\w.]{0,120})\.append\(\s{0,40}\Z", before)
         if m:
             f.bind(m.group(1) + "[]", start, type_, limit)
         return
@@ -473,9 +473,9 @@ def _bind_target(f: _File, start: int, end: int, type_: str, limit: str) -> None
 def _later_limits(f: _File) -> None:
     """`sock.settimeout(5)`, `conn.SetDeadline(...)`, `client.Timeout = ...`: a limit set after the object is built."""
     pattern = (
-        r"([A-Za-z_][\w.]{0,120})\.(?:settimeout|setblocking)\(([^()\n]{0,80})"
+        r"(?<![\w.])([A-Za-z_][\w.]{0,120})\.(?:settimeout|setblocking)\(([^()\n]{0,80})"
         if f.python
-        else r"([A-Za-z_][\w.]{0,120})\.(?:Set(?:Read)?Deadline\(|Timeout[ \t]{0,4}=(?!=))([^\n]{0,80})"
+        else r"(?<![\w.])([A-Za-z_][\w.]{0,120})\.(?:Set(?:Read)?Deadline\(|Timeout[ \t]{0,4}=(?!=))([^\n]{0,80})"
     )
     seen: dict[tuple[int, int, str], str] = {}
     for m in re.finditer(pattern, f.text):
@@ -494,7 +494,9 @@ def _later_limits(f: _File) -> None:
 
 def _loops(f: _File) -> None:
     """`for t in threads:` where the list was filled with threads, and `threads.append(t)`."""
-    for m in re.finditer(r"([A-Za-z_][\w.]{0,120})\.append\([ \t]{0,4}([A-Za-z_][\w.]{0,120})[ \t]{0,4}\)", f.text):
+    for m in re.finditer(
+        r"(?<![\w.])([A-Za-z_][\w.]{0,120})\.append\([ \t]{0,4}([A-Za-z_][\w.]{0,120})[ \t]{0,4}\)", f.text
+    ):
         item = f.object_at(m.group(2), m.start())
         if item:
             f.bind(m.group(1) + "[]", m.start(), item.type, item.limit)
@@ -561,14 +563,17 @@ def _receives(f: _File) -> list[tuple[int, str, str]]:
     """`<-ch` outside a `select`: Go's wait on a channel."""
     rows = []
     signals = {m.group(1) for m in re.finditer(r"\bsignal\.Notify\([ \t]{0,4}([\w.]{1,120})", f.text)}
-    sent = {m.group(1) for m in re.finditer(r"\b([\w.]{1,120})[ \t]{0,4}<-[ \t]{0,4}struct\{\}\{\}", f.text)}
-    buffered = r"([\w.]{1,120})[ \t]{0,4}:?[:=][ \t]{0,4}make\(chan struct\{\},[ \t]{0,4}(?!1\))"
+    sent = {m.group(1) for m in re.finditer(r"(?<![\w.])([\w.]{1,120})[ \t]{0,4}<-[ \t]{0,4}struct\{\}\{\}", f.text)}
+    buffered = r"(?<![\w.])([\w.]{1,120})[ \t]{0,4}:?[:=][ \t]{0,4}make\(chan struct\{\},[ \t]{0,4}(?!1\))"
     tokens = {n for n in sent for m in re.finditer(buffered, f.text) if m.group(1).split(".")[-1] == n.split(".")[-1]}
     locks = {  # `ch <- true; defer func() { <-ch }()` holds a channel as a lock
         m.group(1) for m in re.finditer(r"\bdefer func\(\)[ \t]{0,4}\{\s{0,80}<-[ \t]{0,4}([\w.]{1,120})", f.text)
     }
     locks = {n for n in locks if re.search(rf"(?<![\w.]){re.escape(n)}[ \t]{{0,4}}<-", f.text)}
-    timers = {m.group(1) for m in re.finditer(r"([\w.]{1,120})[ \t]{0,4}:?=[ \t]{0,4}time\.(?:After|Tick)\(", f.text)}
+    timers = {
+        m.group(1)
+        for m in re.finditer(r"(?<![\w.])([\w.]{1,120})[ \t]{0,4}:?=[ \t]{0,4}time\.(?:After|Tick)\(", f.text)
+    }
     for m in re.finditer(r"<-[ \t]{0,4}(?!chan\b)([A-Za-z_][\w.]{0,120})(\(?)", f.text):
         before = f.text[max(0, m.start() - _LINE_SCAN) : m.start()].rpartition("\n")[2].rstrip()
         if before.endswith("chan") or re.search(r"\bcase\b", before):

@@ -369,6 +369,7 @@ scenario and mutation strength (L5, #9630) are what this model rests on.
 ## Where things live
 
 - Targets: `tests/java_targets/<case>/` (README: layout, comparison, prove steps, stage mapping).
+- CardDemo, 24 programs side by side: [carddemo.md](carddemo.md).
 - Prototype switches: `det/program.py` `proto()`; unit tests `tests/cobol_mainframe/test_det_proto_jumps.py`.
 - Spot loop: `tests/tools/java_spot.py`, cases `tests/tools/java_spot_cases.txt`.
 - Score: `tests/tools/java_likeness_score.py`.

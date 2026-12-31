@@ -239,11 +239,24 @@ def executed_commands(events: list[dict[str, Any]]) -> list[str]:
     return sorted({e["event"] for e in events if e.get("event") and e["event"] not in _STATE_EVENTS})
 
 
-def linked_result(case: dict[str, Any], events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def task_abended(res: dict[str, Any], events: list[dict[str, Any]]) -> bool:
+    """#11664: did an abend END the task? The COBOL run's stub log says (`outcome=exit`: a HANDLE ABEND exit recovered
+    it, so the program ran on and its caller sees what it left), for both sides: a CicsTask ABEND event carries no
+    outcome. With no ABEND line in the log, `events`' own ABEND ends it."""
+    logged = [line for line in res.get("events", []) if line.partition(" ")[0] == "ABEND"]
+    if logged:
+        return any(" outcome=exit " not in line for line in logged)
+    return any(e.get("event") == "ABEND" for e in events)
+
+
+def linked_result(
+    case: dict[str, Any], events: list[dict[str, Any]], res: dict[str, Any] | None = None
+) -> list[dict[str, Any]]:
     """A LINKed program's events (`"linked": true` in the case): its result is the COMMAREA it leaves in its caller's
-    storage, compared as a last COMMAREA event -- unless the task abended (no caller sees it then). Any other
-    program's final COMMAREA storage is not observable (a terminal task's RETURN COMMAREA is), so it is dropped."""
-    abended = any(e.get("event") == "ABEND" for e in events)
+    storage, compared as a last COMMAREA event -- unless an abend ended the task (`task_abended`, `res`: the COBOL run;
+    no caller result is judged then). Any other program's final COMMAREA storage is not observable (a terminal task's
+    RETURN COMMAREA is), so it is dropped."""
+    abended = task_abended(res or {}, events)
     keep = case.get("linked") and not abended
     # #4270 (X24): the containers left on the task's current channel are its result to whoever passed the channel
     # (a LINK CHANNEL caller, a FETCH CHILD parent) -- unless the task abended, as the COMMAREA

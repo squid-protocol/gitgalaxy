@@ -491,13 +491,15 @@ TRAPS: dict[str, dict[str, str]] = {
         "dnl comment after a close paren or bracket": 'AC_X([a])⟦dnl "TODO"⟧\n[b]⟦dnl it\'s⟧\n⟦dnl⟧\nAC_OUTPUT',
         "dnl inside a longer word is no comment": "xdnl dnl_x m4_dnl dnls AC_OUTPUT",
         "a dollar-hash argument count is no comment": "define([n], [$#]) AC_OUTPUT",
+        "a shell length expansion is no comment": "n=${#var}; echo ${#}; AC_OUTPUT",
+        "a quote left open on its line is code": 'DISPLAY ⟦"1"⟧ *> " a hack\nx=⟦"b"⟧ AC_OUTPUT',
         "a hash or dnl inside a string is not a comment": 'x=⟦"#define A dnl"⟧ AC_OUTPUT',
         "a command substitution in a string is code": 'x=⟦"a ⟧$(echo ⟦"b"⟧)⟦ c"⟧',
         "an escaped quote in code opens nothing": 'echo \\"TODO\\" AC_OUTPUT',
         "bracket and backquote bodies are code": "AC_DEFUN([A], [ifelse([$1], [TODO])]) define(`b', `TODO')",
         "an apostrophe and a single-quoted shell word stay code": "AC_MSG_ERROR([can't]) echo 'TODO'",
         "a hash inside brackets reads as a comment (stated limit)": "AC_X([[⟦#include <a.h>]])⟧\nAC_OUTPUT",
-        "unterminated string stays on its line": 'x=⟦"abc⟧\nAC_OUTPUT',
+        "unterminated string is code": 'x="abc\nAC_OUTPUT',
     },
     "agc_assembly": {
         "a remark holds quotes and a marker": '\t\tTCF\tP63SPOT3\t⟦# PROCEED\tSEE IF HE\'S LYING "TODO"⟧\n\t\tTC\tQ',
@@ -730,16 +732,15 @@ def test_csd_is_specced_trapped_and_shipped() -> None:
     assert _family_hits("csd", "planned_debt", in_comment) >= 1
 
 
-def test_m4_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The m4 spec (`"..."` values, `#` and `dnl` comments) is registered here to show the engine effect; it is not in
-    `LITERAL_SHIELD_LANGS` until the `tests/test_string_mask_*_9640.py` pins carry an m4 probe (#9640)."""
+def test_m4_is_specced_trapped_and_shipped() -> None:
+    """`"..."` values are literals, `#` and `dnl` are comments (#9640); `$#` and `${#var}` are neither."""
     assert "m4" in ls.SPECS
-    assert "m4" not in se.LITERAL_SHIELD_LANGS
+    assert "m4" in se.LITERAL_SHIELD_LANGS
     in_string, in_comment = 'echo "TODO"\n', "dnl TODO\n"
-    assert _family_hits("m4", "planned_debt", in_string) >= 1  # the unshipped state
-    _register_heldback("m4", monkeypatch)
     assert _family_hits("m4", "planned_debt", in_string) == 0
     assert _family_hits("m4", "planned_debt", in_comment) >= 1
+    code = _PRISM.split_streams("n=${#var}; echo $# ${#}; AC_OUTPUT # note\n", "m4")["code_stream"]
+    assert "AC_OUTPUT" in code and "note" not in code
 
 
 def test_jcl_is_specced_trapped_and_shipped() -> None:
@@ -891,6 +892,7 @@ def test_batch2_code_that_looks_like_a_literal_still_counts(
 
 # lang -> {hole kind in `ls.HOLES` (or a feature name): (snippet, text inside it that must survive unchanged)}
 _HOLE_CASES: dict[str, dict[str, tuple[str, tuple[str, ...]]]] = {
+    "m4": {"m4sh": ('x="built $(date +%s) here"\nAC_OUTPUT\n', ("$(date +%s)",))},
     "shell": {
         "shell": (
             'echo "a $(date +%s) b ${X:-y} c `uname` d $((1 + 2)) e"\n',
@@ -1156,6 +1158,7 @@ _ENGINE_REST: dict[str, tuple[str, str, str]] = {
     "bms": ("planned_debt", "  DFHMDF POS=(1,1),INITIAL='TODO'\n", "* TODO\n"),
     "csd": ("planned_debt", " DEFINE FILE(A) GROUP(G) DESCRIPTION('TODO')\n", "* TODO\n"),
     "html": ("planned_debt", '<a title="TODO fix">x</a>\n', "<!-- TODO fix -->\n"),
+    "m4": ("io", 'echo "AC_OUTPUT"\n', "AC_OUTPUT\n"),
 }  # fmt: skip
 
 

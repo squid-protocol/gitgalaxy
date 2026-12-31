@@ -43,18 +43,16 @@ It is free for noncommercial use. A company can evaluate it free for 30 days, an
 ## Quickstart
 
 ```bash
-pip install gitgalaxy                              # zero install dependencies
-export GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER" # free tier, for noncommercial use
-gitgalaxy scan path/to/repo                        # six reports
-gitgalaxy scan path/to/repo --llm-only             # just the architecture brief, for you or your agent
+pip install gitgalaxy                    # zero install dependencies
+gitgalaxy scan path/to/repo              # six reports
+gitgalaxy scan path/to/repo --llm-only   # just the architecture brief, for you or your agent
 ```
 
-GitGalaxy needs Python 3.11 or newer. The free-tier key is for noncommercial use under the
-[PolyForm Noncommercial license](#license). It is the same string for everyone, with no signup. In PowerShell,
-set it with `$env:GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER"`. With the key, the scan prints a noncommercial-use notice
-to stderr and starts at once. Without a key the scan still runs, after a license notice and a 5-second wait. A company
-can use the same key for a free 30-day evaluation, and gets a commercial key from
-[joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
+GitGalaxy needs Python 3.11 or newer. It is free for noncommercial use under the
+[PolyForm Noncommercial license](#license), with no key and no signup. A company can evaluate it free for 30 days, and
+then gets a commercial key from [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io). Set that key as `GITGALAXY_LICENSE_KEY`, and
+the two-line license notice goes away. Versions up to v2.14.2 wait 5 seconds when no key is set. To skip the wait there,
+set the variable to `COMMUNITY_FREE_TIER`.
 
 The reports are written to the folder you run from. Start with the one ending in
 `_galaxy_llm.md`, the architecture brief. These lines are from the

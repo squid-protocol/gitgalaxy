@@ -20,7 +20,7 @@ a real gain because it happens to be invisible on the machine you ran it on.
 
 ## Measuring honestly
 
-1. `export GITGALAXY_LICENSE_KEY=COMMUNITY_FREE_TIER` — otherwise a license delay skews timings.
+1. `export GITGALAXY_LICENSE_KEY=COMMUNITY_FREE_TIER` — engines up to v2.14.2 otherwise wait 5 seconds, which skews timings.
 2. Drive the engine by importing `gitgalaxy.galaxyscope.main()` over `PYTHONPATH`, never the
    installed console script, which runs whatever is on `PATH`.
 3. **Alternate** the engines every round, never "all A then all B" — background drift aliases

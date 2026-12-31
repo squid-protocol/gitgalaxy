@@ -1,24 +1,10 @@
 import os
 from unittest.mock import mock_open, patch
 
-from gitgalaxy.licensing import _validate_offline_key, enforce_licensing_guard
+import pytest
 
-
-# ==============================================================================
-# TEST 1: THE PYTEST BYPASS (REMOVED)
-# ==============================================================================
-def test_licensing_pytest_bypass(monkeypatch, capsys):
-    """Proves the Pytest bypass was successfully removed and strict compliance is enforced."""
-    monkeypatch.setenv("PYTEST_CURRENT_TEST", "True")
-    monkeypatch.setenv("GITGALAXY_LICENSE_KEY", "COMMUNITY_FREE_TIER")
-
-    with patch("gitgalaxy.licensing.time.sleep") as mock_sleep:
-        enforce_licensing_guard()
-
-        # It should NO LONGER exit silently. It must print the compliance tripwire.
-        mock_sleep.assert_not_called()
-        captured = capsys.readouterr()
-        assert "LEGAL AUDIT TRIPWIRE" in captured.err
+from gitgalaxy import licensing
+from gitgalaxy.licensing import TERMS, _validate_offline_key, enforce_licensing_guard
 
 
 # ==============================================================================
@@ -42,10 +28,8 @@ def test_licensing_env_loader(mock_exists, monkeypatch):
         'QUOTED_VAR="clean_value"\n'
     )
 
-    # We must patch print/sleep to prevent the Community Tier warning from polluting stdout
     with patch("builtins.open", mock_open(read_data=mock_env_content)):
-        with patch("builtins.print"), patch("gitgalaxy.licensing.time.sleep"):
-            enforce_licensing_guard()
+        enforce_licensing_guard()
 
     assert os.environ.get("GITGALAXY_LICENSE_KEY") == "COMMUNITY_FREE_TIER"
     assert os.environ.get("EXISTING_VAR") == "keep_me"  # Protected!
@@ -53,21 +37,16 @@ def test_licensing_env_loader(mock_exists, monkeypatch):
 
 
 @patch("os.path.exists")
-def test_licensing_env_loader_exception(mock_exists, monkeypatch):
+def test_licensing_env_loader_exception(mock_exists, monkeypatch, capsys):
     """Proves OS permission errors on the .env file are swallowed gracefully."""
     monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
     monkeypatch.setattr(os, "environ", {})
     mock_exists.return_value = True
 
     # Force a permission error when opening the .env file
-    with (
-        patch("builtins.open", side_effect=PermissionError("Locked")),
-        patch("builtins.print"),
-        patch("gitgalaxy.licensing.time.sleep") as mock_sleep,
-    ):
-        # It should fail to read the file, drop to the MISSING trap, and sleep for 5 seconds
-        enforce_licensing_guard()
-        mock_sleep.assert_called_once_with(5.0)
+    with patch("builtins.open", side_effect=PermissionError("Locked")):
+        enforce_licensing_guard()  # it fails to read the file, and goes on as if there were no key
+    assert capsys.readouterr().err == TERMS + "\n"
 
 
 # ==============================================================================
@@ -127,71 +106,44 @@ def test_validate_key_cryptographic_authenticity(mock_pow):
 
 
 # ==============================================================================
-# TEST 4: THE 3-TIER FRICTION ROUTING (enforce_licensing_guard)
+# TEST 4: WHAT EACH KEY PRINTS (enforce_licensing_guard)
 # ==============================================================================
-def test_routing_community_tier(monkeypatch, capsys):
-    """Proves the Community tier logs the audit tripwire with NO sleep penalty."""
-    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
-    monkeypatch.setattr(os, "environ", {"GITGALAXY_LICENSE_KEY": "COMMUNITY_FREE_TIER"})
-
-    with patch("gitgalaxy.licensing.time.sleep") as mock_sleep:
-        enforce_licensing_guard()
-
-        mock_sleep.assert_not_called()
-        captured = capsys.readouterr()
-        assert "LEGAL AUDIT TRIPWIRE" in captured.err
+def _notice(monkeypatch, capsys, key, status=None):
+    monkeypatch.setattr(os, "environ", {} if key is None else {"GITGALAXY_LICENSE_KEY": key})
+    monkeypatch.setattr("os.path.exists", lambda _path: False)  # the developer's own ~/.config/gitgalaxy/.env
+    if status:
+        monkeypatch.setattr(licensing, "_validate_offline_key", lambda _key: status)
+    enforce_licensing_guard()
+    out, err = capsys.readouterr()
+    assert out == ""  # a report can be piped from stdout
+    return err
 
 
-@patch("gitgalaxy.licensing._validate_offline_key")
-def test_routing_valid_enterprise_tier(mock_validate, monkeypatch, capsys):
-    """Proves a valid enterprise key executes silently with NO sleep penalty."""
-    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
-    monkeypatch.setattr(os, "environ", {"GITGALAXY_LICENSE_KEY": "GG-VALID-KEY"})
-    mock_validate.return_value = "VALID"
-
-    with patch("gitgalaxy.licensing.time.sleep") as mock_sleep:
-        enforce_licensing_guard()
-
-        mock_sleep.assert_not_called()
-        captured = capsys.readouterr()
-        assert captured.err == ""
+@pytest.mark.parametrize("key", [None, "", "COMMUNITY_FREE_TIER"])
+def test_no_key_and_the_free_key_print_the_same_two_lines(monkeypatch, capsys, key):
+    assert _notice(monkeypatch, capsys, key) == TERMS + "\n"
+    assert TERMS.count("\n") == 1 and "free for 30 days" in TERMS
 
 
-@patch("gitgalaxy.licensing._validate_offline_key")
-def test_routing_forgery_hammer(mock_validate, monkeypatch, capsys):
-    """Proves forged keys trigger the maximum 10-second penalty, and that the
-    message no longer makes the false claim that an incident was "flagged"
-    somewhere -- this check is entirely local/offline and nothing persists."""
-    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
-    monkeypatch.setattr(os, "environ", {"GITGALAXY_LICENSE_KEY": "GG-FORGED-KEY"})
-    mock_validate.return_value = "FORGED"
-
-    with patch("gitgalaxy.licensing.time.sleep") as mock_sleep:
-        enforce_licensing_guard()
-
-        mock_sleep.assert_called_once_with(10.0)
-        captured = capsys.readouterr()
-        assert "LICENSE FORGERY DETECTED" in captured.err
-        assert "flagged" not in captured.err.lower()
+def test_a_valid_commercial_key_prints_nothing(monkeypatch, capsys):
+    assert _notice(monkeypatch, capsys, "GG-VALID-KEY", "VALID") == ""
 
 
-@patch("gitgalaxy.licensing._validate_offline_key")
-def test_routing_malformed_key(mock_validate, monkeypatch, capsys):
-    """Proves a malformed key (e.g. a copy-paste error) gets the lighter,
-    non-accusatory 5-second friction trap instead of the forgery hammer --
-    a fat-fingered paste isn't evidence of tampering."""
-    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
-    monkeypatch.setattr(os, "environ", {"GITGALAXY_LICENSE_KEY": "GG-TRUNCATED"})
-    mock_validate.return_value = "MALFORMED"
+def test_an_expired_key_gets_a_renewal_line(monkeypatch, capsys):
+    err = _notice(monkeypatch, capsys, "GG-OLD-KEY", "EXPIRED")
+    assert "has expired" in err and "joe@gitgalaxy.io" in err and err.count("\n") == 1
 
-    with patch("gitgalaxy.licensing.time.sleep") as mock_sleep:
-        enforce_licensing_guard()
 
-        mock_sleep.assert_called_once_with(5.0)
-        captured = capsys.readouterr()
-        assert "LICENSE KEY MALFORMED" in captured.err
-        assert "FORGERY" not in captured.err
-        assert "tampering" not in captured.err.lower()
+@pytest.mark.parametrize("status", ["MALFORMED", "FORGED"])
+def test_a_key_that_does_not_verify_is_not_an_accusation(monkeypatch, capsys, status):
+    err = _notice(monkeypatch, capsys, "GG-TRUNCATED", status)
+    assert "could not be verified" in err and TERMS in err
+    assert not any(word in err.lower() for word in ("forge", "tamper", "violation", "compliance"))
+
+
+def test_nothing_in_the_license_check_waits():
+    """The wait before a scan was removed (owner, 2026-12-31): no key state may bring it back."""
+    assert not hasattr(licensing, "time")
 
 
 # ==============================================================================

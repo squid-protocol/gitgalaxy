@@ -1,0 +1,11 @@
+{
+  "cases": {
+    "genapp-lgtestp4": {
+      "case": "0a603e9655044a4c",
+      "java": "09d2792a4d76f88a",
+      "shared": [],
+      "result": "PROVED (25 scenarios through runTask; 25 through the facade, 25 entered by a facade method; 1 not judged)",
+      "proved": "2026-12-31"
+    }
+  }
+}

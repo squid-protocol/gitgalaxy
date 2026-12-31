@@ -169,6 +169,7 @@
 /doxygen_header.html	tests/core_engine
 /empty.png	tests/security_auditing
 /encrypted.dat	tests/security_auditing
+/equivalence	tests/tools/test_java_target_proofs.py
 /estate	tests/cobol_mainframe
 /f*.py	tests/security_auditing
 /foo	tests/core_engine
@@ -182,6 +183,7 @@
 /inc	tests/cobol_mainframe
 /include	tests/cobol_mainframe,tests/tools/c_fptr_measure.py
 /java-21-openjdk-amd64	tests/tools/test_equivalence_env.py
+/java_targets	tests/tools/test_java_target_proofs.py
 /jcl	tests/cobol_mainframe,tests/tools/test_estate_size.py,tests/tools/test_job_class.py,tests/tools/test_s1_wired.py
 /jobs	tests/cobol_mainframe
 /lib	tests/cobol_mainframe,tests/core_engine
@@ -420,6 +422,8 @@ docs/encapsulation_rule_contract.md	gitgalaxy,tests/test_signal_contract_sheet.p
 docs/ex.py	tests/tools/test_doom_speedrun.py
 docs/examples/demo.c/	tests/core_engine
 docs/examples/demo.py	tests/tools/test_doom_speedrun.py
+docs/explorer.css/	tests/core_engine
+docs/explorer.js/	tests/core_engine
 docs/family_levels.md	tests/tools/test_structural_boundaries_brief_11122.py
 docs/family_oracle_readings.md	tests/tools/test_family_declaration_coverage_11125.py,tests/tools/test_family_oracle.py,tests/tools/test_family_oracle_readings.py
 docs/family_rosetta_consistency.md	tests/tools/test_family_rosetta_consistency.py
@@ -638,7 +642,7 @@ docs/wiki/cookbook/index.md	tests/core_engine
 docs/wiki/index.md	tests/core_engine
 docs/wiki/museum-of-code/alphafold_teardown.html	tests/core_engine
 docs/wrapper_aware_count_contract.md	gitgalaxy
-docs/x.md	tests/test_golden_db_snapshot.py,tests/tools/test_context_pack.py,tests/tools/test_crucible_release.py,tests/tools/test_generated_docs.py
+docs/x.md	tests/test_golden_db_snapshot.py,tests/tools/test_context_pack.py,tests/tools/test_crucible_release.py,tests/tools/test_generated_docs.py,tests/tools/test_java_target_proofs.py
 docs/x.py	tests/tools/test_post_merge_dispatch.py
 docs/x/y.md	tests/cobol_mainframe
 docs/zero_dependency_mode.md	gitgalaxy

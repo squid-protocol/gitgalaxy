@@ -1,0 +1,18 @@
+{
+  "cases": {
+    "genapp-lgicvs01": {
+      "case": "e18eab975d938286",
+      "java": "26658721edd11e5d",
+      "shared": [],
+      "result": "PROVED (9 scenarios through runTask; 9 through the facade, 9 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "genapp-lgicvs01-linked": {
+      "case": "07b0b384b986d5d3",
+      "java": "26658721edd11e5d",
+      "shared": [],
+      "result": "PROVED (9 scenarios through runTask; 9 through the facade, 0 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

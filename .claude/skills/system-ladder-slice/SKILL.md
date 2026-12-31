@@ -126,4 +126,6 @@ A cycle crosses both ways. Only GenApp and Example Health may use `"one_way": tr
 ship no batch job that reads online data. A DSNTIAD step names its tables in `leaves`.
 **S5, the all-Java cycle** (owner ruling 2026-12-24): `"java_chain": true` on the cycle, so each Java step reads what the Java step
 before wrote. The same `--write` run records it. A new cycle sets the key; a step kind it cannot carry is refused by name.
+A step that runs our own variant of the JCL carries `"authored": "<how it differs>"` and a job name the estate does not have
+(`CREASTMT-PADDED`): nothing at or after it is credited (`carddemo-job-s4-business-day`).
 Nothing in CI runs a cycle: when a step case's inputs change, re-run the cycles that use it (#11884 left one stale).

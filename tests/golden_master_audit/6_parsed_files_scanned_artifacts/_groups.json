@@ -12822,7 +12822,7 @@
       "Average Risk Exposures": {
         "API Exposure": "1.55%",
         "Cognitive Load Exposure": "26.81%",
-        "Commented Logic Exposure": "26.07%",
+        "Commented Logic Exposure": "27.57%",
         "Concurrency Exposure": "14.35%",
         "Documentation Exposure": "47.75%",
         "Error & Exception Exposure": "51.57%",

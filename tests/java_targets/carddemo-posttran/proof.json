@@ -1,8 +1,8 @@
 {
   "cases": {
     "carddemo-posttran": {
-      "case": "c98869aee404f8f4",
-      "java": "e3d36e623dcfe189",
+      "case": "b5bfd76e41396e01",
+      "java": "d8482b04c4ad85b4",
       "shared": [
         "carddemo-batch"
       ],
@@ -10,8 +10,8 @@
       "proved": "2026-12-31"
     },
     "carddemo-posttran-generated": {
-      "case": "a2a4cd4655d23f50",
-      "java": "e3d36e623dcfe189",
+      "case": "5db768630866d037",
+      "java": "d8482b04c4ad85b4",
       "shared": [
         "carddemo-batch"
       ],

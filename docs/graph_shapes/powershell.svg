@@ -24,9 +24,8 @@
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
 <text class="head" x="20" y="96">Calls: 279 shapes, 73,525 uses. Supported 80.3%, partly 0.0%, known gap 0.0%, untested 19.7%</text>
-<rect x="64.0" y="104.0" width="714.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 59,028 of 73,525 uses (80.3%), 26 shapes</title></rect>
+<rect x="64.0" y="104.0" width="714.3" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 59,043 of 73,525 uses (80.3%), 28 shapes</title></rect>
 <text class="seg" x="68.0" y="116.0">80.3%</text>
-<rect x="780.1" y="104.0" width="0.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 15 of 73,525 uses (0.0%), 2 shapes</title></rect>
 <rect x="780.3" y="104.0" width="173.7" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 14,482 of 73,525 uses (19.7%), 251 shapes</title></rect>
 <text class="small" x="784.3" y="116.0">19.7%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
@@ -122,7 +121,7 @@
 <rect x="933.7" y="236.1" width="9.2" height="45.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-loop+multiline: 34 uses in 1 repos (other-call-shape); Untested</title></rect>
 <rect x="944.9" y="236.4" width="9.2" height="45.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:module-qualified+assigned: 33 uses in 3 repos (other-call-shape); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
-<text class="small" x="64" y="298">Not drawn: 199 rarer shapes, 2.0% of uses (4 supported, 2 known gap, 193 untested).</text>
+<text class="small" x="64" y="298">Not drawn: 199 rarer shapes, 2.0% of uses (6 supported, 193 untested).</text>
 <text class="head" x="20" y="332">Imports: 57 shapes, 431 uses. Supported 76.3%, partly 0.0%, known gap 0.0%, untested 23.7%</text>
 <rect x="64.0" y="340.0" width="678.9" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 329 of 431 uses (76.3%), 16 shapes</title></rect>
 <text class="seg" x="68.0" y="352.0">76.3%</text>

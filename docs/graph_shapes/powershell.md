@@ -6,7 +6,7 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 279 | 73,525 | supported 80.3%, known gap 0.0%, untested 19.7% |
+| calls | 279 | 73,525 | supported 80.3%, untested 19.7% |
 | imports | 57 | 431 | supported 76.3%, untested 23.7% |
 
 ![powershell](powershell.svg)
@@ -14,16 +14,7 @@
 ## Next in the priority order
 
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+assigned`, `call:method+in-script-block`, `call:member-method+in-script-block` and 2 more) (8.4% of its calls, score 0.000)
-- calls: #10707: CALL-PS-036 (`call:base-ctor`) (<0.1% of its calls, score 0.000)
-- calls: #10714: CALL-PS-016 (`call:module-qualified+in-function`) (<0.1% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import-module+assigned+name`, `import:import-module+in-script-block+name`, `import:import-module+in-script-block+named-parameter+quoted+variable-prefix` and 2 more) (8.8% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:base-ctor` | 9 | 1 | Known gap | CALL-PS-036 |
-| `call:module-qualified+in-function` | 6 | 3 | Known gap | CALL-PS-016 |
 
 ## Most-written untested shapes (most repositories first)
 
@@ -50,6 +41,6 @@
 | `call:name+condition` | 68 | 10 | other-call-shape |
 | `call:method+in-string` | 35 | 10 | receiver-qualified-call |
 
-Catalog shapes not seen in the mined sources: 11.
+Catalog shapes not seen in the mined sources: 13.
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.

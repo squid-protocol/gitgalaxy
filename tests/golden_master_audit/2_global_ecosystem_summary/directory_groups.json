@@ -4492,20 +4492,20 @@
       "avg_exposures": {
         "api_exposure": 5.87,
         "churn": 0.0,
-        "cognitive_load": 40.62,
+        "cognitive_load": 41.74,
         "concurrency": 18.81,
         "dead_code": 10.83,
         "documentation": 72.34,
-        "safety_score": 53.42,
+        "safety_score": 55.58,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.39,
-        "state_flux": 86.93,
+        "state_flux": 87.52,
         "tech_debt": 67.61,
         "verification": 37.41
       },
       "file_count": 31,
-      "total_mass": 8383.24
+      "total_mass": 8801.24
     },
     "nix": {
       "avg_exposures": {

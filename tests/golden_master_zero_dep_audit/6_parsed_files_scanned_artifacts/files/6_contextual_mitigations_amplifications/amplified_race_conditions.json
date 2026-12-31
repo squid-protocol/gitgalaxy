@@ -170,7 +170,7 @@
       "nim/nim_stdlib/asyncfutures.nim": "2 instances",
       "nim/nim_stdlib/asynchttpserver.nim": "14 instances",
       "nim/nim_stdlib/asyncmacro.nim": "8 instances",
-      "nim/nim_stdlib/asyncnet.nim": "18 instances",
+      "nim/nim_stdlib/asyncnet.nim": "19 instances",
       "nim/nim_stdlib/asyncstreams.nim": "1 instances"
     },
     "objective-c/afnetworking": {

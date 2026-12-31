@@ -85,7 +85,7 @@ from gitgalaxy.core.python_outside_receivers import (
     multi_target_names,
     tuple_bindings,
 )
-from gitgalaxy.core.reachability_facts import stamp_reachability
+from gitgalaxy.core.reachability_facts import cpp_file_visible, stamp_reachability
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     DartIndex,
@@ -8536,6 +8536,8 @@ class StructuralExtractor:
             # #12198: a `#define`d assertion macro is the file's own helper. Added to the default rather than declared in
             # the language's `_scope_filters`, which would switch the rule to the stream that blanks `#define` bodies.
             filters["test"] += "+own_test_helper"
+        if seg_lang == "cpp" and "api" in filters:
+            filters["api"] += "+cpp_file_visible"  # #11125: appended for the same reason as above
         if seg_lang in ("python", "embedded_python") and "state_mutation" in filters:
             # #11125: python's first binding is a declaration, not a write; both dialects share the syntax
             filters["state_mutation"] += "+python_first_binding"
@@ -17269,6 +17271,8 @@ class StructuralExtractor:
             return [m for m in matches if not _KOTLIN_IMPORT_LINE.match(code, code.rfind("\n", 0, m.start()) + 1)]
         if filter_name == "kotlin_test_declared":
             return _kotlin_test_matches(code, matches)
+        if filter_name == "cpp_file_visible":
+            return cpp_file_visible(self._build_brace_safe_stream(code, seg_lang), matches)
         if filter_name == "own_test_helper":
             return _own_helper_test_matches(seg_lang, code, matches)
         if filter_name == "shell_test_framework":

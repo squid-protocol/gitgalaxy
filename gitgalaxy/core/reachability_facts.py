@@ -81,6 +81,8 @@ _CPP_TEMPLATE_ARGS = re.compile(r"<[^<>]*>")
 _CPP_CLASS_HEAD = re.compile(r"\b(class|struct|union)\b")
 _CPP_ANONYMOUS_NAMESPACE = re.compile(r"\bnamespace\s*$")
 _CPP_STATIC = re.compile(r"\bstatic\b")
+# The head of a function or lambda body: the `{` follows its parameter list (or capture list) and qualifiers.
+_CPP_BODY_HEAD = re.compile(r"(?:\)|(?<!\])\])(?:\s*(?:const|noexcept|override|final|mutable)\b)*\s*(?:->[^{};()]*)?$")
 
 _RUBY_LINE = re.compile(
     r"^([ \t]*)(?:(private|public|protected)[ \t]*$"
@@ -105,9 +107,10 @@ def _name_offset(code: str, func: dict[str, Any]) -> int | None:
     return found.start() if found else None
 
 
-def _cpp_hidden(safe: str, positions: list[int]) -> set[int]:
+def _cpp_hidden(safe: str, positions: list[int], local_classes: bool = False) -> set[int]:
     """The `positions` no other file can name: in an anonymous namespace, `static` at namespace scope, or in a
-    private section. One pass over the brace-safe text."""
+    private section. `local_classes` adds everything inside a function or lambda body. One pass over the brace-safe
+    text."""
     hidden: set[int] = set()
     # one frame per open brace: [kind, the section is private, its line starts at column 0]
     stack: list[list[Any]] = []
@@ -118,8 +121,10 @@ def _cpp_hidden(safe: str, positions: list[int]) -> set[int]:
     def settle(pos: int) -> None:
         head = safe[statement:pos]
         inner = stack[-1] if stack else ["", False, True]
-        if any(frame[0] == "anonymous" for frame in stack) or (
-            inner[1] if inner[0] == "class" else _CPP_STATIC.search(head)
+        if (
+            any(frame[0] == "anonymous" for frame in stack)
+            or (local_classes and any(frame[0] == "body" for frame in stack))
+            or (inner[1] if inner[0] == "class" else _CPP_STATIC.search(head))
         ):
             hidden.add(pos)
 
@@ -147,7 +152,7 @@ def _cpp_hidden(safe: str, positions: list[int]) -> set[int]:
             elif class_head:
                 stack.append(["class", class_head.group(1) == "class", flush])
             else:
-                stack.append(["", False, flush])
+                stack.append(["body" if _CPP_BODY_HEAD.search(head) else "", False, flush])
         elif text == "}" and stack:
             # `#if A` / `#else` branches that each open a brace share one closing brace. A `}` at column 0 closes
             # what a line at column 0 opened, so the frames left over inside it go too.
@@ -159,6 +164,16 @@ def _cpp_hidden(safe: str, positions: list[int]) -> set[int]:
     for pos in todo[at:]:
         settle(pos)
     return hidden
+
+
+def cpp_file_visible(safe: str, matches: list[Any]) -> list[Any]:
+    """#11125: drop the C++ `public:` labels of classes no other file can name (an anonymous namespace, or a class
+    local to a function). The export arms of the `api` rule state an export themselves and are kept."""
+    labels = [m.start() for m in matches if m.group(0) == "public:"]
+    if not labels:
+        return matches
+    hidden = _cpp_hidden(safe, labels, local_classes=True)
+    return [m for m in matches if m.start() not in hidden]
 
 
 def _ruby_public_methods(code: str) -> set[int]:

@@ -429,7 +429,7 @@ def _named_by_place(near: str, name: "re.Match[str]") -> Iterator[str]:
     if near[end : end + 1] == ">" and (hit := _AFTER_XML.match(near, end)):
         yield from filter(None, [_named(word, hit["value"], False)])
     if hit := _AFTER_PAIR.match(near, end):
-        yield from filter(None, [_named(word, hit["value"] or hit["plain"], not hit["value"])])
+        yield from filter(None, [_named(word, hit["value"] or hit.group("plain"), not hit["value"])])
     if hit := _AFTER_BLOCK.match(near, end):
         yield from filter(None, [_named(word, hit["value"], True)])
     if hit := _AFTER_CALL.match(near, end):

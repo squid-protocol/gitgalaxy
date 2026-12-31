@@ -85,7 +85,7 @@ def url_logins(text: str) -> Iterator[tuple[re.Match[str], str]]:
     if "://" not in text:
         return
     for match in _LOGIN.finditer(text):
-        user, password = match["user"], match["password"]
+        user, password = match.group("user"), match.group("password")
         if password is None:
             kinds = (str.isdigit, str.isupper, str.islower)
             dense = sum(any(map(kind, user)) for kind in kinds) >= (3 if len(user) < 16 else 2)
@@ -126,4 +126,4 @@ def redact_secrets(text: str) -> str:
 
 def has_url_password(values: Iterable[str]) -> bool:
     """Whether any address carries a written-out password. A user name alone or a variable is no leak."""
-    return any(match["password"] is not None for value in values for match, _ in url_logins(value))
+    return any(match.group("password") is not None for value in values for match, _ in url_logins(value))

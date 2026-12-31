@@ -130,6 +130,9 @@ XRAY_BYPASS_PATHS = [
     "gitgalaxy/core/aperture.py",
     "gitgalaxy/standards/language_standards/",
     "gitgalaxy/security/security_lens.py",
+    # long joined regular expressions of token formats read as an encoded payload, as in security_lens.py
+    "gitgalaxy/security/redaction.py",
+    "gitgalaxy/security/secret_text.py",
     "gitgalaxy/tools/network_auditing/full_api_network_map.py",
     "gitgalaxy/tools/cobol_to_cobol/cobol_schema_forge.py",
     "gitgalaxy/tools/cobol_to_cobol/cobol_compiler_forge.py",

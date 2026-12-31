@@ -6,7 +6,7 @@
 
 Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
-> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `7f81f728feda`. The 31 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
+> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `fdfc68197ff6`. The 31 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
 
 ## How to read this report
 
@@ -365,7 +365,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 ### src/base/cobol_src/BANKDATA.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, harness, oracle); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of cbsa-bankdata against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 86% (128/149 caught; 150 of 1968 mutants, seed 0); 4 of 21 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))

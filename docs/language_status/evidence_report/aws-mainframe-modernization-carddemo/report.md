@@ -6,7 +6,7 @@
 
 Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
-> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `7f81f728feda`. The 42 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
+> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `fdfc68197ff6`. The 42 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
 
 ## How to read this report
 
@@ -96,7 +96,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 | app/app-authorization-ims-db2-mq/cbl/COPAUS2C.cbl | L5* | 56/56 | 0 | carddemo-copaus2c | equal | 0 | not measured | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 66% | raw 66% (99/149 caught; 150 of 1089 mutants, seed 0); every survivor accounted for (50) (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | 1/3 |
 | app/app-authorization-ims-db2-mq/cbl/DBUNLDGS.CBL | L5* | 67/67 | 0 | carddemo-dbunldgs | equal | None | none | 14/14 (100.0%) | 18/18 (100.0%) | 18/18 (100.0%) | 51% | raw 51% (83/164 caught; 167 of 526 mutants, seed 0); every survivor accounted for (81) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh) | — |
 | app/app-authorization-ims-db2-mq/cbl/PAUDBLOD.CBL | L5* | 88/88 | 0 | carddemo-paudblod | equal | None | none | 16/16 (100.0%) | 33/34 (97.1%) | 33/33 (100.0%) | 60% | raw 60% (234/393 caught; 401 of 581 mutants, seed 0); every survivor accounted for (159) (recorded generator, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | — |
-| app/app-transaction-type-db2/cbl/COBTUPDT.cbl | L5* | 58/58 | 0 | carddemo-cobtupdt | equal | None | none | 9/9 (100.0%) | 17/20 (85.0%) | 17/16 (106.2%) | 80% | raw 80% (115/144 caught; 150 of 258 mutants, seed 0); every survivor accounted for (29) (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | — |
+| app/app-transaction-type-db2/cbl/COBTUPDT.cbl | L5* | 58/58 | 0 | carddemo-cobtupdt | equal | None | none | 9/9 (100.0%) | 17/20 (85.0%) | 17/17 (100.0%) | 80% | raw 80% (115/144 caught; 150 of 258 mutants, seed 0); every survivor accounted for (29) (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | — |
 | app/app-transaction-type-db2/cbl/COTRTLIC.cbl | L5* | 632/632 | 0 | carddemo-cotrtlic | equal | 71 | none | 59/59 (100.0%) | 218/230 (94.8%) | 218/218 (100.0%) | 75% | raw 75% (111/148 caught; 150 of 5140 mutants, seed 0); every survivor accounted for (37) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 5/6 |
 | app/app-transaction-type-db2/cbl/COTRTUPC.cbl | L5* | 436/436 | 0 | carddemo-cotrtupc | equal | 58 | none | 63/63 (100.0%) | 140/166 (84.3%) | 140/140 (100.0%) | 64% | raw 64% (95/149 caught; 150 of 3177 mutants, seed 0); every survivor accounted for (54) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 7/8 |
 | app/cbl/CBACT01C.cbl | L5* | 190/190 | 0 | carddemo-readacct | equal | 0 | not measured | 16/16 (100.0%) | 43/44 (97.7%) | 43/43 (100.0%) | 79% | raw 79% (102/129 caught; 132 of 963 mutants, seed 0); every survivor accounted for (27) (recorded generator, oracle differ from the tree; the port's bytes are checked by refresh) | — |
@@ -138,7 +138,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/app-authorization-ims-db2-mq/cbl/CBPAUP0C.cbl -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-cbpaup0c against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -325,7 +325,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/app-authorization-ims-db2-mq/cbl/PAUDBLOD.CBL -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-paudblod against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -344,7 +344,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/app-transaction-type-db2/cbl/COBTUPDT.cbl -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator, harness, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-cobtupdt against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** 
@@ -355,11 +355,10 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
   - evidence record: none (— scenarios in case.json)
 - **Executed equivalence** (carddemo-cobtupdt-generated, program, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (— scenarios in case.json)
-- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 9/9 (100.0%), branch outcomes 17/20 (85.0%) raw, 17/16 (106.2%) net of 4 stated infeasible; unrun paragraphs by name: not recorded
+- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 9/9 (100.0%), branch outcomes 17/20 (85.0%) raw, 17/17 (100.0%) net of 3 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing:** no EXEC CICS command
 - **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
   - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
-  - stated infeasible branch outcome (reviewed claim, family G): 0001-OPEN-FILES:84:false (IF) -- `IF WS-INF-STATUS = '00'` after `OPEN INPUT TR-RECORD` (83) is false only when the OPEN of INPFILE returns another file status. MNTTRDB2 STEP1 allocates INPFILE with a cataloged dataset the step reads (DISP=SHR); a DD that does not allocate fails the step in allocation, before COBTUPDT starts, so the program never sees status 35/37, and the case's INPFILE is an existing fixed 53-byte sequential file, which opens with '00'. A harness that omits the dataset tests the allocator, not this program, and IBM and GnuCOBOL answer differently there, so it is not stated as a scenario.
   - stated infeasible branch outcome (reviewed claim, family R): 10031-INSERT-DB:151:none (EVALUATE) -- `EVALUATE TRUE` at 151 has no WHEN OTHER and falls through only for a positive SQLCODE that no WHEN names (> 0). The arms are `= ZERO` (152) and `< 0` (154). Db2 answers a single-row statement with host variables only 0, a negative error or, for UPDATE and DELETE, +100 (Db2 SQL Reference, SQLCODE values: +100 is 'no row found'; INSERT ... VALUES raises no +100 and these statements carry no warning-class SQLCODE), so every answer lands in a WHEN. The proof's Db2 is the oracle: its SQLCODE is compared statement by statement (compare_sql) and none of the generated or hand-written runs returns another positive code.
   - stated infeasible branch outcome (reviewed claim, family R): 10032-UPDATE-DB:177:none (EVALUATE) -- `EVALUATE TRUE` at 177 has no WHEN OTHER and falls through only for a positive SQLCODE that is neither +100 nor negative. The arms are `= ZERO` (178), `= +100` (180) and `< 0` (185). Db2 answers a single-row statement with host variables only 0, a negative error or, for UPDATE and DELETE, +100 (Db2 SQL Reference, SQLCODE values: +100 is 'no row found'; INSERT ... VALUES raises no +100 and these statements carry no warning-class SQLCODE), so every answer lands in a WHEN. The proof's Db2 is the oracle: its SQLCODE is compared statement by statement (compare_sql) and none of the generated or hand-written runs returns another positive code.
   - stated infeasible branch outcome (reviewed claim, family R): 10033-DELETE-DB:207:none (EVALUATE) -- `EVALUATE TRUE` at 207 has no WHEN OTHER and falls through only for a positive SQLCODE that is neither +100 nor negative. The arms are `= ZERO` (208), `= +100` (210) and `< 0` (216). Db2 answers a single-row statement with host variables only 0, a negative error or, for UPDATE and DELETE, +100 (Db2 SQL Reference, SQLCODE values: +100 is 'no row found'; INSERT ... VALUES raises no +100 and these statements carry no warning-class SQLCODE), so every answer lands in a WHEN. The proof's Db2 is the oracle: its SQLCODE is compared statement by statement (compare_sql) and none of the generated or hand-written runs returns another positive code.
@@ -468,7 +467,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/cbl/CBACT01C.cbl -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `29ea6f01bb98` (translator, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-readacct against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -487,7 +486,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/cbl/CBACT02C.cbl -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-readcard against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -508,7 +507,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/cbl/CBACT03C.cbl -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-readxref against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -529,7 +528,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/cbl/CBACT04C.cbl -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `61c61f1660da` (translator, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-intcalc against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -550,7 +549,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/cbl/CBCUS01C.cbl -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-readcust against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -571,7 +570,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/cbl/CBSTM03A.CBL -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `c3b612bda8c5` (translator, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-cbstm03a against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -615,7 +614,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/cbl/CBTRN02C.cbl -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-posttran against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -636,7 +635,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/cbl/CBTRN03C.cbl -- L5*
 
-- **Stale level:** L5 is the last measurement, stale since `614cf30042a8` (translator, oracle); not yet re-checked
+- **Stale level:** L5 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-trnrpt against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -1280,7 +1279,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/cbl/CBTRN01C.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `339ed939776e` (translator, oracle); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of carddemo-dailyval against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 66% (87/131 caught; 133 of 992 mutants, seed 0); 1 of 44 survivors unaccounted (recorded generator, oracle, survivors differ from the tree; the port's bytes are checked by refresh))

@@ -41,9 +41,11 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT))  # before any gitgalaxy import: a shared venv may editable-install another checkout
 sys.path.insert(0, str(HERE / "doom_speedrun"))
+sys.path.insert(0, str(REPO_ROOT / "tests"))  # golden_movement
 
 import doom_scorer  # noqa: E402
 import doom_speedrun  # noqa: E402
+import golden_movement  # noqa: E402
 
 GOLDEN_DIR = REPO_ROOT / "tests" / "golden_doom_rosetta"
 SCAN_ENV = {"GITGALAXY_DISABLE_GIT_HISTORY": "1"}
@@ -206,9 +208,10 @@ def check_port(row, work, fetch=True):
     """Measure one port and diff it against its golden. Returns (report text or '', new golden)."""
     golden, _ = scan_and_build(row, work, fetch)
     old = read_golden(row["name"])
+    lines = diff_golden(old, golden) if old else ["new port"]
+    golden_movement.write(f"doom-{row['name']}", map(golden_movement.doom_key, lines))
     if old is None:
         return f"{row['name']}: no golden at {golden_path(row['name']).relative_to(REPO_ROOT)} (bless it)", golden
-    lines = diff_golden(old, golden)
     return (format_report(row["name"], lines) if lines else ""), golden
 
 

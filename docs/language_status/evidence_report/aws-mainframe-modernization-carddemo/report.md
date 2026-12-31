@@ -128,7 +128,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 | app/app-vsam-mq/cbl/COACCT01.cbl | L4* | 205/205 | 0 | carddemo-coacct01 | equal | 24 | none | 13/13 (100.0%) | 33/33 (100.0%) | 33/33 (100.0%) | 55% | raw 55% (87/158 caught; 162 of 1903 mutants, seed 0); 1 of 71 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 2/4 |
 | app/app-vsam-mq/cbl/CODATE01.cbl | L4* | 182/182 | 0 | carddemo-codate01 | equal | 22 | none | 13/13 (100.0%) | 28/28 (100.0%) | 28/28 (100.0%) | 56% (stale) | stale (case moved), last measured: raw 56% (70/125 caught; 126 of 1635 mutants, seed 0); 2 of 55 survivors unaccounted | 2/5 |
 | app/cbl/CBTRN01C.cbl | L4* | 216/216 | 0 | carddemo-dailyval | equal | 0 | stale | 18/18 (100.0%) | 65/66 (98.5%) | 65/65 (100.0%) | 66% | raw 66% (87/131 caught; 133 of 992 mutants, seed 0); 1 of 44 survivors unaccounted (recorded generator, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | — |
-| app/cbl/COACTUPC.cbl | L4* | 1415/1415 | 0 | carddemo-acctupdate | equal | 320 | none | 95/95 (100.0%) | 377/397 (95.0%) | 377/377 (100.0%) | 63% (stale) | stale (case moved), last measured: raw 63% (84/134 caught; 135 of 14088 mutants, seed 0); 18 of 50 survivors unaccounted | 7/11 |
+| app/cbl/COACTUPC.cbl | L4* | 1415/1415 | 0 | carddemo-acctupdate | equal | 321 | none | 95/95 (100.0%) | 377/397 (95.0%) | 377/377 (100.0%) | 63% (stale) | stale (case moved), last measured: raw 63% (84/134 caught; 135 of 14088 mutants, seed 0); 18 of 50 survivors unaccounted | 7/11 |
 | app/cbl/COACTVWC.cbl | L4* | 275/275 | 0 | carddemo-acctview | equal | 44 | stale | 32/32 (100.0%) | 61/69 (88.4%) | 61/61 (100.0%) | 65% (stale) | stale (case moved), last measured: raw 65% (96/147 caught; 150 of 3173 mutants, seed 0); 1 of 51 survivors unaccounted | 7/8 |
 | app/cbl/CSUTLDTC.cbl | L4* | 27/27 | 0 | carddemo-dateutil | equal | 1 | stale | 2/2 (100.0%) | 8/10 (80.0%) | 8/8 (100.0%) | 47% (stale) | stale (case moved), last measured: raw 47% (60/127 caught; 129 of 330 mutants, seed 0); 9 of 67 survivors unaccounted, 11 gap entries no run still measures (#11662: delete or re-triage them) | — |
 | app/cbl/CBEXPORT.cbl | L0 | 217/224 | 7 | — | — | — | — | not measured | not measured | not measured | — | not measured (no det_mutation/ entry) | — |
@@ -1299,15 +1299,15 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 
 ### app/cbl/COACTUPC.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `b53905369f5c` (translator, harness, oracle); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 320 scenarios of carddemo-acctupdate against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Executed equivalent** on the 321 scenarios of carddemo-acctupdate against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 63% (84/134 caught; 135 of 14088 mutants, seed 0); 18 of 50 survivors unaccounted)
 - **Translation:** 1415/1415 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.CURRENTDATA=YES [no effect; found at samples/proc/BLDCIDB2.prc:149]; db2.bind.ISOLATION=CS [no effect; found at samples/proc/BLDCIDB2.prc:148]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; db2.precompile.PARM=HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST [no effect; found at samples/proc/BLDCIDB2.prc:47]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; found at samples/proc/BUILDONL.prc:40]
 - **Executed equivalence** (carddemo-acctupdate, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (320 scenarios in case.json)
+  - evidence record: none (321 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 95/95 (100.0%), branch outcomes 377/397 (95.0%) raw, 377/377 (100.0%) net of 20 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 

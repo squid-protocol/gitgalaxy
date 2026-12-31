@@ -24,7 +24,7 @@
     },
     "TCATBALF": {
       "input": "@generate", "organization": "indexed", "reclen": 50, "keys": [{"offset": 0, "length": 17}],
-      "entity": "FdTranCatBalRecord",
+      "entity": "TranCatBalRecord",
       "generate": {"copybook": "app/cpy/CVTRA01Y.cpy", "record": "TRAN-CAT-BAL-RECORD", "records": 40, "seed": 3804,
                    "fields": {"TRANCAT-ACCT-ID": {"from": "XREFFILE.XREF-ACCT-ID"},
                               "TRANCAT-TYPE-CD": {"values": ["01", "02"]},
@@ -32,7 +32,7 @@
     },
     "DISCGRP": {
       "input": "@generate", "organization": "indexed", "reclen": 50, "keys": [{"offset": 0, "length": 16}],
-      "entity": "FdDiscgrpRec",
+      "entity": "DisGroupRecord",
       "generate": {"copybook": "app/cpy/CVTRA02Y.cpy", "record": "DIS-GROUP-RECORD", "records": 18, "seed": 3804,
                    "fields": {"DIS-ACCT-GROUP-ID": {"values": ["DEFAULT", "GRPA", "GRPB"], "every": 6},
                               "DIS-TRAN-TYPE-CD": {"values": ["01", "02"], "every": 3},

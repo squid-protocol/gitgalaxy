@@ -798,7 +798,7 @@ def find_secrets(text: str, language: str | None = None) -> Found:
     loose: set[str] = set()
     mainframe = language is None or language in _MAINFRAME_LANGUAGES
     found = list(_values(text, mainframe))
-    if not mainframe and _CONTROL_LANGUAGE.search(text):
+    if language == "" or (not mainframe and _CONTROL_LANGUAGE.search(text)):
         found.extend(on_the_mainframe(text))
     if mainframe and (language or _MAINFRAME_HINT.search(text)):
         found.extend(_mainframe_values(text, language))

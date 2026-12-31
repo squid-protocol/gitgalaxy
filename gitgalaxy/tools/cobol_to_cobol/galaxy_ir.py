@@ -5475,7 +5475,8 @@ class GalaxyIR:
         "DUMMY" (or DSN=NULLFILE), "TEMP" (a system-named temporary; its DISP is not recorded) or "SYSOUT", the last
         with `sysout` (the class as written, `*` the job's MSGCLASS, None when omitted) and `output_refs` (OUTPUT=
         as written, only when coded), or "UNCARRIED" (a concatenation member naming no dataset, e.g. `DD *` or PATH=, or an
-        in-stream override of a procedure DUMMY whose body is not kept; a kept one drops the DUMMY row, #10086).
+        in-stream override of a procedure DUMMY, SYSOUT or temporary whose body is not kept; a kept one drops a DUMMY or
+        SYSOUT row, #10086).
         A dataset DD has no `kind` key. The rows are job_flow's DD, DUMMY, TEMP, SYSOUT and UNCARRIED rows; a PROC call's override DD (`//PROCSTEP.DD` after the EXEC, #8886) replaces the
         procedure DD of that name for that procedure step (else is added), its `source` the job file."""
         resolved: dict[tuple[str, int], str] = {}
@@ -5644,17 +5645,26 @@ class GalaxyIR:
                             rows_ = [row(pf, job.name, st.step_name, ps.step_name, st.step_ordinal, r, values)
                                      for r in theirs.get(id(ps), [])]  # fmt: skip
                             proc_outputs(rows_, theirs.get(id(ps), []), rows if pf is f else pf.job_flow)
-                            # #10086: JCL Reference, DD DUMMY "Overriding a procedure DD statement": `*` / DATA on the
-                            # override nullifies DUMMY. An override reaches the first member of a concatenation only.
+                            # #10086: a `*` / DATA override nullifies the procedure DD's DUMMY (JCL Reference, DD DUMMY,
+                            # "Overriding a procedure DD statement") or SYSOUT (mutually exclusive: "the override
+                            # operation automatically nullifies the procedure parameter"), first member only. A body
+                            # not kept is refused by name, over a system-named temporary too.
                             for deck in decks:
-                                if (deck.step_name or "").upper() == (ps.step_name or "").upper():
-                                    dummy = next((i for i, x in enumerate(rows_) if x["dd"] == deck.dd_name), None)
-                                    if dummy is None or rows_[dummy].get("kind") != "DUMMY":
-                                        continue
-                                    if deck.kind == "INSTREAM":  # `job_sysin` lists the cards
-                                        del rows_[dummy]
-                                    else:  # DD_STAR: no body kept, so refused by name, never an empty data set
-                                        rows_[dummy] = {**rows_[dummy], "kind": "UNCARRIED", "line": deck.line}
+                                if (deck.step_name or "").upper() != (ps.step_name or "").upper():
+                                    continue
+                                pos = next((i for i, x in enumerate(rows_) if x["dd"] == deck.dd_name), None)
+                                if pos is None:
+                                    continue
+                                kind = rows_[pos].get("kind")
+                                if deck.kind == "INSTREAM" and kind in (
+                                    "DUMMY",
+                                    "SYSOUT",
+                                ):  # `job_sysin` lists the deck
+                                    del rows_[pos]
+                                elif deck.kind == "DD_STAR" and kind in ("DUMMY", "SYSOUT", "TEMP"):  # no body kept
+                                    gone = ("sysout", "output_refs", "output_unresolved", "intrdr")
+                                    refused = {k: v for k, v in rows_[pos].items() if k not in gone}
+                                    rows_[pos] = {**refused, "kind": "UNCARRIED", "line": deck.line}
                             out += overlaid(
                                 rows_,
                                 job_stream(

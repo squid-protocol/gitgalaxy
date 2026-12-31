@@ -1,7 +1,19 @@
 {
  "family": "pointers",
  "child_issue": 12212,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-31",
+  "by": "churn worker for #12212",
+  "groups": {
+   "address_of": "the address of a variable, member, element or routine is taken",
+   "dereference": "the storage a pointer names is read, written or called, member access through a pointer included",
+   "declaration": "a pointer, address constant or based item is declared in the language's own pointer syntax",
+   "raw_type": "a named unsafe pointer, address-sized integer or raw-handle type is used",
+   "access_api": "raw memory at an address is read, written or copied by a call or builtin",
+   "arithmetic": "an address is moved or two addresses are subtracted",
+   "conversion": "a value becomes a pointer or a pointer another value: pointer and integer, pinning, pointer cast"
+  }
+ },
  "rounds": [
   {
    "id": "pointers-hidden-2026-12-29-r2",
@@ -170,5 +182,1798 @@
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 32 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
- "cells": {}
+ "cells": {
+  "abap": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/index.htm"
+     ],
+     "forms": {
+      "address_of": [
+       "GET REFERENCE OF lv_x INTO lr_x.",
+       "lr_x = REF #( lv_x ).",
+       "ASSIGN lv_x TO <fs>."
+      ],
+      "dereference": [
+       "lv_y = lr_x->*.",
+       "<fs> = 1."
+      ],
+      "declaration": [
+       "DATA lr TYPE REF TO data.",
+       "FIELD-SYMBOLS <fs> TYPE any."
+      ],
+      "conversion": [
+       "lr_x ?= lr_data.",
+       "lr_t = CAST #( lr_o )."
+      ]
+     },
+     "not_applicable": {
+      "raw_type": "ABAP has no address-sized or raw handle type",
+      "access_api": "ABAP has no raw memory read or write by address",
+      "arithmetic": "ABAP references cannot be moved"
+     },
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "a REF TO an object class is an object reference; the rule counts REF TO, so this is an open question"
+     ]
+    }
+   }
+  },
+  "ada": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://ada-lang.io/docs/arm/AA-3/AA-3.10",
+      "https://ada-lang.io/docs/arm/AA-13/AA-13.7"
+     ],
+     "forms": {
+      "address_of": [
+       "P := X'Access;",
+       "P := X'Unchecked_Access;",
+       "A := X'Address;"
+      ],
+      "dereference": [
+       "V := P.all;"
+      ],
+      "declaration": [
+       "type Ptr is access Integer;",
+       "X : aliased access constant T;"
+      ],
+      "raw_type": [
+       "A : System.Address;",
+       "O : System.Storage_Elements.Integer_Address;"
+      ],
+      "access_api": [
+       "System.Address_To_Access_Conversions (T);"
+      ],
+      "arithmetic": [
+       "B := A + Storage_Offset (8);"
+      ],
+      "conversion": [
+       "N := To_Integer (A);",
+       "P := To_Pointer (A);"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "implicit dereference (P.Field) has no distinct syntax: not countable from text"
+     ]
+    }
+   }
+  },
+  "agc_assembly": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://www.ibiblio.org/apollo/assembly_language_manual.html"
+     ],
+     "forms": {
+      "address_of": [
+       "\t\tCADR\tTARGET",
+       "\t\tFCADR\tTABLE",
+       "\t\tECADR\tFLAGWRD"
+      ],
+      "dereference": [
+       "\t\tINDEX\tA"
+      ],
+      "declaration": [
+       "PTR\t\tERASE"
+      ],
+      "arithmetic": [
+       "\t\tINCR\tPTR"
+      ]
+     },
+     "not_applicable": {
+      "raw_type": "the assembler has no types",
+      "access_api": "storage is reached only through instructions",
+      "conversion": "no type conversions of addresses"
+     },
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "the rule counts *NAME operands; the manual's own reading of them is an open question"
+     ]
+    }
+   }
+  },
+  "assembly": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://www.felixcloutier.com/x86/lea",
+      "https://www.nasm.us/xdoc/2.16.03/html/nasmdoc3.html"
+     ],
+     "forms": {
+      "address_of": [
+       "lea rax, [rbx+8]",
+       "adr x0, label"
+      ],
+      "dereference": [
+       "mov eax, [rbx]",
+       "ldr x0, [x1]",
+       "mov eax, dword ptr [rbp-4]",
+       "movl (%rax), %ebx",
+       "lw t0, 0(a0)"
+      ],
+      "access_api": [
+       "rep movsb"
+      ],
+      "arithmetic": [
+       "mov eax, [rbx+rcx*4]"
+      ]
+     },
+     "not_applicable": {
+      "declaration": "assembly has no pointer declarations: a data directive holds a label's address",
+      "raw_type": "assembly has no types beyond operand sizes",
+      "conversion": "registers hold addresses and integers without conversion"
+     },
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "AT&T and RISC parenthesised operands are dereferences"
+     ]
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/pointer",
+      "https://en.cppreference.com/w/c/language/operator_member_access",
+      "https://en.cppreference.com/w/c/string/byte",
+      "https://en.cppreference.com/w/c/types/integer"
+     ],
+     "forms": {
+      "address_of": [
+       "p = &x;",
+       "f(&s.member);",
+       "p = &a[2];"
+      ],
+      "dereference": [
+       "v = *p;",
+       "p->next = q;",
+       "(*fp)(1);"
+      ],
+      "declaration": [
+       "int *p;",
+       "char **argv;",
+       "void (*handler)(int);"
+      ],
+      "raw_type": [
+       "uintptr_t a;",
+       "intptr_t b;"
+      ],
+      "access_api": [
+       "memcpy(dst, src, n);",
+       "memmove(dst, src, n);",
+       "memset(buf, 0, n);"
+      ],
+      "arithmetic": [
+       "*(p + 1) = 0;",
+       "n = end - (char *)start;",
+       "q = p + len;"
+      ],
+      "conversion": [
+       "u = (uint32_t *)addr;",
+       "a = (uintptr_t)p;"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "a mem* call on arrays is listed as raw access; whether it is a site beside its argument is an open question"
+     ]
+    }
+   }
+  },
+  "cobol": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://www.ibm.com/docs/en/cobol-zos/6.4",
+      "https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-address"
+     ],
+     "forms": {
+      "address_of": [
+       "SET WS-PTR TO ADDRESS OF LK-REC.",
+       "EXEC CICS ADDRESS EIB(WS-EIB) END-EXEC.",
+       "SET WS-ENTRY TO ENTRY 'SUBPGM'."
+      ],
+      "dereference": [
+       "SET ADDRESS OF LK-REC TO WS-PTR."
+      ],
+      "declaration": [
+       "01 WS-PTR USAGE POINTER.",
+       "05 WS-FP USAGE FUNCTION-POINTER.",
+       "05 WS-PP USAGE PROCEDURE-POINTER.",
+       "05 WS-P32 USAGE POINTER-32."
+      ],
+      "arithmetic": [
+       "SET WS-PTR UP BY 8.",
+       "SET WS-PTR DOWN BY LENGTH OF WS-REC."
+      ]
+     },
+     "not_applicable": {
+      "raw_type": "COBOL has no named address-sized integer type beyond the pointer USAGE clauses counted as declarations",
+      "access_api": "no statement or intrinsic reads storage at an address: a based LINKAGE item is addressed first (dereference)",
+      "conversion": "no pointer to integer conversion statement: a REDEFINES over a pointer is the explicit_casts exception"
+     },
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "REDEFINES is explicit_casts' and not safety_bypasses' (ruling 2026-12-29)",
+      "STRING / UNSTRING WITH POINTER is a character position, not an address",
+      "SET UP BY on an index-name is not an address"
+     ]
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/language/pointer",
+      "https://en.cppreference.com/w/cpp/language/operator_member_access",
+      "https://en.cppreference.com/w/cpp/memory",
+      "https://en.cppreference.com/w/cpp/language/reinterpret_cast"
+     ],
+     "forms": {
+      "address_of": [
+       "p = &x;",
+       "p = std::addressof(x);",
+       "cb = &Widget::run;"
+      ],
+      "dereference": [
+       "v = *p;",
+       "node->next = q;",
+       "obj->*pm = 1;",
+       "obj.*pm = 1;"
+      ],
+      "declaration": [
+       "int* p;",
+       "const char *name;",
+       "void (Widget::*fn)();"
+      ],
+      "raw_type": [
+       "uintptr_t a;",
+       "intptr_t b;",
+       "std::nullptr_t n;"
+      ],
+      "access_api": [
+       "std::memcpy(dst, src, n);",
+       "std::construct_at(p, 1);"
+      ],
+      "arithmetic": [
+       "q = p + n;",
+       "d = std::distance(first_ptr, last_ptr);",
+       "auto d = static_cast<std::ptrdiff_t>(b - a);"
+      ],
+      "conversion": [
+       "auto p = reinterpret_cast<std::uint8_t*>(addr);",
+       "Foo* r = static_cast<Foo*>(v);",
+       "p = std::bit_cast<char*>(q);",
+       "auto raw = smart.get();"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "a reference (T&) is not an address in the language's pointer syntax; open question",
+      "a smart-pointer type (std::unique_ptr) as a site is an open question"
+     ]
+    }
+   }
+  },
+  "crystal": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://crystal-lang.org/api/latest/Pointer.html",
+      "https://crystal-lang.org/reference/latest/syntax_and_semantics/c_bindings/"
+     ],
+     "forms": {
+      "address_of": [
+       "p = pointerof(x)",
+       "p = slice.to_unsafe"
+      ],
+      "dereference": [
+       "v = p.value",
+       "v = p[0]"
+      ],
+      "declaration": [
+       "fun f(x : UInt8*) : Int32",
+       "@buf : Pointer(UInt8)"
+      ],
+      "raw_type": [
+       "x = Pointer(Void).null",
+       "h : LibC::Handle"
+      ],
+      "access_api": [
+       "p.copy_from(src, n)",
+       "p.clear(n)",
+       "s = String.new(p, n)"
+      ],
+      "arithmetic": [
+       "q = p + 1"
+      ],
+      "conversion": [
+       "p = Pointer(UInt8).new(addr)",
+       "a = p.address",
+       "q = p.as(Int32*)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "Pointer.malloc is memory_alloc's"
+     ]
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/pointer-related-operators",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.intptr",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.marshal"
+     ],
+     "forms": {
+      "address_of": [
+       "int* p = &x;",
+       "var q = Unsafe.AsPointer(ref value);"
+      ],
+      "dereference": [
+       "var v = *p;",
+       "p->X = 1;",
+       "*p++ = 0;"
+      ],
+      "declaration": [
+       "byte* ptr;",
+       "delegate*<int, void> f;"
+      ],
+      "raw_type": [
+       "IntPtr handle;",
+       "UIntPtr size;",
+       "nint offset;",
+       "SafeFileHandle h;"
+      ],
+      "access_api": [
+       "Marshal.ReadInt32(h, 0);",
+       "Marshal.Copy(h, buffer, 0, n);",
+       "Unsafe.CopyBlock(dst, src, n);",
+       "NativeMemory.Fill(ptr, size, 0);"
+      ],
+      "arithmetic": [
+       "var next = IntPtr.Add(handle, 4);",
+       "var u = Unsafe.Add(ref start, i);"
+      ],
+      "conversion": [
+       "fixed (byte* p = data) { }",
+       "Span<int> s = stackalloc int[4];",
+       "var b = (byte*)handle;",
+       "var h = GCHandle.Alloc(o, GCHandleType.Pinned);",
+       "Marshal.GetFunctionPointerForDelegate(d);"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "ref / in / out parameters are managed references, not sites"
+     ]
+    }
+   }
+  },
+  "dart": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://api.dart.dev/dart-ffi/dart-ffi-library.html",
+      "https://dart.dev/interop/c-interop"
+     ],
+     "forms": {
+      "address_of": [
+       "final a = p.address;",
+       "final f = Pointer.fromFunction<C>(cb);"
+      ],
+      "dereference": [
+       "final v = p.value;",
+       "final s = p.ref;"
+      ],
+      "declaration": [
+       "Pointer<Int32> p;",
+       "external Pointer<Utf8> name;"
+      ],
+      "raw_type": [
+       "typedef F = NativeFunction<C>;",
+       "final class H extends Opaque {}",
+       "IntPtr x;"
+      ],
+      "access_api": [
+       "final l = p.asTypedList(n);",
+       "final s = p.toDartString();"
+      ],
+      "arithmetic": [
+       "final q = p.elementAt(1);",
+       "final q = p + 1;"
+      ],
+      "conversion": [
+       "final p = Pointer<Int8>.fromAddress(a);",
+       "final q = p.cast<Uint8>();"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site"
+     ]
+    }
+   }
+  },
+  "embedded_python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://docs.micropython.org/en/latest/library/uctypes.html",
+      "https://docs.micropython.org/en/latest/reference/speed_python.html",
+      "https://docs.micropython.org/en/latest/library/machine.html"
+     ],
+     "forms": {
+      "address_of": [
+       "a = uctypes.addressof(buf)"
+      ],
+      "dereference": [
+       "machine.mem32[0x40000000] = 1",
+       "v = p[0]"
+      ],
+      "declaration": [
+       "p = ptr8(buf)",
+       "p = ptr32(addr)"
+      ],
+      "raw_type": [
+       "s = uctypes.struct(addr, LAYOUT)"
+      ],
+      "access_api": [
+       "b = uctypes.bytearray_at(addr, 8)",
+       "b = uctypes.bytes_at(addr, 8)",
+       "v = machine.mem8[a]"
+      ],
+      "arithmetic": [
+       "v = mem32[BASE + 4]"
+      ],
+      "conversion": [
+       "p = ptr16(addr)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "the CPython ctypes forms of the python cell apply where the file imports ctypes"
+     ]
+    }
+   }
+  },
+  "fortran": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://fortran-lang.org/learn/",
+      "https://gcc.gnu.org/onlinedocs/gfortran/Interoperability-with-C.html"
+     ],
+     "forms": {
+      "address_of": [
+       "p => x",
+       "cp = c_loc(x)",
+       "fp = c_funloc(sub)"
+      ],
+      "declaration": [
+       "real, pointer :: p(:)",
+       "integer, target :: x"
+      ],
+      "raw_type": [
+       "type(c_ptr) :: h",
+       "type(c_funptr) :: f"
+      ],
+      "access_api": [
+       "call c_f_pointer(cp, fp, [n])",
+       "call c_f_procpointer(cf, pp)"
+      ],
+      "conversion": [
+       "p = transfer(cp, 0_c_intptr_t)"
+      ]
+     },
+     "not_applicable": {
+      "dereference": "a pointer is used like its target: no dereference syntax",
+      "arithmetic": "no address arithmetic in the standard"
+     },
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "whether the TARGET attribute is a site is an open question"
+     ]
+    }
+   }
+  },
+  "fsharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/byrefs",
+      "https://fsharp.github.io/fsharp-core-docs/reference/fsharp-nativeinterop-nativeptrmodule.html",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.marshal"
+     ],
+     "forms": {
+      "address_of": [
+       "let p = &&x",
+       "let p = NativePtr.ofNativeInt<int> h"
+      ],
+      "dereference": [
+       "let v = NativePtr.read p",
+       "let v = NativePtr.get p 1"
+      ],
+      "declaration": [
+       "let p : nativeptr<int> = NativePtr.nullPtr",
+       "let v : voidptr = h"
+      ],
+      "raw_type": [
+       "let h : nativeint = 0n",
+       "let u : unativeint = 0un",
+       "let h : IntPtr = x"
+      ],
+      "access_api": [
+       "Marshal.ReadInt32(h)",
+       "NativePtr.write p 1"
+      ],
+      "arithmetic": [
+       "let q = NativePtr.add p 1"
+      ],
+      "conversion": [
+       "let n = NativePtr.toNativeInt p",
+       "use p = fixed buffer"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "byref (&x) is a managed reference, not a site"
+     ]
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://go.dev/ref/spec",
+      "https://pkg.go.dev/unsafe",
+      "https://pkg.go.dev/reflect",
+      "https://pkg.go.dev/syscall"
+     ],
+     "forms": {
+      "address_of": [
+       "p := &x",
+       "s := &Server{}",
+       "a := v.UnsafeAddr()"
+      ],
+      "dereference": [
+       "v := *p",
+       "*count++"
+      ],
+      "declaration": [
+       "var p *int",
+       "m := map[string]*Node{}"
+      ],
+      "raw_type": [
+       "var u uintptr",
+       "var p unsafe.Pointer"
+      ],
+      "access_api": [
+       "b := unsafe.Slice(ptr, n)",
+       "s := unsafe.String(ptr, n)",
+       "d := unsafe.StringData(s)",
+       "d := unsafe.SliceData(b)"
+      ],
+      "arithmetic": [
+       "q := unsafe.Add(p, 8)",
+       "o := unsafe.Offsetof(s.f)"
+      ],
+      "conversion": [
+       "p := unsafe.Pointer(&x)",
+       "p := v.UnsafePointer()",
+       "n := v.Pointer()"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "p.f through a pointer has no distinct syntax in Go: not countable from text"
+     ]
+    }
+   }
+  },
+  "haskell": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://hackage.haskell.org/package/base/docs/Foreign-Ptr.html",
+      "https://hackage.haskell.org/package/base/docs/Foreign-Storable.html",
+      "https://hackage.haskell.org/package/base/docs/Foreign-ForeignPtr.html"
+     ],
+     "forms": {
+      "address_of": [
+       "with x $ \\p -> f p"
+      ],
+      "dereference": [
+       "v <- peek p",
+       "poke p 1"
+      ],
+      "declaration": [
+       "f :: Ptr CChar -> IO ()",
+       "g :: FunPtr (IO ()) -> IO ()"
+      ],
+      "raw_type": [
+       "fp :: ForeignPtr Word8",
+       "s :: StablePtr a",
+       "a :: Addr#"
+      ],
+      "access_api": [
+       "v <- peekByteOff p 4",
+       "pokeElemOff p 0 1",
+       "copyBytes dst src n",
+       "withForeignPtr fp $ \\p -> go p"
+      ],
+      "arithmetic": [
+       "let q = plusPtr p 4",
+       "let d = minusPtr a b"
+      ],
+      "conversion": [
+       "let q = castPtr p",
+       "let a = ptrToIntPtr p"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site"
+     ]
+    }
+   }
+  },
+  "hlasm": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://www.ibm.com/docs/en/hla-and-tf/1.6",
+      "https://www.ibm.com/docs/en/zos/3.1.0?topic=information-principles-operation",
+      "https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-address"
+     ],
+     "forms": {
+      "address_of": [
+       "         DC    A(TABLE)",
+       "         L     R1,=V(SUBPGM)",
+       "         LARL  R1,TABLE",
+       "         LA    R1,RECORD",
+       "         EXEC CICS ADDRESS EIB(R2)"
+      ],
+      "dereference": [
+       "         USING DSECT1,R3",
+       "         L     R2,0(,R1)"
+      ],
+      "declaration": [
+       "PTR      DS    A",
+       "PTR      DS    AD",
+       "         DC    AL3(ENTRY)"
+      ],
+      "access_api": [
+       "         MVC   0(8,R2),SRC",
+       "         MVCL  R2,R4"
+      ],
+      "arithmetic": [
+       "         LA    R3,4(,R3)",
+       "         AHI   R3,ENTLEN"
+      ],
+      "conversion": [
+       "         ICM   R1,B'0111',ADDR3"
+      ]
+     },
+     "not_applicable": {
+      "raw_type": "assembler has no types beyond the address constants counted as declarations"
+     },
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "whether LA, a base-register operand, USING and register bumps are sites is an open question: nearly every instruction addresses storage"
+     ]
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/foreign/package-summary.html",
+      "https://github.com/java-native-access/jna"
+     ],
+     "forms": {
+      "address_of": [
+       "long a = segment.address();",
+       "long a = buffer.address();"
+      ],
+      "dereference": [
+       "int v = segment.get(ValueLayout.JAVA_INT, 0);",
+       "int v = pointer.getInt(0);"
+      ],
+      "declaration": [
+       "MemorySegment seg;",
+       "Pointer p = null;"
+      ],
+      "raw_type": [
+       "AddressLayout layout;",
+       "PointerByReference ref = new PointerByReference();",
+       "var s = ValueLayout.ADDRESS;"
+      ],
+      "access_api": [
+       "long v = unsafe.getAddress(a);",
+       "UNSAFE.putAddress(a, v);",
+       "unsafe.copyMemory(src, dst, n);",
+       "MemorySegment.copy(src, 0, dst, 0, n);"
+      ],
+      "arithmetic": [
+       "MemorySegment s = segment.asSlice(8);",
+       "long off = unsafe.objectFieldOffset(f);"
+      ],
+      "conversion": [
+       "MemorySegment s = MemorySegment.ofAddress(a);",
+       "Pointer p = new Pointer(a);",
+       "var s = segment.reinterpret(16);"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "an object reference is not a pointer site"
+     ]
+    }
+   }
+  },
+  "julia": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://docs.julialang.org/en/v1/base/c/",
+      "https://docs.julialang.org/en/v1/manual/calling-c-and-fortran-code/"
+     ],
+     "forms": {
+      "address_of": [
+       "p = pointer(a)",
+       "p = pointer_from_objref(o)"
+      ],
+      "dereference": [
+       "v = unsafe_load(p)",
+       "unsafe_store!(p, v)"
+      ],
+      "declaration": [
+       "x::Ptr{UInt8}",
+       "s::Cstring"
+      ],
+      "raw_type": [
+       "w::Cwstring",
+       "r::Ref{Cint}"
+      ],
+      "access_api": [
+       "s = unsafe_string(p)",
+       "a = unsafe_wrap(Array, p, n)",
+       "unsafe_copyto!(dst, src, n)"
+      ],
+      "arithmetic": [
+       "q = p + 8"
+      ],
+      "conversion": [
+       "o = unsafe_pointer_to_objref(p)",
+       "q = convert(Ptr{Int8}, p)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "a Ref used only as a Julia mutable box is not a site"
+     ]
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://kotlinlang.org/docs/native-c-interop.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlinx.cinterop/",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/foreign/package-summary.html"
+     ],
+     "forms": {
+      "address_of": [
+       "val p = x.ptr",
+       "array.addressOf(0)",
+       "val p = bytes.refTo(0)"
+      ],
+      "dereference": [
+       "val v = p.pointed.value",
+       "val v = p[0]"
+      ],
+      "declaration": [
+       "var p: CPointer<ByteVar>? = null",
+       "val o: COpaquePointer? = null"
+      ],
+      "raw_type": [
+       "val s: MemorySegment",
+       "val n: NativePtr"
+      ],
+      "access_api": [
+       "val v = unsafe.getAddress(a)",
+       "memcpy(dst, src, n)",
+       "val b = p.readBytes(n)"
+      ],
+      "arithmetic": [
+       "val q = p.plus(1)",
+       "val off = p.rawValue + 8"
+      ],
+      "conversion": [
+       "val c = ref.asCPointer()",
+       "val h = StableRef.create(o).asCPointer()",
+       "val p = a.toCPointer<ByteVar>()",
+       "val f = staticCFunction(::cb)",
+       "val q = p.reinterpret<IntVar>()"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "`as` counts only when the target is a generic type or type parameter (ruling 2026-12-28)"
+     ]
+    }
+   }
+  },
+  "lua": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://luajit.org/ext_ffi_api.html",
+      "https://luajit.org/ext_ffi_semantics.html"
+     ],
+     "forms": {
+      "address_of": [
+       "local n = ffi.addressof(s)"
+      ],
+      "dereference": [
+       "local v = p[0]"
+      ],
+      "declaration": [
+       "local p = ffi.new(\"int *[1]\")",
+       "ffi.cdef[[ void *memcpy(void *d, const void *s, size_t n); ]]"
+      ],
+      "raw_type": [
+       "local t = ffi.typeof(\"void *\")"
+      ],
+      "access_api": [
+       "ffi.copy(dst, src, n)",
+       "ffi.fill(buf, n)",
+       "local s = ffi.string(p, n)"
+      ],
+      "arithmetic": [
+       "local q = p + 1"
+      ],
+      "conversion": [
+       "local c = ffi.cast(\"char*\", p)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "ffi.new of a non-pointer value type is memory_alloc's; whether the rule's ffi.new arm should need a star is an open question"
+     ]
+    }
+   }
+  },
+  "matlab": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://www.mathworks.com/help/matlab/ref/libpointer.html",
+      "https://www.mathworks.com/help/matlab/ref/calllib.html",
+      "https://www.mathworks.com/help/matlab/ref/handle-class.html"
+     ],
+     "forms": {
+      "address_of": [
+       "p = libpointer('doublePtr', x);"
+      ],
+      "dereference": [
+       "v = p.Value;"
+      ],
+      "declaration": [
+       "s = libstruct('rec', init);"
+      ],
+      "raw_type": [
+       "classdef Node < handle"
+      ],
+      "access_api": [
+       "calllib('lib', 'f', p);"
+      ],
+      "arithmetic": [
+       "q = p + 1;"
+      ],
+      "conversion": [
+       "setdatatype(p, 'uint8Ptr', 1, n);"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "a handle class has reference semantics, not an address; the rule counts it, so this is an open question"
+     ]
+    }
+   }
+  },
+  "nim": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://nim-lang.org/docs/manual.html",
+      "https://nim-lang.org/docs/system.html"
+     ],
+     "forms": {
+      "address_of": [
+       "let p = addr x",
+       "let p = unsafeAddr(x)"
+      ],
+      "dereference": [
+       "echo p[]"
+      ],
+      "declaration": [
+       "var p: ptr int",
+       "var s: cstring"
+      ],
+      "raw_type": [
+       "var p: pointer",
+       "var a: ptr UncheckedArray[byte]"
+      ],
+      "access_api": [
+       "copyMem(dst, src, n)",
+       "zeroMem(p, n)",
+       "moveMem(dst, src, n)"
+      ],
+      "arithmetic": [
+       "let q = cast[int](p) + 8"
+      ],
+      "conversion": [
+       "let q = cast[ptr byte](a)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "ref T is a traced reference; not a site"
+     ]
+    }
+   }
+  },
+  "objective-c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html",
+      "https://en.cppreference.com/w/c/language/pointer"
+     ],
+     "forms": {
+      "address_of": [
+       "[obj load:&error];",
+       "int *p = &x;"
+      ],
+      "dereference": [
+       "v = *p;",
+       "self->_ivar = 1;"
+      ],
+      "declaration": [
+       "NSString *name;",
+       "NSError **error;",
+       "char *p;"
+      ],
+      "raw_type": [
+       "void *ctx;",
+       "uintptr_t a;"
+      ],
+      "access_api": [
+       "memcpy(dst, src, n);",
+       "[data getBytes:buf length:n];"
+      ],
+      "arithmetic": [
+       "q = p + 1;"
+      ],
+      "conversion": [
+       "id o = (__bridge id)ctx;",
+       "CFStringRef s = (__bridge_retained CFStringRef)str;"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "whether every object declaration (NSString *s) is a site is an open question: the syntax is a pointer declaration"
+     ]
+    }
+   }
+  },
+  "ocaml": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://ocaml.org/p/ctypes/latest/doc/Ctypes/index.html"
+     ],
+     "forms": {
+      "address_of": [
+       "let p = Ctypes.addr s",
+       "let p = CArray.start a"
+      ],
+      "dereference": [
+       "let v = !@ p",
+       "p <-@ 1",
+       "let v = !@ (p |-> field)"
+      ],
+      "declaration": [
+       "let f = foreign \"f\" (ptr int @-> returning void)"
+      ],
+      "raw_type": [
+       "let t = Ctypes.ptr Ctypes.void",
+       "let o = ptr_opt char"
+      ],
+      "access_api": [
+       "let s = Ctypes.string_from_ptr p ~length:n"
+      ],
+      "arithmetic": [
+       "let q = p +@ 1",
+       "let q = p -@ 1",
+       "let d = Ctypes.ptr_diff a b"
+      ],
+      "conversion": [
+       "let v = to_voidp p",
+       "let q = from_voidp int v",
+       "let a = raw_address_of_ptr v"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "ref and ! are OCaml mutable cells, not pointers"
+     ]
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://www.php.net/manual/en/class.ffi.php",
+      "https://www.php.net/manual/en/class.ffi-cdata.php"
+     ],
+     "forms": {
+      "address_of": [
+       "$p = FFI::addr($x);",
+       "$p = $ffi->addr($x);"
+      ],
+      "dereference": [
+       "$v = $p->cdata;",
+       "$v = $p[0];"
+      ],
+      "declaration": [
+       "$t = FFI::type('int*');",
+       "$ffi = FFI::cdef('void *f(char *s);', 'lib.so');"
+      ],
+      "raw_type": [
+       "$v = $ffi->new('void*');"
+      ],
+      "access_api": [
+       "FFI::memcpy($dst, $src, $n);",
+       "$s = FFI::string($p, $n);",
+       "FFI::memset($buf, 0, $n);"
+      ],
+      "arithmetic": [
+       "$q = $p + 1;"
+      ],
+      "conversion": [
+       "$c = $ffi->cast('char*', $p);",
+       "$c = FFI::cast('uintptr_t', $p);"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "a PHP reference (&$x) is an alias, not an address: not a site"
+     ]
+    }
+   }
+  },
+  "pli": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://www.ibm.com/docs/en/pli-for-zos/6.1",
+      "https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-address"
+     ],
+     "forms": {
+      "address_of": [
+       "P = ADDR(X);",
+       "P = ADDRDATA(S);",
+       "E = ENTRYADDR(PROC);",
+       "EXEC CICS ADDRESS EIB(P);"
+      ],
+      "dereference": [
+       "Q->REC.LEN = 0;",
+       "V = P->B;"
+      ],
+      "declaration": [
+       "DCL P POINTER;",
+       "DCL P PTR;",
+       "DCL 1 REC BASED(P), 2 A CHAR(1);"
+      ],
+      "raw_type": [
+       "DCL H HANDLE NODE;",
+       "DCL P POINTER(64);"
+      ],
+      "access_api": [
+       "CALL PLIMOVE(Q, P, N);",
+       "CALL PLIFILL(P, 'x', N);",
+       "V = UNSPEC(P->X);"
+      ],
+      "arithmetic": [
+       "P = PTRADD(P, 4);",
+       "N = PTRDIFF(Q, P);",
+       "P = POINTERSUBTRACT(P, 4);"
+      ],
+      "conversion": [
+       "N = PTRVALUE(1000);",
+       "P = POINTERVALUE(N);",
+       "N = BINVALUE(P);"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "NULL() / SYSNULL() are null constants: not sites under the 2026-12-29 ruling"
+     ]
+    }
+   }
+  },
+  "powershell": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/api/system.intptr",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.marshal"
+     ],
+     "forms": {
+      "address_of": [
+       "$h.AddrOfPinnedObject()"
+      ],
+      "dereference": [
+       "$v = [System.Runtime.InteropServices.Marshal]::ReadInt32($p)"
+      ],
+      "declaration": [
+       "param([IntPtr]$Handle)"
+      ],
+      "raw_type": [
+       "[UIntPtr]$size = 0"
+      ],
+      "access_api": [
+       "[Marshal]::Copy($ptr, $buf, 0, $n)",
+       "[Marshal]::WriteByte($ptr, 0)",
+       "$s = [Marshal]::PtrToStringAuto($ptr)"
+      ],
+      "arithmetic": [
+       "$q = [IntPtr]::Add($p, 4)"
+      ],
+      "conversion": [
+       "$h = [GCHandle]::Alloc($b, 'Pinned')",
+       "$d = [Marshal]::GetDelegateForFunctionPointer($p, $t)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "[ref]$x passes a PowerShell reference object, not an address"
+     ]
+    }
+   }
+  },
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://docs.python.org/3/library/ctypes.html",
+      "https://cffi.readthedocs.io/en/stable/ref.html",
+      "https://numpy.org/doc/stable/reference/generated/numpy.ndarray.ctypes.html"
+     ],
+     "forms": {
+      "address_of": [
+       "p = ctypes.byref(x)",
+       "a = ctypes.addressof(buf)",
+       "p = ffi.addressof(s, 'x')"
+      ],
+      "dereference": [
+       "v = ptr.contents",
+       "v = p.contents.value"
+      ],
+      "declaration": [
+       "IntP = ctypes.POINTER(ctypes.c_int)",
+       "CB = CFUNCTYPE(None, c_int)"
+      ],
+      "raw_type": [
+       "f.restype = ctypes.c_void_p",
+       "f.argtypes = [c_char_p]"
+      ],
+      "access_api": [
+       "s = ctypes.string_at(addr, n)",
+       "ctypes.memmove(dst, src, n)",
+       "b = ffi.buffer(p, n)",
+       "x = T.from_address(a)"
+      ],
+      "conversion": [
+       "p = ctypes.cast(a, ctypes.c_void_p)",
+       "p = arr.ctypes.data_as(T)",
+       "p = ffi.from_buffer(data)",
+       "p = ffi.cast('int *', a)"
+      ]
+     },
+     "not_applicable": {
+      "arithmetic": "Python has no address arithmetic of its own: an offset is ordinary integer arithmetic on ctypes.addressof"
+     },
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "id(obj) is an identity, not an address use"
+     ]
+    }
+   }
+  },
+  "r": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://cran.r-project.org/doc/manuals/r-release/R-exts.html"
+     ],
+     "forms": {
+      "raw_type": [
+       "stopifnot(typeof(x) == \"externalptr\")"
+      ]
+     },
+     "not_applicable": {
+      "address_of": "R code cannot take an address",
+      "dereference": "R code cannot dereference an address",
+      "declaration": "R has no pointer declarations",
+      "access_api": "raw memory is reached only in C code called through .Call",
+      "arithmetic": "no address arithmetic in R",
+      "conversion": "no conversion to or from a pointer in R code"
+     },
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site"
+     ]
+    }
+   }
+  },
+  "rexx": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://www.ibm.com/docs/en/zos/3.1.0?topic=functions-storage",
+      "https://www.ibm.com/docs/en/zos/3.1.0?topic=zos-tsoe-rexx-reference"
+     ],
+     "forms": {
+      "dereference": [
+       "ascb = STORAGE(224,4)"
+      ],
+      "access_api": [
+       "cvt = C2X(STORAGE(10,4))",
+       "CALL STORAGE addr,,'00'x"
+      ],
+      "arithmetic": [
+       "v = STORAGE(D2X(C2D(cvt)+340),4)"
+      ]
+     },
+     "not_applicable": {
+      "address_of": "REXX has no address-of: an address is a hex string read from a control block",
+      "declaration": "REXX has no declarations",
+      "raw_type": "REXX has no types",
+      "conversion": "an address is text converted by C2D / D2X, which are explicit_casts' conversions"
+     },
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "the ADDRESS instruction names a command environment, not storage"
+     ]
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://github.com/ruby/fiddle",
+      "https://www.rubydoc.info/gems/ffi/FFI/Pointer",
+      "https://github.com/ffi/ffi/wiki/Pointers"
+     ],
+     "forms": {
+      "address_of": [
+       "a = ptr.address",
+       "p = Fiddle::Pointer[str]",
+       "r = ptr.ref"
+      ],
+      "dereference": [
+       "v = ptr.ptr",
+       "v = out.read_pointer"
+      ],
+      "declaration": [
+       "attach_function :f, [:pointer], :int",
+       "layout :data, :pointer"
+      ],
+      "raw_type": [
+       "x = Fiddle::TYPE_VOIDP",
+       "f = Fiddle::Function.new(sym, args, ret)",
+       "p = FFI::MemoryPointer.new(:int)"
+      ],
+      "access_api": [
+       "n = ptr.read_int",
+       "ptr.put_bytes(0, data)",
+       "s = ptr.read_string(n)",
+       "ptr.write_array_of_pointer(list)"
+      ],
+      "arithmetic": [
+       "q = ptr + 4",
+       "q = ptr.slice(4, 8)"
+      ],
+      "conversion": [
+       "p = FFI::Pointer.new(addr)",
+       "p = Fiddle::Pointer.to_ptr(str)",
+       "o = Fiddle.dlunwrap(a)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "a symbol :pointer outside an FFI signature is not a site"
+     ]
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://doc.rust-lang.org/reference/types/pointer.html",
+      "https://doc.rust-lang.org/std/ptr/index.html",
+      "https://doc.rust-lang.org/std/primitive.pointer.html",
+      "https://doc.rust-lang.org/std/ptr/struct.NonNull.html"
+     ],
+     "forms": {
+      "address_of": [
+       "let p = addr_of!(s.f);",
+       "let p = &raw const x;",
+       "let p = buf.as_ptr();",
+       "let p = std::ptr::from_ref(&x);"
+      ],
+      "dereference": [
+       "let v = *ptr;",
+       "unsafe { *self.head_ptr = v };",
+       "let r = unsafe { p.as_ref() };"
+      ],
+      "declaration": [
+       "let p: *const u8;",
+       "fn f(out: *mut i32) {}"
+      ],
+      "raw_type": [
+       "let n: NonNull<u8>;",
+       "let p: AtomicPtr<Node>;",
+       "use std::ptr::NonNull;"
+      ],
+      "access_api": [
+       "ptr::write(dst, v);",
+       "ptr::copy_nonoverlapping(src, dst, n);",
+       "let v = p.read_volatile();",
+       "let s = slice::from_raw_parts(p, n);"
+      ],
+      "arithmetic": [
+       "let q = p.add(1);",
+       "let q = p.wrapping_offset(-1);",
+       "let d = a.offset_from(b);"
+      ],
+      "conversion": [
+       "let raw = Box::into_raw(b);",
+       "let s = CString::from_raw(p);",
+       "let q = p.cast::<u8>();",
+       "let a = p as usize;",
+       "let a = p.addr();"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "a safe borrow (&x, &mut x) is a reference, not a raw address: not a site; open question only for contrast with C's &x"
+     ]
+    }
+   }
+  },
+  "scala": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://scala-native.org/en/stable/user/interop.html"
+     ],
+     "forms": {
+      "address_of": [
+       "val p = stackalloc[Int]()",
+       "val f = CFuncPtr1.fromScalaFunction(cb)",
+       "val p = x.atRawPointer"
+      ],
+      "dereference": [
+       "val v = !ptr",
+       "val v = ptr._1",
+       "ptr(0) = 1"
+      ],
+      "declaration": [
+       "def f(p: Ptr[Byte]): Unit"
+      ],
+      "raw_type": [
+       "val s: CString = c\"x\"",
+       "val v: CVoidPtr = null"
+      ],
+      "access_api": [
+       "memcpy(dst, src, n)",
+       "val s = fromCString(p)"
+      ],
+      "arithmetic": [
+       "val q = ptr + 1"
+      ],
+      "conversion": [
+       "val q = p.asInstanceOf[Ptr[Int]]",
+       "val c = toCString(s)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site"
+     ]
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://developer.apple.com/documentation/swift/unsafepointer",
+      "https://developer.apple.com/documentation/swift/unsaferawpointer",
+      "https://developer.apple.com/documentation/swift/manual-memory-management",
+      "https://developer.apple.com/documentation/swift/unmanaged"
+     ],
+     "forms": {
+      "address_of": [
+       "withUnsafePointer(to: &x) { p in }",
+       "let p = buf.baseAddress",
+       "let p = UnsafeMutablePointer(&value)"
+      ],
+      "dereference": [
+       "let v = p.pointee",
+       "let v = p[0]"
+      ],
+      "declaration": [
+       "var p: UnsafeMutablePointer<Int>?",
+       "let raw: UnsafeRawPointer"
+      ],
+      "raw_type": [
+       "let o: OpaquePointer",
+       "let u: Unmanaged<Foo>",
+       "let b: UnsafeBufferPointer<UInt8>"
+      ],
+      "access_api": [
+       "p.initialize(to: 0)",
+       "let v = raw.load(as: Int.self)",
+       "raw.storeBytes(of: x, as: Int.self)",
+       "s.withCString { c in }",
+       "data.withUnsafeBytes { b in }"
+      ],
+      "arithmetic": [
+       "let q = p.advanced(by: 1)",
+       "let q = p.successor()"
+      ],
+      "conversion": [
+       "let q = raw.bindMemory(to: Int.self, capacity: n)",
+       "let q = raw.assumingMemoryBound(to: Int.self)",
+       "p.withMemoryRebound(to: UInt8.self, capacity: n) { b in }",
+       "let a = Int(bitPattern: p)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "an inout argument (&x) to an ordinary Swift parameter is not a site"
+     ]
+    }
+   }
+  },
+  "yacc": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://www.gnu.org/software/bison/manual/bison.html",
+      "https://en.cppreference.com/w/c/language/pointer"
+     ],
+     "forms": {
+      "address_of": [
+       "p = &yylval;"
+      ],
+      "dereference": [
+       "node->left = $1;",
+       "v = *p;"
+      ],
+      "declaration": [
+       "char *str;",
+       "int **table;"
+      ],
+      "raw_type": [
+       "uintptr_t a;"
+      ],
+      "access_api": [
+       "memcpy(dst, src, n);"
+      ],
+      "arithmetic": [
+       "q = yytext + 1;"
+      ],
+      "conversion": [
+       "$$ = (Node *)p;"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site",
+      "actions and prologue code are C; a grammar symbol or a quoted '*' or '&' token is not a site"
+     ]
+    }
+   }
+  },
+  "zig": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12212",
+     "authority": [
+      "https://ziglang.org/documentation/master/",
+      "https://ziglang.org/documentation/master/std/"
+     ],
+     "forms": {
+      "address_of": [
+       "const p = &x;"
+      ],
+      "dereference": [
+       "const v = p.*;"
+      ],
+      "declaration": [
+       "var p: *u8 = undefined;",
+       "var m: [*]u8 = undefined;",
+       "var z: [*:0]const u8 = undefined;",
+       "var c: [*c]u8 = undefined;"
+      ],
+      "raw_type": [
+       "var a: usize = @intFromPtr(p);",
+       "var o: ?*anyopaque = null;"
+      ],
+      "access_api": [
+       "@memcpy(dst, src);",
+       "@memset(buf, 0);",
+       "const v = @atomicLoad(u32, p, .seq_cst);"
+      ],
+      "arithmetic": [
+       "const q = p + 1;"
+      ],
+      "conversion": [
+       "const q: *u32 = @ptrFromInt(a);",
+       "const q = @ptrCast(p);",
+       "const q = @alignCast(p);",
+       "const q = @fieldParentPtr(\"node\", n);"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a null-pointer constant or a null test is not a site (ruling 2026-12-29)",
+      "a reinterpretation is a site here and also explicit_casts' (ruling 2026-12-28)",
+      "an allocator call is memory_alloc's and a release is cleanup's; the pointer declaration or dereference beside it is still a site",
+      "a name that only contains 'ptr' or 'pointer' is not a site"
+     ]
+    }
+   }
+  }
+ }
 }

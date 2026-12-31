@@ -526,7 +526,7 @@
    "before": "Cobol.move(\"s\", f7_CA_TRAIL.ref(1, Integer.valueOf(1)), CS);",
    "after": "Cobol.move(\"s\", f7_CA_TRAIL.ref(1, Integer.valueOf(2)), CS);",
    "verdict": "harness-gap",
-   "reason": "The mutant moves the 's' of CA-TRAIL(1:1) to a 2-byte slice (writes a blank into trail(2:1)); the later x/n/h write hides it except on the abended path of mode Q with no queue, where the COMMAREA bytes are not compared (a LINK of 23 bytes shows the oracle keeps them and the port does not, port-differs, reported rather than added).",
+   "reason": "The mutant moves the 's' of CA-TRAIL(1:1) to a 2-byte slice (writes a blank into trail(2:1)); the later x/n/h write hides it except on the path where the abend ends the task (mode Q with no queue). The port copies the COMMAREA back only on RETURN (caBack), so comparing the area there reports the unmutated port (a 23-byte LINK was recorded port-differs): a translator change comes first. A recovered abend is compared (#11664).",
    "tried": [
     "count-max",
     "count-neg",
@@ -656,46 +656,6 @@
    ]
   },
   {
-   "id": "71f74902ce",
-   "op": "CON",
-   "line": 268,
-   "before": "Cobol.move(\"h\", f7_CA_TRAIL.ref(2, Integer.valueOf(1)), CS);",
-   "after": "Cobol.move(\"h\", f7_CA_TRAIL.ref(3, Integer.valueOf(1)), CS);",
-   "verdict": "harness-gap",
-   "reason": "The mutant writes 'h' at trail(3:1) instead of trail(2:1) before EXEC CICS ABEND in mode A; the handler overwrites byte 3 and the difference is only in bytes of the COMMAREA, which the harness drops when the task has an ABEND event (equivalence_cics_compare.linked_result).",
-   "tried": [
-    "count-max",
-    "count-neg",
-    "lb-hex-21",
-    "lb-hex-a-short",
-    "lower-q",
-    "n-empty-item",
-    "n-long-item",
-    "nocommarea",
-    "q-empty-item"
-   ]
-  },
-  {
-   "id": "21093fb932",
-   "op": "NEG",
-   "line": 272,
-   "before": "if (true) return GOTO | paragraph(exit4);",
-   "after": "if (!(true)) return GOTO | paragraph(exit4);",
-   "verdict": "harness-gap",
-   "reason": "The mutant skips the transfer to the HANDLE ABEND label after the ABEND, so CA-RESULT is not set from the abend code; the difference is only in COMMAREA bytes, which the harness drops when the task has an ABEND event.",
-   "tried": [
-    "count-max",
-    "count-neg",
-    "lb-hex-21",
-    "lb-hex-a-short",
-    "lower-q",
-    "n-empty-item",
-    "n-long-item",
-    "nocommarea",
-    "q-empty-item"
-   ]
-  },
-  {
    "id": "875e773b92",
    "op": "LIT",
    "line": 274,
@@ -703,26 +663,6 @@
    "after": "Cobol.move(\"X\", f7_CA_TRAIL.ref(3, Integer.valueOf(1)), CS);",
    "verdict": "unreachable",
    "reason": "The MOVE 'x' TO CA-TRAIL(3:1) in mode A follows EXEC CICS ABEND, which never returns (`if (true) return GOTO | ...`), so no input runs the changed literal.",
-   "tried": [
-    "count-max",
-    "count-neg",
-    "lb-hex-21",
-    "lb-hex-a-short",
-    "lower-q",
-    "n-empty-item",
-    "n-long-item",
-    "nocommarea",
-    "q-empty-item"
-   ]
-  },
-  {
-   "id": "0628907df3",
-   "op": "DEL",
-   "line": 307,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "harness-gap",
-   "reason": "The mutant skips the COMMAREA copy-back inside SUB-ABEND's RETURN; the fallback in runTask has the same effect only when the task has not ended, so the caller's COMMAREA differs, but the harness drops the final COMMAREA when the task has an ABEND event.",
    "tried": [
     "count-max",
     "count-neg",

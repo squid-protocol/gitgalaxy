@@ -896,7 +896,7 @@
    "before": "caBack = ca::toCaller;",
    "after": "/* caBack = ca::toCaller; */",
    "verdict": "harness-gap",
-   "reason": "the typed COMMAREA (DTO) in/out path alters the DTO the caller holds (a short value is written back padded); typed-commarea runs on Java and facade compared equal because the harness reads no caller DTO after a RETURN with no COMMAREA; the linked sibling case's scenarios did not observe it either",
+   "reason": "CABLL never references DFHCOMMAREA, so the deleted copy-back only re-writes the entry's own area into the Java caller's object (a short value comes back space padded). plain_entry scenarios do compare that object (#9630), and both attacks ('A' and 'LNK1') survived: trailing spaces are the same PIC X(4) value. No COBOL behaviour is left to compare; only the Java object's padding moves.",
    "tried": [
     "commarea-entry",
     "dto-entry-text",
@@ -915,7 +915,9 @@
     "try-hex-2",
     "typed-commarea-abcd",
     "typed-commarea-short",
-    "writeq-expired"
+    "writeq-expired",
+    "plain-entry-full",
+    "plain-entry-short"
    ]
   },
   {

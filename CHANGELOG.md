@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Changed: the time-blindness grade and the clock card are hidden.** v2.14.0 showed both in the audit JSON and the AI brief before they had been checked against repositories whose behaviour is known. Do not rely on them in v2.14.0 output. Each returns when it passes that test (#11526). The databases still hold the columns, unvalidated.
+
 ## v2.14.0 (2026-12-30)
 
 Rescan before you compare with v2.13.0: function, class and signal counts and archetype labels all moved. The [release page](https://github.com/squid-protocol/gitgalaxy/releases/tag/v2.14.0) lists the count changes by language, with the measurements and their limits.

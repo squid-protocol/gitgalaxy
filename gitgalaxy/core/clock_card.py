@@ -33,6 +33,11 @@ from typing import Any
 from gitgalaxy.core.dispatch_role import DELEGATION_CAVEAT
 from gitgalaxy.core.path_roles import is_non_production_path
 
+# The clock card and the time-blindness grade stay out of the audit JSON and the AI brief until each passes the
+# separation test (#11526). The databases still store both, marked unvalidated. Each has its own switch: one can pass alone.
+SHOW_CLOCK_CARD = False
+SHOW_TIME_BLINDNESS_GRADE = False
+
 SHAPE_NAMES: tuple[str, ...] = ("linear", "reactive", "queued", "clockwork", "preemptive")
 
 RUNG_TIME_BLIND = "time-blind"

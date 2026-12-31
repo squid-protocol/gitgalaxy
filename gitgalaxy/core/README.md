@@ -123,12 +123,16 @@ Properties worth knowing before extending either:
 **Role:** Measures whether a deadline-bearing parameter (`context.Context`, `timeout`, `deadline`, `CancellationToken`, `AbortSignal`, `Duration`, `Instant`, CICS `USING`/`INTERVAL`, or AGC Waitlist delay) travels down the resolved function call graph from each production entry point and computes the propagation frontier depth (`carried`, `partial`, `dropped`, `absent`, `re-created`, with `unknown_beyond_external` / `unknown_ambiguous` / `unknown_in_callee` boundary reporting). A deadline that a function sets on a connection, builds into an object or enforces with its own clock counts as used (#12431). Languages it cannot read are listed as `unsupported_languages`. Covers Go, Python, Java, C#, JavaScript, TypeScript, Rust, Kotlin, COBOL, PL/I, HLASM, and AGC Assembly, and feeds the time-blindness grade (#11524). Contract: `docs/deadline_propagation_contract.md`.
 
 ### 5h. `time_blindness.py` (Time-Blindness Grade, #11524)
+**Status:** hidden from the audit JSON and the AI brief until it passes the separation test (#11526); stored in the databases, unvalidated.
+
 **Role:** Grades temporal exposure without temporal control per file and per repo (`unexposed`, `blind`, `blind (runtime defaults unread)`, `edge-aware`, `partial`, `bounded`) by joining IO/IPC/concurrency/queue exposure against scarcity bounds (#11519), temporal verbs (#11521), deadline propagation (#11523), and a named list of recognised default-deadline runtimes (`RECOGNIZED_DEFAULT_DEADLINE_RUNTIMES`, reusing `dispatch_role.py` #11520 and file imports). Explicitly an architectural description, never a risk or quality score. `channels_not_run` in the repo summary names each exposed language that a control channel cannot read (#12436), so that `blind` is not taken for a result there.
 
 ### 5h-1. `path_roles.py` (Test and Production Paths, #12437)
 **Role:** Says from its path alone whether a file is a test (`is_test_path`) or outside production code (`is_non_production_path`: also examples, benchmarks, docs, fixtures), by each ecosystem's convention: Gradle source sets, test modules, `FooTest.java`, `foo_test.cc`, `foo_spec.rb`. The dispatch role, deadline, time-blindness and clock-card channels share it. The import and call resolvers and the import policy gate keep their own rules.
 
 ### 5h. `clock_card.py` (The Clock Card — Per-Repo Temporal Profile, #11525)
+**Status:** hidden from the audit JSON and the AI brief until it passes the separation test (#11526); stored in the databases, unvalidated.
+
 **Role:** Synthesizes all time-management channels (#11519 scarcity bounds, #11520 guest/host dispatch role, #11521 temporal verbs, #11522 yield topology, #11523 deadline propagation, and #11524 time-blindness grade when present) into one ratio-based per-repo profile: rung (`time-blind` / `time-aware` / `time-arbitrating`), stance, normalized 5-shape mixture (`linear` / `reactive` / `queued` / `clockwork` / `preemptive`), scarcity budget table, and unscored preference ordering (`inside_locks`, `carries_retries`, `no_timeout`). Rendered in `gitgalaxy_architecture_brief.md` (Section 4.7), emitted to the Audit JSON, and persisted to `repo_data`. Gated by the #11526 separation test.
 
 ### 6. `spatial_mapper.py` (The Positioning Engine)

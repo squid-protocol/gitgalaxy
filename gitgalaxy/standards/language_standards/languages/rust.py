@@ -1047,7 +1047,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bnamed_pipe::(?:Server|Client)Options::new\b|\.(?:create|open)[ \t]*\([ \t]*r?\"\\{2,4}\.\\{1,2}pipe\\"
             r"|\b(?:os_pipe::pipe|nix::unistd::pipe2?)[ \t]*\(|\.stdin\.(?:take|as_mut)[ \t]*\([ \t]*\)"
             r"|\b(?:LocalSocketStream::connect|LocalSocketListener::bind|IpcSender::connect)[ \t]*\("
-            r"|\bipc::channel[ \t]*(?:::<[^;()\n]{0,60}>)?[ \t]*\(|\bIpcOneShotServer(?:::<[^;()\n]{0,60}>)?::new[ \t]*\("
+            r"|\bipc::channel[ \t]*(?:::<[^;()\n]{0,60}>[ \t]*)?\(|\bIpcOneShotServer(?:::<[^;()\n]{0,60}>)?::new[ \t]*\("
             # QUIC, gRPC channel, generated client and server
             r"|\bEndpoint::(?:client|server)[ \t]*\(|\bChannel::builder[ \t]*\("
             r"|\b[A-Z]\w{0,60}Client::connect[ \t]*\([ \t]*\"(?:https?|grpc)://"

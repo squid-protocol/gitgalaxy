@@ -18534,7 +18534,8 @@ class StructuralExtractor:
                 # matches. Drop the leaf when it is unqualified or qualified by the
                 # unit's own class or `this`; `child->method(` stays a call.
                 unit_parts = _UNIT_NAME_SEPARATORS.split(name)
-                own_leaf = unit_parts[-1] if len(unit_parts) > 1 else None
+                # #11127: a shell `log::info` is one command name, so its `info` is another command
+                own_leaf = unit_parts[-1] if len(unit_parts) > 1 and self._call_lang() != "shell" else None
                 # #6266: a destructor `~X` names its header `X(`, which is no call
                 own_dtor = unit_parts[-1][1:] if unit_parts[-1].startswith("~") else None
                 own_qualifiers = {"", "this", "self", ".".join(unit_parts[:-1]), unit_parts[-2]} if own_leaf else set()

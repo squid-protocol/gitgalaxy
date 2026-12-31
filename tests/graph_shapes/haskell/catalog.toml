@@ -1004,10 +1004,8 @@ id = "CALL-HS-016"
 kind = "call"
 title = "a reverse application"
 shape = "call:operator-arg"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["App.hs:run -> Helper.hs:go"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -1037,10 +1035,8 @@ id = "CALL-HS-017"
 kind = "call"
 title = "a backtick call"
 shape = "call:infix"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["App.hs:run -> Helper.hs:go"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -1069,10 +1065,8 @@ id = "CALL-HS-018"
 kind = "call"
 title = "a backtick section"
 shape = "call:infix"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["App.hs:run -> Helper.hs:go"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -1101,10 +1095,8 @@ id = "CALL-HS-019"
 kind = "call"
 title = "a bare action in do"
 shape = "call:do-action+in-do"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["App.hs:run -> Helper.hs:act"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -1135,10 +1127,8 @@ id = "CALL-HS-020"
 kind = "call"
 title = "a bound action in do"
 shape = "call:do-action+in-do"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["App.hs:run -> Helper.hs:act"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -1438,4 +1428,79 @@ module Other where
 
 idle :: Int
 idle = 0
+'''
+
+[[case]]
+id = "CALL-HS-029"
+kind = "call"
+title = "an action on the line of its do"
+shape = "call:do-action+in-do"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:act"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: IO ()
+run = do act
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int -> Int
+go a b = a
+
+act :: IO ()
+act = pure ()
+'''
+
+[[case]]
+id = "CALL-HS-030"
+kind = "call"
+title = "a generator of a list comprehension (decoy: name)"
+shape = "call:do-action+in-do"
+status = "supported"
+expect = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: [Int]
+run = [x | x <- act]
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int -> Int
+go a b = a
+
+act :: IO ()
+act = pure ()
+'''
+
+[[case]]
+id = "CALL-HS-031"
+kind = "call"
+title = "a backtick name in a string (decoy: string)"
+shape = "call:infix"
+status = "supported"
+expect = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: String
+run = "a `go` b"
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int -> Int
+go a b = a
+
+act :: IO ()
+act = pure ()
 '''

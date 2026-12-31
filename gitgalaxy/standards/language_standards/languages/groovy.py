@@ -19,6 +19,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .java import DEFINITION as _JAVA_DEFINITION
 from .java import (
     _JVM_BRIDGE_CALLS,
     _JVM_BYTES_TEXT,
@@ -545,6 +546,14 @@ DEFINITION: dict[str, Any] = {
         # level-nested annotation args (`@Grab(..., version=resolve())`),
         # truncating at the inner `)`. Swapped for a bounded
         # one-level-nesting form.
+        # auth_middleware (#12593): Java's auth surface (Spring Security's and Grails' @Secured among it), plus the
+        # Grails Spring Security plugin's role checks and session calls and Groovy's paren-less GRANT / REVOKE.
+        "auth_middleware": re.compile(
+            _JAVA_DEFINITION["rules"]["auth_middleware"].pattern
+            + r"|\bSpringSecurityUtils\.(?:ifAllGranted|ifAnyGranted|ifNotGranted|doWithAuth|reauthenticate)\b"
+            r"|\bspringSecurityService\.(?:reauthenticate|isLoggedIn)\b"
+            r"|\b(?:execute|executeUpdate)[ \t]{1,20}[\"']{1,3}[ \t]{0,20}(?:GRANT|REVOKE)[ \t]"
+        ),
         "decorators": re.compile(r"^[ \t]*@[\w.]+(?:\((?:[^()]|\([^()]*\))*\))?", re.M),
         # 20. generics (Generics / Type Parameters)
         # NESTED-DELIMITER FIX (Rule 11): the flat `[^>]*` broke on one-

@@ -172,9 +172,10 @@ DEFINITION: dict[str, Any] = {
             r"|IN\s+BACKGROUND\s+(?:TASK|UNIT)(?![\w-]))"
             r"|(?<![\w-])CALL\s+DATABASE\s+PROCEDURE(?![\w-])"
             r"|\bcl_apc_(?:tcp|wsp)_client_manager=>create\w{0,20}\(|\bcl_sql_connection=>get_connection\("
-            r"|^[ \t]*(?:EXEC\s+SQL\s*\.\s*)?CONNECT\s+TO\s"  # a statement, not message text
+            # A statement, not message text. `(?<![^\n])` is a line start: CodeQL reads a `^` here as unmatchable.
+            r"|(?<![^\n])[ \t]*(?:EXEC\s+SQL\s*\.\s*)?CONNECT\s+TO\s"
             r"|(?<![\w-])OPEN\s+DATASET\s(?:'[^'\n]{0,100}'|[^.']){0,200}?(?<=\s)FILTER(?=\s)",
-            re.I | re.M,
+            re.I,
         ),
         # 10. api (Public / Exported Surface). Exposed RFCs, OData publishing, and Public sections.
         # BUG FIX: `@OData\.publish` is `@`-prefixed -- the shared

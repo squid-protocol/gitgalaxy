@@ -72,7 +72,7 @@ PROBES: dict[str, tuple[str, str]] = {
 NO_RULE = frozenset({"nix"})
 
 # Languages outside STRING_MASKED_LANGS whose `fragile_debt` still reads a quoted value: no verified literal shield yet.
-UNMASKED_GAPS = frozenset({"clist"})
+UNMASKED_GAPS = frozenset({"clist", "easytrieve"})
 
 
 def _masked_with_rule() -> list[str]:

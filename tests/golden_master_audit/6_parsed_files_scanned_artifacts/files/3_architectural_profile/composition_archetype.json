@@ -4019,7 +4019,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": "Interface Declarations Files",
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": "Declarative / Non-Code",
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": "Interface Declarations Files",
-      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "Parameter Forwarders Files",
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "Large Core Modules",
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "Compute Cores Files",
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": "Interface Declarations Files",
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": "Data / Markup / Trivial",
@@ -4674,7 +4674,7 @@
       "swift/alamofire/Session.swift": "Large Core Modules"
     },
     "swift/ghostty_macos": {
-      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": "Compute Cores Files",
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": "Type Conversions Files",
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": "Defensive Guards Files",
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": "Large Core Modules",
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": "Compute Cores Files",
@@ -4692,7 +4692,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": "Many-Argument Workhorses Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": "Encapsulated Accessors Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": "Large Core Modules",
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": "Parameter Forwarders Files",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": "Large Core Modules",
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": "Defensive Guards Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": "Large Core Modules",
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": "Many-Argument Workhorses Files",
@@ -4705,7 +4705,7 @@
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": "Data / Markup / Trivial",
       "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": "Annotated / Decorated Methods Files",
-      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": "Defensive Guards Files",
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": "Type Conversions Files",
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": "Defensive Guards Files",
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": "Large Core Modules",
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": "Data / Markup / Trivial",

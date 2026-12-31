@@ -12,7 +12,7 @@ from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re
 
-from .._shared_patterns import commented_keyword_statement
+from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
 # #4975: Common HLASM opcodes that could follow an HLASM label named FILE, JOB,
 # PRINT, REPORT, PROC, or SORT in column 1. Guarding these ensures an HLASM
@@ -34,7 +34,7 @@ _NASM_DIRECTIVES = (
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Easytrieve Plus / FOCUS",
-        "last_updated": "2026-10-13",
+        "last_updated": "2026-12-31",
         "blueprint_version": "v6.3",
         "status": "production",
     },
@@ -79,7 +79,7 @@ DEFINITION: dict[str, Any] = {
             re.I | re.M,
         ),
         "io": re.compile(
-            r"(?<![-\w])(?:GET|PUT|READ|WRITE|PRINT|DISPLAY)(?![-\w])"
+            r"(?<![-\w])(?:GET|PUT|READ|WRITE|PRINT)(?![-\w])"
             r"|^[ \t]*SQL[ \t]+(?:OPEN|FETCH|SELECT|INSERT|UPDATE|DELETE|MERGE|CALL)(?![-\w])",
             re.I | re.M,
         ),
@@ -107,7 +107,18 @@ DEFINITION: dict[str, Any] = {
         "doc": None,
         "test": None,
         "concurrency": None,
-        "ui_framework": None,
+        # 3270 SCREEN activity: the declaration, its screen-only declaration and
+        # procedure statements (Broadcom 11.6 language reference). TITLE is shared
+        # with REPORT and not counted. A field declared under one of these words
+        # (MESSAGE W 40 A) or assigned to (ROW = 1) is not the statement.
+        "ui_framework": re.compile(
+            r"^[ \t]*(?:(?:BEFORE|AFTER)-SCREEN[ \t]*\."
+            r"|CURSOR[ \t]+AT(?![-\w])"
+            r"|KEY[ \t]+(?:ENTER|CLEAR|PA[1-3]|P?F[0-9]{1,2})(?![-\w])"
+            r"|(?:SCREEN|ROW|MESSAGE|DEFAULT|RESHOW|REFRESH)(?![-\w])"
+            r"(?![ \t]*=|[ \t]+(?:[WS][ \t]+[0-9]|\*[ \t]|[0-9]+[ \t]+[0-9])))",
+            re.I | re.M,
+        ),
         "events": None,
         "sync_locks": None,
         "explicit_casts": None,
@@ -116,9 +127,32 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(
             r"(?<![-\w])(?:STOP|EXIT)(?![-\w])|\bCALL[ \t]+(?:CEE3ABD|ILBOABN0|CEESGL)(?![-\w])", re.I
         ),
-        "cleanup": None,
+        # CLOSE releases a file or SQL cursor, RELEASE a held record; DELETE (SQL file,
+        # native SQL, or WRITE file DELETE) and SQL DROP destroy external state.
+        # DROP DATABASE and TRUNCATE stay high_risk_execution's.
+        "cleanup": re.compile(
+            r"(?:^|\.[ \t])[ \t]*(?:(?:SQL[ \t]+)?(?:CLOSE|DELETE|RELEASE)(?![-\w])(?![ \t]*=)"
+            r"|WRITE[ \t]+[A-Z0-9#@$_-]{1,128}[ \t]+DELETE(?![-\w])"
+            r"|SQL[ \t]+(?:DROP[ \t]+(?:TABLE|VIEW|INDEX|SYNONYM|ALIAS)|DISCONNECT|CONNECT[ \t]+RESET)(?![-\w]))",
+            re.I | re.M,
+        ),
+        # DISPLAY is the console / SYSPRINT write; per the contract it is not also io.
+        "debug_prints": re.compile(r"(?<![-\w])DISPLAY(?![-\w])", re.I),
+        # A column-1 "*" header tag naming who owns the program (comment surface).
+        "ownership": re.compile(
+            r"^[ \t]*\*+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)"
+            r"[ \t]*:(?![:=])[ \t]*([^ \t\n*](?:[^\n]*[^ \t\n*])?)[ \t*]*$",
+            re.I | re.M,
+        ),
+        "fragile_debt": GLOBAL_FRAGILE_DEBT,
+        "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d+|spec|audit)\]", re.I),
         "immutability_locks": None,
-        "globals": None,
+        # Working storage (W) and static working storage (S) fields live as long as
+        # the program. File layout fields (start position, no W/S) are not counted.
+        "globals": re.compile(
+            r"^[ \t]*(?:DEFINE[ \t]+)?[A-Z0-9#@$_-]{1,128}[ \t]+[WS][ \t]+[0-9]+(?![-\w])",
+            re.I | re.M,
+        ),
         "pointers": None,
         "closures": None,
         "comprehensions": None,
@@ -136,6 +170,6 @@ DEFINITION: dict[str, Any] = {
         "crypto_algorithms": None,
         "crypto_entropy": None,
         "crypto_obfuscation": None,
-        "planned_debt": re.compile(r"^[ \t]*\*[ \t]*(?:TODO|FIXME|HACK|XXX)\b", re.I | re.M),
+        "planned_debt": GLOBAL_PLANNED_DEBT,
     },
 }

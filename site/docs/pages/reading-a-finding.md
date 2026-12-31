@@ -8,7 +8,7 @@ Findings are in the file ending in `_sarif.json`. SARIF is a standard format, so
 gitgalaxy scan path/to/repository --sarif-only
 ```
 
-**Handle this file with care.** It shows where your secrets are. From v2.14.1 it says `[REDACTED]` in place of each secret. In v2.14.0 and earlier it contains the secret itself, and a secret written in a comment can also be in the architecture brief and the databases. Delete the reports and databases an older version made: scanning again into the same folder does not clear old secrets from `_master.db`.
+**Handle this file with care.** It shows where your secrets are. It can also contain a secret, and so can the other reports, the databases and the scan log. v2.14.1 writes `[REDACTED]` in place of many secrets, but not all of them. A fuller fix is coming in the next release. In v2.14.0 and earlier this report contains the text of every secret it lists. Delete the reports and databases an older version made: scanning again into the same folder does not clear old secrets from `_master.db`.
 
 ## The parts of a finding
 
@@ -17,7 +17,7 @@ gitgalaxy scan path/to/repository --sarif-only
 | Rule | Which pattern matched, such as `GG-SAST-HARDCODED_SECRETS` |
 | Level | `error` for secrets and for text run as code, such as `eval`, `warning` for everything else |
 | Location | The file and line, and usually the column |
-| Message | The text that matched, with any secret replaced by `[REDACTED]` |
+| Message | The text that matched. A secret in it is usually replaced by `[REDACTED]` |
 
 The level depends only on the rule. It does not mean the scan checked how serious this case is.
 

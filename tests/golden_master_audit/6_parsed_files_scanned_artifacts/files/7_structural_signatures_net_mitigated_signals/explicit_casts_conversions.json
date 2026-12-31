@@ -1493,8 +1493,8 @@
       "dockerfile/moby/builder/dockerfile/copy_test.go": 1,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 1,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": 2,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 4,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 6,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 1,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 3,
@@ -1505,7 +1505,7 @@
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 0,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 0,
       "dockerfile/moby/builder/dockerfile/internals.go": 2,
-      "dockerfile/moby/builder/dockerfile/internals_linux.go": 0,
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": 2,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_test.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 0,
@@ -1540,7 +1540,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 2,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 11,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 2,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 9,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 0
     },
@@ -1747,10 +1747,10 @@
       "go/core/main.go": 4,
       "go/core/mgc.go": 47,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 155,
+      "go/core/proc.go": 156,
       "go/core/server.go": 43,
-      "go/core/syscall_linux.go": 136,
-      "go/core/value.go": 362
+      "go/core/syscall_linux.go": 137,
+      "go/core/value.go": 366
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 18
@@ -1760,7 +1760,7 @@
       "go/kubernetes/generic.go": 6,
       "go/kubernetes/kubelet.go": 0,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 73,
+      "go/kubernetes/proxier.go": 76,
       "go/kubernetes/replica_set.go": 6,
       "go/kubernetes/scheduler.go": 7
     },
@@ -2678,7 +2678,7 @@
     },
     "kotlin/okhttp": {
       "kotlin/okhttp/Call.kt": 0,
-      "kotlin/okhttp/Dispatcher.kt": 0,
+      "kotlin/okhttp/Dispatcher.kt": 1,
       "kotlin/okhttp/LICENSE.txt": 0,
       "kotlin/okhttp/OkHttp.android.kt": 0,
       "kotlin/okhttp/OkHttp.jvm.kt": 0,
@@ -2709,8 +2709,8 @@
       "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 0,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 0,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 0,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 1,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 2,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 1,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 0,
@@ -3311,8 +3311,8 @@
       "php/symfony/EventDispatcher.php": 0,
       "php/symfony/HttpKernel.php": 3,
       "php/symfony/Parser.php": 0,
-      "php/symfony/Request.php": 2,
-      "php/symfony/Router.php": 0
+      "php/symfony/Request.php": 4,
+      "php/symfony/Router.php": 2
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 0
@@ -3320,8 +3320,8 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 88,
-      "php/wordpress/formatting.php": 22,
-      "php/wordpress/functions.php": 67,
+      "php/wordpress/formatting.php": 37,
+      "php/wordpress/functions.php": 70,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 2,
       "php/wordpress/wp-login.php": 5,
@@ -4019,9 +4019,9 @@
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 2,
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 14,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 0,
@@ -4031,17 +4031,17 @@
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0,
-      "ruby/rails/Rakefile": 0,
-      "ruby/rails/base.rb": 0,
-      "ruby/rails/blob.rb": 0,
-      "ruby/rails/generator.rb": 0,
+      "ruby/rails/Rakefile": 3,
+      "ruby/rails/base.rb": 3,
+      "ruby/rails/blob.rb": 2,
+      "ruby/rails/generator.rb": 1,
       "ruby/rails/inbound_emails_controller.rb": 1,
-      "ruby/rails/metal.rb": 2,
+      "ruby/rails/metal.rb": 6,
       "ruby/rails/routing.rb": 0
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 0
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 3
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 0,
@@ -4051,11 +4051,11 @@
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": 1,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": 0,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 1,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 0,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 2
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 6
     },
     "rust": {
       "rust/SOURCES.md": 0
@@ -4225,10 +4225,10 @@
       "shell/brew/Dockerfile": 0,
       "shell/brew/LICENSE.txt": 0,
       "shell/brew/brew": 0,
-      "shell/brew/brew.rb": 1,
-      "shell/brew/cask.rb": 0,
-      "shell/brew/download_strategy.rb": 1,
-      "shell/brew/formula.rb": 0,
+      "shell/brew/brew.rb": 5,
+      "shell/brew/cask.rb": 2,
+      "shell/brew/download_strategy.rb": 19,
+      "shell/brew/formula.rb": 1,
       "shell/brew/formula_installer.rb": 0,
       "shell/brew/sandbox.rb": 0
     },
@@ -4670,11 +4670,11 @@
       "swift/alamofire/Package.swift": 0,
       "swift/alamofire/ParameterEncoder.swift": 0,
       "swift/alamofire/Request.swift": 6,
-      "swift/alamofire/Response.swift": 1,
+      "swift/alamofire/Response.swift": 0,
       "swift/alamofire/Session.swift": 5
     },
     "swift/ghostty_macos": {
-      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 0,
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 1,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": 2,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 4,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 0,
@@ -4684,19 +4684,19 @@
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 2,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": 0,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": 0,
-      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": 0,
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": 1,
       "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": 0
     },
     "swift/swift_argument_parser": {
       "swift/swift_argument_parser/LICENSE.txt": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 1,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 0,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 8,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 0,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 10,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 3,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 1,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 1,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 6,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 5,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 4,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": 1,
@@ -4704,10 +4704,10 @@
     },
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": 0,
-      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 2,
-      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 3,
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 1,
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 4,
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 0,
-      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 0,
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 1,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 0,
       "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 2,
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 0,
@@ -4715,20 +4715,20 @@
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 0,
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 2,
       "swift/swift_nio_core/Sources_NIO_Exports.swift": 0,
-      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 0
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 2
     },
     "swift/vapor_sources": {
       "swift/vapor_sources/Sources_Vapor_Application.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 0,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 1,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 2,
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 1,
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": 0,
-      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": 1,
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": 0,
       "swift/vapor_sources/Sources_Vapor__Deprecations.swift": 0
     },
     "tabular": {

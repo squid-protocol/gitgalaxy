@@ -822,7 +822,7 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         # Type assertions and conversions.
         "explicit_casts": re.compile(
-            r"\.\(["
+            r"\.\((?!type\))["  # #12170: a type switch `.(type)` tests a type, it converts nothing
             + ID_START
             + r"]["
             + ID_CONTINUE
@@ -835,6 +835,11 @@ DEFINITION: dict[str, Any] = {
             r"|reflect\.Kind|json\.RawMessage|sort\.(?:IntSlice|StringSlice|Float64Slice)|http\.HandlerFunc|template\.(?:HTML|JS|URL))\s*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|\bunsafe\.String[ \t]*\("
+            # #12203: parse and conversion calls (rulings 2026-12-27 / 2026-12-28): strconv, time and the address parsers
+            r"|\bstrconv\.(?:Atoi|Itoa|(?:Parse|Format|Append)(?:Bool|Complex|Float|Int|Uint))[ \t]*\("
+            r"|\btime\.(?:Parse|ParseInLocation|ParseDuration)[ \t]*\("
+            r"|\bnet\.(?:ParseIP|ParseCIDR|ParseMAC)[ \t]*\("
+            r"|\bnetip\.(?:Must)?Parse(?:Addr|AddrPort|Prefix)[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: panic/os.Exit/log.Fatal)
         # #9812: the formatted and line forms of log.Fatal, and log.Panic*, which logs and then panics

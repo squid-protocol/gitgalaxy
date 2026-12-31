@@ -3,6 +3,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
@@ -131,8 +133,10 @@ def test_easytrieve_planned_debt_strict():
     rule = lang["rules"]["planned_debt"]
 
     assert len(rule.findall("* TODO: fix this")) == 1
-    assert len(rule.findall("  * FIXME : later")) == 1
-    assert len(rule.findall("TODO fix this")) == 0  # missing comment marker
+    assert len(rule.findall("  * STUB : later")) == 1
+    assert len(rule.findall("* FIXME later")) == 0  # fragile_debt's marker
+    assert len(rule.findall("MOVE TODO-COUNT TO X")) == 0
+    assert_redos_immune(rule, "* " + "TODO-" * 20000)
 
 
 def test_easytrieve_internal_discriminator_strict():
@@ -224,3 +228,113 @@ def test_easytrieve_column1_star_comment_not_in_code_stream_9304():
     # an indented `*` is not column 1: stays code (multiplication / continuation text)
     res = p.split_streams("  X = A * B\n", "easytrieve")
     assert "A * B" in res["code_stream"]
+
+
+def _count(family, text):
+    rule = LANGUAGE_DEFINITIONS["easytrieve"]["rules"][family]
+    return sum(1 for _ in rule.finditer(text))
+
+
+@pytest.mark.parametrize(
+    "family,line",
+    [
+        ("ui_framework", "SCREEN NAME MENU-SCR"),
+        ("ui_framework", "SCREEN UPPERCASE"),
+        ("ui_framework", "  BEFORE-SCREEN. PROC"),
+        ("ui_framework", "AFTER-SCREEN. PROC"),
+        ("ui_framework", "  ROW 3 WORK-DESCRIPTION"),
+        ("ui_framework", "  KEY F3 NAME 'EXIT' EXIT"),
+        ("ui_framework", "  KEY PF12"),
+        ("ui_framework", "  DEFAULT FIELD ATTR BLUE"),
+        ("ui_framework", "  MESSAGE 'NOT FOUND' LEVEL WARNING"),
+        ("ui_framework", "  CURSOR AT EMP#"),
+        ("ui_framework", "  RESHOW"),
+        ("ui_framework", "  REFRESH"),
+        ("globals", "WS-COUNT   W  4  N  VALUE 0"),
+        ("globals", "  DEFINE WS-NAME S 20 A"),
+        ("cleanup", "  CLOSE PERSNL"),
+        ("cleanup", "  SQL CLOSE CUR1"),
+        ("cleanup", "  RELEASE PERSNL"),
+        ("cleanup", "  DELETE FROM PERSNL"),
+        ("cleanup", "  SQL DELETE FROM EMP WHERE ID = 1"),
+        ("cleanup", "  WRITE VSAMF DELETE"),
+        ("cleanup", "  SQL DROP TABLE WORKTAB"),
+        ("cleanup", "  SQL DISCONNECT ALL"),
+        ("cleanup", "  SQL CONNECT RESET"),
+        ("debug_prints", "  DISPLAY 'KEY=' WS-KEY"),
+        ("debug_prints", "DISPLAY SYSPRINT HEX WS-REC"),
+        ("ownership", "* Author: Pat Example          *"),
+        ("ownership", "** MAINTAINER: BATCH TEAM"),
+        ("fragile_debt", "* HACK: skips the header record"),
+        ("fragile_debt", "* FIXME later"),
+        ("spec_exposure", "* implements [SPEC-42]"),
+        ("spec_exposure", "* [audit]"),
+    ],
+)
+def test_easytrieve_family_counts(family, line):
+    assert _count(family, line) == 1
+
+
+@pytest.mark.parametrize(
+    "family,line",
+    [
+        ("ui_framework", "PERFORM SCREEN-EDIT"),
+        ("ui_framework", "MESSAGE   W  40  A"),
+        ("ui_framework", "ROW       10  2   N"),
+        ("ui_framework", "  ROW = ROW + 1"),
+        ("ui_framework", "  READ PERSNL KEY WS-KEY"),
+        ("ui_framework", "  TITLE 1 'PAYROLL'"),
+        ("globals", "EMPNAME    17  20  A"),
+        ("globals", "EMPNAME    *   20  A"),
+        ("globals", "  MOVE W TO X"),
+        ("cleanup", "  MOVE CLOSE-DATE TO X"),
+        ("cleanup", "  PERFORM CLOSE-FILES"),
+        ("cleanup", "  TITLE 1 'MONTH END CLOSE'"),
+        ("cleanup", "  SQL DROP DATABASE PAYDB"),
+        ("cleanup", "  SQL TRUNCATE TABLE T"),
+        ("debug_prints", "  PRINT PAYROLL-RPT"),
+        ("debug_prints", "  MOVE DISPLAY-NAME TO X"),
+        ("ownership", "* the owner of the record is unknown"),
+        ("ownership", "* Author:"),
+        ("fragile_debt", "* TODO: fix"),
+        ("spec_exposure", "* see SPEC 42"),
+    ],
+)
+def test_easytrieve_family_ignores(family, line):
+    assert _count(family, line) == 0
+
+
+@pytest.mark.parametrize(
+    "family",
+    ["ui_framework", "globals", "cleanup", "debug_prints", "ownership", "fragile_debt", "spec_exposure"],
+)
+def test_easytrieve_new_family_redos(family):
+    rule = LANGUAGE_DEFINITIONS["easytrieve"]["rules"][family]
+    for payload in (
+        " " * 100000,
+        "A" * 100000,
+        "* Author:" + " *" * 50000 + "x",
+        "* Author: " + "* " * 50000,
+        ". " * 50000,
+        "SCREEN" + " " * 100000,
+        "WRITE " + "A" * 100000,
+        "[" + " " * 100000,
+    ):
+        assert_redos_immune(rule, payload)
+
+
+def test_easytrieve_display_is_not_io():
+    assert _count("io", "  DISPLAY 'X'") == 0
+    assert _count("io", "  PRINT RPT") == 1
+
+
+def test_easytrieve_commented_statements_do_not_count():
+    """Comment-surface families read comments; code families must not."""
+    from gitgalaxy.core.prism import Prism
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+
+    p = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+    res = p.split_streams("* CLOSE F1\n* SCREEN NAME X\n* DISPLAY 'A'\n  CLOSE F1\n", "easytrieve")
+    assert _count("cleanup", res["code_stream"]) == 1
+    assert _count("ui_framework", res["code_stream"]) == 0
+    assert _count("debug_prints", res["code_stream"]) == 0

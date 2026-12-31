@@ -59,7 +59,7 @@ the engine reports these facts and nothing has checked them yet.
 | [solidity](solidity.md) | 6 of 7 stats | unclassified | 100% recall / 100% precision | 100% recall / 95.1% precision | 100% precision / 99.7% recall | 100% precision / 100% recall | 4 of 43 families: 3 98-100, 1 80-97; 21 more decoy-tested only | 57 of 57 passed, 0 failed | not measured |
 | [sqlite](sqlite.md) | 4 of 6 stats that apply (1 n/a) | unclassified | 100% recall / 100% precision | not measured | n/a | 100% precision / 100% recall | 1 of 42 families: 1 80-97; 32 more decoy-tested only | 55 of 55 passed, 0 failed | not measured |
 | [swift](swift.md) | 6 of 7 stats | unclassified | 100% recall / 100% precision | 96.9% recall / 96% precision | 99.3% precision / 98.4% recall | 100% precision / 98.8% recall | 18 of 57 families: 9 98-100, 9 80-97; 27 more decoy-tested only | 58 of 58 passed, 0 failed | not measured |
-| [tcl](tcl.md) | 6 of 7 stats | unclassified | 100% recall / 100% precision | 100% recall / 98% precision | 99.1% precision / 90.8% recall | 99.7% precision / 90.6% recall | 2 of 47 families: 2 80-97; 24 more decoy-tested only | 58 of 58 passed, 0 failed | not measured |
+| [tcl](tcl.md) | 6 of 7 stats | unclassified | 100% recall / 100% precision | 100% recall / 98% precision | 99.1% precision / 90.8% recall | 99.7% precision / 90.6% recall | 2 of 47 families: 2 80-97; 25 more decoy-tested only | 58 of 58 passed, 0 failed | not measured |
 | [typescript](typescript.md) | 6 of 7 stats | modern-tooled | 100% recall / 100% precision | 99.8% recall / 100% precision | 100% precision / 83% recall | 100% precision / 100% recall | 22 of 67 families: 11 98-100, 10 80-97, 1 50-79; 32 more decoy-tested only | 59 of 59 passed, 0 failed | not measured |
 | [zig](zig.md) | 6 of 7 stats | unclassified | 100% recall / 100% precision | 100% recall / 100% precision | 99.9% precision / 99.9% recall | 100% precision / 100% recall | 4 of 49 families: 3 98-100, 1 80-97; 29 more decoy-tested only | 58 of 58 passed, 0 failed | not measured |
 
@@ -114,7 +114,7 @@ reference tool exists, or the public corpus is small.
 
 | language | measured | context | Detection | Functions | Call links | Imports | Keywords | Rosetta | Answer key |
 |---|---|---|---|---|---|---|---|---|---|
-| [abap](abap.md) | 3 of 7 stats | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | 2 of 51 families: 2 98-100; 32 more decoy-tested only | 58 of 58 passed, 0 failed | not measured |
+| [abap](abap.md) | 3 of 7 stats | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | 2 of 51 families: 2 98-100; 33 more decoy-tested only | 58 of 58 passed, 0 failed | not measured |
 | [acs](acs.md) | 1 of 7 stats | unclassified | not measured | not measured | not measured | not measured | decoy test only (21) | 50 of 50 passed, 0 failed | not measured |
 | [assembly](assembly.md) | 2 of 7 stats | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (25) | 58 of 58 passed, 0 failed | not measured |
 | [batch](batch.md) | 1 of 6 stats that apply (1 n/a) | unclassified | 100% recall / 100% precision | not measured | not measured | n/a | not measured | not measured | not measured |

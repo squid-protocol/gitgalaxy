@@ -22664,14 +22664,15 @@
    "level": "L4",
    "level_current": false,
    "mutation": {
-    "accounted": 13,
+    "accounted": 14,
     "chosen": 127,
     "current": false,
-    "det_port": "stale (case moved), last measured: raw 49% (62/126 caught; 127 of 2260 mutants, seed 0); 51 of 64 survivors unaccounted",
+    "det_port": "stale (case moved), last measured: raw 49% (62/126 caught; 127 of 2260 mutants, seed 0); 50 of 64 survivors unaccounted",
     "drifted": [
      "generator",
      "harness",
-     "oracle"
+     "oracle",
+     "survivors"
     ],
     "killed": 62,
     "l5": false,
@@ -22682,10 +22683,10 @@
      "case"
     ],
     "survived": 64,
-    "unaccounted": 51
+    "unaccounted": 50
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 49% (62/126 caught; 127 of 2260 mutants, seed 0); 51 of 64 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 49% (62/126 caught; 127 of 2260 mutants, seed 0); 50 of 64 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,

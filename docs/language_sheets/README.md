@@ -125,7 +125,7 @@ reference tool exists, or the public corpus is small.
 | [glsl](glsl.md) | 0 of 5 stats that apply (2 n/a) | unclassified | not measured | n/a | not measured | n/a | not measured | not measured | not measured |
 | [hcl](hcl.md) | 1 of 6 stats that apply (1 n/a) | DSL / config | not measured | not measured | n/a | 100% precision / 100% recall | decoy test only (31) | not measured | not measured |
 | [hlo](hlo.md) | 1 of 5 stats that apply (2 n/a) | unclassified | 100% recall / 100% precision | n/a | not measured | n/a | not measured | not measured | not measured |
-| [julia](julia.md) | 3 of 7 stats | unclassified | not measured | 97.8% recall / 99.5% precision | not measured | 99.4% precision / 99.4% recall | 3 of 60 families: 2 >90, 1 90-75; 40 more decoy-tested only | not measured | not measured |
+| [julia](julia.md) | 3 of 7 stats | unclassified | not measured | 97.8% recall / 99.5% precision | not measured | 99.4% precision / 99.4% recall | 3 of 61 families: 3 >90; 40 more decoy-tested only | not measured | not measured |
 | [livecode](livecode.md) | 2 of 7 stats | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (34) | 59 of 59 passed, 0 failed | not measured |
 | [m4](m4.md) | 2 of 7 stats | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (21) | 52 of 52 passed, 0 failed | not measured |
 | [mlir](mlir.md) | 1 of 5 stats that apply (2 n/a) | unclassified | 100% recall / 100% precision | n/a | not measured | n/a | not measured | not measured | not measured |

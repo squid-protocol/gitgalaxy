@@ -118,6 +118,12 @@ _JS_CONVERSION_CALL = (
     r"(?:(?<![\w$.])|(?<=\.\.\.))(?<!\bfunction )(?!(?<=\bnew )Symbol\b)(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))"
     r"[ \t]*\((?![ \t]*[\w$]+\??[ \t]*:)(?![^()\n]{0,80}\)[ \t]*\{)"
 )
+# #12203: the conversion methods, shared with TypeScript: value to text, a collection to an array, text to a date, an object
+# from entry pairs, and character codes to text and back. The dot makes each a use, never a declaration.
+_JS_CONVERSION_METHOD = (
+    r"\.(?:to(?:String|Array)|charCodeAt|codePointAt)[ \t]*\("
+    r"|(?<![\w$.])(?:Date\.parse|Object\.fromEntries|String\.from(?:CharCode|CodePoint))[ \t]*\("
+)
 # #12198 (owner ruling 2026-12-28): a runner control on the jest / vitest object (`jest.setTimeout`, `jest.useFakeTimers` and
 # the rest of the timer and config calls) is not a test site; the object's other members (`jest.fn`, `vi.mock`) are.
 # Shared with TypeScript.
@@ -940,6 +946,9 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             _JS_CONVERSION_CALL
+            # #12203: value to text, text to a date, pairs to an object, character codes
+            + r"|"
+            + _JS_CONVERSION_METHOD
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             + r"|"
             + _JS_BYTES_TEXT

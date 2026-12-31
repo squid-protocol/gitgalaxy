@@ -22,6 +22,7 @@ from .._shared_patterns import (
 from .python import (
     _PY_BYTES_TEXT,
     _PY_CONCURRENCY,
+    _PY_CONVERSION_CALL,
     _PY_EXC_HANDLER,
     _PY_NONFINITE,
     _PY_OPT_OUTS,
@@ -427,7 +428,11 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            r"|" + _PY_BYTES_TEXT
+            r"|"
+            + _PY_BYTES_TEXT
+            # #12203: conversion calls
+            + r"|"
+            + _PY_CONVERSION_CALL
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(raise|quit|exit|sys\.exit|abort)\b"),

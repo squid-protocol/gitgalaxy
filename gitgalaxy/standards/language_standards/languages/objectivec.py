@@ -945,7 +945,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(NSXPCConnection|NSTask|NSPipe|NSMachPort)\b"
             # #12170: XPC, message ports and Mach, a pipe's writing end, sockets and forks, a foreign symbol, script in a web view
             r"|\bNSXPCListener\b|\b(?:synchronousRemote|remote)ObjectProxy(?:WithErrorHandler\b|(?=[ \t]*\]))|\bxpc_(?:connection|session)_(?:create|send)\w{0,40}[ \t]*\("
-            r"|\bCFMessagePort(?:SendRequest|Create\w{1,10})[ \t]*\(|\bmach_msg(?:_overwrite|_send)?[ \t]*\(|\bfileHandleForWriting[ \t]+write"
+            r"|\bCFMessagePort(?:SendRequest|Create\w{1,10})[ \t]*\(|\bmach_msg(?:_overwrite|_send)?[ \t]*\(|\bfileHandleForWriting\]?[ \t]+write"
             r"|(?<![.>\w])(?:fork|pipe|shmget|shmat|socketpair|socket|bind|listen|accept|sendto|sendmsg|recvfrom|recvmsg|dlsym|mkfifo)[ \t]*\(|\bevaluateJavaScript:"
             # #12204: C's connected sockets, spawns, loaded libraries and message queues; CF and Foundation endpoints,
             # cross-process notifications, platform channels, peer messaging and script run by a bridge

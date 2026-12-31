@@ -1,7 +1,19 @@
 {
  "family": "ipc_rpc_bridges",
  "child_issue": 12204,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-31",
+  "by": "churn worker for #12204",
+  "groups": {
+   "rpc": "an RPC client, server, stub or channel constructed, or a remote procedure invoked",
+   "ipc_endpoint": "a pipe, FIFO, named pipe, Unix socket, message queue, shared memory or XPC endpoint constructed or opened",
+   "socket": "a TCP or UDP socket opened, or a server socket constructed",
+   "message_send": "a send on a pipe, socket, IPC channel or worker",
+   "process_channel": "a child process started to be talked to over its pipes",
+   "ffi": "a foreign-function call or declaration, or a native library load",
+   "platform_channel": "a call across a platform or host bridge"
+  }
+ },
  "rounds": [
   {
    "id": "ipc_rpc_bridges-hidden-2026-12-29-r2",
@@ -178,5 +190,907 @@
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 5 of 85 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
- "cells": {}
+ "cells": {
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://pubs.opengroup.org/onlinepubs/9699919799/functions/socket.html",
+      "https://man7.org/linux/man-pages/man3/dlopen.3.html"
+     ],
+     "forms": {
+      "rpc": [
+       "clnt_create(h, 1, 2, p);",
+       "svc_register(t, 1, 2, f, 6);"
+      ],
+      "ipc_endpoint": [
+       "pipe(fd);",
+       "mkfifo(p, 0600);",
+       "shm_open(n, 2, 0);",
+       "msgget(k, 0);",
+       "mq_open(n, 0);",
+       "CreatePipe(&r, &w, 0, 0);"
+      ],
+      "socket": [
+       "int s; s = socket(AF_INET, SOCK_STREAM, 0);",
+       "listen(s, 5);",
+       "zmq_socket(c, ZMQ_REQ);"
+      ],
+      "message_send": [
+       "send(s, b, n, 0);",
+       "msgsnd(q, &m, n, 0);",
+       "mq_send(q, b, n, 0);",
+       "zmq_send(s, b, n, 0);"
+      ],
+      "process_channel": [
+       "fork();",
+       "popen(cmd, \"r\");",
+       "posix_spawn(&p, path, 0, 0, a, e);"
+      ],
+      "ffi": [
+       "dlopen(\"x.so\", 2);",
+       "dlsym(h, \"f\");",
+       "LoadLibrary(\"x.dll\");",
+       "ffi_call(&cif, f, &r, a);"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "no platform or host bridge in the language's common runtime"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://grpc.io/docs/languages/cpp/",
+      "https://www.boost.org/doc/libs/release/doc/html/interprocess.html"
+     ],
+     "forms": {
+      "rpc": [
+       "auto c = grpc::CreateChannel(a, b);",
+       "grpc::ServerBuilder builder;",
+       "QDBusInterface i(a, b);"
+      ],
+      "ipc_endpoint": [
+       "boost::interprocess::message_queue q;",
+       "pipe(fd);",
+       "auto s = new QLocalServer(this);",
+       "shm_open(n, 2, 0);"
+      ],
+      "socket": [
+       "int s = socket(AF_INET, SOCK_STREAM, 0);",
+       "auto s = new QTcpSocket(this);",
+       "zmq_socket(c, ZMQ_REQ);"
+      ],
+      "message_send": [
+       "sock.async_send_to(buf, ep, h);",
+       "msgsnd(q, &m, n, 0);",
+       "zmq_send(s, b, n, 0);"
+      ],
+      "process_channel": [
+       "fork();",
+       "popen(cmd, \"r\");"
+      ],
+      "ffi": [
+       "dlopen(\"x.so\", 2);",
+       "GetProcAddress(h, \"f\");",
+       "env->CallStaticVoidMethod(c, m);"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "JNI is recorded under ffi; no other common bridge"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://pkg.go.dev/net",
+      "https://pkg.go.dev/os/exec",
+      "https://pkg.go.dev/cmd/cgo"
+     ],
+     "forms": {
+      "rpc": [
+       "c, _ := rpc.Dial(\"tcp\", a)",
+       "c, _ := grpc.NewClient(a)",
+       "s := grpc.NewServer()",
+       "c := pb.NewGreeterClient(conn)"
+      ],
+      "ipc_endpoint": [
+       "r, w, _ := os.Pipe()",
+       "syscall.Mkfifo(p, 0600)"
+      ],
+      "socket": [
+       "c, _ := net.Dial(\"tcp\", a)",
+       "l, _ := net.Listen(\"tcp\", a)",
+       "c, _ := tls.Dial(\"tcp\", a, cfg)"
+      ],
+      "message_send": [
+       "conn.WriteToUDP(b, addr)"
+      ],
+      "process_channel": [
+       "cmd := exec.Command(\"ls\")",
+       "cmd := exec.CommandContext(ctx, \"ls\")"
+      ],
+      "ffi": [
+       "p, _ := plugin.Open(\"x.so\")",
+       "d := windows.NewLazyDLL(\"k.dll\")",
+       "C.do_work(x)"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "no platform or host bridge in the language's common runtime"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    },
+    "review": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12204 (same model family as the rule authors)"
+    }
+   }
+  },
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://docs.python.org/3/library/ipc.html",
+      "https://docs.python.org/3/library/ctypes.html"
+     ],
+     "forms": {
+      "rpc": [
+       "p = xmlrpc.client.ServerProxy(url)",
+       "c = grpc.insecure_channel(a)",
+       "s = helloworld_pb2_grpc.GreeterStub(ch)",
+       "c = rpyc.connect(h, 1)"
+      ],
+      "ipc_endpoint": [
+       "r, w = os.pipe()",
+       "os.mkfifo(p)",
+       "m = shared_memory.SharedMemory(create=True, size=1)"
+      ],
+      "socket": [
+       "s = socket.socket()",
+       "c = socket.create_connection(a)",
+       "r, w = await asyncio.open_connection(h, p)",
+       "s = ctx.socket(zmq.REQ)"
+      ],
+      "message_send": [
+       "s.sendall(data)",
+       "conn.send(obj)"
+      ],
+      "process_channel": [
+       "subprocess.Popen(cmd)",
+       "p = await asyncio.create_subprocess_exec(a)",
+       "os.fork()",
+       "p = multiprocessing.Process(target=f)"
+      ],
+      "ffi": [
+       "lib = ctypes.CDLL(\"x.so\")",
+       "lib = ffi.dlopen(\"c\")",
+       "lib = cdll.LoadLibrary(\"x\")"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "no platform or host bridge in the language's common runtime"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site",
+      "open: a bare `import subprocess` / `multiprocessing` line or attribute read also counts"
+     ]
+    },
+    "review": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12204 (same model family as the rule authors)"
+    }
+   }
+  },
+  "embedded_python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://docs.python.org/3/library/ipc.html",
+      "https://docs.python.org/3/library/ctypes.html"
+     ],
+     "forms": {
+      "rpc": [
+       "p = xmlrpc.client.ServerProxy(url)",
+       "c = grpc.insecure_channel(a)",
+       "s = helloworld_pb2_grpc.GreeterStub(ch)",
+       "c = rpyc.connect(h, 1)"
+      ],
+      "ipc_endpoint": [
+       "r, w = os.pipe()",
+       "os.mkfifo(p)",
+       "m = shared_memory.SharedMemory(create=True, size=1)"
+      ],
+      "socket": [
+       "s = socket.socket()",
+       "c = socket.create_connection(a)",
+       "r, w = await asyncio.open_connection(h, p)",
+       "s = ctx.socket(zmq.REQ)"
+      ],
+      "message_send": [
+       "s.sendall(data)",
+       "conn.send(obj)"
+      ],
+      "process_channel": [
+       "subprocess.Popen(cmd)",
+       "p = await asyncio.create_subprocess_exec(a)",
+       "os.fork()",
+       "p = multiprocessing.Process(target=f)"
+      ],
+      "ffi": [
+       "lib = ctypes.CDLL(\"x.so\")",
+       "lib = ffi.dlopen(\"c\")",
+       "lib = cdll.LoadLibrary(\"x\")"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "no platform or host bridge in the language's common runtime"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site",
+      "open: a bare `import subprocess` / `multiprocessing` line or attribute read also counts"
+     ]
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://nodejs.org/api/child_process.html",
+      "https://html.spec.whatwg.org/multipage/web-messaging.html",
+      "https://www.electronjs.org/docs/latest/tutorial/ipc"
+     ],
+     "forms": {
+      "rpc": [
+       "ipcMain.handle(\"a\", f)"
+      ],
+      "ipc_endpoint": [
+       "const c = new MessageChannel();"
+      ],
+      "socket": [
+       "const s = net.createServer(f);",
+       "const c = tls.connect(o);",
+       "const u = dgram.createSocket(\"udp4\");",
+       "const c = http2.connect(u);"
+      ],
+      "message_send": [
+       "worker.postMessage(m);",
+       "process.send(m);",
+       "ws.send(data);",
+       "socket.emit(\"a\", b);",
+       "child.stdin.write(x);"
+      ],
+      "process_channel": [
+       "const p = spawn(\"ls\");",
+       "cp.exec(cmd, f);",
+       "const w = new Worker(url);",
+       "cluster.fork();"
+      ],
+      "platform_channel": [
+       "chrome.runtime.sendMessage(m);",
+       "contextBridge.exposeInMainWorld(\"api\", a);",
+       "ipcRenderer.invoke(\"a\");"
+      ]
+     },
+     "not_applicable": {
+      "ffi": "no foreign-function form in the language; native code is loaded by the host runtime"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    },
+    "review": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12204 (same model family as the rule authors)"
+    }
+   }
+  },
+  "typescript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://nodejs.org/api/child_process.html",
+      "https://html.spec.whatwg.org/multipage/web-messaging.html",
+      "https://www.electronjs.org/docs/latest/tutorial/ipc"
+     ],
+     "forms": {
+      "rpc": [
+       "ipcMain.handle(\"a\", f)"
+      ],
+      "ipc_endpoint": [
+       "const c = new MessageChannel();"
+      ],
+      "socket": [
+       "const s = net.createServer(f);",
+       "const c = tls.connect(o);",
+       "const u = dgram.createSocket(\"udp4\");",
+       "const c = http2.connect(u);"
+      ],
+      "message_send": [
+       "worker.postMessage(m);",
+       "process.send(m);",
+       "ws.send(data);",
+       "socket.emit(\"a\", b);",
+       "child.stdin.write(x);"
+      ],
+      "process_channel": [
+       "const p = spawn(\"ls\");",
+       "cp.exec(cmd, f);",
+       "const w = new Worker(url);",
+       "cluster.fork();"
+      ],
+      "platform_channel": [
+       "chrome.runtime.sendMessage(m);",
+       "contextBridge.exposeInMainWorld(\"api\", a);",
+       "ipcRenderer.invoke(\"a\");"
+      ]
+     },
+     "not_applicable": {
+      "ffi": "no foreign-function form in the language; native code is loaded by the host runtime"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    },
+    "review": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12204 (same model family as the rule authors)"
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/IO.html",
+      "https://docs.ruby-lang.org/en/master/Fiddle.html"
+     ],
+     "forms": {
+      "rpc": [
+       "c = XMLRPC::Client.new2(u)",
+       "s = DRb.start_service(u, o)",
+       "s = Helloworld::Greeter::Stub.new(h, :c)",
+       "s = GRPC::RpcServer.new"
+      ],
+      "ipc_endpoint": [
+       "r, w = IO.pipe",
+       "s = UNIXSocket.new(p)",
+       "File.mkfifo(p)"
+      ],
+      "socket": [
+       "s = TCPSocket.new(h, p)",
+       "s = TCPServer.new(p)",
+       "s = Socket.tcp(h, p)"
+      ],
+      "message_send": [
+       "socket.send(msg, 0)",
+       "s.sendmsg(msg)"
+      ],
+      "process_channel": [
+       "IO.popen(cmd)",
+       "Open3.capture3(cmd)",
+       "Process.spawn(cmd)",
+       "system(cmd)"
+      ],
+      "ffi": [
+       "Fiddle.dlopen(\"x\")",
+       "ffi_lib \"c\"",
+       "attach_function :puts, [:string], :int"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "no platform or host bridge in the language's common runtime"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://doc.rust-lang.org/std/net/",
+      "https://doc.rust-lang.org/std/process/struct.Command.html",
+      "https://doc.rust-lang.org/reference/items/external-blocks.html"
+     ],
+     "forms": {
+      "rpc": [
+       "let c = Channel::from_static(\"http://a\");"
+      ],
+      "ipc_endpoint": [
+       "let (a, b) = UnixStream::pair()?;",
+       "let l = UnixListener::bind(p)?;",
+       "let (tx, rx) = ipc::channel()?;"
+      ],
+      "socket": [
+       "let l = TcpListener::bind(a)?;",
+       "let s = TcpStream::connect(a)?;",
+       "let u = UdpSocket::bind(a)?;"
+      ],
+      "message_send": [
+       "sock.send_to(&buf, addr)?;"
+      ],
+      "process_channel": [
+       "let c = Command::new(\"ls\");",
+       "child.stdin.take();"
+      ],
+      "ffi": [
+       "extern \"C\" { fn abs(x: i32) -> i32; }",
+       "unsafe { libc::getpid() };",
+       "let l = unsafe { Library::new(p) };"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "no platform or host bridge in the language's common runtime"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    },
+    "review": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12204 (same model family as the rule authors)"
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/standard/io/pipe-operations",
+      "https://learn.microsoft.com/en-us/dotnet/standard/native-interop/pinvoke"
+     ],
+     "forms": {
+      "rpc": [
+       "var c = GrpcChannel.ForAddress(a);",
+       "var f = new ChannelFactory<IFoo>(b);",
+       "app.MapGrpcService<Greeter>();"
+      ],
+      "ipc_endpoint": [
+       "var p = new NamedPipeServerStream(n);",
+       "var m = MemoryMappedFile.CreateNew(n, 10);"
+      ],
+      "socket": [
+       "var c = new TcpClient(h, 80);",
+       "var l = new TcpListener(a, 80);",
+       "var s = new Socket(a, b, c);"
+      ],
+      "message_send": [
+       "socket.Send(data);",
+       "process.StandardInput.WriteLine(x);"
+      ],
+      "process_channel": [
+       "Process.Start(psi);"
+      ],
+      "ffi": [
+       "[DllImport(\"user32.dll\")]",
+       "var h = NativeLibrary.Load(p);"
+      ],
+      "platform_channel": [
+       "await JS.InvokeVoidAsync(\"f\");",
+       "var t = Type.GetTypeFromProgID(\"Excel.Application\");"
+      ]
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://www.php.net/manual/en/book.sockets.php",
+      "https://www.php.net/manual/en/book.exec.php",
+      "https://www.php.net/manual/en/book.ffi.php"
+     ],
+     "forms": {
+      "rpc": [
+       "$c = new SoapClient($wsdl);"
+      ],
+      "ipc_endpoint": [
+       "$q = msg_get_queue(1);",
+       "posix_mkfifo($p, 0600);",
+       "$m = shmop_open(1, 'c', 0644, 10);"
+      ],
+      "socket": [
+       "$s = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);",
+       "$s = fsockopen($h, 80);",
+       "$s = stream_socket_server($a);"
+      ],
+      "message_send": [
+       "socket_write($s, $b);",
+       "msg_send($q, 1, $m);",
+       "fwrite($pipes[0], $x);"
+      ],
+      "process_channel": [
+       "$p = proc_open($cmd, $d, $pipes);",
+       "shell_exec($cmd);",
+       "$p = new Process(['ls']);"
+      ],
+      "ffi": [
+       "$f = FFI::cdef($h, 'libc.so.6');",
+       "$o = new COM('Excel.Application');"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "no platform or host bridge in the language's common runtime"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://developer.apple.com/documentation/foundation/nsxpcconnection",
+      "https://developer.apple.com/documentation/network",
+      "https://docs.flutter.dev/platform-integration/platform-channels"
+     ],
+     "forms": {
+      "rpc": [
+       "let c = GRPCChannelPool.with(target: t)"
+      ],
+      "ipc_endpoint": [
+       "let c = NSXPCConnection(serviceName: n)",
+       "let p = Pipe()",
+       "mkfifo(p, 0o600)",
+       "let port = CFMessagePortCreateRemote(nil, n)"
+      ],
+      "socket": [
+       "let c = NWConnection(host: h, port: p, using: .tcp)",
+       "let fd = socket(AF_INET, SOCK_STREAM, 0)"
+      ],
+      "message_send": [
+       "connection.send(content: data)",
+       "mach_msg(&m, 1, 0, 0, 0, 0, 0)",
+       "task.send(.string(s))"
+      ],
+      "process_channel": [
+       "let p = Process()",
+       "posix_spawn(&pid, path, nil, nil, a, e)"
+      ],
+      "ffi": [
+       "@_silgen_name(\"abs\")",
+       "let h = dlopen(p, 1)"
+      ],
+      "platform_channel": [
+       "let c = FlutterMethodChannel(name: n, binaryMessenger: m)",
+       "channel.invokeMethod(\"f\", arguments: nil)"
+      ]
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site",
+      "open: in-process NotificationCenter counts (pinned by the strict tests)",
+      "open: a bare NSXPCConnection type mention counts"
+     ]
+    },
+    "review": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12204 (same model family as the rule authors)"
+    }
+   }
+  },
+  "objective-c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://developer.apple.com/documentation/foundation/nsxpcconnection",
+      "https://developer.apple.com/documentation/foundation/nstask",
+      "https://developer.apple.com/documentation/webkit/wkwebview"
+     ],
+     "forms": {
+      "rpc": [
+       "id p = [connection remoteObjectProxy];"
+      ],
+      "ipc_endpoint": [
+       "NSXPCConnection *c = x;",
+       "NSPipe *p = [NSPipe pipe];",
+       "pipe(fd);",
+       "mkfifo(p, 0600);",
+       "msgget(k, 0);"
+      ],
+      "socket": [
+       "int s = socket(AF_INET, SOCK_STREAM, 0);",
+       "connect(s, a, n);",
+       "nw_connection_create(e, p);"
+      ],
+      "message_send": [
+       "send(s, b, n, 0);",
+       "mach_msg(&m, 1, 0, 0, 0, 0, 0);",
+       "[[pipe fileHandleForWriting] writeData:d];"
+      ],
+      "process_channel": [
+       "NSTask *t = [[NSTask alloc] init];",
+       "posix_spawn(&p, c, 0, 0, a, e);",
+       "popen(c, \"r\");"
+      ],
+      "ffi": [
+       "dlopen(p, 1);",
+       "dlsym(h, \"f\");"
+      ],
+      "platform_channel": [
+       "[webView evaluateJavaScript:js completionHandler:nil];"
+      ]
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site",
+      "open: a bare NSXPCConnection / NSTask / NSPipe type mention counts"
+     ]
+    },
+    "review": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12204 (same model family as the rule authors)"
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/package-summary.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/specs/jni/"
+     ],
+     "forms": {
+      "rpc": [
+       "Registry r = LocateRegistry.getRegistry(h);",
+       "var c = ManagedChannelBuilder.forAddress(h, 1);",
+       "var s = GreeterGrpc.newBlockingStub(ch);"
+      ],
+      "ipc_endpoint": [
+       "Pipe p = Pipe.open();",
+       "var s = new LocalServerSocket(n);"
+      ],
+      "socket": [
+       "var s = new ServerSocket(80);",
+       "var c = SocketChannel.open();",
+       "var d = new DatagramSocket();"
+      ],
+      "message_send": [
+       "socket.send(packet);",
+       "webSocket.sendText(m, true);",
+       "var o = process.getOutputStream();"
+      ],
+      "process_channel": [
+       "var p = new ProcessBuilder(cmd);",
+       "Runtime.getRuntime().exec(cmd);"
+      ],
+      "ffi": [
+       "public native int f(int a);",
+       "System.loadLibrary(\"x\");",
+       "Native.load(\"c\", CLib.class);",
+       "linker.downcallHandle(a, d);"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "JNI is recorded under ffi; no other common bridge"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://kotlinlang.org/docs/java-interop.html",
+      "https://developer.android.com/reference/android/os/Binder"
+     ],
+     "forms": {
+      "rpc": [
+       "val r = LocateRegistry.getRegistry(h)",
+       "val c = ManagedChannelBuilder.forAddress(h, 1)",
+       "val s = GreeterGrpcKt.GreeterCoroutineStub(ch)"
+      ],
+      "ipc_endpoint": [
+       "val p = Pipe.open()",
+       "val s = LocalServerSocket(n)"
+      ],
+      "socket": [
+       "val s = ServerSocket(80)",
+       "val c = SocketChannel.open()",
+       "val s = aSocket(selector)"
+      ],
+      "message_send": [
+       "socket.send(packet)",
+       "val o = process.outputStream"
+      ],
+      "process_channel": [
+       "val p = ProcessBuilder(cmd)",
+       "Runtime.getRuntime().exec(cmd)"
+      ],
+      "ffi": [
+       "external fun f(a: Int): Int",
+       "System.loadLibrary(\"x\")"
+      ],
+      "platform_channel": [
+       "val c = MethodChannel(m, n)",
+       "binder.transact(1, d, r, 0)",
+       "bindService(i, c, 0)"
+      ]
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    }
+   }
+  },
+  "scala": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://www.scala-lang.org/api/current/scala/sys/process.html",
+      "https://scala-native.org/en/stable/user/interop.html"
+     ],
+     "forms": {
+      "rpc": [
+       "val r = LocateRegistry.getRegistry(h)",
+       "val c = ManagedChannelBuilder.forAddress(h, 1)",
+       "val s = GreeterGrpc.blockingStub(ch)"
+      ],
+      "ipc_endpoint": [
+       "val p = Pipe.open()"
+      ],
+      "socket": [
+       "val s = new ServerSocket(80)",
+       "val c = SocketChannel.open()"
+      ],
+      "message_send": [
+       "socket.send(packet)",
+       "val o = process.getOutputStream"
+      ],
+      "process_channel": [
+       "val p = new ProcessBuilder(cmd)",
+       "val p = Process(\"ls\")",
+       "val x = Seq(\"ls\").!!"
+      ],
+      "ffi": [
+       "@native def f(a: Int): Int",
+       "System.loadLibrary(\"x\")",
+       "@extern object libc"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "JNI is recorded under ffi; no other common bridge"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    }
+   }
+  },
+  "groovy": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://docs.groovy-lang.org/latest/html/groovy-jdk/java/lang/String.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/specs/jni/"
+     ],
+     "forms": {
+      "rpc": [
+       "def r = LocateRegistry.getRegistry(h)",
+       "def c = ManagedChannelBuilder.forAddress(h, 1)"
+      ],
+      "ipc_endpoint": [
+       "def p = Pipe.open()"
+      ],
+      "socket": [
+       "def s = new ServerSocket(80)",
+       "def c = SocketChannel.open()"
+      ],
+      "message_send": [
+       "socket.send(packet)",
+       "def o = process.getOutputStream()"
+      ],
+      "process_channel": [
+       "def p = new ProcessBuilder(cmd)",
+       "def p = \"ls -l\".execute()",
+       "Runtime.getRuntime().exec(cmd)"
+      ],
+      "ffi": [
+       "native int f(int a)",
+       "System.loadLibrary(\"x\")"
+      ]
+     },
+     "not_applicable": {
+      "platform_channel": "JNI is recorded under ffi; no other common bridge"
+     },
+     "borders": [
+      "a broker publish or subscribe is events'",
+      "a plain HTTP client call is io's (ruling 2026-12-29)",
+      "a named mutex or semaphore is sync_locks'",
+      "a CALL of a local program or library function is not a site"
+     ]
+    }
+   }
+  }
+ }
 }

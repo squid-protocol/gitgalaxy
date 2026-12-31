@@ -11268,7 +11268,7 @@
       "python/twisted/defer.py": "18cb05d6c99a",
       "python/twisted/http.py": "ac89b4ce5f9c",
       "python/twisted/reflect.py": "a2b2c30afea1",
-      "python/twisted/transport.py": "ad5d9a614cbb",
+      "python/twisted/transport.py": "cffd42995cba",
       "python/wtfpython/2_tricky_strings.py": "b794ff049ef1",
       "python/wtfpython/insert_ids.py": "a18a6782349b",
       "python/wtfpython/mixed_tabs_and_spaces.py": "a4fef577effb",

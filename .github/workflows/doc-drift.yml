@@ -37,3 +37,8 @@ jobs:
 
       - name: File, update and close the area issues
         run: python3 tests/tools/doc_drift_issues.py
+
+      # one issue listing the readable Java targets whose case or Java changed since their last proof
+      - name: Update the stale Java target issue
+        if: ${{ always() }}
+        run: python3 tests/tools/java_target_proofs.py --issue

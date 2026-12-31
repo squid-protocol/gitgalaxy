@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "carddemo-intcalc": {
+      "case": "743bb00ff8368438",
+      "java": "8b78194461b0d37d",
+      "shared": [
+        "carddemo-batch"
+      ],
+      "result": "PROVED (26 runs)",
+      "proved": "2026-12-31"
+    },
+    "carddemo-intcalc-generated": {
+      "case": "679e870a1b46d381",
+      "java": "8b78194461b0d37d",
+      "shared": [
+        "carddemo-batch"
+      ],
+      "result": "PROVED (1 run)",
+      "proved": "2026-12-31"
+    }
+  }
+}

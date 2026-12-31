@@ -77,6 +77,17 @@
 <h2 id="files-it-skips">Files it skips</h2>
 <p>The scan does not read notebooks (<code>.ipynb</code>), CUDA files (<code>.cu</code>), WGSL shaders, or settings files such as <code>.ini</code> and <code>.toml</code>. It also skips most code files with very long lines near the top, which are usually generated. The <code>_audit.json</code> report lists skipped files with the reason.</p>
 <p>Copied-in code is skipped as well. The scan leaves out folders such as <code>vendor/</code>, <code>third_party/</code> and <code>node_modules/</code>, and that includes the security checks. The <code>_audit.json</code> report lists what was left out (before v2.14.1, only when the folder you scan is a Git repository). Add <code>--include-vendor</code> to read <code>vendor/</code> and <code>third_party/</code>. There is no option for <code>node_modules/</code>.</p>
+<h2 id="secrets-that-can-reach-a-report">Secrets that can reach a report</h2>
+<p>From v2.14.2, GitGalaxy writes <code>[REDACTED]</code> in place of the secrets it recognizes. These can still get through:</p>
+<ul>
+<li>A password with nothing near it that says so, such as a bare value passed to a <code>CALL</code>, or an SQL <code>INSERT</code> that does not name its columns.</li>
+<li>A folder or file whose name is a password. Tokens with a known format are hidden in names too.</li>
+<li>A password that could be a name in the code, such as <code>Harbor9Kite</code>, if a function, file or import also has that name. It is still hidden in comments and other text.</li>
+<li>Files the COBOL translator writes. They hold the program's own literals.</li>
+<li>Lines <code>gitgalaxy logs search</code> prints. It shows the log as it is.</li>
+<li>Reports and databases that v2.14.1 or earlier made. Delete them.</li>
+</ul>
+<p>It can also hide text that only looks like a secret. So share a report only with people who may read the code, and replace a real secret even if the report hides it.</p>
 <h2 id="measurements-are-not-predictions">Measurements are not predictions</h2>
 <p>The measurements describe how code is written. We tested whether they predict bugs, using about 3,550 snapshots from the history of curl and nDPI, a library that identifies network traffic. Once we knew a file's size, its structure did not help predict its bugs.</p>
 <p>Two C projects cannot settle the question for all software. We have no evidence that a high value means a bug, and the reports do not claim that it does.</p>

@@ -23,7 +23,8 @@ lines behind that field (cobol_source_line.py): a static lookup of the statement
 trace of the one that ran. `prove` also checks the cleaned port against the case's contract: a public entry of the det
 service that the laid-over service no longer declares (same name, return and parameter types) is named and makes it
 exit 1 even when PROVED, and each quirk the contract says another case compares is named, since this proof does not
-cover it. The whole report stays in W/CASE/cleanup/proof/report.json. Never edit the case or the harness to make a proof pass.
+cover it. The whole report stays in W/CASE/cleanup/proof/report.json. `--record` keeps the outcome of a target's full run
+in its proof.json, which java_target_proofs.py compares with today's case and Java. Never edit the case or the harness to make a proof pass.
 
 Every `prove` appends one row to W/cleanup_log.jsonl: the case, the iteration number, the seconds, the verdict, the
 first difference and the spend. The spend is read from the Claude Code transcript of the agent running the command
@@ -47,6 +48,7 @@ from typing import Any
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
+import java_target_proofs  # noqa: E402
 import session_usage  # noqa: E402
 
 PROFILE = ["--style", "structured", "--typed", "--groups", "--idiomatic"]
@@ -585,6 +587,12 @@ def prove(args: argparse.Namespace) -> int:
     clean: Path = args.clean
     if not clean.is_dir():
         raise SystemExit(f"--clean {clean}: not a directory")
+    entry = None
+    if args.record:
+        why = java_target_proofs.recordable(clean, args.shared, args.faults, args.first_difference)
+        if why:
+            raise SystemExit(f"--record: {why}")
+        entry = java_target_proofs.before(args.case, clean, args.shared)
     det = _det_port(args.case, work)
     run_dir = work / args.case / "cleanup"
     # what several targets of an estate share is laid down first, so each target keeps only its own files
@@ -630,6 +638,12 @@ def prove(args: argparse.Namespace) -> int:
         print(f"  {ln}")
     print(spend_line(row))
     print(f"report: {rf}")
+    if entry is not None and not dropped:
+        print(
+            "not recorded: the target replaces no file of this case's port, so the rule-based Java was proved, not the target"
+        )
+    elif entry is not None:
+        print(java_target_proofs.write(args.case, clean, entry, proved, text))
     return 0 if proved and not missing else 1
 
 
@@ -661,6 +675,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--work", type=Path, required=True)
     p.add_argument("--faults", default="all")
     p.add_argument("--first-difference", action="store_true", help="stop at the first run that differs (faster loop)")
+    p.add_argument("--record", action="store_true", help="keep the outcome in the target's proof.json")
     p.add_argument("--tokens-in", type=int, help="override the measured count")
     p.add_argument("--tokens-out", type=int, help="override the measured count")
     p.add_argument("--usd", type=float, help="override the measured dollars")

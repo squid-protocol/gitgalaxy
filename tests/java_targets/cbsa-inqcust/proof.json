@@ -1,0 +1,11 @@
+{
+  "cases": {
+    "cbsa-inqcust": {
+      "case": "87b955e8a3cc26e0",
+      "java": "d533af22205a0b3b",
+      "shared": [],
+      "result": "PROVED (32 scenarios through runTask; 32 through the facade, 32 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

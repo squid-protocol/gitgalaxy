@@ -32,7 +32,7 @@ jobs:
             !reports/*_sbom.json
 ```
 
-**This uploads the reports only when the check passes.** Keep it that way. Even then, a report can hold a secret: v2.14.1 writes `[REDACTED]` in place of many secrets, but not all of them, and a passing check does not prove there are none. Upload reports only where everyone who can open them may also read the code. A fuller fix is coming in the next release. Version 2.14.0 and earlier copied more secrets into the reports, so upgrade first, and delete reports and databases that an older version made.
+**This uploads the reports only when the check passes.** Keep it that way. Even then, a report can hold a secret. From v2.14.2, GitGalaxy writes `[REDACTED]` in place of the secrets it recognizes, but [some can still get through](page:known-limits), and a passing check does not prove there are none. Upload reports only where everyone who can open them may also read the code. Version 2.14.1 and earlier copied many more secrets into the reports, so upgrade first, and delete reports and databases that an older version made.
 
 ## Exit codes
 

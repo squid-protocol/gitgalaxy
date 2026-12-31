@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1797 | 216 | 280 | 30 | 48 | 1216 | 7 | 0 |
+| all waves | 1797 | 199 | 280 | 47 | 48 | 1216 | 7 | 0 |
 | wave 1: core languages | 407 | 0 | 0 | 0 | 13 | 389 | 5 | 0 |
 | wave 2: CICS-estate languages | 172 | 3 | 7 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1218 | 213 | 273 | 29 | 30 | 671 | 2 | 0 |
+| wave 3: the rest | 1218 | 196 | 273 | 46 | 30 | 671 | 2 | 0 |
 
 ## By family, in rank order
 
@@ -48,7 +48,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 29 | [`auth_middleware`](families/auth_middleware.md) | #12214 | 40 | 19 | 0 | 0 | 0 | 21 | 0 | 0 | 115/168 |
 | 30 | [`regex_execution`](families/regex_execution.md) | #12210 | 40 | 23 | 0 | 0 | 0 | 17 | 0 | 0 | 141/143 (was 100) |
 | 31 | [`ssr_boundaries`](families/ssr_boundaries.md) | #12213 | 37 | 18 | 0 | 0 | 0 | 19 | 0 | 0 | 74/124 |
-| 32 | [`pointers`](families/pointers.md) | #12212 | 36 | 17 | 0 | 0 | 0 | 19 | 0 | 0 | 122/141 |
+| 32 | [`pointers`](families/pointers.md) | #12212 | 36 | 0 | 0 | 17 | 0 | 19 | 0 | 0 | 122/141 |
 | 33 | [`system_config_mutation`](families/system_config_mutation.md) | #12216 | 14 | 12 | 0 | 0 | 0 | 2 | 0 | 0 | 13/29 |
 | 34 | [`inline_asm`](families/inline_asm.md) | #12215 | 12 | 7 | 0 | 0 | 0 | 5 | 0 | 0 | 29/30 (was 28) |
 | 35 | [`hardcoded_secrets`](families/hardcoded_secrets.md) | #12217 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | - |
@@ -98,7 +98,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `auth_middleware` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `regex_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `ssr_boundaries` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `pointers` | V4~ | - | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
+| `pointers` | V4 | - | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `inline_asm` | - | - | - | - | V4~ | - | V4~ | - | - | - | - | V4~ |
 | `exfiltration_camouflage` | V4~ | V4~ | - | - | - | - | - | - | - | - | - | - |
 | `lazy_evaluation` | V4~ | V4~ | - | - | - | - | - | - | - | - | - | - |

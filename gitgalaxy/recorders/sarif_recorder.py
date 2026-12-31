@@ -7,9 +7,11 @@
 
 import json
 import logging
+import re
 from typing import Any
 
-from gitgalaxy.security.secret_text import REDACTED, redact_secrets
+from gitgalaxy.security.redaction import redact_loose
+from gitgalaxy.security.secret_text import REDACTED
 
 
 class SarifRecorder:
@@ -87,7 +89,9 @@ class SarifRecorder:
 
                 for idx, snippet in enumerate(snippets):
                     # The report gets uploaded and shared: it says where the secret is, not what it is (#12620).
-                    shown = redact_secrets(snippet)
+                    shown = redact_loose(snippet)
+                    if threat_type == "reflection_metaprogramming":  # it matches any long encoded run, a key included
+                        shown = re.sub(r"[A-Za-z0-9+/=_-]{40,}", REDACTED, shown)
                     if threat_type == "entropy":  # dense text of no known kind, so quite possibly a key
                         shown = f"{shown[:4]}...{REDACTED}"
                     # Safely determine severity

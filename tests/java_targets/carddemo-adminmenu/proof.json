@@ -1,0 +1,31 @@
+{
+  "cases": {
+    "carddemo-adminmenu": {
+      "case": "c7812e736a1e47c4",
+      "java": "621979ff3ad4617e",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (38 scenarios through runTask; 38 through the facade, 38 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "carddemo-adminmenu-generated": {
+      "case": "829f67923ffe71bb",
+      "java": "621979ff3ad4617e",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (58 scenarios through runTask; 58 through the facade, 58 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "carddemo-adminmenu-linked": {
+      "case": "33286e4c1170b70f",
+      "java": "621979ff3ad4617e",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (6 scenarios through runTask; 6 through the facade, 6 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

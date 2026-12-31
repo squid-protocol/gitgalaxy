@@ -1,0 +1,11 @@
+{
+  "cases": {
+    "carddemo-readacct": {
+      "case": "a0ec8326c555687c",
+      "java": "36637f754e1255d6",
+      "shared": [],
+      "result": "PROVED (17 runs)",
+      "proved": "2026-12-31"
+    }
+  }
+}

@@ -35,7 +35,7 @@
 <p>Findings are in the file ending in <code>_sarif.json</code>. SARIF is a standard format, so many editors and code-scanning tools can open it. To write only that file:</p>
 <pre><code class="language-bash">gitgalaxy scan path/to/repository --sarif-only
 </code></pre>
-<p><strong>Handle this file with care.</strong> It shows where your secrets are. It can also contain a secret, and so can the other reports, the databases and the scan log. v2.14.1 writes <code>[REDACTED]</code> in place of many secrets, but not all of them. A fuller fix is coming in the next release. In v2.14.0 and earlier this report contains the text of every secret it lists. Delete the reports and databases an older version made: scanning again into the same folder does not clear old secrets from <code>_master.db</code>.</p>
+<p><strong>Handle this file with care.</strong> It shows where your secrets are. From v2.14.2, GitGalaxy writes <code>[REDACTED]</code> in place of the secrets it recognizes, here and in the other reports, the databases and the scan log. <a href="/docs/accuracy/known-limits/">Some can still get through</a>. In v2.14.1 many more did, and in v2.14.0 and earlier this report contains the text of every secret it lists. Delete the reports and databases an older version made: scanning again into the same folder does not clear old secrets from <code>_master.db</code>.</p>
 <h2 id="the-parts-of-a-finding">The parts of a finding</h2>
 <table>
 <thead>
@@ -59,7 +59,7 @@
 </tr>
 <tr>
 <td>Message</td>
-<td>The text that matched. A secret in it is usually replaced by <code>[REDACTED]</code></td>
+<td>The text that matched. A secret in it is replaced by <code>[REDACTED]</code>, followed by a number in some places. The same number means the same secret</td>
 </tr>
 </tbody>
 </table>

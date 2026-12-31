@@ -274,6 +274,18 @@ DEFINITION: dict[str, Any] = {
             r"\?\.|\btry(?=[ \t\n]{0,40}\{)|\bcatch(?=[ \t\n]{0,40}\()|\bfinally(?=[ \t\n]{0,40}\{)|as\?|(?:(?<!\bfun )\b(?:require|requireNotNull|check|checkNotNull|assert|onSuccess|onFailure|runCatching)\b(?![ \t]{0,20}\([ \t\r\n]{0,40}"
             r"(?:(?:@\w{1,40}(?:\([^()\n]{0,60}\))?|crossinline|noinline|vararg)[ \t\r\n]{1,40}){0,3}\w{1,60}[ \t]{0,10}:(?!:))"
             r"|\bis|(?<![\w-])!is)\b|\?:"
+            # #12186 (keyword depth V4): range clamping, the stdlib's `OrNull` / default / recovery calls, non-finite
+            # checks and uncaught-exception handlers. `withTimeoutOrNull` is a watchdog, not listed.
+            r"|\.[ \t]{0,20}coerce(?:In|AtLeast|AtMost)(?=[ \t]{0,20}\()"
+            r"|\.[ \t]{0,20}(?:get|first|last|single|elementAt|random|max|min|maxBy|minBy|maxOf|minOf|maxWith|minWith|reduce"
+            r"|reduceRight|reduceIndexed|removeFirst|removeLast|firstNotNullOf|await|exception"
+            r"|to(?:U?(?:Int|Long|Short|Byte)|Float|Double|Boolean(?:Strict)?|BigInteger|BigDecimal))OrNull"
+            r"(?=[ \t]{0,20}[({<])"
+            r"|\.[ \t]{0,20}(?:getOrElse|getOrDefault|getOrPut|orEmpty|ifEmpty|ifBlank|recover|recoverCatching)"
+            r"(?=[ \t]{0,20}[({])"
+            r"|\.[ \t]{0,20}is(?:NaN|Finite|Infinite)(?=[ \t]{0,20}\()"
+            r"|\bsetDefaultUncaughtExceptionHandler\b|\.uncaughtExceptionHandler(?=[ \t]{0,20}=(?!=))"
+            r"|(?<!: )\bCoroutineExceptionHandler(?=[ \t]{0,20}[({])"
         ),
         # 7. safety_bypasses (Unsafe Constructs: !! force unwrap, unsafe casts, lateinit, @Suppress)
         # Force unwrapping, unsafe casts, and suppression.

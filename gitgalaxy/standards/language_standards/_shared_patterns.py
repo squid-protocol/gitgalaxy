@@ -476,6 +476,87 @@ def kotlin_calls_out_rewrite(text: str) -> str:
     return _KOTLIN_DECL_BEFORE_BRACE.sub(lambda m: m.group(0)[: m.start(1) - m.start()] + " " * len(m.group(1)), text)
 
 
+# #12187 (ruling of 2026-12-28): a named infix call (`key to value`, `0 until n`, `x shouldBe y`) is a call of that
+# name. Read as `operand name operand` on one line, on the literal-shielded text (a string is `""`). The name is no
+# keyword, soft keyword or modifier; Kotlin's infix bitwise functions are operators, bitwise_ops' alone. A name before
+# `(` or `{` is CALLS_OUT_KOTLIN's already. Group 1 is the callee.
+_KOTLIN_HARD_WORD_LIST = (
+    "as break class continue do else false for fun if in interface is null object package return super this throw "
+    "true try typealias typeof val var when while"
+)
+_KOTLIN_SOFT_WORD_LIST = (
+    "by catch constructor delegate dynamic field file finally get import init param property receiver set setparam "
+    "value where actual abstract annotation companion const crossinline data enum expect external final infix inline "
+    "inner internal lateinit noinline open operator out override private protected public reified sealed suspend "
+    "tailrec vararg"
+)
+_KOTLIN_BITWISE_LIST = "and or xor shl shr ushr"
+_KOTLIN_HARD_WORDS = frozenset(_KOTLIN_HARD_WORD_LIST.split())
+_KOTLIN_BITWISE_INFIX = frozenset(_KOTLIN_BITWISE_LIST.split())
+_KOTLIN_NOT_INFIX_NAMES = _KOTLIN_HARD_WORDS | _KOTLIN_BITWISE_INFIX | frozenset(_KOTLIN_SOFT_WORD_LIST.split())
+# the words that are themselves a value, so an infix call may have them on either side
+_KOTLIN_VALUE_WORDS = frozenset({"false", "null", "super", "this", "true"})
+_KOTLIN_INFIX = re.compile(rf"(?<=[ \t])([{ID_START}][{ID_CONTINUE}]{{0,127}})[ \t]+")
+_KOTLIN_INFIX_RIGHT = re.compile(rf"(?:([{ID_START}][{ID_CONTINUE}]{{0,127}})|[0-9\"']|-[0-9]|!(?![=!]))")
+
+
+class _InfixMatch:
+    """A `_KOTLIN_INFIX` hit, read by the detector like a `CALLS_OUT_KOTLIN` match. `operand_end` is where the
+    left operand stops."""
+
+    def __init__(self, match: re.Match[str], operand_end: int) -> None:
+        self._match = match
+        self.re = match.re
+        self.operand_end = operand_end
+
+    def start(self, group: int = 0) -> int:
+        return self._match.start(group)
+
+    def end(self, group: int = 0) -> int:
+        return self._match.end(group)
+
+    def group(self, group: int = 0) -> str:
+        return self._match.group(group)
+
+
+def kotlin_infix_calls(text: str) -> list[_InfixMatch]:
+    """The named infix calls of a literal-shielded Kotlin unit, in text order."""
+    found: list[_InfixMatch] = []
+    names: set[int] = set()  # where the accepted infix names start: the word after one is its operand
+    for m in _KOTLIN_INFIX.finditer(text):
+        if m.group(1) in _KOTLIN_NOT_INFIX_NAMES:
+            continue
+        right = _KOTLIN_INFIX_RIGHT.match(text, m.end())
+        if not right or (right.group(1) in _KOTLIN_HARD_WORDS - _KOTLIN_VALUE_WORDS - {"if", "object", "try", "when"}):
+            continue
+        end = m.start(1)
+        while end and text[end - 1] in " \t":
+            end -= 1
+        if not end:
+            continue
+        last = text[end - 1]
+        if last == "!":
+            if text[max(0, end - 2) : end] != "!!":
+                continue
+        elif last in ')]}"':
+            pass
+        elif last.isalnum() or last == "_":
+            start = end - 1
+            while start and end - start < 128 and (text[start - 1].isalnum() or text[start - 1] == "_"):
+                start -= 1
+            # a keyword before the name makes it no operand; `@Name x` is an annotation
+            word = text[start:end]
+            if word in _KOTLIN_HARD_WORDS - _KOTLIN_VALUE_WORDS or (start and text[start - 1] == "@"):
+                continue
+            if start in names or word in _KOTLIN_BITWISE_INFIX:
+                continue  # `0 until n step 2`, `a or mask shl 2`: `n` and `mask` are operands
+        else:
+            continue
+        names.add(m.start(1))
+        found.append(_InfixMatch(m, end))
+    return found
+
+
 # #6454: Dart's form of the C3 generic pattern. A Dart type argument may be nullable
 # (`ValueNotifier<String?>(null)`, `Completer<T?>()`), so `?` is allowed inside the list; `:` is
 # not (no Dart type-argument list holds one), which keeps a ternary `a<b ? c : d>(e)` out.

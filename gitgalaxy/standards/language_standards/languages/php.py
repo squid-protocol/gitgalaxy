@@ -184,6 +184,12 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         "safety": re.compile(
             r"\b(try|catch|finally|declare\s*\(\s*strict_types[ \t]*=\s*1\s*\)|readonly|Throwable|Exception|assert|isset|empty|is_null|instanceof)\b|\?\?|\?->|#\[Override\]"
+            # #12186 (keyword depth V4): input filtering, type and value checks, error-status reads, failure handlers
+            # and memory zeroing. Calls only: not a method, and not the name a `function` declares.
+            r"|(?<![\w$>:])(?<!function )(?:(?:filter_var|filter_input)(?:_array)?|set_(?:error|exception)_handler"
+            r"|sodium_memzero|array_key_exists|json_validate|json_last_error(?:_msg)?|preg_last_error(?:_msg)?|ctype_[a-z]{2,8}"
+            r"|is_(?:nan|finite|infinite|array|string|int|integer|long|bool|float|double|numeric|object|callable|iterable"
+            r"|countable|scalar|resource|a|subclass_of))(?=[ \t]{0,20}\()"
         ),
         # 7. safety_bypasses (Unsafe Constructs: error suppression, eval, loose equality)
         # Error suppression, dangerous eval, and loose equality.

@@ -8,8 +8,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1790 | 264 | 226 | 30 | 65 | 1205 | 0 | 0 |
-| wave 1: core languages | 407 | 0 | 0 | 0 | 31 | 376 | 0 | 0 |
+| all waves | 1790 | 264 | 226 | 30 | 59 | 1211 | 0 | 0 |
+| wave 1: core languages | 407 | 0 | 0 | 0 | 25 | 382 | 0 | 0 |
 | wave 2: CICS-estate languages | 168 | 3 | 3 | 1 | 5 | 156 | 0 | 0 |
 | wave 3: the rest | 1215 | 261 | 223 | 29 | 29 | 673 | 0 | 0 |
 
@@ -19,7 +19,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | 1 | [`branch`](families/branch.md) | #12183 | 63 | 0 | 7 | 0 | 1 | 55 | 0 | 0 | 273/296 |
 | 2 | [`io`](families/io.md) | #12184 | 62 | 0 | 8 | 0 | 0 | 54 | 0 | 0 | 413/473 |
-| 3 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 7 | 0 | 7 | 48 | 0 | 0 | 42/50 (was 30) |
+| 3 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 7 | 0 | 1 | 54 | 0 | 0 | 89/107 (was 57) |
 | 4 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 0 | 11 | 0 | 0 | 50 | 0 | 0 | 344/426 |
 | 5 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 0 | 8 | 0 | 0 | 53 | 0 | 0 | 230/267 |
 | 6 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 0 | 5 | 0 | 1 | 55 | 0 | 0 | 297/411 |
@@ -69,7 +69,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `branch` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `io` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
-| `safety` | V4 | V3 | V4 | V4 | V4 | V4 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `safety` | V4 | V3 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `calls_out` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `cleanup` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `high_risk_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |

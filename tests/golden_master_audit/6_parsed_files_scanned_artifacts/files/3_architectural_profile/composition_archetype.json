@@ -2697,7 +2697,7 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": "Large Core Modules",
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": "Data / Markup / Trivial",
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": "Large Core Modules",
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "Large Core Modules",
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "Defensive Guards Files",
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": "Test Methods Files",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": "Test Methods Files",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": "Test Methods Files",
@@ -3273,7 +3273,7 @@
       "php/SOURCES.md": "Data / Markup / Trivial"
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": "Large Core Modules",
+      "php/guzzle/Client.php": "Defensive Guards Files",
       "php/guzzle/CurlFactory.php": "Large Core Modules",
       "php/guzzle/CurlMultiHandler.php": "Defensive Guards Files",
       "php/guzzle/Middleware.php": "Callbacks & Closures Files",
@@ -3307,12 +3307,12 @@
     },
     "php/symfony": {
       "php/symfony/Application.php": "Large Core Modules",
-      "php/symfony/ContainerBuilder.php": "Large Core Modules",
+      "php/symfony/ContainerBuilder.php": "Defensive Guards Files",
       "php/symfony/EventDispatcher.php": "Defensive Guards Files",
       "php/symfony/HttpKernel.php": "Defensive Guards Files",
       "php/symfony/Parser.php": "Large Core Modules",
       "php/symfony/Request.php": "Large Core Modules",
-      "php/symfony/Router.php": "Large Core Modules"
+      "php/symfony/Router.php": "Defensive Guards Files"
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": "Declarative / Non-Code"
@@ -4669,7 +4669,7 @@
       "swift/alamofire/Alamofire.podspec": "Declarative / Non-Code",
       "swift/alamofire/Package.swift": "Declarative / Non-Code",
       "swift/alamofire/ParameterEncoder.swift": "Large Core Modules",
-      "swift/alamofire/Request.swift": "Large Core Modules",
+      "swift/alamofire/Request.swift": "Defensive Guards Files",
       "swift/alamofire/Response.swift": "Generic / Templated Code Files",
       "swift/alamofire/Session.swift": "Large Core Modules"
     },
@@ -4696,7 +4696,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": "Defensive Guards Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": "Large Core Modules",
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": "Many-Argument Workhorses Files",
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "Type Conversions Files",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "Defensive Guards Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": "Defensive Guards Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": "Large Core Modules",
       "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": "Callbacks & Closures Files",
@@ -4723,7 +4723,7 @@
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": "Defensive Guards Files",
       "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": "Large Core Modules",
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "Declarative / Non-Code",
-      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "Callbacks & Closures Files",
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "Defensive Guards Files",
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": "Generic / Templated Code Files",
       "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": "Parameter Forwarders Files",
       "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": "Generic / Templated Code Files",

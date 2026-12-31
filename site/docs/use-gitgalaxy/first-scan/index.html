@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first scan | GitGalaxy docs</title>
+<meta name="description" content="Install GitGalaxy, scan a repository, and open the report that tells you where to start reading.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/use-gitgalaxy/first-scan/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Your first scan | GitGalaxy docs">
+<meta property="og:description" content="Install GitGalaxy, scan a repository, and open the report that tells you where to start reading.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/use-gitgalaxy/first-scan/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/use-gitgalaxy/">Using GitGalaxy</a></nav>
+<article>
+<h1>Your first scan</h1>
+<p class="lede">Install GitGalaxy, scan a repository, and open the report that tells you where to start reading.</p>
+<h2 id="install">Install</h2>
+<p>You need Python 3.11 or newer. GitGalaxy installs no other packages.</p>
+<pre><code class="language-bash">pip install gitgalaxy
+export GITGALAXY_LICENSE_KEY=&quot;COMMUNITY_FREE_TIER&quot;
+</code></pre>
+<p>The key above is for noncommercial use. It is the same for everyone and needs no signup. Without a key the scan still runs, after a license notice and a five-second wait. For a commercial key, write to <a href="mailto:joe@gitgalaxy.io">joe@gitgalaxy.io</a>.</p>
+<h2 id="scan">Scan</h2>
+<pre><code class="language-bash">gitgalaxy scan path/to/repository --output reports/
+</code></pre>
+<p>The target can be a folder, a ZIP archive or a single file. Without <code>--output</code>, the reports go in the folder you run the command from. The scan also creates a small <code>.gitgalaxy/</code> folder inside the repository. It is a cache, so leave it out of your commits.</p>
+<h2 id="read-the-brief-first">Read the brief first</h2>
+<p>Open the file ending in <code>_galaxy_llm.md</code>. This is the architecture brief. It covers the repository as a whole, its most connected files, and the places that deserve a closer look.</p>
+<p>The brief is long, about 12,000 words for a library of 75 files, and its first section is written for AI assistants. Skim the headings and read the parts you need.</p>
+<p>The brief also works as context for an AI assistant. It quotes some comments from the code, so first run <code>gitgalaxy check secrets path/to/repository</code> to see whether they could contain a password or key. Then give the assistant the file and ask:</p>
+<blockquote>
+<p>Read this architecture brief, then tell me where to start reading this codebase.</p>
+</blockquote>
+<p>If the brief is all you need, <code>--llm-only</code> skips the other reports. Despite its name, the option calls no AI model.</p>
+<h2 id="keep-the-scan-offline">Keep the scan offline</h2>
+<p>The scan runs on your computer and does not upload your code. To refuse every network call, add <code>--offline</code>.</p>
+<p class="all-posts">Next: <a href="/docs/use-gitgalaxy/reports/">The reports a scan writes</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading the 3D view | GitGalaxy docs</title>
+<meta name="description" content="What the shapes, sizes, colors and lines mean, and how to open your own scan.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/use-gitgalaxy/the-3d-view/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Reading the 3D view | GitGalaxy docs">
+<meta property="og:description" content="What the shapes, sizes, colors and lines mean, and how to open your own scan.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/use-gitgalaxy/the-3d-view/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/use-gitgalaxy/">Using GitGalaxy</a></nav>
+<article>
+<h1>Reading the 3D view</h1>
+<p class="lede">What the shapes, sizes, colors and lines mean, and how to open your own scan.</p>
+<p>The <a href="https://gitgalaxy.io/">viewer</a> draws a repository as a map you can move around in. <strong>Each glowing shape is one file.</strong> Files from the same folder sit together, with the largest in the middle.</p>
+<p><img alt="The hiredis library in the 3D viewer. Clusters of glowing shapes, colored from blue to red." src="/docs/images/viewer-color.jpg" /></p>
+<p><em>hiredis, a small C library, colored by cognitive load: how much a reader has to keep in mind. Blue is low and red is high.</em></p>
+<h2 id="what-you-are-looking-at">What you are looking at</h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A large shape</td>
+<td>A file with more code, more decisions and more parameters</td>
+</tr>
+<tr>
+<td>A smooth ball</td>
+<td>More than a quarter of the file's lines are comments or blank</td>
+</tr>
+<tr>
+<td>An angular shape</td>
+<td>A larger share of the lines is code. The sharper the shape, the fewer comments and blank lines</td>
+</tr>
+<tr>
+<td>A small dot</td>
+<td>A file with little code. A long text file can be a dot too</td>
+</tr>
+<tr>
+<td>Specks around a file</td>
+<td>Its most complex functions, 12 at most. A longer function sits farther out, and one with more parameters is slightly bigger</td>
+</tr>
+<tr>
+<td>A brighter glow</td>
+<td>More files import this one. This applies only until you choose a color</td>
+</tr>
+<tr>
+<td>The ring in the middle</td>
+<td>The files the scan skipped. Click it to see how many. The <code>_audit.json</code> report lists them</td>
+</tr>
+</tbody>
+</table>
+<p>Height means nothing. Neither does the distance between two folders. They only keep the clusters from overlapping.</p>
+<h2 id="choosing-what-the-color-shows">Choosing what the color shows</h2>
+<p>At first the colors are only decoration. Open the <code>MANAGEMENT</code> tab and pick a measurement under <code>STRUCTURAL EXPOSURE</code>. Blue is low, red is high, and gray means it was not measured.</p>
+<p>A few choices use other colors. <code>LANGUAGE IDENTITY</code> gives each language its own color, for example.</p>
+<p>Red marks a file to look at first. It does not mean the code is bad, and <a href="/docs/accuracy/known-limits/">Known limits</a> explains why.</p>
+<h2 id="seeing-what-depends-on-what">Seeing what depends on what</h2>
+<p>Turn on <code>NETWORK</code> to draw the imports between files. To keep the picture readable, it leaves out files that only one other file imports. On a slow computer or a very large repository it leaves out more.</p>
+<p><img alt="The same view with import lines switched on. Many curved lines meet at a few files." src="/docs/images/viewer-network.jpg" /></p>
+<p><em>The same view with the imports drawn. A file where many lines meet is one that much of the library relies on.</em></p>
+<p>For one file, click it. The panel lists the files that import it and the files it imports. Set the selection mode to <code>CONSTELLATION</code> to select a whole folder instead.</p>
+<h2 id="moving-around">Moving around</h2>
+<table>
+<thead>
+<tr>
+<th>To</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slide the view</td>
+<td>Drag with the left mouse button</td>
+</tr>
+<tr>
+<td>Turn it</td>
+<td>Drag with the right mouse button</td>
+</tr>
+<tr>
+<td>Zoom</td>
+<td>Scroll</td>
+</tr>
+<tr>
+<td>Find a file</td>
+<td>Type two letters of its name in the search box</td>
+</tr>
+<tr>
+<td>Start again</td>
+<td><code>RESET FOCUS</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="opening-your-own-scan">Opening your own scan</h2>
+<pre><code class="language-bash">gitgalaxy scan path/to/repository --emit-gpu
+</code></pre>
+<p>Drag the file ending in <code>_gpu.json</code> onto the <a href="https://gitgalaxy.io/">viewer</a>. It opens in your browser and is not uploaded. A file over 50 MB may be too much for the browser, so the viewer asks first.</p>
+<p class="all-posts">Next: <a href="/docs/use-gitgalaxy/ci-checks/">Running scans in CI</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

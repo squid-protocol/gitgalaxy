@@ -239,6 +239,12 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(?:guard\s+let|if\s+let|guard\s+var|if\s+var|catch|is|Sendable|Result|assert|precondition|Mutex)\b"
             r"|try\?|as\?|@MainActor|\?\?"
+            # #12186 (keyword depth V4): optional chaining and subscript (not the type `T?.self`), overflow-reporting
+            # arithmetic, non-finite checks and the uncaught-exception handler. A `guard` without a binding is a plain
+            # branch (the keyword-rosetta control), so it is not counted here.
+            r"|(?<=[\w)\]])(?<!\btry)(?<!\bas)\?(?:\.(?!self\b|none\b|some\b)(?=[A-Za-z_0-9])|\[)"
+            r"|\.(?:adding|subtracting|multiplied|divided|remainder)ReportingOverflow\b|\.is(?:NaN|Finite|Infinite)\b"
+            r"|\bNSSetUncaughtExceptionHandler\b"
         ),
         # 7. safety_bypasses (Unsafe Constructs: forced unwraps, unsafe casts, swallowed errors, linter disables)
         # #12190: a `!` on a value (`x!`, `as!`, `try!`, `f()!`) is this family's alone (owner ruling 2026-12-27);

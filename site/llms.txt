@@ -6,7 +6,7 @@ The viewer needs JavaScript. The pages below are plain HTML.
 
 ## About
 
-- [Documentation](https://squid-protocol.github.io/gitgalaxy/): how the engine works and what it measures
+- [Documentation](https://gitgalaxy.io/docs/): how the engine works and what it measures
 - [Source code](https://github.com/squid-protocol/gitgalaxy): the engine and this site
 - [About Joe Esquibel](https://gitgalaxy.io/about/): who builds GitGalaxy and why
 

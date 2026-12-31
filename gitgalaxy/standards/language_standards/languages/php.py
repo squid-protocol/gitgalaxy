@@ -438,7 +438,19 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w>:$])(?<!function )(?:wp_add_dashboard_widget|add_meta_box|add_menu_page|add_submenu_page|add_options_page"
             r"|add_settings_field|add_settings_section|register_widget|register_sidebar|dynamic_sidebar|register_block_type"
             r"|get_template_part)\s*\("
-            r'|@(?:if|foreach|yield|section|extends)\b|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%[^%]{0,2000}%\}'
+            # #12206: Filament's `::make`, Yii's widgets, PHP-GTK and the Symfony form builder.
+            r"|\b(?:TextInput|Textarea|Select|Checkbox|CheckboxList|Toggle|ToggleButtons|Radio|DatePicker|DateTimePicker|TimePicker"
+            r"|FileUpload|RichEditor|MarkdownEditor|Repeater|ColorPicker|KeyValue|TagsInput|Placeholder|TextColumn|IconColumn"
+            r"|ImageColumn|BadgeColumn|ToggleColumn|SelectColumn|CheckboxColumn|ColorColumn|SelectFilter|TernaryFilter|TextEntry"
+            r"|Section|Fieldset|Grid|Tabs|Wizard|Card|EditAction|DeleteAction|CreateAction|ViewAction|BulkAction|DeleteBulkAction"
+            r"|BulkActionGroup)::make\s*\("
+            r"|\b(?:GridView|ListView|DetailView|ActiveForm|Nav|NavBar|Breadcrumbs|Menu|Modal|Tabs|Alert|LinkPager|Pjax|DatePicker"
+            r"|Dropdown|ButtonDropdown|Carousel|Accordion|Progress|Select2)::(?:widget|begin)\s*\("
+            r"|\bnew[ \t]+\\?Gtk[A-Z]\w{0,60}(?=[ \t]*[(;])|\bGtk::(?:main|main_quit|init)\s*\("
+            r"|->(?:pack_start|pack_end|show_all|set_markup)\s*\("
+            r"|(?i:label|button|btn|entry|window|dialog)->(?:set_text|set_label|set_title)\s*\("
+            r"|->add\(\s{0,40}['\"]\w{1,60}['\"]\s{0,10},\s{0,40}[\w\\]{0,120}Type::class|->createForm(?:Builder)?\s*\("
+            r'|@(?:if|foreach|yield|section|extends)\b|@(?:include|livewire|component)[ \t]*\(|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%[^%]{0,2000}%\}'
         ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(r"\b(?:function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{|fn\s*\([^)]*\)[ \t]*=>)"),

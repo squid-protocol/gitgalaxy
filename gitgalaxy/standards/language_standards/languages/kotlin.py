@@ -473,6 +473,15 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w.])(?:JFrame|JPanel|JOptionPane\.show\w{1,40}|" + _SWING_WIDGETS + r")[ \t]*\("
             r"|\bdocument\.(?:getElementById|getElementsBy\w{1,20}|querySelector(?:All)?|createElement)[ \t]*\("
             r"|\.(?:appendChild|insertBefore|removeChild|querySelector(?:All)?)[ \t]*\(|\.(?:innerHTML|textContent)[ \t]*=(?!=)"
+            # #12206: Compose's state holders, and the Android view tree, properties, list refresh, fragments and dialogs.
+            r"|(?<!fun )(?<![\w.])remember(?:NavController|[A-Z]\w{0,40}State)[ \t]*\("
+            r"|\b(?:derivedStateOf|mutableStateListOf|mutableStateMapOf|mutable(?:Int|Long|Float|Double)StateOf|produceState)\b"
+            r"|\.collectAsState(?:WithLifecycle)?[ \t]*\("
+            r"|\.(?:addView|removeView|removeViewAt|removeAllViews|setImageResource|setImageBitmap)[ \t]*\("
+            r"|(?:[lL]abel|[bB]utton|[bB]tn|[tT]extView|[tT]itleView|[eE]ditText|\btv\w{0,40})\.set(?:Text|Hint)[ \t]*\("
+            r"|\.notify(?:DataSetChanged|Item\w{0,20})[ \t]*\("
+            r"|\b(?:supportFragmentManager|childFragmentManager|parentFragmentManager)\.(?:beginTransaction|popBackStack|commit)\b"
+            r"|\b(?:AlertDialog\.Builder|MaterialAlertDialogBuilder)[ \t]*\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # OPTIMIZED: Removed overlapping whitespace quantifiers to fix ReDoS.

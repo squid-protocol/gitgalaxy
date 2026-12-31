@@ -81,6 +81,7 @@ if str(TOOLS) not in sys.path:
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+import chart_scale  # noqa: E402
 from svg_hover_cards import (  # noqa: E402,F401  (CARD_W and place_card are re-exported for the tests)
     CARD_W,
     Card,
@@ -143,21 +144,14 @@ def star(s: Stat | None) -> str:
     return STAR if llm_only(s) else ""
 
 
-# The keyword-quality chart's own colours (tests/tools/family_validity_chart.py): one blue, dark to bright; red is failure.
-CHIP_EDGES = (50.0, 80.0, 90.0, 98.0)
-CHIP_FILL = ("#3b1d1d", "#1f3b5c", "#2f6aa8", "#4f9be8", "#a9d1ff")
-CHIP_TEXT = ("#ff8f88", "#ffffff", "#ffffff", "#06121f", "#06121f")
-CHIP_LABEL = ("under 50%", "50-79%", "80-89%", "90-97%", "98-100%")
-FAIL = "#e5534b"
+# Colour is the score on every chart (chart_scale.py); gray means no score.
 GREY = "#8b949e"
-DECOY_GREY = (
-    "#6e7681"  # a decoy-tested family: not a parser measurement, so no score colour (family_validity_chart.DECOY_TIERS)
-)
+DECOY_GREY = chart_scale.NO_SCORE  # a decoy-tested family: checked, but with no score
 TRACK = "#30363d"
-# The keyword histogram's four bins, high to low: [>90, 90-75, 75-50, <50]
-KW_EDGES = (0.90, 0.75, 0.50)
-KW_LABELS = (">90", "90-75", "75-50", "<50")
-KW_FILL = ("#4f9be8", "#2f6aa8", "#1f3b5c", FAIL)
+# The keyword histogram's four bins, high to low, on the shared scale's own edges
+KW_EDGES = (0.98, 0.80, 0.50)
+KW_LABELS = ("98-100", "80-97", "50-79", "<50")
+KW_FILL = tuple(color for color, _label in reversed(chart_scale.SCALE))
 
 
 @dataclass
@@ -174,10 +168,6 @@ class Stat:
     extra: dict = field(
         default_factory=dict
     )  # keywords bins / rosetta counts; `detail` = [(label, text)] rows for the hover card
-
-
-def chip_bin(pct: float) -> int:
-    return sum(pct >= edge for edge in CHIP_EDGES)
 
 
 # ----------------------------------------------------------------------------- loaders
@@ -470,7 +460,7 @@ def imports_stats() -> dict[str, Stat]:
 
 
 def kw_bin(score: float) -> int:
-    """0..3 into KW_LABELS: >90, 90-75, 75-50, <50."""
+    """0..3 into KW_LABELS: 98-100, 80-97, 50-79, <50."""
     return sum(score < edge for edge in KW_EDGES)
 
 
@@ -961,12 +951,13 @@ ANSWER_KEY_FIELDS = {
 # fields are listed on the sheet but left out of the aggregate (ledger cause engine_dead_is_unreferenced_by_name).
 BY_DESIGN_FIELDS = frozenset({"dead", "dead (non-trivial)"})
 TIER_FILL = {
-    "human_signed": "#a9d1ff",
-    "cross_verified": "#4f9be8",
-    "llm_verified": "#2f6aa8",
-    "sample_verified": "#1f3b5c",
-    "draft": "#8b949e",
+    "human_signed": chart_scale.LADDER[6],
+    "cross_verified": chart_scale.BLUE,
+    "llm_verified": chart_scale.GREEN,
+    "sample_verified": chart_scale.AMBER,
+    "draft": chart_scale.NO_SCORE,
 }
+TIER_BAR = ("draft", "sample_verified", "llm_verified", "cross_verified")  # least checked first, left to right
 TIER_SHORT = {
     "human_signed": "signed",
     "cross_verified": "cross",
@@ -1733,13 +1724,11 @@ TOP = 86  # three legend rows (chips + Answer key bar at y=40, the explanatory l
 def _chips(x: int, y: int, s: Stat) -> list[str]:
     out, cx = [], x
     for label, pct in s.metrics:
-        b = chip_bin(pct)
         text = f"{pct:g}% {label[0]}"
         w = 8 + 6.4 * len(text)
-        stroke = FAIL if b == 0 else GREY
         out.append(
-            f'<rect x="{cx:.0f}" y="{y}" width="{w:.0f}" height="18" rx="4" fill="{CHIP_FILL[b]}" stroke="{stroke}" stroke-width="1"/>'
-            f'<text x="{cx + 6:.0f}" y="{y + 13}" font-size="11" fill="{CHIP_TEXT[b]}">{escape(text)}</text>'
+            f'<rect x="{cx:.0f}" y="{y}" width="{w:.0f}" height="18" rx="4" fill="{chart_scale.fill(pct)}"/>'
+            f'<text x="{cx + 6:.0f}" y="{y + 13}" font-size="11" fill="{chart_scale.ink(pct)}">{escape(text)}</text>'
         )
         cx += w + 4
     if llm_only(s) and s.metrics:  # the number stands on an LLM oracle alone; the legend says what that means
@@ -1785,21 +1774,23 @@ def _cell_art(name: str, y: int, s: Stat | None, note: dict | None = None) -> li
         return [*_chips(x, y, s), f'<text x="{x}" y="{y + 31}" font-size="10" fill="{GREY}">{escape(fmt_n(s))}</text>']
     e = s.extra
     if name == "keywords":
-        # One bar over every family the language has a rule for: the parser bins in colour, then the families only a
-        # decoy test has checked in the one grey (SOP-001 and SOP-002 alike), the rest empty. The gaps are what is untested.
+        # One bar over every family the language has a rule for, worst to best: not tested, then only a decoy test (SOP-001
+        # and SOP-002 alike), then the parser scores from low to high.
         total = max(e["defined"], e["scored"] + e["decoy_only"], 1)
-        out = [f'<rect x="{x}" y="{y + 3}" width="{COL_W}" height="9" fill="{TRACK}"/>']
-        out += _bar(x, y + 3, [*zip(e["bins"], KW_FILL, strict=True), (e["decoy_only"], DECOY_GREY)], total)
+        segments = [
+            (total - e["scored"] - e["decoy_only"], chart_scale.UNTESTED, ""),
+            (e["decoy_only"], DECOY_GREY, "decoy"),
+            *reversed(list(zip(e["bins"], KW_FILL, KW_LABELS, strict=True))),
+        ]
+        out = _bar(x, y + 3, [(count, fill) for count, fill, _label in segments], total)
         cx = float(x)  # each count sits under its own segment; a wide segment also names its range
-        for count, label in [*zip(e["bins"], KW_LABELS, strict=True), (e["decoy_only"], "decoy")]:
-            if not count:
-                continue
+        for count, _fill, label in segments:
             w = COL_W * count / total
-            if w >= 9:
+            if label and w >= 9:
                 out.append(
                     f'<text x="{cx + w / 2:.1f}" y="{y + 22}" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">{count}</text>'
                 )
-            if w >= 40:
+            if label and w >= 40:
                 out.append(
                     f'<text x="{cx + w / 2:.1f}" y="{y + 32}" font-size="9" fill="{GREY}" text-anchor="middle">{escape(label)}</text>'
                 )
@@ -1809,9 +1800,9 @@ def _cell_art(name: str, y: int, s: Stat | None, note: dict | None = None) -> li
         return out
     if name == "rosetta":
         passed = e["comparable"] - e["open"]
-        text = f"{passed} passed, {e['open']} failed" if e["open"] else f"{passed} of {e['comparable']} passed"
+        text = f"{e['open']} failed, {passed} passed" if e["open"] else f"{passed} of {e['comparable']} passed"
         return [
-            *_bar(x, y + 3, [(passed, "#4f9be8"), (e["open"], FAIL)], e["comparable"]),
+            *_bar(x, y + 3, [(e["open"], chart_scale.RED), (passed, chart_scale.BLUE)], e["comparable"]),
             f'<text x="{x}" y="{y + 24}" font-size="10" fill="#c9d1d9">{text}</text>',
         ]
     tiers = e["tiers"]  # answer key
@@ -1819,7 +1810,7 @@ def _cell_art(name: str, y: int, s: Stat | None, note: dict | None = None) -> li
     out += _bar(
         x,
         y + 23,
-        [(tiers.get(t, 0), TIER_FILL[t]) for t in ("cross_verified", "llm_verified", "sample_verified", "draft")],
+        [(tiers.get(t, 0), TIER_FILL[t]) for t in TIER_BAR],
         sum(tiers.values()),
     )
     out.append(
@@ -1833,8 +1824,8 @@ def _cell_art(name: str, y: int, s: Stat | None, note: dict | None = None) -> li
 
 
 LEGEND_NOTE = (
-    "p = precision, r = recall. Keywords: every family the language has a rule for; blue = measured against a parser, "
-    "high to low; grey = only a decoy test; empty = not tested yet."
+    "p = precision, r = recall. Bars run worst to best. Keywords: every family the language has a rule for; dark = not "
+    "tested yet; gray = only a decoy test, no score; colors = the score against a parser."
 )
 # The star and n/a line, short enough to sit on one row inside WIDTH (the drawn twin of STAR_NOTE).
 LEGEND_MARKS = (
@@ -1884,9 +1875,10 @@ def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes:
     )
     out.append(f'<text x="{COLS["lang"]}" y="20" font-size="11" fill="{GREY}" font-weight="600">LANGUAGE</text>')
     lx = 8
-    for i, lbl in enumerate(CHIP_LABEL):
+    keys = ((chart_scale.UNTESTED, "not tested"), (chart_scale.NO_SCORE, "no score"), *chart_scale.SCALE)
+    for color, lbl in keys:
         out.append(
-            f'<rect x="{lx}" y="30" width="12" height="12" rx="3" fill="{CHIP_FILL[i]}" stroke="{FAIL if i == 0 else GREY}"/>'
+            f'<rect x="{lx}" y="30" width="12" height="12" rx="3" fill="{color}" stroke="{chart_scale.NO_SCORE}"/>'
         )
         out.append(f'<text x="{lx + 17}" y="40" font-size="10.5" fill="#c9d1d9">{lbl}</text>')
         lx += 100
@@ -1897,7 +1889,7 @@ def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes:
     tx = 975
     out.append(f'<text x="{tx}" y="40" font-size="10.5" fill="{GREY}">Answer key bar:</text>')
     tx += 92
-    for tier in ("cross_verified", "llm_verified", "sample_verified", "draft"):
+    for tier in TIER_BAR:
         out.append(f'<rect x="{tx}" y="31" width="10" height="10" rx="2" fill="{TIER_FILL[tier]}"/>')
         out.append(f'<text x="{tx + 14}" y="40" font-size="10.5" fill="#c9d1d9">{TIER_SHORT[tier]}</text>')
         tx += 58

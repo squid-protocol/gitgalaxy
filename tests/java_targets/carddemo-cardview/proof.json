@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "carddemo-cardview": {
+      "case": "4bb9ea64e61bc652",
+      "java": "ff8b6232bd0f0d53",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (30 scenarios through runTask; 30 through the facade, 30 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "carddemo-cardview-generated": {
+      "case": "a378648b6b1e928d",
+      "java": "ff8b6232bd0f0d53",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (35 scenarios through runTask; 35 through the facade, 35 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

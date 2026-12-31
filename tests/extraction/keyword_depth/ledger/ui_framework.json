@@ -1,7 +1,20 @@
 {
  "family": "ui_framework",
  "child_issue": 12206,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-31",
+  "by": "churn worker for #12206",
+  "groups": {
+   "component": "a component, widget class, view or template component defined or declared",
+   "widget": "a widget, control or element constructed or placed by a UI toolkit's call, class or markup form",
+   "layout": "a layout container or placement directive that arranges widgets",
+   "mutation": "a change to a live surface: a property set, a child added or removed, a tree or item list edited, data bound",
+   "query": "an element or view looked up in the document or view tree",
+   "lifecycle": "a UI lifecycle hook, UI state holder or effect, or the toolkit's start and main loop",
+   "render": "a view or template rendered, or a UI rendering directive",
+   "dialog": "a window, dialog, message box or toast opened or shown"
+  }
+ },
  "rounds": [
   {
    "id": "ui_framework-hidden-2026-12-29-r2",
@@ -200,5 +213,298 @@
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 47 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
- "cells": {}
+ "cells": {
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12206",
+     "authority": [
+      "https://pkg.go.dev/fyne.io/fyne/v2",
+      "https://pkg.go.dev/fyne.io/fyne/v2/widget",
+      "https://pkg.go.dev/gioui.org/widget/material",
+      "https://pkg.go.dev/gioui.org/layout",
+      "https://pkg.go.dev/github.com/gotk3/gotk3/gtk",
+      "https://pkg.go.dev/github.com/AllenDang/giu",
+      "https://pkg.go.dev/html/template",
+      "https://pkg.go.dev/syscall/js"
+     ],
+     "forms": {
+      "widget": [
+       "b := widget.NewButton(\"Save\", f)",
+       "b := material.Button(th, &c, \"Save\")",
+       "l, _ := gtk.LabelNew(\"Hi\")",
+       "b := gtk.NewButton()",
+       "giu.Button(\"Save\")"
+      ],
+      "layout": [
+       "c := container.NewVBox(a, b)",
+       "layout.Flex{}.Layout(gtx, rows...)",
+       "box.PackStart(w, false, false, 4)",
+       "giu.SingleWindow().Layout(rows...)"
+      ],
+      "mutation": [
+       "w.SetContent(c)",
+       "statusLabel.SetText(s)",
+       "el.Set(\"innerHTML\", s)",
+       "entry.SetPlaceHolder(\"Name\")"
+      ],
+      "query": [
+       "el := doc.Call(\"getElementById\", \"x\")"
+      ],
+      "lifecycle": [
+       "gtk.Init(nil)",
+       "gtk.Main()",
+       "w.ShowAndRun()"
+      ],
+      "dialog": [
+       "w := a.NewWindow(\"Settings\")",
+       "dialog.ShowError(err, w)",
+       "win.ShowAll()"
+      ]
+     },
+     "not_applicable": {
+      "component": "Go has no component declaration: a custom widget is an ordinary type",
+      "render": "a toolkit draws in its own loop; a template's Execute also builds non-UI text, so it is not a site"
+     },
+     "borders": [
+      "a handler hookup is listeners' (contract)",
+      "a type name or an import of a UI package alone is not a site",
+      "a text template that builds no UI surface is not a site"
+     ]
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12206",
+     "authority": [
+      "https://filamentphp.com/docs",
+      "https://laravel.com/docs/blade",
+      "https://livewire.laravel.com/docs",
+      "https://www.yiiframework.com/doc/guide/2.0/en/output-data-widgets",
+      "https://symfony.com/doc/current/forms.html",
+      "https://developer.wordpress.org/reference/",
+      "http://gtk.php.net/manual/en/"
+     ],
+     "forms": {
+      "component": [
+       "class Cart extends \\Livewire\\Component {}",
+       "class W extends WP_Widget {}"
+      ],
+      "widget": [
+       "TextInput::make('name')",
+       "TextColumn::make('email')",
+       "echo GridView::widget(['dataProvider' => $p]);",
+       "$w = new GtkWindow();",
+       "$builder->add('email', EmailType::class);"
+      ],
+      "layout": [
+       "Section::make('Billing')->columns(2)",
+       "$box->pack_start($label);"
+      ],
+      "mutation": [
+       "$statusLabel->set_text('Ready');",
+       "$window->set_title('Orders');"
+      ],
+      "lifecycle": [
+       "Gtk::main();"
+      ],
+      "render": [
+       "return view('orders.index', $data);",
+       "@include('partials.nav')",
+       "get_template_part('nav');"
+      ],
+      "dialog": [
+       "$window->show_all();"
+      ]
+     },
+     "not_applicable": {
+      "query": "no document or view tree in the frameworks listed: DOMDocument reads data, not a UI"
+     },
+     "borders": [
+      "a handler hookup is listeners' (contract)",
+      "a type name or an import of a UI package alone is not a site",
+      "a text template that builds no UI surface is not a site"
+     ]
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12206",
+     "authority": [
+      "https://learn.microsoft.com/dotnet/desktop/winforms/",
+      "https://learn.microsoft.com/dotnet/desktop/wpf/",
+      "https://learn.microsoft.com/aspnet/core/blazor/",
+      "https://learn.microsoft.com/dotnet/maui/"
+     ],
+     "forms": {
+      "component": [
+       "public partial class MainForm : Form {}",
+       "@inherits ComponentBase"
+      ],
+      "widget": [
+       "var b = new Button();",
+       "var g = new DataGridView();"
+      ],
+      "layout": [
+       "var p = new StackPanel();",
+       "panel.Children.Add(b);"
+      ],
+      "mutation": [
+       "lblTotal.Text = s;",
+       "spinner.Visibility = Visibility.Collapsed;",
+       "box.SetBinding(TextBox.TextProperty, binding);",
+       "ordersGridView.DataSource = rows;",
+       "list.ItemsSource = rows;",
+       "lstFiles.Items.Add(path);",
+       "this.Controls.Add(b);"
+      ],
+      "query": [
+       "var b = (Button)FindName(\"Save\");",
+       "var c = this.FindControl(\"x\");"
+      ],
+      "lifecycle": [
+       "Application.Run(new MainForm());",
+       "protected override void OnInitialized() {}",
+       "StateHasChanged();"
+      ],
+      "render": [
+       "InitializeComponent();"
+      ],
+      "dialog": [
+       "MessageBox.Show(\"Saved\");",
+       "dialog.ShowDialog();"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a handler hookup is listeners' (contract)",
+      "a type name or an import of a UI package alone is not a site",
+      "a text template that builds no UI surface is not a site"
+     ]
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12206",
+     "authority": [
+      "https://ruby-gnome.github.io/",
+      "https://docs.ruby-lang.org/en/master/",
+      "https://github.com/larskanis/fxruby",
+      "https://guides.rubyonrails.org/layouts_and_rendering.html",
+      "https://turbo.hotwired.dev/handbook/streams"
+     ],
+     "forms": {
+      "component": [
+       "class CardComponent < ViewComponent::Base; end"
+      ],
+      "widget": [
+       "b = FXButton.new(frame, \"&Cancel\")",
+       "b = Gtk::Button.new(label: \"Save\")",
+       "b = TkButton.new(root) { text \"Go\" }",
+       "f.text_field :name"
+      ],
+      "layout": [
+       "grid.attach(name_entry, 1, 0, 1, 1)",
+       "box.pack_start(b, expand: false)",
+       "b.pack(side: \"left\")"
+      ],
+      "mutation": [
+       "status_label.set_markup(\"<b>x</b>\")",
+       "turbo_stream.replace \"cart\""
+      ],
+      "lifecycle": [
+       "Gtk.main",
+       "Tk.mainloop"
+      ],
+      "render": [
+       "render partial: \"orders/row\"",
+       "link_to \"Home\", root_path"
+      ],
+      "dialog": [
+       "FXMessageBox.information(self, MBOX_OK, \"a\", \"b\")",
+       "Tk.messageBox(message: \"Saved\")"
+      ]
+     },
+     "not_applicable": {
+      "query": "no document or view tree query in the toolkits listed: widgets are held in variables"
+     },
+     "borders": [
+      "a handler hookup is listeners' (contract)",
+      "a type name or an import of a UI package alone is not a site",
+      "a text template that builds no UI surface is not a site"
+     ]
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12206",
+     "authority": [
+      "https://developer.android.com/develop/ui/compose/documentation",
+      "https://developer.android.com/develop/ui/views",
+      "https://docs.oracle.com/javase/8/docs/api/javax/swing/package-summary.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/org.w3c.dom/"
+     ],
+     "forms": {
+      "component": [
+       "@Composable fun Card() {}",
+       "class Main : Activity()"
+      ],
+      "widget": [
+       "Button(onClick = f) { Text(\"Go\") }",
+       "val b = JButton()"
+      ],
+      "layout": [
+       "Column(Modifier.padding(8.dp)) {}",
+       "setContentView(R.layout.main)"
+      ],
+      "mutation": [
+       "container.addView(chip)",
+       "parent.removeAllViews()",
+       "titleView.setText(name)",
+       "statusLabel.text = s",
+       "adapter.notifyDataSetChanged()",
+       "el.innerHTML = s"
+      ],
+      "query": [
+       "val v = findViewById<Button>(R.id.go)",
+       "val e = document.querySelector(\"#x\")"
+      ],
+      "lifecycle": [
+       "val s = rememberLazyListState()",
+       "var n by remember { mutableStateOf(0) }",
+       "LaunchedEffect(Unit) {}",
+       "val s by vm.ui.collectAsState()"
+      ],
+      "render": [
+       "val v = layoutInflater.inflate(R.layout.row, parent, false)"
+      ],
+      "dialog": [
+       "AlertDialog.Builder(context)",
+       "Toast.makeText(ctx, \"Saved\", Toast.LENGTH_SHORT).show()",
+       "supportFragmentManager.beginTransaction()"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "a handler hookup is listeners' (contract)",
+      "a type name or an import of a UI package alone is not a site",
+      "a text template that builds no UI surface is not a site"
+     ]
+    }
+   }
+  }
+ }
 }

@@ -319,7 +319,8 @@ checked against. There is no overall score. The full record is in
 
 <p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/language_sheets/matrix.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/language_sheets/matrix.svg" width="100%" alt="Per-language evidence for the modern languages measured on four or more of seven measurements: detection, functions, call links, imports, keyword families, Rosetta and answer key"></a></p>
 
-Blue is better and red is under 50%. `p` is precision and `r` is recall. Languages are grouped by how many of the
+On the charts below, bars run worst to best, left to right: gray is untested or has no score, then red, amber, green and blue.
+Where the color is a score, red is under 50%, amber 50-79%, green 80-97% and blue 98-100%. `p` is precision and `r` is recall. Languages are grouped by how many of the
 seven are measured, which is the amount of evidence and not a score. A cell holds a number, `n/a` or `not measured`.
 `n/a` means the question does not apply, since nothing in CSS or YAML calls anything. `not measured` means it has
 yet to be done. In the call links column, 11 languages are scored on whether a call reached the right definition, and the other
@@ -344,7 +345,8 @@ re-read it, and the engine is then compared with it fact by fact.
   658 EXEC steps, the 744 edges they run and 830 resolved DD bindings. For the others they are BMS's 45 maps,
   CSD's 104 transactions, PL/I's 8,014 call sites, and COBOL's paragraphs, PERFORM edges and COPY members. Each cell names the key field it was
   scored against.
-- The bar under each answer-key cell shows how much of the key is cross-verified and how much is still a draft.
+- The bar under each answer-key cell shows how much of the key is still a draft (gray), how much was checked on a sample (amber)
+  or by an LLM (green), and how much is cross-verified (blue).
 - Where blind reviewers re-read a sample of a key, the line under the bar gives the upper bound on the key's error
   rate, counted against the key as first drafted.
 - "Not measured" means nothing has been checked. It does not mean the engine is wrong. `n/a` means
@@ -389,7 +391,7 @@ setup, not the tools in general.
   ([`manual_verification.json`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/self_scan/manual_verification.json)).
 
 **Every language against Tree-sitter.** The top bar is GitGalaxy and the bottom bar is Tree-sitter, for functions, classes
-and arguments. Tree-sitter scored higher in 58 cells (marked `T`) and GitGalaxy in 23 (marked `G`), as of
+and arguments. The label of the one that scored higher is white: Tree-sitter (`TS`) in 58 cells and GitGalaxy (`GG`) in 23, as of
 2026-12-22. For most languages Tree-sitter's recall is 100% by construction, because the expected list is built from its own
 reading. The map scores both tools after the disagreements were read, so a few figures differ from the raw agreement above.
 
@@ -397,7 +399,7 @@ reading. The map scores both tools after the disagreements were read, so a few f
 
 **Every language against Tree-sitter and Ctags together.** No tool is treated as the truth. Precision here is the share of
 one tool's finds that another tool also found. A language only GitGalaxy reads can therefore show 0, because no other tool
-was there to confirm it, and a badge there is not a win over anything. On this chart a `*` marks a disagreement nobody has ruled on yet.
+was there to confirm it. Those bars are gray, and a white label there is not a win over anything. On this chart a `*` marks a disagreement nobody has ruled on yet.
 
 <p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/tri_comparison_chart.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/tri_comparison_chart.svg" width="100%" alt="Functions, classes and arguments found in each language by GitGalaxy, Tree-sitter and Universal Ctags, with precision"></a></p>
 
@@ -445,8 +447,8 @@ a high-ranking Go file as "this package matters", not "this file does".
 <p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/graph_coverage_chart.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/graph_coverage_chart.svg" width="100%" alt="Precision and recall of imports, callee names, call resolution and hub agreement for every measured language, with the unmeasured languages listed"></a></p>
 
 **Call coverage over 965 repositories** (mined 2026-12-09, with three languages redone 2026-12-29). Each bar is all the calls, or imports, mined from real code in one language.
-Light blue is a form with a passing test case, darker blue one that is partly supported (86% of C's calls), red a known
-gap, solid gray a form outside what the scan promises, and outlined gray a form nobody has tested. It shows test
+From left to right: dark gray is a form nobody has tested, light gray one outside what the scan promises, red a known gap,
+amber one that is partly supported, and blue one with a passing test case. It shows test
 coverage and is not an accuracy score.
 [The table behind it](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/graph_shapes/coverage.md) ·
 [what gets fixed next](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/graph_shapes/priority.md)
@@ -470,15 +472,17 @@ its own and hover over a cell to see what is behind it.
 [![Keyword families: how much is checked, and how well](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)
 
 <details>
-<summary><strong>What each test does, best first</strong></summary>
+<summary><strong>What each test does</strong></summary>
+
+These are different tests, not levels. A cell shows one result, from the first test in this list that it has.
 
 | Test | What it does |
 |---|---|
-| **Parser** (blue) | A parser (Python `ast`, Tree-sitter) says what each function does, and the family is scored against it. In some languages only the function and type rules are covered. |
-| **Model-judged audit** (amber) | A model judges sampled lines of real code against the contract. It finds false alarms only, not misses. |
-| **Planted constructs** (light green) | Known constructs are planted among fake-outs (comments, strings, identifiers, near misses) and run through the real pipeline ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/planted-test-protocol.md)). |
-| **Blind set** (violet) | Another model writes common forms and lookalikes without seeing the rules. The set stays sealed until the rules are frozen and is scored once ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/blind-set-protocol.md)). A cell has about six forms, so read one cell's score as rough. |
-| **Decoy only** (gray) | The family's keyword is planted in a comment and in a string. The test shows the rule ignores them. It does not measure the family. |
+| **Parser** (●) | A parser (Python `ast`, Tree-sitter) says what each function does, and the family is scored against it. In some languages only the function and type rules are covered. |
+| **Model-judged audit** (◆) | A model judges sampled lines of real code against the contract. It finds false alarms only, not misses. |
+| **Planted constructs** (▲) | Known constructs are planted among fake-outs (comments, strings, identifiers, near misses) and run through the real pipeline ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/planted-test-protocol.md)). |
+| **Blind set** (■) | Another model writes common forms and lookalikes without seeing the rules. The set stays sealed until the rules are frozen and is scored once ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/blind-set-protocol.md)). A cell has about six forms, so read one cell's score as rough. |
+| **Decoy only** (gray cell) | The family's keyword is planted in a comment and in a string. The test shows the rule ignores them. It does not measure the family. |
 | **Predicted only** (thin ✗ or ✓) | No test was run. A statistical estimate of which rules are likely bad or likely good, made to rank which to check first ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/predicted-rating-protocol.md)). |
 
 </details>
@@ -505,7 +509,7 @@ its own and hover over a cell to see what is behind it.
 
 <p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg" width="100%" alt="Matrix of every keyword family against every language, colored by how each rule was tested and how it scored"></a></p>
 
-The colors are the same as above, and dark gray is untested. Light gray here also includes first-pass decoy tests, which
+The colors and symbols are the same as above. Light gray here also includes first-pass decoy tests, which
 the first chart counts as not tested.
 
 **Expanded vocabulary: how deep each rule has been taken**
@@ -517,7 +521,7 @@ the first chart counts as not tested.
 
 The [vocabulary-depth program](https://github.com/squid-protocol/gitgalaxy/issues/12170) takes each family and language
 up a ladder: rule only, taxonomy fixed, vocabulary inventoried, blind first set, hidden set scored, reviewed on real
-code, locked. The chart shows the highest rung each cell has reached (blue for V1 to V4, green for V5 and V6). It
+code, locked. The chart shows the highest rung each cell has reached (in the level colors of the CICS to Java chart, not the score colors). It
 counts work done and does not claim the rule is correct. Slashed cells are N/A: the language has no rule for that family.
 
 The column on the right is how much of the family's hidden vocabulary the rules found on their first look, before any

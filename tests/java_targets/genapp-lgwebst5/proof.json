@@ -1,0 +1,11 @@
+{
+  "cases": {
+    "genapp-lgwebst5": {
+      "case": "b98af3ad78b1a8ee",
+      "java": "5935a79dcb872362",
+      "shared": [],
+      "result": "PROVED (4 scenarios through runTask; 4 through the facade, 4 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

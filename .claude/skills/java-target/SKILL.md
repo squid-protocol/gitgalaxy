@@ -41,6 +41,8 @@ Existing targets to copy from: `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), 
    (it also logs iterations and, from the session transcript, tokens and dollars since the last `brief` or `prove`, #10922: run `brief` first). By hand: copy `W/<case>/port`, drop the generated service files you replace, lay the target over the copy:
    `python3 tests/tools/equivalence.py run <case> --port <copy>`. Also the `-generated` sibling case if there is one.
    Iterate until every scenario passes; never edit the case or the harness to make it pass.
+   Then run each case once more with `--record` and commit `proof.json`: `tests/tools/java_target_proofs.py` compares it with
+   today's case and Java, and lists the targets whose case has grown since.
 6. **Measure** with `tests/tools/java_likeness_score.py` `code_markers` on the target's `port/` and on the det
    service files it replaces: code lines, runtime calls / 100 lines, dispatch markers / 100 lines, byte-backed field
    share, methods over 60 lines.

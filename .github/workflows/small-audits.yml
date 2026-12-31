@@ -111,6 +111,14 @@ jobs:
         if: ${{ always() }}
         run: python3 tests/doc_refs_audit.py --ci
 
+      # A pull request that changes a readable Java target, or classes it shares, must hold a new proof of it. A changed
+      # case only gives a notice. Stdlib only, a few seconds.
+      - name: java-target-proofs -- a changed Java target is proved again
+        if: ${{ always() }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 tests/tools/java_target_proofs.py --base "origin/${BASE_REF}"
+
       # #3641 step 6: static ReDoS analysis (recheck, pinned in ci/recheck/) of only the regex patterns this PR
       # adds or changes under gitgalaxy/. The tool runs a canary first, so a missing analyser fails the step.
       # --ignore-scripts: no install script of the dependency (or of what it pulls in) runs on the runner.

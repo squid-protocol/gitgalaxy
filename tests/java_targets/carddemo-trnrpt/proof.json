@@ -1,0 +1,13 @@
+{
+  "cases": {
+    "carddemo-trnrpt": {
+      "case": "95ba123b30494626",
+      "java": "9933996c3867d2a8",
+      "shared": [
+        "carddemo-batch"
+      ],
+      "result": "PROVED (33 runs)",
+      "proved": "2026-12-31"
+    }
+  }
+}

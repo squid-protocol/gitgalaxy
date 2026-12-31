@@ -1,0 +1,11 @@
+{
+  "cases": {
+    "carddemo-codate01": {
+      "case": "922f6044686ac05c",
+      "java": "5e65b0005ff6ce40",
+      "shared": [],
+      "result": "PROVED (22 scenarios through runTask; 22 through the facade, 22 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

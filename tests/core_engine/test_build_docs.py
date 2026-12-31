@@ -158,3 +158,16 @@ def test_the_sitemap_lists_every_docs_page():
     sitemap = (ROOT / "site" / "sitemap.xml").read_text(encoding="utf-8")
     pages = [p.parent.relative_to(ROOT / "site").as_posix() for p in (ROOT / "site" / "docs").rglob("index.html")]
     assert not [p for p in pages if f"<loc>https://gitgalaxy.io/{p}/</loc>" not in sitemap]
+
+
+def test_the_docs_site_uses_the_score_bands_and_colors_of_the_charts():
+    import re
+
+    from tests.tools import chart_scale
+
+    assert chart_scale.EDGES == bd.SCORE_EDGES
+    script = (bd.SITE / "docs" / "explorer.js").read_text(encoding="utf-8")
+    assert f"[{', '.join(map(str, bd.SCORE_EDGES))}]" in script
+    css = (bd.SITE / "docs" / "explorer.css").read_text(encoding="utf-8")
+    colors = re.findall(r"^i\.s[1-5] \{ background: (#\w+); \}", css, re.M)
+    assert colors == [chart_scale.NO_SCORE, *(color for color, _label in chart_scale.SCALE)]

@@ -8,6 +8,10 @@ produce for one equivalence case: domain records and plain rules with no `cobolr
 compiles them. Each one was proved against the same equivalence case as the rule-based port, and its README says how
 to prove it again (lay its `port/` over a det port of the case, then run `tests/tools/equivalence.py`).
 
+`proof.json` in each folder says which cases passed, on which day, for which Java. `tests/tools/java_target_proofs.py` lists
+the targets whose case or Java has changed since; a nightly issue shows the same list. The counts below are from the day each
+target was written.
+
 | Folder | Case | Proof |
 |---|---|---|
 | [`cbsa-inqcust/`](cbsa-inqcust/README.md) | CBSA INQCUST, a CICS customer inquiry | 30/30 scenarios, and 30/30 through the REST facade |

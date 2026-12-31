@@ -28,10 +28,12 @@
     return node;
   };
   const scoreText = (cell) => (cell[0] === null ? "built, not tested" : `built, measured ${cell[0]}%`);
-  // What a square shows: a rule at one of three levels, a known gap, a cell nobody has checked, or N/A.
+  // The score bands of every GitGalaxy chart (tests/tools/chart_scale.py, SCORE_EDGES in build_docs.py).
+  const band = (score) => `s${[50, 80, 98].filter((edge) => score >= edge).length + 2}`;
+  // What a square shows: a rule with no score or in one of four bands, a known gap, a cell nobody has checked, or N/A.
   function status(lang, family) {
     const { families, missing, unchecked, name } = langs[lang], cell = families[family];
-    if (cell) return { mark: cell[0] === null ? "s1" : cell[0] < 80 ? "s2" : "s3", text: scoreText(cell) };
+    if (cell) return { mark: cell[0] === null ? "s1" : band(cell[0]), text: scoreText(cell) };
     if (family in missing) return { mark: "gap", text: `not built yet. ${name} has ${missing[family]}, and there is no rule for it` };
     if (family in unchecked)
       return { mark: "ask", text: `not yet assessed${unchecked[family] ? ` (in question: ${unchecked[family]})` : ""}` };

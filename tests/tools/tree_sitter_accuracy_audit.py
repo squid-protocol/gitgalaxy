@@ -332,6 +332,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import textwrap
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -339,6 +340,8 @@ from typing import Any, NamedTuple
 import tree_sitter_language_pack
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import chart_scale
 from _crucible_pin import PINNED_TAG
 
 from gitgalaxy.core.detector import _CLASS_EXTRACTION_OUT_OF_SCOPE_LANGS
@@ -3848,12 +3851,6 @@ def _metric_num_den(row: dict[str, int], num_field: str, den_field: str) -> tupl
     return num, den
 
 
-# Bar fill is now a value-driven red(low)->blue(high) hue-sweep LUT (see _rainbow_hex), a
-# deliberate request overriding the dataviz skill's own default ("never a rainbow" -- rainbow
-# LUTs aren't perceptually uniform and are hard on CVD readers). Kept to ONE fixed hex per value
-# rather than separate light/dark variants -- 150+ unique data-driven colors made a real per-mode
-# LUT impractical, so saturation/lightness were picked to read reasonably on both surfaces
-# instead. Everything else (text, surface, stripes, axis) stays properly theme-aware.
 _CHART_STYLE = """<style><![CDATA[
   /* No CSS custom properties -- some SVG renderers in the docs pipeline (confirmed: Inkscape's
      CSS parser) don't support var()/nested :root under @media, and silently fail to parse the
@@ -3861,41 +3858,21 @@ _CHART_STYLE = """<style><![CDATA[
      query are more portable and render identically in real browsers. CDATA-wrapped because this
      text otherwise contains a literal "style" tag-like substring that trips strict XML parsers
      (confirmed: Inkscape read it as a nested element and broke tag matching). */
-  .surface { fill: #fcfcfb; }
-  .title { fill: #0b0b0b; font-weight: 600; font-size: 15px; }
-  .subtitle { fill: #52514e; font-size: 11px; }
-  .scope-note { fill: #52514e; font-size: 9.5px; }
-  .legend-label { fill: #52514e; font-size: 10px; }
-  .col-title { fill: #0b0b0b; font-weight: 600; font-size: 11px; }
-  .row-label { fill: #0b0b0b; font-size: 11px; }
-  .value-label { fill: #52514e; font-size: 10px; font-variant-numeric: tabular-nums; }
-  .na-dash { fill: #52514e; font-size: 10px; opacity: 0.55; }
-  .stripe { fill: #f1f0ed; }
-  .axis { stroke: #e4e2dd; stroke-width: 1; }
-  .footer { fill: #52514e; font-size: 9px; }
-  .diff-outline { fill: none; stroke: #c9971f; stroke-width: 1.25; }
-  .badge-gg { fill: #0d9488; }
-  .badge-ts { fill: #7c3aed; }
-  .badge-text { fill: #ffffff; font-weight: 700; font-size: 8px; text-anchor: middle; }
-  .bar-neutral { fill: #9a988f; }
-  @media (prefers-color-scheme: dark) {
-    .surface { fill: #1a1a19; }
-    .title { fill: #ffffff; }
-    .subtitle { fill: #c3c2b7; }
-    .scope-note { fill: #c3c2b7; }
-    .legend-label { fill: #c3c2b7; }
-    .col-title { fill: #ffffff; }
-    .row-label { fill: #ffffff; }
-    .value-label { fill: #c3c2b7; }
-    .na-dash { fill: #c3c2b7; }
-    .stripe { fill: #242422; }
-    .axis { stroke: #33322f; }
-    .footer { fill: #c3c2b7; }
-    .diff-outline { stroke: #e0ab35; }
-    .badge-gg { fill: #14b8a6; }
-    .badge-ts { fill: #a78bfa; }
-    .bar-neutral { fill: #7a7972; }
-  }
+  .surface { fill: #0f1117; }
+  .title { fill: #f0efec; font-weight: 600; font-size: 15px; }
+  .subtitle { fill: #c3c2b7; font-size: 11px; }
+  .scope-note { fill: #c3c2b7; font-size: 9.5px; }
+  .legend-label { fill: #f0efec; font-size: 10px; }
+  .col-title { fill: #f0efec; font-weight: 600; font-size: 11px; }
+  .row-label { fill: #f0efec; font-size: 11px; }
+  .value-label { fill: #c3c2b7; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .na-dash { fill: #77766f; font-size: 10px; }
+  .stripe { fill: #171a22; }
+  .axis { stroke: #22252e; stroke-width: 1; }
+  .footer { fill: #c3c2b7; font-size: 9px; }
+  .tool { fill: #8f8e86; font-size: 8px; text-anchor: end; }
+  .ahead { fill: #ffffff; font-weight: 700; font-size: 8px; text-anchor: end; }
+  .bar-neutral { fill: #6b6f7b; }
 ]]></style>
 """
 
@@ -3922,22 +3899,6 @@ def _hsl_to_hex(h: float, s: float, lightness: float) -> str:
         g = hue_to_rgb(p, q, h)
         b = hue_to_rgb(p, q, h - 1 / 3)
     return f"#{round(r * 255):02x}{round(g * 255):02x}{round(b * 255):02x}"
-
-
-def _rainbow_hex(value: float) -> str:
-    """0 -> red, 100 -> blue, sweeping through orange/yellow/green/cyan in between (HSL hue
-    0deg->240deg). Fixed saturation/lightness -- see _CHART_STYLE's comment on why this is one
-    LUT shared by both display modes rather than a light/dark pair."""
-    hue = max(0.0, min(100.0, value)) / 100.0 * 240.0
-    return _hsl_to_hex(hue, 0.68, 0.50)
-
-
-def _rainbow_gradient_defs(stops: int = 13) -> str:
-    stops_svg = "".join(
-        f'<stop offset="{i / (stops - 1) * 100:.1f}%" stop-color="{_rainbow_hex(i / (stops - 1) * 100)}"/>'
-        for i in range(stops)
-    )
-    return f'<linearGradient id="rainbow-legend" x1="0%" y1="0%" x2="100%" y2="0%">{stops_svg}</linearGradient>'
 
 
 # Shared by _load_latest_history_batch/_try_load_latest_history_batch (what --chart renders) AND
@@ -3998,6 +3959,43 @@ def _load_latest_history_batch() -> tuple[str, str, dict[str, dict[str, int]]]:
     return batch
 
 
+_CHART_NOTES = (
+    (
+        "Measures func_start/args/class_start NAME extraction only, not GitGalaxy's structural-signature rules "
+        "(branch/io/safety_bypasses/etc.), which are tested separately. Color is the score. Value labels are raw counts "
+        "(found/real or found/found+extra), so each bar's sample size is visible."
+    ),
+    (
+        "Each language: the top bar is GitGalaxy (GG) and the bottom bar is tree-sitter's own raw reading (TS), both scored "
+        "against the same reconciled ground truth (docs/why_gitgalaxy_beats_ast_here.md). Rows share one alphabetical order."
+    ),
+    (
+        "Tree-sitter's recall reads 100% for most languages by construction, because ground truth is walked from its own "
+        "tree. The exceptions are csharp, fortran and rust, where source-verified parse-error regions (Claims 3/6/7) are "
+        "promoted into ground truth (#1849)."
+    ),
+    (
+        "css and html show n/a on the class panels by design: their class_start targets selectors and tags (epic #1295, "
+        "tests/extraction/how_to_extend_class_start_named_extraction.md). A gray bar is a language with no tree-sitter "
+        "grammar mapped (NODE_MAPS): a plain found-count, not a score."
+    ),
+)
+_CHART_FOOTNOTES = (
+    (
+        "Generated by tests/tools/tree_sitter_accuracy_audit.py --chart. n/a means no ground-truth instances for that "
+        "language on that panel, not a 0% score."
+    ),
+    (
+        "A low fraction on a small denominator (7/23) is a thinner signal than the same ratio on a large one. On the precision "
+        "panels, a denominator well above the found count means false positives, not misses."
+    ),
+    (
+        "A white TS means tree-sitter's raw reading scored higher on this metric in this run. For a language with no documented "
+        "correction its reading equals ground truth by construction, so any GitGalaxy precision defect is enough to cause it."
+    ),
+)
+
+
 def generate_chart_svg() -> str:
     """Small multiples: one independent panel per metric in _CHART_METRICS. #1849: each language
     renders as TWO stacked bars per panel -- GitGalaxy on top, tree-sitter's own raw reading on
@@ -4013,13 +4011,9 @@ def generate_chart_svg() -> str:
     stripe band (drawn once, behind every panel) reinforces the same row across the panel gaps so
     the eye doesn't lose it crossing from one panel to the next.
 
-    Whenever a language's two bars in one panel actually differ (both real, non-N/A values, not
-    equal), the whole cell gets an amber outline plus a small "G"/"T" badge in a dedicated gutter
-    at the start of the panel -- whichever tool scored higher on that specific metric, letter AND
-    color (not color alone, for CVD readers) so a difference is legible even skimming past the
-    bars themselves. Bar fill is still a red(low)->blue(high) hue-sweep LUT keyed to that bar's
-    OWN value (see _rainbow_hex) -- color still encodes magnitude for each bar independently; a
-    bar's vertical position (top/bottom of its row band) encodes which tool it is.
+    Each bar is labeled GG or TS in a gutter at the start of the panel. When a language's two bars differ (both real,
+    non-N/A values), the label of the tool that scored higher is white and bold. Bar fill is that bar's own score on the
+    shared scale (chart_scale.py), so color never says which tool a bar belongs to.
 
     Value labels show the raw fraction ("0/117"), not a bare percentage -- a percentage alone
     looks identical whether it's backed by 4 samples or 400, and reads as "failing" even where
@@ -4039,15 +4033,13 @@ def generate_chart_svg() -> str:
     gg_only_count = sum(1 for lang in langs_all if data[lang].get("gg_only"))
 
     shared_label_col_w = 112  # wide enough for "embedded_python", the longest current name
-    badge_col_w = 15  # per-panel gutter for the G/T "who scored higher here" stamp
+    badge_col_w = 24  # per-panel gutter for the G/T "who scored higher here" stamp
     bar_col_w = 158
     panel_gap = 28
     row_h = 28  # tall enough for two stacked sub-bars (GitGalaxy on top, tree-sitter below)
     bar_h = 8
     sub_gap = 2
     header_h = 34
-    top_margin = 164  # headroom for title + six-line scope note + color-scale legend
-    bottom_margin = 56  # three footer lines
     left_margin = 16
     right_margin = 16
     bar_max_w = bar_col_w - 66  # leaves room for a fraction like "1147/1152" riding the bar's tip
@@ -4056,6 +4048,12 @@ def generate_chart_svg() -> str:
     n_panels = len(_CHART_METRICS)
     bars_start_x = left_margin + shared_label_col_w
     width = bars_start_x + n_panels * panel_w + (n_panels - 1) * panel_gap + right_margin
+    note_chars = int((width - left_margin - right_margin) / 5.0)  # what fits on one line at 9.5px
+    note_lines = [line for note in _CHART_NOTES for line in textwrap.wrap(note, note_chars)]
+    foot_lines = [line for note in _CHART_FOOTNOTES for line in textwrap.wrap(note, note_chars)]
+    legend_y = 52 + 12 * len(note_lines) + 14
+    top_margin = legend_y + 8
+    bottom_margin = 24 + 12 * len(foot_lines)
     height = top_margin + header_h + n * row_h + bottom_margin
     rows_top = top_margin + header_h
 
@@ -4063,44 +4061,20 @@ def generate_chart_svg() -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
         f'width="{width}" height="{height}" font-family="system-ui, -apple-system, Segoe UI, sans-serif">',
         _CHART_STYLE,
-        f"<defs>{_rainbow_gradient_defs()}</defs>",
         f'<rect class="surface" x="0" y="0" width="{width}" height="{height}"/>',
         f'<text class="title" x="{left_margin}" y="20">Tree-sitter Accuracy by Language -- '
         f"GitGalaxy vs. Tree-sitter, Most Recent Run</text>",
         f'<text class="subtitle" x="{left_margin}" y="36">{timestamp} &#183; commit {commit_sha[:7]} &#183; '
         f"{n} languages ({n - gg_only_count} tree-sitter-compared, {gg_only_count} GitGalaxy-only) &#183; "
         f"source: docs/self_scan/tree_sitter_accuracy_history.csv</text>",
-        f'<text class="scope-note" x="{left_margin}" y="52">Measures func_start/args/class_start NAME '
-        f"extraction only -- NOT GitGalaxy's structural-signature risk rules (branch/io/safety_bypasses/"
-        f"etc.), which are hardened and tested separately.</text>",
-        f'<text class="scope-note" x="{left_margin}" y="64">Value labels are raw counts (found/real or '
-        f"found/found+extra), not just a percentage, so each bar's sample size is visible at a glance.</text>",
-        f'<text class="scope-note" x="{left_margin}" y="76">css and html show n/a on the class panels '
-        f"by DESIGN, not as an unmeasured gap -- named class extraction was decided permanently out "
-        f"of scope for them (epic #1295): their class_start targets selectors/tags, not OOP-shaped "
-        f"entities. See tests/extraction/how_to_extend_class_start_named_extraction.md.</text>",
-        f'<text class="scope-note" x="{left_margin}" y="88">Each language: TOP bar = GitGalaxy, BOTTOM '
-        f"bar = tree-sitter's own raw reading -- both scored against the same reconciled ground truth "
-        f"(docs/why_gitgalaxy_beats_ast_here.md). Rows share ONE alphabetical order across all five "
-        f"panels so a language's numbers can be read straight across.</text>",
-        f'<text class="scope-note" x="{left_margin}" y="100">Tree-sitter\'s recall panels read 100% for most '
-        f"languages by construction (ground truth is walked from its own tree) -- EXCEPT csharp/fortran/rust, "
-        f"where source-verified parse-error-cascade/opaque-macro regions (Claims 3/6/7) are promoted into "
-        f"ground truth, so a real recall gap shows there instead (#1849).</text>",
-        f'<text class="scope-note" x="{left_margin}" y="112">GitGalaxy-only languages (gray bar, no tree-sitter '
-        f"grammar mapped -- see NODE_MAPS's own comment for which and why) show a plain found-count instead of "
-        f'a scored ratio; "awaiting data" means language-crucible has no corpus for that language yet.</text>',
-        f'<rect x="{left_margin}" y="124" width="140" height="8" rx="2" fill="url(#rainbow-legend)"/>',
-        f'<text class="legend-label" x="{left_margin}" y="140">0%</text>',
-        f'<text class="legend-label" x="{left_margin + 140}" y="140" text-anchor="end">100% (bar color = value)</text>',
-        f'<circle cx="{left_margin + 220}" cy="134" r="6" class="badge-gg"/>',
-        f'<text class="badge-text" x="{left_margin + 220}" y="136.5">G</text>',
-        f'<text class="legend-label" x="{left_margin + 232}" y="140">GitGalaxy scored higher</text>',
-        f'<circle cx="{left_margin + 360}" cy="134" r="6" class="badge-ts"/>',
-        f'<text class="badge-text" x="{left_margin + 360}" y="136.5">T</text>',
-        f'<text class="legend-label" x="{left_margin + 372}" y="140">Tree-sitter scored higher (outlined cell)</text>',
-        f'<rect x="{left_margin + 620}" y="130" width="24" height="8" rx="2" class="bar-neutral"/>',
-        f'<text class="legend-label" x="{left_margin + 650}" y="140">GitGalaxy-only found-count (no tree-sitter side)</text>',
+        *(
+            f'<text class="scope-note" x="{left_margin}" y="{52 + 12 * i}">{line}</text>'
+            for i, line in enumerate(note_lines)
+        ),
+        *chart_scale.legend(left_margin, legend_y, "legend-label"),
+        f'<text class="legend-label" x="{left_margin + 350}" y="{legend_y}">GG = GitGalaxy, TS = Tree-sitter; white = scored higher</text>',
+        f'<rect x="{left_margin + 700}" y="{legend_y - 8}" width="24" height="8" rx="2" class="bar-neutral"/>',
+        f'<text class="legend-label" x="{left_margin + 730}" y="{legend_y}">GitGalaxy-only found-count (no tree-sitter side)</text>',
     ]
 
     # Shared row order: plain alphabetical (langs_all is already sorted), identical in every
@@ -4177,21 +4151,14 @@ def generate_chart_svg() -> str:
             # color perception alone. Ties (equal values) get neither: nothing to call out. GG-only
             # rows never reach here (ts_val is always None for them), by construction.
             gg_val, ts_val = gg_values[lang], ts_values[lang]
-            if gg_val is not None and ts_val is not None and gg_val != ts_val:
-                parts.append(
-                    f'<rect class="diff-outline" x="{panel_x + 0.75:.1f}" y="{row_y + 0.75:.1f}" '
-                    f'width="{panel_w - 1.5:.1f}" height="{row_h - 1.5:.1f}" rx="3"/>'
-                )
-                winner, badge_class = ("G", "badge-gg") if gg_val > ts_val else ("T", "badge-ts")
-                badge_cx = panel_x + badge_col_w / 2
-                badge_cy = row_y + row_h / 2
-                parts.append(f'<circle cx="{badge_cx:.1f}" cy="{badge_cy:.1f}" r="6" class="{badge_class}"/>')
-                parts.append(f'<text class="badge-text" x="{badge_cx:.1f}" y="{badge_cy + 2.5:.1f}">{winner}</text>')
-
             gg_bar_y = row_y + (row_h - 2 * bar_h - sub_gap) / 2
             ts_bar_y = gg_bar_y + bar_h + sub_gap
 
             gg_text_y = gg_bar_y + bar_h / 2 + 3.5
+            for tool, val, other, bar_y in (("GG", gg_val, ts_val, gg_bar_y), ("TS", ts_val, gg_val, ts_bar_y)):
+                if val is not None:
+                    cls = "ahead" if other is not None and val > other else "tool"
+                    parts.append(f'<text class="{cls}" x="{col_x - 4}" y="{bar_y + 7:.1f}">{tool}</text>')
             if gg_count.get(lang) is not None:
                 parts.append(
                     f'<rect x="{col_x}" y="{gg_bar_y:.1f}" width="{bar_max_w:.1f}" height="{bar_h}" rx="2.5" '
@@ -4208,7 +4175,7 @@ def generate_chart_svg() -> str:
                 bar_w = max(1.5, (gg_val / 100.0) * bar_max_w)
                 parts.append(
                     f'<rect x="{col_x}" y="{gg_bar_y:.1f}" width="{bar_w:.1f}" height="{bar_h}" rx="2.5" '
-                    f'fill="{_rainbow_hex(gg_val)}"/>'
+                    f'fill="{chart_scale.fill(gg_val)}"/>'
                 )
                 parts.append(
                     f'<text class="value-label" x="{col_x + bar_w + 5:.1f}" y="{gg_text_y:.1f}">{num}/{den}</text>'
@@ -4222,30 +4189,16 @@ def generate_chart_svg() -> str:
                 bar_w = max(1.5, (ts_val / 100.0) * bar_max_w)
                 parts.append(
                     f'<rect x="{col_x}" y="{ts_bar_y:.1f}" width="{bar_w:.1f}" height="{bar_h}" rx="2.5" '
-                    f'fill="{_rainbow_hex(ts_val)}"/>'
+                    f'fill="{chart_scale.fill(ts_val)}"/>'
                 )
                 parts.append(
                     f'<text class="value-label" x="{col_x + bar_w + 5:.1f}" y="{ts_text_y:.1f}">{num}/{den}</text>'
                 )
 
-    parts.append(
-        f'<text class="footer" x="{left_margin}" y="{height - 32}">Generated by '
-        f"tests/tools/tree_sitter_accuracy_audit.py --chart. Rows are in one alphabetical order shared "
-        f'by every panel -- pick a language and read straight across; "n/a" means no ground-truth '
-        f"instances for that language on that panel, not a 0% score.</text>"
-    )
-    parts.append(
-        f'<text class="footer" x="{left_margin}" y="{height - 20}">Recall panels ("found/real"): a low '
-        f"fraction on a small denominator (e.g. 7/23) is a thinner signal than the same ratio on a large "
-        f'one. Precision panels ("found/found+extra"): a large denominator relative to the panel\'s own '
-        f"found-count means many false positives, not just misses -- read the two numbers, not just the bar.</text>"
-    )
-    parts.append(
-        f'<text class="footer" x="{left_margin}" y="{height - 8}">A "T" badge means tree-sitter\'s raw reading '
-        f"scored higher on THIS metric in THIS run -- for a language with no documented hallucination/noise "
-        f"correction (see docs/why_gitgalaxy_beats_ast_here.md), its raw reading equals ground truth by "
-        f"construction, so any unrelated GitGalaxy precision defect alone is enough to trigger it. Not a "
-        f"general tree-sitter-vs-GitGalaxy verdict -- read the two fractions.</text>"
+    foot_top = height - bottom_margin + 20
+    parts.extend(
+        f'<text class="footer" x="{left_margin}" y="{foot_top + 12 * i}">{line}</text>'
+        for i, line in enumerate(foot_lines)
     )
     parts.append("</svg>")
     return "\n".join(parts)

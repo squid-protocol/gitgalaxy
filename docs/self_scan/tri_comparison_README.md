@@ -332,7 +332,7 @@ failed.
   found/precision, args found), a bar per available tool. A `*` marks an unvalidated disagreement
   still open for that (language, metric); `**` marks a manually-verified single-tool language (no
   second comparison tool exists at all — see the fallback procedure in the
-  `tri-comparison-ledger-sweep` skill). A colored badge marks the winning tool for a ranked panel;
+  `tri-comparison-ledger-sweep` skill). A white tool label (GG, TS, CT) marks the winning tool for a ranked panel, and color is the score;
   a rate-only tie is broken by each tied party's absolute count of validated-correct occurrences,
   not the raw claim count (`_winner_or_tie()` in `tri_comparison_chart.py`). Regenerate with
   `python tests/tools/tri_comparison_chart.py --all --write` — never with a partial `--languages`

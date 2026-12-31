@@ -396,6 +396,7 @@ NOT_GATED = {
     ("graph_ledger", "tri_comparison_reconcile"): "--ledger / --buckets only, never --ci",
     ("call_graph_resolution", "mainframe_corpus"): "the `cobol` mode, which has no CI gate",
     ("call_graph_resolution", "cobol_answer_key"): "the `cobol` mode, which has no CI gate",
+    ("tree_sitter_accuracy_audit", "chart_scale"): "--chart only, never --ci",
     ("callgraph_refs", "import_graph_accuracy"): "open gap: the call gates read its corpus manifest helpers",
 }
 

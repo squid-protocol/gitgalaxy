@@ -680,12 +680,24 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:Controls|Children)\.(?:Add|AddRange|Remove|Clear)[ \t]*\(|\bMessageBox\.Show(?:Async)?[ \t]*\("
             r"|(?<!void )(?<![\w.])InitializeComponent[ \t]*\(|\.ShowDialog[ \t]*\(|\.FindName[ \t]*\("
             r"|\b(?:Grid|Canvas|DockPanel|Panel)\.Set(?:Row|Column|RowSpan|ColumnSpan|Left|Top|Right|Bottom|Dock|ZIndex)[ \t]*\("
-            r"|(?:[lL]abel|[bB]utton|[bB]tn|[lL]bl|[tT]ext[bB]ox|[tT]xt\w{0,40}|[tT]ext[bB]lock)\.(?:Text|Content)[ \t]*\+?=(?![=>])"
+            # #12206: a widget named by its prefix (`lblTotal`) as well as its suffix, its state properties, data binding,
+            # and list, grid and tree items.
+            r"|(?:[lL]abel|[bB]utton|[tT]ext[bB]ox|[tT]ext[bB]lock|(?:[bB]tn|[lL]bl|[tT]xt)\w{0,40})"
+            r"\.(?:Text|Content|Visible|Enabled|IsVisible|IsEnabled|Checked)[ \t]*\+?=(?![=>])"
+            r"|\.Visibility[ \t]*=[ \t]*Visibility\.|\.ItemsSource[ \t]*=(?![=>])"
+            r"|\.SetBinding[ \t]*\(|\.DataBindings\.Add[ \t]*\(|\.DataBind[ \t]*\(\)|\bApplication\.(?:Run|EnableVisualStyles)[ \t]*\("
+            r"|(?:(?:[gG]rid(?:View)?|[lL]ist(?:Box|View)|[cC]ombo(?:Box)?|[rR]epeater)\w{0,20}|\b(?:dgv|cmb|cbo|lst)\w{0,40})"
+            r"\.DataSource[ \t]*=(?![=>])"
+            r"|(?:(?:[gG]rid(?:View)?|[lL]ist(?:Box|View)|[cC]ombo(?:Box)?|[tT]ree(?:View)?|[mM]enu(?:Strip)?)\w{0,20}"
+            r"|\b(?:dgv|cmb|cbo|lst)\w{0,40})\.(?:Items|Rows|Nodes|Columns)\.(?:Add|AddRange|Insert|Remove|RemoveAt|Clear)[ \t]*\("
             r"|(?:[pP]anel|[cC]ontrol|[cC]anvas|[fF]orm|[cC]hart|[vV]iew|[gG]rid|[bB]ox|[wW]indow|\bthis)\.(?:Invalidate(?:Visual"
             r"|Arrange|Measure)?|PerformLayout|SuspendLayout|ResumeLayout)[ \t]*\("
             # #12170: Blazor's refresh call and render-tree builder.
             r"|\bStateHasChanged\b|\.(?:Open|Close)(?:Element|Component)(?:<\w{1,60}>)?[ \t]*\("
             r"|\.Add(?:MarkupContent|ComponentParameter)[ \t]*\("
+            # #12206: a control looked up by name, and Blazor's lifecycle overrides.
+            r"|(?<![\w.])(?<!\w )FindName[ \t]*\(|\.FindControl[ \t]*\("
+            r"|\boverride[ \t]+(?:async[ \t]+)?(?:void|Task)[ \t]+(?:OnInitialized|OnParametersSet|OnAfterRender)(?:Async)?[ \t]*\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8863: an anonymous callable only -- a lambda `x =>` / `(a, b) =>` (optionally `async` / `static`) or an anonymous method

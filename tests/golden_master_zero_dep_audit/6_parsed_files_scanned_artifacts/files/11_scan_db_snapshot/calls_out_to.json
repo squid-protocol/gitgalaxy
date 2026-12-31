@@ -170034,7 +170034,8 @@
     "powershell/roslyn": {
       "powershell/roslyn/CommonLibrary.psm1": {
         "DownloadAndExtract@26": [
-          "CommonLibrary",
+          "Get-TempPathFilename",
+          "Get-File",
           "Write-Error",
           "Test-Path",
           "Remove-Item"
@@ -170076,7 +170077,7 @@
           "Get-NativeInstallDirectory"
         ],
         "Get-TempPathFilename@295": [
-          "CommonLibrary",
+          "Get-TempDirectory",
           "Split-Path",
           "Join-Path"
         ],
@@ -170678,7 +170679,8 @@
     "powershell/runtime": {
       "powershell/runtime/CommonLibrary.psm1": {
         "DownloadAndExtract@26": [
-          "CommonLibrary",
+          "Get-TempPathFilename",
+          "Get-File",
           "Write-Error",
           "Test-Path",
           "Remove-Item"
@@ -170720,7 +170722,7 @@
           "Get-NativeInstallDirectory"
         ],
         "Get-TempPathFilename@295": [
-          "CommonLibrary",
+          "Get-TempDirectory",
           "Split-Path",
           "Join-Path"
         ],

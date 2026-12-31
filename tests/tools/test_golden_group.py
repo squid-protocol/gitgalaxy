@@ -94,9 +94,30 @@ def test_a_group_goes_when_it_is_large_enough_or_the_first_has_waited():
     assert len(gg.due(_waiting(*range(30)), 10_000)) == gg.GROUP_MAX
 
 
-def test_an_open_group_is_the_lock(monkeypatch):
-    monkeypatch.setattr(gg.pr_check, "paged", lambda *a, **k: [{"number": 9, "head": {"ref": "golden-group/1-abc"}}])
-    assert gg.plan(lambda path: None, 0.0, lambda text: None) == []
+def _group(labels=(), author="b[bot]"):
+    return {"number": 9, "head": {"ref": "golden-group/1-abc", "repo": {"full_name": gg.REPO}},
+            "user": {"login": author}, "labels": [{"name": x} for x in labels]}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("group", "state", "locks"),
+    [
+        (_group(), "blocked", True),
+        (_group(), "unknown", True),
+        (_group(), "dirty", False),  # a merge to main made its bless void (#12655)
+        (_group([sg.GROUP_FIX]), "dirty", True),  # a worker has it
+        (_group(author="someone"), "dirty", True),
+    ],
+)
+def test_an_open_group_is_the_lock_until_main_puts_it_in_conflict(monkeypatch, group, state, locks):
+    monkeypatch.setattr(gg.pr_check, "paged", lambda *a, **k: [group])
+    monkeypatch.setattr(sg, "trusted_bots", lambda api: {"b[bot]"})
+    said, ran = [], []
+    api = lambda path: [] if "?state=closed" in path else {"mergeable_state": state}  # noqa: E731
+    assert gg.plan(api, 0.0, said.append) == []
+    assert ("one group at a time" in said[0]) == locks
+    gg.settle(api, lambda argv: (ran.append(argv), subprocess.CompletedProcess(argv, 0, "", ""))[1], said.append)
+    assert [a[:4] for a in ran] == ([] if locks else [["gh", "pr", "close", "9"]])
 
 
 def test_only_the_bots_own_comment_leaves_a_head_out():
@@ -301,6 +322,7 @@ def _settle(monkeypatch, author="b[bot]", head="1" * 40, merged="2026-12-31"):
     }  # fmt: skip
     ran = []
     pr = {"state": "open", "head": {"sha": head}}
+    monkeypatch.setattr(gg.pr_check, "paged", lambda *a, **k: [])
     api = lambda path: [group] if "?state=closed" in path else pr  # noqa: E731
     gg.settle(api, lambda argv: (ran.append(argv), subprocess.CompletedProcess(argv, 0, "", ""))[1], lambda text: None)
     return ran, group["body"]

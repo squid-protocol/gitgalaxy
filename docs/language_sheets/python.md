@@ -10,7 +10,7 @@ Context: unclassified
 | Functions | 100% recall / 100% precision | 2,408 functions | exact-parser | Python ast on the stdlib corpus | `tests/ast_accuracy_baseline.json` |
 | Call links | 99.9% precision / 86.5% recall | 3,399 reference edges | analyser | pyan3 2.9.0 | `tests/call_graph_resolution_baseline.json` |
 | Imports | 99.9% precision / 100% recall | 2,101 imports | tree-sitter | import statements in encode/httpx, fastapi/fastapi, pallets/flask | `tests/import_graph_accuracy_baseline.json` |
-| Keywords | 31 of 69 families: 25 >90, 6 90-75; 25 more decoy-tested only | 17,338 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
+| Keywords | 31 of 69 families: 18 98-100, 13 80-97; 25 more decoy-tested only | 17,338 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | 59 of 59 passed, 0 failed | 59 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
 | Answer key | not measured | | | | |
 

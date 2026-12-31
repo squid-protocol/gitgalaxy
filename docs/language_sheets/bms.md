@@ -10,7 +10,7 @@ Context: legacy/mainframe
 | Functions | 100% precision / 100% recall* | 45 maps | answer-key | answer key over 5 corpora (DFHMDI maps -- the unit BMS's func_start rule extracts); weakest tier sample_verified | `tests/cobol_mainframe/ground_truth_ledger.json` |
 | Call links | n/a | | | | |
 | Imports | not measured | | | | |
-| Keywords | 2 of 14 families: 2 >90; 4 more decoy-tested only | 71 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
+| Keywords | 2 of 14 families: 2 98-100; 4 more decoy-tested only | 71 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | 38 of 38 passed, 0 failed | 38 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
 | Answer key | 100% precision / 100% recall; 59% of 9,945 facts cross-verified, weakest tier draft; blind review of 1,212 sampled items found 0 key errors (at most 0.2% at 95%)* | 9,945 facts | answer-key | answer key over 5 corpora, 2 fields; weakest tier draft | `tests/cobol_mainframe/ground_truth_ledger.json` |
 

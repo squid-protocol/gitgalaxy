@@ -596,12 +596,12 @@ def in_prose(text: str) -> Iterator[str]:
     ends: list[int] = []
     for pattern in (_AFTER_WORD, _NEXT_SENTENCE, _LATER, _BEFORE_WORD, _PAIR, _WELL_KNOWN_USER, _ID_THEN_PW):
         for m in pattern.finditer(text):
-            value = trimmed(m["v"])
+            value = trimmed(m.group("v"))
             if dense(value):
                 yield value
-                ends.append(m.start("v") + len(m["v"].rstrip(",;")))
+                ends.append(m.start("v") + len(m.group("v").rstrip(",;")))
     for m in _DIRECT.finditer(text):
-        value = m["v"]  # `pw: Plum(7)xQ9`: right after the colon it needs less proof
+        value = m.group("v")  # `pw: Plum(7)xQ9`: right after the colon it needs less proof
         plain = value.isdigit() and len(value) >= 6
         mixed = (
             any(map(str.isdigit, value))
@@ -618,32 +618,32 @@ def in_prose(text: str) -> Iterator[str]:
         ):
             yield value
     yield from (
-        m["v"]
+        m.group("v")
         for m in _IS.finditer(text)
-        if len(m["v"]) >= 8 and not technical(m["v"]) and not _NOT_NEAR.search(m["v"])
+        if len(m.group("v")) >= 8 and not technical(m.group("v")) and not _NOT_NEAR.search(m.group("v"))
     )
     for m in _FROM_TO.finditer(text):
-        yield from filter(dense, (trimmed(v) for v in (m["a"], m["b"]) if v))
+        yield from filter(dense, (trimmed(v) for v in (m.group("a"), m.group("b")) if v))
     for end in ends:  # `passwords: A1xx, B2xx` and `A1xx or B2xx`
         for _ in range(8):
             more = _MORE.match(text, end)
-            if not more or not dense(value := trimmed(more["v"])):
+            if not more or not dense(value := trimmed(more.group("v"))):
                 break
             yield value
-            end = more.start("v") + len(more["v"].rstrip(",;"))
+            end = more.start("v") + len(more.group("v").rstrip(",;"))
     for pattern in (_PLAIN, _PLAIN_QUOTED):
         for m in pattern.finditer(text):
-            if m["v"].lower() not in ORDINARY:
-                yield m["v"]
+            if m.group("v").lower() not in ORDINARY:
+                yield m.group("v")
     for m in _PHRASE.finditer(text):
-        words = re.split(r"[ -]", m["v"].lower())
-        if m["q"] or (
+        words = re.split(r"[ -]", m.group("v").lower())
+        if m.group("q") or (
             len(words) >= 3 and not ORDINARY.intersection(words) and not {"the", "ask", "see", "for"} & set(words)
         ):
-            yield m["v"]
+            yield m.group("v")
     for m in _CODES.finditer(text):
-        if len(re.sub(r"\W", "", m["v"])) >= 6:  # a shorter one would blank every such number out of the file
-            yield from (v for v in re.split(r",\s", m["v"].strip()) if len(v) >= 6)
+        if len(re.sub(r"\W", "", m.group("v"))) >= 6:  # a shorter one would blank every such number out of the file
+            yield from (v for v in re.split(r",\s", m.group("v").strip()) if len(v) >= 6)
     if "|" in text and re.search(r"\bpass|\bpw\b|credential|admin|root", low):
         yield from filter(dense, map(trimmed, _ACCOUNT_ROW.findall(text)))
         at: list[int] = []
@@ -870,8 +870,8 @@ def in_code(text: str) -> Iterator[str]:
     low = text.lower()
     for near in _near(text, low, _CALL_WORDS):
         for m in _CALL.finditer(near):
-            args = _arguments(m["args"] or m["pair"] or "")
-            callee = (m["f"] or m["g"]).lower()
+            args = _arguments(m.group("args") or m.group("pair") or "")
+            callee = (m.group("f") or m.group("g")).lower()
             if callee in ("send_keys", "sendkeys", "type", "fill"):
                 if _FIELD.search(near, max(0, m.start() - 60), m.start()):
                     yield from filter(dense, args[:1])
@@ -889,29 +889,31 @@ def in_code(text: str) -> Iterator[str]:
         low,
         ("== '", '== "', "=='", '=="', "!= '", '!= "', "!='", '!="', "cmp(", "equals(", "digest(", "compare("),
     ):
-        yield from filter(dense, (m["v"] or m["x"] or m["w"] for m in _COMPARED.finditer(near)))
+        yield from filter(dense, (m.group("v") or m.group("x") or m.group("w") for m in _COMPARED.finditer(near)))
     for near in _near(text, low, ("|| '", '|| "', "||'", '||"', "?? '", '?? "', " or '", ' or "')):
         yield from (
-            m["v"] for m in _FALLBACK.finditer(near) if dense(m["v"]) or (len(m["v"]) >= 16 and " " not in m["v"])
+            m.group("v")
+            for m in _FALLBACK.finditer(near)
+            if dense(m.group("v")) or (len(m.group("v")) >= 16 and " " not in m.group("v"))
         )
     for near in _near(text, low, ("' + '", '" + "', "'+'", '"+"', "' . '", '" . "')):
         for m in _JOINED.finditer(near):
             yield from (m[2] + m[4], *(p for p in (m[2], m[4]) if dense(p)))
     for near in _near(text, low, ("users", "logins", "accounts", "credentials", "creds", "passwords", "passwds")):
         for m in _USER_MAP.finditer(near):
-            yield from filter(dense, _arguments(m["body"]))
+            yield from filter(dense, _arguments(m.group("body")))
     if "<key>" in low:
-        yield from (m["v"] for m in _PLIST.finditer(text))
+        yield from (m.group("v") for m in _PLIST.finditer(text))
     if "insert" in low and "pass" in low:
         for m in _SQL_ROWS.finditer(text):
-            columns = [c.strip(' "`[]\n\r\t').lower() for c in m["cols"].split(",")]
+            columns = [c.strip(' "`[]\n\r\t').lower() for c in m.group("cols").split(",")]
             at = [
                 i
                 for i, c in enumerate(columns)
                 if re.fullmatch(r"(?:\w{0,20}_)?(?:pass(?:word|wd)?|pwd|passphrase)", c)
             ]
             if at:
-                for cells in _sql_rows(m["rows"]):
+                for cells in _sql_rows(m.group("rows")):
                     for value in (cells[i].lstrip("N") for i in at if i < len(cells)):
                         if len(value) > 5 and value[0] == value[-1] == "'":
                             yield value[1:-1].replace("''", "'")
@@ -1022,7 +1024,7 @@ def by_shape(text: str) -> Iterator[str]:
     yield from (m.group(0) for m in VENDOR_TOKENS.finditer(long))
     yield from HASHES.findall(long)
     for m in _LINKS.finditer(long):
-        value = m["v"] or m["t"] or m["q"]
+        value = m.group("v") or m.group("t") or m.group("q")
         # `/webhooks/webhook-events-and-payloads` is a page
         if any(
             len(p) >= 7 and any(map(str.isdigit, p)) and any(map(str.isalpha, p)) and not _REFERENCE.match(p)
@@ -1039,12 +1041,12 @@ def by_shape(text: str) -> Iterator[str]:
         yield from (v for v in _PRODUCT_KEY.findall(near) if v.upper() == v)
     if "secret" in low and "data:" in low:
         for m in _KUBERNETES.finditer(text):
-            yield from _KUBERNETES_VALUE.findall(m["data"])
+            yield from _KUBERNETES_VALUE.findall(m.group("data"))
     if "\npassword" in low or ",pass" in low or ",pw" in low or low.startswith("pass"):
         yield from _in_table(text)
     for near in _near(text, low, ("cookie", "curl")):
         for m in _COOKIE.finditer(near):
-            yield from (v for v in _CRUMB.findall(m["jar"] or m["b"]) if any(map(str.isdigit, v)))
+            yield from (v for v in _CRUMB.findall(m.group("jar") or m.group("b")) if any(map(str.isdigit, v)))
     for near in _near(
         text, low, ("authorization", "bearer ", "x-vault", "ocp-apim", "dd-api", "dd-app", "x-auth-", "private-token")
     ):
@@ -1185,12 +1187,14 @@ def on_the_mainframe(text: str) -> Iterator[str]:
     if not any(w in up for w in ("PASS", "PASWD", "PSW", "PWD", "PWRD", "CONNECT")):
         return
     for m in _PW_COMPARED.finditer(text):
-        if not _NOT_A_FIELD.search(m["n"].rsplit("-", 1)[-1]):
-            yield m["v"]
+        if not _NOT_A_FIELD.search(m.group("n").rsplit("-", 1)[-1]):
+            yield m.group("v")
     for m in _PW_EVALUATED.finditer(text):
-        if not _NOT_A_FIELD.search(m["n"].rsplit("-", 1)[-1]):
-            yield from re.findall(r"\bWHEN\s+['\"]([^'\"\s]{4,64})['\"]", m["body"], re.I)
-    fields = {m["a"].upper() for m in _MOVED.finditer(text) if not _NOT_A_FIELD.search(m["b"].rsplit("-", 1)[-1])}
+        if not _NOT_A_FIELD.search(m.group("n").rsplit("-", 1)[-1]):
+            yield from re.findall(r"\bWHEN\s+['\"]([^'\"\s]{4,64})['\"]", m.group("body"), re.I)
+    fields = {
+        m.group("a").upper() for m in _MOVED.finditer(text) if not _NOT_A_FIELD.search(m.group("b").rsplit("-", 1)[-1])
+    }
     fields |= {m[1].upper() for m in _USED.finditer(text)}
     for m in re.finditer(rf"\b({_PW_FIELD})\s*=\s*([A-Z][A-Z0-9]*-[A-Z0-9-]{{1,28}})\b", text, re.I):
         if not _NOT_A_FIELD.search(m[1].rsplit("-", 1)[-1]):
@@ -1204,9 +1208,9 @@ def on_the_mainframe(text: str) -> Iterator[str]:
         ):
             yield m[1] or m[2]
     for group in _GROUP.finditer(text):
-        for m in _FILLER.finditer(group["body"]):
-            if int(m["l"]) > int(group["l"]):
-                yield m["v"]
+        for m in _FILLER.finditer(group.group("body")):
+            if int(m.group("l")) > int(group.group("l")):
+                yield m.group("v")
     if _FTP_HOST.search(text):
         rows = text.splitlines()
         for i, row in enumerate(rows):

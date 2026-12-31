@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Changed: the time-blindness grade and the clock card are hidden.** v2.14.0 showed both in the audit JSON and the AI brief before they had been checked against repositories whose behaviour is known. Do not rely on them in v2.14.0 output. Each returns when it passes that test (#11526). The databases still hold the columns, unvalidated.
+- **Changed: resource limits and dispatch roles are hidden too.** These are the timeouts, pools and queues, and the event loops and handlers, that v2.14.0 listed. In a hand check of 40 rows of each, 33 were right, below the 36 needed (#11526). The databases still hold the rows.
 
 ## v2.14.0 (2026-12-30)
 

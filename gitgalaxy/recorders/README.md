@@ -119,6 +119,8 @@ One row per DFHLS2WS / DFHLS2JS (provider) or DFHWS2LS / DFHJS2LS (requester) st
 
 ### `dispatch_role_data` — guest-or-host dispatch role evidence (#11520)
 
+> **Unvalidated.** Stored here but hidden from the audit JSON and the AI brief: only 33 of 40 sampled rows were right (#11526).
+
 One row per extracted dispatch-role evidence site on a code file (`role`: `host` | `delegated` | `guest`; `kind`: `event_demux_loop` | `custom_queue_drain` | `tick_step_loop` | `defined_yield_point` | `runtime_delegation` | `handler_registration` | `runtime_async`; `construct`, optional `runtime` name for delegated sites, and `line_number`). Per-file, cascade-deleted with `file_data`, restored on delta scans. Repo-level classification (`guest` / `host` / `mixed`, naming host components, delegated runtimes, and the delegation caveat) is stored in `repo_data.dispatch_role` and `repo_data.dispatch_role_summary`.
 
 ### Clock Card columns on `repo_data` (#11525)
@@ -180,6 +182,8 @@ One row per CURRENCY [SIGN] clause (`value` the currency string, `symbol` the PI
 One row per option in source order: `option` (full name, abbreviations spelled out), `value` (between its parentheses, as written), `written` (as on the card) and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.
 
 ### `scarcity_bound_data` — scarcity bounds (#11519)
+
+> **Unvalidated.** Stored here but hidden from the audit JSON and the AI brief: only 33 of 40 sampled rows were right (#11526).
 
 One row per temporal or concurrent resource bound in source order (Go, Java, Python, JavaScript/TypeScript, C/C++, C#, Rust, COBOL, CSD, JCL, PL/I, HLASM, AGC assembly): `bound_kind` (`pool` / `queue` / `timeout` / `retry` / `iteration` / `interval`), `construct` (the syntactic site), `literal` (the bound expression as written), `unit` (syntactically present unit, e.g. `time.Second`, `TimeUnit.SECONDS`, `Millis`, `SECONDS`, or NULL), `symbolic` (0 for a numeric literal, 1 for a symbolic constant/variable/config/env lookup) and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.
 

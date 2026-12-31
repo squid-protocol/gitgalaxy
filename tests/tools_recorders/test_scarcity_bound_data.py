@@ -93,7 +93,7 @@ def test_galaxy_ir_loads_pre_channel_db_without_scarcity_bound_table(tmp_path):
     assert ir.files["a.py"].scarcity_bounds == []
 
 
-def test_audit_and_llm_recorders_render_scarcity_bounds(tmp_path):
+def test_audit_and_llm_recorders_render_scarcity_bounds(tmp_path, monkeypatch):
     bounds = [
         {
             "bound_kind": "timeout",
@@ -123,16 +123,18 @@ def test_audit_and_llm_recorders_render_scarcity_bounds(tmp_path):
         "scarcity_bounds": bounds,
     }
     block = AuditRecorder()._mainframe_facts_block(file_entry)
-    assert "Scarcity Bounds" in block
+    assert "Scarcity Bounds" not in block  # hidden: failed the #11526 hand check
+    from gitgalaxy.core.fact_channels import CHANNELS_BY_NAME
+
+    ch = CHANNELS_BY_NAME["scarcity_bound"]
+    monkeypatch.setattr("gitgalaxy.recorders.audit_recorder.AUDIT_SECTIONS", (ch.audit_section,))
+    block = AuditRecorder()._mainframe_facts_block(file_entry)
     assert block["Scarcity Bounds"] == [
         {"Kind": "timeout", "Construct": "setTimeout", "Literal": "300", "Symbolic": False, "Line": 4},
         {"Kind": "pool", "Construct": "maxPoolSize", "Literal": "cfg.Pool", "Symbolic": True, "Line": 8},
     ]
 
     # Check LLM line & summary renderers directly via channel registry
-    from gitgalaxy.core.fact_channels import CHANNELS_BY_NAME
-
-    ch = CHANNELS_BY_NAME["scarcity_bound"]
     assert ch.llm_line is not None and ch.llm_summary is not None
     lines = ch.llm_line.render(file_entry)
     assert len(lines) == 1 and "timeout:setTimeout=300" in lines[0] and "(symbolic)" in lines[0]

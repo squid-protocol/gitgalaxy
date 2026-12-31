@@ -2594,6 +2594,12 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
     "DD * and DD DATA"), so it is an `INSTREAM` row with no body that `jcl_dataflow` answers as `instream`; the forged
     job hands the program `Dd.unbindable` (refused by name), never an empty data set. A call override's such DD is not
     listed.
+  - **An in-stream override of a procedure's DD DUMMY (#10086).** **IBM.** z/OS MVS JCL Reference 3.1, DUMMY
+    parameter, "Overriding a procedure DD statement"
+    (https://www.ibm.com/docs/en/SSLTBW_3.1.0/com.ibm.zos.v3r1.ieab600/iea3b6_Relationship_to_other_control_statements7.htm):
+    a `*` or DATA parameter on the overriding DD nullifies DUMMY on the overridden one. `job_dds` drops the DUMMY row,
+    so the step reads the cards; a deck whose body is not kept is refused by name, never an empty data set. Only the
+    first member of a concatenation is reached. Not done: nested procedures, and PATH= / SUBSYS overrides.
   - **A control deck that asks for symbol substitution (#10086).** **IBM.** z/OS MVS JCL Reference 3.1, "SYMBOLS
     parameter" (https://www.ibm.com/docs/en/zos/3.1.0?topic=statement-symbols-parameter): "Use the SYMBOLS parameter to
     request JES to perform symbol substitution within in-stream data." Substitution is not modelled, so a control DD

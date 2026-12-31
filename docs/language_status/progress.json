@@ -1,5 +1,5 @@
 {
- "commit": "2040fef34",
+ "commit": "9b416bde6",
  "components": {
   "capabilities": {
    "groups": [
@@ -1407,7 +1407,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-31T11:09:09Z",
+  "as_of": "2026-12-31T11:15:47Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1433,9 +1433,9 @@
   },
   "eta": "not converging",
   "frontier": {
-   "closed": 190,
+   "closed": 191,
    "found_last_window": 22,
-   "open": 80,
+   "open": 79,
    "total": 270
   },
   "frontier_milestone": {
@@ -1753,9 +1753,9 @@
     "total": 6
    },
    {
-    "closed": 17,
+    "closed": 18,
     "number": 49,
-    "open": 4,
+    "open": 3,
     "title": "Unbounded waits \u23f3 \u2014 which calls can hang forever because nothing limits them?",
     "total": 21
    },

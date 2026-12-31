@@ -3274,7 +3274,7 @@
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 6.456,
-      "php/guzzle/CurlFactory.php": 7.082,
+      "php/guzzle/CurlFactory.php": 7.092,
       "php/guzzle/CurlMultiHandler.php": 5.162,
       "php/guzzle/Middleware.php": 5.578,
       "php/guzzle/Pool.php": 5.546,
@@ -3282,36 +3282,36 @@
       "php/guzzle/StreamHandler.php": 7.695
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 6.035,
-      "php/laravel_core/BladeCompiler.php": 4.879,
-      "php/laravel_core/Collection.php": 5.345,
-      "php/laravel_core/Container.php": 5.173,
+      "php/laravel_core/Application.php": 6.052,
+      "php/laravel_core/BladeCompiler.php": 4.894,
+      "php/laravel_core/Collection.php": 5.371,
+      "php/laravel_core/Container.php": 5.192,
       "php/laravel_core/Facade.php": 5.756,
       "php/laravel_core/LICENSE.md": 0.0,
       "php/laravel_core/Model.php": 5.319,
-      "php/laravel_core/Router.php": 5.906
+      "php/laravel_core/Router.php": 5.915
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 4.027,
       "php/laravel_validation_rules/LICENSE.md": 0.0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 4.958,
-      "php/magento2/AbstractModel.php": 5.747,
+      "php/magento2/AbstractBlock.php": 4.963,
+      "php/magento2/AbstractModel.php": 5.748,
       "php/magento2/Application.php": 4.335,
-      "php/magento2/Http.php": 5.981,
+      "php/magento2/Http.php": 6.001,
       "php/magento2/Interceptor.php": 5.729,
       "php/magento2/LICENSE.txt": 0.0,
-      "php/magento2/Mysql.php": 6.968,
+      "php/magento2/Mysql.php": 6.93,
       "php/magento2/ObjectManager.php": 4.088
     },
     "php/symfony": {
-      "php/symfony/Application.php": 6.051,
+      "php/symfony/Application.php": 6.05,
       "php/symfony/ContainerBuilder.php": 6.588,
-      "php/symfony/EventDispatcher.php": 9.762,
+      "php/symfony/EventDispatcher.php": 9.761,
       "php/symfony/HttpKernel.php": 6.73,
-      "php/symfony/Parser.php": 5.148,
-      "php/symfony/Request.php": 6.155,
+      "php/symfony/Parser.php": 5.162,
+      "php/symfony/Request.php": 6.169,
       "php/symfony/Router.php": 5.238
     },
     "php/symfony_emoji_data": {
@@ -3319,7 +3319,7 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 3.425,
-      "php/wordpress/class-wp-query.php": 6.407,
+      "php/wordpress/class-wp-query.php": 6.417,
       "php/wordpress/formatting.php": 7.063,
       "php/wordpress/functions.php": 5.19,
       "php/wordpress/license.txt": 0.0,

@@ -15,6 +15,8 @@ with. The first step of each dataset still starts from the case's own input.
   * an IMS database (#8888; CardDemo's authorizations): the Java run of a program or online step starts from the segments
     Java's earlier step left.
   * a DSNTIAUL job: its generated job unloads the tables Java left, and the data sets it writes are what Java leaves.
+  * a TXT2PDF job: its generated job prints the statement Java left, checked against the page the COBOL side's gives. An FTP
+    job reads nothing of the chain.
   * a whole generated job (`whole_job`): it runs its own earlier JCL steps, and the data sets it finds are the ones Java left.
   * an IDCAMS step: the step is run once more on Java's bytes, the Java runtime against the model there too; what it leaves
     must also be the COBOL chain's bytes, because a utility output has no layout that could excuse a difference.
@@ -40,7 +42,7 @@ from equivalence_gdg import Unsupported
 KEY = "java_chain"
 HELD = "GGHANDJ"  # the schema of the Java chain's side tables
 _STEP_KEYS = {"case", "job", "inputs", "feeds", "parm", "gdg_in", "gdg_out", "forged_job", "idcams", "cics", "assume",
-              "dsntiad", "dsntep2", "dsntiaul"}  # fmt: skip
+              "dsntiad", "dsntep2", "dsntiaul", "txt2pdf", "ftp", "authored"}  # fmt: skip
 
 
 def on(job: dict[str, Any]) -> bool:

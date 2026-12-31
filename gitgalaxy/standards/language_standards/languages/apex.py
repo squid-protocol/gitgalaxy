@@ -246,6 +246,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bCache\.(?:Org|Session)\.(?:get|put|remove|contains)\s*\(",
             re.I,
         ),
+        # ipc_rpc_bridges (#12597): the SOAP call a generated stub makes. An HTTP `send` is io's.
+        "ipc_rpc_bridges": re.compile(r"\bWebServiceCallout\s*\.\s*(?:invoke|beginInvoke)\s*\(", re.I),
         # 10. api (Public / Exported Surface). Exposed global interfaces, REST resources, and UI hooks.
         "api": re.compile(
             r"\b(global|webservice)\b|@(?:RestResource|HttpGet|HttpPost|HttpPut|HttpDelete|HttpPatch|AuraEnabled|InvocableMethod|RemoteAction)\b",

@@ -7695,7 +7695,7 @@
      },
      {
       "case": "cbsa-xfrfun",
-      "case_scenarios": 44,
+      "case_scenarios": 45,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -25286,7 +25286,7 @@
      "covered": 78,
      "total": 78
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [
      "AH999:paragraph",
      "UAD010:406:false",
@@ -25342,11 +25342,8 @@
      "live": 27
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -25376,7 +25373,7 @@
      },
      {
       "case": "cbsa-xfrfun",
-      "case_scenarios": 44,
+      "case_scenarios": 45,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -25399,7 +25396,7 @@
     ],
     "chosen": {
      "case": "cbsa-xfrfun",
-     "case_scenarios": 44,
+     "case_scenarios": 45,
      "db2": true,
      "det": {
       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -25864,9 +25861,7 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
    "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
@@ -25960,7 +25955,7 @@
  "survey_translator": {
   "current": false,
   "fingerprint": "4451b8fe8708a5477fd631afde5822a6d2e99b3f1582fa4e0c23977ed99712da",
-  "now": "bcf1867a251fc063e4cc90003cc50df064c38b293acbf1799a1eb6add65802ee",
+  "now": "df0affb6f95f388739e79bb5d75c6d6768b1c169c5d59431f518846550c2e207",
   "why": "the translator changed since the survey ran"
  }
 }

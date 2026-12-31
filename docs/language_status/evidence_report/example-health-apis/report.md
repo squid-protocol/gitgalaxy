@@ -6,7 +6,7 @@
 
 Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
-> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `bcf1867a251f`. The 29 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
+> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `df0affb6f95f`. The 29 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
 
 ## How to read this report
 

@@ -6,7 +6,7 @@
 
 Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
-> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `bcf1867a251f`. The 31 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
+> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `df0affb6f95f`. The 31 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
 
 ## How to read this report
 
@@ -124,7 +124,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 | src/base/cobol_src/INQACCCU.cbl | L4* | 186/186 | 0 | cbsa-inqacccu | equal | 22 | none | 21/22 (95.5%) | 32/33 (97.0%) | 32/32 (100.0%) | 31% | raw 31% (39/127 caught; 128 of 3665 mutants, seed 0); 82 of 88 survivors unaccounted (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | 5/8 |
 | src/base/cobol_src/INQCUST.cbl | L4* | 162/162 | 0 | cbsa-inqcust | equal | 32 | none | 24/25 (96.0%) | 44/46 (95.7%) | 44/44 (100.0%) | 48% | raw 48% (63/131 caught; 132 of 2144 mutants, seed 0); 62 of 68 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 5/13 |
 | src/base/cobol_src/UPDCUST.cbl | L4* | 64/64 | 0 | cbsa-updcust | equal | 59 | none | 7/7 (100.0%) | 28/28 (100.0%) | 28/28 (100.0%) | 55% | raw 55% (344/631 caught; 650 of 650 mutants, seed 0); 37 of 287 survivors unaccounted, of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): ab6f13f763 (COMM-CUSTNO (UPDCUST COMMAREA, numeric DISPLAY): custno-embedded-spaces: COMM-CUSTNO holds `00000 0001`) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 1/5 |
-| src/base/cobol_src/XFRFUN.cbl | L4* | 426/426 | 0 | cbsa-xfrfun | equal | 44 | none | 27/28 (96.4%) | 78/81 (96.3%) | 78/78 (100.0%) | 54% (stale) | stale (case moved), last measured: raw 54% (80/149 caught; 150 of 3436 mutants, seed 0); 63 of 69 survivors unaccounted | 5/9 |
+| src/base/cobol_src/XFRFUN.cbl | L4* | 426/426 | 0 | cbsa-xfrfun | equal | 45 | none | 27/28 (96.4%) | 78/81 (96.3%) | 78/78 (100.0%) | 54% (stale) | stale (case moved), last measured: raw 54% (80/149 caught; 150 of 3436 mutants, seed 0); 63 of 69 survivors unaccounted | 5/9 |
 
 ## Per program
 
@@ -347,7 +347,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Executed equivalence** (cbsa-inqcust, linked): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (32 scenarios in case.json)
 - **Executed equivalence** (cbsa-xfrfun, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (44 scenarios in case.json)
+  - evidence record: none (45 scenarios in case.json)
 - **Executed equivalence** (cbsa-xfrfun-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (4 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 4/4 (100.0%), branch outcomes 2/2 (100.0%) raw, 2/2 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
@@ -1421,9 +1421,9 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 ### src/base/cobol_src/XFRFUN.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, harness, oracle); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
 
-- **Executed equivalent** on the 44 scenarios of cbsa-xfrfun against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
+- **Executed equivalent** on the 45 scenarios of cbsa-xfrfun against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 54% (80/149 caught; 150 of 3436 mutants, seed 0); 63 of 69 survivors unaccounted)
 - **Translation:** 426/426 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL 6.3; 2 found, 4 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [found at src/base/cobol_src/XFRFUN.cbl:1]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [found at src/base/cobol_src/XFRFUN.cbl:1]
@@ -1433,7 +1433,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Executed equivalence** (cbsa-bnk1tfn-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (19 scenarios in case.json)
 - **Executed equivalence** (cbsa-xfrfun, program, Db2, the case this report judges): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (44 scenarios in case.json)
+  - evidence record: none (45 scenarios in case.json)
 - **Executed equivalence** (cbsa-xfrfun-generated, program, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (4 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 27/28 (96.4%), branch outcomes 78/81 (96.3%) raw, 78/78 (100.0%) net of 4 stated infeasible; unrun paragraphs by name: not recorded

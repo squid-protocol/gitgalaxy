@@ -30329,11 +30329,12 @@
      "ACSPFLGI": "Y"
     }
    },
-   "why": "SYNCPOINT on the PF3 exit path fails with ROLLEDBACK and no RESP, so CICS abends and HANDLE ABEND LABEL(ABEND-ROUTINE) takes control before the XCTL.",
+   "why": "SYNCPOINT on the PF3 exit path is refused (INVREQ, RESP2 200) with no RESP, so CICS abends and HANDLE ABEND LABEL(ABEND-ROUTINE) takes control before the XCTL.",
    "faults": [
     {
      "cmd": "SYNCPOINT",
-     "resp": "ROLLEDBACK"
+     "resp": "INVREQ",
+     "resp2": 200
     }
    ]
   }

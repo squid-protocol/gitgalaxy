@@ -1,7 +1,7 @@
 """SOP-002-v1 specification-grade decoy suite for IBM z/OS JCL (#8863).
 
 Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
-Covers all 13/13 code-stream keyword families defined in jcl.py through the
+Covers all 14/14 code-stream keyword families defined in jcl.py through the
 real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 """
 
@@ -35,9 +35,10 @@ def _hits(family: str, src: str) -> int:
     return int((res.get("equations") or {}).get(family, 0))
 
 
-# All 13/13 JCL code-stream families with authentic z/OS JCL card positive controls (Req C).
+# All 14/14 JCL code-stream families with authentic z/OS JCL card positive controls (Req C).
 JCL_FAMILIES: dict[str, str] = {
     "api": "//MYPROC   PROC",
+    "auth_middleware": "//MYJOB    JOB USER=IBMUSER",
     "branch": "//IF1      IF (RC = 0) THEN",
     "cleanup": "//DD1      DD DSN=MY.DATA,DISP=(OLD,DELETE)",
     "globals": "//JOBLIB   DD DSN=MY.LOADLIB,DISP=SHR",
@@ -79,6 +80,7 @@ def test_jcl_positive_control_and_comment_card(family: str, card: str):
         ("cleanup", "//DD1      DD DSN=MY.FILE,MYDISP=(OLD,DELETE)\n"),
         ("safety_bypasses", "//STEP1    EXEC PGM=MYPROG,MYCOND=EVEN\n"),
         ("telemetry", "//MYJOB    JOB CLASS=A,XMSGCLASS=X\n"),
+        ("auth_middleware", "//MYJOB    JOB CLASS=A,XUSER=IBMUSER\n"),
     ],
 )
 def test_jcl_operand_boundaries(family: str, decoy_src: str):

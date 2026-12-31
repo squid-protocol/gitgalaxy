@@ -78,6 +78,16 @@ A failure you think is not yours: `pr_gates.py --vs-main` labels it "caused by b
 
 1. Commit named files only (`git add <file>`). Open a **draft** PR. The body says what changed and why, what you ran, and
    what you did not.
+   **If the issue has a `- [ ]` list, report on it in the body**, one line per box this PR works on:
+   `Checklist: done [c:<key>]`, or `Checklist: partial [c:<key>] -- <what is left>`. Name the issue with `Part of #N`, or with
+   `Closes #N` only when every open box is done. The churn gate ticks the `done` boxes after the merge; don't edit the issue.
+   33 of 35 headed PRs left this out, and their boxes stayed open. This prints the open boxes with their keys:
+
+   ```sh
+   gh issue view N --json body -q .body | python3 -c 'import hashlib, re, sys
+   for t in re.findall(r"^\s*[-*]\s+\[ \]\s+(.*?)\s*$", sys.stdin.read(), re.M):
+       print("[c:" + hashlib.sha1(" ".join(t.split()).lower().encode()).hexdigest()[:8] + "]", t[:100])'
+   ```
 2. `$PY tests/tools/pr_ship.py N` pushes, waits until GitHub has registered the runs, marks the PR ready and watches CI. Don't
    push and mark ready by hand: the draft's runs cancel the real ones (#11779). Exit 0 is green, 1 a failed check, 3 cancelled
    checks nothing replaced.

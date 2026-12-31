@@ -439,6 +439,18 @@ DEFINITION: dict[str, Any] = {
             + r"a-z0-9_#$@]+=|EXPORT[ \t]+SYMLIST\b)",
             re.M | re.I,
         ),
+        # auth_middleware (#12593): a JOB statement that carries USER= or PASSWORD= signs the job on under that
+        # identity (z/OS MVS JCL Reference, USER and PASSWORD parameters). One site per JOB statement, on any of its
+        # continuation lines; USER= on an EXEC (a PROC symbol) is not one. The literal password itself stays
+        # sec_hardcoded_secrets'. A continuation is a line ending in a comma, optionally with a comma-free comment;
+        # comment lines between continuations reach the rule blanked.
+        "auth_middleware": re.compile(
+            r"^//[^ \t\n*]{1,8}[ \t]{1,60}JOB[ \t]"
+            r"(?:[^\n]{0,200},(?:[ \t][^\n,]{0,80})?\n(?:(?://\*[^\n]{0,80}|[ \t]{0,200})\n){0,4}"
+            r"//[ \t]{1,70}(?![ \t]|(?:EXEC|DD|SET|JCLLIB|PROC|INCLUDE|OUTPUT)\b)){0,12}?"
+            r"[^\n]{0,200}?(?<=[ \t,])(?:USER|PASSWORD)=",
+            re.M,
+        ),
         "decorators": None,
         "generics": None,
         "comprehensions": None,

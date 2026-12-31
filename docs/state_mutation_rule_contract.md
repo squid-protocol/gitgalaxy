@@ -222,9 +222,15 @@ abapGit, more than half of them parameters.
   `val` / `var` / `let` with its initializer, a named argument, Swift's `_ = f()` discard. In Kotlin and Scala a plain
   `=` directly inside `(` names an argument, wherever it stands and however long its value is, and one directly inside a
   Scala `for {` defines a value (the `named_argument` scope filter); a lambda or block inside the `(` still writes.
-  Still open:
-  a Swift tuple assignment `(a, b) = ...`; a plain `=` written after `->`, `else`, `)` or `case x:`; a `.sort {` or
-  `.removeAll {` that starts its own line.
+  Kotlin also reads a plain `=` to a lowercase target after `->`, `)` or `else`, and Scala after `=>`, `)`, `else`,
+  `then` or `do`. Still open: a Swift tuple assignment `(a, b) = ...` and a Swift plain `=` after `->`, `else`, `)` or
+  `case x:`; a Kotlin target that starts with a capital after those openers; a Scala write inside a lambda written
+  directly in a `(`; a `.sort {` or `.removeAll {` that starts its own line.
+- **Python and embedded Python** (#11125). A write is also read after a one-line compound header (`if`, `elif`,
+  `else`, `for`, `while`, `with`, `try`, `except`, `finally`), and the in-place mutators include `add`, `insert`,
+  `clear`, `sort`, `reverse`, `discard`, `appendleft`, `popleft` and `popitem`. Still open: a header that holds a `:`
+  of its own (`if x[1:]: n += 1`); a one-line `case` arm; an augmented assignment in a one-line `def` or `class`; a
+  module function that shares a mutator's name and returns a copy (`np.sort(x)`, `np.add(a, b)`) counts as a write.
 
 ## Julia (#11125)
 

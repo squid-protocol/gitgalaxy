@@ -42,6 +42,10 @@ _UNPACK_LVALUE = (
     r"(?:" + _ITEM + r"(?:[ \t]*,[ \t]*" + _ITEM + r"){1,40}(?:[ \t]*,)?|" + _WRAPPED + r"|" + _ITEM + r"[ \t]*,)"
 )
 
+# #11125: a statement may follow a one-line compound header (`else: total = 0`, `with lock: n += 1`). The header
+# runs to its first `:`, so one that holds a colon itself (`if x[1:]:`) is not read.
+_HEADER = r"(?:(?:try|else|finally|except|(?:if|elif|while|with|for|except)\b[^:\n]{1,200}):[ \t]*)?"
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Embedded Python (MicroPython / CircuitPython / Bare-Metal)",
@@ -235,10 +239,12 @@ DEFINITION: dict[str, Any] = {
             #     read as a mutation.
             # #9596: an augmented assignment (`x += 1`, `d[k] |= v`, `x **= 2`, no-space `x+=1`) rewrites existing state
             # too. Only `=` needs the space anchor (kwarg `x=1`); an operator-prefixed `=` is never a kwarg.
-            r"(?:^|;)[ \t]*(?:"
+            r"(?:^|;)[ \t]*"
+            + _HEADER
+            + r"(?:"
             + _UNPACK_LVALUE
             + r"[ \t]+=|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
-            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?(?<!\bos)\.(?:append|extend|update|pop|remove|insert|clear)\s*\("
+            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?(?<!\bos)\.(?:append|appendleft|extend|update|setdefault|pop|popleft|popitem|remove|discard|add|insert|clear|sort|reverse)\s*\("
             r"|\bdel[ \t]+[\w.]{1,100}[ \t]*\["  # #12170: python twin
             r"|\.value\s*\(\s*[^)\s]|\.(?:on|off|high|low|toggle)\s*\(\s*\)",
             re.M,

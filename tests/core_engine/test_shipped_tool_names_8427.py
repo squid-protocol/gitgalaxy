@@ -8,6 +8,7 @@ release keeps passing that release's names, so the Action and the GitLab templat
 import os
 import re
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -217,6 +218,7 @@ def _run_script(rel):
     return "\n".join(script[start:])
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="runs the Linux CI steps in bash; on Windows `bash` is WSL")
 @pytest.mark.parametrize("version", sorted(RELEASED_SCRIPTS))
 @pytest.mark.parametrize("rel", ["action.yml", "templates/scan.yml", "templates/gitlab/scan.yml"])
 def test_old_and_new_names_run_on_either_release(rel, version, tmp_path):

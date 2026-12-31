@@ -32,11 +32,12 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tests.tools import chart_scale
 from tests.tools import keyword_depth_ledger as kdl
 from tests.tools import predicted_marks
 from tests.tools.svg_hover_cards import Card, HoverLayer
 
-LEVEL_FILL = ("#3b3f4a", "#1f3b5c", "#2f6aa8", "#4f9be8", "#a9d1ff", "#5fb86a", "#b6f0bb")
+LEVEL_FILL = chart_scale.LADDER
 LEVEL_NAME = (
     "rule only",
     "taxonomy fixed",
@@ -50,7 +51,6 @@ NA = "#12141a"
 NA_MARK = "#3b3f4a"
 SKIPPED = "#e6b422"
 TRACK = "#30363d"
-BAR = "#4f9be8"
 NEUTRAL = "#8b949e"
 
 CARD_FROM = 3  # cells below V3 have no case counts to show, so only a plain tooltip
@@ -59,7 +59,7 @@ PITCH = CELL + GAP
 ROW = 14
 LEFT, LABEL_W, WAVE_GAP = 16, 168, 12
 PCT_W = 190
-HEAD = 244  # title, legend and the rotated language names
+HEAD = 306  # title, legend and the rotated language names
 
 STYLE = """<style>
   .surface { fill: #0f1117; }
@@ -136,18 +136,24 @@ def _card(data: dict[str, Any], family: str, lang: str) -> tuple[str, Card]:
     return f"{family} / {lang}: V{reached}", Card(f"{family} / {lang}", rows)
 
 
-def _predicted_legend(predictions: dict[str, Any], drawn: dict[str, int]) -> list[str]:
-    """The SOP-007 key and its caveats, under the ladder's own legend."""
-    out = [f'<text class="legend" x="{LEFT}" y="117">Below the ladder, predicted only (SOP-007):</text>']
-    lx = LEFT + 236.0
-    for rating, count in drawn.items():
-        out.append(f'<rect x="{lx:g}" y="106" width="14" height="14" fill="{level_fill(0)}"/>')
-        out.append(predicted_marks.mark(lx, 106, 14, rating))
-        out.append(f'<text class="legend" x="{lx + 19:g}" y="117">{rating}: {count:,}</text>')
-        lx += 120
-    for k, line in enumerate(predicted_marks.caveats(predictions)):
-        out.append(f'<text class="note" x="{LEFT}" y="{132 + 13 * k}">{escape(line)}</text>')
-    return out
+def _key(total: list[int], drawn: dict[str, int], na_count: int, width: float) -> list[str]:
+    """The key: the counted bar of the ladder, then the marks that sit on top of a cell."""
+    items = [(total[lv], level_fill(lv), f"V{lv} {LEVEL_NAME[lv]}") for lv in kdl.LEVELS]
+    out, y = chart_scale.counted_bar(LEFT, 60, width, items)
+    marks = "".join(f'<g transform="translate({6.5 * i - 2} 1)">{predicted_marks.mark(0, 0, CELL, r)}</g>' for i, r in enumerate(drawn))
+    scale = "".join(f'<rect x="{3.2 * i:g}" width="3.2" height="12" fill="{c}"/>' for i, (c, _l) in enumerate(chart_scale.SCALE))
+    more, _ = chart_scale.columns(
+        LEFT,
+        y + 26,
+        width,
+        (
+            (f'<rect width="12" height="12" fill="{level_fill(4)}"/><rect x="7" width="5" height="5" fill="{SKIPPED}"/>', "Lower rung skipped", "Gold corner: the cell reached its rung without one below it."),
+            ('<rect width="12" height="12" fill="url(#na)"/>', f"No rule: {na_count:,}", "The language has no rule for the family."),
+            (marks, f"Predicted (SOP-007): {drawn['likely bad']:,} x, {drawn['likely good']:,} check", "Likely bad or likely good. An estimate to rank work; no test was run."),
+            (scale, "First-look score, at the right", "Red under 50%, amber 50-79%, green 80-97%, blue 98-100%."),
+        ),
+    )
+    return out + more
 
 
 def render(data: dict[str, Any]) -> str:
@@ -166,7 +172,7 @@ def render(data: dict[str, Any]) -> str:
     pct_x = grid_end + 20
     width = pct_x + PCT_W + LEFT
     rows = len(data["order"])
-    height = HEAD + rows * ROW + 46
+    height = HEAD + rows * ROW + 78
     total = kdl.tally(data)
     ratings = kdl.shown_ratings(data["predictions"])
     drawn = {"likely bad": 0, "likely good": 0}
@@ -190,25 +196,12 @@ def render(data: dict[str, Any]) -> str:
             f"{len(data['order'])} families. A cell shows the highest rung with evidence, not a claim of correctness.</text>"
         ),
     ]
-    lx = LEFT
-    for level in kdl.LEVELS:
-        p.append(f'<rect x="{lx}" y="62" width="14" height="14" fill="{level_fill(level)}"/>')
-        label = f"V{level} {LEVEL_NAME[level]}: {total[level]:,}"
-        p.append(f'<text class="legend" x="{lx + 19}" y="73">{escape(label)}</text>')
-        lx += 19 + 6.3 * len(label) + 18
     na_count = sum(len(xs) - len(data["cells"][family]) for family in data["order"])
-    p.append(
-        f'<rect x="{LEFT}" y="84" width="14" height="14" fill="url(#na)"/>'
-        f'<text class="legend" x="{LEFT + 19}" y="95">N/A: the language has no rule for the family: {na_count:,}</text>'
-        f'<rect x="{LEFT + 330}" y="84" width="14" height="14" fill="{level_fill(3)}"/>'
-        f'<rect x="{LEFT + 340}" y="84" width="4" height="4" fill="{SKIPPED}"/>'
-        f'<text class="legend" x="{LEFT + 349}" y="95">gold corner: a lower rung was skipped</text>'
-    )
     legend_at = len(p)
     for wave, x0, x1 in bands:
         name = {1: "wave 1: core", 2: "wave 2: CICS estate", 3: "wave 3: the rest"}[wave]
-        p.append(f'<text class="h" x="{x0}" y="{HEAD - 86}">{name}</text>')
-        p.append(f'<rect x="{x0}" y="{HEAD - 80}" width="{x1 - x0}" height="1.5" fill="{TRACK}"/>')
+        p.append(f'<text class="h" x="{x0}" y="{HEAD - 98}">{name}</text>')
+        p.append(f'<rect x="{x0}" y="{HEAD - 92}" width="{x1 - x0}" height="1.5" fill="{TRACK}"/>')
     for lang, lx in xs.items():
         cx = lx + CELL / 2 + 3
         p.append(f'<text class="lang" transform="translate({cx:g} {HEAD - 4}) rotate(-90)">{escape(lang)}</text>')
@@ -250,21 +243,20 @@ def render(data: dict[str, Any]) -> str:
             found, tot, old_found, old_tot = look
             share = pct(found, tot)
             p.append(f'<rect x="{pct_x}" y="{y + 2}" width="60" height="7" fill="{TRACK}"/>')
-            p.append(f'<rect x="{pct_x}" y="{y + 2}" width="{60 * found / tot:.1f}" height="7" fill="{BAR}"/>')
+            p.append(f'<rect x="{pct_x}" y="{y + 2}" width="{60 * found / tot:.1f}" height="7" fill="{chart_scale.fill(share)}"/>')
             p.append(f'<text class="pct" x="{pct_x + 66}" y="{y + 10}">{share}%</text>')
             if old_found is not None and old_tot:
                 p.append(f'<text class="was" x="{pct_x + 98}" y="{y + 10}">was {pct(old_found, old_tot)}%</text>')
         else:
             p.append(f'<text class="was" x="{pct_x}" y="{y + 10}">-</text>')
-    p[legend_at:legend_at] = _predicted_legend(data["predictions"], drawn)
+    p[legend_at:legend_at] = _key(total, drawn, na_count, width - 2 * LEFT)
     ny = HEAD + rows * ROW + 20
-    p.append(
-        f'<text class="note" x="{LEFT}" y="{ny}">Source: tests/extraction/keyword_depth/ledger. Ladder and plan: docs/keyword_depth/plan.md. '
-        "Rendered by `python tests/tools/keyword_depth.py ledger render`.</text>"
+    texts = (
+        "Source: tests/extraction/keyword_depth/ledger. Ladder and plan: docs/keyword_depth/plan.md.",
+        "On a computer, open the image on its own and hover over a cell for its level and case counts.",
+        *predicted_marks.caveats(data["predictions"]),
     )
-    p.append(
-        f'<text class="note" x="{LEFT}" y="{ny + 13}">On a computer, open the image on its own and hover over a cell for its level and case counts.</text>'
-    )
+    p += chart_scale.notes(LEFT, ny, width - 2 * LEFT, texts, 2)[0]
     new_height, css, card_layer = layer.finish(width, height)
     if new_height != height:
         p = [

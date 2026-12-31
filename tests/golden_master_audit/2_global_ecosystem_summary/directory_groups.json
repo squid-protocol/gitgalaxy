@@ -6584,7 +6584,7 @@
         "churn": 0.0,
         "cognitive_load": 26.81,
         "concurrency": 14.35,
-        "dead_code": 27.57,
+        "dead_code": 26.07,
         "documentation": 47.75,
         "safety_score": 51.57,
         "secrets_risk": 0.0,

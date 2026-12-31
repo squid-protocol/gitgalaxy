@@ -21,6 +21,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | 2026-12-27 | first | gemini-4-neon-high | 58/85 (68%) | - | 12326 |
 | 2026-12-29 | hidden | claude-opus | 6/6 (100%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 136/146 (93%) | 84/146 (57%) | 12484 |
+| 2026-12-31 | hidden | gemini-4-neon-high | 68/72 (94%) | 47/72 (65%) | - |
 
 ## Cells
 
@@ -34,11 +35,11 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | agc_assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V4~ | 2/2 | 0/4 | 7 | 6 | 5 | 8 | 0 |
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V3 | - | - | 12 | 0 | 8 | 4 | 0 |
+| c | 1 | V4 | 6/7 | 0/4 | 12 | 11 | 15 | 8 | 0 |
 | cobol | 2 | V4~ | 4/5 | 0/4 | 22 | 17 | 25 | 14 | 5 |
-| cpp | 1 | V3 | - | - | 13 | 0 | 9 | 4 | 0 |
+| cpp | 1 | V4 | 9/9 | 0/4 | 13 | 13 | 18 | 8 | 0 |
 | crystal | 3 | V4~ | 5/5 | 0/4 | 11 | 9 | 12 | 8 | 0 |
-| csharp | 1 | V3 | - | - | 10 | 0 | 6 | 4 | 0 |
+| csharp | 1 | V4 | 5/5 | 0/3 | 10 | 8 | 11 | 7 | 0 |
 | css | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
 | dart | 3 | V4~ | 4/5 | 0/4 | 9 | 9 | 10 | 8 | 1 |
 | db2_sql | 2 | V4~ | 3/3 | 0/3 | 7 | 6 | 6 | 7 | 0 |
@@ -49,15 +50,15 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | erlang | 3 | V4~ | 7/7 | 0/4 | 11 | 11 | 14 | 8 | 0 |
 | fortran | 3 | V4~ | 2/2 | 0/3 | 9 | 5 | 7 | 7 | 0 |
 | fsharp | 3 | V4~ | 8/8 | 0/4 | 12 | 12 | 16 | 8 | 0 |
-| go | 1 | V3 | - | - | 13 | 0 | 9 | 4 | 3 |
+| go | 1 | V4 | 5/7 | 0/3 | 13 | 10 | 16 | 7 | 0 |
 | groovy | 3 | V4~ | 2/2 | 0/4 | 9 | 6 | 7 | 8 | 0 |
 | haskell | 3 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
 | hlasm | 2 | V4~ | 5/7 | 0/4 | 12 | 11 | 15 | 8 | 4 |
 | html | 3 | V4~ | 1/1 | 0/3 | 6 | 4 | 3 | 7 | 0 |
-| java | 1 | V3 | - | - | 9 | 0 | 5 | 4 | 0 |
-| javascript | 1 | V3 | - | - | 9 | 0 | 5 | 4 | 0 |
+| java | 1 | V4 | 2/2 | 0/4 | 9 | 6 | 7 | 8 | 0 |
+| javascript | 1 | V4 | 4/4 | 0/4 | 9 | 8 | 9 | 8 | 0 |
 | julia | 3 | V4~ | 3/3 | 0/4 | 8 | 7 | 7 | 8 | 0 |
-| kotlin | 1 | V3 | - | - | 10 | 0 | 6 | 4 | 0 |
+| kotlin | 1 | V4 | 4/4 | 0/4 | 10 | 8 | 10 | 8 | 0 |
 | livecode | 3 | V4~ | 3/3 | 0/3 | 7 | 6 | 6 | 7 | 0 |
 | lua | 3 | V4~ | 2/2 | 0/4 | 7 | 6 | 5 | 8 | 0 |
 | m4 | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -67,21 +68,21 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | objective-c | 3 | V4~ | 4/4 | 0/4 | 11 | 8 | 11 | 8 | 0 |
 | ocaml | 3 | V4~ | 5/5 | 0/4 | 12 | 9 | 13 | 8 | 0 |
 | perl | 3 | V4~ | 5/5 | 0/4 | 11 | 9 | 12 | 8 | 0 |
-| php | 1 | V3 | - | - | 11 | 0 | 7 | 4 | 0 |
+| php | 1 | V4 | 6/6 | 0/4 | 11 | 10 | 13 | 8 | 0 |
 | pli | 2 | V4~ | 5/6 | 0/2 | 13 | 8 | 13 | 8 | 2 |
 | postgresql | 3 | V4~ | 3/3 | 0/3 | 8 | 6 | 7 | 7 | 0 |
 | powershell | 3 | V4~ | 2/3 | 0/4 | 9 | 7 | 7 | 9 | 1 |
-| python | 1 | V3 | - | - | 12 | 0 | 8 | 4 | 0 |
+| python | 1 | V4 | 8/8 | 0/3 | 12 | 11 | 16 | 7 | 0 |
 | r | 3 | V4~ | 3/4 | 0/3 | 7 | 7 | 7 | 7 | 1 |
 | rexx | 2 | V3~ | 1/1 | 0/4 | 7 | 5 | 2 | 10 | 0 |
-| ruby | 1 | V3 | - | - | 13 | 0 | 9 | 4 | 0 |
-| rust | 1 | V3 | - | - | 12 | 0 | 8 | 4 | 0 |
+| ruby | 1 | V4 | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
+| rust | 1 | V4 | 7/7 | 0/3 | 12 | 10 | 15 | 7 | 0 |
 | scala | 3 | V4~ | 4/4 | 0/4 | 11 | 8 | 11 | 8 | 0 |
 | scheme | 3 | V4~ | 2/3 | 0/4 | 13 | 7 | 12 | 8 | 2 |
 | shell | 3 | V4~ | 1/1 | 0/3 | 6 | 4 | 2 | 8 | 0 |
 | solidity | 3 | V4~ | 2/2 | 0/4 | 8 | 6 | 6 | 8 | 0 |
 | sqlite | 3 | V4~ | 3/3 | 0/4 | 7 | 7 | 6 | 8 | 0 |
-| swift | 1 | V3 | - | - | 9 | 0 | 5 | 4 | 0 |
+| swift | 1 | V4 | 4/5 | 0/4 | 9 | 9 | 10 | 8 | 1 |
 | tcl | 3 | V4~ | 3/3 | 0/4 | 9 | 7 | 8 | 8 | 0 |
 | typescript | 3 | V4~ | 2/3 | 0/4 | 9 | 7 | 8 | 8 | 1 |
 | yacc | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -93,25 +94,33 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| abort | 2 | 1 | 1 | . | 1 | 1 | 1 | 2 | 2 | 1 | 1 | 1 |
+| abort | 3 | 2 | 2 | . | 1 | 2 | 1 | 3 | 3 | 2 | 1 | 2 |
 | assert | . | . | 1 | . | 1 | 1 | . | . | 1 | . | 1 | . |
 | assertion | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | 1 |
-| catch | . | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | . | 1 | 1 |
-| check | . | . | 1 | 1 | 1 | . | . | . | . | . | . | . |
+| catch | 1 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | . | 1 | 2 |
+| check | 1 | 1 | 2 | 1 | 3 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| declare | . | . | . | . | . | . | . | . | 1 | . | . | . |
 | error | 1 | . | . | . | . | . | . | . | . | . | . | . |
-| exit | 2 | 1 | 1 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 1 |
-| fatal | 1 | 1 | 1 | 5 | 1 | 1 | 2 | 2 | 1 | 1 | . | 1 |
+| exit | 3 | 2 | 2 | 4 | 1 | 2 | 1 | 2 | 4 | 4 | 2 | 1 |
+| fatal | 1 | 2 | 2 | 8 | 2 | 2 | 4 | 4 | 2 | 2 | . | 3 |
+| handle | . | . | 1 | . | 1 | 1 | . | . | . | . | 1 | . |
+| log | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | . | 1 |
 | logging | 1 | 1 | 1 | 1 | 1 | 1 | . | 1 | 1 | 1 | 1 | . |
-| panic | . | . | . | 2 | . | . | . | . | . | . | 3 | . |
+| longjmp | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| panic | . | . | . | 4 | . | . | . | . | . | . | 6 | . |
 | precondition | . | . | . | . | . | . | 2 | . | . | . | . | 1 |
-| raise | . | . | . | . | . | . | . | . | 1 | 2 | . | . |
-| reraise | . | 2 | 1 | . | 1 | 1 | . | . | 1 | 1 | . | . |
-| rescue | . | . | . | . | . | . | . | . | . | 1 | . | . |
-| return | 1 | 1 | . | 1 | . | 1 | 1 | . | 1 | 1 | 1 | 1 |
-| signal | 1 | . | . | . | . | . | . | . | . | . | . | . |
-| terminate | . | 1 | . | . | . | . | . | . | . | . | . | . |
-| throw | . | 2 | 2 | . | 1 | 1 | 1 | 2 | . | 1 | . | 1 |
-| unreachable | 2 | 1 | . | . | . | . | 1 | . | 1 | 1 | 3 | 1 |
+| raise | . | . | . | . | . | . | . | . | 4 | 3 | . | 1 |
+| recover | . | . | . | 1 | . | . | . | . | . | . | . | . |
+| reraise | . | 2 | 1 | . | 1 | 1 | . | . | 1 | 2 | . | . |
+| rescue | . | . | . | . | . | . | . | . | . | 2 | . | . |
+| rethrow | . | 2 | . | . | . | . | . | . | . | . | . | . |
+| return | 2 | 2 | . | 2 | . | 2 | 2 | 1 | 1 | 2 | 1 | 2 |
+| signal | 2 | . | . | . | . | . | . | . | . | . | . | . |
+| terminate | . | 2 | . | . | . | . | . | . | . | . | . | . |
+| throw | . | 4 | 4 | . | 2 | 2 | 2 | 4 | . | 2 | . | 2 |
+| trap | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| unreachable | 4 | 2 | . | . | . | . | 2 | . | 2 | 2 | 6 | 1 |
+| unwrap | . | . | . | . | . | . | . | . | . | . | 1 | . |
 | warning | . | . | . | . | . | . | . | 1 | . | . | . | . |
 
 ## Forms
@@ -134,6 +143,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-panics_and_aborts-first-10` | first | return | returning error code | left alone |
 | `c-panics_and_aborts-first-11` | first | logging | fprintf log containing fatal | left alone |
 | `c-panics_and_aborts-first-12` | first | error | errno check and retry | left alone |
+| `c-panics_and_aborts-holdout-01` | holdout | abort | abort call | counted |
+| `c-panics_and_aborts-holdout-02` | holdout | exit | exit call | counted |
+| `c-panics_and_aborts-holdout-03` | holdout | longjmp | longjmp non-local jump | counted |
+| `c-panics_and_aborts-holdout-04` | holdout | signal | raise SIGABRT signal | counted |
+| `c-panics_and_aborts-holdout-05` | holdout | unreachable | C23 unreachable marker | counted |
+| `c-panics_and_aborts-holdout-06` | holdout | trap | compiler builtin trap | counted |
+| `c-panics_and_aborts-holdout-07` | holdout | unreachable | GLib g_assert_not_reached | counted |
+| `c-panics_and_aborts-holdout-08` | holdout | check | assert macro check | left alone |
+| `c-panics_and_aborts-holdout-09` | holdout | return | return negative errno | left alone |
+| `c-panics_and_aborts-holdout-10` | holdout | log | fprintf fatal log line | left alone |
+| `c-panics_and_aborts-holdout-11` | holdout | catch | setjmp recovery handler | left alone |
 
 ### cpp
 
@@ -152,6 +172,19 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-panics_and_aborts-first-11` | first | catch | exception catch handler | left alone |
 | `cpp-panics_and_aborts-first-12` | first | return | returning error value | left alone |
 | `cpp-panics_and_aborts-first-13` | first | logging | stderr log containing fatal | left alone |
+| `cpp-panics_and_aborts-holdout-01` | holdout | throw | throw exception expression | counted |
+| `cpp-panics_and_aborts-holdout-02` | holdout | rethrow | bare rethrow statement | counted |
+| `cpp-panics_and_aborts-holdout-03` | holdout | throw | std::throw_with_nested call | counted |
+| `cpp-panics_and_aborts-holdout-04` | holdout | rethrow | std::rethrow_exception call | counted |
+| `cpp-panics_and_aborts-holdout-05` | holdout | abort | std::abort call | counted |
+| `cpp-panics_and_aborts-holdout-06` | holdout | terminate | std::terminate call | counted |
+| `cpp-panics_and_aborts-holdout-07` | holdout | exit | std::exit call | counted |
+| `cpp-panics_and_aborts-holdout-08` | holdout | unreachable | std::unreachable marker | counted |
+| `cpp-panics_and_aborts-holdout-09` | holdout | fatal | GoogleTest FAIL macro | counted |
+| `cpp-panics_and_aborts-holdout-10` | holdout | check | assert macro check | left alone |
+| `cpp-panics_and_aborts-holdout-11` | holdout | return | return std::error_code | left alone |
+| `cpp-panics_and_aborts-holdout-12` | holdout | catch | catch block handling exception | left alone |
+| `cpp-panics_and_aborts-holdout-13` | holdout | log | stderr fatal log message | left alone |
 
 ### csharp
 
@@ -167,6 +200,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-panics_and_aborts-first-08` | first | check | Assert.NotNull conditional test check | left alone |
 | `csharp-panics_and_aborts-first-09` | first | logging | logger.Fatal without ending execution | left alone |
 | `csharp-panics_and_aborts-first-10` | first | catch | catch handling without rethrow | left alone |
+| `csharp-panics_and_aborts-holdout-01` | holdout | throw | throw exception statement | counted |
+| `csharp-panics_and_aborts-holdout-02` | holdout | throw | bare rethrow in catch | counted |
+| `csharp-panics_and_aborts-holdout-03` | holdout | exit | Environment.Exit call | counted |
+| `csharp-panics_and_aborts-holdout-04` | holdout | abort | Environment.FailFast call | counted |
+| `csharp-panics_and_aborts-holdout-05` | holdout | fatal | Assert.Fail call | counted |
+| `csharp-panics_and_aborts-holdout-06` | holdout | check | conditional Assert.True check | left alone |
+| `csharp-panics_and_aborts-holdout-07` | holdout | handle | try-catch error handling | left alone |
+| `csharp-panics_and_aborts-holdout-08` | holdout | log | logger Fatal call | left alone |
 
 ### go
 
@@ -176,15 +217,25 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-panics_and_aborts-first-02` | first | exit | os.Exit process exit | counted |
 | `go-panics_and_aborts-first-03` | first | fatal | log.Fatalf fatal exit | counted |
 | `go-panics_and_aborts-first-04` | first | panic | log.Panicf fatal panic | counted |
-| `go-panics_and_aborts-first-05` | first | fatal | testing.T.Fatalf test fatal | missed |
-| `go-panics_and_aborts-first-06` | first | fatal | testing.T.FailNow test abort | missed |
-| `go-panics_and_aborts-first-07` | first | fatal | testing.B.Fatal benchmark fatal | missed |
+| `go-panics_and_aborts-first-05` | first | fatal | testing.T.Fatalf test fatal | counted |
+| `go-panics_and_aborts-first-06` | first | fatal | testing.T.FailNow test abort | counted |
+| `go-panics_and_aborts-first-07` | first | fatal | testing.B.Fatal benchmark fatal | counted |
 | `go-panics_and_aborts-first-08` | first | exit | syscall.Exit immediate exit | counted |
 | `go-panics_and_aborts-first-09` | first | fatal | logrus.Fatalf fatal exit | counted |
 | `go-panics_and_aborts-first-10` | first | return | returning error value | left alone |
 | `go-panics_and_aborts-first-11` | first | catch | recover handling panic | left alone |
 | `go-panics_and_aborts-first-12` | first | check | testify require conditional check | left alone |
 | `go-panics_and_aborts-first-13` | first | logging | slog.Error message containing fatal | left alone |
+| `go-panics_and_aborts-holdout-01` | holdout | panic | panic builtin call | counted |
+| `go-panics_and_aborts-holdout-02` | holdout | exit | os.Exit call | counted |
+| `go-panics_and_aborts-holdout-03` | holdout | exit | syscall.Exit call | counted |
+| `go-panics_and_aborts-holdout-04` | holdout | fatal | log.Fatalf call | counted |
+| `go-panics_and_aborts-holdout-05` | holdout | panic | log.Panicf call | counted |
+| `go-panics_and_aborts-holdout-06` | holdout | fatal | testing.T.Fatalf call | counted |
+| `go-panics_and_aborts-holdout-07` | holdout | fatal | testing.T.FailNow call | counted |
+| `go-panics_and_aborts-holdout-08` | holdout | return | returning wrapped error | left alone |
+| `go-panics_and_aborts-holdout-09` | holdout | log | non-fatal testing.T.Errorf | left alone |
+| `go-panics_and_aborts-holdout-10` | holdout | recover | deferred panic recovery | left alone |
 
 ### java
 
@@ -199,6 +250,12 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-panics_and_aborts-first-07` | first | check | Preconditions.checkArgument guard check | left alone |
 | `java-panics_and_aborts-first-08` | first | logging | logger.fatal without ending execution | left alone |
 | `java-panics_and_aborts-first-09` | first | catch | catch handling without rethrow | left alone |
+| `java-panics_and_aborts-holdout-01` | holdout | throw | throw exception statement | counted |
+| `java-panics_and_aborts-holdout-02` | holdout | fatal | JUnit Assertions.fail call | counted |
+| `java-panics_and_aborts-holdout-03` | holdout | check | Preconditions.checkArgument check | left alone |
+| `java-panics_and_aborts-holdout-04` | holdout | check | conditional assert statement | left alone |
+| `java-panics_and_aborts-holdout-05` | holdout | handle | try-catch error handling | left alone |
+| `java-panics_and_aborts-holdout-06` | holdout | log | logger fatal call | left alone |
 
 ### javascript
 
@@ -213,6 +270,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-panics_and_aborts-first-07` | first | logging | logger.fatal without ending execution | left alone |
 | `javascript-panics_and_aborts-first-08` | first | return | returning error object | left alone |
 | `javascript-panics_and_aborts-first-09` | first | catch | catching error without rethrowing | left alone |
+| `javascript-panics_and_aborts-holdout-01` | holdout | throw | throw Error statement | counted |
+| `javascript-panics_and_aborts-holdout-02` | holdout | exit | process.exit call | counted |
+| `javascript-panics_and_aborts-holdout-03` | holdout | abort | process.abort call | counted |
+| `javascript-panics_and_aborts-holdout-04` | holdout | fatal | assert.fail call | counted |
+| `javascript-panics_and_aborts-holdout-05` | holdout | check | conditional assert.strictEqual | left alone |
+| `javascript-panics_and_aborts-holdout-06` | holdout | log | logger fatal call | left alone |
+| `javascript-panics_and_aborts-holdout-07` | holdout | handle | try-catch error handling | left alone |
+| `javascript-panics_and_aborts-holdout-08` | holdout | return | returning Error value | left alone |
 
 ### kotlin
 
@@ -228,6 +293,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-panics_and_aborts-first-08` | first | precondition | check state assertion | left alone |
 | `kotlin-panics_and_aborts-first-09` | first | catch | try-catch exception handler | left alone |
 | `kotlin-panics_and_aborts-first-10` | first | return | returning Result.failure value | left alone |
+| `kotlin-panics_and_aborts-holdout-01` | holdout | throw | throw exception expression | counted |
+| `kotlin-panics_and_aborts-holdout-02` | holdout | fatal | stdlib error call | counted |
+| `kotlin-panics_and_aborts-holdout-03` | holdout | unreachable | stdlib TODO marker | counted |
+| `kotlin-panics_and_aborts-holdout-04` | holdout | fatal | JUnit Assertions.fail call | counted |
+| `kotlin-panics_and_aborts-holdout-05` | holdout | check | require precondition check | left alone |
+| `kotlin-panics_and_aborts-holdout-06` | holdout | return | return Result.failure | left alone |
+| `kotlin-panics_and_aborts-holdout-07` | holdout | catch | catch block handling exception | left alone |
+| `kotlin-panics_and_aborts-holdout-08` | holdout | log | logger fatal message | left alone |
 
 ### php
 
@@ -244,6 +317,16 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-panics_and_aborts-first-09` | first | catch | exception catch handler | left alone |
 | `php-panics_and_aborts-first-10` | first | logging | error_log containing fatal | left alone |
 | `php-panics_and_aborts-first-11` | first | warning | non-fatal trigger_error warning | left alone |
+| `php-panics_and_aborts-holdout-01` | holdout | throw | throw exception statement | counted |
+| `php-panics_and_aborts-holdout-02` | holdout | throw | null-coalesce throw expression | counted |
+| `php-panics_and_aborts-holdout-03` | holdout | exit | exit language construct | counted |
+| `php-panics_and_aborts-holdout-04` | holdout | fatal | trigger_error E_USER_ERROR | counted |
+| `php-panics_and_aborts-holdout-05` | holdout | fatal | PHPUnit fail call | counted |
+| `php-panics_and_aborts-holdout-06` | holdout | abort | Laravel abort helper | counted |
+| `php-panics_and_aborts-holdout-07` | holdout | check | assert condition check | left alone |
+| `php-panics_and_aborts-holdout-08` | holdout | catch | catch block handling exception | left alone |
+| `php-panics_and_aborts-holdout-09` | holdout | log | error_log fatal message | left alone |
+| `php-panics_and_aborts-holdout-10` | holdout | return | return error array | left alone |
 
 ### python
 
@@ -261,6 +344,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-panics_and_aborts-first-10` | first | logging | logger.fatal without ending execution | left alone |
 | `python-panics_and_aborts-first-11` | first | return | returning exception value | left alone |
 | `python-panics_and_aborts-first-12` | first | catch | catching exception without reraising | left alone |
+| `python-panics_and_aborts-holdout-01` | holdout | raise | raise exception statement | counted |
+| `python-panics_and_aborts-holdout-02` | holdout | raise | bare re-raise in except | counted |
+| `python-panics_and_aborts-holdout-03` | holdout | raise | chained raise from | counted |
+| `python-panics_and_aborts-holdout-04` | holdout | exit | sys.exit call | counted |
+| `python-panics_and_aborts-holdout-05` | holdout | exit | os._exit call | counted |
+| `python-panics_and_aborts-holdout-06` | holdout | abort | os.abort call | counted |
+| `python-panics_and_aborts-holdout-07` | holdout | unreachable | typing.assert_never call | counted |
+| `python-panics_and_aborts-holdout-08` | holdout | fatal | pytest.fail call | counted |
+| `python-panics_and_aborts-holdout-09` | holdout | check | conditional assert statement | left alone |
+| `python-panics_and_aborts-holdout-10` | holdout | log | logging fatal call | left alone |
+| `python-panics_and_aborts-holdout-11` | holdout | declare | exception class declaration | left alone |
 
 ### ruby
 
@@ -279,6 +373,18 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-panics_and_aborts-first-11` | first | return | returning error tuple | left alone |
 | `ruby-panics_and_aborts-first-12` | first | logging | logger.fatal log call | left alone |
 | `ruby-panics_and_aborts-first-13` | first | assertion | Minitest assert_equal check | left alone |
+| `ruby-panics_and_aborts-holdout-01` | holdout | raise | Kernel raise exception | counted |
+| `ruby-panics_and_aborts-holdout-02` | holdout | reraise | bare raise in rescue | counted |
+| `ruby-panics_and_aborts-holdout-03` | holdout | abort | Kernel abort call | counted |
+| `ruby-panics_and_aborts-holdout-04` | holdout | exit | Kernel exit call | counted |
+| `ruby-panics_and_aborts-holdout-05` | holdout | exit | Kernel exit! immediate exit | counted |
+| `ruby-panics_and_aborts-holdout-06` | holdout | throw | Kernel throw symbol | counted |
+| `ruby-panics_and_aborts-holdout-07` | holdout | fatal | Minitest flunk call | counted |
+| `ruby-panics_and_aborts-holdout-08` | holdout | unreachable | Sorbet T.absurd marker | counted |
+| `ruby-panics_and_aborts-holdout-09` | holdout | check | Minitest assert_equal check | left alone |
+| `ruby-panics_and_aborts-holdout-10` | holdout | rescue | rescue handling exception | left alone |
+| `ruby-panics_and_aborts-holdout-11` | holdout | log | Logger fatal log call | left alone |
+| `ruby-panics_and_aborts-holdout-12` | holdout | return | return error tuple | left alone |
 
 ### rust
 
@@ -296,6 +402,16 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-panics_and_aborts-first-10` | first | return | returning Err value | left alone |
 | `rust-panics_and_aborts-first-11` | first | catch | catch_unwind handling panic | left alone |
 | `rust-panics_and_aborts-first-12` | first | logging | log::error message containing fatal | left alone |
+| `rust-panics_and_aborts-holdout-01` | holdout | panic | panic macro | counted |
+| `rust-panics_and_aborts-holdout-02` | holdout | unreachable | unreachable macro | counted |
+| `rust-panics_and_aborts-holdout-03` | holdout | unreachable | unimplemented macro | counted |
+| `rust-panics_and_aborts-holdout-04` | holdout | unreachable | todo macro | counted |
+| `rust-panics_and_aborts-holdout-05` | holdout | exit | std::process::exit call | counted |
+| `rust-panics_and_aborts-holdout-06` | holdout | panic | std::panic::panic_any call | counted |
+| `rust-panics_and_aborts-holdout-07` | holdout | panic | std::panic::resume_unwind call | counted |
+| `rust-panics_and_aborts-holdout-08` | holdout | check | conditional assert_eq macro | left alone |
+| `rust-panics_and_aborts-holdout-09` | holdout | unwrap | Option.expect forced unwrap | left alone |
+| `rust-panics_and_aborts-holdout-10` | holdout | handle | catch_unwind panic handler | left alone |
 
 ### swift
 
@@ -310,6 +426,15 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-panics_and_aborts-first-07` | first | assertion | conditional assert check | left alone |
 | `swift-panics_and_aborts-first-08` | first | catch | do-catch error handler | left alone |
 | `swift-panics_and_aborts-first-09` | first | return | returning Result failure | left alone |
+| `swift-panics_and_aborts-holdout-01` | holdout | throw | throw error statement | counted |
+| `swift-panics_and_aborts-holdout-02` | holdout | fatal | fatalError call | counted |
+| `swift-panics_and_aborts-holdout-03` | holdout | fatal | preconditionFailure call | counted |
+| `swift-panics_and_aborts-holdout-04` | holdout | abort | abort process call | counted |
+| `swift-panics_and_aborts-holdout-05` | holdout | raise | NSException raise call | missed |
+| `swift-panics_and_aborts-holdout-06` | holdout | check | precondition guard check | left alone |
+| `swift-panics_and_aborts-holdout-07` | holdout | return | return Result.failure | left alone |
+| `swift-panics_and_aborts-holdout-08` | holdout | catch | do-catch handling error | left alone |
+| `swift-panics_and_aborts-holdout-09` | holdout | log | Logger critical fatal message | left alone |
 
 
 693 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/panics_and_aborts.json`.

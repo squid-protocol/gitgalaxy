@@ -307,6 +307,94 @@
     ]
    },
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 153 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "panics_and_aborts-hidden-2026-12-31",
+   "date": "2026-12-31",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 68,
+   "total": 72,
+   "old_found": 47,
+   "old_total": 72,
+   "pr": null,
+   "rules_sha": "618488af6c",
+   "set_sha256": "16bc543b88ec1e8916a5ee4e9c9d33b934af6780f693676842fee7bcea94c048",
+   "cells": {
+    "python": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "javascript": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "java": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "go": [
+     5,
+     7,
+     0,
+     3
+    ],
+    "rust": [
+     7,
+     7,
+     0,
+     3
+    ],
+    "csharp": [
+     5,
+     5,
+     0,
+     3
+    ],
+    "cpp": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "c": [
+     6,
+     7,
+     0,
+     4
+    ],
+    "ruby": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "php": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "kotlin": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "swift": [
+     4,
+     5,
+     0,
+     4
+    ]
+   },
+   "note": "Wave 1 core languages (t3 hidden sets). Old rules = c8366c3d48^. One look; 0 of 44 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
  "cells": {

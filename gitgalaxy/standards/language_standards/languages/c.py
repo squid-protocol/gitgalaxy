@@ -223,6 +223,7 @@ _C_FATAL_CALLS = (
     r"|(?:unreachable|g_assert_not_reached|__builtin_(?:trap|abort|unreachable)|BUG)[ \t]*\([ \t]*\)"
     r"|g_error[ \t]*\((?![ \t]*(?:const|void|gchar)\b)"
     r"|panic[ \t]*\([ \t]*\""
+    r"|(?:sig)?longjmp[ \t]*\("  # #12185: the non-local exit, as cpp.py already counts it
     r")"
 )
 

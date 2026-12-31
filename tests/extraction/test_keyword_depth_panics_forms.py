@@ -201,6 +201,33 @@ def test_no_lookalike_is_a_site(lang: str) -> None:
     assert [line for line in LOOKALIKES[lang] if _hits(lang, line)] == []
 
 
+@pytest.mark.parametrize(
+    ("lang", "line"),
+    [
+        ("go", 't.Fatalf("x: %v", err)'),
+        ("go", "t.FailNow()"),
+        ("go", "b.Fatal(err)"),
+        ("go", 's.T().Fatal("x")'),
+        ("c", "longjmp(env, 1);"),
+        ("objective-c", "siglongjmp(env, 1);"),
+    ],
+)
+def test_hidden_look_leftovers_are_sites(lang: str, line: str) -> None:
+    assert run_snippet(lang, "panics_and_aborts", line + "\n") == 1
+
+
+@pytest.mark.parametrize(
+    ("lang", "line"),
+    [
+        ("go", 't.Errorf("x")'),
+        ("go", "c.Fatal(err)"),
+        ("c", "void longjmp(jmp_buf env, int v);"),
+    ],
+)
+def test_hidden_look_leftover_lookalikes(lang: str, line: str) -> None:
+    assert run_snippet(lang, "panics_and_aborts", line + "\n") == 0
+
+
 # #12185 slice 3: a name written bare ends the context only when the file imports it.
 JAVA_CALL = "class A {{ void t() {{\n    {0}\n}} }}\n"
 IMPORTED = [

@@ -77,6 +77,7 @@ jobs:
             /.claude/
             /tests/requirements-mypy.txt
             /tests/tools/check_muninn_log.py
+            /tests/tools/ci_retry.sh
             /.checkov.yaml
             /.poutine.yml
             /muninn.yml
@@ -97,14 +98,14 @@ jobs:
           MUNINN_SHA: cc2e1a21933e0a7de9ad238571cb84a1744dc79b  # v0.6.0
         run: |
           set -uo pipefail
-          git clone --quiet --no-checkout https://github.com/skaldlab/muninn.git "$RUNNER_TEMP/muninn-src"
+          tests/tools/ci_retry.sh 4 10 -- bash -c 'rm -rf "$1" && git clone --quiet --no-checkout https://github.com/skaldlab/muninn.git "$1"' _ "$RUNNER_TEMP/muninn-src"
           git -C "$RUNNER_TEMP/muninn-src" checkout --quiet --detach "$MUNINN_SHA"
           actual_sha=$(git -C "$RUNNER_TEMP/muninn-src" rev-parse HEAD)
           if [ "$actual_sha" != "$MUNINN_SHA" ]; then
             echo "Unexpected muninn commit: $actual_sha != $MUNINN_SHA" >&2
             exit 1
           fi
-          docker build --quiet -t muninn:pinned "$RUNNER_TEMP/muninn-src"
+          tests/tools/ci_retry.sh 4 10 -- docker build --quiet -t muninn:pinned "$RUNNER_TEMP/muninn-src"
 
           event_dir=$(dirname "$GITHUB_EVENT_PATH")
           event_file=$(basename "$GITHUB_EVENT_PATH")

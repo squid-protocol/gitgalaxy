@@ -801,10 +801,15 @@ DEFINITION: dict[str, Any] = {
         # #12170: call form (`$pdo->exec(` runs SQL and is no process call), the socket and stream-socket functions, System V queues and shared
         # memory, a named pipe, FFI, SOAP and a gRPC channel's credentials (the argument every generated client is constructed with).
         "ipc_rpc_bridges": re.compile(
-            r"(?<![\w$>:])(?<!function )(?:shell_exec|exec|system|passthru|proc_open|popen|p?fsockopen"
+            r"(?<![\w$>:])(?<!function )(?:shell_exec|exec|system|passthru|proc_open|popen|p?fsockopen|pcntl_exec|dl|ssh2_connect|ssh2_exec"
             r"|socket_(?:create|create_listen|create_pair|connect|send|sendto|sendmsg|write)"
             r"|stream_socket_(?:client|server|pair|sendto)|msg_(?:get_queue|send)|shm_attach|shmop_open|posix_mkfifo)[ \t]*\("
-            r"|\bFFI::(?:cdef|load)[ \t]*\(|\bnew[ \t]+\\?Soap(?:Client|Server)\b|\bChannelCredentials::create\w{1,20}[ \t]*\("
+            r"|\bFFI::(?:cdef|load|scope)[ \t]*\(|\bnew[ \t]+\\?Soap(?:Client|Server)\b|\bChannelCredentials::create\w{1,20}[ \t]*\("
+            # Symfony's and Laravel's process objects, ZeroMQ, Swoole (not its HTTP forms), COM, a write to a child's pipe
+            r"|\bnew[ \t]+\\?(?:Symfony\\Component\\Process\\)?Process[ \t]*\(|\bProcess::(?:fromShellCommandline|run|start)[ \t]*\("
+            r"|\bnew[ \t]+\\?(?:ZMQContext|ZMQSocket|swoole_server|swoole_client)\b"
+            r"|\bnew[ \t]+\\?(?:Open)?Swoole\\(?:(?:Coroutine|WebSocket)\\)?(?:Server|Client)\b"
+            r"|\bnew[ \t]+\\?(?:COM|DOTNET)[ \t]*\(|\bf(?:write|puts)[ \t]*\([ \t]*\$pipes\["
         ),
         # system_config_mutation (#3084): contract-level absence. web-app layer;
         # ini_set( tunes the current process only (program-own state, not

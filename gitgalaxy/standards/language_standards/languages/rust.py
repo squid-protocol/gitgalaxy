@@ -1029,15 +1029,30 @@ DEFINITION: dict[str, Any] = {
             r"|\.parse::<[ \t]*(?:chrono::)?(?:DateTime|NaiveDate|NaiveDateTime|NaiveTime)\b"
             r"|\.format[ \t]*\([ \t]*\"[^\"\n]{0,60}%[-_0]?[YmdHMSjbBaAFTRzZ]"
         ),
-        # #12170: the Unix, UDP and TCP sockets, a datagram send, tonic's endpoint, a `libc::` call and a loaded library. `mpsc::channel` links threads
+        # #12170: processes, pipes, Unix, UDP and TCP sockets, IPC channels, QUIC and gRPC, a `libc::` call and a loaded library. `mpsc::channel` links threads
         # of one process and crosses nothing (the #2898 reading in docs/domain_sensor_contracts.md); events counts it.
         "ipc_rpc_bridges": re.compile(
-            r"\b(std::process::Command|tokio::process|tonic::transport::Server)\b"
-            r"|\bUnix(?:Stream::(?:connect|pair)|Listener::bind|Datagram::(?:bind|unbound|pair|connect))[ \t]*\("
+            r"\bUnix(?:Stream::(?:connect|pair)|Listener::bind|Datagram::(?:bind|unbound|pair|connect))[ \t]*\("
             r"|\b(?:UdpSocket::bind|TcpListener::bind|TcpStream::connect(?:_timeout)?)[ \t]*\(|\.send_to[ \t]*\("
             r"|\b(?:Channel::from_(?:static|shared)|Endpoint::from_(?:static|shared))[ \t]*\("
             r"|\bextern[ \t]+(?:\"[^\"\n]{0,20}\"[ \t]*)?\{"  # ruling 2026-12-29: a foreign-function declaration
             r"|\blibc::[a-z]\w{0,60}[ \t]*\(|\blibloading::Library::new[ \t]*\("
+            r"|\bunsafe[ \t]*\{[ \t\n]{0,40}(?:libloading::)?Library::new[ \t]*\("
+            # A process started, at the call (not the `use` line). clap's builder shares the name: it is told apart by its
+            # path or by the argument-parser methods in the same statement.
+            r"|(?<!clap::)\bCommand::new[ \t]*\((?![^;]{0,300}?(?:\.(?:about|long_about|version|author|subcommand)\b|\bArg::|\barg!))"
+            r"|\bTcpSocket::new_v[46][ \t]*\(|\bUnixSocket::new_\w{1,20}[ \t]*\("
+            r"|(?<![.\w])(?<!fn )(?:connect_async|accept_async)(?:_\w{1,30})?[ \t]*\(|\.socket[ \t]*\([ \t]*zmq::"
+            # named and anonymous pipes, a child's stdin, local sockets and IPC channels
+            r"|\bnamed_pipe::(?:Server|Client)Options::new\b|\.(?:create|open)[ \t]*\([ \t]*r?\"\\{2,4}\.\\{1,2}pipe\\"
+            r"|\b(?:os_pipe::pipe|nix::unistd::pipe2?)[ \t]*\(|\.stdin\.(?:take|as_mut)[ \t]*\([ \t]*\)"
+            r"|\b(?:LocalSocketStream::connect|LocalSocketListener::bind|IpcSender::connect)[ \t]*\("
+            r"|\bipc::channel[ \t]*(?:::<[^;()\n]{0,60}>)?[ \t]*\(|\bIpcOneShotServer(?:::<[^;()\n]{0,60}>)?::new[ \t]*\("
+            # QUIC, gRPC channel, generated client and server
+            r"|\bEndpoint::(?:client|server)[ \t]*\(|\bChannel::builder[ \t]*\("
+            r"|\b[A-Z]\w{0,60}Client::connect[ \t]*\([ \t]*\"(?:https?|grpc)://"
+            r"|\b[A-Z]\w{0,60}Client::(?:new|with_interceptor)[ \t]*\([ \t]*channel\b"
+            r"|\bServer::builder[ \t]*\([ \t]*\)(?=[^;]{0,300}?\.add_service\b)"
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive -- config writes are ordinary file I/O

@@ -5454,14 +5454,15 @@ _SOLIDITY_HEADER_KEYWORDS = frozenset(
         "constant",
     )
 )
-_SOLIDITY_HEADER_TOKEN = re.compile(r"([A-Za-z_$][\w$]*+)|[(){};]")
+_SOLIDITY_HEADER_TOKEN = re.compile(r"([A-Za-z_$][\w$]*+)|->|[(){};]")
 _SOLIDITY_CALL_OR_PATH = re.compile(r"\s*+[(.]")
 _SOLIDITY_NEW_BEFORE = re.compile(r"\bnew[ \t\n]++(?:\w++\.){0,4}$")
 
 
 def _solidity_bare_modifiers(text: str) -> "Iterator[re.Match[str]]":
     """#10714: the modifiers a unit's header applies with no parentheses (`function f() public onlyOwner {`), one
-    match each, the name in group 1. Only words after the parameter list, outside any parenthesis, up to the body."""
+    match each, the name in group 1. Only words after the parameter list, outside any parenthesis, up to the body.
+    A `->` there makes it a Yul function (`assembly`), whose words are return variables."""
     head = _SOLIDITY_UNIT_HEADER.match(text)
     if head is None:
         return
@@ -5475,7 +5476,7 @@ def _solidity_bare_modifiers(text: str) -> "Iterator[re.Match[str]]":
                 depth -= 1
                 params_closed = params_closed or depth == 0
             elif depth == 0:
-                return  # `{` opens the body, `;` ends a declaration
+                return  # `{` opens the body, `;` ends a declaration, `->` is Yul's
         elif (
             params_closed
             and depth == 0

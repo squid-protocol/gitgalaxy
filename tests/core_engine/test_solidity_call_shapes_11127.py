@@ -17,6 +17,8 @@ from gitgalaxy.core.detector import _solidity_bare_modifiers
         ("function go() public guard(1) lib.check {", []),
         ("function go() external;", []),
         ("contract Main {", []),
+        ("function min(x_, y_) -> _z {", []),  # Yul, inside `assembly`: `_z` is its return variable
+        ("function pair(x_) -> a_, b_ {", []),
     ],
 )
 def test_bare_modifiers_are_the_header_words(header, expected):

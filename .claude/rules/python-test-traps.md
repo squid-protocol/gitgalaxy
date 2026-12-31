@@ -132,6 +132,8 @@ paths:
   full repo path.
 * **`call_graph_accuracy.py --regenerate --ledger` rewrites other languages' baseline rows** and reorders examples:
   scope both files to your language before committing (#6550).
+  A local run from the selfscan venv also changed unrelated languages and dropped Zig: read the diff before committing
+  it (#12577).
 * **An oracle can lag or mislead.** A new engine resolution rule can drop `import_graph_accuracy` precision until the
   oracle models it: extend it in the same PR (#8722). Oracle and engine can agree only by accident of include
   visibility: measure engine-only rows before changing either (#6895).
@@ -370,3 +372,6 @@ paths:
   verdict locally. A rerun passed once; the cause is not confirmed (#11886).
 - An A/B scan against an exported `origin/main` tree must run from inside that tree: `python -m` puts the current
   directory ahead of `PYTHONPATH`, so from your worktree both scans run the branch and the diff is falsely empty (#12468).
+- A new directory or harness module under `tests/equivalence/` that the det sweep never reads goes in
+  `tests/tools/det_sweep_plan.py`'s ignore lists, with the reachability test in `tests/tools/test_det_sweep_plan.py`
+  covering it (#12625).

@@ -100,3 +100,12 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * `sync-pins.sh` and `crucible_check.py` do not show which call edges moved: scan the corpus folder with a `git archive`
   of the base engine too and diff `fcall_data` (#12371).
 * `doom_rosetta_check.py` runs longer than 10 minutes: start it with `bg-job.sh` (#12456).
+* `engine_ship_check.py --bless` refuses uncommitted engine files. Run the pinned `ruff format` before it: a format-only
+  engine commit afterwards drops the pass and costs a second run (#12604).
+* It waits silently on the golden lock (empty log, no CPU): `lslocks | grep golden` shows who holds it (#12633).
+* Its `--bless` reports PASS even when a DOOM summary gets worse (`expected_fails_met` false, more engine-only edges): read
+  the summaries in the blessed `tests/golden_doom_rosetta/` files (#12613).
+* `rebless_batch.py` can wait on the golden lock for over an hour, and a source PR can merge meanwhile: recheck every
+  batched PR's state after it returns (#12577).
+* For a base-engine scan from your worktree use `env -C <base> python -m ...`: `python -m` puts the current directory
+  ahead of `PYTHONPATH` (#12634).

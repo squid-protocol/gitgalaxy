@@ -88,6 +88,9 @@
 # EngineFile.compiler_options; EngineFile.compiler_option(name) is the effective
 # value, the last card winning): INTDATE, TRUNC, ARITH, NUMPROC ... change what a
 # program computes, so the Java conversion's port tickets carry them.
+# Since #12435, wait sites (wait_site_data, per EngineFile.wait_sites): each call that waits on a network,
+# a process or a queue, and what limits it.
+#
 # Since #11519, scarcity bounds (scarcity_bound_data, per EngineFile.scarcity_bounds):
 # the numeric or symbolic bounds attached to pools, queues, timeouts, retries,
 # iteration caps and intervals (Go, Java, Python, JavaScript/TypeScript).
@@ -748,6 +751,17 @@ class EngineCompilerOption:
 
 
 @dataclass
+class EngineWaitSite:
+    """One call that waits (#12435), from `wait_site_data`: what it waits on (network / process / queue), the call,
+    what limits it (own / passed_in / configured / unknown / unlimited / none), and line number."""
+
+    wait_kind: str
+    construct: str
+    limit: str
+    line: int
+
+
+@dataclass
 class EngineScarcityBound:
     """One scarcity bound (#11519), from `scarcity_bound_data`: bound kind (pool / queue /
     timeout / retry / iteration / interval), construct, literal as written, optional unit,
@@ -1020,6 +1034,7 @@ class EngineFile:
     special_names: list = field(default_factory=list)  # EngineSpecialName, source order, #3820
     compiler_options: list = field(default_factory=list)  # EngineCompilerOption, source order, #3828
     scarcity_bounds: list = field(default_factory=list)  # EngineScarcityBound, source order, #11519
+    wait_sites: list = field(default_factory=list)  # EngineWaitSite, source order, #12435
     temporal_verbs: list = field(default_factory=list)  # EngineTemporalVerb, source order, #11521
     dispatch_role_sites: list = field(default_factory=list)  # EngineDispatchRoleSite, source order, #11520
     # #3490: symbolic maps generated from BMS source for COPY members no real
@@ -7865,6 +7880,17 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             symbolic=bool(row[5]),
                             line=int(row[6] or 0),
                         )
+                    )
+        # #12435: calls that wait on a network, a process or a queue.
+        if _has_table(cur, "wait_site_data"):
+            for row in cur.execute(
+                "SELECT file_id, wait_kind, construct, limit_source, line_number "
+                "FROM wait_site_data WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, id",
+                (repo_name, commit_hash),
+            ):
+                if row[0] in by_id:
+                    by_id[row[0]].wait_sites.append(
+                        EngineWaitSite(row[1] or "", row[2] or "", row[3] or "", int(row[4] or 0))
                     )
         # #11521: language-neutral temporal verbs (CICS/JCL mapped + Go extracted).
         if _has_table(cur, "temporal_verb_data"):

@@ -177,6 +177,10 @@ One row per CURRENCY [SIGN] clause (`value` the currency string, `symbol` the PI
 
 One row per option in source order: `option` (full name, abbreviations spelled out), `value` (between its parentheses, as written), `written` (as on the card) and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.
 
+### `wait_site_data` — calls that wait (#12435)
+
+One row per call that waits on something outside the program: `wait_kind` (`network`, `process`, `queue`), `construct`, `limit_source` (`own`, `passed_in`, `configured`, `unknown`, `unlimited`, `none`) and `line_number`. Local file IO has no row. The time-blindness grade reads it.
+
 ### `scarcity_bound_data` — scarcity bounds (#11519)
 
 One row per temporal or concurrent resource bound in source order (Go, Java, Python, JavaScript/TypeScript, C/C++, C#, Rust, COBOL, CSD, JCL, PL/I, HLASM, AGC assembly): `bound_kind` (`pool` / `queue` / `timeout` / `retry` / `iteration` / `interval`), `construct` (the syntactic site), `literal` (the bound expression as written), `unit` (syntactically present unit, e.g. `time.Second`, `TimeUnit.SECONDS`, `Millis`, `SECONDS`, or NULL), `symbolic` (0 for a numeric literal, 1 for a symbolic constant/variable/config/env lookup) and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.

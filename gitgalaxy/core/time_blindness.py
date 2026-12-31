@@ -25,6 +25,14 @@
 #   - bounded                         : every exposed path has a bound,
 #                                       cancellation/guard, or inherited deadline
 #
+# HOW A FILE IS GRADED (#12435). Where the language's calls are read (`wait_sites.py`) and the file has some, each call
+# needs its own limit: all limited is `bounded`, none limited and no control at all is `blind`, anything between is
+# `partial`. One bound elsewhere in the file, or a handler for a timeout nobody sets, does not bound a call. A file whose
+# only sign of waiting is local file IO is `unexposed` and counted in `local_io_only_files`. Without named calls the
+# older rule applies: any control construct counts for the whole file.
+#
+# HOW A REPO IS GRADED (#12435). It takes the grade that `REPO_GRADE_SHARE` of its exposed files share, else `partial`.
+#
 # EXPLICITLY NOT A SECURITY OR QUALITY SCORE:
 # This is an architectural description only. It never modifies risk_vector or
 # any vulnerability/quality score. A batch job that legitimately waits all night
@@ -46,6 +54,7 @@ from typing import Any
 
 from gitgalaxy.core.deadline_propagation import IO_WAIT_SIGNALS, SUPPORTED_LANG_MAP
 from gitgalaxy.core.path_roles import is_non_production_path
+from gitgalaxy.core.wait_sites import OPEN_LIMITS, WAIT_DIALECTS
 
 # ------------------------------------------------------------------------------
 # Grade constants
@@ -65,6 +74,13 @@ ALL_GRADES: tuple[str, ...] = (
     GRADE_PARTIAL,
     GRADE_BOUNDED,
 )
+
+# The repo takes a grade when at least this share of its exposed files has it, otherwise it is `partial` (#12435). Set
+# before any repo was measured with it: "every file" left all six repos `partial`.
+REPO_GRADE_SHARE = 2 / 3
+
+# Local file IO: seen, and reported in its own column, but not a wait that could have a limit.
+LOCAL_IO = "local_io"
 
 # Cap on named unbounded files / entry points in repo summary JSON.
 TOP_K = 50
@@ -309,6 +325,29 @@ def _match_import_runtime(token: str) -> str | None:
     return None
 
 
+_JVM_LANGS = frozenset({"java", "kotlin", "scala", "groovy"})
+
+
+def find_own_runtimes(parsed_files: list[dict[str, Any]]) -> frozenset[str]:
+    """Recognised runtimes this repo is the source of (#12435): it defines the package others import.
+
+    JVM: a directory path that spells the package. Python: a package directory at the root or under `src/`.
+    """
+    own: set[str] = set()
+    for f in parsed_files or ():
+        lang = str(f.get("lang_id") or "").lower()
+        path = str(f.get("path") or "").replace("\\", "/")
+        if is_non_production_path(path):
+            continue
+        if lang in _JVM_LANGS:
+            folder = "/" + path.rpartition("/")[0].lower() + "/"
+            own.update(rt for prefix, rt in _IMPORT_RUNTIME_PREFIXES if f"/{prefix.replace('.', '/')}/" in folder)
+        elif lang == "python" and path.endswith("/__init__.py"):
+            package = path[: -len("/__init__.py")].removeprefix("src/").lower()
+            own.update(rt for prefix, rt in _IMPORT_RUNTIME_PREFIXES if package == prefix)
+    return frozenset(own)
+
+
 def detect_file_recognized_runtimes(file_data: dict[str, Any]) -> list[str]:
     """Return sorted list of recognized default-deadline runtimes detected on a single file."""
     found: set[str] = set()
@@ -373,6 +412,7 @@ def grade_file_time_blindness(
     file_data: dict[str, Any],
     schema_index: dict[str, int] | None = None,
     ep_exposed_by_key: dict[tuple[str, str, int], bool] | None = None,
+    own_runtimes: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Compute the time-blindness grade and auditable evidence for one parsed file.
 
@@ -391,6 +431,9 @@ def grade_file_time_blindness(
         return {
             "grade": GRADE_UNEXPOSED,
             "exposure_kinds": [],
+            LOCAL_IO: False,
+            "waits": 0,
+            "waits_without_limit": 0,
             "control_counts": {
                 "timeout_or_interval_bounds": 0,
                 "retry_caps": 0,
@@ -438,6 +481,15 @@ def grade_file_time_blindness(
             step_guard_verbs += 1
     exposure_kinds.extend(f"temporal_verb:{v}" for v in sorted(seen_exp_verbs))
 
+    # #12435: the calls that wait, where this language's calls are read. `io` alone is then a local file.
+    waits_read = lang in WAIT_DIALECTS and file_data.get("wait_sites") is not None
+    wait_sites = [w for w in file_data.get("wait_sites") or () if isinstance(w, dict)]
+    open_waits = [w for w in wait_sites if w.get("limit") in OPEN_LIMITS]
+    exposure_kinds.extend(sorted({f"wait:{w.get('wait_kind')}" for w in wait_sites}))
+    local_io_only = waits_read and exposure_kinds == ["io"]
+    if local_io_only:
+        exposure_kinds = []
+
     # --- 2. Control indicators ---
     scarcity_bounds = file_data.get("scarcity_bounds") or ()
     timeout_or_interval_bounds = 0
@@ -478,7 +530,7 @@ def grade_file_time_blindness(
         ep_key = (path, fname, start_line)
         ep_io_exposed = bool(ep_exposed_by_key.get(ep_key, False)) if ep_exposed_by_key else func_has_io
 
-        if ep_io_exposed and "deadline_io_exposed" not in exposure_kinds and not exposure_kinds:
+        if ep_io_exposed and not waits_read and "deadline_io_exposed" not in exposure_kinds and not exposure_kinds:
             exposure_kinds.append("deadline_io_exposed")
 
         if d_status == "carried":
@@ -505,7 +557,7 @@ def grade_file_time_blindness(
             if d_status in ("carried", "partial", "re-created") or accepts:
                 exposed_funcs_with_deadline += 1
 
-    recognized_runtimes = detect_file_recognized_runtimes(file_data)
+    recognized_runtimes = [rt for rt in detect_file_recognized_runtimes(file_data) if rt not in own_runtimes]
 
     control_counts: dict[str, int] = {
         "timeout_or_interval_bounds": timeout_or_interval_bounds,
@@ -535,8 +587,10 @@ def grade_file_time_blindness(
     # --- 3. Assign per-file grade ---
     if not exposure_kinds:
         grade = GRADE_UNEXPOSED
-    elif not has_any_control:
+    elif not has_any_control and len(open_waits) == len(wait_sites):
         grade = GRADE_BLIND_RUNTIME_DEFAULTS if recognized_runtimes else GRADE_BLIND
+    elif wait_sites:  # the waits are known by name, so each one needs its limit (#12435)
+        grade = GRADE_PARTIAL if open_waits else GRADE_BOUNDED
     elif (
         ep_dropped_d1 > 0
         and ep_carried == 0
@@ -559,6 +613,9 @@ def grade_file_time_blindness(
     return {
         "grade": grade,
         "exposure_kinds": sorted(set(exposure_kinds)),
+        LOCAL_IO: local_io_only,
+        "waits": len(wait_sites),
+        "waits_without_limit": len(open_waits),
         "control_counts": control_counts,
         "recognized_runtimes": recognized_runtimes,
         "unbounded_functions": sorted(set(unbounded_functions))[:20],
@@ -614,11 +671,14 @@ def compute_time_blindness(
                     }
                 )
 
+    own_runtimes = find_own_runtimes(parsed_files)
     per_file: dict[str, dict[str, Any]] = {}
     code_files: list[dict[str, Any]] = []
     for f in parsed_files or ():
         path = str(f.get("path") or "")
-        res = grade_file_time_blindness(f, schema_index=schema_index, ep_exposed_by_key=ep_exposed_by_key)
+        res = grade_file_time_blindness(
+            f, schema_index=schema_index, ep_exposed_by_key=ep_exposed_by_key, own_runtimes=own_runtimes
+        )
         per_file[path] = res
         lang = str(f.get("lang_id") or "").lower()
         if lang not in _NON_CODE_LANGS:
@@ -660,7 +720,8 @@ def compute_time_blindness(
             exposed_count += 1
             exposed_by_lang[str(f.get("lang_id") or "unknown").lower()] += 1
 
-        file_has_control = any(int(v or 0) > 0 for v in cc.values())
+        limited_waits = info["waits"] > info["waits_without_limit"]  # a limit written in the call is control too
+        file_has_control = limited_waits or any(int(v or 0) > 0 for v in cc.values())
         if file_has_control:
             has_any_repo_control = True
             if g == GRADE_EDGE_AWARE:
@@ -684,13 +745,12 @@ def compute_time_blindness(
 
     # Check deadline propagation repo-level counts if provided.
     dp_counts = deadline_propagation_summary.get("counts", {}) if isinstance(deadline_propagation_summary, dict) else {}
-    dp_absent_io = int(dp_counts.get("absent_io_exposed", 0) or 0)
-    dp_dropped = int(dp_counts.get("dropped", 0) or 0)
     dp_dropped_d1 = int(dp_counts.get("dropped_at_depth_1", 0) or 0)
     dp_partial = int(dp_counts.get("partial", 0) or 0)
     dp_carried = int(dp_counts.get("carried", 0) or 0)
 
     # --- Repo-level grade ---
+    blind_files = grade_counts[GRADE_BLIND] + grade_counts[GRADE_BLIND_RUNTIME_DEFAULTS]
     if exposed_count == 0:
         repo_grade = GRADE_UNEXPOSED
     elif not has_any_repo_control:
@@ -699,16 +759,11 @@ def compute_time_blindness(
         has_edge_aware_file or (dp_dropped_d1 > 0 and dp_carried == 0 and dp_partial == 0)
     ):
         repo_grade = GRADE_EDGE_AWARE
-    elif (
-        grade_counts[GRADE_BLIND] == 0
-        and grade_counts[GRADE_BLIND_RUNTIME_DEFAULTS] == 0
-        and grade_counts[GRADE_EDGE_AWARE] == 0
-        and grade_counts[GRADE_PARTIAL] == 0
-        and dp_absent_io == 0
-        and dp_dropped == 0
-        and dp_partial == 0
-    ):
+    elif grade_counts[GRADE_BOUNDED] / exposed_count >= REPO_GRADE_SHARE:
         repo_grade = GRADE_BOUNDED
+    elif blind_files / exposed_count >= REPO_GRADE_SHARE:
+        runtime_led = grade_counts[GRADE_BLIND_RUNTIME_DEFAULTS] > grade_counts[GRADE_BLIND]
+        repo_grade = GRADE_BLIND_RUNTIME_DEFAULTS if runtime_led else GRADE_BLIND
     else:
         repo_grade = GRADE_PARTIAL
 
@@ -739,6 +794,9 @@ def compute_time_blindness(
         "production_files_evaluated": len(scope_files),
         "used_test_fallback": used_test_fallback,
         "bounded_file_ratio": bounded_ratio,
+        "local_io_only_files": sum(1 for f in scope_files if per_file[str(f.get("path") or "")][LOCAL_IO]),
+        "waits": sum(per_file[str(f.get("path") or "")]["waits"] for f in scope_files),
+        "waits_without_limit": sum(per_file[str(f.get("path") or "")]["waits_without_limit"] for f in scope_files),
         "file_grade_counts": {g: int(grade_counts.get(g, 0)) for g in ALL_GRADES},
         "all_code_file_grade_counts": {g: int(all_grade_counts.get(g, 0)) for g in ALL_GRADES},
         "recognized_runtimes": sorted_runtimes,

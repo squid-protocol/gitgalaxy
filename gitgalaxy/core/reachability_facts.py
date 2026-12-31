@@ -82,7 +82,13 @@ _CPP_CLASS_HEAD = re.compile(r"\b(class|struct|union)\b")
 _CPP_ANONYMOUS_NAMESPACE = re.compile(r"\bnamespace\s*$")
 _CPP_STATIC = re.compile(r"\bstatic\b")
 # The head of a function or lambda body: the `{` follows its parameter list (or capture list) and qualifiers.
-_CPP_BODY_HEAD = re.compile(r"(?:\)|(?<!\])\])(?:\s*(?:const|noexcept|override|final|mutable)\b)*\s*(?:->[^{};()]*)?$")
+_CPP_BODY_HEAD = re.compile(
+    "(?:"
+    + "|".join((r"\)", r"(?<!\])\]"))  # the end of a parameter or capture list
+    + ")"
+    + r"(?:\s*(?:const|noexcept|override|final|mutable)\b)*"
+    + r"\s*(?:->[^{};()]*)?$"  # a trailing return type
+)
 
 _RUBY_LINE = re.compile(
     r"^([ \t]*)(?:(private|public|protected)[ \t]*$"

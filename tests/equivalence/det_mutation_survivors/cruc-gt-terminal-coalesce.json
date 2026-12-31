@@ -2352,6 +2352,30 @@
    ]
   },
   {
+   "id": "98e773b4c3",
+   "op": "NEG",
+   "line": 377,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "GTSHOW has no HANDLE or IGNORE CONDITION, and this guard follows SEND TEXT: condition() abends on any failed response except EOC and EXPIRED, which SEND TEXT does not raise (IBM, EXEC CICS SEND TEXT conditions), so the guard after it is never evaluated",
+   "tried": [
+    "sendtext-invreq-1"
+   ]
+  },
+  {
+   "id": "d304de23c3",
+   "op": "ROR",
+   "line": 377,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "GTSHOW has no HANDLE or IGNORE CONDITION, and this guard follows SEND TEXT: condition() abends on any failed response except EOC and EXPIRED, which SEND TEXT does not raise (IBM, EXEC CICS SEND TEXT conditions), so the guard after it is never evaluated",
+   "tried": [
+    "sendtext-invreq-1"
+   ]
+  },
+  {
    "id": "0e5007c70d",
    "op": "ROR",
    "line": 378,

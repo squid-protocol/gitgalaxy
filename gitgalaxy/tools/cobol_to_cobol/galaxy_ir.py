@@ -193,6 +193,8 @@ from gitgalaxy.core.jcl_runners import _IMS_RUNNERS, _TSO_RUNNERS, systsin_progr
 from gitgalaxy.core.job_flow import ASSEMBLER_PROCS, ASSEMBLER_PROGRAMS, _statements
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.unicode_paths import nfc
+from gitgalaxy.security.redaction import KEEP_SOURCE_LITERALS
+from gitgalaxy.security.secret_text import REDACTED
 from gitgalaxy.standards.vendor_catalog import (
     VENDOR_PRODUCT_META,
     lookup_vendor,
@@ -8470,6 +8472,27 @@ def _symbolic_map_files(files: dict[str, EngineFile]) -> dict[str, EngineFile]:
     return made
 
 
+def redacted_literals(db_path: Path) -> str | None:
+    """The first `table.column` of a scan database in which a secret was replaced, or None. The port needs the literals."""
+    columns = {
+        "record_data": ("value_literal",),
+        "data_move_data": ("source",),
+        "job_flow_data": ("instream", "parm"),
+        "sql_statement_data": ("statement_text",),
+    }
+    conn = sqlite3.connect(db_path)  # not read-only: that would leave `-wal` and `-shm` files beside the database
+    try:
+        for table, names in columns.items():
+            present = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+            for name in present.intersection(names):
+                query = f"SELECT 1 FROM {table} WHERE instr({name}, ?) LIMIT 1"  # noqa: S608 -- fixed names above
+                if conn.execute(query, (REDACTED,)).fetchone():
+                    return f"{table}.{name}"
+    finally:
+        conn.close()
+    return None
+
+
 def scan_to_db(target: Path, out_dir: Path, timeout: int = 3600, extra_args: Sequence[str] = ()) -> Path:
     """Runs a `gitgalaxy scan --db-only` scan of `target` and returns the master DB path. `extra_args`
     go to galaxyscope as given (e.g. `--source-encoding shift_jis`, #3878)."""
@@ -8479,6 +8502,7 @@ def scan_to_db(target: Path, out_dir: Path, timeout: int = 3600, extra_args: Seq
     env = dict(os.environ)
     # Plain directory walk: the refraction target is often not a git checkout.
     env.setdefault("GITGALAXY_DISABLE_GIT_HISTORY", "1")
+    env[KEEP_SOURCE_LITERALS] = "1"  # the port needs each literal as written; a user's own scan redacts them
     subprocess.run(  # noqa: S603 -- this interpreter + fixed module; target/out_dir are argv entries, no shell
         [
             sys.executable,

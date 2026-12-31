@@ -204,6 +204,8 @@ docs/language_status/evidence_report/*
 # ...and the equivalence cases (#3624) and their ports' provenance (#4023 follow-up): source, not output
 !tests/equivalence/*/case.json
 !tests/equivalence/*/port/provenance.json
+# which cases a readable Java target passed, and for which Java (tests/tools/java_target_proofs.py)
+!tests/java_targets/*/proof.json
 # ...and the estates' compile / runtime options (#4704): one file per corpus, source not output
 !tests/equivalence/estate_options/*.json
 # #4268: a multi-step job case (kind job) lives beside the step cases, outside the */case.json glob

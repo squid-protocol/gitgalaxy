@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1802 | 199 | 285 | 47 | 48 | 1216 | 7 | 0 |
+| all waves | 1802 | 180 | 304 | 47 | 48 | 1216 | 7 | 0 |
 | wave 1: core languages | 407 | 0 | 0 | 0 | 13 | 389 | 5 | 0 |
-| wave 2: CICS-estate languages | 172 | 3 | 7 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1223 | 196 | 278 | 46 | 30 | 671 | 2 | 0 |
+| wave 2: CICS-estate languages | 172 | 2 | 8 | 1 | 5 | 156 | 0 | 0 |
+| wave 3: the rest | 1223 | 178 | 296 | 46 | 30 | 671 | 2 | 0 |
 
 ## By family, in rank order
 
@@ -45,7 +45,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 26 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 30 | 0 | 0 | 0 | 17 | 0 | 0 | 128/133 (was 83) |
 | 27 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 0 | 27 | 0 | 0 | 20 | 0 | 0 | 66/68 |
 | 28 | [`short_circuit`](families/short_circuit.md) | #12211 | 42 | 24 | 0 | 0 | 0 | 18 | 0 | 0 | 119/120 (was 114) |
-| 29 | [`auth_middleware`](families/auth_middleware.md) | #12214 | 40 | 19 | 0 | 0 | 0 | 21 | 0 | 0 | 115/168 |
+| 29 | [`auth_middleware`](families/auth_middleware.md) | #12214 | 40 | 0 | 19 | 0 | 0 | 21 | 0 | 0 | 115/168 |
 | 30 | [`regex_execution`](families/regex_execution.md) | #12210 | 40 | 23 | 0 | 0 | 0 | 17 | 0 | 0 | 141/143 (was 100) |
 | 31 | [`ssr_boundaries`](families/ssr_boundaries.md) | #12213 | 37 | 18 | 0 | 0 | 0 | 19 | 0 | 0 | 74/124 |
 | 32 | [`pointers`](families/pointers.md) | #12212 | 36 | 0 | 0 | 17 | 0 | 19 | 0 | 0 | 122/141 |
@@ -95,7 +95,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `comprehensions` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | - |
 | `memory_alloc` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `short_circuit` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `auth_middleware` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
+| `auth_middleware` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `regex_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `ssr_boundaries` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `pointers` | V4 | - | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |

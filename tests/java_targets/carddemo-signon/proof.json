@@ -1,0 +1,31 @@
+{
+  "cases": {
+    "carddemo-signon": {
+      "case": "ef7f0ffe065696fd",
+      "java": "edb0f516735b0b25",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (36 scenarios through runTask; 36 through the facade, 36 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "carddemo-signon-generated": {
+      "case": "51f808efbb102cf5",
+      "java": "edb0f516735b0b25",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (43 scenarios through runTask; 43 through the facade, 43 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "carddemo-signon-linked": {
+      "case": "653c8468adbfb94c",
+      "java": "edb0f516735b0b25",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (13 scenarios through runTask; 13 through the facade, 13 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

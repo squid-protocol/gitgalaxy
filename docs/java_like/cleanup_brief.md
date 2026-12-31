@@ -108,4 +108,5 @@ You pass no counts. In a Claude Code session the command reads them from the ses
 ## Done
 
 `prove` says `PROVED` (for a CICS case that includes the facade re-proof: no separate run is needed), then measure with `tests/tools/java_likeness_score.py` and write the README and stage map
-as in the `java-target` skill.
+as in the `java-target` skill. For a target in the repo, finish with one full `prove ... --record`: it writes the target's
+`proof.json`, and a pull request that changes the target's Java fails without it.

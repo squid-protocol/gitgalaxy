@@ -174,6 +174,10 @@ def _insert_resolved_channel(
     )
 
 
+# `PRAGMA user_version` of a database in which every row was written by a version that redacts it (2.14.2).
+REDACTED_SINCE = 2142
+
+
 class FolderStats(TypedDict):
     """Accumulator shape for the folder-level rollup below -- without this,
     the mixed int/float/list values collapse to "object" under mypy, which
@@ -638,7 +642,17 @@ class RecordKeeper:
         conn.execute("PRAGMA journal_mode = WAL;")
         conn.execute("PRAGMA synchronous = NORMAL;")
         conn.execute("PRAGMA foreign_keys = ON;")
+        conn.execute("PRAGMA secure_delete = ON;")  # a replaced row may hold a secret an older version stored
         cursor = conn.cursor()
+        # Rows of other commits stay in this file, and versions before 2.14.2 stored secrets in them.
+        has_rows = cursor.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' LIMIT 1").fetchone()
+        if has_rows and cursor.execute("PRAGMA user_version").fetchone()[0] < REDACTED_SINCE:
+            self.logger.warning(
+                f"OLD_DATABASE: {db_file.name} also holds snapshots written before 2.14.2, which could copy passwords and "
+                "tokens out of the scanned code. Delete it and the other reports beside it, then scan again."
+            )
+        else:
+            conn.execute(f"PRAGMA user_version = {REDACTED_SINCE}")
 
         # 1. DYNAMIC SCHEMA GENERATION
         risk_cols = [f"risk_{r.replace('-', '_')} REAL" for r in self.RISK_SCHEMA]

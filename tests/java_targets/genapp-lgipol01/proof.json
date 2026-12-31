@@ -1,0 +1,32 @@
+{
+  "cases": {
+    "genapp-lgipdb01": {
+      "case": "b7f0098d305e67fb",
+      "java": "64a593063983bb1d",
+      "shared": [],
+      "result": "PROVED (56 scenarios through runTask; 56 through the facade, 56 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "genapp-lgipdb01-generated": {
+      "case": "f2e1b1fbc371c0d8",
+      "java": "64a593063983bb1d",
+      "shared": [],
+      "result": "PROVED (58 scenarios through runTask; 58 through the facade, 58 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "genapp-lgipol01": {
+      "case": "126e98b479072fc2",
+      "java": "64a593063983bb1d",
+      "shared": [],
+      "result": "PROVED (19 scenarios through runTask; 19 through the facade, 19 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "genapp-lgipol01-generated": {
+      "case": "0a285e198872fd55",
+      "java": "64a593063983bb1d",
+      "shared": [],
+      "result": "PROVED (42 scenarios through runTask; 42 through the facade, 42 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.source_text import read_source
+from gitgalaxy.security.redaction import redact_loose
 
 # ==============================================================================
 # 1. ROUTER STRUCTURAL SIGNATURES (EXPANDED FRAMEWORK REGEX PATTERNS)
@@ -398,7 +399,7 @@ def main():
         print(f" 🚨 SHADOW APIs DETECTED: {len(shadow_apis)} (Critical Risk)")
         for api in sorted(shadow_apis):
             files = ", ".join(set(physical_apis_map[api]))
-            print(f"    ↳ {api.ljust(25)} [Found in: {files}]")
+            print(f"    ↳ {redact_loose(api).ljust(25)} [Found in: {files}]")
     else:
         print(" ✅ No Shadow APIs detected. Codebase strictly matches documentation.")
 
@@ -406,7 +407,7 @@ def main():
     if ghost_apis:
         print(f" 👻 GHOST APIs DETECTED: {len(ghost_apis)} (Documentation Bloat)")
         for api in sorted(ghost_apis):
-            print(f"    ↳ {api.ljust(25)} [Missing from executable source code]")
+            print(f"    ↳ {redact_loose(api).ljust(25)} [Missing from executable source code]")
     else:
         print(" ✅ No Ghost APIs detected.")
 

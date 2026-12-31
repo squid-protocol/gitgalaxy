@@ -24,6 +24,7 @@ from typing import Any
 from gitgalaxy.core.cobol_source_format import ispf_screens
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.unicode_paths import nfc, on_disk
+from gitgalaxy.security.redaction import find_secrets
 from gitgalaxy.tools.cobol_to_cobol.cobol_agent_task_forge import forge_agent_jobs
 from gitgalaxy.tools.cobol_to_cobol.cobol_dag_architect import extract_lineage
 from gitgalaxy.tools.cobol_to_cobol.cobol_graveyard_finder import x_ray_dead_code
@@ -47,6 +48,7 @@ from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import (
     EngineFile,
     GalaxyIR,
     load_galaxy_ir,
+    redacted_literals,
     scan_to_db,
     write_graph_metrics,
 )
@@ -476,6 +478,12 @@ def main():
     if args.galaxy_db or args.scan:
         scan_args = ("--source-encoding", args.source_encoding) if args.source_encoding else ()  # #3909
         db_path = scan_to_db(target_path, ir_dir, extra_args=scan_args) if args.scan else args.galaxy_db.resolve()
+        if args.galaxy_db and (where := redacted_literals(db_path)):
+            print(
+                f"Error: {db_path.name} was written with its secrets replaced ({where}), so a port made from it would "
+                "not behave like the program. Run again with --scan in place of --galaxy-db: it reads the source itself."
+            )
+            sys.exit(1)
         galaxy_ir = load_galaxy_ir(db_path)
         galaxy_ir.source_root = target_path  # #3710: SYSTSIN members a runner step reads
         # #3815: the DB stores NFC paths; open each by its on-disk (maybe NFD) name.
@@ -490,6 +498,12 @@ def main():
 
     for d in directories:
         d.mkdir(parents=True, exist_ok=True)
+    holding = [p.name for p in program_files or [] if any(find_secrets(read_source(p).text, "cobol"))]
+    if holding:
+        print(
+            f"⚠️ {len(holding)} program(s) hold a password or token, such as {holding[0]}. The port keeps every literal, "
+            f"so {clean_dir.name} and the Java made from it hold them too. Do not share or commit them as they are."
+        )
     if galaxy_ir is not None:  # #3237: the port order of the Java tickets rests on it
         write_graph_metrics(db_path, galaxy_ir.commit_hash, ir_dir / "graph_metrics.json")
 

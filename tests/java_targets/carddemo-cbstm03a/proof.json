@@ -1,0 +1,14 @@
+{
+  "cases": {
+    "carddemo-cbstm03a": {
+      "case": "067af36fb6ec7340",
+      "java": "168aed116a61e125",
+      "shared": [
+        "carddemo-batch",
+        "carddemo-cbstm03b"
+      ],
+      "result": "PROVED (25 runs)",
+      "proved": "2026-12-31"
+    }
+  }
+}

@@ -72,6 +72,13 @@
       "commarea": null,
       "terminal": "GT21 Z",
       "why": "takes the EVALUATE/IF arm no crucible scenario reaches: a mode no WHEN names (falls through)"
+    },
+    {
+      "name": "eoc-data-options",
+      "commarea": null,
+      "terminal": "GT21 D",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
     }
   ]
 }

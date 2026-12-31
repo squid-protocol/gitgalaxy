@@ -65,3 +65,4 @@ The README shows most charts from the `generated` branch. Workflows redraw them 
 and `tests/tools/chart_scale.py` in its workflow's `paths:`, and in
 that workflow's list in `tests/tools/accuracy_audit_plan.py` if it has one. The Rosetta chart is drawn by `tools/bias_report.py` in the
 keyword-rosetta repo, which holds its own copy of the colors: change both together.
+The docs site repeats them in `site/docs/explorer.css`; `tests/core_engine/test_build_docs.py` compares the two.

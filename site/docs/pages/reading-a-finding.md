@@ -8,7 +8,7 @@ Findings are in the file ending in `_sarif.json`. SARIF is a standard format, so
 gitgalaxy scan path/to/repository --sarif-only
 ```
 
-**Handle this file with care.** In v2.14.0 it contains the matched text, so if the scan finds a password, the password is in the file. A secret written in a comment can also appear in the architecture brief and the databases.
+**Handle this file with care.** It shows where your secrets are. From v2.14.1 it says `[REDACTED]` in place of each secret. In v2.14.0 and earlier it contains the secret itself, and a secret written in a comment can also be in the architecture brief and the databases. Delete the reports and databases an older version made: scanning again into the same folder does not clear old secrets from `_master.db`.
 
 ## The parts of a finding
 
@@ -17,7 +17,7 @@ gitgalaxy scan path/to/repository --sarif-only
 | Rule | Which pattern matched, such as `GG-SAST-HARDCODED_SECRETS` |
 | Level | `error` for secrets and for text run as code, such as `eval`, `warning` for everything else |
 | Location | The file and line, and usually the column |
-| Message | The text that matched |
+| Message | The text that matched, with any secret replaced by `[REDACTED]` |
 
 The level depends only on the rule. It does not mean the scan checked how serious this case is.
 
@@ -31,7 +31,7 @@ Open the line and ask three questions:
 
 If a secret is real, replace it with a new one first, then remove it from the code. Deleting the line is not enough, because the old value is still in the repository's history.
 
-In v2.14.0 the report shows at most three different secrets per file, so scan again after you fix them.
+The report lists every secret it finds, up to 500 per file. Before v2.14.1 it listed at most three per file.
 
 ## Checking only for secrets
 
@@ -45,6 +45,6 @@ This is a better choice than a full scan for a commit hook or a CI job:
 - It reads files the scan skips, such as `.toml`.
 - It reports key files such as `.env` and `id_rsa` by name. A normal scan's `_sarif.json` does not list them.
 
-It exits with code 1 if it finds something. By default, secrets in a `tests/` folder are listed but do not fail the check. It does not read `vendor/` or `node_modules/`.
+It exits with code 1 if it finds something. By default, secrets in a `tests/` folder are listed but do not fail the check. It does not read `vendor/` or `node_modules/`, and from v2.14.1 it names the folders it left out. Add `--include-vendor` to read `vendor/` and `third_party/`.
 
 To stop a build on secrets during a normal scan, see [Running scans in CI](page:ci-checks).

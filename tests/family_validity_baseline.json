@@ -1106,11 +1106,11 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 135,
-    "n_family": 66,
+    "n_family": 70,
     "n_oracle": 70,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.943,
+    "recall": 1.0,
     "status": "ok"
    }
   },
@@ -3373,11 +3373,11 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
-    "n_family": 1299,
-    "n_oracle": 1306,
+    "n_family": 1306,
+    "n_oracle": 1307,
     "pinned": true,
-    "precision": 0.997,
-    "recall": 0.992,
+    "precision": 0.999,
+    "recall": 0.998,
     "status": "ok"
    },
    "sync_locks": {

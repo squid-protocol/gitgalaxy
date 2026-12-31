@@ -41404,8 +41404,7 @@
   "group": "set",
   "form": "set add method",
   "expected": 1,
-  "code": "visited_nodes.add(current_node.id)",
-  "xfail": true
+  "code": "visited_nodes.add(current_node.id)"
  },
  {
   "id": "python-state_mutation-first-10",

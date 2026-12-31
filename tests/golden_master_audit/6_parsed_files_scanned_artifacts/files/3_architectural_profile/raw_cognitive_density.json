@@ -1201,7 +1201,7 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": 1.197,
+      "cpp/NVDA/__init__.py": 1.336,
       "cpp/NVDA/braille.py": 1.022,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
@@ -1604,10 +1604,10 @@
       "embedded_python/meow_turtle/actuators.py": 1.075,
       "embedded_python/meow_turtle/app.py": 1.446,
       "embedded_python/meow_turtle/bldc_driver.py": 0.925,
-      "embedded_python/meow_turtle/boot.py": 0.853,
+      "embedded_python/meow_turtle/boot.py": 0.922,
       "embedded_python/meow_turtle/diagnostics.py": 0.705,
-      "embedded_python/meow_turtle/logging.py": 0.556,
-      "embedded_python/meow_turtle/meowprotocol.py": 0.78,
+      "embedded_python/meow_turtle/logging.py": 0.722,
+      "embedded_python/meow_turtle/meowprotocol.py": 0.917,
       "embedded_python/meow_turtle/mpu6050.py": 0.714,
       "embedded_python/meow_turtle/ota.py": 0.671,
       "embedded_python/meow_turtle/pio_programs.py": 0.0,
@@ -3566,7 +3566,7 @@
       "python/airflow/NOTICE": 0.0,
       "python/airflow/dag.py": 0.71,
       "python/airflow/s3.py": 0.84,
-      "python/airflow/scheduler_job_runner.py": 0.401
+      "python/airflow/scheduler_job_runner.py": 0.435
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3585,7 +3585,7 @@
       "python/cython/LICENSE.txt": 0.0,
       "python/cython/MemoryView.pxd": 0.0,
       "python/cython/MemoryView.pyx": 0.975,
-      "python/cython/Nodes.py": 1.395
+      "python/cython/Nodes.py": 1.398
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0.028,
@@ -3599,7 +3599,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 0.0,
       "python/fastapi/fastapi/__main__.py": 0.0,
-      "python/fastapi/fastapi/applications.py": 0.134,
+      "python/fastapi/fastapi/applications.py": 0.142,
       "python/fastapi/fastapi/background.py": 0.0,
       "python/fastapi/fastapi/cli.py": 0.14,
       "python/fastapi/fastapi/concurrency.py": 0.28,
@@ -3840,7 +3840,7 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 0.73,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 0.552,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 0.69,
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 0.198
     },
     "python/micropython_usb_tls": {
@@ -3860,7 +3860,7 @@
       "python/numpy/genapi.py": 1.266,
       "python/numpy/generate_numpy_api.py": 0.854,
       "python/numpy/generate_ufunc_api.py": 0.661,
-      "python/numpy/generate_umath.py": 0.348,
+      "python/numpy/generate_umath.py": 0.352,
       "python/numpy/generate_umath_doc.py": 0.32,
       "python/numpy/lapack_litemodule.c": 0.131,
       "python/numpy/numpy_api.py": 0.0,
@@ -3892,10 +3892,10 @@
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/LICENSE.md": 0.0,
       "python/thealgorithms_machine_learning/logistic_regression.py": 0.588,
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0.66
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0.85
     },
     "python/twisted": {
-      "python/twisted/defer.py": 0.955,
+      "python/twisted/defer.py": 0.962,
       "python/twisted/http.py": 1.292,
       "python/twisted/reflect.py": 1.11,
       "python/twisted/transport.py": 0.747

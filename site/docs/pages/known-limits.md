@@ -31,7 +31,7 @@ If a count falls sharply in one release and nothing else changes, look for a new
 
 The scan does not read notebooks (`.ipynb`), CUDA files (`.cu`), WGSL shaders, or settings files such as `.ini` and `.toml`. It also skips most code files with very long lines near the top, which are usually generated. The `_audit.json` report lists skipped files with the reason.
 
-Copied-in code is skipped as well. The scan leaves out folders such as `vendor/`, `third_party/` and `node_modules/`, and that includes the security checks. In v2.14.0, if the folder you scan is not a Git repository, the report does not list them. Add `--include-vendor` to read `vendor/` and `third_party/`. There is no option for `node_modules/`.
+Copied-in code is skipped as well. The scan leaves out folders such as `vendor/`, `third_party/` and `node_modules/`, and that includes the security checks. The `_audit.json` report lists what was left out (before v2.14.1, only when the folder you scan is a Git repository). Add `--include-vendor` to read `vendor/` and `third_party/`. There is no option for `node_modules/`.
 
 ## Measurements are not predictions
 

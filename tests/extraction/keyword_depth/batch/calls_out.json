@@ -904,7 +904,7 @@
 {"id": "swift-calls_out-holdout-b05", "lang": "swift", "family": "calls_out", "set": "holdout", "group": "method_call", "form": "static type method call", "expected": 1, "code": "let cfg = Config.load(from: path)"},
 {"id": "swift-calls_out-holdout-b06", "lang": "swift", "family": "calls_out", "set": "holdout", "group": "construction", "form": "type initializer call", "expected": 1, "code": "let coord = Coordinate(lat: x, lon: y)"},
 {"id": "swift-calls_out-holdout-b07", "lang": "swift", "family": "calls_out", "set": "holdout", "group": "construction", "form": "super.init constructor chaining", "expected": 1, "code": "super.init(frame: bounds)"},
-{"id": "swift-calls_out-holdout-b08", "lang": "swift", "family": "calls_out", "set": "holdout", "group": "macro", "form": "freestanding macro invocation", "expected": 1, "code": "#expect(isReady)", "xfail": true},
+{"id": "swift-calls_out-holdout-b08", "lang": "swift", "family": "calls_out", "set": "holdout", "group": "macro", "form": "freestanding macro invocation", "expected": 1, "code": "#expect(isReady)"},
 {"id": "swift-calls_out-holdout-b09", "lang": "swift", "family": "calls_out", "set": "holdout", "group": "generic_call", "form": "generic type initializer call", "expected": 1, "code": "let zeros = Array<Int>(repeating: 0, count: size)"},
 {"id": "swift-calls_out-holdout-b10", "lang": "swift", "family": "calls_out", "set": "holdout", "group": "parenless", "form": "trailing-closure call without parens", "expected": 1, "code": "items.forEach { lastSeen = $0 }"},
 {"id": "swift-calls_out-holdout-b11", "lang": "swift", "family": "calls_out", "set": "holdout", "group": "function_call", "form": "function reference without invocation", "expected": 0, "code": "let callback = handleTimeout"},

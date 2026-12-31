@@ -53,12 +53,23 @@ _SWIFT_COND_CONT_BRACE = re.compile(
 )
 
 
+# #12187: `#` forms that are the language's own syntax, not macro expansions (C2): a `#if` condition line (`os(..)`,
+# `canImport(..)`), and the built-in expressions with their parentheses (`#selector(f(_:))` names `f`, calls nothing).
+_SWIFT_POUND_KEYWORD = re.compile(
+    r"^[ \t]*+#(?:if|elseif)\b[^\n]*"
+    r"|#(?:available|unavailable|selector|keyPath|colorLiteral|fileLiteral|imageLiteral|sourceLocation|warning|error)"
+    r"\b[ \t]*+\((?:[^()]|\((?:[^()]|\([^()]{0,200}\)){0,200}\)){0,400}\)",
+    re.M,
+)
+
+
 def _blank_swift_patterns(text: str) -> str:
     def _blank(m: "re.Match[str]") -> str:
         raw = m.group(0)
         lo, hi = m.start("pat") - m.start(), m.end("pat") - m.start()
         return raw[:lo] + " " * (hi - lo) + raw[hi:]
 
+    text = _SWIFT_POUND_KEYWORD.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), text)
     text = _SWIFT_CASE_PATTERN.sub(_blank, text)
     text = _SWIFT_BLOCK_HEADER_BRACE.sub(r"\1 ", text)
     text = _SWIFT_COMPUTED_PROPERTY_BRACE.sub(r"\1 ", text)

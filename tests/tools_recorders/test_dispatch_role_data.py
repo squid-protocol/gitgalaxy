@@ -2,11 +2,12 @@
 
 import json
 import sqlite3
+from dataclasses import replace
 
 from gitgalaxy.core.dispatch_role import DELEGATION_CAVEAT, classify_repo_dispatch_role
+from gitgalaxy.core.fact_channels import CHANNELS_BY_NAME, dispatch_role
 from gitgalaxy.core.state_rehydrator import StateRehydrator
 from gitgalaxy.recorders.audit_recorder import AuditRecorder
-from gitgalaxy.recorders.llm_recorder import FACT_LINES, FACT_SUMMARIES
 from gitgalaxy.recorders.record_keeper import RecordKeeper
 from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir
 
@@ -89,9 +90,8 @@ def test_dispatch_role_round_trips_through_db_rehydrator_and_ir(tmp_path):
     assert loop_file.dispatch_role_sites[0].construct == "epoll_wait"
     assert loop_file.dispatch_role_sites[0].line == 42
 
-    # 4. Verify LLM brief FACT_LINES and FACT_SUMMARIES include caveat and host components
-    line_fn = next(fl.render for fl in FACT_LINES if fl.key == "dispatch_role_sites")
-    sum_fn = next(fs.render for fs in FACT_SUMMARIES if fs.key == "dispatch_role_sites")
+    # 4. The channel's own renderers (hidden from the brief, #11526) include caveat and host components
+    line_fn, sum_fn = dispatch_role.CHANNEL.llm_line.render, dispatch_role.CHANNEL.llm_summary.render
     assert "epoll_wait" in line_fn(files[0])[0]
     summary_bullet = sum_fn(files)
     assert summary_bullet is not None
@@ -101,7 +101,7 @@ def test_dispatch_role_round_trips_through_db_rehydrator_and_ir(tmp_path):
     assert DELEGATION_CAVEAT in summary_bullet
 
 
-def test_audit_recorder_emits_dispatch_role_summary_and_caveat(tmp_path):
+def test_audit_recorder_emits_dispatch_role_summary_and_caveat(tmp_path, monkeypatch):
     files = [
         {
             "path": "app.js",
@@ -125,6 +125,10 @@ def test_audit_recorder_emits_dispatch_role_summary_and_caveat(tmp_path):
         "dispatch_role": classify_repo_dispatch_role(files),
     }
     out = tmp_path / "audit.json"
+    AuditRecorder().generate_report(files, [], dict(summary), {}, SESSION, str(out))
+    assert "Dispatch Role" not in out.read_text(encoding="utf-8")  # hidden: failed the #11526 hand check
+    shown = replace(dispatch_role.CHANNEL, validated=True)
+    monkeypatch.setitem(CHANNELS_BY_NAME, "dispatch_role", shown)
     AuditRecorder().generate_report(files, [], summary, {}, SESSION, str(out))
     data = json.loads(out.read_text(encoding="utf-8"))
     dr = data["2. Global Ecosystem Summary"]["Dispatch Role (Guest / Host)"]

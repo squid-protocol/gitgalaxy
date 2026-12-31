@@ -170035,8 +170035,7 @@
     "powershell/roslyn": {
       "powershell/roslyn/CommonLibrary.psm1": {
         "DownloadAndExtract@26": [
-          "Get-TempPathFilename",
-          "Get-File",
+          "CommonLibrary",
           "Write-Error",
           "Test-Path",
           "Remove-Item"
@@ -170078,7 +170077,7 @@
           "Get-NativeInstallDirectory"
         ],
         "Get-TempPathFilename@295": [
-          "Get-TempDirectory",
+          "CommonLibrary",
           "Split-Path",
           "Join-Path"
         ],
@@ -170680,8 +170679,7 @@
     "powershell/runtime": {
       "powershell/runtime/CommonLibrary.psm1": {
         "DownloadAndExtract@26": [
-          "Get-TempPathFilename",
-          "Get-File",
+          "CommonLibrary",
           "Write-Error",
           "Test-Path",
           "Remove-Item"
@@ -170723,7 +170721,7 @@
           "Get-NativeInstallDirectory"
         ],
         "Get-TempPathFilename@295": [
-          "Get-TempDirectory",
+          "CommonLibrary",
           "Split-Path",
           "Join-Path"
         ],
@@ -228725,7 +228723,8 @@
         "asyncDo@31": [
           "isolated",
           "body",
-          "Task"
+          "Task",
+          "finally"
         ]
       },
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": {

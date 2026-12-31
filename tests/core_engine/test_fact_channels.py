@@ -815,6 +815,7 @@ def test_the_core_readme_points_at_the_registry():
 # A per-file payload key that is deliberately not reported is listed here with its reason.
 _NO_AUDIT_SECTION = {"section_copies"}  # reader-applied COPY ... REPLACING, no standalone report rows yet
 _NO_LLM_LINE = {"section_copies", "entry_points"}  # the brief carries no bullet for these two
+_HIDDEN = {"scarcity_bounds", "dispatch_role_sites"}  # failed the #11526 hand check: stored, never reported
 
 
 def _per_file_payload_keys():
@@ -825,15 +826,18 @@ def test_every_per_file_channel_has_an_audit_section_or_a_listed_reason():
     from gitgalaxy.recorders.audit_recorder import AUDIT_SECTIONS
 
     reported = {s.key for s in AUDIT_SECTIONS}
-    assert _per_file_payload_keys() - reported == _NO_AUDIT_SECTION, "add an AuditSection (or list the reason)"
+    assert _per_file_payload_keys() - reported == _NO_AUDIT_SECTION | _HIDDEN, (
+        "add an AuditSection (or list the reason)"
+    )
 
 
 def test_every_per_file_channel_has_an_llm_line_or_a_listed_reason():
     from gitgalaxy.recorders.llm_recorder import FACT_LINES, FACT_SUMMARIES
 
     lined = {s.key for s in FACT_LINES}
-    assert _per_file_payload_keys() - lined == _NO_LLM_LINE, "add a FactLine (or list the reason)"
-    assert {s.key for s in FACT_SUMMARIES} <= _per_file_payload_keys()
+    assert _per_file_payload_keys() - lined == _NO_LLM_LINE | _HIDDEN, "add a FactLine (or list the reason)"
+    assert {s.key for s in FACT_SUMMARIES} <= _per_file_payload_keys() - _HIDDEN
+    assert {c.payload_key for c in CHANNELS if not c.validated} == _HIDDEN
 
 
 def test_every_recorder_section_names_a_registered_payload_key_or_the_call_graph():

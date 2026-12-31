@@ -1326,6 +1326,7 @@ class BatchForge:
         import tempfile
         from pathlib import Path
 
+        from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
         from gitgalaxy.tools.cobol_to_java.det import program as P
 
         cls = f"DfsortStep{java_class_base(base)}{java_class_base(self._const(st.name))}Service"
@@ -1347,7 +1348,10 @@ class BatchForge:
                 f"the det translation has {len(holes)} hole(s) ({holes[0] if holes else 'sibling programs'})"
             )
             return
-        st.sort_service, st.sort_java = r.service, r.java
+        # #11689: the plain-Java call sites (the flag compares, the MOVEs and fills beside them). Not `idiomatic=True`:
+        # its record companions would be sibling programs. HIGH-VALUES fills stay runtime calls (a collating sequence)
+        java, _ = IDIOM.plain_call_sites(r.java, IDIOM.lifted_text_widths(r.java), high_values=False)
+        st.sort_service, st.sort_java = r.service, java
 
     def _sort_reclen(
         self, unit: tuple, st: Step, inputs: list[str], rebuilt: bool, output: str = "SORTOUT"

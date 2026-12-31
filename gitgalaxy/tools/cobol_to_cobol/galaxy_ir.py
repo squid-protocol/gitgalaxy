@@ -5459,7 +5459,8 @@ class GalaxyIR:
         states them, `lrecl` / `recfm` (#4268). A DD that names no dataset (#4891) has `dsn` None and `kind`:
         "DUMMY" (or DSN=NULLFILE), "TEMP" (a system-named temporary; its DISP is not recorded) or "SYSOUT", the last
         with `sysout` (the class as written, `*` the job's MSGCLASS, None when omitted) and `output_refs` (OUTPUT=
-        as written, only when coded), or "UNCARRIED" (a concatenation member naming no dataset, e.g. `DD *` or PATH=).
+        as written, only when coded), or "UNCARRIED" (a concatenation member naming no dataset, e.g. `DD *` or PATH=, or an
+        in-stream override of a procedure DUMMY whose body is not kept; a kept one drops the DUMMY row, #10086).
         A dataset DD has no `kind` key. The rows are job_flow's DD, DUMMY, TEMP, SYSOUT and UNCARRIED rows; a PROC call's override DD (`//PROCSTEP.DD` after the EXEC, #8886) replaces the
         procedure DD of that name for that procedure step (else is added), its `source` the job file."""
         resolved: dict[tuple[str, int], str] = {}
@@ -5541,7 +5542,7 @@ class GalaxyIR:
                     rows_[at] = new
             return rows_
 
-        def by_step(rows: list, in_proc: str | None) -> dict:
+        def by_step(rows: list, in_proc: str | None, kinds: tuple = (*_DD_KINDS, "DD_DISP")) -> dict:
             """A DD belongs to the STEP row it follows (DD rows carry no ordinal)."""
             out_: dict[int, list] = {}
             current = None
@@ -5550,7 +5551,7 @@ class GalaxyIR:
                     continue
                 if r.kind == "STEP":
                     current = id(r)
-                elif r.kind in (*_DD_KINDS, "DD_DISP") and current is not None:  # #4891, #10086
+                elif r.kind in kinds and current is not None:  # #4891, #10086
                     out_.setdefault(current, []).append(r)
             return out_
 
@@ -5619,15 +5620,26 @@ class GalaxyIR:
                         if pf is None:
                             continue
                         theirs = by_step(rows if pf is f else pf.job_flow, inner[0].in_proc if inner else st.proc)
-                        over = by_step(self._unqualified_dds(st, rows, inner), None).get(
-                            id(st), []
-                        )  # #8886: `//PROCSTEP.DD` after the EXEC overrides the proc's DD
+                        stream = self._unqualified_dds(st, rows, inner)
+                        over = by_step(stream, None).get(id(st), [])  # #8886: `//PROCSTEP.DD` overrides the proc's DD
+                        decks = by_step(stream, None, ("INSTREAM", "DD_STAR")).get(id(st), [])  # #10086: in-stream data
                         values = self._call_symbols(st, rows, rows if pf is f else pf.job_flow, inner)
                         for ps in inner:
                             mine_ps = [r for r in over if (r.step_name or "").upper() == (ps.step_name or "").upper()]
                             rows_ = [row(pf, job.name, st.step_name, ps.step_name, st.step_ordinal, r, values)
                                      for r in theirs.get(id(ps), [])]  # fmt: skip
                             proc_outputs(rows_, theirs.get(id(ps), []), rows if pf is f else pf.job_flow)
+                            # #10086: JCL Reference, DD DUMMY "Overriding a procedure DD statement": `*` / DATA on the
+                            # override nullifies DUMMY. An override reaches the first member of a concatenation only.
+                            for deck in decks:
+                                if (deck.step_name or "").upper() == (ps.step_name or "").upper():
+                                    at = next((i for i, x in enumerate(rows_) if x["dd"] == deck.dd_name), None)
+                                    if at is None or rows_[at].get("kind") != "DUMMY":
+                                        continue
+                                    if deck.kind == "INSTREAM":  # `job_sysin` lists the cards
+                                        del rows_[at]
+                                    else:  # DD_STAR: no body kept, so refused by name, never an empty data set
+                                        rows_[at] = {**rows_[at], "kind": "UNCARRIED", "line": deck.line}
                             out += overlaid(
                                 rows_,
                                 job_stream(

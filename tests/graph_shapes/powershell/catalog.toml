@@ -727,9 +727,7 @@ id = "CALL-PS-016"
 kind = "call"
 title = "A module-qualified command"
 shape = "call:module-qualified+in-function"
-status = "gap"
-issue = 10714
-observed = []
+status = "supported"
 expect = ["main.ps1:Start-Main -> lib.psm1:Get-Thing"]
 [case.files]
 "main.ps1" = '''
@@ -766,9 +764,7 @@ id = "CALL-PS-018"
 kind = "call"
 title = "The call operator on a quoted name"
 shape = "call:name+amp+in-function+quoted"
-status = "gap"
-issue = 10714
-observed = []
+status = "supported"
 expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
 [case.files]
 "main.ps1" = """
@@ -785,9 +781,7 @@ id = "CALL-PS-019"
 kind = "call"
 title = "Dot-invoking a function"
 shape = "call:name+dot+in-function"
-status = "gap"
-issue = 10714
-observed = []
+status = "supported"
 expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
 [case.files]
 "main.ps1" = """
@@ -1116,9 +1110,7 @@ id = "CALL-PS-036"
 kind = "call"
 title = "A constructor chaining to its base constructor"
 shape = "call:base-ctor"
-status = "gap"
-issue = 10707
-observed = []
+status = "supported"
 expect = ["main.ps1:Box -> main.ps1:Base"]
 [case.files]
 "main.ps1" = """
@@ -1497,5 +1489,84 @@ class Builder {
 function Start-Main {
     $s = [System.Text.Builder]::new()
     $t = New-Object System.Text.Builder
+}
+"""
+
+[[case]]
+id = "CALL-PS-042"
+kind = "call"
+title = "The call operator on a module-qualified command"
+shape = "call:script-path+amp+in-function"
+status = "supported"
+expect = ["main.ps1:Start-Main -> lib.psm1:Get-Thing"]
+[case.files]
+"main.ps1" = '''
+Import-Module $PSScriptRoot/lib.psm1
+function Start-Main {
+    & lib\Get-Thing
+}
+'''
+"lib.psm1" = """
+function Get-Thing {
+    return 1
+}
+"""
+
+[[case]]
+id = "CALL-PS-043"
+kind = "call"
+title = "Dot-invoking a quoted name"
+shape = "call:name+dot+in-function+quoted"
+status = "supported"
+expect = ["main.ps1:Start-Main -> lib.psm1:Get-Thing"]
+[case.files]
+"main.ps1" = '''
+Import-Module $PSScriptRoot/lib.psm1
+function Start-Main {
+    . "Get-Thing"
+}
+'''
+"lib.psm1" = """
+function Get-Thing {
+    return 1
+}
+"""
+
+[[case]]
+id = "CALL-PS-044"
+kind = "call"
+title = "A command of another module that shares a repository function's name (decoy: name)"
+shape = "call:module-qualified+in-function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = '''
+function Write-Host {
+    param($Text)
+    Microsoft.PowerShell.Utility\Write-Host $Text
+}
+function Start-Main {
+    Microsoft.PowerShell.Utility\Write-Host 'x'
+}
+'''
+
+[[case]]
+id = "CALL-PS-045"
+kind = "call"
+title = "A quoted call inside a string is no call (decoy: string)"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = '''
+Import-Module $PSScriptRoot/lib.psm1
+function Start-Main {
+    $hint = "run; & 'Get-Thing'"
+}
+'''
+"lib.psm1" = """
+function Get-Thing {
+    return 1
 }
 """

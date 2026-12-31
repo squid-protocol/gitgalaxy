@@ -1,6 +1,6 @@
 {
  "family": "explicit_casts",
- "child_issue": 12202,
+ "child_issue": 12203,
  "taxonomy": {
   "date": "2026-12-28",
   "by": "Claude (claude-sonnet) for #12202, headed session",

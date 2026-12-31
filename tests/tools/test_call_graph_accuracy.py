@@ -71,6 +71,12 @@ def test_powershell_construction_names_the_class():
     assert _calls("powershell", src) == {"Run": {"new", "Box", "New-Object", "Lid", "Pan"}}
 
 
+def test_powershell_module_qualified_names_the_function():
+    """#11127: `Module\\Verb-Noun` calls the module's function; a script path is not stripped."""
+    src = "function Run {\n  CommonLibrary\\Get-File 1\n  Lib.Core\\Get-Thing\n  .\\build.ps1\n}\n"
+    assert _calls("powershell", src) == {"Run": {"Get-File", "Get-Thing", ".\\build.ps1"}}
+
+
 def test_a_scheme_import_form_names_no_call():
     src = "(define (f x)\n  (import (only (scheme base) car))\n  (g x))\n"
     assert _calls("scheme", src) == {"f": {"g"}}

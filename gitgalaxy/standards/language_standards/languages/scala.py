@@ -529,6 +529,15 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*|\([^()\n]{0,80}\))*"
             r"[ \t]*(?:\+\+|--|[-+*/%&|^]|<<|>>>?)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: a plain `=` after `=>`, `else`, `then`, `do` or a closing paren (`case x => last = x`). A lowercase
+            # target keeps a function type's default (`Int => Int = identity`) out.
+            r"|(?:=>|\)|\b(?:else|then|do)\b)[ \t]*[a-z_]["
+            + ID_CONTINUE
+            + r"]*(?:\.["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*|\([^()\n]{0,80}\))*[ \t]*=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
             # #11125: a compound assignment is a write wherever it stands (`=> buf += x`); a named argument is only `=`.
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--|[-+*/%&|^])=(?![=>])"
             r"|\.(?:update|append|addOne|addAll|prepend|remove|clear|put|getAndSet|compareAndSet|incrementAndGet"

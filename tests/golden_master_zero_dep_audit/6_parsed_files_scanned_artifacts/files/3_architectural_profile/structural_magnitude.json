@@ -1201,8 +1201,8 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 1.66,
-      "cpp/NVDA/__init__.py": 2181.62,
-      "cpp/NVDA/braille.py": 2849.74,
+      "cpp/NVDA/__init__.py": 2295.62,
+      "cpp/NVDA/braille.py": 2865.74,
       "cpp/NVDA/contributors.txt": 4.86,
       "cpp/NVDA/copying.txt": 20.68,
       "cpp/NVDA/core.py": 378.02,
@@ -1601,17 +1601,17 @@
       "embedded_python/SOURCES.md": 1.0
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 409.78,
-      "embedded_python/meow_turtle/app.py": 961.0,
+      "embedded_python/meow_turtle/actuators.py": 415.78,
+      "embedded_python/meow_turtle/app.py": 1015.0,
       "embedded_python/meow_turtle/bldc_driver.py": 67.54,
-      "embedded_python/meow_turtle/boot.py": 252.78,
+      "embedded_python/meow_turtle/boot.py": 261.78,
       "embedded_python/meow_turtle/diagnostics.py": 66.34,
-      "embedded_python/meow_turtle/logging.py": 45.52,
-      "embedded_python/meow_turtle/meowprotocol.py": 119.84,
+      "embedded_python/meow_turtle/logging.py": 48.52,
+      "embedded_python/meow_turtle/meowprotocol.py": 128.84,
       "embedded_python/meow_turtle/mpu6050.py": 55.1,
       "embedded_python/meow_turtle/ota.py": 98.76,
       "embedded_python/meow_turtle/pio_programs.py": 6.46,
-      "embedded_python/meow_turtle/sensors.py": 383.08,
+      "embedded_python/meow_turtle/sensors.py": 407.08,
       "embedded_python/meow_turtle/tester.py": 53.38,
       "embedded_python/meow_turtle/tsl2591.py": 54.78,
       "embedded_python/meow_turtle/vibration_driver.py": 77.86
@@ -2643,33 +2643,33 @@
     "julia/dataframes_jl": {
       "julia/dataframes_jl/DataFrames.jl": 18.28,
       "julia/dataframes_jl/LICENSE.md": 1.0,
-      "julia/dataframes_jl/abstractdataframe_io.jl": 493.64,
-      "julia/dataframes_jl/abstractdataframe_iteration.jl": 391.3,
+      "julia/dataframes_jl/abstractdataframe_io.jl": 514.64,
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": 412.3,
       "julia/dataframes_jl/abstractdataframe_prettytables.jl": 23.98,
       "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": 23.76,
-      "julia/dataframes_jl/abstractdataframe_reshape.jl": 365.96,
-      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 290.36,
-      "julia/dataframes_jl/abstractdataframe_show.jl": 527.94,
-      "julia/dataframes_jl/abstractdataframe_sort.jl": 358.38,
-      "julia/dataframes_jl/abstractdataframe_subset.jl": 260.58,
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": 368.96,
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 320.36,
+      "julia/dataframes_jl/abstractdataframe_show.jl": 542.94,
+      "julia/dataframes_jl/abstractdataframe_sort.jl": 370.38,
+      "julia/dataframes_jl/abstractdataframe_subset.jl": 266.58,
       "julia/dataframes_jl/abstractdataframe_unique.jl": 130.58,
-      "julia/dataframes_jl/dataframe_dataframe.jl": 862.1,
-      "julia/dataframes_jl/dataframe_insertion.jl": 881.32,
-      "julia/dataframes_jl/dataframerow_dataframerow.jl": 255.42,
+      "julia/dataframes_jl/dataframe_dataframe.jl": 877.1,
+      "julia/dataframes_jl/dataframe_insertion.jl": 890.32,
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": 258.42,
       "julia/dataframes_jl/dataframerow_show.jl": 21.42,
       "julia/dataframes_jl/deprecated.jl": 1.14,
       "julia/dataframes_jl/groupeddataframe_callprocessing.jl": 112.94,
-      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 356.76,
-      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 302.18,
-      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 556.66,
-      "julia/dataframes_jl/groupeddataframe_show.jl": 299.6,
-      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 915.9,
-      "julia/dataframes_jl/groupeddataframe_utils.jl": 492.74,
-      "julia/dataframes_jl/join_core.jl": 686.28,
-      "julia/dataframes_jl/join_inplace.jl": 85.34,
-      "julia/dataframes_jl/other_broadcasting.jl": 343.58,
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 380.76,
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 303.18,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 562.66,
+      "julia/dataframes_jl/groupeddataframe_show.jl": 317.6,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 942.9,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 513.74,
+      "julia/dataframes_jl/join_core.jl": 740.28,
+      "julia/dataframes_jl/join_inplace.jl": 88.34,
+      "julia/dataframes_jl/other_broadcasting.jl": 359.58,
       "julia/dataframes_jl/other_index.jl": 468.64,
-      "julia/dataframes_jl/other_metadata.jl": 491.58,
+      "julia/dataframes_jl/other_metadata.jl": 500.58,
       "julia/dataframes_jl/other_names.jl": 15.18,
       "julia/dataframes_jl/other_precompile.jl": 26.54
     },
@@ -3566,7 +3566,7 @@
       "python/airflow/NOTICE": 1.0,
       "python/airflow/dag.py": 326.28,
       "python/airflow/s3.py": 1097.02,
-      "python/airflow/scheduler_job_runner.py": 1310.22
+      "python/airflow/scheduler_job_runner.py": 1351.22
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 1.0,
@@ -3585,7 +3585,7 @@
       "python/cython/LICENSE.txt": 3.54,
       "python/cython/MemoryView.pxd": 48.08,
       "python/cython/MemoryView.pyx": 1109.78,
-      "python/cython/Nodes.py": 9361.96
+      "python/cython/Nodes.py": 9372.96
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 17.5,
@@ -3599,7 +3599,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 15.42,
       "python/fastapi/fastapi/__main__.py": 11.04,
-      "python/fastapi/fastapi/applications.py": 473.96,
+      "python/fastapi/fastapi/applications.py": 478.96,
       "python/fastapi/fastapi/background.py": 5.66,
       "python/fastapi/fastapi/cli.py": 6.5,
       "python/fastapi/fastapi/concurrency.py": 11.02,
@@ -3840,7 +3840,7 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 40.76,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 60.84,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 66.84,
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 21.04
     },
     "python/micropython_usb_tls": {
@@ -3853,18 +3853,18 @@
       "python/numpy/__init__.py": 10.52,
       "python/numpy/_linalg.py": 1155.0,
       "python/numpy/cfuncs.py": 297.74,
-      "python/numpy/core.py": 4154.7,
-      "python/numpy/crackfortran.py": 4695.96,
+      "python/numpy/core.py": 4163.7,
+      "python/numpy/crackfortran.py": 4702.96,
       "python/numpy/cversions.txt": 1.76,
       "python/numpy/func2subr.py": 366.1,
-      "python/numpy/genapi.py": 448.16,
+      "python/numpy/genapi.py": 451.16,
       "python/numpy/generate_numpy_api.py": 70.62,
       "python/numpy/generate_ufunc_api.py": 37.24,
-      "python/numpy/generate_umath.py": 445.22,
+      "python/numpy/generate_umath.py": 448.22,
       "python/numpy/generate_umath_doc.py": 17.66,
       "python/numpy/lapack_litemodule.c": 99.9,
       "python/numpy/numpy_api.py": 9.92,
-      "python/numpy/symbolic.py": 1617.2,
+      "python/numpy/symbolic.py": 1623.2,
       "python/numpy/testutils.py": 170.22,
       "python/numpy/ufunc_docstrings.py": 32.7,
       "python/numpy/verify_c_api_version.py": 14.36
@@ -3892,10 +3892,10 @@
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/LICENSE.md": 1.0,
       "python/thealgorithms_machine_learning/logistic_regression.py": 32.76,
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 29.76
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 36.76
     },
     "python/twisted": {
-      "python/twisted/defer.py": 1017.32,
+      "python/twisted/defer.py": 1020.32,
       "python/twisted/http.py": 1570.86,
       "python/twisted/reflect.py": 292.1,
       "python/twisted/transport.py": 819.0
@@ -3905,7 +3905,7 @@
       "python/wtfpython/README.md": 83.6,
       "python/wtfpython/insert_ids.py": 11.4,
       "python/wtfpython/mixed_tabs_and_spaces.py": 7.22,
-      "python/wtfpython/notebook_generator.py": 303.8,
+      "python/wtfpython/notebook_generator.py": 304.8,
       "python/wtfpython/noxfile.py": 2.66
     },
     "r": {

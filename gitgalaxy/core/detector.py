@@ -5759,6 +5759,32 @@ _COBOL_ENTRY_STATEMENT_RE = re.compile(r"^(?:[0-9a-zA-Z \t]{6}[ \-]?)?[ \t]*ENTR
 _ERLANG_ATTRIBUTE_END = re.compile(r"\)[ \t\r\n]*\.(?=\s|$)")
 
 
+# #10707: the base list of `class Box : Base, IThing`
+_PS_BASE_LIST = re.compile(r":\s{0,40}([A-Za-z_][\w.]*(?:[ \t]*,\s{0,40}[A-Za-z_][\w.]*){0,20})")
+# #10714: the module a command is qualified with (`lib\Get-Thing`)
+_PS_MODULE_PREFIX = re.compile(r"(?<![\\\w.$:/-])([A-Za-z_][\w.]{0,80})\\$")
+
+
+def _powershell_class_parents(stream: str, pos: int) -> list[str]:
+    while stream[pos : pos + 1] in (" ", "\t"):
+        pos += 1
+    bases = _PS_BASE_LIST.match(stream, pos)
+    return [b.strip() for b in bases.group(1).split(",")] if bases else []
+
+
+def _record_ps_modules(pattern: re.Pattern, text: str, qualifiers_seen: dict[str, list[str]]) -> None:
+    """#10714: record each callee's module qualifier; a callee also run bare keeps "" beside it."""
+    if "\\" not in text:
+        return
+    seen: dict[str, dict[str, None]] = {}
+    for m in pattern.finditer(text):
+        module = _PS_MODULE_PREFIX.search(text, max(0, m.start(1) - 90), m.start(1))
+        seen.setdefault(m.group(1), {})[module.group(1) if module else ""] = None
+    for callee, modules in seen.items():
+        if any(modules):
+            qualifiers_seen[callee] = list(modules)
+
+
 def _resolve_class_start_match(match: re.Match, groups_count: int) -> tuple[int | None, str, list[str]]:
     """Given a `class_start` regex match and its pattern's total capture-group
     count, return `(name_group_idx, name, inheritance)`.
@@ -7841,6 +7867,210 @@ class _RScopes:
         )
 
 
+_JULIA_TOKEN = re.compile(
+    r"[()\[\]{}]|(?<![\w.:@!$])(?:(?:abstract|primitive)[ \t]{1,40}type|function|macro|for|while|let|try|begin|quote"
+    r"|do|if|struct|module|baremodule|elseif|else|end)(?![\w!])"
+)
+_JULIA_SCOPE_BLOCKS = frozenset({"function", "macro", "for", "while", "let", "try", "do", "closure"})
+_JULIA_TARGET = r"[^\W\d]\w{0,80}(?:!(?!=))?(?:::[\w.]{1,60}(?:\{[^{}\n]{0,60}\})?)?"
+_JULIA_TARGETS = _JULIA_TARGET + r"(?:[ \t]{0,20},[ \t]{0,20}" + _JULIA_TARGET + r"){0,6}"
+# `x =`, `x::T =`, `a, b =`, `(a, b) =`; a `(` after a name opens a call, whose `name =` is a keyword
+_JULIA_BINDING = re.compile(
+    r"(?:(?<![\w)}\]])\([ \t]{0,20}(" + _JULIA_TARGETS + r")[ \t]{0,20}\)"
+    r"|(?<![\w.:@$!])(" + _JULIA_TARGETS + r"))[ \t]{0,20}=(?![=>])"
+)
+_JULIA_LOOP = re.compile(
+    r"(?:(?<![\w.:@])for|,)[ \t]{1,20}(?:\(([\w!, \t]{1,200})\)|([^\W\d][\w!]{0,80}))[ \t]{0,20}(?:=|in(?![\w!])|∈)"
+)
+_JULIA_SHORT_FORM = re.compile(
+    r"(?:(?m:^)|;)[ \t]{0,200}(?:(?:[A-Za-z_]\w{0,80}\.)?@[A-Za-z_]\w{0,80}[ \t]{1,20}){0,3}"
+    r"(?:[A-Za-z_]\w{0,80}\.){0,6}[^\W\d][\w!]{0,80}(?:\{[^{}\n]{0,200}\})?\("
+)
+_JULIA_SHORT_EQUALS = re.compile(r"[ \t]{0,40}(?:(?:::|where[ \t])[^=\n]{1,200})?=(?![=>])[ \t]{0,40}(begin(?![\w!]))?")
+_JULIA_SIGNATURE = re.compile(r"[ \t]{0,20}(?:[^\W\d][\w.!]{0,120}(?:\{[^{}\n]{0,200}\})?[ \t]{0,20})?\(")
+_JULIA_DO_PARAMETERS = re.compile(r"[ \t]{0,20}([^\n;#]{0,200})")
+_JULIA_NAME = re.compile(r"(?<![\w.:])[^\W\d]\w{0,80}!?")
+_JULIA_DEPTH = 60  # hostile nesting: visibility is read this many blocks up
+
+
+class _JuliaBlock:
+    def __init__(self, kind: str, start: int, end: int, parent: "_JuliaBlock | None"):
+        self.kind, self.start, self.end, self.parent = kind, start, end, parent
+        self.branches: list[int] = []  # where each `elseif` / `else` of an `if` starts
+
+
+class _JuliaScopes:
+    """#11125: which plain assignments in a literal-shielded Julia segment write a name already bound. Julia declares
+    nothing, so a first binding is not a write (contract corollary 1). A name is bound where a parameter of the function
+    or an earlier binding in it is still visible: not local to a loop, block or closure the write is outside of, and
+    not in another branch of the same `if`. Top-level code has no earlier binding here."""
+
+    def __init__(self, safe: str):
+        self.safe = safe
+        self.pairs: dict[int, int] = {}  # `(` to its `)`
+        # the innermost block and whether a bracket is innermost, after each boundary
+        self.bounds: list[int] = [0]
+        self.block: list[_JuliaBlock | None] = [None]
+        self.bracketed: list[bool] = [False]
+        stack: list[str | _JuliaBlock] = []
+        openers: list[int] = []
+        blocks: list[_JuliaBlock] = []
+        current: _JuliaBlock | None = None
+        for m in _JULIA_TOKEN.finditer(safe):
+            word, at = m.group(), m.start()
+            top = stack[-1] if stack else None
+            if word in "([{":
+                stack.append(word)
+                openers.append(at)
+            elif word in ")]}":
+                partner = {")": "(", "]": "[", "}": "{"}[word]
+                if partner not in stack[-_JULIA_DEPTH:]:
+                    continue
+                while stack:
+                    item = stack.pop()
+                    if isinstance(item, str):
+                        start = openers.pop()
+                        if item == partner:
+                            if item == "(":
+                                self.pairs[start] = at
+                            break
+                    else:  # a block the bracket closes over never ended
+                        item.end, current = at, item.parent
+            elif word in ("elseif", "else"):
+                if isinstance(top, _JuliaBlock) and top.kind == "if":
+                    top.branches.append(at)
+                continue
+            elif word == "end":
+                if not isinstance(top, _JuliaBlock):
+                    continue  # `x[end]`
+                stack.pop()
+                top.end, current = m.end(), top.parent
+                at = m.end()
+            else:
+                # inside brackets `for` and `if` are a generator's, and `x[begin]` is an index
+                if (isinstance(top, str) and word in ("for", "if")) or (top == "[" and word == "begin"):
+                    continue
+                if word == "begin" and safe[max(0, at - 20) : at].rstrip().endswith("->"):
+                    word = "closure"
+                current = _JuliaBlock(word, at, len(safe), current)
+                stack.append(current)
+                blocks.append(current)
+            self.bounds.append(at)
+            self.block.append(current)
+            self.bracketed.append(bool(stack) and isinstance(stack[-1], str))
+
+        # (start, end, parameters) of every function, long and short form
+        functions: list[tuple[int, int, set[str]]] = []
+        self.bindings: list[tuple[int, str]] = []
+        for block in blocks:
+            word_end = block.start + len(block.kind)
+            if block.kind in ("function", "macro"):
+                names: set[str] = set()
+                signature = _JULIA_SIGNATURE.match(safe, word_end)
+                opener = signature.end() - 1 if signature else -1
+                while opener in self.pairs:  # `function (f::F)(x)` has two lists
+                    names |= self._parameters(opener)
+                    close = self.pairs[opener]
+                    opener = close + 1 if safe.startswith("(", close + 1) else -1
+                functions.append((block.start, block.end, names))
+            elif block.kind == "do":
+                header = _JULIA_DO_PARAMETERS.match(safe, word_end)
+                for name in _JULIA_NAME.findall(header.group(1) if header else ""):
+                    self.bindings.append((block.start, name))
+        begins = {b.start: b.end for b in blocks if b.kind == "begin"}
+        for m in _JULIA_SHORT_FORM.finditer(safe):
+            closed = self.pairs.get(m.end() - 1)
+            if closed is None:
+                continue
+            equals = _JULIA_SHORT_EQUALS.match(safe, closed + 1)
+            if not equals or self._in_bracket(m.end() - 2):
+                continue
+            end = safe.find("\n", equals.end())
+            end = len(safe) if end < 0 else end
+            if equals.group(1):
+                end = begins.get(equals.start(1), end)
+            functions.append((m.start(), end, self._parameters(m.end() - 1)))
+
+        # outermost functions only, each with the parameters of every function inside it
+        self.starts: list[int] = []
+        self.ends: list[int] = []
+        self.parameters: list[list[tuple[int, int, set[str]]]] = []
+        for start, end, names in sorted(functions, key=lambda f: (f[0], -f[1])):
+            if not self.ends or start >= self.ends[-1]:
+                self.starts.append(start)
+                self.ends.append(end)
+                self.parameters.append([])
+            self.parameters[-1].append((start, end, names))
+
+        for m in _JULIA_BINDING.finditer(safe):
+            if self._in_bracket(m.start() - 1):  # before a tuple's own `(`
+                continue  # a keyword argument, a default or a NamedTuple field
+            group = 1 if m.group(1) is not None else 2
+            for target in m.group(group).split(","):
+                name = _JULIA_NAME.match(target.strip())
+                if name:
+                    self.bindings.append((m.start(group), name.group()))
+        for m in _JULIA_LOOP.finditer(safe):
+            if self._in_bracket(m.start() - 1):  # a comprehension's variable is local to it
+                continue
+            for name in _JULIA_NAME.findall(m.group(1) or m.group(2)):
+                self.bindings.append((m.start(), name))
+        self.earlier: dict[tuple[int, str], list[int]] = {}
+        for at, name in sorted(self.bindings):
+            self.earlier.setdefault((self._function_at(at), name), []).append(at)
+
+    def _parameters(self, opener: int) -> set[str]:
+        """The names a parameter list binds: the head of each comma- or `;`-separated parameter."""
+        close, at, names = self.pairs[opener], opener + 1, set()
+        while at < close:
+            while at < close and self.safe[at] in " \t\n;":
+                at += 1
+            name = _JULIA_NAME.match(self.safe, at, close)
+            if name:
+                names.add(name.group())
+            elif at in self.pairs:  # a destructured `(a, b)`
+                names.update(_JULIA_NAME.findall(self.safe, at, self.pairs[at]))
+            while at < close and self.safe[at] not in ",;":
+                at = self.pairs.get(at, at) + 1
+            at += 1
+        return names
+
+    def _in_bracket(self, at: int) -> bool:
+        return self.bracketed[max(bisect.bisect_right(self.bounds, at) - 1, 0)]
+
+    def _function_at(self, at: int) -> int:
+        i = bisect.bisect_right(self.starts, at) - 1
+        return i if i >= 0 and at < self.ends[i] else -1
+
+    def _visible(self, binding: int, at: int) -> bool:
+        block = self.block[bisect.bisect_right(self.bounds, binding) - 1]
+        for _ in range(_JULIA_DEPTH):
+            if block is None or block.start <= at < block.end:
+                break
+            if block.kind in _JULIA_SCOPE_BLOCKS:
+                return False
+            block = block.parent
+        if block is None or not block.branches:
+            return True
+        return bisect.bisect_right(block.branches, binding) == bisect.bisect_right(block.branches, at)
+
+    def rebinds(self, at: int, targets: str) -> bool:
+        function = self._function_at(at)
+        if function < 0 or self._in_bracket(at - 1):
+            return False
+        for target in targets.split(","):
+            found = _JULIA_NAME.match(target.strip())
+            if not found:
+                continue
+            name = found.group()
+            if any(a <= at < b and name in names for a, b, names in self.parameters[function][:_JULIA_DEPTH]):
+                return True
+            earlier = self.earlier.get((function, name), [])
+            if any(e < at and self._visible(e, at) for e in earlier[:_JULIA_DEPTH]):
+                return True
+        return False
+
+
 def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
     """Drop the Kotlin `test` calls of a name the file declares with `fun` (the file's own helper).
 
@@ -8868,6 +9098,8 @@ class StructuralExtractor:
                     classes[-1]["inheritance"] = _solidity_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "kotlin" and not inheritance and name != "Anonymous_Class":
                     classes[-1]["inheritance"] = _kotlin_class_parents(class_safe_stream, match.end(), end_idx)
+                elif self.primary_lang_id == "powershell" and not inheritance:
+                    classes[-1]["inheritance"] = _powershell_class_parents(class_safe_stream, match.end())
                 elif self.primary_lang_id == "cpp" and name != "Anonymous_Class":
                     cpp_parents = _cpp_class_parents(class_safe_stream, match.start(), end_idx)
                     if cpp_parents:
@@ -16944,6 +17176,12 @@ class StructuralExtractor:
                 ):
                     kept.append(m)
             return kept
+        if filter_name == "julia_first_binding":
+            if filter_name not in cache:
+                cache[filter_name] = _JuliaScopes(self._outside_literals_stream(seg_lang, rule_name, code, cache))
+            scopes = cache[filter_name]
+            # only the plain-assignment arm, which names what it assigns, is judged; a `(` before it is its tuple's
+            return [m for m in matches if m.lastgroup != "rebind" or scopes.rebinds(m.start(), m.group("rebind"))]
         if filter_name == "python_first_binding":
             declarations = cache.get("python_first_binding")
             if declarations is None:
@@ -18930,6 +19168,8 @@ class StructuralExtractor:
                                 continue
                             member_kept.add(callee)
                         raw_calls.append(callee)
+                    if self._call_lang() == "powershell":
+                        _record_ps_modules(invocation_pattern, safe_block, qualifiers_seen)
                 else:
                     raw_calls = invocation_pattern.findall(safe_block)
                     if invocation_pattern.groups > 1:

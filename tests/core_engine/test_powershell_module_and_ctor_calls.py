@@ -1,12 +1,14 @@
 """PowerShell script-level calls (#10708) and constructions that name a class away from command position (#10710)."""
 
 import pytest
+from _timing import assert_scales_linearly
 
 from gitgalaxy.core.command_module_text import module_text
 from gitgalaxy.standards.language_standards.languages.powershell import DEFINITION
 
 _REWRITE = DEFINITION["rules"]["_calls_out_rewrite"]
 _CALLS = DEFINITION["rules"]["calls_out"]
+_PRE = DEFINITION["rules"]["_calls_out_pre_shield"]
 
 
 def _calls(text: str) -> list[str]:
@@ -74,3 +76,33 @@ def test_a_construction_names_its_class(line):
 )
 def test_no_repository_class_is_named(line):
     assert not {"System", "Excel", "Box", "version", "object", "PSObject", "type"} & set(_calls(line))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [". Get-Thing\n", "& 'Get-Thing'\n", '. "Get-Thing"\n', "$x = lib\\Get-Thing\n", "$x | & lib\\Get-Thing\n"],
+)
+def test_operator_and_module_forms_call_the_command(text):
+    assert _CALLS.findall(_REWRITE(_PRE(text))) == ["Get-Thing"]
+
+
+@pytest.mark.parametrize("text", ["& 'C:\\tools\\Get-Thing.exe'\n", "& 'setup.ps1'\n", "$a = 'Get-Thing'\n"])
+def test_a_quoted_path_or_value_is_not_unquoted_into_a_new_call(text):
+    pre = _PRE(text)
+    assert len(pre) == len(text)
+    assert pre == text
+
+
+@pytest.mark.parametrize("text", ["Box() : base(1) {}\n", "Box([int]$n) :Base ($n) {}\n"])
+def test_a_base_constructor_call_is_read(text):
+    assert "base" in _CALLS.findall(_REWRITE(text))
+
+
+@pytest.mark.parametrize("text", ["Box() : base(1) {}", "    Box([int]$n) : base(($n + 1), 'a')\n    {\n"])
+def test_a_constructor_with_a_base_call_is_a_function(text):
+    assert DEFINITION["rules"]["func_start"].search(text).group(3) == "Box"
+
+
+def test_base_constructor_header_rules_scale():
+    header = DEFINITION["rules"]["func_start"]
+    assert_scales_linearly(lambda n: list(header.finditer("A() : base(1) \n" * n)), 2000, 8000)

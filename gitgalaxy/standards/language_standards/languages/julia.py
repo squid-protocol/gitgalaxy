@@ -59,6 +59,8 @@ _PLACE = r"[^\W\d]\w*(?:" + _FIELD + r"|" + _INDEX + r"|" + _CALL_TAIL + r"){0,5
 _START = r"(?:(?m:^)|;|&&|\|\||\(|\breturn\b)[ \t]*(?:@[\w.]{1,40}[ \t]+){0,2}"
 # One balanced piece of a right-hand side: a `)` that closes a caller's argument list is not one.
 _PIECE = r"(?:[^()\n#;]|\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*\))"
+# A name a plain assignment binds: the `!` of `x != y` belongs to the operator.
+_TARGET = r"[^\W\d]\w*(?:!(?!=))?"
 _STATE_MUTATION = re.compile(
     # compound and broadcast assignment: `+=`, `.|=`, `.=`
     r"(?:\.?(?:\+|-|\*|//|/|\\|\^|%|÷|⊻|&|\||<<|>>>|>>)|\.)=(?!=)"
@@ -77,6 +79,11 @@ _STATE_MUTATION = re.compile(
     r"|(?:(?m:^)|;)[ \t]*(?P<self>[^\W\d]\w*)[ \t]*=(?![=>])"
     r"(?=" + _PIECE + r"*+(?<!,)[ \t]*(?m:$|;|#))"
     r"(?=[^\n#;]{0,160}?(?<![\w.:@])(?P=self)(?![\w!]|[ \t]*=(?!=)))"
+    # any other plain assignment at a statement's start or after `&&` / `||`, `x = v` or `(a, b) = v`: a write only when a name was
+    # already bound, which the `julia_first_binding` filter decides
+    r"|(?:(?m:^)|;|&&|\|\|)[ \t]*(?:@[\w.]{1,40}[ \t]+){0,2}(?:\([ \t]*)?"
+    r"(?P<rebind>" + _TARGET + r"(?:[ \t]*,[ \t]*" + _TARGET + r"){0,6})"
+    r"(?:[ \t]*\))?[ \t]*=(?![=>])"
 )
 
 
@@ -272,6 +279,8 @@ DEFINITION: dict[str, Any] = {
         # #11125: a write into state that already exists. A plain `x = v` is a first binding on one line, so only the
         # targets that must already exist count: see `_STATE_MUTATION`.
         "state_mutation": _STATE_MUTATION,
+        # #11125: a first binding is not a write (contract corollary 1)
+        "_scope_filters": {"state_mutation": "outside_literals+julia_first_binding"},
         "dead_code": re.compile(r"^[ \t]*#[ \t]*(?:function|println|@show|using|import)[ \t(]", re.M),
         "doc": re.compile(r"^[ \t]*(?:@doc[ \t]+)?\"\"\"", re.M),
         "test": re.compile(

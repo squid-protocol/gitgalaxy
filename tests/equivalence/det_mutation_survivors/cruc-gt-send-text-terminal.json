@@ -2328,6 +2328,30 @@
    ]
   },
   {
+   "id": "d2fd60adb2",
+   "op": "NEG",
+   "line": 349,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "GTSTXS has no HANDLE or IGNORE CONDITION, and this guard follows SEND TEXT: condition() abends on any failed response except EOC and EXPIRED, which SEND TEXT does not raise (IBM, EXEC CICS SEND TEXT conditions), so the guard after it is never evaluated",
+   "tried": [
+    "sendtext-invreq-1"
+   ]
+  },
+  {
+   "id": "eb0ea7b1bd",
+   "op": "ROR",
+   "line": 349,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "GTSTXS has no HANDLE or IGNORE CONDITION, and this guard follows SEND TEXT: condition() abends on any failed response except EOC and EXPIRED, which SEND TEXT does not raise (IBM, EXEC CICS SEND TEXT conditions), so the guard after it is never evaluated",
+   "tried": [
+    "sendtext-invreq-1"
+   ]
+  },
+  {
    "id": "0072e1b320",
    "op": "DEL",
    "line": 350,

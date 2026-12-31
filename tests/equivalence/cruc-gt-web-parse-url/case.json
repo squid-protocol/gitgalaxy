@@ -72,6 +72,13 @@
       "commarea": null,
       "terminal": "GT71",
       "why": "terminal input with no mode byte: WS-INPUT(6:1) is the initial blank, so no WHEN arm runs; kills the mutant that drops WS-INPUT's initial image (the byte read past the received text)"
+    },
+    {
+      "name": "eoc-parse",
+      "commarea": null,
+      "terminal": "GT71 P",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 # Keyword depth: `ssr_boundaries`
 
-Child issue #12212 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
+Child issue #12213 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
 
 > A server-side rendering boundary -- a framework's data-loading or render-mode hook, a server/client directive, or a template-render call -- in the framework's own form
 

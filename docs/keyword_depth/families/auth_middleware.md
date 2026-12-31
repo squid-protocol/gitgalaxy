@@ -2,7 +2,7 @@
 
 # Keyword depth: `auth_middleware`
 
-Child issue #12213 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
+Child issue #12214 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
 
 > A site that performs or gates authentication or privilege -- a sign-on or sign-off, a credential verification, a permission or security query, a privilege GRANT or REVOKE, or the registration of an auth middleware or filter -- at its invocation
 

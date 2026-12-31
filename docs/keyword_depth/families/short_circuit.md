@@ -2,7 +2,7 @@
 
 # Keyword depth: `short_circuit`
 
-Child issue #12210 (epic #12170). Contract status `declared`; doc `docs/short_circuit_rule_contract.md`.
+Child issue #12211 (epic #12170). Contract status `declared`; doc `docs/short_circuit_rule_contract.md`.
 
 > A boolean operator whose right operand is evaluated only when the left does not already decide the result: `&&`/`||`, `and`/`or`, `and then`/`or else`, and the shell's `&&`/`||` chaining
 

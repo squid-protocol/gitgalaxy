@@ -87,7 +87,8 @@ _CPP_BODY_HEAD = re.compile(
     + "|".join((r"\)", r"(?<!\])\]"))  # the end of a parameter or capture list
     + ")"
     + r"(?:\s*(?:const|noexcept|override|final|mutable)\b)*"
-    + r"\s*(?:->[^{};()]*)?$"  # a trailing return type
+    # A trailing return type. It excludes the characters that can start a match, so a search stays linear.
+    + r"\s*(?:->[^{};()\[\]]*)?$"
 )
 
 _RUBY_LINE = re.compile(

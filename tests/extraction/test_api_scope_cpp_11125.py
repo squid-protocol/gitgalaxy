@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from _timing import assert_scales_linearly
 
 from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.reachability_facts import _CPP_BODY_HEAD
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _CLASS = "class A {\npublic:\n  int x;\n};\n"
@@ -74,3 +75,11 @@ def test_the_filter_is_linear():
     unit = "namespace {\n" + _CLASS + "}\nvoid f(int a) {\n  g();\n}\n" + _CLASS
 
     assert_scales_linearly(lambda n: _api(unit * n), 200, 800)
+
+
+@pytest.mark.parametrize(
+    "unit, tail",
+    [("]->d", ")"), (")->d", "]"), ("]const ", "x"), (")    ", "x"), (") const", "x"), ("]", "->d)")],
+)
+def test_the_body_head_search_is_linear(unit, tail):
+    assert_scales_linearly(lambda n: _CPP_BODY_HEAD.search("u" + unit * n + tail), 100_000, 400_000)

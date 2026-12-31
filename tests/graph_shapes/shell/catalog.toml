@@ -403,9 +403,7 @@ id = "CALL-SH-016"
 kind = "call"
 title = "namespaced function name"
 shape = "call:namespaced+in-function"
-status = "gap"
-issue = 10714
-observed = []
+status = "supported"
 expect = ["main.sh:run -> lib.sh:log::info"]
 [case.files]
 "main.sh" = "source lib.sh\nrun() {\n  log::info hi\n}\n"
@@ -416,9 +414,7 @@ id = "CALL-SH-017"
 kind = "call"
 title = "dotted function name"
 shape = "call:dotted+in-function"
-status = "gap"
-issue = 10714
-observed = []
+status = "supported"
 expect = ["main.sh:run -> lib.sh:log.info"]
 [case.files]
 "main.sh" = "source lib.sh\nrun() {\n  log.info hi\n}\n"
@@ -429,9 +425,7 @@ id = "CALL-SH-018"
 kind = "call"
 title = "completion function named by complete -F"
 shape = "call:function-argument"
-status = "gap"
-issue = 10714
-observed = []
+status = "supported"
 expect = ["main.sh:<module> -> lib.sh:_comp"]
 [case.files]
 "main.sh" = "source lib.sh\ncomplete -F _comp tool\n"
@@ -453,9 +447,7 @@ id = "CALL-SH-020"
 kind = "call"
 title = "trap handler given as a string"
 shape = "call:trap-string+in-function"
-status = "gap"
-issue = 10714
-observed = []
+status = "supported"
 expect = ["main.sh:run -> lib.sh:help"]
 [case.files]
 "main.sh" = "source lib.sh\nrun() {\n  trap 'help now' INT\n}\n"
@@ -479,8 +471,8 @@ id = "CALL-SH-022"
 kind = "call"
 title = "call behind command"
 shape = "call:wrapped+command+in-function"
-status = "gap"
-issue = 10714
+status = "out-of-contract"
+why = "author error: the Bash Reference Manual says `command` runs the command suppressing the normal shell function lookup, so `command help` never calls the function `help`"
 observed = []
 expect = ["main.sh:run -> lib.sh:help"]
 [case.files]
@@ -625,4 +617,91 @@ run() {
 '''
 "lib.sh" = '''
 help() { echo ok; }
+'''
+
+[[case]]
+id = "CALL-SH-033"
+kind = "call"
+title = "two commands in a double-quoted trap action"
+shape = "call:trap-string+in-function"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:cleanup", "main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = '''
+source lib.sh
+run() {
+  trap "cleanup; help" EXIT
+}
+'''
+"lib.sh" = '''
+cleanup() { echo ok; }
+help() { echo ok; }
+'''
+
+[[case]]
+id = "CALL-SH-034"
+kind = "call"
+title = "function name in a string that is no trap action (decoy: string)"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = '''
+source lib.sh
+run() {
+  trap - INT
+  trap '' TERM
+  echo "trap 'help' INT"
+  # trap 'help' INT
+}
+'''
+"lib.sh" = '''
+help() { echo ok; }
+'''
+
+[[case]]
+id = "CALL-SH-035"
+kind = "call"
+title = "completion function after other complete options"
+shape = "call:function-argument"
+status = "supported"
+expect = ["main.sh:<module> -> lib.sh:_comp"]
+[case.files]
+"main.sh" = '''
+source lib.sh
+complete -o default -F _comp tool
+'''
+"lib.sh" = '''
+_comp() { echo ok; }
+'''
+
+[[case]]
+id = "CALL-SH-036"
+kind = "call"
+title = "completion word list naming a function (decoy: string)"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = '''
+source lib.sh
+complete -W "help" tool
+'''
+"lib.sh" = '''
+help() { echo ok; }
+'''
+
+[[case]]
+id = "CALL-SH-037"
+kind = "call"
+title = "namespaced function calling the command its name ends with"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["lib.sh:log::info -> lib.sh:info"]
+[case.files]
+"lib.sh" = '''
+info() { echo ok; }
+log::info() {
+  info hi
+}
 '''

@@ -846,7 +846,8 @@ def _group(lang: str) -> str:
 # directory. Keyed on the directory rather than on MAIN.agc, which the aperture may exclude (Luminary's has no code).
 _DIRECTORY_PROGRAM_LANGS = frozenset({"agc_assembly"})
 # #9965: languages whose unit names are whole tokens even when they hold `.` or `::`.
-_VERBATIM_NAME_LANGS = frozenset({"agc_assembly"})
+# #11127: a shell `log::info` or `log.info` is one command name, never `info` of `log`.
+_VERBATIM_NAME_LANGS = frozenset({"agc_assembly", "shell"})
 
 
 def _scoped_group(lang: str, path: str) -> str:

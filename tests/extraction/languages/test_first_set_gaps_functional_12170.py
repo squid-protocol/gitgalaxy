@@ -141,6 +141,7 @@ FOUND = [
     ("nim", "scientific", "let y = cos(theta)"),
     ("nim", "state_mutation", "tries = tries + 1"),
     ("nim", "state_mutation", "del(jobs, i)"),
+    ("nim", "state_mutation", "count = total + 1"),  # #11125: Nim declares every name, so a plain `=` is a write
     ("nim", "telemetry", 'logging.error("late")'),
     ("nim", "test", "setup:\n  var db = fresh()"),
     ("nim", "thread_sleeps", "sleep(backoffMs)"),
@@ -197,7 +198,7 @@ LEFT_ALONE = [
     ("nim", "safety", "var o: Option[int]"),
     ("nim", "scientific", "let n = math.floor(x)"),
     ("nim", "short_circuit", "let low = word and 0x0F"),
-    ("nim", "state_mutation", "count = total + 1"),
+    ("nim", "state_mutation", "var\n  count = total + 1"),
     ("nim", "telemetry", "addHandler(newConsoleLogger())"),
 ]
 COLUMN_0 = [

@@ -81,6 +81,29 @@ def test_the_sample_spreads_over_the_operators_and_is_repeatable():
     assert mu.sample(ms, None, 0) == ms
 
 
+def _units(sizes):
+    ops = ("CON", "DEL")
+    return [
+        mu.Mutant(f"{u}{i}", "x.java", i, ops[i % 2], "a", "b", offset=i) for u, n in sizes.items() for i in range(n)
+    ]
+
+
+def test_a_sample_by_code_takes_a_share_of_every_method_and_all_of_a_small_one():
+    sizes = {"a": 200, "b": 31, "c": 5, "d": 1}
+    ms = _units(sizes)
+    picked = mu.sample_by_code(ms, lambda m: m.id[0], 0.1, 5, seed=3)
+    assert {u: sum(m.id[0] == u for m in picked) for u in sizes} == {"a": 20, "b": 5, "c": 5, "d": 1}
+    assert picked == mu.sample_by_code(ms, lambda m: m.id[0], 0.1, 5, seed=3)
+    assert picked != mu.sample_by_code(ms, lambda m: m.id[0], 0.1, 5, seed=4)
+    assert mu.sample_by_code(ms, lambda m: m.id[0], 1, 1, seed=3) == sorted(ms, key=lambda m: (m.file, m.offset, m.op))
+
+
+@pytest.mark.parametrize(("density", "floor"), [(0, 5), (1.1, 5), (0.1, 0)])
+def test_a_sample_by_code_that_would_skip_a_method_is_refused(density, floor):
+    with pytest.raises(ValueError, match="density"):
+        mu.sample_by_code([], str, density, floor, 0)
+
+
 def test_the_runs_that_killed_a_mutant_are_named_for_each_kind():
     batch = {"environments": [{"ok": True}], "faults": [{"name": "dup", "ok": False}, {"name": "eof", "ok": True}]}
     assert mu.killers(batch) == ["dup"]  # only a fault run saw it

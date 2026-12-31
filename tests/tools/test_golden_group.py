@@ -207,7 +207,8 @@ def test_a_member_with_no_record_is_named(tmp_path):
 
 def test_movement_is_written_only_when_asked_for_and_holds_paths_not_values(tmp_path, monkeypatch):
     monkeypatch.delenv(golden_movement.DIR_ENV, raising=False)
-    assert golden_movement.write("g", ["x"]) is None
+    written = golden_movement.write("g", ["x"])
+    assert written is None
     monkeypatch.setenv(golden_movement.DIR_ENV, str(tmp_path))
     old, new = {"files": {"a/b.py": {"loc": 10}}, "gone": 1}, {"files": {"a/b.py": {"loc": 11}}}
     golden_movement.write("g", map(golden_movement.golden_key, golden_diff.deep_compare(old, new)))
@@ -289,3 +290,16 @@ def test_the_members_of_a_merged_group_are_closed_and_their_issues_named(monkeyp
 @pytest.mark.parametrize("change", [{"author": "someone"}, {"head": "2" * 40}, {"merged": None}])
 def test_a_member_that_moved_or_a_group_that_is_not_ours_is_left_alone(monkeypatch, change):
     assert _settle(monkeypatch, **change)[0] == []
+
+
+def test_a_member_whose_group_just_merged_is_not_grouped_again(monkeypatch):
+    member = lambda sha: {"number": 7, "labels": [{"name": sg.OWED}], "head": {"ref": "x", "sha": sha}, "title": "t"}  # noqa: E731
+    monkeypatch.setattr(gg, "merged_groups", lambda api, bots: [({"number": 50}, [("7", "1" * 40)])])
+    monkeypatch.setattr(sg, "trusted_bots", lambda api: set())
+    monkeypatch.setattr(sg, "gather", lambda n, api: pytest.fail("asked again") if landed else {"head_sha": "2" * 40})
+    monkeypatch.setattr(sg, "group_ready", lambda s: "not yet")
+    said = []
+    for landed, sha in ((True, "1" * 40), (False, "2" * 40)):
+        monkeypatch.setattr(gg.pr_check, "paged", lambda *a, sha=sha, **k: [member(sha)])
+        assert gg.plan(lambda path: None, 0.0, said.append) == []
+    assert "on main already" in said[0] and "not yet" in said[1]

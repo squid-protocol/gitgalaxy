@@ -83,10 +83,13 @@ def plan(api: sg.Api, now: float, say: Callable[[str], None] = print) -> list[di
         say(f"group PR #{busy[0]} is open: one group at a time")
         return []
     bots, waiting = sg.trusted_bots(api), []
-    for p in prs:
-        if sg.OWED not in {x["name"] for x in p.get("labels") or []}:
-            continue
+    owed = [p for p in prs if sg.OWED in {x["name"] for x in p.get("labels") or []}]
+    landed = {m for _, members in merged_groups(api, bots) for m in members} if owed else set()
+    for p in owed:
         n = p["number"]
+        if (str(n), p["head"]["sha"]) in landed:
+            say(f"#{n} is on main already: `settle` closes it")
+            continue
         s = sg.gather(n, api)
         if why := sg.group_ready(s):
             say(f"#{n} waits: {why}")
@@ -313,14 +316,21 @@ def tell_failed(members: list[dict[str, Any]], url: str, run: sg.Run) -> None:
 # ------------------------------------------------------------------ settling
 
 
+def merged_groups(api: sg.Api, bots: set[str]) -> list[tuple[dict[str, Any], list[tuple[str, str]]]]:
+    """The recently merged groups, each with the (PR number, head) of its members."""
+    out = []
+    for g in api(f"repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=50"):
+        ours = g["head"]["ref"].startswith(BRANCH) and (g["head"].get("repo") or {}).get("full_name") == REPO
+        if ours and g.get("merged_at") and g["user"]["login"] in bots:
+            out.append((g, MEMBER.findall(g.get("body") or "")))
+    return out
+
+
 def settle(api: sg.Api, run: sg.Run, say: Callable[[str], None] = print) -> int:
     """Close the members of each recently merged group, unless their head moved after the group took them."""
     bots, failed = sg.trusted_bots(api), 0
-    for g in api(f"repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=50"):
-        ours = g["head"]["ref"].startswith(BRANCH) and (g["head"].get("repo") or {}).get("full_name") == REPO
-        if not (ours and g.get("merged_at") and g["user"]["login"] in bots):
-            continue
-        for number, sha in MEMBER.findall(g.get("body") or ""):
+    for g, members in merged_groups(api, bots):
+        for number, sha in members:
             pr = api(f"repos/{REPO}/pulls/{number}")
             if pr["state"] != "open":
                 continue

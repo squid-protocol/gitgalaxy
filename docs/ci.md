@@ -546,7 +546,7 @@ against 0.7 hours for the rest.
 |---|---|---|
 | Owed | the PR | The golden checks stay red and record which snapshot paths moved. `ci-gate` reads "golden owed", so it cannot merge alone |
 | Ready | `shepherd_gh.group_ready` | An approved `shepherd:merge`, and every check green except the golden ones |
-| Group | `golden-group.yml` | Up to 12 PRs. It goes at 3, or 20 minutes after the first was ready. One group at a time |
+| Group | `golden-group.yml` | Up to 12 PRs. It goes at 3, or 20 minutes after the first was ready. One group at a time. promoter-bot starts it while an approved PR waits; an hourly cron is the backup |
 | Bless | the same run | Both crucible legs and the DOOM shards run side by side, with no secrets |
 | Merge | the group's PR | Every normal check runs on it, the golden ones included, then it merges and its members are closed |
 

@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core import clock_card as time_verdicts
-from gitgalaxy.core.fact_channels import AUDIT_SECTIONS, AuditSection
+from gitgalaxy.core.fact_channels import AUDIT_SECTIONS, CHANNELS_BY_NAME, AuditSection
 from gitgalaxy.core.function_population import is_population_function
 from gitgalaxy.metrics import archetype_classifier, archetype_parity
 from gitgalaxy.standards import analysis_lens as config
@@ -771,7 +771,7 @@ class AuditRecorder:
 
         # #11520: Guest / Host / Mixed dispatch-role classification with auditable evidence sites.
         _dr = summary.pop("dispatch_role", None)
-        if isinstance(_dr, dict):
+        if isinstance(_dr, dict) and CHANNELS_BY_NAME["dispatch_role"].validated:  # popped even when hidden
             summary["Dispatch Role (Guest / Host)"] = {
                 "Classification": _dr.get("classification", "guest"),
                 "Runtime Stance": _dr.get("runtime_stance", "passive"),

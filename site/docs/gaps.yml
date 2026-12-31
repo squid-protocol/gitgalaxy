@@ -81,10 +81,8 @@ regex_execution:
 time_date_logic:
   missing:
     abap: "sy-datum, GET TIME"
-    agc_assembly: "TIME1, TIME2 counters"
     apex: "Datetime.now()"
     batch: "%DATE%, %TIME%"
-    easytrieve: "SYSDATE"
     groovy: "LocalDate.now()"
     scheme: "current-seconds"
     tcl: "clock seconds"

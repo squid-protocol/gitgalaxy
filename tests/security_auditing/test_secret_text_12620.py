@@ -22,9 +22,7 @@ QUOTED = "Zx9-Planted-Value-77!"
 def _scan(repo: Path, out: Path) -> tuple[int, str]:
     env = {**os.environ, "PYTHONPATH": str(ROOT), "GITGALAXY_LICENSE_KEY": "COMMUNITY_FREE_TIER"}
     cmd = [sys.executable, "-m", "gitgalaxy.cli", "scan", str(repo), "--offline", "--emit-gpu", "--fail-on-secrets"]
-    done = subprocess.run(
-        [*cmd, "--output", str(out)], capture_output=True, encoding="utf-8", errors="replace", env=env
-    )
+    done = subprocess.run([*cmd, "--output", str(out)], capture_output=True, encoding="utf-8", env=env)
     return done.returncode, done.stdout + done.stderr
 
 

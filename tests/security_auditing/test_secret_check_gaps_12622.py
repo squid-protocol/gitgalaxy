@@ -86,6 +86,6 @@ def test_the_audit_report_names_skipped_folders_without_git(repo, tmp_path_facto
     out = tmp_path_factory.mktemp("out")
     env = {**os.environ, "PYTHONPATH": str(ROOT), "GITGALAXY_LICENSE_KEY": "COMMUNITY_FREE_TIER"}
     cmd = [sys.executable, "-m", "gitgalaxy.cli", "scan", str(repo), "--offline", "--audit-only", "--output", str(out)]
-    subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", env=env, check=True)
+    subprocess.run(cmd, capture_output=True, encoding="utf-8", env=env, check=True)
     report = next(out.glob("*_audit.json")).read_text(encoding="utf-8")
     assert '"vendor/"' in report and '"node_modules/"' in report and "Folder not read" in report

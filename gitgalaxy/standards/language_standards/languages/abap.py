@@ -272,14 +272,15 @@ DEFINITION: dict[str, Any] = {
         # 19. decorators: Decorators / Annotations. CDS and class annotations.
         # auth_middleware (#12593): the AUTHORITY-CHECK statement, CALL TRANSACTION's WITH AUTHORITY-CHECK
         # (WITHOUT AUTHORITY-CHECK skips the check and is not a site), the standard AUTHORITY_CHECK function
-        # modules, RAP's GET PERMISSIONS query and a CDS access-control GRANT SELECT ON.
+        # modules, RAP's GET PERMISSIONS query and a CDS access-control GRANT SELECT ON at a line start (a lookbehind, not
+        # `^`: CodeQL reads a caret in a later alternative as unmatchable).
         "auth_middleware": re.compile(
             r"(?<![\w-])AUTHORITY-CHECK[ \t\n]{1,80}OBJECT\b"
             r"|(?<![\w-])WITH[ \t\n]{1,80}AUTHORITY-CHECK\b"
             r"|(?<![\w-])CALL[ \t]{1,20}FUNCTION[ \t]{1,20}'(?:(?:SUSR_|VIEW_)?AUTHORITY_CHECK\w{0,30}|AUTHORIZATION_CHECK)'"
             r"|(?<![\w-])GET[ \t]{1,20}PERMISSIONS\b"
-            r"|^[ \t]{0,40}GRANT[ \t]{1,20}SELECT[ \t]{1,20}ON\b",
-            re.I | re.M,
+            r"|(?<![^\n])[ \t]{0,40}GRANT[ \t]{1,20}SELECT[ \t]{1,20}ON\b",
+            re.I,
         ),
         "decorators": re.compile(r"@[A-Za-z0-9_.]+(?:\([^)]*\))?", re.I),
         # 20. generics: Generics / Type Parameters. Generic data references and field symbols.

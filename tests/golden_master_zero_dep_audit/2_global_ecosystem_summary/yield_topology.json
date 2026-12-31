@@ -35,9 +35,9 @@
       "total_functions": 61874,
       "work_budget_exhausted": false,
       "yield_free_ambiguous_regions": 6688,
-      "yield_free_clean_regions": 27584,
+      "yield_free_clean_regions": 27583,
       "yield_free_functions": 47184,
-      "yield_free_region_count": 34272
+      "yield_free_region_count": 34271
     },
     "Critical-Section Hazards": [
       {

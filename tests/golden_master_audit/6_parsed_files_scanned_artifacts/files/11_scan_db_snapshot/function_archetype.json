@@ -34702,7 +34702,7 @@
         "append_rows!@338": "Compute Cores",
         "do_append!@330": "Annotated / Decorated Methods",
         "fill_row!@105": "Defensive Guards",
-        "isthreadsafe@214": "Compute Cores",
+        "isthreadsafe@214": "Many-Argument Workhorses",
         "isthreadsafe@240": "State Mutators",
         "isthreadsafe@242": "State Mutators"
       },

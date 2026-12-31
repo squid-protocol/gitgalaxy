@@ -1,5 +1,5 @@
 {
- "commit": "30d291d42",
+ "commit": "b59d99e4f",
  "components": {
   "capabilities": {
    "groups": [
@@ -986,7 +986,7 @@
      "sampled": 8192,
      "sampled_pct": 17.4,
      "survived": 4631,
-     "unreachable": 878
+     "unreachable": 879
     },
     "cics-genapp": {
      "caught": 2640,
@@ -1091,7 +1091,7 @@
     "sampled": 42934,
     "sampled_pct": 27.7,
     "survived": 22527,
-    "unreachable": 2074
+    "unreachable": 2075
    }
   },
   "mutation": {
@@ -1407,7 +1407,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-31T08:02:23Z",
+  "as_of": "2026-12-31T09:04:59Z",
   "core": {
    "closed": 315,
    "open": 58,

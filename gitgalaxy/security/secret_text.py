@@ -72,7 +72,7 @@ def has_url_password(values: Iterable[str]) -> bool:
     for value in values:
         for match in _USERINFO.finditer(value):
             user, _, password = match["info"].partition(":")
-            if password == "x-oauth-basic":  # GitHub's fixed filler: the token is in front of it
+            if password == "x-oauth-basic":  # noqa: S105 -- GitHub's fixed filler: the token is in front of it
                 password = user
             if password and not _PLACEHOLDER.fullmatch(password):
                 return True

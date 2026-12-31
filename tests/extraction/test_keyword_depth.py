@@ -110,7 +110,7 @@ _IO_FORMS = [
     ("hlasm", 0, "FIND     DS    CL8"),
     ("rexx", 1, "call lineout outpath, outrec"),
     ("rexx", 1, "ADDRESS TSO \"PRINTDS DATASET('A.B')\""),
-    ("rexx", 1, "ADDRESS ISPEXEC \"LMDLIST LISTID(&ID)\""),
+    ("rexx", 1, 'ADDRESS ISPEXEC "LMDLIST LISTID(&ID)"'),
     ("rexx", 0, "call import_totals x"),
     ("clist", 1, "LISTCAT ENTRIES('A.B') ALL"),
     ("clist", 1, "REPRO INFILE(IN1) OUTFILE(OUT1)"),

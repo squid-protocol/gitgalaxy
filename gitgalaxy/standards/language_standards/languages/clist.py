@@ -148,8 +148,7 @@ DEFINITION: dict[str, Any] = {
         # print to the terminal: debug_prints' alone (ruling 2026-12-27). CLOSFILE is cleanup's (ruling 2026-12-11).
         # #12170: the dataset rename, the catalog queries and the ISPF library-member and table-file services.
         "io": re.compile(
-            _STMT_START
-            + r"(?:READDVAL|READ|OPENFILE|GETFILE|PUTFILE|RENAME|LISTDSI"
+            _STMT_START + r"(?:READDVAL|READ|OPENFILE|GETFILE|PUTFILE|RENAME|LISTDSI"
             # The TSO commands that move or list data sets (IDCAMS, z/OS UNIX copy and TRANSMIT / RECEIVE).
             r"|LISTCAT|LISTC|LISTDS|PRINTDS|OPUTX?|OGETX?|OCOPY|TRANSMIT|XMIT|RECEIVE|REPRO|EXPORT|IMPORT)"
             + _R

@@ -1,0 +1,11 @@
+{
+  "cases": {
+    "genapp-lgacvs01": {
+      "case": "76becfa5cbdf1f90",
+      "java": "4a0be6bdf6cf3db9",
+      "shared": [],
+      "result": "PROVED (9 scenarios through runTask; 9 through the facade, 9 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

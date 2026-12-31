@@ -204,6 +204,8 @@ CONVERSION_CALLS = [
     "var c = char.ConvertFromUtf32(n);",
     "var xs = nodes.Cast<SyntaxNode>();",
     "var xs = nodes?.Cast<(int, int)>().ToList();",
+    # ruling 2026-12-28 (#12170, PR #12413): value-to-text is a conversion call
+    "var t = x.ToString();",
 ]
 
 
@@ -211,7 +213,6 @@ CONVERSION_CALLS = [
     "src",
     [
         "public static int Parse(string s) => 0;",
-        "var t = x.ToString();",
         "var d = doc.Parse(s);",
         "var t = CSharpSyntaxTree.ParseText(s);",
         "var n = my.Convert.ToInt32(s);",

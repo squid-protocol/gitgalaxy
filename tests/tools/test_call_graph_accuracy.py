@@ -373,7 +373,7 @@ def test_haskell_constructor_patterns_are_not_calls_but_constructor_applications
     assert got["isPara"] == set()
     assert got["run"] == {"fail", "keep", "Box"}
     assert got["lam"] == {"mk"}
-    assert got["dobind"] == {"return", "Some"}
+    assert got["dobind"] == {"m", "return", "Some"}  # #11127: `<- m` runs the action `m`
 
 
 def test_objective_c_messages_and_c_calls():

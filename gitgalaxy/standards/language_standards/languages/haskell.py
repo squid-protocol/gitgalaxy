@@ -68,7 +68,9 @@ def _hs_backtick_ops(text: str) -> str:
 # #11127: a `do` statement that is one name runs that action (`act`, `r <- act`), so it gets a `0` argument to be
 # read as a head. The column of a block's first statement is its layout: only a line there starts a statement.
 _HS_DO_WORD = re.compile("(?<![" + ID_CONTINUE + "'.])m?do(?![" + ID_CONTINUE + "'])")
+# Anchored, and matched against the line cut at the statement column, so it has one possible start.
 _HS_DO_ACTION = re.compile(
+    r"\A"
     # the binder of `pat <- act` may be a record pattern, whose braces hold `=`
     '(?:(?:[^\n=<>|"{}]|\\{[^\n{}]{0,120}\\}){0,80}?<-[ \t]{0,20})?(?:['
     + CAPITAL
@@ -84,6 +86,13 @@ def _hs_do_actions(text: str) -> str:
     if "do" not in text:
         return text
     lines = text.split("\n")
+    below = 0  # indent of the next line of code: a deeper one carries the statement on (`foo` / `>>= bar`)
+    indents = [0] * len(lines)
+    for at in range(len(lines) - 1, -1, -1):
+        indents[at] = below
+        code = lines[at].lstrip(" \t")
+        if code.strip() and not code.startswith("--"):
+            below = len(lines[at]) - len(code)
     blocks: list[int] = []  # the statement column of each open `do` block
     opening = -1  # indent of a line that ends in `do`: its block starts on the next, deeper line
     for at, line in enumerate(lines):
@@ -103,8 +112,11 @@ def _hs_do_actions(text: str) -> str:
                 blocks.append(start)
             elif not rest.strip():
                 opening = indent
-        if start >= 0 and (m := _HS_DO_ACTION.match(line, start)) and m.group("name") not in _HS_NOT_ATOM:
-            lines[at] = line[: m.end("name")] + " 0" + line[m.end("name") :]
+        if start < 0 or indents[at] > start or (m := _HS_DO_ACTION.match(line[start:])) is None:
+            continue
+        if m.group("name") not in _HS_NOT_ATOM:
+            end = start + m.end("name")
+            lines[at] = line[:end] + " 0" + line[end:]
     return "\n".join(lines)
 
 

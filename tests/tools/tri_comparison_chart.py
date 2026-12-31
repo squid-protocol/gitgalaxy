@@ -719,7 +719,7 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
         + "css/html class panels are out of scope by design (selectors, not OOP classes).",
         "`*` marks EVERY tool's label in a cell with any unvalidated disagreement, not just GitGalaxy's -- not a "
         + "verdict either way. A white tool label = the highest score on a RANKED, UN-disputed panel, or the only tool "
-        + "there with every find verified (none on a tie or a disputed cell).",
+        + "there with its finds confirmed by inspection (none on a tie or a disputed cell).",
         "Color is the precision score. Gray = no score: a found count, or a language only GitGalaxy reads, where no "
         + "other tool could confirm its finds.",
         "See docs/self_scan/how_to_investigate_a_discrepancy.md for what `*` is asking for. Every number describes "
@@ -928,9 +928,8 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
     )
     parts.append(
         f'<text class="summary-title" x="{left_margin}" y="{summary_top + 4}">'
-        f"Summary -- best tool per (language, metric), ranked panels only "
-        f"(Func/Class Precision), {total_votes} real comparisons "
-        f"(1-bar groups and empty panels don't count)</text>"
+        f"Summary -- best tool per language on the two precision panels, "
+        f"{total_votes} real comparisons</text>"
     )
     stat_y = summary_top + 26
     sx = left_margin

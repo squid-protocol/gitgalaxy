@@ -200,6 +200,7 @@
 /mid.h	tests/core_engine
 /missing.json	tests/security_auditing
 /mock_keys	tests/security_auditing
+/muninn.yml	tests/tools/test_check_muninn_log.py
 /native.c	tests/core_engine
 /new.py	tests/core_engine
 /openapi.json	tests/security_auditing

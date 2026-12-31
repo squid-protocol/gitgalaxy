@@ -24,6 +24,7 @@
 /*.jcl	tests/cobol_mainframe
 /*.json	tests/test_golden_store.py,tests/tools/test_gap_prevalence.py
 /*.out	tests/tools/porting_loop.py
+/*.prc	tests/cobol_mainframe
 /.bms-scratch	tests/tools/cics_crucible_det.py
 /.coverage	tests/tools/coverage_map.py
 /.crucible_venvs	tests/tools/crucible_check.py
@@ -281,6 +282,7 @@ AUTHORS.md	tests/extraction
 B.md	tests/core_engine
 BROKEN_LINK.md	tests/core_engine
 C18.md	tests/cobol_mainframe
+CHANGELOG.md	tests/tools/golden_group.py,tests/tools/test_golden_group.py
 CONTRIBUTING.md	gitgalaxy,tests/tools/test_cli_contract.py,tests/tools/test_python_floor_targets.py,tests/tools/test_readme_hand_counts.py,tests/tools/update_golden_master.py
 DESIGN.md	gitgalaxy
 EUROBAT_port_ticket.md	tests/cobol_mainframe

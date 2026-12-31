@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `e2e308b19` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `36d453f91` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -151,7 +151,7 @@ z/OS: 0 of 239 rules measured. Register of named limits: 188 entries, 75 refuse 
 | Translator | 156 programs translated whole | 158 burned programs | docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch) |
 | CICS commands | 60 modelled on both runtimes | 68 commands a burned program uses (7 unlisted or unparsed forms, counted as not modelled) | docs/language_status/cics_spec_status.json (cics_spec_status.py) |
 | COBOL runtime rules | 107 MATCHED, 29 DIFFERS, 89 ASSUMED, 14 REFUSED; 0 measured on z/OS | 239 rules | docs/language_status/cobolrt_rules.json |
-| Mutation, hand ports (not the translator) | 3564 killed = 86.8% adjusted (68.1% raw) | 4105 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
+| Mutation, hand ports (not the translator) | 3558 killed = 86.8% adjusted (68.0% raw) | 4099 adjusted, 5230 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 132 programs, 315 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
 | Estate crucible | 174 of 176 horrors pass | pinned at `v0.12.0` | tests/estate_crucible/baseline.json |
 
@@ -174,7 +174,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-30T23:38:57Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-31T00:19:53Z.
 
 - `scope:core`: 62 open, 310 closed.
 - Milestone 28: 0 open, 57 closed.
@@ -188,4 +188,4 @@ Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and
 - `scope:frontier`: 19 found in the last 7 days, 267 in total (80 open, 187 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
 - `scope:sweep`: 16 open, 140 closed.
-- `scope:infra`: 41 open, 596 closed.
+- `scope:infra`: 40 open, 597 closed.

@@ -54,6 +54,23 @@ Existing targets to copy from: `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), 
 8. **Commit and push** the branch; land it through a PR into main (owner's call on timing). Update epic #10900
    and `docs/java_like/README.md` when a target changes the picture.
 
+## A whole estate
+
+How the 26 CardDemo programs were done (2026-12-30, `docs/java_like/carddemo.md`). One program at a time repeats the same
+plumbing in every target.
+
+1. **Shared classes first.** Pick the smallest screen and the smallest batch job as pilots. Put what every program has in
+   common (session, screen, files, how a step stops) in `tests/java_targets/<estate>-online/port` and `<estate>-batch/port`,
+   and prove the pilots with `prove --shared DIR`. No pilot passes, no fan-out.
+2. **Brief every case serially** (`java_cleanup.py brief`): the briefs share one glossary.
+3. **Group programs that look alike** and give each group to one helper, with the pilots as the example. A helper only adds to
+   the shared classes and re-proves a pilot afterwards.
+4. **Hard rules for every helper:** never edit a case, the harness or the runtime; no special case for a scenario; keep the
+   COBOL's defects and list them; write from the COBOL, never from another company's port.
+5. **Re-prove every case yourself on the final shared classes**, siblings (`-generated`, `-linked`) included. A helper's proof
+   is out of date as soon as a shared class changes.
+6. **Before the push:** `tests/cobol_mainframe/test_cobolrt_api.py`, and state what no scenario covers.
+
 ## Gotchas
 - A first proof failure is usually a byte-exact quirk the det port gets for free (binary truncation into a small
   field, a carried FD value, an overwritten message). Read the differing scenario before changing the design.

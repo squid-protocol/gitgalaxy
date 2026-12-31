@@ -349,6 +349,9 @@ def _expand_call(
                     None  # #10086: SYSOUT replaces the procedure DD's DSN (they are exclusive); a SYSOUT DD names none
                 )
                 continue
+            if ("PATH" in dk or "SUBSYS" in dk) and not (dk.get("DSN") or dk.get("DSNAME")):
+                dds[ddn] = None  # #10086: PATH= / SUBSYS= take the data set's place, which is then not bound
+                continue
             if ("SYSOUT" in dk or "*" in dk) and (dds.get(ddn) or dk.get("DSN") or dk.get("DSNAME")):
                 raise JclProcRefused(
                     "a * / DATA override of a DD that names a DSN (or a SYSOUT that names one) is not answered"
@@ -452,11 +455,14 @@ def _merge_override(
     DCB). True when `r` was handled (the caller does not append it again)."""
     ps = call_steps[r["step_name"]]
     owner = ps["in_proc"]
+    replaces = r["kind"] == "UNCARRIED" and r.get("name") is not None  # #10086: a PATH= / SUBSYS= override
+    # #10086: DSN, SYSOUT, PATH and SUBSYS also take the place of a procedure DUMMY or SYSOUT
+    kinds = ("DD", "DUMMY", "SYSOUT") if replaces or r["kind"] in ("DD", "SYSOUT") else ("DD",)
     at = next(
         (
             i
             for i, d in enumerate(out)
-            if d["kind"] == "DD"
+            if d["kind"] in kinds
             and d["in_proc"] == owner
             and d["step_name"] == ps["step_name"]
             and d["dd_name"] == r["dd_name"]
@@ -464,7 +470,7 @@ def _merge_override(
         None,
     )
     target = out[at] if at is not None else None
-    if r["kind"] not in ("DD", "DD_DISP", "DUMMY", "SYSOUT"):
+    if r["kind"] not in ("DD", "DD_DISP", "DUMMY", "SYSOUT") and not replaces:
         return False  # TEMP / INSTREAM overrides are kept as rows, as before
     if r["kind"] == "DD_DISP" and target is None:
         return False
@@ -472,17 +478,27 @@ def _merge_override(
         raise JclProcRefused(
             f"{r['step_name']}.{r['dd_name']}: a GDG DD override on a procedure called more than once is not answered"
         )
-    if r["kind"] == "SYSOUT":
+    # #10086: `SYSOUT=` with no value and PATH=/dev/null leave a procedure DUMMY in effect (JCL Reference, DD DUMMY)
+    if r.get("name") in ("NULLSYSOUT", "NULLPATH") and target is not None and target["kind"] == "DUMMY":
+        return True
+    moved = dict(r, step_name=ps["step_name"], in_proc=owner)
+    if r["kind"] == "SYSOUT" or replaces:
         if target is not None and target.get("generation") is not None:
             out[at] = dict(target, sysout_over=True)  # type: ignore[index]
+        elif target is not None and (replaces or target["kind"] != "DD"):
+            out[at] = moved  # type: ignore[index]
         elif target is not None:
             del out[at]  # type: ignore[arg-type]  # #10086: SYSOUT replaces the data set (exclusive with DSN)
+        elif replaces:
+            out.append(moved)
         return True
     if r["kind"] == "DUMMY":
         if target is not None:
             del out[at]  # type: ignore[arg-type]
         return True
-    new = dict(target) if target is not None else dict(r, step_name=ps["step_name"], in_proc=owner)
+    if target is not None and target["kind"] != "DD":
+        target = None  # #10086: a DSN replaces a DUMMY or SYSOUT whole
+    new = dict(target) if target is not None else moved
     if r["kind"] == "DD":
         new.update(dsn=r["dsn"], generation=r["generation"])
     if r["kind"] == "DD_DISP" or r.get("disp_coded"):
@@ -542,7 +558,9 @@ def expand_flow_rows(
                 if r["step_name"] in call_steps:
                     over_step = r["step_name"]
                 elif (
-                    r["step_name"] == caller and r.get("dd_name") and r["kind"] in ("DD", "DD_DISP", "DUMMY", "SYSOUT")
+                    r["step_name"] == caller
+                    and r.get("dd_name")
+                    and (r["kind"] in ("DD", "DD_DISP", "DUMMY", "SYSOUT") or (r["kind"] == "UNCARRIED" and r["name"]))
                 ):
                     r = dict(r, step_name=over_step)
             if not r["in_proc"] and r["step_name"] in call_steps and _merge_override(r, call_steps, out, calls_of):

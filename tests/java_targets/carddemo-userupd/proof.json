@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-userupd": {
       "case": "f64e95bd8cc187fd",
-      "java": "2c466c50de05190e",
+      "java": "88b10343f25ee9b4",
       "shared": [
         "carddemo-online"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-userupd-generated": {
       "case": "220ac016d3718d4f",
-      "java": "2c466c50de05190e",
+      "java": "88b10343f25ee9b4",
       "shared": [
         "carddemo-online"
       ],
@@ -20,7 +20,7 @@
     },
     "carddemo-userupd-linked": {
       "case": "324f3ceffa4683e7",
-      "java": "2c466c50de05190e",
+      "java": "88b10343f25ee9b4",
       "shared": [
         "carddemo-online"
       ],

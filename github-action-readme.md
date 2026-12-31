@@ -13,9 +13,11 @@ For a deep dive into the methodology, see [The blAST Paradigm](docs/wiki/01-03-t
 
 ## The "Golden Path" (Recommended Pipeline)
 
-For standard PR gating, use the **3-job sentinel pipeline**: `vault-sentinel`, `xray-inspector`, and `import-policy-gate` run in parallel and are designed to fail the build (the gate cannot yet: see below).
+For standard PR gating, use the **3-job sentinel pipeline**: `check secrets`, `check binaries` and `check imports` run in parallel and can fail the build.
 
-> **The gate job checks nothing at the template's current pin.** The pinned action installs v2.11.0, where the command is named `supply-chain-firewall` (the templates pass that name; `import-policy-gate` is not in a release yet). That version's standalone CLI always passes, even on a blacklisted import ([#8428](https://github.com/squid-protocol/gitgalaxy/issues/8428), fixed after v2.11.0). A green `import-policy-gate` job is not a passed check.
+> **The import gate blocks no import until you list some.** Add `BLACKLISTED_IMPORTS` under `galaxyscope:` in `.galaxyscope.yaml`, and pass `args: '--config .galaxyscope.yaml'`. It also fails on a file whose `secrets_risk` is 50 or more.
+
+> **Moving from an older pin?** The Action installs v2.14.2. Older pins installed v2.11.0, which could write secrets from your code into its reports, and whose import gate never failed a build ([#8428](https://github.com/squid-protocol/gitgalaxy/issues/8428)). A build that passed may now fail. The older command names, such as `vault-sentinel`, still work.
 
 Rather than pasting the workflow here (which is exactly how our version pins drifted out of sync last time), use the maintained template directly:
 
@@ -40,9 +42,9 @@ If you also want GitGalaxy to keep an LLM-readable architecture brief up to date
           fetch-depth: 0 # Required to calculate historical Volatility/Churn
 
       - name: Generate GalaxyScope LLM Brief
-        uses: squid-protocol/gitgalaxy@f674bfffe73180187bc5a3f18b5fd3f2652b1557 # main 2026-10-24, as the template
+        uses: squid-protocol/gitgalaxy@6149bc5d3018b62004a5f8d89359ca315fe0e169 # as the template
         with:
-          tool: 'galaxyscope'
+          tool: 'scan'
           target: '.'
           args: '--llm-only'
           full_precision: 'true'
@@ -69,21 +71,21 @@ This is genuinely optional, and separate for a reason: it's the only job in this
 The `tool` input determines which GitGalaxy program executes. Choose the right tool for your specific pipeline stage:
 
 ### 1. The Orchestrator (Reporting & Observability)
-* **[`galaxyscope`](docs/wiki/01-02-galaxyscope-cli-reference.md)** (alias: `blast`): The core mapping engine. It calculates the 13 per-file structural vectors ([reference](docs/vectors.md)) and generates outputs (LLM Markdown Briefs, GPU Payloads, SQLite DBs, SARIF, and CycloneDX SBOM via `--sarif-only`/`--sbom-only`). *Reports only by default: it fails the pipeline only when you pass a gate (`--fail-on-secrets`, `--max-systemic-threat`), on full and `--incremental` scans alike.* `--fail-on-secrets` fails on a detected secret, not on every secret: files the scan excludes and unsupported file types are never read ([known blind spots](docs/known_blind_spots.md)). There is no ML threat classification: the classifier and `--fail-on-malware` were removed.
+* **[`scan`](docs/wiki/01-02-galaxyscope-cli-reference.md)**: The core mapping engine. It calculates the 13 per-file structural vectors ([reference](docs/vectors.md)) and generates outputs (LLM Markdown Briefs, GPU Payloads, SQLite DBs, SARIF, and CycloneDX SBOM via `--sarif-only`/`--sbom-only`). *Reports only by default: it fails the pipeline only when you pass a gate (`--fail-on-secrets`, `--max-systemic-threat`), on full and `--incremental` scans alike.* `--fail-on-secrets` fails on a detected secret, not on every secret: files the scan excludes and unsupported file types are never read ([known blind spots](docs/known_blind_spots.md)). There is no ML threat classification: the classifier and `--fail-on-malware` were removed.
 
 ### 2. The Sentinels (Build-Breaking Gates)
 *These tools are designed to `sys.exit(1)` and break the build instantly if a threat is detected.*
-* **[`vault-sentinel`](docs/wiki/04-04-vault-sentinel.md)**: High-speed secrets scanner. Drops the hammer on hardcoded API keys, exposed `.env` variables, and cryptographic vault leaks.
-* **[`xray-inspector`](docs/wiki/04-05-binary-anomaly-detector.md)**: Binary and Obfuscation scanner. Hunts for high-entropy encrypted payloads, sub-atomic XOR loops, and hidden executables disguised via magic byte mismatches (e.g., malware hidden in a `.png`).
-* **[`import-policy-gate`](docs/wiki/04-03-import-policy-gate.md)**: Import and secrets gate. It checks imports against a blacklist (audit mode; `BLACKLISTED_IMPORTS` ships empty) or an allowlist (strict mode), and flags files whose `secrets_risk` is 50 or more. It does not look for steganography or tainted I/O. The CLI built from current source, which `tool: import-policy-gate` runs with `version: local`, exits 1 on a counted threat (no release does yet, see the note above); inside a plain `galaxyscope` scan the result is recorded but does not fail the scan. Its [remaining gaps](gitgalaxy/tools/supply_chain_security/README.md) are listed with the tool.
+* **[`check secrets`](docs/wiki/04-04-vault-sentinel.md)**: High-speed secrets scanner. Drops the hammer on hardcoded API keys, exposed `.env` variables, and cryptographic vault leaks.
+* **[`check binaries`](docs/wiki/04-05-binary-anomaly-detector.md)**: Binary and Obfuscation scanner. Hunts for high-entropy encrypted payloads, sub-atomic XOR loops, and hidden executables disguised via magic byte mismatches (e.g., malware hidden in a `.png`).
+* **[`check imports`](docs/wiki/04-03-import-policy-gate.md)**: Import and secrets gate. It checks imports against a blacklist (audit mode; `BLACKLISTED_IMPORTS` ships empty) or an allowlist (strict mode), and flags files whose `secrets_risk` is 50 or more. It does not look for steganography or tainted I/O. It exits 1 on a counted threat; inside a plain `scan` the result is recorded but does not fail the scan. Its [remaining gaps](gitgalaxy/tools/supply_chain_security/README.md) are listed with the tool.
 
 ### 3. AI Agent Guardrails
-These are not separate `tool` values. They run inside `galaxyscope` as its Phase 5, off by default: pass `args: '--ai-guardrails'` ([AI AppSec sensor](docs/wiki/02-17-ai-appsec-sensor.md), [dev-agent firewall](docs/wiki/02-18-dev-agent-firewall.md)). The prompt-injection and agentic-RCE detectors these once described were removed (#1020, #1102).
+These are not separate `tool` values. They run inside `scan` as its Phase 5, off by default: pass `args: '--ai-guardrails'` ([AI AppSec sensor](docs/wiki/02-17-ai-appsec-sensor.md), [dev-agent firewall](docs/wiki/02-18-dev-agent-firewall.md)). The prompt-injection and agentic-RCE detectors these once described were removed (#1020, #1102).
 
 ### 4. Specialized Hunters & Artifacts (Targeted Audits)
-* **[`api-network-map`](docs/wiki/04-01-full-api-network-map.md)**: Compares physical source-code routing against official OpenAPI/Swagger specs to hunt down undocumented **Shadow APIs** (Security Risks) and **Ghost APIs** (Audit Bloat).
-* **[`pii-leak-hunter`](docs/wiki/04-06-pii-leak-hunter.md)**: A high-velocity streaming binary scanner for massive, single files. Scrubs database dumps or raw production logs for exposed VISA, Mastercard, SSN, and AWS keys, generating a safely masked evidence log.
-* **[`log-scanner`](docs/wiki/04-07-log-scanner.md)** *(in the pinned v2.11.0 release, use `terabyte-log-scanner`, which stays as a deprecated alias for one release)*: Streams large server or mainframe logs in bounded memory and matches them against a list of program names from a static scan, to confirm whether code flagged as dead actually runs.
+* **[`check apis`](docs/wiki/04-01-full-api-network-map.md)**: Compares physical source-code routing against official OpenAPI/Swagger specs to hunt down undocumented **Shadow APIs** (Security Risks) and **Ghost APIs** (Audit Bloat).
+* **[`logs pii`](docs/wiki/04-06-pii-leak-hunter.md)**: A high-velocity streaming binary scanner for massive, single files. Scrubs database dumps or raw production logs for exposed VISA, Mastercard, SSN, and AWS keys, generating a safely masked evidence log.
+* **[`logs search`](docs/wiki/04-07-log-scanner.md)**: Streams large server or mainframe logs in bounded memory and matches them against a list of program names from a static scan, to confirm whether code flagged as dead actually runs.
 
 ---
 
@@ -93,7 +95,7 @@ Configure the GitGalaxy action via the `with` block in your workflow step.
 
 | Input | Required | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `tool` | Yes | `galaxyscope` | The specific executable to run (see Tool Directory above). |
+| `tool` | Yes | `scan` | The `gitgalaxy` command to run (see Tool Directory above). |
 | `target` | Yes | `.` | The directory or specific file path to scan. |
 | `args` | No | `""` | Additional CLI arguments passed directly to the tool. |
 | `version` | No | `latest` | `latest` installs the hash-pinned release the action ships with (`templates/requirements/`, `--require-hashes`). An explicit version (see [GitHub Releases](https://github.com/squid-protocol/gitgalaxy/releases)) is exact-pinned but not hash-verified, and a release older than the `full` extra silently runs in Zero-Dependency Mode even with `full_precision: 'true'`. |
@@ -110,16 +112,16 @@ When passing arguments via `args`, the `--paranoid` flag raises the sensitivity 
 
 ## Advanced Integration Examples
 
-The snippets below pin the action to the same commit as [`templates/github/gitgalaxy-pipeline.yml`](templates/github/gitgalaxy-pipeline.yml); when that template's pin moves, use its new SHA here too. No release tag ships the hash-pinned lockfiles yet (see the template's header note).
+The snippets below pin the action to the same commit as [`templates/github/gitgalaxy-pipeline.yml`](templates/github/gitgalaxy-pipeline.yml); when that template's pin moves, use its new SHA here too.
 
 ### CycloneDX SBOM Generation
-Generate a physical-verified CycloneDX SBOM to attach to a release. SBOM generation is native to `galaxyscope` — see the [SBOM generator reference](docs/wiki/04-02-sbom-generator.md).
+Generate a physical-verified CycloneDX SBOM to attach to a release. SBOM generation is native to `scan` — see the [SBOM generator reference](docs/wiki/04-02-sbom-generator.md).
 
 ```yaml
       - name: Generate Physical SBOM
-        uses: squid-protocol/gitgalaxy@f674bfffe73180187bc5a3f18b5fd3f2652b1557 # main 2026-10-24, as the template
+        uses: squid-protocol/gitgalaxy@6149bc5d3018b62004a5f8d89359ca315fe0e169 # as the template
         with:
-          tool: 'galaxyscope'
+          tool: 'scan'
           target: '.'
           args: '--sbom-only'
 
@@ -135,9 +137,9 @@ Run the AI guardrails (Phase 5) as part of the scan, for a repository with an AI
 
 ```yaml
       - name: AI Guardrail Audit
-        uses: squid-protocol/gitgalaxy@f674bfffe73180187bc5a3f18b5fd3f2652b1557 # main 2026-10-24, as the template
+        uses: squid-protocol/gitgalaxy@6149bc5d3018b62004a5f8d89359ca315fe0e169 # as the template
         with:
-          tool: 'galaxyscope'
+          tool: 'scan'
           target: '.'
           args: '--ai-guardrails'
 ```
@@ -147,9 +149,9 @@ Automatically audit Pull Requests to ensure developers aren't silently exposing 
 
 ```yaml
       - name: Shadow API Audit
-        uses: squid-protocol/gitgalaxy@f674bfffe73180187bc5a3f18b5fd3f2652b1557 # main 2026-10-24, as the template
+        uses: squid-protocol/gitgalaxy@6149bc5d3018b62004a5f8d89359ca315fe0e169 # as the template
         with:
-          tool: 'api-network-map'
+          tool: 'check apis'
           target: '.'
           # Optional: Point directly to a swagger file, or use --merge-all for monorepos
           args: '--swagger ./docs/openapi.yaml'

@@ -8,7 +8,8 @@ you touch one. The root README was rebuilt on 2026-12-06 after a seven-reviewer 
 revised on 2026-12-24.
 
 The root README uses neutral engineering language, without "I" or "we". The one exception is the BLAST origin sentence,
-which is the owner's own (owner, 2026-12-31).
+which is the owner's own (owner, 2026-12-31). Keep that
+paragraph to its one point, that meaning can be inferred without a build. Do not explain how BLAST works.
 
 The tone bar is the README's own "How it is validated" section. It states a limit before a reader has to find it,
 and every claim links to something a reader can inspect (a ledger, a baseline file, a corpus).
@@ -45,17 +46,17 @@ closing morals, dates as YYYY-MM-DD.
   records an evidence level. Do not write that a program is "proven": the reference run is GnuCOBOL, not z/OS
   (`.claude/rules/mainframe-evidence-policy.md`).
 - **The license is stated before the install.** The first paragraph says the tool is free for noncommercial use.
-  The Quickstart shows the free-tier key line and says what happens without a key.
+  The Quickstart says that no key is needed, gives the 30-day company evaluation, and says what a commercial key does.
 - **Language counts.** Use the registry's two numbers (read down to the function, and recognized). A test pins both.
   If another count appears (the 73 code languages with signal contracts), say what it counts.
 
 ## Section order
 
-1. **Hero**: name, a headline that states language breadth and current speed (owner, 2026-12-07; the language
-   count is test-pinned to the registry and the speed is the latest batch average in the first tile), a
-   one-line statement of the problem it solves, a three-sentence description that ends with the license, three stat tiles (average scan
+1. **Hero**: name, a headline that states the problem it solves (owner, 2026-12-31), a bold line with language breadth
+   and current speed (the language count is test-pinned to the registry and the speed is the latest batch average in the
+   first tile), a short description that ends with the license and the free 30-day company evaluation, three stat tiles (average scan
    rate, languages, install dependencies), the nav row.
-2. **Quickstart**: install, the free-tier key, `gitgalaxy scan`, `--llm-only`, the Python floor, a short excerpt of a
+2. **Quickstart**: install, `gitgalaxy scan`, `--llm-only`, the Python floor, a short excerpt of a
    published brief with its link, the other modes.
 3. **How it works** (owner, 2026-12-24: the call graph film goes front and center): the one-function film, then the
    call graph film with one paragraph on what each layer is checked against (the figures are in the validation
@@ -78,7 +79,8 @@ closing morals, dates as YYYY-MM-DD.
    does not claim.
 9. **Every size, in seconds**: the chart, the batch average and one labeled single run. Refresh the tile, the text and the log link together when a new batch is published.
 10. **What GitGalaxy is, and isn't**: two paragraphs and the tool table.
-11. **CICS to Java, built on the scanner**: a short pointer, the progress chart, and a collapsed "how a port is made
+11. **CICS to Java, built on the scanner**: a short pointer, the progress chart, the CardDemo blog series as the
+   worked example (owner, 2026-12-31), and a collapsed "how a port is made
    and checked" with its limit.
 12. **Privacy and deployment**: a paragraph. Collapsed: the offline guarantee, command by command.
 13. **Installation**: the three install lines and CI templates. Collapsed: zero-dependency mode.

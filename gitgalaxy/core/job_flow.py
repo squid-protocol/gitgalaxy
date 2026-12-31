@@ -46,6 +46,9 @@
 #     jobs are candidates, not a schedule.
 #   - Only DDs that name a DSN are DD rows. A `SYSOUT=` DD is a SYSOUT row (step_name, dd_name, in_proc, line, and
 #     `sysout`, the class, when coded); a DD DUMMY / DSN=NULLFILE is a DUMMY row (#7065). Neither has a dsn.
+#     A call override that codes PATH= or SUBSYS= and names no DSN (#10086) is an UNCARRIED row with `name` "PATH",
+#     "NULLPATH" (PATH=/dev/null) or "SUBSYS": it replaces the procedure's DD. NULLPATH, and a call override's bare
+#     `SYSOUT=` (a SYSOUT row named "NULLSYSOUT"), leave a procedure DUMMY in place.
 #     In-stream `*` DDs are not DD rows.
 #     #4891: in a concatenation where some member is a DD / DUMMY / SYSOUT / TEMP row, each member that is none of
 #     those (`DD *` / `DD DATA`, PATH=, SUBSYS=, any other form naming no dataset) is also an UNCARRIED row
@@ -559,7 +562,7 @@ def _mark_uncarried(rows: list[dict[str, Any]], concats: list[list[dict[str, Any
     """#4891: `rows` plus an UNCARRIED row, in line order, for each member of a concatenation that has no row naming
     what it binds (#10086: a concatenation of such members alone is marked too, not only one mixed with a dataset).
     A DD_DISP row is a procedure override, not such a member."""
-    carried = {r["line"] for r in rows if r["kind"] in ("DD", "DUMMY", "SYSOUT", "TEMP")}
+    carried = {r["line"] for r in rows if r["kind"] in ("DD", "DUMMY", "SYSOUT", "TEMP", "UNCARRIED")}
     overrides = {r["line"] for r in rows if r["kind"] == "DD_DISP"}
     marks = [
         m
@@ -765,6 +768,26 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                 )
                 continue
             sysout = next((v for k, v in _split(field) if k == "SYSOUT"), None)
+            # #10086: a call override (a named DD after an EXEC of a procedure) by PATH= or SUBSYS= takes the place of
+            # the procedure DD's source (JCL Reference, DD DUMMY "Relationship to other control statements"), so it is
+            # an UNCARRIED row the merge can see, its `name` saying which. PATH=/dev/null does not nullify a DUMMY.
+            override = bool(name) and bool(dd_step) and not step_program
+            if override and not dsn and ("PATH" in keyed or "SUBSYS" in keyed):
+                which = "SUBSYS" if "SUBSYS" in keyed else "PATH"
+                if keyed.get("PATH", "").strip().strip("'") == "/dev/null":
+                    which = "NULLPATH"
+                rows.append(
+                    dict(
+                        blank,
+                        kind="UNCARRIED",
+                        name=which,
+                        step_name=dd_step,
+                        dd_name=dd_name or None,
+                        in_proc=in_proc,
+                        line=line,
+                    )
+                )
+                continue
             if not dsn and sysout is not None:
                 # SYSOUT=class or SYSOUT=(class,writer,form): the class is the first element, None when omitted
                 cls = sysout.strip().lstrip("(").split(",")[0].rstrip(")").strip()
@@ -772,6 +795,8 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                     dict(
                         blank,
                         kind="SYSOUT",
+                        # #10086: an override's `SYSOUT=` with no value does not nullify a procedure DUMMY
+                        name="NULLSYSOUT" if override and not sysout.strip() else None,
                         step_name=dd_step,
                         dd_name=dd_name or None,
                         in_proc=in_proc,

@@ -19,6 +19,7 @@ down first (`--shared`), then a target's own files.
 | `online/Conversation.java`, `online/ConversationScreen.java`, `online/Rejection.java` | the turns of a screen program, its screen, and a refusal that ends a turn | none; through `OnlineTask` |
 | `online/LastTransaction.java` | the transaction with the highest ID, which decides the next one | through `OnlineTask` |
 | `online/Decimal.java` | signed amounts, as records hold them and as screens show them | none |
+| `online/EnteredNumber.java` | numbers and amounts as a user may type them (NUMVAL, NUMVAL-C) | boundary |
 | `online/ScreenMap.java` | one BMS map: its name, fields and class | boundary |
 | `online/OnlineTask.java` | the CICS commands the screens give, over plain text | boundary |
 | `online/SessionLayout.java` | the session between a COMMAREA object and text | boundary |

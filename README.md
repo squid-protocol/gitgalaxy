@@ -2,13 +2,13 @@
 
 # GitGalaxy
 
-### 66 languages read down to the function, at about 20,000 lines per second, with no build.
+### Understand a codebase you did not write, before you change it.
 
-**Understand a codebase you did not write, before you change it.**
+**66 languages read down to the function, at about 20,000 lines per second, with no build.**
 GitGalaxy scans a repository without building it and writes an architecture brief and a SQLite knowledge graph, for you
 or for your AI agents. For CI it writes SARIF findings (the standard scanner format) and an SBOM (a software bill of
 materials). It runs on your machine and installs no dependencies.
-It is free for noncommercial use. Companies need a commercial license.
+It is free for noncommercial use. A company can evaluate it free for 30 days, and then needs a commercial license.
 
 <table>
 <tr>
@@ -53,7 +53,8 @@ GitGalaxy needs Python 3.11 or newer. The free-tier key is for noncommercial use
 [PolyForm Noncommercial license](#license). It is the same string for everyone, with no signup. In PowerShell,
 set it with `$env:GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER"`. With the key, the scan prints a noncommercial-use notice
 to stderr and starts at once. Without a key the scan still runs, after a license notice and a 5-second wait. A company
-gets a commercial key from [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
+can use the same key for a free 30-day evaluation, and gets a commercial key from
+[joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
 
 The reports are written to the folder you run from. Start with the one ending in
 `_galaxy_llm.md`, the architecture brief. These lines are from the
@@ -114,12 +115,8 @@ The full numbers are in [How it is validated](#how-we-validated-it).
 <a id="where-it-came-from"></a>
 
 The idea comes from biology. When I was a scientist, I used the BLAST algorithm every day to understand DNA sequences.
-BLAST breaks a DNA or protein sequence into short words, finds where those words recur in millions of other sequences,
-and uses the matches to infer what a sequence does and what it is related to. That kind of analysis, with nothing to
-build first, transformed biology.
-
-GitGalaxy brings the same no-build approach to software. It maps a repository function by function, infers what each
-function does from its keywords, and builds up from those parts to a picture of the whole repository.
+BLAST proved that deep, system-level meaning can be inferred without a build, by analyzing the parts and their structure.
+GitGalaxy brings that approach to software.
 
 <a id="what-a-scan-gives-you"></a>
 <a id="what-it-does"></a>
@@ -839,7 +836,8 @@ Copyright (c) 2026 Joe Esquibel.
 
 GitGalaxy is distributed under the
 [PolyForm Noncommercial License 1.0.0](https://github.com/squid-protocol/gitgalaxy/blob/main/LICENSE). You may use
-it for personal projects, research, teaching and other noncommercial purposes. Use by or for a company needs a
-commercial license. The source is public, and this is not an open-source license. Write to [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
+it for personal projects, research, teaching and other noncommercial purposes. A company may evaluate it
+free for 30 days. After that, use by or for a company needs a commercial license. The source is public, and this is not
+an open-source license. Write to [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
 
 Product names belong to their owners. GitGalaxy is not affiliated with or endorsed by them.

@@ -8,7 +8,8 @@ you touch one. The root README was rebuilt on 2026-12-06 after a seven-reviewer 
 revised on 2026-12-24.
 
 The root README uses neutral engineering language, without "I" or "we". The one exception is the BLAST origin sentence,
-which is the owner's own (owner, 2026-12-31).
+which is the owner's own (owner, 2026-12-31). Keep that
+paragraph to its one point, that meaning can be inferred without a build. Do not explain how BLAST works.
 
 The tone bar is the README's own "How it is validated" section. It states a limit before a reader has to find it,
 and every claim links to something a reader can inspect (a ledger, a baseline file, a corpus).
@@ -51,9 +52,9 @@ closing morals, dates as YYYY-MM-DD.
 
 ## Section order
 
-1. **Hero**: name, a headline that states language breadth and current speed (owner, 2026-12-07; the language
-   count is test-pinned to the registry and the speed is the latest batch average in the first tile), a
-   one-line statement of the problem it solves, a three-sentence description that ends with the license, three stat tiles (average scan
+1. **Hero**: name, a headline that states the problem it solves (owner, 2026-12-31), a bold line with language breadth
+   and current speed (the language count is test-pinned to the registry and the speed is the latest batch average in the
+   first tile), a short description that ends with the license and the free 30-day company evaluation, three stat tiles (average scan
    rate, languages, install dependencies), the nav row.
 2. **Quickstart**: install, the free-tier key, `gitgalaxy scan`, `--llm-only`, the Python floor, a short excerpt of a
    published brief with its link, the other modes.

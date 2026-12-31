@@ -5131,7 +5131,9 @@ class GalaxyIR:
                     qualifier = (r.step_name or "").upper()
                     if qualifier in names or (r.dd_name and qualifier != caller):
                         step = r.step_name
-                    elif r.dd_name and r.kind in ("DUMMY", "SYSOUT", "INSTREAM"):
+                    elif r.dd_name and (
+                        r.kind in ("DUMMY", "SYSOUT", "INSTREAM") or (r.kind == "UNCARRIED" and r.name)
+                    ):
                         r = dataclasses.replace(r, step_name=step)
             out.append(r)
         return out
@@ -5478,7 +5480,8 @@ class GalaxyIR:
         with `sysout` (the class as written, `*` the job's MSGCLASS, None when omitted) and `output_refs` (OUTPUT=
         as written, only when coded), or "UNCARRIED" (a concatenation member naming no dataset, e.g. `DD *` or PATH=, or an
         in-stream override of a procedure DUMMY, SYSOUT or temporary whose body is not kept; a kept one drops a DUMMY or
-        SYSOUT row, #10086).
+        SYSOUT row, #10086), or a call override's PATH= / SUBSYS= (it replaces the procedure's DD; PATH=/dev/null
+        and a bare SYSOUT= leave a DUMMY).
         A dataset DD has no `kind` key. The rows are job_flow's DD, DUMMY, TEMP, SYSOUT and UNCARRIED rows; a PROC call's override DD (`//PROCSTEP.DD` after the EXEC, #8886) replaces the
         procedure DD of that name for that procedure step (else is added), its `source` the job file."""
         resolved: dict[tuple[str, int], str] = {}
@@ -5523,6 +5526,8 @@ class GalaxyIR:
             unnamed: dict[str, object] = {} if r.kind == "DD" else {"kind": r.kind}
             if r.kind == "SYSOUT":
                 unnamed.update({"sysout": sysout}, **({"output_refs": r.output_refs} if r.output_refs else {}))
+            if r.name in ("NULLSYSOUT", "NULLPATH"):  # #10086: read and removed by `overlaid`
+                unnamed["keeps_dummy"] = True
             gen = r.generation
             gdg = r"^(.*)\(([+-]?[0-9]{1,3})\)$"  # a resolved GDG keeps its generation
             if dsn and (m := re.match(gdg, dsn)):
@@ -5547,6 +5552,9 @@ class GalaxyIR:
             override replaces the procedure's) and adds no row of its own."""
             for new in new_rows:
                 at = next((i for i, x in enumerate(rows_) if x["dd"] == new["dd"]), None)
+                # #10086: `SYSOUT=` with no value and PATH=/dev/null leave a procedure DUMMY in effect
+                if new.pop("keeps_dummy", False) and at is not None and rows_[at].get("kind") == "DUMMY":
+                    continue
                 if new.get("kind") == "DD_DISP":
                     if at is not None:
                         merged = {k: v for k, v in rows_[at].items() if k != "disp_abnormal"}

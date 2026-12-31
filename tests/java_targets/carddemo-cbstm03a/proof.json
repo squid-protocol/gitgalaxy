@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-cbstm03a": {
       "case": "067af36fb6ec7340",
-      "java": "168aed116a61e125",
+      "java": "9ed03cf3e365df60",
       "shared": [
         "carddemo-batch",
         "carddemo-cbstm03b"

@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-readxref": {
       "case": "a3e8616ef499aaa1",
-      "java": "5917cfb1f20545ba",
+      "java": "c513e717de1aa40c",
       "shared": [
         "carddemo-batch"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-readxref-generated": {
       "case": "5e8bbb77c5acd609",
-      "java": "5917cfb1f20545ba",
+      "java": "c513e717de1aa40c",
       "shared": [
         "carddemo-batch"
       ],

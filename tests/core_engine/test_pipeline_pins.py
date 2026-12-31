@@ -373,7 +373,7 @@ OPEN_SYSTEM_PACKAGE_INSTALLS = {
     # the same ctags install as doom-rosetta.yml: the bless must use the oracle its check uses (#9119)
     ".github/workflows/golden-group.yml": {(215, "apt")},
     ".github/workflows/tri-comparison-audit.yml": {(146, "apt")},
-    ".github/workflows/tri-comparison-history.yml": {(149, "apt")},
+    ".github/workflows/tri-comparison-history.yml": {(150, "apt")},
 }
 
 

@@ -27,5 +27,7 @@ This folder holds studies, registrations and the third-party material policy.
 | [eagle-eye-replication-2026-11-29.md](eagle-eye-replication-2026-11-29.md) | Do the fix-ripple, Python keyword and curl keywords-over-time findings survive the Eagle Eye engine changes? (#8863) |
 | [dispatch_role_handcheck_11520.md](dispatch_role_handcheck_11520.md) | Hand-check of the #11520 guest-or-host dispatch-role classifier on 20 pinned import-graph-corpus repositories (#11520) |
 | [time_architecture_separation_corpus_11526.md](time_architecture_separation_corpus_11526.md) | Pre-registered 18-repository hand-labelled corpus with the Apollo 11 AGC (Luminary099) as anchor for the time-architecture separation test ([manifest](time_architecture_separation_corpus_11526.json), #11526) |
+| [time_architecture_separation_plan_11526.md](time_architecture_separation_plan_11526.md) | Scoring rules for that test, posted before the first scan |
+| [time_architecture_separation_results_11526.md](time_architecture_separation_results_11526.md) | The result: the clock card and the time-blindness grade both fail ([verdicts](time_architecture_separation_verdicts_11526.csv)) |
 
 - [Third-party material policy](third-party-material-policy.md): how we use other parties' code, papers and artifacts.

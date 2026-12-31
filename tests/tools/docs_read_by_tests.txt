@@ -420,6 +420,8 @@ docs/encapsulation_rule_contract.md	gitgalaxy,tests/test_signal_contract_sheet.p
 docs/ex.py	tests/tools/test_doom_speedrun.py
 docs/examples/demo.c/	tests/core_engine
 docs/examples/demo.py	tests/tools/test_doom_speedrun.py
+docs/explorer.css/	tests/core_engine
+docs/explorer.js/	tests/core_engine
 docs/family_levels.md	tests/tools/test_structural_boundaries_brief_11122.py
 docs/family_oracle_readings.md	tests/tools/test_family_declaration_coverage_11125.py,tests/tools/test_family_oracle.py,tests/tools/test_family_oracle_readings.py
 docs/family_rosetta_consistency.md	tests/tools/test_family_rosetta_consistency.py

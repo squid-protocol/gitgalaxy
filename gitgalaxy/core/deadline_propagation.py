@@ -511,11 +511,20 @@ def _default_of(item: str) -> str:
     return "=".join(parts[1:]).strip() if len(parts) > 1 else ""
 
 
-# A body that only says it has none: `...`, or raising "not implemented", after an optional docstring.
-_PY_STUB_BODY_RE = re.compile(
-    r"^(?:[rRuU]?(?:\"{3}(?:[^\"]|\"(?!\"\")){0,4000}\"{3}|'{3}(?:[^']|'(?!'')){0,4000}'{3}|\"[^\"\n]{0,400}\"|'[^'\n]{0,400}'))?\s*"
-    r"(?:\.\.\.|raise[ \t]{1,8}NotImplementedError\b(?:[ \t]{0,8}\([^()\n]{0,400}\))?)?\s*$"
-)
+_PY_NOT_IMPLEMENTED_RE = re.compile(r"^raise[ \t]{1,8}NotImplementedError(?:[ \t]{0,8}\([^()\n]{0,400}\))?$")
+
+
+def _is_py_stub_body(body: str) -> bool:
+    """A Python body that only says it has none: `...` or "not implemented", after an optional docstring."""
+    text = body.strip()
+    for quote in ('"""', "'''", '"', "'"):
+        if text.startswith(quote):
+            close = text.find(quote, len(quote))
+            text = text[close + len(quote) :].strip() if close != -1 else text
+            break
+    return text in ("", "...") or _PY_NOT_IMPLEMENTED_RE.match(text) is not None
+
+
 _BRACE_DECL_LANGS = frozenset({"java", "csharp", "javascript", "typescript", "rust", "kotlin"})
 
 
@@ -526,7 +535,7 @@ def _is_declaration_only(norm_lang: str, body: str) -> bool:
         if not colon:
             return False
         # The return annotation may hold no colon worth splitting on; an empty rest means the slice ended early.
-        return bool(rest.strip()) and _PY_STUB_BODY_RE.match(rest.strip()) is not None
+        return bool(rest.strip()) and _is_py_stub_body(rest)
     if norm_lang in _BRACE_DECL_LANGS:
         if "{" in body or "=>" in body:
             return False

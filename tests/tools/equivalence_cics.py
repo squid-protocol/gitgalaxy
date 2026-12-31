@@ -5439,6 +5439,10 @@ def mask_absent_commarea(sc: dict[str, Any], cev: list[dict[str, Any]], jev: lis
         # COMMAREA event is the input on the Java side and the program's end storage on the COBOL side: it has no
         # counterpart, left out on both sides. What the program reads from the bytes shows in its other events.
         return ([e for e in cev if e.get("event") != "COMMAREA"], [e for e in jev if e.get("event") != "COMMAREA"])
+    if sc.get("commarea_length") == 0:
+        # #11664: EIBCALEN 0 -- the caller passed no storage, so a LINKed program leaves none (the stub writes no
+        # commarea.out); the DTO the Java harness still holds is not an area. A COBOL one would stay, and differ.
+        jev = [e for e in jev if e.get("event") != "COMMAREA"]
     if sc.get("commarea") is not None or sc.get("commarea_hex"):  # #7954: stated bytes are the area, not an absent one
         return cev, jev
     undefined = set()

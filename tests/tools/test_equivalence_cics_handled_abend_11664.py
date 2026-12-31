@@ -64,3 +64,12 @@ def test_the_runtime_copies_the_commarea_back_when_a_caller_shares_it():
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_transaction_forge import CICS_TASK_JAVA
 
     assert "return level > 1 || callerCommarea;" in CICS_TASK_JAVA
+
+
+@pytest.mark.parametrize("length, java_kept", [(0, False), (20, True), (None, True)], ids=["none", "20", "whole"])
+def test_a_scenario_that_passes_no_area_has_no_commarea_to_leave(length, java_kept):
+    sc = {"commarea": {"A": "a"}, **({} if length is None else {"commarea_length": length})}
+    left = {"event": "COMMAREA", "commarea": {"A": "a"}}
+    cev, jev = ec.mask_absent_commarea(sc, [ABEND], [ABEND, left], [0])
+    assert cev == [ABEND] and (left in jev) is java_kept
+    assert ec.mask_absent_commarea(sc, [ABEND, left], [ABEND], [0])[0] == [ABEND, left]  # COBOL's is never dropped

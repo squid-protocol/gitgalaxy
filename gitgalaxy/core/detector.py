@@ -7661,6 +7661,88 @@ def _java_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match
 
 _KOTLIN_IMPORT_LINE = re.compile(r"(?m)^[ \t]*import\b")
 
+# #12185: what a `panics_and_aborts` name means when it is written bare. The import statement that brings it in is no
+# site, and the bare call is one only when the file imports the name from a class that ends the context.
+_ENDING_IMPORT_HEAD = re.compile(r"(?m:^)[ \t]*(?:(?:global[ \t]+)?using[ \t]+static|import)\b")
+_JAVA_STATIC_IMPORT = re.compile(r"(?m)^[ \t]*import[ \t]+static[ \t]+([\w.]{1,200})\.(\*|\w{1,100})[ \t]*;")
+_CSHARP_USING_STATIC = re.compile(
+    r"(?m)^[ \t]*(?:global[ \t]+)?using[ \t]+static[ \t]+(?:global::)?([\w.]{1,200})[ \t]*;"
+)
+_KOTLIN_IMPORTED_NAME = re.compile(r"(?m)^[ \t]*import[ \t]+([\w.]{1,200})\.(\*|\w{1,100})(?![\w.]|[ \t]+as\b)")
+_ASSERTJ_FAILS = frozenset({"fail", "failBecauseExceptionWasNotThrown", "shouldHaveThrown"})
+_STATIC_ENDING_NAMES: dict[str, frozenset[str]] = {
+    "org.junit.Assert": frozenset({"fail"}),
+    "org.junit.jupiter.api.Assertions": frozenset({"fail"}),
+    "junit.framework.Assert": frozenset({"fail"}),
+    "junit.framework.TestCase": frozenset({"fail"}),
+    "org.testng.Assert": frozenset({"fail"}),
+    "org.testng.AssertJUnit": frozenset({"fail"}),
+    "org.assertj.core.api.Assertions": _ASSERTJ_FAILS,
+    "org.assertj.core.api.Fail": _ASSERTJ_FAILS,
+    "java.lang.System": frozenset({"exit"}),
+    "NUnit.Framework.Assert": frozenset({"Fail"}),
+    "Xunit.Assert": frozenset({"Fail"}),
+    "Microsoft.VisualStudio.TestTools.UnitTesting.Assert": frozenset({"Fail"}),
+    "System.Diagnostics.Debug": frozenset({"Fail"}),
+    "System.Environment": frozenset({"Exit"}),
+}
+# Kotlin also imports a package's top-level `fail`
+_KOTLIN_FAIL_SOURCES = frozenset({"kotlin.test", "org.junit.jupiter.api"})
+_JUNIT3_CLASS = re.compile(r"\bextends[ \t\n]{1,40}(?:junit\.framework\.)?(?:TestCase|Assert)\b")
+_BARE_ENDING_CALL = re.compile(r"(fail|failBecauseExceptionWasNotThrown|shouldHaveThrown|exit|Fail|Exit)[ \t]*\(")
+
+
+def _imported_ending_matches(seg_lang: str, code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop the matches on an import statement, and the bare ending calls the file does not import (#12185).
+
+    `fail("x")` counts under `import static org.junit.Assert.fail;` (or `.*`, or in a JUnit 3 `extends TestCase`
+    class), and C#'s `Fail("x")` under `using static NUnit.Framework.Assert;`. A method of that name declared in the
+    file takes every bare call of it, and `job.fail()` is another object's method.
+    """
+    kept: list[tuple[re.Match[str], str]] = []
+    declared: set[str] = set()
+    for m in matches:
+        start = m.start()
+        line_start = code.rfind("\n", 0, start) + 1
+        # on an import statement: the line opens one and no `;` has closed it before the match
+        if _ENDING_IMPORT_HEAD.match(code, line_start, start) and code.find(";", line_start, start) < 0:
+            continue
+        bare = _BARE_ENDING_CALL.fullmatch(m.group(0))
+        name = bare.group(1) if bare else ""
+        if name:
+            before = code[max(0, start - 120) : start].rstrip()
+            if before.endswith((".", "::")):
+                continue
+            i = len(before)
+            while i > 0 and (before[i - 1].isalnum() or before[i - 1] in "_$"):
+                i -= 1
+            tail = before[i:]
+            # `->` / `=>` open a lambda or switch arm; a lone `>` or `]` ends a return type
+            if (before.endswith((">", "]")) and not before.endswith(("->", "=>"))) or (
+                tail and tail not in _JAVA_NOT_A_TYPE
+            ):
+                declared.add(name)
+        kept.append((m, name))
+    imported: set[str] = set()
+    if seg_lang == "csharp":
+        for found in _CSHARP_USING_STATIC.finditer(code):
+            imported |= _STATIC_ENDING_NAMES.get(found.group(1), frozenset())
+    elif seg_lang == "kotlin":
+        for found in _KOTLIN_IMPORTED_NAME.finditer(code):
+            source = found.group(1)
+            names = _STATIC_ENDING_NAMES.get(source, frozenset())
+            if source in _KOTLIN_FAIL_SOURCES:
+                names |= {"fail"}
+            imported |= names if found.group(2) == "*" else names & {found.group(2)}
+    else:
+        for found in _JAVA_STATIC_IMPORT.finditer(code):
+            names = _STATIC_ENDING_NAMES.get(found.group(1), frozenset())
+            imported |= names if found.group(2) == "*" else names & {found.group(2)}
+        if _JUNIT3_CLASS.search(code):
+            imported.add("fail")
+    return [m for m, name in kept if not name or (name in imported and name not in declared)]
+
+
 # #12198: the name a `test` call or brace form starts with
 _KOTLIN_CALL_WORD = re.compile(r"[A-Za-z_]\w{0,100}")
 # #11121: a Kotlin declaration `fun [<T>] [Receiver.]name(`; Kotlin has no `;`, so only the `fun` keyword proves a declaration
@@ -7865,6 +7947,210 @@ class _RScopes:
             earlier < at and not any(a <= earlier < b and c <= at < d for a, b, c, d in self.branches)
             for earlier in self.bindings.get((function, name), ())
         )
+
+
+_JULIA_TOKEN = re.compile(
+    r"[()\[\]{}]|(?<![\w.:@!$])(?:(?:abstract|primitive)[ \t]{1,40}type|function|macro|for|while|let|try|begin|quote"
+    r"|do|if|struct|module|baremodule|elseif|else|end)(?![\w!])"
+)
+_JULIA_SCOPE_BLOCKS = frozenset({"function", "macro", "for", "while", "let", "try", "do", "closure"})
+_JULIA_TARGET = r"[^\W\d]\w{0,80}(?:!(?!=))?(?:::[\w.]{1,60}(?:\{[^{}\n]{0,60}\})?)?"
+_JULIA_TARGETS = _JULIA_TARGET + r"(?:[ \t]{0,20},[ \t]{0,20}" + _JULIA_TARGET + r"){0,6}"
+# `x =`, `x::T =`, `a, b =`, `(a, b) =`; a `(` after a name opens a call, whose `name =` is a keyword
+_JULIA_BINDING = re.compile(
+    r"(?:(?<![\w)}\]])\([ \t]{0,20}(" + _JULIA_TARGETS + r")[ \t]{0,20}\)"
+    r"|(?<![\w.:@$!])(" + _JULIA_TARGETS + r"))[ \t]{0,20}=(?![=>])"
+)
+_JULIA_LOOP = re.compile(
+    r"(?:(?<![\w.:@])for|,)[ \t]{1,20}(?:\(([\w!, \t]{1,200})\)|([^\W\d][\w!]{0,80}))[ \t]{0,20}(?:=|in(?![\w!])|∈)"
+)
+_JULIA_SHORT_FORM = re.compile(
+    r"(?:(?m:^)|;)[ \t]{0,200}(?:(?:[A-Za-z_]\w{0,80}\.)?@[A-Za-z_]\w{0,80}[ \t]{1,20}){0,3}"
+    r"(?:[A-Za-z_]\w{0,80}\.){0,6}[^\W\d][\w!]{0,80}(?:\{[^{}\n]{0,200}\})?\("
+)
+_JULIA_SHORT_EQUALS = re.compile(r"[ \t]{0,40}(?:(?:::|where[ \t])[^=\n]{1,200})?=(?![=>])[ \t]{0,40}(begin(?![\w!]))?")
+_JULIA_SIGNATURE = re.compile(r"[ \t]{0,20}(?:[^\W\d][\w.!]{0,120}(?:\{[^{}\n]{0,200}\})?[ \t]{0,20})?\(")
+_JULIA_DO_PARAMETERS = re.compile(r"[ \t]{0,20}([^\n;#]{0,200})")
+_JULIA_NAME = re.compile(r"(?<![\w.:])[^\W\d]\w{0,80}!?")
+_JULIA_DEPTH = 60  # hostile nesting: visibility is read this many blocks up
+
+
+class _JuliaBlock:
+    def __init__(self, kind: str, start: int, end: int, parent: "_JuliaBlock | None"):
+        self.kind, self.start, self.end, self.parent = kind, start, end, parent
+        self.branches: list[int] = []  # where each `elseif` / `else` of an `if` starts
+
+
+class _JuliaScopes:
+    """#11125: which plain assignments in a literal-shielded Julia segment write a name already bound. Julia declares
+    nothing, so a first binding is not a write (contract corollary 1). A name is bound where a parameter of the function
+    or an earlier binding in it is still visible: not local to a loop, block or closure the write is outside of, and
+    not in another branch of the same `if`. Top-level code has no earlier binding here."""
+
+    def __init__(self, safe: str):
+        self.safe = safe
+        self.pairs: dict[int, int] = {}  # `(` to its `)`
+        # the innermost block and whether a bracket is innermost, after each boundary
+        self.bounds: list[int] = [0]
+        self.block: list[_JuliaBlock | None] = [None]
+        self.bracketed: list[bool] = [False]
+        stack: list[str | _JuliaBlock] = []
+        openers: list[int] = []
+        blocks: list[_JuliaBlock] = []
+        current: _JuliaBlock | None = None
+        for m in _JULIA_TOKEN.finditer(safe):
+            word, at = m.group(), m.start()
+            top = stack[-1] if stack else None
+            if word in "([{":
+                stack.append(word)
+                openers.append(at)
+            elif word in ")]}":
+                partner = {")": "(", "]": "[", "}": "{"}[word]
+                if partner not in stack[-_JULIA_DEPTH:]:
+                    continue
+                while stack:
+                    item = stack.pop()
+                    if isinstance(item, str):
+                        start = openers.pop()
+                        if item == partner:
+                            if item == "(":
+                                self.pairs[start] = at
+                            break
+                    else:  # a block the bracket closes over never ended
+                        item.end, current = at, item.parent
+            elif word in ("elseif", "else"):
+                if isinstance(top, _JuliaBlock) and top.kind == "if":
+                    top.branches.append(at)
+                continue
+            elif word == "end":
+                if not isinstance(top, _JuliaBlock):
+                    continue  # `x[end]`
+                stack.pop()
+                top.end, current = m.end(), top.parent
+                at = m.end()
+            else:
+                # inside brackets `for` and `if` are a generator's, and `x[begin]` is an index
+                if (isinstance(top, str) and word in ("for", "if")) or (top == "[" and word == "begin"):
+                    continue
+                if word == "begin" and safe[max(0, at - 20) : at].rstrip().endswith("->"):
+                    word = "closure"
+                current = _JuliaBlock(word, at, len(safe), current)
+                stack.append(current)
+                blocks.append(current)
+            self.bounds.append(at)
+            self.block.append(current)
+            self.bracketed.append(bool(stack) and isinstance(stack[-1], str))
+
+        # (start, end, parameters) of every function, long and short form
+        functions: list[tuple[int, int, set[str]]] = []
+        self.bindings: list[tuple[int, str]] = []
+        for block in blocks:
+            word_end = block.start + len(block.kind)
+            if block.kind in ("function", "macro"):
+                names: set[str] = set()
+                signature = _JULIA_SIGNATURE.match(safe, word_end)
+                opener = signature.end() - 1 if signature else -1
+                while opener in self.pairs:  # `function (f::F)(x)` has two lists
+                    names |= self._parameters(opener)
+                    close = self.pairs[opener]
+                    opener = close + 1 if safe.startswith("(", close + 1) else -1
+                functions.append((block.start, block.end, names))
+            elif block.kind == "do":
+                header = _JULIA_DO_PARAMETERS.match(safe, word_end)
+                for name in _JULIA_NAME.findall(header.group(1) if header else ""):
+                    self.bindings.append((block.start, name))
+        begins = {b.start: b.end for b in blocks if b.kind == "begin"}
+        for m in _JULIA_SHORT_FORM.finditer(safe):
+            closed = self.pairs.get(m.end() - 1)
+            if closed is None:
+                continue
+            equals = _JULIA_SHORT_EQUALS.match(safe, closed + 1)
+            if not equals or self._in_bracket(m.end() - 2):
+                continue
+            end = safe.find("\n", equals.end())
+            end = len(safe) if end < 0 else end
+            if equals.group(1):
+                end = begins.get(equals.start(1), end)
+            functions.append((m.start(), end, self._parameters(m.end() - 1)))
+
+        # outermost functions only, each with the parameters of every function inside it
+        self.starts: list[int] = []
+        self.ends: list[int] = []
+        self.parameters: list[list[tuple[int, int, set[str]]]] = []
+        for start, end, names in sorted(functions, key=lambda f: (f[0], -f[1])):
+            if not self.ends or start >= self.ends[-1]:
+                self.starts.append(start)
+                self.ends.append(end)
+                self.parameters.append([])
+            self.parameters[-1].append((start, end, names))
+
+        for m in _JULIA_BINDING.finditer(safe):
+            if self._in_bracket(m.start() - 1):  # before a tuple's own `(`
+                continue  # a keyword argument, a default or a NamedTuple field
+            group = 1 if m.group(1) is not None else 2
+            for target in m.group(group).split(","):
+                name = _JULIA_NAME.match(target.strip())
+                if name:
+                    self.bindings.append((m.start(group), name.group()))
+        for m in _JULIA_LOOP.finditer(safe):
+            if self._in_bracket(m.start() - 1):  # a comprehension's variable is local to it
+                continue
+            for name in _JULIA_NAME.findall(m.group(1) or m.group(2)):
+                self.bindings.append((m.start(), name))
+        self.earlier: dict[tuple[int, str], list[int]] = {}
+        for at, name in sorted(self.bindings):
+            self.earlier.setdefault((self._function_at(at), name), []).append(at)
+
+    def _parameters(self, opener: int) -> set[str]:
+        """The names a parameter list binds: the head of each comma- or `;`-separated parameter."""
+        close, at, names = self.pairs[opener], opener + 1, set()
+        while at < close:
+            while at < close and self.safe[at] in " \t\n;":
+                at += 1
+            name = _JULIA_NAME.match(self.safe, at, close)
+            if name:
+                names.add(name.group())
+            elif at in self.pairs:  # a destructured `(a, b)`
+                names.update(_JULIA_NAME.findall(self.safe, at, self.pairs[at]))
+            while at < close and self.safe[at] not in ",;":
+                at = self.pairs.get(at, at) + 1
+            at += 1
+        return names
+
+    def _in_bracket(self, at: int) -> bool:
+        return self.bracketed[max(bisect.bisect_right(self.bounds, at) - 1, 0)]
+
+    def _function_at(self, at: int) -> int:
+        i = bisect.bisect_right(self.starts, at) - 1
+        return i if i >= 0 and at < self.ends[i] else -1
+
+    def _visible(self, binding: int, at: int) -> bool:
+        block = self.block[bisect.bisect_right(self.bounds, binding) - 1]
+        for _ in range(_JULIA_DEPTH):
+            if block is None or block.start <= at < block.end:
+                break
+            if block.kind in _JULIA_SCOPE_BLOCKS:
+                return False
+            block = block.parent
+        if block is None or not block.branches:
+            return True
+        return bisect.bisect_right(block.branches, binding) == bisect.bisect_right(block.branches, at)
+
+    def rebinds(self, at: int, targets: str) -> bool:
+        function = self._function_at(at)
+        if function < 0 or self._in_bracket(at - 1):
+            return False
+        for target in targets.split(","):
+            found = _JULIA_NAME.match(target.strip())
+            if not found:
+                continue
+            name = found.group()
+            if any(a <= at < b and name in names for a, b, names in self.parameters[function][:_JULIA_DEPTH]):
+                return True
+            earlier = self.earlier.get((function, name), [])
+            if any(e < at and self._visible(e, at) for e in earlier[:_JULIA_DEPTH]):
+                return True
+        return False
 
 
 def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
@@ -16914,6 +17200,8 @@ class StructuralExtractor:
             return [m for i, m in enumerate(matches) if i == 0 or m.group(1) in entries]
         if filter_name == "java_test_declared":
             return _java_test_matches(code, matches)
+        if filter_name == "imported_ending_call":
+            return _imported_ending_matches(seg_lang, code, matches)
         if filter_name == "kotlin_import_alias":
             # #9425 / #11123: `import a.b.Bar as Baz` renames an import; it converts nothing
             return [m for m in matches if not _KOTLIN_IMPORT_LINE.match(code, code.rfind("\n", 0, m.start()) + 1)]
@@ -16972,6 +17260,12 @@ class StructuralExtractor:
                 ):
                     kept.append(m)
             return kept
+        if filter_name == "julia_first_binding":
+            if filter_name not in cache:
+                cache[filter_name] = _JuliaScopes(self._outside_literals_stream(seg_lang, rule_name, code, cache))
+            scopes = cache[filter_name]
+            # only the plain-assignment arm, which names what it assigns, is judged; a `(` before it is its tuple's
+            return [m for m in matches if m.lastgroup != "rebind" or scopes.rebinds(m.start(), m.group("rebind"))]
         if filter_name == "python_first_binding":
             declarations = cache.get("python_first_binding")
             if declarations is None:

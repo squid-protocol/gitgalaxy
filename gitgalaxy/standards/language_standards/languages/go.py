@@ -843,7 +843,9 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(
             r"\b(panic|os\.Exit|log\.(?:Fatal|Panic)(?:f|ln)?|require\.Fail(?:Now)?f?|assert\.FailNowf?"
             # #12185: syscall.Exit, and the package-level ending calls of logrus, klog and glog
-            r"|syscall\.Exit|logrus\.(?:Exit|(?:Fatal|Panic)(?:f|ln)?)|(?:klog|glog)\.(?:Fatal|Exit)(?:f|ln|Depth)?)\b"
+            r"|syscall\.Exit|logrus\.(?:Exit|(?:Fatal|Panic)(?:f|ln)?)|(?:klog|glog)\.(?:Fatal|Exit)(?:f|ln|Depth)?"
+            # #12185: the testing package's calls that stop the running test (owner 2026-12-11, #8863)
+            r"|(?:(?:[tbf]|tb)|T\(\))\.(?:Fatalf?|FailNow))\b"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9814: runtime.Gosched() yields the processor, it neither blocks nor delays

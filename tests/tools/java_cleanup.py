@@ -412,7 +412,8 @@ def case_sources(name: str, case: dict[str, Any]) -> list[tuple[str, str, list[s
     dirs = [*case.get("copy_dirs", ["app/cpy"]), *(case.get("db2") or {}).get("include_dirs", [])]
     out = [(p, name, dirs) for p in found if p]
     for step in case.get("steps") or []:
-        if "case" in step:
+        # an IDCAMS step runs no COBOL: its `case` only names the step, there is no such case.json
+        if "case" in step and "idcams" not in step:
             out += case_sources(step["case"], load_case(step["case"]))
     return out
 
@@ -586,7 +587,14 @@ def prove(args: argparse.Namespace) -> int:
         raise SystemExit(f"--clean {clean}: not a directory")
     det = _det_port(args.case, work)
     run_dir = work / args.case / "cleanup"
-    dropped = lay_over(det, clean, run_dir / "port")
+    # what several targets of an estate share is laid down first, so each target keeps only its own files
+    base = det
+    for n, shared in enumerate(args.shared):
+        if not shared.is_dir():
+            raise SystemExit(f"--shared {shared}: not a directory")
+        lay_over(base, shared, run_dir / f"shared-{n}")
+        base = run_dir / f"shared-{n}"
+    dropped = lay_over(base, clean, run_dir / "port")
     keep = run_dir / "proof"
     shutil.rmtree(keep, ignore_errors=True)
     t0 = time.monotonic()
@@ -648,6 +656,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--clean", type=Path, required=True, help="the cleaned port (laid out like tests/java_targets/<case>/port)"
     )
+    p.add_argument("--shared", type=Path, action="append", default=[],
+                   help="classes several targets share (laid out like --clean), laid over the det port first")  # fmt: skip
     p.add_argument("--work", type=Path, required=True)
     p.add_argument("--faults", default="all")
     p.add_argument("--first-difference", action="store_true", help="stop at the first run that differs (faster loop)")

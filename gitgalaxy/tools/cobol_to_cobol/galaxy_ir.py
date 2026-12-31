@@ -96,6 +96,9 @@
 # serialise, spawn_detached, collect, cancel, step_guard) mapped losslessly
 # from CICS/JCL rows and extracted from Go, Python, Java, JS/TS, C/C++, C#,
 # Rust, and AGC assembly.
+# Since #12650, wait sites (wait_site_data, per EngineFile.wait_sites): each Python or Go call that waits on a
+# network, a process or a queue, and what limits it.
+#
 # Since #11520, guest-or-host dispatch role evidence sites (dispatch_role_data,
 # per EngineFile.dispatch_role_sites): per-file host, delegated, and guest
 # dispatch-loop evidence sites for the time-management axis (#11518).
@@ -778,6 +781,17 @@ class EngineTemporalVerb:
 
 
 @dataclass
+class EngineWaitSite:
+    """One Python or Go call that waits (#12650), from `wait_site_data`: what it waits on (network / process / queue),
+    the call, and what limits it (own / passed_in / configured / library / unknown / unlimited / none)."""
+
+    wait_kind: str
+    construct: str
+    limit: str
+    line: int
+
+
+@dataclass
 class EngineDispatchRoleSite:
     """One guest/host/delegated dispatch-role evidence site (#11520), from `dispatch_role_data`."""
 
@@ -1022,6 +1036,7 @@ class EngineFile:
     scarcity_bounds: list = field(default_factory=list)  # EngineScarcityBound, source order, #11519
     temporal_verbs: list = field(default_factory=list)  # EngineTemporalVerb, source order, #11521
     dispatch_role_sites: list = field(default_factory=list)  # EngineDispatchRoleSite, source order, #11520
+    wait_sites: list = field(default_factory=list)  # EngineWaitSite, source order, #12650
     # #3490: symbolic maps generated from BMS source for COPY members no real
     # copybook answers (EngineFile, file_path `<bms>#<MAPSET>`); never in `files`.
     symbolic_copies: list = field(default_factory=list)
@@ -5459,7 +5474,8 @@ class GalaxyIR:
         states them, `lrecl` / `recfm` (#4268). A DD that names no dataset (#4891) has `dsn` None and `kind`:
         "DUMMY" (or DSN=NULLFILE), "TEMP" (a system-named temporary; its DISP is not recorded) or "SYSOUT", the last
         with `sysout` (the class as written, `*` the job's MSGCLASS, None when omitted) and `output_refs` (OUTPUT=
-        as written, only when coded), or "UNCARRIED" (a concatenation member naming no dataset, e.g. `DD *` or PATH=).
+        as written, only when coded), or "UNCARRIED" (a concatenation member naming no dataset, e.g. `DD *` or PATH=, or an
+        in-stream override of a procedure DUMMY whose body is not kept; a kept one drops the DUMMY row, #10086).
         A dataset DD has no `kind` key. The rows are job_flow's DD, DUMMY, TEMP, SYSOUT and UNCARRIED rows; a PROC call's override DD (`//PROCSTEP.DD` after the EXEC, #8886) replaces the
         procedure DD of that name for that procedure step (else is added), its `source` the job file."""
         resolved: dict[tuple[str, int], str] = {}
@@ -5541,7 +5557,7 @@ class GalaxyIR:
                     rows_[at] = new
             return rows_
 
-        def by_step(rows: list, in_proc: str | None) -> dict:
+        def by_step(rows: list, in_proc: str | None, kinds: tuple = (*_DD_KINDS, "DD_DISP")) -> dict:
             """A DD belongs to the STEP row it follows (DD rows carry no ordinal)."""
             out_: dict[int, list] = {}
             current = None
@@ -5550,7 +5566,7 @@ class GalaxyIR:
                     continue
                 if r.kind == "STEP":
                     current = id(r)
-                elif r.kind in (*_DD_KINDS, "DD_DISP") and current is not None:  # #4891, #10086
+                elif r.kind in kinds and current is not None:  # #4891, #10086
                     out_.setdefault(current, []).append(r)
             return out_
 
@@ -5619,15 +5635,26 @@ class GalaxyIR:
                         if pf is None:
                             continue
                         theirs = by_step(rows if pf is f else pf.job_flow, inner[0].in_proc if inner else st.proc)
-                        over = by_step(self._unqualified_dds(st, rows, inner), None).get(
-                            id(st), []
-                        )  # #8886: `//PROCSTEP.DD` after the EXEC overrides the proc's DD
+                        stream = self._unqualified_dds(st, rows, inner)
+                        over = by_step(stream, None).get(id(st), [])  # #8886: `//PROCSTEP.DD` overrides the proc's DD
+                        decks = by_step(stream, None, ("INSTREAM", "DD_STAR")).get(id(st), [])  # #10086: in-stream data
                         values = self._call_symbols(st, rows, rows if pf is f else pf.job_flow, inner)
                         for ps in inner:
                             mine_ps = [r for r in over if (r.step_name or "").upper() == (ps.step_name or "").upper()]
                             rows_ = [row(pf, job.name, st.step_name, ps.step_name, st.step_ordinal, r, values)
                                      for r in theirs.get(id(ps), [])]  # fmt: skip
                             proc_outputs(rows_, theirs.get(id(ps), []), rows if pf is f else pf.job_flow)
+                            # #10086: JCL Reference, DD DUMMY "Overriding a procedure DD statement": `*` / DATA on the
+                            # override nullifies DUMMY. An override reaches the first member of a concatenation only.
+                            for deck in decks:
+                                if (deck.step_name or "").upper() == (ps.step_name or "").upper():
+                                    dummy = next((i for i, x in enumerate(rows_) if x["dd"] == deck.dd_name), None)
+                                    if dummy is None or rows_[dummy].get("kind") != "DUMMY":
+                                        continue
+                                    if deck.kind == "INSTREAM":  # `job_sysin` lists the cards
+                                        del rows_[dummy]
+                                    else:  # DD_STAR: no body kept, so refused by name, never an empty data set
+                                        rows_[dummy] = {**rows_[dummy], "kind": "UNCARRIED", "line": deck.line}
                             out += overlaid(
                                 rows_,
                                 job_stream(
@@ -7892,6 +7919,17 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                         )
                     )
         # #11520: guest-or-host dispatch role evidence sites. A pre-#11520 database has none.
+        if _has_table(cur, "wait_site_data"):
+            for row in cur.execute(
+                "SELECT file_id, wait_kind, construct, limit_source, line_number "
+                "FROM wait_site_data WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, id",
+                (repo_name, commit_hash),
+            ):
+                if row[0] in by_id:
+                    by_id[row[0]].wait_sites.append(
+                        EngineWaitSite(row[1] or "", row[2] or "", row[3] or "", int(row[4] or 0))
+                    )
+
         if _has_table(cur, "dispatch_role_data"):
             for row in cur.execute(
                 "SELECT file_id, role, kind, construct, runtime, line_number FROM dispatch_role_data "

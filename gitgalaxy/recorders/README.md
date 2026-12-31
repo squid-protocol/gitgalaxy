@@ -117,6 +117,12 @@ One row per RUN/START/FETCH/RETRIEVE/CANCEL/DELAY/POST/WAIT/ENQ/DEQ command (`ve
 
 One row per DFHLS2WS / DFHLS2JS (provider) or DFHWS2LS / DFHJS2LS (requester) step of a web-services assistant JCL: `assistant`, `direction`, `program`, `uri`, the `request` / `response` copybook members, `interface` (PGMINT), `container`, `binding` (WSBIND), `document` (WSDL or JSON schema), `transaction_id` (the `transaction` payload key; TRANSACTION is an SQL keyword) and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.
 
+### `wait_site_data` — Python and Go calls that wait (#12650)
+
+> **Not tested yet.** Stored here but hidden from the audit JSON and the AI brief until the blind test passes (#12651).
+
+One row per call that waits on something outside the program: `wait_kind` (`network`, `process`, `queue`), `construct`, `limit_source` and `line_number`. `limit_source` says what limits the wait: `own`, `passed_in`, `configured`, `library`, `unknown`, `unlimited` or `none`. Only the last two mean "no limit seen in this file". What is left out is listed at the top of `core/wait_sites.py`.
+
 ### `dispatch_role_data` — guest-or-host dispatch role evidence (#11520)
 
 > **Unvalidated.** Stored here but hidden from the audit JSON and the AI brief: only 33 of 40 sampled rows were right (#11526).

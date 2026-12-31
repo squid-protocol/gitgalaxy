@@ -241,6 +241,19 @@ Constructor chaining is a call wherever it reaches a real constructor. The entry
 A parent outside the repository leaves no entry. The same ruling makes `super(..)` in JavaScript / TypeScript a call
 and the C++ named casts (`static_cast<T>(x)` and its siblings) keywords, not calls: `T` is no callee.
 
+## Kotlin named infix calls (#12170, owner ruling 2026-12-28; #12187)
+
+A named infix call (`key to value`, `0 until n`, `n downTo 0`, `x shouldBe y`) is a call of that name. Its receiver is
+the left operand, as in `x.foo(y)`, and it passes one argument. Kotlin's bitwise operator functions written infix
+(`shl`, `shr`, `ushr`, `and`, `or`, `xor`) are operators, `bitwise_ops`' alone.
+
+It is read as `operand name operand` on one line: the left operand ends in a name, a literal, `)`, `]`, `}` or `!!`, the
+right one starts with a name, a literal, `-1` or `!`, and the word after an infix name is its operand
+(`0 until n step 2` calls `until` and `step`). A keyword, soft keyword or modifier is never such a name. Not read: an
+operator name broken onto its own line, a backtick name, a right operand that starts with `::`, a left operand ending in
+a generic `>`, and a soft-keyword name (`x set y`). `name (..)` and `name { .. }` are read as before. Scala's operand
+form (`0 until n`) is not read; its block form is (#10126).
+
 ## Rulings on call forms (#3799, owner decision 2026-12-04)
 
 Principle: **capture every real call and dependency, never at the cost of false edges.** These say what the

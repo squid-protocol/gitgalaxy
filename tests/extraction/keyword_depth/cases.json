@@ -52722,8 +52722,7 @@
   "group": "infix",
   "form": "infix function call",
   "expected": 1,
-  "code": "val entry = key to value",
-  "xfail": true
+  "code": "val entry = key to value"
  },
  {
   "id": "kotlin-calls_out-first-10",

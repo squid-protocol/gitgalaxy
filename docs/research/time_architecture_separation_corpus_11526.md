@@ -11,7 +11,7 @@ Part of #11518 (the time-management axis). Machine-readable manifest: [time_arch
 Per #11526 and `CLAUDE.md`, a profile that cannot separate known temporal architectures is worse than no profile. This corpus is **pre-registered and committed before #11525 (the clock card) is implemented or run against any repository in this set**:
 
 - **Engine SHA at pre-registration:** `89cff93876` (prior to #11525).
-- **Status:** `preregistered_unmeasured`.
+- **Status:** `measured_failed` on 2026-12-30. See the [scoring rules](time_architecture_separation_plan_11526.md) and the [result](time_architecture_separation_results_11526.md). The labels are unchanged.
 - **Method:** Every label, expected rung, expected stance, primary/secondary shape, and Apollo AGC ground-truth budget number below was written by reading real source files in each pinned repository — never by inspecting engine output.
 - **Third-party code:** No source code from these repositories is committed (`docs/research/third-party-material-policy.md`). Each repository is pinned by full 40-character commit SHA and verified license.
 

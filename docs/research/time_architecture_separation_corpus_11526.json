@@ -2,7 +2,7 @@
   "schema_version": 1,
   "issue": 11526,
   "epic": 11518,
-  "status": "preregistered_unmeasured",
+  "status": "measured_failed",
   "preregistered_before_clock_card": true,
   "engine_sha_at_preregistration": "89cff93876",
   "about": "Pre-registered hand-labelled corpus for the #11526 time-architecture separation test (epic #11518). Every label, rung, stance, shape mixture, and source citation was written from reading real repository source BEFORE #11525 (the clock card) was implemented or run against any repo in this set (label first, measure second). Nothing from these third-party repositories is committed here (see docs/research/third-party-material-policy.md).",

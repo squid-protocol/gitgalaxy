@@ -5799,13 +5799,12 @@ def caller_object_diff(case: dict[str, Any], sc: dict[str, Any], res: dict[str, 
     task ended: the port writes DFHCOMMAREA back into it, so it is judged field by field, as a LINKed program's
     COMMAREA is, against what the GnuCOBOL run left in DFHCOMMAREA (`linked_commarea`; z/OS shows a terminal task's
     final storage to nobody, so this is the facade's by-reference contract). `java_events`: the facade run's, before
-    linked_result drops the COMMAREA. None when they agree, the scenario is not `plain_entry`, a side abended (no
-    caller sees it) or the task left no area (EIBCALEN 0). No Java COMMAREA event for an area left is a difference."""
+    linked_result drops the COMMAREA. None when they agree, the scenario is not `plain_entry`, an abend ended the
+    task (`task_abended`, #11664) or the task left no area (EIBCALEN 0). No Java COMMAREA event for an area left is a difference."""
     want = res.get("linked_commarea")
     if not plain_entry(case, sc) or want is None:
         return None
-    ran = cics_compare.cobol_events(res)
-    if any(e.get("event") == "ABEND" for e in [*ran, *java_events]):
+    if cics_compare.task_abended(res, java_events):
         return None
     left = [e for e in java_events if e.get("event") == "COMMAREA"]
     d = cics_compare.compare_events([{"event": "COMMAREA", "commarea": want}], left[-1:],
@@ -5835,8 +5834,8 @@ def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]]
         clock = [0]
         # #11415: a LINK's caller sees the area the program leaves, so a "link_entry" run compares it too
         seen = {**case, "linked": True} if sc.get("link_entry") else case
-        cev = mask_clock_events(case, cics_compare.linked_result(seen, cics_compare.cobol_events(res)), clock)
-        jev = mask_clock_events(case, cics_compare.linked_result(seen, facade["events"].get(name, [])), clock)
+        cev = mask_clock_events(case, cics_compare.linked_result(seen, cics_compare.cobol_events(res), res), clock)
+        jev = mask_clock_events(case, cics_compare.linked_result(seen, facade["events"].get(name, []), res), clock)
         if sc.get("prefix_link"):
             cev, jev = _to_link(cev, sc["prefix_link"]), _to_link(jev, sc["prefix_link"])
         cev, jev, x6 = x6_judged(sc, out, cev, jev)
@@ -5928,8 +5927,8 @@ def evaluate_cics_outputs(case: dict[str, Any], corpus: Path, cobol_work: Path, 
     for name, res in cobol.items():
         clock = [0]  # the clock fields masked in this scenario (a case's "clock_fields")
         ran = cics_compare.cobol_events(res)
-        cev = mask_clock_events(case, cics_compare.linked_result(case, ran), clock)
-        jev = mask_clock_events(case, cics_compare.linked_result(case, java.get(name, [])), clock)
+        cev = mask_clock_events(case, cics_compare.linked_result(case, ran, res), clock)
+        jev = mask_clock_events(case, cics_compare.linked_result(case, java.get(name, []), res), clock)
         sc = next(x for x in case["scenarios"] if x["name"] == name)
         if sc.get("prefix_link"):  # #4173: a fault task that LINKs to a program the case does not run -- both
             cev, jev = _to_link(cev, sc["prefix_link"]), _to_link(jev, sc["prefix_link"])  # sides judged up to it

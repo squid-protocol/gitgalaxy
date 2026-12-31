@@ -1,13 +1,20 @@
 # Changelog
 
-## Unreleased
+## v2.14.1 (2026-12-31)
 
-- **Changed: the time-blindness grade and the clock card are hidden.** v2.14.0 showed both in the audit JSON and the AI brief before they had been checked against repositories whose behaviour is known. Do not rely on them in v2.14.0 output. Each returns when it passes that test (#11526). The databases still hold the columns, unvalidated.
-- **Changed: resource limits and dispatch roles are hidden too.** These are the timeouts, pools and queues, and the event loops and handlers, that v2.14.0 listed. In a hand check of 40 rows of each, 33 were right, below the 36 needed (#11526). The databases still hold the rows.
+A security release: v2.14.0 and earlier could copy the secrets they found into their own reports. Upgrade, then delete the reports and databases older versions made. Scanning again into the same folder does not clear old secrets from `_master.db`. Rescan before you compare with v2.14.0, because some counts moved. The [release page](https://github.com/squid-protocol/gitgalaxy/releases/tag/v2.14.1) has the details.
+
 - **Security: reports no longer contain the secrets they find.** A secret in a comment was copied into the architecture brief and both databases, and SARIF showed the text of every secret. They now say `[REDACTED]`, with the same file and line (#12620). SARIF results that were compared by message text will look new once.
 - **Security: a password in a dependency address is caught and hidden.** An address such as `https://user:password@host` in a manifest now fails `scan --fail-on-secrets` and `check secrets`, and is hidden in the SBOM and the log. A user name alone or a variable does not count (#12621).
 - **Security: every hardcoded secret gets its own SARIF result.** A file used to show at most three. Other rules still show up to three different examples per file, and now say how many matches there are (#12623).
 - **Security: folders that were not read are named.** `check secrets` lists them and takes `--include-vendor`, and `_audit.json` lists them for a folder that is not a Git repository (#12622).
+- **Changed: the time-blindness grade and the clock card are hidden.** v2.14.0 showed both in the audit JSON and the AI brief before they had been checked against repositories whose behaviour is known. Do not rely on them in v2.14.0 output. Each returns when it passes that test (#11526). The databases still hold the columns, unvalidated.
+- **Changed: resource limits and dispatch roles are hidden too.** These are the timeouts, pools and queues, and the event loops and handlers, that v2.14.0 listed. In a hand check of 40 rows of each, 33 were right, below the 36 needed (#11526). The databases still hold the rows.
+- **Changed: keyword counts moved.** `state_mutation` finds more writes in Python, Kotlin, Scala and Julia. `panics_and_aborts` finds more ending calls in Java, Kotlin, C#, Go and C. `safety` finds more forms in C, C++, Ruby, PHP, Kotlin and Swift, and `ipc_rpc_bridges` in Rust, C#, PHP, Swift, TypeScript, JavaScript, Go, embedded Python and Objective-C. `memory_alloc` changed in C, C++, Go, JavaScript, TypeScript and Rust, and `bitwise_ops` in six smaller languages (#12170).
+- **Changed: more calls are linked.** Kotlin infix calls, Go generic calls, Swift macros, more PowerShell command forms, and a Zig file's own methods (#12187, #11127).
+- **Fixed: starting a timer is no longer reported as sleeping while holding a lock** (#12603). Objective-C still has this fault.
+- **Fixed: a very large generated file no longer runs past the time limit** because of repeated name searches (#12614).
+- **Fixed: JCL in-stream data sent to a procedure without a step name now replaces the data of the step IBM's rules give it.** Before, the procedure's own data ran. Data that asks for symbol substitution is refused by name (#10086).
 
 ## v2.14.0 (2026-12-30)
 

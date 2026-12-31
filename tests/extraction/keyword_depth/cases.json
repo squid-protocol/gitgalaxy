@@ -57444,8 +57444,7 @@
   "group": "cast",
   "form": "Class.cast dynamic cast",
   "expected": 1,
-  "code": "PaymentEvent payment = PaymentEvent.class.cast(rawEvent);",
-  "xfail": true
+  "code": "PaymentEvent payment = PaymentEvent.class.cast(rawEvent);"
  },
  {
   "id": "java-explicit_casts-first-04",

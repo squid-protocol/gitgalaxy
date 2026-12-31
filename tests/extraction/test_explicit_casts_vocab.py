@@ -10,7 +10,52 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "languages"))
+from _strict_harness import assert_redos_immune  # type: ignore
+
 SITES = {
+    "java": [
+        "PaymentEvent p = PaymentEvent.class.cast(raw);",
+        "list.map(Event.class::cast);",
+        "Class<? extends Task> t = raw.asSubclass(Task.class);",
+        "String s = Arrays.toString(values);",
+        "String s = Objects.toString(value);",
+        "List<String> n = stream.toList();",
+        "x = stream.collect(Collectors.toSet());",
+        "x = stream.collect(Collectors.toMap(k, v));",
+        "x = stream.collect(Collectors.toUnmodifiableList());",
+        "String[] a = list.toArray(new String[0]);",
+        "x = s.toArray(String[]::new);",
+        "char[] c = name.toCharArray();",
+        "byte[] b = big.toByteArray();",
+        "BigInteger i = dec.toBigInteger();",
+        "String s = dec.toPlainString();",
+        "BigDecimal d = new BigDecimal(text);",
+        "BigInteger i = new java.math.BigInteger(text);",
+    ],
+    "csharp": [
+        "ref uint r = ref Unsafe.As<float, uint>(ref sample);",
+        "var v = Unsafe.BitCast<float, int>(f);",
+        "var s = MemoryMarshal.Cast<byte, int>(span);",
+        "var b = MemoryMarshal.AsBytes(span);",
+        "return accountId.ToString();",
+        'var s = total.ToString("N2");',
+        "var s = user?.ToString();",
+        "var u = query.ToList();",
+        "var u = await query.ToListAsync(token);",
+        "var a = rows.ToArray();",
+        "var d = rows.ToDictionary(r => r.Id);",
+        "var h = rows.ToHashSet();",
+        "var l = rows.ToLookup(r => r.Key);",
+        "var i = rows.ToImmutableArray();",
+        "var f = rows.ToFrozenSet();",
+        "var c = name.ToCharArray();",
+        "var n = decimal.ToInt32(amount);",
+        "var d = new decimal(ratio);",
+        "var s = new string(chars);",
+        "var s = Convert.ToString(value);",
+        "var s = BitConverter.ToString(bytes);",
+    ],
     "go": [
         "n, err := strconv.Atoi(s)",
         "s := strconv.Itoa(n)",
@@ -138,6 +183,32 @@ SITES = {
 }
 
 LOOKALIKES = {
+    "java": [
+        "public String toString() {",
+        "Object[] toArray() {",
+        "public int intValue() {",
+        'String s = String.format("%d", id);',
+        "if (o instanceof String text) {",
+        "long total = count;",
+        "int intValue = 0;",
+        "x = map.getIntValue();",
+        "BigDecimal limit = defaultLimit;",
+        "logger.toStringBuilder();",
+        "Class<PaymentEvent> c = PaymentEvent.class;",
+        "deck.cast(spell);",
+    ],
+    "csharp": [
+        "public override string ToString()",
+        "var s = new string('-', 40);",
+        "var s = new string(c, width);",
+        'var s = string.Format("{0}", id);',
+        "if (payload is string text) {",
+        "long total = count;",
+        "decimal limit = new decimal();",
+        "var x = order.ToStringBuilder;",
+        "Unsafe.Add(ref r, 1);",
+        "var t = Task.ToListener();",
+    ],
     "go": [
         "switch x.(type) {",
         "s := strconv.Quote(name)",
@@ -232,3 +303,32 @@ def test_a_conversion_is_counted_once(lang: str, line: str) -> None:
 @pytest.mark.parametrize(("lang", "line"), [(lang, line) for lang, lines in LOOKALIKES.items() for line in lines])
 def test_a_lookalike_is_left_alone(lang: str, line: str) -> None:
     assert not _hits(lang, line), line
+
+
+@pytest.mark.parametrize(
+    ("lang", "line", "expected"),
+    [
+        ("java", "char[] c = ((String) o).toCharArray();", 2),
+        ("java", "String s = bytes.toString(StandardCharsets.UTF_8);", 1),
+        ("java", "String s = Integer.toString(n);", 1),
+        ("csharp", "var s = new string(name.Reverse().ToArray());", 2),
+        ("csharp", "var s = int.Parse(t).ToString();", 2),
+    ],
+)
+def test_neighbouring_conversions(lang: str, line: str, expected: int) -> None:
+    assert len(_hits(lang, line)) == expected, line
+
+
+@pytest.mark.parametrize(
+    ("lang", "payload"),
+    [
+        ("java", "." + " " * 50000 + "toList"),
+        ("java", "Arrays.toString(" * 20000),
+        ("java", "class" + " " * 50000 + "."),
+        ("csharp", "new string(" + "a(" * 20000),
+        ("csharp", "new string(a" + "(a)" * 20000),
+        ("csharp", ".ToList<" + "a<" * 20000),
+    ],
+)
+def test_conversion_arms_are_redos_immune(lang: str, payload: str) -> None:
+    assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"]["explicit_casts"], payload)

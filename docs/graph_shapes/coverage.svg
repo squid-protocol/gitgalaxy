@@ -185,10 +185,9 @@
 <text class="seg" x="561.0" y="462.0">99.8%</text>
 <rect x="959.3" y="452.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 72 of 40,325 uses (0.2%), 4 shapes</title></rect>
 <text class="small" x="20" y="484">shell</text>
-<rect x="130.0" y="472.0" width="346.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 264,615 of 305,693 uses (86.6%), 21 shapes</title></rect>
-<text class="seg" x="134.0" y="482.0">86.6%</text>
-<rect x="478.8" y="472.0" width="0.8" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 2,139 of 305,693 uses (0.7%), 5 shapes</title></rect>
-<rect x="481.7" y="472.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 18 of 305,693 uses (0.0%), 1 shapes</title></rect>
+<rect x="130.0" y="472.0" width="349.7" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 266,751 of 305,693 uses (87.3%), 25 shapes</title></rect>
+<text class="seg" x="134.0" y="482.0">87.3%</text>
+<rect x="481.7" y="472.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 21 of 305,693 uses (0.0%), 2 shapes</title></rect>
 <rect x="481.7" y="472.0" width="49.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 38,921 of 305,693 uses (12.7%), 308 shapes</title></rect>
 <text class="small" x="485.7" y="482.0">12.7%</text>
 <rect x="557.0" y="472.0" width="82.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,475 of 7,035 uses (21.0%), 12 shapes</title></rect>

@@ -33,9 +33,10 @@ never write a score color into a chart script.
 5. **Only a real ladder gets level colors.** Use `LADDER` (the CICS to Java colors) when each level needs the one before it:
    the CICS to Java levels, or vocabulary depth V0 to V6. SOP-001 to SOP-007 are different tests, not levels: they get symbols.
    If one figure needs both scales, say on it which part uses which.
-6. **Print the number.** Each cell or bar shows its value or its fraction, so nothing depends on color alone.
-7. **The legend earns its space.** Where it can, the legend is the summary bar: `counted_bar` puts each color's count and
-   label in an even row under the bar. `columns` lays out symbols with one line each, and `notes` sets fine print in
+6. **Print the number.** Each cell or bar shows its value or its fraction, so nothing depends on color alone. Where a
+   result has a precision and a recall, print both, precision first, and color by the lower one.
+7. **The legend earns its space.** Where it can, the legend is the summary bar: `counted_bar` writes each count and
+   label under its own segment (owner, 2026-12-31). `columns` lays out symbols with one line each, and `notes` sets fine print in
    even columns. Use the full width; do not stack a long list beside an empty area.
 8. **Nothing is cut off or overlaps.** SVG text does not wrap: use `notes` or `textwrap`, and work out the margins from the
    line count. Text over a bar gets a dark outline (`paint-order: stroke`).

@@ -1,5 +1,5 @@
 {
- "commit": "1cf258b81",
+ "commit": "30d291d42",
  "components": {
   "capabilities": {
    "groups": [
@@ -1407,15 +1407,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-31T07:31:57Z",
+  "as_of": "2026-12-31T08:02:23Z",
   "core": {
-   "closed": 314,
-   "open": 59,
+   "closed": 315,
+   "open": 58,
    "total": 373
   },
   "core_last_window": {
-   "closed": 12,
-   "net_closed": -44,
+   "closed": 13,
+   "net_closed": -43,
    "opened": 56
   },
   "core_milestone": {
@@ -1718,9 +1718,9 @@
     "total": 17
    },
    {
-    "closed": 152,
+    "closed": 153,
     "number": 44,
-    "open": 19,
+    "open": 18,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
     "total": 171
    },
@@ -1739,9 +1739,9 @@
     "total": 197
    },
    {
-    "closed": 24,
+    "closed": 25,
     "number": 47,
-    "open": 3,
+    "open": 2,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 27
    },
@@ -1768,8 +1768,8 @@
    }
   ],
   "sweep": {
-   "closed": 141,
-   "open": 15,
+   "closed": 142,
+   "open": 14,
    "total": 156
   },
   "title_counts": {
@@ -1843,7 +1843,7 @@
      "L5": 35
     },
     "netted": {
-     "infeasible_netted": 152,
+     "infeasible_netted": 151,
      "practically_unreachable": 0,
      "undefined_by_ibm": 0
     },
@@ -2791,7 +2791,7 @@
     "L5": 43
    },
    "netted": {
-    "infeasible_netted": 499,
+    "infeasible_netted": 498,
     "practically_unreachable": 1,
     "undefined_by_ibm": 20
    },

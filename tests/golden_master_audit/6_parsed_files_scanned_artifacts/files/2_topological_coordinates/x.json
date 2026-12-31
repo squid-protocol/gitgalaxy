@@ -1232,13 +1232,13 @@
       "cpp/godot/variant.h": 5586.55
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 8345.86,
-      "cpp/mlir/glob_lit_test.bzl": 8595.97,
+      "cpp/mlir/flatbuffer_export.cc": 8345.85,
+      "cpp/mlir/glob_lit_test.bzl": 8595.94,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 7803.64,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 8001.85,
-      "cpp/mlir/stablehlo.cc": 8191.72,
-      "cpp/mlir/tf_mlir_opt_main.cc": 8770.29,
-      "cpp/mlir/tf_tfl_translate.cc": 8358.63
+      "cpp/mlir/stablehlo.cc": 8191.71,
+      "cpp/mlir/tf_mlir_opt_main.cc": 8770.25,
+      "cpp/mlir/tf_tfl_translate.cc": 8358.61
     },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": 9898.36,
@@ -2299,10 +2299,10 @@
       "html/jquery_test_fixtures/trusted-html.html": -7099.38
     },
     "html/odoo_mako": {
-      "html/odoo_mako/LICENSE.txt": 9149.04,
-      "html/odoo_mako/mako_footer.html": 8959.46,
-      "html/odoo_mako/mako_header.html": 9259.53,
-      "html/odoo_mako/status_display.html": 9411.88
+      "html/odoo_mako/LICENSE.txt": 9149.0,
+      "html/odoo_mako/mako_footer.html": 8959.41,
+      "html/odoo_mako/mako_header.html": 9259.49,
+      "html/odoo_mako/status_display.html": 9411.83
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 11681.88,
@@ -3870,7 +3870,7 @@
       "python/numpy/verify_c_api_version.py": 2597.75
     },
     "python/opencv_dnn_conversion": {
-      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 9450.94
+      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 9450.9
     },
     "python/pip_vendored_requests": {
       "python/pip_vendored_requests/LICENSE.txt": 11020.72,

@@ -177,7 +177,10 @@ Two of these are worth naming, because they look like violations and are not:
 
 * `cpp` counts `public:` — a section label, so one hit per access section rather than one per
   member. That is C++'s only file-visible marker short of parsing the class body, and it is
-  under-counting, not over-counting.
+  under-counting, not over-counting. A `public:` whose class no other file can name is dropped (#11125): one inside an
+  anonymous namespace, or in a class local to a function or lambda body. A private nested class still counts, since the
+  outer class's members in other files can name it. The `export`, `__declspec(dllexport)` and visibility-attribute
+  arms state an export themselves and are always counted.
 * `rust`/`zig`/`solidity` count a bare `pub`/`export`/`public`/`external`. In all three the token is
   a reserved word that can *only* introduce a declaration, so it is already anchored by the
   grammar.

@@ -29,6 +29,7 @@ from .python import (
     _PY_RAW_SUPPRESSIONS,
     _PY_RISK,
     _PY_TEST_SKIPS,
+    PY_IPC_BRIDGES,
 )
 
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
@@ -480,7 +481,14 @@ DEFINITION: dict[str, Any] = {
         # #2898: the peripheral handles (machine.Pin/I2C/UART, network.WLAN, busio.I2C)
         # removed -- io's tokens (its rule already counts them). A socket is the one
         # genuine process/host boundary this dialect has.
-        "ipc_rpc_bridges": re.compile(r"\busocket\.socket\b"),
+        "ipc_rpc_bridges": re.compile(
+            PY_IPC_BRIDGES
+            # #12204: MicroPython / CircuitPython sockets and pools, uasyncio streams, ffi, ESP-NOW peers and websockets
+            + r"|\busocket\.socket\b|\bsocketpool\.SocketPool[ \t]*\(|\bpool\.socket[ \t]*\("
+            r"|\buasyncio\.(?:open_connection|start_server)[ \t]*\(|\bffi\.(?:open|func)[ \t]*\("
+            r"|\b(?:aio)?espnow\.(?:AIO)?ESPNow[ \t]*\(|\b(?:espnow|esp_now|enow)\.a?send[ \t]*\("
+            r"|\buwebsockets\.(?:client\.)?connect[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. same surface
         # as python: stdlib winreg exists but crucible incidence is 0; host
         # config is otherwise file I/O or subprocess (their owners').

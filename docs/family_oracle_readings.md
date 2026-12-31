@@ -737,9 +737,13 @@ Both cells were below the bar because one line cannot decide them (contract coro
   `.off()`, `.high()`, `.low()`, `.toggle()`). Only the two families with sites in the crucible firmware are read
   (no `immutability_locks` or `pointers` site there). It shares `.py` with python, so only files the scan detected as
   the dialect are scored.
-- **Not read by the rule, left open:** an augmented assignment after `with x:` / `try:` on one line, and `popleft` /
-  `sort` calls (both shared with python's rule); a second MATLAB statement on a line (a count, not a presence miss in
-  the corpus); `m.remove(k)` written as a method call.
+- **Python's rule (shared with embedded_python):** it now reads a write after a one-line compound header (`with x:`,
+  `try:`, `else:`, ...) and more in-place mutators (`popleft`, `sort`, `add`, ...). State-mutation recall on language-crucible v1.9.0:
+  python 0.990 -> 0.998, embedded_python 0.943 -> 1.0, precision unchanged (0.999 and 1.0).
+- **Not read by the rule, left open:** a second MATLAB statement on a line (a count, not a presence miss in the
+  corpus); `m.remove(k)` written as a method call. For python, a header holding its own `:`, a one-line `case` arm and
+  an augmented assignment in a one-line `def` / `class`; `np.sort(x)` / `np.add(a, b)` over-count, since they return
+  copies ([state_mutation_rule_contract.md](state_mutation_rule_contract.md), "Python and embedded Python").
 - **No cell possible:** MATLAB `immutability_locks`, `encapsulation` and `pointers` markers sit on `classdef` /
   `properties` / `methods` blocks, outside any function.
 

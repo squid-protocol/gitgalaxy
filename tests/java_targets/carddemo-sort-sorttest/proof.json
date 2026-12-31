@@ -1,0 +1,11 @@
+{
+  "cases": {
+    "carddemo-sort-sorttest": {
+      "case": "5f261b403ee4c2de",
+      "java": "c97aa64a829b03a9",
+      "shared": [],
+      "result": "PROVED (2 runs)",
+      "proved": "2026-12-31"
+    }
+  }
+}

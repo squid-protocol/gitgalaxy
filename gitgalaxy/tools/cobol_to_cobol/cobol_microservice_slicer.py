@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 from gitgalaxy.core.source_text import read_source
+from gitgalaxy.security.redaction import Redactor, find_secrets
 from gitgalaxy.tools.cobol_to_cobol.cobol_graveyard_finder import unit_header
 from gitgalaxy.tools.readiness.offline import add_flag, enforce
 
@@ -192,13 +193,15 @@ def main():
     print(f" 🧬 TAINTS FOUND: {', '.join(aliases)}")
     print("==========================================================")
 
+    # the printout is for reading and sharing; the slice the refractor saves keeps the program's own text
+    redactor, found = Redactor(), find_secrets(read_source(target_path).text, "cobol")
     current_p = ""
     for item in logic_slice:
         if item["paragraph"] != current_p:
             print(f"\n[{item['paragraph']}]")
             current_p = item["paragraph"]
 
-        print(f"  Line {item['line_num']:04d} | {item['statement']}")
+        print(f"  Line {item['line_num']:04d} | {redactor.source_line(item['statement'], found)}")
 
     print("\n==========================================================")
     print(f" 🎯 Extracted {len(logic_slice)} distinct business rules.")

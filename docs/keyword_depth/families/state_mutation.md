@@ -71,7 +71,7 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12191.
 | pli | 2 | V4~ | 6/8 | 0/3 | 14 | 11 | 18 | 7 | 5 |
 | postgresql | 3 | V4~ | 7/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
 | powershell | 3 | V4~ | 8/10 | 2/4 | 14 | 14 | 20 | 8 | 6 |
-| python | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 3 |
+| python | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 2 |
 | r | 3 | V4~ | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 2 |
 | rexx | 2 | V4~ | 4/8 | 0/4 | 14 | 12 | 18 | 8 | 8 |
 | ruby | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 0 |
@@ -309,7 +309,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-state_mutation-first-06` | first | reflection | setattr builtin | missed |
 | `python-state_mutation-first-07` | first | list | list append method | counted |
 | `python-state_mutation-first-08` | first | dict | dict update method | counted |
-| `python-state_mutation-first-09` | first | set | set add method | missed |
+| `python-state_mutation-first-09` | first | set | set add method | counted |
 | `python-state_mutation-first-10` | first | heap | heapq heappush | missed |
 | `python-state_mutation-first-11` | first | comparison | equality comparison | left alone |
 | `python-state_mutation-first-12` | first | expression | non-mutating sorted return | left alone |

@@ -32,6 +32,7 @@ import re._parser as sre_parser
 import sys
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -262,7 +263,7 @@ def snapshot() -> dict[str, Any]:
         out[lang].update(gaps)
     out = dict(sorted(out.items(), key=lambda kv: kv[1]["name"].lower()))
     return {
-        "date": dt.datetime.now(tz=dt.UTC).date().isoformat(),
+        "date": dt.datetime.now(tz=ZoneInfo("America/Detroit")).date().isoformat(),
         "families": list(CONTRACTS),
         "languages": out,
     }

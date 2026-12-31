@@ -35,7 +35,7 @@
 <p>Findings are in the file ending in <code>_sarif.json</code>. SARIF is a standard format, so many editors and code-scanning tools can open it. To write only that file:</p>
 <pre><code class="language-bash">gitgalaxy scan path/to/repository --sarif-only
 </code></pre>
-<p><strong>Handle this file with care.</strong> It contains the matched text, so if the scan finds a password, the password is in the file. A secret written in a comment can also appear in the architecture brief and the databases.</p>
+<p><strong>Handle this file with care.</strong> In v2.14.0 it contains the matched text, so if the scan finds a password, the password is in the file. A secret written in a comment can also appear in the architecture brief and the databases.</p>
 <h2 id="the-parts-of-a-finding">The parts of a finding</h2>
 <table>
 <thead>
@@ -72,7 +72,7 @@
 <li><strong>Can someone outside control it?</strong> The scan does not trace where a value comes from, so this one is yours to answer.</li>
 </ol>
 <p>If a secret is real, replace it with a new one first, then remove it from the code. Deleting the line is not enough, because the old value is still in the repository's history.</p>
-<p>The report shows at most three different secrets per file, so scan again after you fix them.</p>
+<p>In v2.14.0 the report shows at most three different secrets per file, so scan again after you fix them.</p>
 <h2 id="checking-only-for-secrets">Checking only for secrets</h2>
 <pre><code class="language-bash">gitgalaxy check secrets path/to/repository
 </code></pre>

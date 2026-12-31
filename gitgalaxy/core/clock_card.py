@@ -33,6 +33,11 @@ from typing import Any
 from gitgalaxy.core.dispatch_role import DELEGATION_CAVEAT
 from gitgalaxy.core.path_roles import is_non_production_path
 
+# The clock card and the time-blindness grade stay out of the audit JSON and the AI brief until each passes the
+# separation test (#11526). The databases still store both, marked unvalidated. Each has its own switch: one can pass alone.
+SHOW_CLOCK_CARD = False
+SHOW_TIME_BLINDNESS_GRADE = False
+
 SHAPE_NAMES: tuple[str, ...] = ("linear", "reactive", "queued", "clockwork", "preemptive")
 
 RUNG_TIME_BLIND = "time-blind"
@@ -572,7 +577,7 @@ def render_clock_card_markdown(card: dict[str, Any]) -> list[str]:
         ]
         lines.append(f"| **Shape Mixture** | **{card.get('dominant_shape')}** ({', '.join(non_zero)}) |")
 
-    if card.get("time_blindness_grade"):
+    if SHOW_TIME_BLINDNESS_GRADE and card.get("time_blindness_grade"):
         lines.append(f"| **Time-Blindness Grade** | `{card['time_blindness_grade']}` |")
     lines.append(
         f"| **Bounded File Share** | {round(100.0 * float(budget.get('bounded_file_share', 0.0)), 1)}% of production files |"

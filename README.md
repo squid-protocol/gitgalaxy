@@ -4,6 +4,7 @@
 
 ### 66 languages read down to the function, at about 20,000 lines per second, with no build.
 
+**Understand a codebase you did not write, before you change it.**
 GitGalaxy scans a repository without building it and writes an architecture brief, a SQLite knowledge graph,
 SARIF findings for CI and an SBOM, for you or for your AI agents. It runs on your machine and installs no dependencies.
 It is free for noncommercial use. Companies need a commercial license.
@@ -85,8 +86,8 @@ drawn from the scan's own output (engine of 2026-11-07).
 Each layer is checked against an independent tool. Function lists are compared with
 [Tree-sitter and Universal Ctags](#function-validation), and call links with
 [compiler-based tools](#call-graph-validation) (pyan3 for Python). The import graph and its most depended-on files are
-compared with Tree-sitter's reading of the same imports. A call link GitGalaxy draws is almost always right. The graph is incomplete, though: it
-leaves out calls that could mean several functions, and some syntax, such as C++ operators. The numbers are in
+compared with Tree-sitter's reading of the same imports. A call link GitGalaxy draws is almost always right: 93% to 100% of the
+links that could be checked, in ten languages (baselines read 2026-12-24). The graph is incomplete, though: it leaves out calls that could mean several functions, and some syntax, such as C++ operators. The full numbers are in
 [How it is validated](#how-we-validated-it).
 
 <a id="where-it-came-from"></a>
@@ -98,31 +99,6 @@ build first, transformed biology.
 
 GitGalaxy brings the same no-build approach to software. It maps a repository function by function, infers what each
 function does from its keywords, and builds up from those parts to a picture of the whole repository.
-
-<a id="where-it-fits"></a>
-
-## Is GitGalaxy a good scanner for your repo?
-
-GitGalaxy is a static analysis tool. It reads explicit calls, written in each language's own syntax. Frameworks that
-express calls in a syntax of their own, macro-heavy code and event-driven code all hide information from it, unless
-support for them has been added.
-
-| Fit | Kind of program | Why |
-|---|---|---|
-| **Strong** | COBOL and CICS estates | The scan records CICS commands, screens, datasets, record layouts, SQL and JCL job flow, each in its own database table |
-| **Good** | Command-line tools, libraries, ordinary procedural or object-oriented code | The graph is built from direct calls and imports. It still misses some calls, and it is improving ([how many, by language](#call-graph-validation)) |
-| **Good** | Code that does its work through named calls: network services, file I/O | The keyword families are built to see these. File I/O is the best tested |
-| **Fair** | Business applications | The structure is visible. The business rules are not |
-| **Fair to poor** | Framework-heavy apps (Spring, Django, Rails) | Functions are read, but the framework calls them or supplies them, so a route handler or an injected class can look as if nothing calls it. The calls it makes itself are still linked |
-| **Poor** | Heavy macros or runtime metaprogramming | Much of the real code is never written out |
-| **Poor** | Event-driven systems and microservices | Links run through topic names, URLs and config, and the graph does not follow them |
-| **Poor** | CUDA and WGSL, notebooks, dbt-style SQL pipelines | `.cu`, `.wgsl` and `.ipynb` files are not read at all, and `ref()` links are not followed |
-
-**These ratings are a judgment**, based on the engine's rules, the benchmarks below and test programs of a few lines
-each. They are not a measured score per program type. [What GitGalaxy reads well, and what it does not yet](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/what_it_reads_well.md) shows the
-test programs, what the scan reported for each, and the open issue if there is one. For routes, the separate
-`gitgalaxy check apis` command lists the ones declared in source. Missed calls also vary by
-language ([call recall](#call-graph-validation)).
 
 <a id="what-a-scan-gives-you"></a>
 <a id="what-it-does"></a>
@@ -220,6 +196,31 @@ How well each language is *measured* is a separate question, answered in
 [How it is validated](#how-we-validated-it).
 
 </details>
+
+<a id="where-it-fits"></a>
+
+## Is GitGalaxy a good scanner for your repo?
+
+GitGalaxy is a static analysis tool. It reads explicit calls, written in each language's own syntax. Frameworks that
+express calls in a syntax of their own, macro-heavy code and event-driven code all hide information from it, unless
+support for them has been added.
+
+| Fit | Kind of program | Why |
+|---|---|---|
+| **Strong** | COBOL and CICS estates | The scan records CICS commands, screens, datasets, record layouts, SQL and JCL job flow, each in its own database table |
+| **Good** | Command-line tools, libraries, ordinary procedural or object-oriented code | The graph is built from direct calls and imports. It still misses some calls, and it is improving ([how many, by language](#call-graph-validation)) |
+| **Good** | Code that does its work through named calls: network services, file I/O | The keyword families are built to see these. File I/O is the best tested |
+| **Fair** | Business applications | The structure is visible. The business rules are not |
+| **Fair to poor** | Framework-heavy apps (Spring, Django, Rails) | Functions are read, but the framework calls them or supplies them, so a route handler or an injected class can look as if nothing calls it. The calls it makes itself are still linked |
+| **Poor** | Heavy macros or runtime metaprogramming | Much of the real code is never written out |
+| **Poor** | Event-driven systems and microservices | Links run through topic names, URLs and config, and the graph does not follow them |
+| **Poor** | CUDA and WGSL, notebooks, dbt-style SQL pipelines | `.cu`, `.wgsl` and `.ipynb` files are not read at all, and `ref()` links are not followed |
+
+**These ratings are a judgment**, based on the engine's rules, the benchmarks below and test programs of a few lines
+each. They are not a measured score per program type. [What GitGalaxy reads well, and what it does not yet](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/what_it_reads_well.md) shows the
+test programs, what the scan reported for each, and the open issue if there is one. For routes, the separate
+`gitgalaxy check apis` command lists the ones declared in source. Missed calls also vary by
+language ([call recall](#call-graph-validation)).
 
 <a id="go-further"></a>
 

@@ -32,9 +32,8 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tests.tools import chart_scale
+from tests.tools import chart_scale, predicted_marks
 from tests.tools import keyword_depth_ledger as kdl
-from tests.tools import predicted_marks
 from tests.tools.svg_hover_cards import Card, HoverLayer
 
 LEVEL_FILL = chart_scale.LADDER

@@ -142,7 +142,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import chart_scale  # noqa: E402
+import chart_scale
 import ctags_reader  # noqa: E402
 import tri_comparison_ledger as ledger_mod  # noqa: E402
 from tri_comparison_reconcile import ALL_TOOLS, MetricScore, reconcile_symbols  # noqa: E402

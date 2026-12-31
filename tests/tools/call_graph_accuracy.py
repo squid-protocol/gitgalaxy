@@ -435,6 +435,9 @@ def _dart_callee(node: Any) -> str | None:
     return ident.text.decode("utf-8", "replace") if ident is not None else None
 
 
+_PS_QUALIFIED = re.compile(r"^[A-Za-z_][\w.]*\\([A-Za-z]\w*-[\w-]+)$")
+
+
 def _ps_tcl_callee(node: Any) -> str | None:
     """powershell and tcl `command` nodes and powershell `invokation_expression`.
 
@@ -456,7 +459,8 @@ def _ps_tcl_callee(node: Any) -> str | None:
         return None
     cname = node.child_by_field_name("command_name")
     if cname is not None and cname.type == "command_name":
-        return cname.text.decode("utf-8", "replace")
+        # `Module\Verb-Noun` names the module's function, as the engine does (#11127). A path keeps its text.
+        return _PS_QUALIFIED.sub(r"\1", cname.text.decode("utf-8", "replace"))
     return None
 
 

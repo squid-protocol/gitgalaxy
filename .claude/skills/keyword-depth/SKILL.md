@@ -53,6 +53,9 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
   tests after it (#12560).
 - `real` runs the bare regex and ignores the language's `_scope_filters`: confirm a gain or loss with a detector run
   (a real scan) (#12516).
+- `real` also matches unmasked text, so a gained line inside a string literal may not count in a scan: check with a scan
+  before changing the rule (#12606).
+- The `yacc` rules also read lex files (`.l`, `.ll`, `.lpp`): check their real-code movement too (#12604).
 - A C-family write rule: look in `real` for aliases of stderr (`err`, `errstream`) as `fprintf`'s first argument
   (#12473).
 - A `debug_prints` change can move `io`: score `python tests/tools/keyword_depth.py real io` too (#12391).
@@ -99,6 +102,8 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - Record the round in `tests/extraction/keyword_depth/ledger/<family>.json` (`rounds`: writer model id, first-look score, the frozen-rules commit and the hidden file's sha256, PR), attest any V1/V2/V5/V6 step done, then `python tests/tools/keyword_depth.py ledger render` (a new hidden round needs `old_total`, or render fails with KeyError). The family's child issue and `docs/keyword_depth/matrix.md` are the tracker; #12170 no longer is.
 - Give the hidden round its `cells`: `{language: [forms found, forms, lookalikes counted, lookalikes]}`. The charts show that number (SOP-003).
 - After any rule change run `python tests/tools/keyword_depth.py unmark`, then `ledger render`: it drops the stale `xfail` marks in `batch/`.
+  It reads only the `batch/` files: remove stale `xfail` marks in `tests/extraction/keyword_depth/cases.json` by hand
+  (#12611).
 - If the cell has a predicted rating (`keyword_depth.py ledger predictions`), record its score on the old rules under `outcomes` in
   `ledger/predictions.json`, before rendering (SOP-007, `docs/agents/predicted-rating-protocol.md`).
 - Say which model wrote the cases. A hidden set from a different writer than the first set is an extra independence check, not a replacement.

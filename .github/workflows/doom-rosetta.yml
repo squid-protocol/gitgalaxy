@@ -25,6 +25,7 @@ on:
       - "tests/doom_rosetta/**"
       - "tests/golden_doom_rosetta/**"
       - "tests/tools/doom_rosetta_check.py"
+      - "tests/golden_movement.py"
       - "tests/tools/crucible_shard_plan.py"  # #5919: the plan job's shard count and timeout
       - "tests/tools/ci_shard_plan.py"
       # only the modules the check imports (test_workflow_paths_cover_the_check_imports keeps this list whole); the
@@ -127,9 +128,21 @@ jobs:
           ctags --version | head -1
 
       - name: Scan the shard and diff against the golden
+        env:
+          GOLDEN_MOVEMENT_DIR: ${{ runner.temp }}/movement
         run: |
           cd gitgalaxy
           python -m pytest -m doom_rosetta tests/doom_rosetta -q -p no:cacheprovider
+
+      # #9119: a PR labelled `golden:owed` commits no snapshots; the group's bless is compared with this record
+      - name: Keep what moved
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-movement-doom-${{ matrix.shard }}
+          path: ${{ runner.temp }}/movement
+          if-no-files-found: ignore
+          overwrite: true
 
       - name: Report shard wall time
         if: always()

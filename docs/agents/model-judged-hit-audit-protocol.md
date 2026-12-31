@@ -203,10 +203,10 @@ was judged a site and `STOP RUN` was not. Also unruled: `EXEC SQL` and IMS calls
 
   | Cell | Drawn as | Number shown |
   |---|---|---|
-  | 30 or more judged lines **and** its language audited and passing | amber | audit-corrected share of counted lines that are right |
+  | 30 or more judged lines **and** its language audited and passing | the score's color, with the model-judged symbol | audit-corrected share of counted lines that are right |
   | anything thinner or unaudited | grey outline | right/judged, such as `9/12`; **indicative, never quoted, not counted as tested** |
 
-  An amber number carries the suffix `m`. The hover card gives the counts, the 95% range **of the raw share**, the corrected figure and the
+  The hover card gives the counts, the 95% range **of the raw share**, the corrected figure and the
   engine the cell was checked on. The share is of **sampled lines, one per file per family**, not of all counted lines.
 - **Rank.** Parser, then SOP-004, then SOP-005, then the decoy tests (SOP-002, SOP-001). A thin SOP-005 cell ranks **below** a decoy result and never replaces it. SOP-005 never changes or replaces a
   parser or SOP-004 score: beside one it is a small second mark. It measures false alarms only, so a rule that never fires

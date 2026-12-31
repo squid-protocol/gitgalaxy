@@ -1,6 +1,7 @@
 """tests/tools/keyword_depth_ledger.py: the levels, the audit and the committed ledger (#12170)."""
 
 import copy
+import re
 import sys
 from pathlib import Path
 
@@ -148,7 +149,7 @@ def test_the_svg_matrix_matches_the_ledger_and_is_deterministic():
     # every level's count on the legend is the ledger's tally, and every cell with a rule is drawn once
     total = kdl.tally(data)
     for level in kdl.LEVELS:
-        assert f"V{level} {svg.LEVEL_NAME[level]}: {total[level]:,}" in page
+        assert re.search(rf">{total[level]:,}</text>\n<text [^>]*>V{level} {re.escape(svg.LEVEL_NAME[level])}<", page)
     drawn = sum(page.count(f'fill="{svg.level_fill(level)}"') for level in kdl.LEVELS)
     assert drawn >= sum(total) and f"{sum(total):,} cells" in page
 
@@ -176,7 +177,7 @@ def test_cells_without_a_rule_are_drawn_as_na_and_counted():
     langs = {lang for names in svg.column_order(data) for lang in names[1]}
     na = sum(len(langs) - len(data["cells"][family]) for family in data["order"])
     page = svg.render(data)
-    assert f"N/A: the language has no rule for the family: {na:,}" in page
+    assert f"No rule: {na:,}" in page
     assert page.count('fill="url(#na)"') == na + 1  # every N/A cell, and the legend swatch
 
 
@@ -232,7 +233,7 @@ def test_the_svg_matrix_marks_only_rated_cells_nobody_has_scored():
     ratings = kdl.shown_ratings(data["predictions"])
     marks = page.count('class="pm"') - 2  # less the two in the legend
     assert 0 < marks <= sum(len(row) for row in ratings.values())
-    assert "SOP-007" in page and "Not counted as tested" in page
+    assert "SOP-007" in page and "Not counted as tested" in " ".join(re.findall(r">([^<]+)</text>", page))
     # once a rated cell is scored its mark goes away
     lang, family = next((la, f) for la, row in ratings.items() for f in row if kdl.level_of(data, f, la)[0] < 3)
     data["predictions"]["outcomes"][f"{family}/{lang}"] = {"date": "2027-01-02", "found": 1, "total": 5}

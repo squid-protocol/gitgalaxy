@@ -27326,7 +27326,7 @@
      "covered": 61,
      "total": 61
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [
      "1300-SETUP-SCREEN-ATTRS:567:true",
      "2210-EDIT-ACCOUNT:657:false",
@@ -27418,11 +27418,8 @@
      "live": 32
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness",
-     "oracle"
-    ],
-    "stale_since": "8a3ced295fa28fe35f0d7bc0f4b980adfacb6560",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -27430,7 +27427,7 @@
     "cases": [
      {
       "case": "carddemo-acctview",
-      "case_scenarios": 43,
+      "case_scenarios": 44,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -27468,22 +27465,20 @@
        },
        "db2": false,
        "facade": {
-        "passed": 43,
-        "runs": 43
+        "passed": 44,
+        "runs": 44
        },
-       "fault_runs": 7,
+       "fault_runs": 8,
        "java_failed": false,
        "option_differences": [],
        "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
-       "records_compared": 109,
-       "records_equal": 109,
-       "runs": 43,
-       "scenarios": 43,
-       "scenarios_equal": 43,
+       "records_compared": 112,
+       "records_equal": 112,
+       "runs": 44,
+       "scenarios": 44,
+       "scenarios_equal": 44,
        "stale_inputs": [
-        "harness",
-        "oracle",
         "generator",
         "rules"
        ],
@@ -27548,7 +27543,7 @@
     ],
     "chosen": {
      "case": "carddemo-acctview",
-     "case_scenarios": 43,
+     "case_scenarios": 44,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -27586,22 +27581,20 @@
       },
       "db2": false,
       "facade": {
-       "passed": 43,
-       "runs": 43
+       "passed": 44,
+       "runs": 44
       },
-      "fault_runs": 7,
+      "fault_runs": 8,
       "java_failed": false,
       "option_differences": [],
       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
-      "records_compared": 109,
-      "records_equal": 109,
-      "runs": 43,
-      "scenarios": 43,
-      "scenarios_equal": 43,
+      "records_compared": 112,
+      "records_equal": 112,
+      "runs": 44,
+      "scenarios": 44,
+      "scenarios_equal": 44,
       "stale_inputs": [
-       "harness",
-       "oracle",
        "generator",
        "rules"
       ],
@@ -27616,8 +27609,8 @@
    "mutation": {
     "accounted": 50,
     "chosen": 150,
-    "current": true,
-    "det_port": "raw 65% (96/147 caught; 150 of 3173 mutants, seed 0); 1 of 51 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 65% (96/147 caught; 150 of 3173 mutants, seed 0); 1 of 51 survivors unaccounted",
     "drifted": [
      "generator",
      "harness",
@@ -27628,12 +27621,14 @@
     "mutants": 3173,
     "orphaned_gaps": [],
     "score": 0.6531,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 51,
     "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 65% (96/147 caught; 150 of 3173 mutants, seed 0); 1 of 51 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 65% (96/147 caught; 150 of 3173 mutants, seed 0); 1 of 51 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -28133,11 +28128,9 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator",
-    "harness",
-    "oracle"
+    "translator"
    ],
-   "stale_since": "8a3ced295fa28fe35f0d7bc0f4b980adfacb6560",
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],

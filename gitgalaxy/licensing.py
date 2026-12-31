@@ -103,12 +103,12 @@ TERMS = (
 )
 
 
-def enforce_licensing_guard(tool_name: str = "GitGalaxy Engine v2"):
+def enforce_licensing_guard(_tool_name: str = ""):
     """
     Prints the license terms to stderr, unless a valid commercial key is set.
 
     It never waits, blocks or sends anything, and it does not time the 30-day evaluation: that is a term, not a check
-    (owner, 2026-12-31). `tool_name` is what the callers pass; the notice is the same for every tool.
+    (owner, 2026-12-31). The callers pass their tool name; the notice is the same for every tool, so it is unused.
     """
     # --- ZERO-DEPENDENCY .ENV LOADER ---
     # Python doesn't read .env files natively. This parses it manually

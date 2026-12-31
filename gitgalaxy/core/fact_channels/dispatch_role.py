@@ -110,4 +110,5 @@ CHANNEL = FactChannel(
     llm_line=FactLine("dispatch_role_sites", _line_dispatch_role, volume=False),
     llm_summary=FactSummary("dispatch_role_sites", _summary_dispatch_role),
     llm_order=100,
+    validated=False,  # 33 of 40 sampled rows were right; 36 were needed (#11526)
 )

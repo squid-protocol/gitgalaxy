@@ -104,4 +104,5 @@ CHANNEL = FactChannel(
     llm_line=FactLine("scarcity_bounds", _line_scarcity_bounds, volume=False),
     llm_summary=FactSummary("scarcity_bounds", _summary_scarcity_bounds),
     llm_order=100,
+    validated=False,  # 33 of 40 sampled rows were right; 36 were needed (#11526)
 )

@@ -61,6 +61,10 @@ Keep `/tmp/before.json`: it's the denominator for the net-change rule (step 7).
   baseline, edit only the affected families: `--regenerate` carries the drift into your PR (#10063).
 - **A new `_declaration_capture` rule must be allowed in that language's strict-suite schema test,** which rejects a
   rules key outside its baseline schema (`test_<lang>_strict.py`) (#10068).
+- **A change to what counts as a call** also moves `CONTRACT_NON_CALLS` / `ts_functions` in
+  `tests/tools/call_graph_accuracy.py`: only CI runs that audit (on the pinned tree-sitter), not `pr_gates`. Grep the tests
+  for the construct before settling the file list; an older test in another file can pin the old behaviour (#12555).
+- **A new per-file fact on `_File` in `call_resolver.py`** goes in its `__slots__` too (#12549).
 - **Read every new resolver edge on the real corpus, not only the golden counts:** a module recorded as a class made a
   false edge that every unit test missed (#10044).
 - **A graph-shape catalog case without `decoy = "string"|"comment"|"name"` needs a `shape`,** and it must be a key the

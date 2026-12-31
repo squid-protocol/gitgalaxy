@@ -3,7 +3,7 @@
 [![Marketplace](https://img.shields.io/badge/GitHub-Marketplace-blue.svg)](#)
 [![Architecture](https://img.shields.io/badge/Architecture-AST--Free_Physics-00BFFF.svg)](#)
 
-Gitgalaxy is a static analysis tool that can assess full repos, comprised of mixes of [66 languages](README.md#languages) and map out the architecture, provide risk exposures and actionable fixes to lower those exposures. The result is a deterministic knowledge graph of the repository, built without ever requiring the code to compile. 
+Gitgalaxy is a static analysis tool that can assess full repos, comprised of mixes of [66 languages](README.md#languages) and map out the architecture, measure each file's structural surface. The result is a deterministic knowledge graph of the repository, built without ever requiring the code to compile. 
 
 This GitHub Action drops our security sentinels, AI-agent guardrails, and architectural cartography tools directly into your CI/CD pipeline, and can automatically generate living architectural documentation.
 
@@ -69,7 +69,7 @@ This is genuinely optional, and separate for a reason: it's the only job in this
 The `tool` input determines which GitGalaxy program executes. Choose the right tool for your specific pipeline stage:
 
 ### 1. The Orchestrator (Reporting & Observability)
-* **[`galaxyscope`](docs/wiki/01-02-galaxyscope-cli-reference.md)** (alias: `blast`): The core mapping engine. It calculates the 13 per-file structural vectors ([reference](docs/vectors.md)) and generates outputs (LLM Markdown Briefs, GPU Payloads, SQLite DBs, SARIF, and CycloneDX SBOM via `--sarif-only`/`--sbom-only`). *Reports only by default: it fails the pipeline only when you pass a gate (`--fail-on-secrets`, `--max-risk-exposure`, `--max-systemic-threat`), on full and `--incremental` scans alike.* `--fail-on-secrets` fails on a detected secret, not on every secret: files the scan excludes and unsupported file types are never read ([known blind spots](docs/known_blind_spots.md)). There is no ML threat classification: the classifier and `--fail-on-malware` were removed.
+* **[`galaxyscope`](docs/wiki/01-02-galaxyscope-cli-reference.md)** (alias: `blast`): The core mapping engine. It calculates the 13 per-file structural vectors ([reference](docs/vectors.md)) and generates outputs (LLM Markdown Briefs, GPU Payloads, SQLite DBs, SARIF, and CycloneDX SBOM via `--sarif-only`/`--sbom-only`). *Reports only by default: it fails the pipeline only when you pass a gate (`--fail-on-secrets`, `--max-systemic-threat`), on full and `--incremental` scans alike.* `--fail-on-secrets` fails on a detected secret, not on every secret: files the scan excludes and unsupported file types are never read ([known blind spots](docs/known_blind_spots.md)). There is no ML threat classification: the classifier and `--fail-on-malware` were removed.
 
 ### 2. The Sentinels (Build-Breaking Gates)
 *These tools are designed to `sys.exit(1)` and break the build instantly if a threat is detected.*

@@ -183,6 +183,23 @@ def _mark_variable_calls(code: str, sats: list[Any]) -> None:
     mark_variable_calls(code, sats)
 
 
+# memory_alloc (#12208): the calls that REQUEST memory, shared with C++. ISO C, POSIX / GNU / BSD, MSVC, Win32 / COM
+# and the Linux kernel (#8016). Deallocators (free, kfree, vfree, devm_kfree, kmem_cache_free, HeapFree, VirtualFree)
+# release memory and are counted by `cleanup` (#10763). `brk` / `sbrk` count only as free calls, not as a member.
+_C_ALLOC_CALLS = (
+    r"\b(?:malloc|calloc|realloc|reallocarray|reallocf|posix_memalign|memalign|valloc|pvalloc|aligned_alloc|mmap|mremap|shmget"
+    r"|alloca|_alloca|_malloca|_aligned_(?:offset_)?(?:malloc|realloc|recalloc)"
+    r"|strdup|strndup|strdupa|strndupa|wcsdup|_strdup|_wcsdup|_mbsdup|_tcsdup|asprintf|vasprintf"
+    r"|HeapAlloc|HeapReAlloc|LocalAlloc|LocalReAlloc|GlobalAlloc|GlobalReAlloc|VirtualAlloc(?:Ex|2|ExNuma)?"
+    r"|CoTaskMemAlloc|CoTaskMemRealloc|Sys(?:Re)?AllocString(?:Len|ByteLen)?"
+    r"|kmalloc|kzalloc|kcalloc|kmalloc_array|krealloc|vmalloc|vzalloc|kvmalloc|kvzalloc|kvcalloc"
+    r"|kmalloc_node|kzalloc_node|vmalloc_node|vzalloc_node|kvmalloc_array|kmemdup(?:_nul)?|kstrdup(?:_const)?|kstrndup"
+    r"|kasprintf|devm_kasprintf|alloc_pages?|alloc_pages_node|__get_free_pages?|get_zeroed_page|alloc_percpu"
+    r"|dma_alloc_coherent|dmam_alloc_coherent"
+    r"|devm_k[a-z]{0,20}alloc|kmem_cache_(?:alloc|zalloc))\s*\("
+    r"|(?<!\.)(?<!->)\b(?:sbrk|brk)\s*\("
+)
+
 # #12170: the POSIX / libc / Win32 release calls, and C's own naming for a release routine (`curl_easy_cleanup(h)`, `foo_free(p)`).
 # A definition or prototype (`void foo_free(` / `foo_free(` at column 0) declares it, contract C1. Shared with C++.
 _C_RELEASE_CALLS = (
@@ -791,14 +808,7 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc (Manual Memory Management)
         # #2899: anchored to the call form -- bare names matched `"malloc failed"`
         # inside strings and `free` as an ordinary identifier (freefunc free).
-        "memory_alloc": re.compile(
-            # #10763: requests only. Deallocators (free, kfree, vfree, devm_kfree,
-            # kmem_cache_free) release memory and are counted by `cleanup`.
-            r"\b(malloc|calloc|realloc|reallocarray|posix_memalign|memalign|valloc|aligned_alloc|mmap|alloca|strdup|strndup|asprintf|vasprintf"
-            # #8016 kernel allocators
-            r"|kmalloc|kzalloc|kcalloc|kmalloc_array|krealloc|vmalloc|vzalloc|kvmalloc|kvzalloc|kvcalloc"
-            r"|devm_k[a-z]*alloc|kmem_cache_(?:alloc|zalloc))\s*\("
-        ),
+        "memory_alloc": re.compile(_C_ALLOC_CALLS),
         # 37. inline_asm (The Bare Metal)
         # GCC stacks its qualifiers (`asm volatile goto (`, `asm inline (`, `__asm__ __volatile__ (`).
         "inline_asm": re.compile(

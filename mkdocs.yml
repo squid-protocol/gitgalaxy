@@ -450,7 +450,7 @@ nav:
         - 'Planetary Rings': "07-10-planetary-rings.md"
         - 'Sequence Affinity': "07-11-sequence-affinity.md"
         - 'Misc Equations': "07-12-misc-equations.md"
-    - '8. Risk Exposures & Color Labeling':
+    - '8. Structural Surface Profile & Color Labeling':
         - 'Methodology': "08-01-methodology.md"
         - 'Sub-Equations': "08-02-sub-equations.md"
         - 'Transforming Regex Counts': "08-03-transforming-regex-counts.md"

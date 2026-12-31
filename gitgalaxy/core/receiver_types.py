@@ -1489,10 +1489,24 @@ def _zig_fields(code: str) -> _Found:
     return found
 
 
+# #12614: the last file's `fields` with its aliases and own type names. Every function of a file asks with the same dict, and
+# re-reading it per function was functions x fields on generated bindings. Holding the dict keeps the identity test safe.
+_zig_last_file: tuple[_Found, dict[str, str], set[str]] | None = None
+
+
+def _zig_file_names(fields: _Found) -> tuple[dict[str, str], set[str]]:
+    """The file's std aliases, and the names of its own type."""
+    global _zig_last_file
+    if _zig_last_file is None or _zig_last_file[0] is not fields:
+        aliases = {k[len("@alias:") :]: v for k, v in fields.items() if k.startswith("@alias:") and v}
+        own_types = {"@This()"} | {k[len("@this:") :] for k in fields if k.startswith("@this:")}
+        _zig_last_file = (fields, aliases, own_types)
+    return _zig_last_file[1], _zig_last_file[2]
+
+
 def _zig_receiver_types(text: str, receivers: Iterable[str], fields: _Found) -> dict[str, str]:
     local = _zig_declared(text)
-    aliases = {k[len("@alias:") :]: v for k, v in fields.items() if k.startswith("@alias:") and v}
-    own_types = {"@This()"} | {k[len("@this:") :] for k in fields if k.startswith("@this:")}
+    aliases, own_types = _zig_file_names(fields)
     out: dict[str, str] = {}
     for r in receivers:
         head, _, rest = r.partition(".")

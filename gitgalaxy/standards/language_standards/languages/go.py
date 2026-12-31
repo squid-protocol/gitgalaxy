@@ -777,6 +777,9 @@ DEFINITION: dict[str, Any] = {
             r"\bmake[ \t]*\([ \t]*(?:\[\][^,()\n]{1,80}|chan[ \t]+[^,()\n]{1,60}|map\[[^\]\n]{1,60}\][^,()\n]{1,60}),"
             r"|\bsync\.Pool\b|\.[ \t]*Grow[ \t]*\(|\bslices\.Grow\b|\breflect\.MakeSlice\b|\bbufio\.New(?:Reader|Writer)Size\b"
             r"|\b(?:syscall|unix)\.Mmap\b"
+            # #12208: cgo's C heap requests, and reflective sized maps and buffered channels.
+            r"|\bC\.(?:malloc|calloc|realloc|CString|CBytes)[ \t]*\(|\breflect\.MakeMapWithSize\b"
+            r"|\breflect\.MakeChan[ \t]*\([^,\n]{1,80},(?![ \t]*0[ \t]*\))"
         ),
         # 37. inline_asm
         "inline_asm": None,  # Go handles ASM in separate .s files.

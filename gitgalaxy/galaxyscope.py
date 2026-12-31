@@ -104,7 +104,14 @@ from gitgalaxy.security.ai_appsec_sensor import AIAppSecSensor
 from gitgalaxy.security.dev_agent_firewall import DevAgentFirewall
 from gitgalaxy.security.pipeline_pins import KEY as UNPINNED_INSTALL
 from gitgalaxy.security.pipeline_pins import scan_pipeline
-from gitgalaxy.security.redaction import KEEP_SOURCE_LITERALS, Redactor, find_secrets, guard_logs, redact_loose
+from gitgalaxy.security.redaction import (
+    KEEP_SOURCE_LITERALS,
+    Redactor,
+    find_secrets,
+    guard_logs,
+    redact_loose,
+    values_regex,
+)
 from gitgalaxy.security.secret_text import has_url_password
 from gitgalaxy.security.security_auditor import SecurityAuditor
 from gitgalaxy.security.security_lens import SecurityLens, detect_disguised_executable
@@ -5649,6 +5656,15 @@ class Orchestrator:
                 file_data.pop("secret_values", None)
             return redactor
         own = (self.network_sensor.dependency_edges, self.call_sites, self.invocation_edges, self.transactions)
+        weak = {
+            f.get("path"): values_regex(f["secret_values"].weak, bounded=True) for f in files if f.get("secret_values")
+        }
+        for site in (
+            *self.call_sites,
+            *(self.fcall_sites or ()),
+        ):  # copies of a file's own rows, with its short secrets
+            if isinstance(site, dict) and weak.get(site.get("src_path")):
+                redactor.walk(site, weak[site["src_path"]])
         for record in (files, *records, *own, self.wrappers, self.fcall_sites, self.fcall_stats, self.skipped_folders):
             redactor.walk(record)
         return redactor

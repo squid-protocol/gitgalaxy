@@ -24,18 +24,20 @@ _WORTH_READING = re.compile(r"[A-Za-z0-9_+/=!@#$%^&*~-]{16}|-----BEGIN|\bVALUE\b
 _KEY_HEADER = re.compile(r"-----BEGIN [A-Z0-9 ]{0,30}PRIVATE KEY(?: BLOCK)?-----")
 _KEY_FOOTER = re.compile(r"-----END [A-Z0-9 ]{0,30}-----")
 # One line of a key's body, whatever comment or string marks stand around it. A line of prose has a blank inside.
-_KEY_LINE = re.compile(
-    r"[\s#*/;!>|\"'+,-]*(?:(?:Proc-Type|DEK-Info|Version|Comment|Hash):[^\n]*|(?:\\[nrt]|[A-Za-z0-9+/=])*)[\s*\"'+,;\\)]*"
-)
+_KEY_LINE = re.compile(r"(?:Proc-Type|DEK-Info|Version|Comment|Hash):[^\n]*|(?:\\[nrt]|[A-Za-z0-9+/=])*")
+_KEY_MARKS = " \t\r\n\f\v#*/;!>|\"'+,-\\)"
 # The last quoted value of a match, such as `PASSWORD = "..."`: the name in front of it is not a secret.
 _QUOTED_VALUE = re.compile(r"([\"'])[^\"']+\1\Z")
 # `scheme://user:password@host`. The password runs to the last `@` before a blank: one that was not escaped may hold `@`,
 # `/`, `#` or `?`. A user name holds none of them, so the `@` of `https://host/x@1.2` or `?to=a@b.c` is no login.
 _LOGIN = re.compile(
-    r"\b(?P<scheme>[a-z][a-z0-9+.-]{0,20})://(?P<user>[^\s:/@\"'<>?#,`]{0,4000})"
-    r"(?::(?P<password>(?:(?!://)[^\s\"<>`']|'(?=\w)){1,4000}))?@(?=[\w\[$%{-])(?!sha\d+:)",
+    r"\b(?P<scheme>[a-z][a-z0-9+.-]{0,20})://(?!\[)(?P<user>[^\s:/@\"'<>?#,`]{0,4000})"
+    r"(?::(?P<password>(?:(?!://)(?:\\[^\s]|[^\s\"<>`'\\])|'(?=\w)){1,4000}))?@(?=[\w\[$%{-])(?!sha\d+:)",
     re.I,
 )
+_WORDS = re.compile(
+    r"\A(?:[A-Za-z]{1,40}|\d{1,40})(?:[-_.](?:[A-Za-z]{1,40}|\d{1,40})){1,20}\Z"
+)  # `azure-devops-2026`: a name, not a token
 _PORT = re.compile(r"\d{1,5}(?:[/,?#&;]|\Z)")
 # A placeholder is not a password: `${TOKEN}`, `$TOKEN`, `{{ token }}`, `{token}`, `%TOKEN%`, `****`. Only the whole
 # shape counts, since a password may start with any of these signs (`%40...` is an escaped `@`).
@@ -71,7 +73,7 @@ def key_spans(text: str) -> list[tuple[int, int]]:
             while end < len(text):
                 stop = text.find("\n", end + 1)
                 stop = len(text) if stop < 0 else stop
-                if not _KEY_LINE.fullmatch(text, end, stop):
+                if not _KEY_LINE.fullmatch(text[end:stop].strip(_KEY_MARKS)):
                     break
                 end = stop
         spans.append((header.start(), end))
@@ -87,7 +89,13 @@ def url_logins(text: str) -> Iterator[tuple[re.Match[str], str]]:
         if password is None:
             kinds = (str.isdigit, str.isupper, str.islower)
             dense = sum(any(map(kind, user)) for kind in kinds) >= (3 if len(user) < 16 else 2)
-            if len(user) >= 12 and dense and any(map(str.isdigit, user)) and not _PLACEHOLDER.fullmatch(user):
+            if (
+                len(user) >= 12
+                and dense
+                and any(map(str.isdigit, user))
+                and not _PLACEHOLDER.fullmatch(user)
+                and not _WORDS.fullmatch(user)
+            ):
                 yield match, user  # a token in the user's place
             continue
         if _PORT.match(password):

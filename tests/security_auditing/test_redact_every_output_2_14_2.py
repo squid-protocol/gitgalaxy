@@ -10,12 +10,13 @@ import os
 import sqlite3
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
 
-from gitgalaxy.security.redaction import LogFilter, Redactor, find_secrets, redact_loose
-from gitgalaxy.security.secret_text import REDACTED, has_url_password, redact_secrets
+from gitgalaxy.security.redaction import LogFilter, Redactor, find_secrets, redact_loose, values_regex
+from gitgalaxy.security.secret_text import REDACTED, has_url_password, key_spans, redact_secrets
 from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import redacted_literals, scan_to_db
 from gitgalaxy.tools.log_scanning.pii_leak_hunter import mask_pii
 
@@ -205,3 +206,113 @@ def test_the_log_filter_hides_a_secret_in_its_arguments():
 @pytest.mark.parametrize("text", ["卡号" + "4111111111" + "111111", "clé" + "123-45-" + "6789"])
 def test_a_number_beside_a_letter_outside_ascii_is_masked(text):
     assert "MASKED" in mask_pii(text) or "XXX-XX" in mask_pii(text)
+
+
+# --- the second review: cases an outside model found after the first fix ---
+
+
+MADE_UP = {
+    "{A}": "Kx9Tr4" + "Mp2Qv7",
+    "{B}": "Qv4Hawk" + "9Lynx",
+    "{C}": "velvet" + "mango",
+    "{D}": "cobalt" + "bridge",
+    "{E}": "Velvet!" + "Mango#Sky",
+    "{F}": "$ecret" + "99!Mango",
+}
+
+
+def _fill(text: str) -> str:
+    for mark, value in MADE_UP.items():
+        text = text.replace(mark, value)
+    return text
+
+
+@pytest.mark.parametrize(
+    ("text", "secret"),
+    [
+        ("<password>{A}</password>", "{A}"),
+        ('<add key="DbPassword" value="{A}" />', "{A}"),
+        ("- name: DB_PASSWORD\n  value: {A}\n", "{A}"),
+        ('{"name": "DB_PASSWORD", "value": "{A}"}', "{A}"),
+        ("api_token: |-\n  {A}\n", "{A}"),
+        ("ENV DB_PASSWORD {A}\n", "{A}"),
+        ("docker login -u ci -p {A} registry.example.com", "{A}"),
+        ("redis-cli -h cache.internal -a {A} ping", "{A}"),
+        ("curl -k \\\n  -u deploy:{A} https://api.example.com", "{A}"),
+        ("Authorization: Token {A}Wn3Ys6", "{A}Wn3Ys6"),
+        ('ds.setPassword("{C}");', "{C}"),
+        ('apiSecret := []byte("{B}2Mp")', "{B}2Mp"),
+        ('var password = @"{A}";', "{A}"),
+        ('let db_password = r#"{B}"#;', "{B}"),
+        ('os.getenv("DB_PASSWORD", "{C}")', "{C}"),
+        ("CREATE ROLE app LOGIN PASSWORD '{D}';", "{D}"),
+        ("spring.datasource.password={E}\n", "{E}"),
+        ("db.password     = {A}\n", "{A}"),
+        ('DB_PASSWORD = "{F}"', "{F}"),
+        ('pw = "{A}"', "{A}"),
+        ('db_psw = "{A}"', "{A}"),
+        ('SIGNING_KEY = "{A}Wn3Ys6Zb8Cd1"', "{A}Wn3Ys6Zb8Cd1"),
+        ('\u0130stanbul\nDB_PASSWORD = "{A}"', "{A}"),
+        ("mail ops@example.com for appuser:{A}@db.prod.local", "{A}"),
+    ],
+)
+def test_ways_to_write_a_password_the_first_fix_missed(text: str, secret: str) -> None:
+    secret = _fill(secret)
+    found = find_secrets(_fill(text), "")
+    assert any(secret in value for value in found.strong | found.weak)
+
+
+@pytest.mark.parametrize(
+    ("text", "language", "name"),
+    [
+        ("from oauth2token import OAuth2Token\ndef verify(token: OAuth2Token): ...\n", "python", "OAuth2Token"),
+        ("def sha256_hash(raw): ...\npassword = sha256_hash\n", "python", "sha256_hash"),
+        ('password = "argon2id"\n', "python", "argon2id"),
+        ('import x from "xapp-frame-python";\n', "javascript", "xapp-frame-python"),
+        ('import { B } from "@acme/sk-ComponentLibrary-core";\n', "typescript", "sk-ComponentLibrary-core"),
+        ("http://[2001:db8::1]:8080/users/bob@example.com\n", "python", "2001:db8::1"),
+        ("https://azure-devops-2026@dev.azure.com/org\n", "python", "azure-devops-2026"),
+        ("https://docs.example.com/auth?key=oauth2_pkce\n", "python", "oauth2_pkce"),
+        ("EXEC CICS SIGNON USERID(WS-USER) PASSWORD(WS-PASSWORD1) END-EXEC\n", "cobol", "WS-PASSWORD1"),
+        ('password = "account1"\naccount10_total()\n', "python", "account10_total"),
+    ],
+)
+def test_names_and_imports_stay_readable(text: str, language: str, name: str) -> None:
+    redactor = Redactor()
+    redactor.learn(find_secrets(text, language))
+    assert name in redactor.text(text)
+
+
+def test_a_word_that_starts_a_secret_stays_at_the_end_of_a_sentence() -> None:
+    redactor = Redactor()
+    redactor.learn(find_secrets('DB_PASSWORD = "production' + '2026!"', "python"))
+    text = "Load the daily ledger totals of every branch office for production."
+    assert redactor.walk({"docstring": text}) == {"docstring": text}
+
+
+def test_a_token_used_as_a_function_name_is_still_hidden() -> None:
+    token = "ghp_" + "OcRpKz2x8WFWisKwS5jS6cYvK0"
+    assert token in find_secrets(f"def {token}(): ...\npassword = {token}\n", "python").strong
+
+
+def test_a_thousand_secrets_that_share_a_start() -> None:
+    values = ["a" * n + "1" for n in range(12, 1100)]
+    pattern = values_regex(values, bounded=False)
+    assert pattern is not None
+    assert pattern.sub("", values[-1]) == ""
+
+
+def test_a_key_line_of_plus_signs_is_read_in_linear_time() -> None:
+    text = "-----BEGIN RSA PRIVATE KEY-----\n" + "+" * 200_000 + "@"
+    start = time.perf_counter()
+    key_spans(text)
+    assert time.perf_counter() - start < 2
+
+
+def test_a_traceback_in_the_log_is_cleaned() -> None:
+    try:
+        raise ValueError(_fill('password = "{A}"'))
+    except ValueError:
+        record = logging.LogRecord("x", logging.ERROR, "x", 1, "failed", None, sys.exc_info())
+    LogFilter().filter(record)
+    assert _fill("{A}") not in logging.Formatter().format(record)

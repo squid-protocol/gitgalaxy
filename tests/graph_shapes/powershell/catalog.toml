@@ -1496,7 +1496,7 @@ function Start-Main {
 id = "CALL-PS-042"
 kind = "call"
 title = "The call operator on a module-qualified command"
-shape = "call:module-qualified"
+shape = "call:script-path+amp+in-function"
 status = "supported"
 expect = ["main.ps1:Start-Main -> lib.psm1:Get-Thing"]
 [case.files]
@@ -1516,7 +1516,7 @@ function Get-Thing {
 id = "CALL-PS-043"
 kind = "call"
 title = "Dot-invoking a quoted name"
-shape = "call:quoted-command"
+shape = "call:name+dot+in-function+quoted"
 status = "supported"
 expect = ["main.ps1:Start-Main -> lib.psm1:Get-Thing"]
 [case.files]
@@ -1536,7 +1536,8 @@ function Get-Thing {
 id = "CALL-PS-044"
 kind = "call"
 title = "A command of another module that shares a repository function's name (decoy: name)"
-shape = "call:module-qualified"
+shape = "call:module-qualified+in-function"
+decoy = "name"
 status = "supported"
 expect = []
 [case.files]
@@ -1554,7 +1555,7 @@ function Start-Main {
 id = "CALL-PS-045"
 kind = "call"
 title = "A quoted call inside a string is no call (decoy: string)"
-shape = "call:quoted-command"
+decoy = "string"
 status = "supported"
 expect = []
 [case.files]

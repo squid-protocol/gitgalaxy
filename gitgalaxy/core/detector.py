@@ -5750,12 +5750,14 @@ _ERLANG_ATTRIBUTE_END = re.compile(r"\)[ \t\r\n]*\.(?=\s|$)")
 
 
 # #10707: the base list of `class Box : Base, IThing`
-_PS_BASE_LIST = re.compile(r"[ \t]*:\s{0,40}([A-Za-z_][\w.]*(?:[ \t]*,\s{0,40}[A-Za-z_][\w.]*){0,20})")
+_PS_BASE_LIST = re.compile(r":\s{0,40}([A-Za-z_][\w.]*(?:[ \t]*,\s{0,40}[A-Za-z_][\w.]*){0,20})")
 # #10714: the module a command is qualified with (`lib\Get-Thing`)
 _PS_MODULE_PREFIX = re.compile(r"(?<![\\\w.$:/-])([A-Za-z_][\w.]{0,80})\\$")
 
 
 def _powershell_class_parents(stream: str, pos: int) -> list[str]:
+    while stream[pos : pos + 1] in (" ", "\t"):
+        pos += 1
     bases = _PS_BASE_LIST.match(stream, pos)
     return [b.strip() for b in bases.group(1).split(",")] if bases else []
 

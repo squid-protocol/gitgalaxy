@@ -121,8 +121,12 @@ def plan(api: sg.Api, now: float, say: Callable[[str], None] = print) -> list[di
 def build(members: list[dict[str, Any]], repo: Path, out: Path) -> dict[str, Any]:
     """Apply each member's hand-written change to main, one commit each. Leaves the branch checked out in `repo`."""
     git = lambda *a: rb.run("git", *a, cwd=repo)  # noqa: E731
-    base, taken, left = git("rev-parse", "origin/main"), [], []
+    base, taken, left, later = git("rev-parse", "origin/main"), [], [], []
     git("checkout", "-q", "-B", "golden-group-build", base)
+    attributes = repo / git("rev-parse", "--git-path", "info/attributes")
+    attributes.parent.mkdir(parents=True, exist_ok=True)
+    with attributes.open("a", encoding="utf-8") as fh:  # two PRs that each add a line to it do not clash (#12643)
+        fh.write("CHANGELOG.md merge=union\n")
     for m in members:
         sha = m["sha"]
         if not SHA.fullmatch(sha):
@@ -136,11 +140,21 @@ def build(members: list[dict[str, Any]], repo: Path, out: Path) -> dict[str, Any
         elif not files:
             why = "it changes nothing outside the snapshots"
         else:
-            ok, said = rb.apply_diff(repo, rb.hand_written_diff(repo, fork, sha))
-            if not ok:
+            diff = rb.hand_written_diff(repo, fork, sha)
+            ok, said = rb.apply_diff(repo, diff)
+            if not ok and taken:  # is it the PR, or the company it is in?
                 git("reset", "-q", "--hard", "HEAD")
-                on = f"main together with {', '.join('#' + str(t['number']) for t in taken)}" if taken else "main"
-                why = f"its change does not apply on {on}: {said[:600]}"
+                git("checkout", "-q", "--detach", base)
+                alone, said = rb.apply_diff(repo, diff)
+                git("reset", "-q", "--hard", "HEAD")
+                git("checkout", "-q", "golden-group-build")
+                if alone:
+                    later.append(m)
+                    continue
+            elif not ok:
+                git("reset", "-q", "--hard", "HEAD")
+            if not ok:
+                why = f"its change does not apply on main: {said[:600]}"
         if why:
             left.append({**m, "why": why})
             continue
@@ -151,7 +165,7 @@ def build(members: list[dict[str, Any]], repo: Path, out: Path) -> dict[str, Any
     out.mkdir(parents=True, exist_ok=True)
     if taken:
         git("bundle", "create", "-q", str(out / "group.bundle"), "golden-group-build", f"^{base}")
-    result = {"base": base, "members": taken, "left_out": left}
+    result = {"base": base, "members": taken, "left_out": left, "later": later}
     (out / "build.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result
 
@@ -386,6 +400,8 @@ def main(argv: list[str] | None = None, api: sg.Api = pr_check.gh_api, run: sg.R
         output(go="true" if result["members"] else "false")
         for m in result["left_out"]:
             print(f"#{m['number']} left out: {m['why']}")
+        for m in result["later"]:
+            print(f"#{m['number']} waits for the next group: it clashes with a member of this one")
         return 0
     built = json.loads((args.build / "build.json").read_text(encoding="utf-8"))
     if args.cmd == "compare":

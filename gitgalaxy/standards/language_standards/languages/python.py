@@ -158,6 +158,15 @@ _PY_BYTES_TEXT = (
 )
 
 
+# #12203: the conversion calls a constructor name does not spell, shared with embedded_python: array and hex methods, the
+# text and number readers on a type, and the conversion builtins (never a method of that name, never a `def`).
+_PY_CONVERSION_CALL = (
+    r"\.(?:astype|tolist|hex|from_bytes|to_bytes|fromhex|fromisoformat|strptime|fromtimestamp|utcfromtimestamp"
+    r"|fromordinal|fromisocalendar)[ \t]*\("
+    r"|(?<![.\w])(?<!def )(?:complex|frozenset|bytearray|memoryview|ord|chr|hex|oct|bin)[ \t]*\("
+)
+
+
 # #12186: the `safety` forms python and its embedded twin share. Non-finite checks, `math.` / `cmath.` qualified or
 # import-bound (never `np.isnan`, never a `def`), and asyncio's installed loop failure handler.
 _PY_NONFINITE = r"(?:\bc?math\s*\.\s*|(?<![.\w])(?<!def ))(?:isfinite|isnan|isinf)\s*\("
@@ -865,7 +874,11 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            r"|" + _PY_BYTES_TEXT
+            r"|"
+            + _PY_BYTES_TEXT
+            # #12203: conversion calls
+            + r"|"
+            + _PY_CONVERSION_CALL
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(

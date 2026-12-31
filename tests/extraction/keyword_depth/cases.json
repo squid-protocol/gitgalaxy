@@ -57292,8 +57292,7 @@
   "group": "cast",
   "form": "numpy astype array cast",
   "expected": 1,
-  "code": "normalized = raw_pixels.astype(np.float32)",
-  "xfail": true
+  "code": "normalized = raw_pixels.astype(np.float32)"
  },
  {
   "id": "python-explicit_casts-first-10",

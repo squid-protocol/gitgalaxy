@@ -8,6 +8,7 @@ public record Account(String record) {
     private static final int AMOUNT_WIDTH = 12;
     private static final int BALANCE = 12;
     private static final int CREDIT_LIMIT = 24;
+    private static final int CASH_CREDIT_LIMIT = 36;
     private static final int CYCLE_CREDIT = 78;
     private static final int CYCLE_DEBIT = 90;
 
@@ -27,7 +28,23 @@ public record Account(String record) {
         return amount(CREDIT_LIMIT);
     }
 
-    /** {@code YYYY-MM-DD}. */
+    public String activeStatus() {
+        return record.substring(11, 12);
+    }
+
+    public BigDecimal cashCreditLimit() {
+        return amount(CASH_CREDIT_LIMIT);
+    }
+
+    /** {@code YYYY-MM-DD}, as every date of the record. */
+    public String openDate() {
+        return record.substring(48, 58);
+    }
+
+    public String reissueDate() {
+        return record.substring(68, 78);
+    }
+
     public String expirationDate() {
         return record.substring(58, 68);
     }

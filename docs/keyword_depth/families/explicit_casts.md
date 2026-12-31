@@ -54,7 +54,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | hcl | 3 | V3~ | - | - | 14 | 0 | 10 | 4 | 3 |
 | hlasm | 2 | V4~ | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
 | java | 1 | V4 | 5/10 | 0/4 | 11 | 14 | 19 | 6 | 5 |
-| javascript | 1 | V4 | 6/10 | 0/4 | 8 | 14 | 15 | 7 | 3 |
+| javascript | 1 | V4 | 6/10 | 0/4 | 8 | 14 | 15 | 7 | 0 |
 | julia | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V4 | 4/10 | 0/4 | 12 | 14 | 18 | 8 | 2 |
 | livecode | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -68,7 +68,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | pli | 2 | V4~ | 8/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
 | postgresql | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V4 | 6/10 | 0/4 | 13 | 14 | 19 | 8 | 4 |
+| python | 1 | V4 | 6/10 | 0/4 | 13 | 14 | 19 | 8 | 1 |
 | r | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V4~ | 8/9 | 0/4 | 13 | 13 | 18 | 8 | 2 |
 | ruby | 1 | V4 | 3/10 | 0/4 | 12 | 14 | 18 | 8 | 0 |
@@ -79,7 +79,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | sqlite | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V4 | 6/10 | 3/4 | 13 | 14 | 19 | 8 | 0 |
 | tcl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| typescript | 3 | V4~ | 6/8 | 0/4 | 14 | 12 | 18 | 8 | 1 |
+| typescript | 3 | V4~ | 6/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
 | yacc | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | zig | 3 | V4~ | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
 | zscript | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -242,7 +242,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-explicit_casts-first-06` | first | conversion | list collection conversion | counted |
 | `python-explicit_casts-first-07` | first | conversion | tuple sequence conversion | counted |
 | `python-explicit_casts-first-08` | first | conversion | set collection conversion | counted |
-| `python-explicit_casts-first-09` | first | cast | numpy astype array cast | missed |
+| `python-explicit_casts-first-09` | first | cast | numpy astype array cast | counted |
 | `python-explicit_casts-first-10` | first | annotation | type annotation without conversion | left alone |
 | `python-explicit_casts-first-11` | first | format | f-string formatting | left alone |
 | `python-explicit_casts-first-12` | first | narrowing | typing.cast checker-only assertion | false hit |

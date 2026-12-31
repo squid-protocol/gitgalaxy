@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-menu": {
       "case": "db99a3e6d5cdeb8f",
-      "java": "0f58dafc501a2656",
+      "java": "f48d5cf9d2a6d5eb",
       "shared": [
         "carddemo-online"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-menu-generated": {
       "case": "d73a8715c9a989a8",
-      "java": "0f58dafc501a2656",
+      "java": "f48d5cf9d2a6d5eb",
       "shared": [
         "carddemo-online"
       ],

@@ -116,6 +116,8 @@ museum_2/
 !docs/wiki/museum-of-code/doom-dna/data.json
 # The viewer's hand-written stories: source, not scan output.
 !site/stories.json
+# The docs lookup's data, loaded by the live page (site/tools/docs_languages.py)
+!site/docs/languages.json
 # the estate journey page's hand-kept data (tests/tools/estate_journey.py renders the page from it)
 !docs/language_status/estate_journey/journey.json
 # The "Every Model Has a Tell" (agent habits) article's data and call graphs, served by the docs site

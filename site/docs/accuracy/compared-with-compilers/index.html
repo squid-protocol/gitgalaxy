@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compared with compilers and parsers | GitGalaxy docs</title>
+<meta name="description" content="What GitGalaxy misses next to tools that fully understand one language, and where it finds more.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/accuracy/compared-with-compilers/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Compared with compilers and parsers | GitGalaxy docs">
+<meta property="og:description" content="What GitGalaxy misses next to tools that fully understand one language, and where it finds more.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/accuracy/compared-with-compilers/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/accuracy/">Accuracy</a></nav>
+<article>
+<h1>Compared with compilers and parsers</h1>
+<p class="lede">What GitGalaxy misses next to tools that fully understand one language, and where it finds more.</p>
+<p><strong>In the 11 languages below, most links GitGalaxy shows are real, but it misses between 2% and 45% of them.</strong></p>
+<p>A compiler can work out most calls exactly, because it knows the type of every value. GitGalaxy works from names and imports. That lets it read code that does not build, in many languages at once, but it misses some calls.</p>
+<h2 id="calls-between-functions">Calls between functions</h2>
+<link rel="stylesheet" href="/docs/explorer.css">
+<table class="links">
+<thead><tr><th>Language</th><th>Compared with</th><th>Links</th><th>Found</th><th>Right</th></tr></thead>
+<tbody>
+<tr><td>PHP</td><td>scip-php 0.0.2</td><td>3,059</td><td><span class="bar"><i style="width:97.9%"></i></span>97.9%</td><td>99.9%</td></tr>
+<tr><td>JavaScript</td><td>tsc (allowJs) 6.0.2</td><td>528</td><td><span class="bar"><i style="width:90.3%"></i></span>90.3%</td><td>99.4%</td></tr>
+<tr><td>Python</td><td>pyan3 2.9.0</td><td>3,399</td><td><span class="bar"><i style="width:86.5%"></i></span>86.5%</td><td>99.9%</td></tr>
+<tr><td>TypeScript</td><td>tsc 6.0.2</td><td>2,661</td><td><span class="bar"><i style="width:83.0%"></i></span>83.0%</td><td>100.0%</td></tr>
+<tr><td>Java</td><td>scip-java 0.12.3</td><td>7,858</td><td><span class="bar"><i style="width:82.5%"></i></span>82.5%</td><td>99.8%</td></tr>
+<tr><td>Rust</td><td>rust-analyzer 1.90.0</td><td>1,084</td><td><span class="bar"><i style="width:81.5%"></i></span>81.5%</td><td>98.3%</td></tr>
+<tr><td>C#</td><td>scip-dotnet 0.2.16</td><td>4,727</td><td><span class="bar"><i style="width:79.0%"></i></span>79.0%</td><td>99.7%</td></tr>
+<tr><td>Go</td><td>go-callgraph 0.37.0</td><td>4,706</td><td><span class="bar"><i style="width:77.8%"></i></span>77.8%</td><td>99.6%</td></tr>
+<tr><td>C++</td><td>libclang (c++) 18.1.1</td><td>3,545</td><td><span class="bar"><i style="width:60.9%"></i></span>60.9%</td><td>99.3%</td></tr>
+<tr><td>C</td><td>libclang 18.1.1</td><td>12,522</td><td><span class="bar"><i style="width:57.9%"></i></span>57.9%</td><td>100.0%</td></tr>
+<tr><td>Kotlin</td><td>scip-java (kotlin) 0.13.2</td><td>1,386</td><td><span class="bar"><i style="width:55.3%"></i></span>55.3%</td><td>98.5%</td></tr>
+</tbody>
+</table>
+<p><em>Found</em> is the share of the other tool's links that GitGalaxy also has. <em>Right</em> counts only the links GitGalaxy is confident about.</p>
+<p><strong>What the figures leave out:</strong></p>
+<ul>
+<li><strong>Links the other tool cannot judge.</strong> They count neither for nor against. In PHP that was 36% of GitGalaxy's confident links when we measured it.</li>
+<li><strong>Calls that really go to outside code.</strong> Counting those links as mistakes lowers the worst <em>Right</em> figure to 93.4%, for Rust.</li>
+<li><strong>Some of the hardest calls.</strong> In C, for example, the other tool does not follow function pointers, so they are not in the test.</li>
+</ul>
+<p><strong>Python is measured differently.</strong> Its 86.5% also counts decorators and functions passed as values, and drops 196 links that we judged to be the other tool's mistakes. With those left in, it is 81.8%. The figure comes from a set of sample files. On one complete project, Flask, GitGalaxy found 69.9%.</p>
+<p>Most of the other results come from one library per language.</p>
+<p>Use the call graph as a list of known callers. If it shows none for a function, search for the function's name before you delete it.</p>
+<h2 id="finding-functions">Finding functions</h2>
+<p>Tree-sitter is a widely used parser. We compared the two in 38 languages in December 2026. GitGalaxy found at least 99% of the functions in 26 of them, and at least 99% of what it reported was right in 26. The weakest results were for Kotlin (79% on both) and Apex (91% found, 81% right).</p>
+<p>When both can read a file, Tree-sitter is usually the more precise. Across functions, classes and parameters it scored higher in 58 comparisons, and GitGalaxy in 23, as of 22 December 2026. The test favors Tree-sitter in one way, because for most languages the list of right answers starts from its own reading.</p>
+<h2 id="where-a-parser-stops">Where a parser stops</h2>
+<p>A parser can lose its place when it meets syntax it does not know. Tree-sitter usually recovers within a few lines, but not always. In one 14,680-line file from the C# compiler, a newer C# pattern on line 5,198 stopped Tree-sitter from reporting any function after that point. GitGalaxy found 316 functions in the rest of the file.</p>
+<p>When two tools disagree, we read the source to see which one is wrong. As of 24 December 2026, 210 of the 278 kinds of disagreement had been settled, and 68 were still open.</p>
+<p class="all-posts">Next: <a href="/docs/accuracy/known-limits/">Known limits</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

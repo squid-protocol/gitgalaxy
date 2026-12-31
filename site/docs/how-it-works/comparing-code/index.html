@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparing code by its shape | GitGalaxy docs</title>
+<meta name="description" content="A function&#x27;s fingerprint records which keyword families it uses, so similar code can be found even after it has been renamed.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/comparing-code/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Comparing code by its shape | GitGalaxy docs">
+<meta property="og:description" content="A function&#x27;s fingerprint records which keyword families it uses, so similar code can be found even after it has been renamed.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/comparing-code/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/how-it-works/">How it works</a></nav>
+<article>
+<h1>Comparing code by its shape</h1>
+<p class="lede">A function&#x27;s fingerprint records which keyword families it uses, so similar code can be found even after it has been renamed.</p>
+<p>A function's fingerprint is a row of yes-or-no answers about its keyword families, such as whether it makes decisions or reads files. Two functions with the same answers have the same shape, whatever they are called.</p>
+<h2 id="most-code-uses-common-shapes">Most code uses common shapes</h2>
+<figure><video src="/docs/media/lattice.mp4" poster="/docs/media/lattice.png" autoplay muted loop playsinline controls aria-label="Each circle is a shape, and a larger circle means that more functions share it. Shapes grow one keyword family at a time."></video><figcaption>Each circle is a shape, and a larger circle means that more functions share it. Shapes grow one keyword family at a time.</figcaption></figure>
+
+<p>We compared 6.9 million functions of three lines or more from 571 repositories in 56 languages. Half of them fall into just 200 shapes. In total there are 314,979 different shapes, and most are rare.</p>
+<p>So a common shape tells you little about where a function came from, while a rare one is a useful clue. This is early research, not a finished feature of the scanner.</p>
+<h2 id="finding-a-copy-without-its-name">Finding a copy without its name</h2>
+<p>Copied code is usually renamed and edited, and a text search then misses it. Structure changes less.</p>
+<figure><video src="/docs/media/copyfinding.mp4" poster="/docs/media/copyfinding.png" autoplay muted loop playsinline controls aria-label="Each OpenSSL function on the left is compared with all 6,802 functions in BoringSSL. Purple lines join the copies that were ranked first."></video><figcaption>Each OpenSSL function on the left is compared with all 6,802 functions in BoringSSL. Purple lines join the copies that were ranked first.</figcaption></figure>
+
+<p>BoringSSL began as a copy of OpenSSL, so we know which functions should match. We ranked candidates by structure, never by the function's own name, across 572 known copies:</p>
+<table>
+<thead>
+<tr>
+<th>What is compared</th>
+<th>True copy ranked first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A summary of the function's structure</td>
+<td>11%</td>
+</tr>
+<tr>
+<td>The same summary, the functions it calls, and the order of its control flow</td>
+<td>44%</td>
+</tr>
+</tbody>
+</table>
+<p>Ranking the right function first out of 6,802 candidates, without using the function's own name, is far better than chance. It still misses more than half. Check each match yourself, because similar structure does not prove copying.</p>
+<h2 id="why-it-matters">Why it matters</h2>
+<p>When a library is copied into another project, later security fixes to the original do not arrive by themselves. Finding the copy is the first step to finding the missing fix.</p>
+<p class="all-posts">Next: <a href="/docs/how-it-works/one-scan/">One scan, start to finish</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

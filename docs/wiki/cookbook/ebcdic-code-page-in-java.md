@@ -6,7 +6,7 @@ description: "Read and write mainframe EBCDIC data in Java with the right code p
 
 ## The problem
 
-Mainframe text is EBCDIC, not ASCII. There is no single EBCDIC: each country page puts some characters in different places. The US page (cp037) and the Danish and Norwegian page (cp277) are the same 256 characters in a different order, so `@ # $` in one are `Æ Ø Å` in the other. Decode a German file as cp037 and its umlauts come out as other letters, with no error raised.
+Mainframe text is EBCDIC, not ASCII. There is no single EBCDIC: each country page puts some characters in different places. The US page (cp037) and the Danish and Norwegian page (cp277) are the same 256 characters in a different order, so `# @ $` in one are `Æ Ø Å` in the other. Decode a German file as cp037 and its umlauts come out as other letters, with no error raised.
 
 The code page affects more than text. In a signed zoned-decimal number (`PIC S9(5)V99` without `COMP`), the last byte carries the sign, and the character that shows on screen for that byte depends on the page. Comparisons and sorts depend on it too: EBCDIC orders lower case before upper case and letters before digits, the opposite of ASCII.
 
@@ -66,16 +66,16 @@ Every porting ticket tells a human or model porter to use `CobolRecords.charset(
 private static final Charset EBCDIC_CHARSET = Charset.forName("IBM037");
 ```
 
-`decodeEbcdicString(byte[])` decodes text with that charset, and `unpackComp3(byte[], int)` reads packed decimals (see [COBOL COMP-3 to Java BigDecimal](cobol-comp-3-to-java-bigdecimal.md)). The generated `CobolCompare` compares text in the same page, so `IF NAME > 'M'` orders as EBCDIC does.
+`decodeEbcdicString(byte[])` decodes text with that charset, and `unpackComp3(byte[], int)` reads packed decimals (see [COBOL COMP-3 to Java BigDecimal](cobol-comp-3-to-java-bigdecimal.md)). The generated `CobolCompare` compares text in the same page, so `IF NAME > 'M'` orders as EBCDIC does. The rule-based translator uses its own comparison, which works in the record character set. That is Latin-1 unless you change it, so by default its programs order text as ASCII does.
 
 **Without Java.** To turn an EBCDIC file into CSV directly, `gitgalaxy cobol etl-unpacker <binary_file> <schema_file> --code-page cp273` uses the same page names ([Unpacking ETL from CBL files](unpacking-etl-from-cbl-files.md)).
 
 ## Evidence level
 
-These settings are covered by unit tests, not by the program evidence ladder (L0 to L5). Be clear about the difference:
+These settings are covered by unit tests, not by the program evidence ladder (L1 to L5). Be clear about the difference:
 
 - **Unit tests.** `tests/cobol_mainframe/test_record_charset.py` checks that the record charset is declared, validated and generated into `CobolRecords.charset()`. `tests/cobol_mainframe/test_cobol_etl_unpacker.py` decodes cp273 German and cp277 Nordic text, shows that cp037 misreads the German file, and decodes negative zoned numbers under cp037, cp277, cp273 and cp297.
-- **Program proofs run in Latin-1.** The equivalence harness runs the COBOL under GnuCOBOL and the Java on the JVM with ISO-8859-1 data on both sides. Text comparisons and key order in those proofs are therefore ASCII order, not EBCDIC. This is register entry [D1](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/language_status/register/D1.md), marked DIFFERS. CardDemo's keys sort the same either way; keys that mix letters and digits would not.
+- **The comparison runs use Latin-1.** The equivalence harness runs the COBOL under GnuCOBOL and the Java on the JVM with ISO-8859-1 data on both sides. Text comparisons and key order in those runs are therefore ASCII order, not EBCDIC. This is register entry [D1](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/language_status/register/D1.md), marked DIFFERS. CardDemo's keys sort the same either way; keys that mix letters and digits would not.
 
 So the L4 results on CardDemo show the translated logic matches the COBOL. They do not show that an EBCDIC file read on the JVM gives the same result as on z/OS. For that, test with your own EBCDIC data, and read the [oracle-assumptions register](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md) for the other known differences.
 

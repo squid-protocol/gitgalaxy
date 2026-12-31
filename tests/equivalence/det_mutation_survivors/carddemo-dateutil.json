@@ -1613,23 +1613,6 @@
    ]
   },
   {
-   "id": "c28f68f890",
-   "op": "DEL",
-   "line": 194,
-   "before": "System.arraycopy(IMAGE_s_LS_DATE_FORMAT, 0, s_LS_DATE_FORMAT.bytes, 0, IMAGE_s_LS_DATE_FORMAT.length);",
-   "after": "/* System.arraycopy(IMAGE_s_LS_DATE_FORMAT, 0, s_LS_DATE_FORMAT.bytes, 0, IMAGE_s_LS_DATE_FORMAT.length); */",
-   "verdict": "equivalent",
-   "reason": "Every handleCall moves its argument over the whole 10-byte USING item, so the initial image of LS-DATE or LS-DATE-FORMAT is never read.",
-   "tried": [
-    "t-bad-month",
-    "t-lilian",
-    "t-nonnum",
-    "t-result-filled",
-    "t-result-filled-bad",
-    "t-valid"
-   ]
-  },
-  {
    "id": "ecc2913ecf",
    "op": "DEL",
    "line": 197,

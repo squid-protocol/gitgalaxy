@@ -17,6 +17,7 @@
 import bisect
 import collections
 import functools
+import heapq
 import logging
 import math
 import re
@@ -160,6 +161,7 @@ from gitgalaxy.standards.language_standards._shared_patterns import (
     C_MACRO_FUNC_START_GUARD,
     QUALIFIED_CALLS_OUT_PATTERNS,
     RUST_RAW_STRING_PATTERN,
+    kotlin_infix_calls,
 )
 from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
 from gitgalaxy.standards.language_standards.agc_syntax import unowned_code as agc_unowned_code
@@ -18556,7 +18558,12 @@ class StructuralExtractor:
                 base_spans: list[tuple[int, int]] | None = None
                 kt_apply_spans = _kotlin_apply_spans(safe_block) if self.primary_lang_id == "kotlin" else []
                 default_spans: list[tuple[int, int]] | None = None
-                for m in invocation_pattern.finditer(safe_block):
+                matches = invocation_pattern.finditer(safe_block)
+                if self.primary_lang_id == "kotlin":
+                    # #12187: `a to b` calls `to`; merged by position, so calls keep their written order
+                    matches = heapq.merge(matches, kotlin_infix_calls(safe_block), key=lambda hit: hit.start(1))
+                for m in matches:
+                    infix_end = getattr(m, "operand_end", None)
                     # #5639: a message send's groups are (receiver, selector); a C call's is group 1
                     # group 4 is a keyword send to a call receiver (`[f(x) a:1]`)
                     send_group = next((g for g in (3, 4) if g <= m.re.groups and m.group(g) is not None), None)
@@ -18620,7 +18627,16 @@ class StructuralExtractor:
                             member_kept.add(callee)
                         elif callee != "super":  # a bare `super(` is kept below (#3772)
                             continue  # the bare keyword adds no qualifier or arity
-                    if is_send:
+                    if infix_end is not None:
+                        # #12187: `x foo y` is `x.foo(y)`, so the left operand is the receiver
+                        operand = safe_block[max(0, infix_end - 200) : infix_end] + "."
+                        qualifier = (
+                            _call_qualifier(
+                                operand, len(operand), _qualifier_separators(self._call_lang()), False, False
+                            )
+                            or "<expr>"
+                        )
+                    elif is_send:
                         qualifier = _message_receiver(m.group(2))
                     else:
                         qualifier = _call_qualifier(
@@ -18757,7 +18773,7 @@ class StructuralExtractor:
                             bare_invoked.add(callee)
                         elif marked in ("self", "cls"):
                             self_invoked.add(callee)
-                    if marked == "<expr>" and not is_send:
+                    if marked == "<expr>" and not is_send and infix_end is None:
                         chain = extract_expr_chain(
                             safe_block,
                             name_start,
@@ -18783,8 +18799,12 @@ class StructuralExtractor:
                         arity_open = callee_pos + call_len if arity_at is None else arity_at
                         if self.primary_lang_id == "kotlin" and _KOTLIN_NOT_NULL_CALL.match(safe_block, arity_open):
                             arity_open += 2  # #10124: `f!!(a)` passes its arguments after the `!!`
-                        arity = _call_arity(safe_block, arity_open)
-                        if self.primary_lang_id == "kotlin" and not _is_kotlin_delegation(safe_block, callee_pos):
+                        arity = 1 if infix_end is not None else _call_arity(safe_block, arity_open)
+                        if (
+                            infix_end is None
+                            and self.primary_lang_id == "kotlin"
+                            and not _is_kotlin_delegation(safe_block, callee_pos)
+                        ):
                             # #8161 (PR 5): a trailing lambda is one more argument (`f(a) { .. }`, `f { .. }`).
                             # #12187: the `{` after `: this(a)` / `: super(a)` is the constructor's body
                             arity = _kotlin_trailing_lambda_arity(safe_block, arity_open, arity)

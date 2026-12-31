@@ -62,7 +62,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12187, headed se
 | javascript | 1 | V4 | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 0 |
 | jcl | 2 | V4~ | 3/3 | 0/4 | 18 | 18 | 20 | 16 | 5 |
 | julia | 3 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
-| kotlin | 1 | V4 | 8/10 | 0/4 | 13 | 14 | 19 | 8 | 3 |
+| kotlin | 1 | V4 | 8/10 | 0/4 | 13 | 14 | 19 | 8 | 1 |
 | livecode | 3 | V4~ | 7/7 | 2/4 | 10 | 11 | 13 | 8 | 5 |
 | lua | 3 | V4~ | 7/7 | 0/4 | 12 | 11 | 15 | 8 | 0 |
 | m4 | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -242,7 +242,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-calls_out-first-06` | first | higherorder | trailing-lambda call | counted |
 | `kotlin-calls_out-first-07` | first | conversion | toInt conversion call | counted |
 | `kotlin-calls_out-first-08` | first | staticcall | package-qualified stdlib call | counted |
-| `kotlin-calls_out-first-09` | first | infix | infix function call | missed |
+| `kotlin-calls_out-first-09` | first | infix | infix function call | counted |
 | `kotlin-calls_out-first-10` | first | declaration | local function declaration | left alone |
 | `kotlin-calls_out-first-11` | first | type | function type annotation | left alone |
 | `kotlin-calls_out-first-12` | first | reference | callable function reference | left alone |

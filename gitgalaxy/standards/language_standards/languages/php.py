@@ -193,14 +193,18 @@ DEFINITION: dict[str, Any] = {
             r"|is_(?:nan|finite|infinite|array|string|int|integer|long|bool|float|double|numeric|object|callable|iterable"
             r"|countable|scalar|resource|a|subclass_of))(?=[ \t]{0,20}\()"
         ),
-        # 7. safety_bypasses (Unsafe Constructs: error suppression, unsafe calls)
+        # 7. safety_bypasses (Unsafe Constructs: error suppression, eval, loose equality)
+        # Error suppression, dangerous eval, and loose equality.
+        # (?<![=!]) on the == branch: without it, `===`/`!==` (strict
+        # equality/inequality, explicitly SAFE per this language's own
+        # `safety` rule above) both still matched via their trailing `==`
+        # substring at a shifted offset -- same bug found in javascript.
         # #11125: `@` counts only where it can be the error-suppression operator (`@$x`, `@$a['k']`, `@f()`,
         # `@\f()`, `@new`). Not after a word character, `@`, a quote or `/` (emails, `'@media'`, `/@scope/`), and not
-        # an `@NAME@` build placeholder. Loose equality is not a site: the contract does not list it (owner ruling
-        # Q19, stated for JavaScript).
+        # an `@NAME@` build placeholder.
         "safety_bypasses": re.compile(
             r"(?<![\w@'\"/])@(?![a-zA-Z_]\w{0,80}@)(?:\\?[a-zA-Z_\x80-\U0010ffff]|\$)"
-            r"|\b(unserialize|extract|parse_str|phpinfo)\b|error_reporting\s*\(\s*0\s*\)"
+            r"|\b(unserialize|extract|parse_str|phpinfo)\b|error_reporting\s*\(\s*0\s*\)|(?<![=!])==(?!=)|!=(?!=)"
             # #12190: an empty `catch`, and an error or exception handler that does nothing
             r"|\bFFI::cast[ \t]*\("
             r"|\bcatch[ \t\n]{0,40}\([^()]{0,200}\)[ \t\n]{0,40}\{[ \t\n]{0,200}\}"

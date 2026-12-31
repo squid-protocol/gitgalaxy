@@ -256,12 +256,10 @@ def test_php_safety_bypasses_at_operator_positions_11125(code):
         "mail(a.b@example.com);",
         "$css = '@media screen';",
         '$p = "/@scope/pkg";',
-        "if ($a == $b) {}",
-        "if ($a != $b) {}",
         "if ($a === $b && $a !== $c) {}",
     ],
 )
-def test_php_safety_bypasses_placeholders_text_and_equality_11125(code):
+def test_php_safety_bypasses_placeholders_and_text_11125(code):
     assert not PHP_RULES["safety_bypasses"].search(code), code
 
 

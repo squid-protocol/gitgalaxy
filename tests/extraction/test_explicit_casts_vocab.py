@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
-from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 SITES = {
     "go": [
@@ -106,7 +106,7 @@ LOOKALIKES = {
         "if item is Clip {",
         "case is NetworkError:",
         'let s = String(format: "%.2f", d)',
-        "let s = String(repeating: \"-\", count: 8)",
+        'let s = String(repeating: "-", count: 8)',
         "let a = Array(repeating: 0, count: 4)",
         "let a = Array<Int>()",
         "let o = Options(rawValue: 1 << 0)",

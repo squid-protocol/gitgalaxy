@@ -654,11 +654,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            r"\bas[!?]?\s+["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*"
+            r"\bas[!?]?\s+[" + CAPITAL + r"][" + ID_CONTINUE + r"]*"
             # #12170 (2026-12-28): a type test (`is`, `case is`) converts nothing; a formatting call is not a cast
             r"|\b(?:(?:U?Int(?:8|16|32|64)?)|Double|Float|Float16|CGFloat|Bool|Character|Substring|Decimal)\s*\("
             r"|\bString\s*\((?![ \t\n]*(?:format|repeating|localized|contentsOf|contentsOfFile):)"

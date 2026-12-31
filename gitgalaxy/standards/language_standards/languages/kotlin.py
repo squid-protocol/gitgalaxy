@@ -691,11 +691,7 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             # #11123: the match starts at `as`, so a cast written inside a string is dropped by the literal filter (a line-start
             # match began in code). #9425: the `as` of `import a.b.Bar as Baz` is an alias; `_scope_filters` drops it.
-            r"\bas\??\s+["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*"
+            r"\bas\??\s+[" + CAPITAL + r"][" + ID_CONTINUE + r"]*"
             # #12203: the stdlib `to*` conversions, numbers, text and collections (`toByteArray` is below), called or referenced
             r"|(?:\.|(?<=\w)::)to(?:(?:Int|Long|Short|Byte|Double|Float|UInt|ULong|UShort|UByte|BigInteger|BigDecimal)(?:OrNull)?"
             r"|Boolean(?:Strict(?:OrNull)?)?|String|Char|Regex|Pattern|Path|File|Pair|Collection|TypedArray"

@@ -466,6 +466,30 @@
    "rules_sha": "bc8cc76fe6",
    "set_sha256": "5022cd84749443c76c343734e9f5f2631fe5adeb50f564187c4eaa801f3d11f7",
    "note": "COBOL, JCL and PL/I, written after the rule freeze. One look: 26 of 26 on main and with the frozen rules; 0 of 12 lookalikes counted on both. The set holds none of the forms the freeze added, so it gives them no evidence. No rule changed after it."
+  },
+  {
+   "id": "io-first-wave2s2-2026-12-31",
+   "date": "2026-12-31",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 34,
+   "total": 50,
+   "rules_sha": "79c686a9a8",
+   "set_sha256": "e6aefbde8690da6593d3098f042112e3a8b932f657eaf1d54950d4f9f876b86b",
+   "note": "hlasm, rexx, clist, db2_sql, easytrieve, scored on the unchanged rules: 34 of 50 found, 0 of 20 lookalikes counted."
+  },
+  {
+   "id": "io-hidden-wave2s2-2026-12-31",
+   "date": "2026-12-31",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 47,
+   "total": 47,
+   "old_found": 38,
+   "old_total": 47,
+   "rules_sha": "0a1dd8e87c",
+   "set_sha256": "7f59b6b3d38d7f68ad8ff5edb449ded82a66b4099a685ae06feed5edfcad1fb5",
+   "note": "hlasm, rexx, clist, db2_sql, easytrieve, written after the rule freeze. One look: 38 of 47 on main, 47 of 47 with the frozen rules; 1 of 20 lookalikes counted on both. No rule changed after it."
   }
  ],
  "cells": {

@@ -33,6 +33,19 @@ The scan does not read notebooks (`.ipynb`), CUDA files (`.cu`), WGSL shaders, o
 
 Copied-in code is skipped as well. The scan leaves out folders such as `vendor/`, `third_party/` and `node_modules/`, and that includes the security checks. The `_audit.json` report lists what was left out (before v2.14.1, only when the folder you scan is a Git repository). Add `--include-vendor` to read `vendor/` and `third_party/`. There is no option for `node_modules/`.
 
+## Secrets that can reach a report
+
+From v2.14.2, GitGalaxy writes `[REDACTED]` in place of the secrets it recognizes. These can still get through:
+
+- A password with nothing near it that says so, such as a bare value passed to a `CALL`, or an SQL `INSERT` that does not name its columns.
+- A folder or file whose name is a password. Tokens with a known format are hidden in names too.
+- A password that could be a name in the code, such as `Harbor9Kite`, if a function, file or import also has that name. It is still hidden in comments and other text.
+- Files the COBOL translator writes. They hold the program's own literals.
+- Lines `gitgalaxy logs search` prints. It shows the log as it is.
+- Reports and databases that v2.14.1 or earlier made. Delete them.
+
+It can also hide text that only looks like a secret. So share a report only with people who may read the code, and replace a real secret even if the report hides it.
+
 ## Measurements are not predictions
 
 The measurements describe how code is written. We tested whether they predict bugs, using about 3,550 snapshots from the history of curl and nDPI, a library that identifies network traffic. Once we knew a file's size, its structure did not help predict its bugs.

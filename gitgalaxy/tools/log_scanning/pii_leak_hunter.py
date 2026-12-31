@@ -16,6 +16,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from gitgalaxy.core.source_text import decode_bytes
+from gitgalaxy.security.redaction import redact_loose
 from gitgalaxy.tools.readiness.offline import add_flag, enforce
 
 # ==============================================================================
@@ -191,7 +192,7 @@ def find_pii(line: bytes, patterns=None):
 def _mask_validated(text: str, name: str, render) -> str:
     """Mask every match of a region-pack pattern its validator accepts."""
     pattern, validator = _PACK_ENTRY_BY_NAME[name]
-    str_pattern = re.compile(pattern.pattern.decode("ascii"))
+    str_pattern = re.compile(pattern.pattern.decode("ascii"), re.ASCII)
     line = text.encode("utf-8", errors="surrogatepass")  # lossless: a lone surrogate kept, not dropped
 
     def _sub(m):
@@ -204,26 +205,37 @@ def _mask_validated(text: str, name: str, render) -> str:
 
 def mask_pii(text: str) -> str:
     """Masks out the middle of sensitive data so the evidence log is safe for retention."""
+    # `re.ASCII`: the finder reads bytes, where a letter such as `é` or `号` ends a word, so the masks must too
     # Mask Visa & Mastercard (Leave last 4)
     text = re.sub(
         r"\b(4[0-9]{12}(?:[0-9]{3})?)\b",
         lambda m: f"VISA-MASKED-{m.group(1)[-4:]}",
         text,
+        flags=re.ASCII,
     )
     text = re.sub(
         r"\b((?:5[1-5][0-9]{2}|222[1-9]|22[3-9][0-9]|2[3-6][0-9]{2}|27[01][0-9]|2720)[0-9]{12})\b",
         lambda m: f"MC-MASKED-{m.group(1)[-4:]}",
         text,
+        flags=re.ASCII,
+    )
+
+    # A card written in groups, and American Express: not searched for, but masked on a line kept for another reason
+    text = re.sub(
+        r"(?<![0-9])(?:[45][0-9]{3}([ -])[0-9]{4}\1[0-9]{4}\1|3[47][0-9]{2}([ -]?)[0-9]{6}\2[0-9])([0-9]{4})(?![0-9])",
+        lambda m: f"CARD-MASKED-{m.group(3)}",
+        text,
     )
 
     # Mask SSN (Leave last 4)
-    text = re.sub(r"\b\d{3}-\d{2}-(\d{4})\b", r"XXX-XX-\1", text)
+    text = re.sub(r"\b\d{3}-\d{2}-(\d{4})\b", r"XXX-XX-\1", text, flags=re.ASCII)
 
     # Mask AWS Keys (Leave first 4 and last 4)
     text = re.sub(
         r"\b((?:AKIA|ASIA|AGPA|AIDA|AROA|AIPA))[A-Z0-9]{12}([A-Z0-9]{4})\b",
         r"\1-XXXX-\2",
         text,
+        flags=re.ASCII,
     )
 
     # Region packs (#3832). Each keeps only its last four characters.
@@ -362,7 +374,7 @@ Masked evidence logs are safely written to disk without exposing the full PII.
                     # Only decode the line if a physical hit is detected to save CPU cycles
                     if not hit_found:
                         decoded_line = decode_bytes(line).strip()
-                        safe_line = mask_pii(decoded_line)
+                        safe_line = redact_loose(mask_pii(decoded_line))  # a password may share the line
                         f_out.write(f"[{pii_type}] {safe_line}\n")
                         hit_found = True  # Prevent duplicate writes if a line has multiple PII types
 

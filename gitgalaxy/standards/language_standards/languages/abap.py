@@ -351,6 +351,14 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(r"\bCREATE\s+DATA\b", re.I),
         # 37. inline_asm: Bare Metal.
         "inline_asm": None,
+        # serialization_parsing (#12594): CALL TRANSFORMATION (XSLT or Simple Transformation between ABAP data and XML / JSON),
+        # SAP's /UI2/CL_JSON and the XCO JSON library, at the call.
+        "serialization_parsing": re.compile(
+            r"(?<![\w-])CALL\s+TRANSFORMATION\b"
+            r"|/ui2/cl_json=>(?:serialize|deserialize|generate)\b"
+            r"|\bxco_(?:cp_)?json=>data->from_(?:abap|string)\b",
+            re.I,
+        ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics.
         # #12170 (ruling 2026-12-27, #12194): the call that records. Creating the log (BAL_LOG_CREATE, cl_bali_log=>create) or

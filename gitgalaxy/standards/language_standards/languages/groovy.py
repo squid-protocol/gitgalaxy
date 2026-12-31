@@ -25,6 +25,7 @@ from .java import (
     _JVM_LISTENER_CALLS,
     _JVM_RISK_CALLS,
     _JVM_SCIENTIFIC_LIBS,
+    _JVM_SERIALIZATION,
     _JVM_SOCKET_CALLS,
     _JVM_SYNC_CALLS,
     _JVM_TELEMETRY,
@@ -692,6 +693,15 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": None,
         # 37. inline_asm
         "inline_asm": None,
+        # serialization_parsing (#12594): the groovy.json / groovy.xml / groovy.yaml / groovy.toml calls (a slurper or parser
+        # construction alone is not the call) and the JVM's, as kotlin and scala.
+        "serialization_parsing": re.compile(
+            r"\.[ \t]*(?:parseText|toPrettyString)\b"
+            r"|\b(?:(?:Json|Xml|Yaml|Toml)Slurper(?:Classic)?|XmlParser)[ \t]*\([^()\n]{0,80}\)[ \t]*\.[ \t]*parse\b"
+            r"|\b\w{0,40}[Ss]lurper\.parse\b"
+            r"|\bJsonOutput\.(?:toJson|prettyPrint)\b(?![ \t]*\()|\bJsonOutput\.prettyPrint[ \t]*\("
+            r"|\bXmlUtil\.serialize\b|" + _JVM_SERIALIZATION
+        ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         # #12194 (ruling 2026-12-27): logger annotations (`@Slf4j`, `@Log4j2`, `@Log`) record nothing.

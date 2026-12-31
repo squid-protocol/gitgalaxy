@@ -4850,7 +4850,7 @@
       "typescript/excalibur_math/math_ray.ts": "Spiky Guard/Const-Heavy Files"
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": "Closure/Test-Heavy Files"
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": "Spiky Guard/Const-Heavy Files"
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": "Generic/Annotation-Heavy Files",

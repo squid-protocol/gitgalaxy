@@ -1608,12 +1608,12 @@
       "embedded_python/meow_turtle/diagnostics.py": -0.335,
       "embedded_python/meow_turtle/logging.py": -0.398,
       "embedded_python/meow_turtle/meowprotocol.py": -0.813,
-      "embedded_python/meow_turtle/mpu6050.py": -0.024,
+      "embedded_python/meow_turtle/mpu6050.py": 0.327,
       "embedded_python/meow_turtle/ota.py": -1.699,
       "embedded_python/meow_turtle/pio_programs.py": -0.306,
       "embedded_python/meow_turtle/sensors.py": -1.337,
       "embedded_python/meow_turtle/tester.py": -0.798,
-      "embedded_python/meow_turtle/tsl2591.py": 0.546,
+      "embedded_python/meow_turtle/tsl2591.py": -0.511,
       "embedded_python/meow_turtle/vibration_driver.py": 0.048
     },
     "erlang": {
@@ -2409,9 +2409,9 @@
       "javascript/react/BabelPlugin.ts": -0.083,
       "javascript/react/ReactFiberBeginWork.js": 0.515,
       "javascript/react/ReactFiberWorkLoop.js": -0.342,
-      "javascript/react/ReactFlightServer.js": -1.489,
+      "javascript/react/ReactFlightServer.js": -1.321,
       "javascript/react/ReactSymbols.js": 6.291,
-      "javascript/react/build.js": -0.999
+      "javascript/react/build.js": -1.005
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": -1.003
@@ -2419,7 +2419,7 @@
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": -0.589,
       "javascript/threejs/Editor.js": 0.254,
-      "javascript/threejs/GLTFLoader.js": -0.733,
+      "javascript/threejs/GLTFLoader.js": -0.716,
       "javascript/threejs/Matrix4.js": -0.668,
       "javascript/threejs/Nodes.js": 0.885,
       "javascript/threejs/WebGLProgram.js": -1.088,
@@ -3845,15 +3845,15 @@
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 0.341,
-      "python/micropython_usb_tls/tls_dtls.py": -0.842,
+      "python/micropython_usb_tls/tls_dtls.py": 0.989,
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": -1.14
     },
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 1.146,
+      "python/numpy/_linalg.py": 1.199,
       "python/numpy/cfuncs.py": 0.424,
-      "python/numpy/core.py": -1.2,
+      "python/numpy/core.py": -1.229,
       "python/numpy/crackfortran.py": -0.802,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 0.742,
@@ -3865,7 +3865,7 @@
       "python/numpy/lapack_litemodule.c": 0.318,
       "python/numpy/numpy_api.py": -0.389,
       "python/numpy/symbolic.py": -1.413,
-      "python/numpy/testutils.py": -0.905,
+      "python/numpy/testutils.py": -1.069,
       "python/numpy/ufunc_docstrings.py": -0.216,
       "python/numpy/verify_c_api_version.py": 1.263
     },
@@ -3898,7 +3898,7 @@
       "python/twisted/defer.py": -0.792,
       "python/twisted/http.py": -1.654,
       "python/twisted/reflect.py": -1.571,
-      "python/twisted/transport.py": -1.36
+      "python/twisted/transport.py": -1.391
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": -0.43,
@@ -4850,7 +4850,7 @@
       "typescript/excalibur_math/math_ray.ts": -0.328
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 0.423
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 0.516
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 0.481,
@@ -4882,10 +4882,10 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
       "typescript/typescript_compiler/binder.ts": -1.264,
-      "typescript/typescript_compiler/checker.ts": -1.582,
-      "typescript/typescript_compiler/emitter.ts": 0.042,
+      "typescript/typescript_compiler/checker.ts": -1.587,
+      "typescript/typescript_compiler/emitter.ts": 0.037,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": -1.396,
+      "typescript/typescript_compiler/parser.ts": -1.399,
       "typescript/typescript_compiler/types.ts": 1.7
     },
     "typescript/vscode": {
@@ -4896,7 +4896,7 @@
       "typescript/vscode/extHost.api.impl.ts": 0.589,
       "typescript/vscode/gulpfile.vscode.ts": 0.689,
       "typescript/vscode/instantiationService.ts": -2.593,
-      "typescript/vscode/ipc.ts": -1.58,
+      "typescript/vscode/ipc.ts": -1.568,
       "typescript/vscode/lifecycle.ts": -1.967,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 1.362

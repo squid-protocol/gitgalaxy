@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known limits | GitGalaxy docs</title>
+<meta name="description" content="The kinds of program GitGalaxy reads well or poorly, what it skips, and what its measurements cannot tell you.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/accuracy/known-limits/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Known limits | GitGalaxy docs">
+<meta property="og:description" content="The kinds of program GitGalaxy reads well or poorly, what it skips, and what its measurements cannot tell you.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/accuracy/known-limits/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/accuracy/">Accuracy</a></nav>
+<article>
+<h1>Known limits</h1>
+<p class="lede">The kinds of program GitGalaxy reads well or poorly, what it skips, and what its measurements cannot tell you.</p>
+<p>GitGalaxy works best on programs where you can follow a feature by reading the calls from one function to the next.</p>
+<table>
+<thead>
+<tr>
+<th>Kind of program</th>
+<th>Fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mainframe systems in COBOL, CICS and JCL</td>
+<td>Strong. Other mainframe languages are <a href="/docs/accuracy/results-by-language/">less tested</a></td>
+</tr>
+<tr>
+<td>Libraries, command-line tools and ordinary application code</td>
+<td>Good</td>
+</tr>
+<tr>
+<td>Business applications</td>
+<td>Fair. The structure is visible, but the business rules are not</td>
+</tr>
+<tr>
+<td>Applications built on a large framework, such as Spring, Django, Rails or Express</td>
+<td>Fair to poor. The framework makes many of the calls, so some code looks unused. In React, components used in JSX are linked, but event handlers are not</td>
+</tr>
+<tr>
+<td>Microservices and event-driven systems</td>
+<td>Poor. They connect through addresses and message names, which the scan does not follow</td>
+</tr>
+<tr>
+<td>Code that writes code, such as heavy macros</td>
+<td>Poor. Much of the real program is never written down</td>
+</tr>
+</tbody>
+</table>
+<p>These ratings are our judgment, based on small test programs and the results on this site. They are not a measured score.</p>
+<h2 id="missed-calls">Missed calls</h2>
+<p>GitGalaxy finds 55% to 98% of the calls that a tool built for the language finds, depending on the language. When several functions share a name and it cannot tell which one is meant, it leaves the call out of the graph. Treat every count of callers as a minimum. The <a href="/docs/accuracy/compared-with-compilers/">comparison by language</a> has the figures.</p>
+<h2 id="renamed-functions">Renamed functions</h2>
+<p>A keyword family counts the names it knows. If a project wraps a common function in one of its own, the count drops even though the program does the same work.</p>
+<p>This happened in curl, a widely used network library. Between versions 8.17 and 8.18 its memory allocation count fell from 1,197 to 171. curl had not stopped allocating memory. It had started calling its own wrapper.</p>
+<p>If a count falls sharply in one release and nothing else changes, look for a new helper function.</p>
+<h2 id="files-it-skips">Files it skips</h2>
+<p>The scan does not read notebooks (<code>.ipynb</code>), CUDA files (<code>.cu</code>), WGSL shaders, or settings files such as <code>.ini</code> and <code>.toml</code>. It also skips most code files with very long lines near the top, which are usually generated. The <code>_audit.json</code> report lists skipped files with the reason.</p>
+<p>Copied-in code is skipped as well. The scan leaves out folders such as <code>vendor/</code>, <code>third_party/</code> and <code>node_modules/</code>, and that includes the security checks. In v2.14.0, if the folder you scan is not a Git repository, the report does not list them. Add <code>--include-vendor</code> to read <code>vendor/</code> and <code>third_party/</code>. There is no option for <code>node_modules/</code>.</p>
+<h2 id="measurements-are-not-predictions">Measurements are not predictions</h2>
+<p>The measurements describe how code is written. We tested whether they predict bugs, using about 3,550 snapshots from the history of curl and nDPI, a library that identifies network traffic. Once we knew a file's size, its structure did not help predict its bugs.</p>
+<p>Two C projects cannot settle the question for all software. We have no evidence that a high value means a bug, and the reports do not claim that it does.</p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

@@ -1352,7 +1352,7 @@ def test_digest_reuses_the_pr_and_check_runs_it_is_given():
 
 
 def test_labels_are_described_with_a_pointer_to_the_guide_and_fit_github():
-    assert set(sg.LABELS) == set(sg.REQUESTS) | set(sg.STATUS)
+    assert set(sg.LABELS) == set(sg.REQUESTS) | set(sg.STATUS) | {sg.OWED, sg.GROUP_FIX}
     for name, (colour, desc) in sg.LABELS.items():
         assert len(desc) <= 100 and sg.DOCS in desc, name
         assert len(colour) == 6

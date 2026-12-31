@@ -22,6 +22,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | 2026-12-29 | hidden | claude-opus | 13/18 (72%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 261/343 (76%) | 144/343 (41%) | 12484 |
 | 2026-12-30 | hidden | gemini-4-neon-high | 42/50 (84%) | 30/50 (60%) | 12611 |
+| 2026-12-30 | hidden | gemini-4-neon-high | 47/57 (82%) | 27/57 (47%) | 12640 |
 
 ## Cells
 
@@ -35,10 +36,10 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | agc_assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V4~ | 7/10 | 0/4 | 12 | 14 | 18 | 8 | 4 |
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 9 |
+| c | 1 | V4 | 6/9 | 0/4 | 14 | 13 | 19 | 8 | 5 |
 | clist | 2 | V4~ | 3/4 | 0/3 | 11 | 7 | 11 | 7 | 4 |
 | cobol | 2 | V4~ | 9/10 | 0/4 | 28 | 27 | 39 | 16 | 4 |
-| cpp | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 8 |
+| cpp | 1 | V4 | 9/10 | 1/4 | 14 | 14 | 20 | 8 | 3 |
 | crystal | 3 | V4~ | 7/9 | 0/4 | 12 | 13 | 17 | 8 | 5 |
 | csharp | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
 | css | 3 | V4~ | 2/2 | 0/4 | 7 | 6 | 5 | 8 | 0 |
@@ -60,7 +61,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | javascript | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 3 |
 | jcl | 2 | V4~ | 4/8 | 0/4 | 27 | 24 | 36 | 15 | 14 |
 | julia | 3 | V4~ | 7/8 | 0/4 | 13 | 12 | 17 | 8 | 1 |
-| kotlin | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 4 |
+| kotlin | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
 | livecode | 3 | V4~ | 4/6 | 0/4 | 11 | 10 | 13 | 8 | 2 |
 | lua | 3 | V4~ | 3/7 | 0/3 | 8 | 10 | 11 | 7 | 4 |
 | m4 | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -70,21 +71,21 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | objective-c | 3 | V4~ | 7/8 | 0/4 | 12 | 12 | 16 | 8 | 2 |
 | ocaml | 3 | V4~ | 8/9 | 0/4 | 14 | 13 | 19 | 8 | 1 |
 | perl | 3 | V4~ | 8/9 | 0/3 | 14 | 12 | 19 | 7 | 1 |
-| php | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 5 |
+| php | 1 | V4 | 7/9 | 1/4 | 14 | 13 | 19 | 8 | 5 |
 | pli | 2 | V4~ | 9/10 | 0/3 | 14 | 13 | 20 | 7 | 1 |
 | postgresql | 3 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
 | powershell | 3 | V4~ | 5/9 | 0/4 | 14 | 13 | 19 | 8 | 4 |
 | python | 1 | V4 | 7/10 | 1/4 | 13 | 14 | 19 | 8 | 5 |
 | r | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
 | rexx | 2 | V4~ | 4/8 | 0/2 | 13 | 10 | 17 | 6 | 9 |
-| ruby | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 6 |
+| ruby | 1 | V4 | 6/9 | 1/4 | 14 | 13 | 19 | 8 | 7 |
 | rust | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | scala | 3 | V4~ | 8/9 | 0/3 | 12 | 12 | 17 | 7 | 1 |
 | scheme | 3 | V4~ | 4/9 | 0/4 | 12 | 13 | 17 | 8 | 9 |
 | shell | 3 | V4~ | 3/6 | 0/3 | 12 | 9 | 14 | 7 | 5 |
 | solidity | 3 | V4~ | 4/5 | 0/3 | 12 | 8 | 13 | 7 | 1 |
 | sqlite | 3 | V4~ | 8/8 | 0/3 | 14 | 11 | 18 | 7 | 0 |
-| swift | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 3 |
+| swift | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
 | tcl | 3 | V4~ | 8/10 | 0/4 | 12 | 14 | 18 | 8 | 3 |
 | typescript | 3 | V4~ | 9/10 | 0/3 | 13 | 13 | 19 | 7 | 1 |
 | yacc | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -96,34 +97,52 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| abort | 1 | . | . | . | . | . | 1 | . | . | . | . | 1 |
 | absence | . | 1 | 1 | 1 | . | 1 | 1 | 2 | . | 3 | 1 | 2 |
 | annotation | . | . | 1 | . | 1 | . | . | . | . | . | 1 | . |
-| assert | 1 | 2 | . | . | . | . | . | 1 | . | . | . | 1 |
+| assert | 2 | 3 | . | . | . | . | 1 | 2 | . | . | . | 2 |
 | assertion | . | . | 2 | . | 2 | 1 | . | . | 2 | . | 3 | . |
-| bounds | 1 | 1 | . | . | . | . | 1 | . | . | . | . | . |
-| bypass | . | 1 | 4 | 2 | 2 | 1 | 2 | 2 | 1 | 1 | 4 | 1 |
+| binding | . | . | . | . | . | . | . | . | . | . | . | 1 |
+| bounds | 2 | 2 | . | . | . | . | 1 | . | . | . | . | . |
+| bypass | . | 2 | 4 | 2 | 2 | 1 | 3 | 3 | 1 | 1 | 4 | 2 |
+| cast | . | 1 | . | . | . | . | 1 | . | . | . | . | 1 |
+| catch | . | . | . | . | . | . | . | . | . | . | . | 1 |
 | catchall | . | . | . | . | . | . | . | . | 2 | . | . | . |
-| clamp | . | 1 | . | . | . | . | 1 | . | . | . | . | . |
-| cleanup | 1 | . | . | 2 | . | . | . | . | . | . | . | 1 |
+| clamp | . | 2 | . | . | . | . | 2 | . | . | 1 | . | . |
+| cleanup | 2 | . | . | 2 | . | . | . | 1 | . | 1 | . | 2 |
+| coalesce | . | . | . | . | . | . | 1 | 1 | . | . | . | 1 |
 | comparison | . | . | . | . | . | 1 | . | . | . | . | . | . |
-| concurrency | 1 | . | . | 2 | . | . | . | . | . | . | . | . |
+| concurrency | 2 | . | . | 2 | . | . | . | . | . | . | . | . |
+| constructor | . | . | . | . | . | . | . | . | . | 1 | . | . |
 | ctor | . | . | . | . | . | . | . | . | . | 1 | . | . |
-| fallback | . | 1 | 5 | 1 | 3 | 1 | 1 | 1 | 1 | 1 | 3 | 1 |
-| guard | 1 | . | 2 | 4 | 2 | 1 | 1 | . | 2 | 1 | 3 | 1 |
-| handler | 2 | 2 | 2 | 2 | 3 | 2 | 2 | 2 | 2 | 2 | 3 | 2 |
+| default | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| dig | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| fallback | . | 2 | 5 | 1 | 3 | 1 | 2 | 1 | 1 | 2 | 3 | 1 |
+| guard | 2 | 1 | 2 | 4 | 2 | 1 | 2 | 1 | 2 | 1 | 3 | 2 |
+| handler | 3 | 3 | 2 | 2 | 3 | 2 | 3 | 3 | 2 | 3 | 3 | 2 |
+| harden | 1 | . | . | . | . | . | . | 1 | . | 1 | . | . |
 | hardening | 2 | . | 3 | 4 | 4 | 1 | . | 2 | 3 | 1 | 4 | . |
 | identifier | . | . | . | . | 1 | . | . | . | . | . | . | . |
-| overflow | 1 | . | . | . | . | . | . | . | . | . | . | 1 |
+| narrow | . | 1 | . | . | . | . | . | . | . | . | . | . |
+| nullsafe | . | . | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
+| optional | . | 1 | . | . | . | . | . | . | . | . | . | . |
+| optionaltry | . | . | . | . | . | . | . | . | . | . | . | 1 |
+| overflow | 2 | . | . | . | . | . | . | . | . | . | . | 2 |
 | panic | 1 | 1 | 1 | 2 | 1 | 1 | . | 1 | 2 | 1 | 2 | 1 |
+| precondition | 1 | . | . | . | . | . | 1 | . | . | . | . | 1 |
+| presence | . | . | . | . | . | . | . | 1 | . | . | . | . |
+| raise | . | . | . | . | . | . | . | . | . | 1 | . | . |
 | reflection | . | . | . | . | . | . | . | . | 2 | . | . | . |
+| rescue | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| result | . | . | . | . | . | . | 1 | . | . | . | . | . |
 | safecast | . | 1 | . | . | . | . | 1 | . | . | . | . | 1 |
-| string | 1 | . | . | . | . | . | . | . | . | . | . | . |
-| test | . | 1 | 1 | . | 2 | 1 | 1 | 1 | 1 | 1 | . | 1 |
-| throw | . | . | 1 | . | 1 | . | . | . | . | . | . | . |
-| type | . | 1 | . | . | . | . | 1 | . | . | . | 1 | . |
-| validate | 1 | 1 | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
+| string | 2 | . | . | . | . | . | . | . | . | . | . | . |
+| test | . | 2 | 1 | . | 2 | 1 | 2 | 2 | 1 | 2 | . | 2 |
+| throw | . | 1 | 1 | . | 1 | . | . | 1 | . | . | . | . |
+| type | . | 2 | . | . | . | . | 2 | . | . | . | 1 | . |
+| validate | 2 | 2 | . | . | . | . | 1 | 2 | . | 1 | . | 1 |
 | validation | . | . | 4 | 6 | 6 | 2 | . | . | 6 | . | 3 | . |
-| watchdog | 1 | . | 1 | 1 | . | 1 | 1 | 1 | 3 | 1 | . | . |
+| watchdog | 2 | . | 1 | 1 | . | 1 | 1 | 2 | 3 | 2 | . | . |
 
 ## Forms
 
@@ -133,20 +152,33 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `c-safety-first-01` | first | guard | setjmp recovery point | missed |
+| `c-safety-first-01` | first | guard | setjmp recovery point | counted |
 | `c-safety-first-02` | first | assert | assert runtime check | counted |
-| `c-safety-first-03` | first | overflow | builtin checked multiply overflow | missed |
+| `c-safety-first-03` | first | overflow | builtin checked multiply overflow | counted |
 | `c-safety-first-04` | first | handler | sigaction fault signal handler | missed |
 | `c-safety-first-05` | first | watchdog | POSIX alarm watchdog timer | missed |
-| `c-safety-first-06` | first | hardening | explicit_bzero secret zeroization | missed |
-| `c-safety-first-07` | first | hardening | mprotect guard page hardening | missed |
-| `c-safety-first-08` | first | bounds | memcpy_s bounds-checked copy | missed |
-| `c-safety-first-09` | first | handler | set_constraint_handler_s failure handler | missed |
-| `c-safety-first-10` | first | validate | GLib g_return_val_if_fail guard | missed |
+| `c-safety-first-06` | first | hardening | explicit_bzero secret zeroization | counted |
+| `c-safety-first-07` | first | hardening | mprotect guard page hardening | counted |
+| `c-safety-first-08` | first | bounds | memcpy_s bounds-checked copy | counted |
+| `c-safety-first-09` | first | handler | set_constraint_handler_s failure handler | counted |
+| `c-safety-first-10` | first | validate | GLib g_return_val_if_fail guard | counted |
 | `c-safety-first-11` | first | panic | abort immediate termination | left alone |
 | `c-safety-first-12` | first | cleanup | free memory release | left alone |
 | `c-safety-first-13` | first | concurrency | pthread_once initializer | left alone |
 | `c-safety-first-14` | first | string | safety words inside string literal | left alone |
+| `c-safety-holdout-01` | holdout | assert | runtime assert macro | counted |
+| `c-safety-holdout-02` | holdout | guard | setjmp recovery point | counted |
+| `c-safety-holdout-03` | holdout | handler | signal fault handler | missed |
+| `c-safety-holdout-04` | holdout | watchdog | alarm watchdog timer | missed |
+| `c-safety-holdout-05` | holdout | overflow | checked overflow builtin | counted |
+| `c-safety-holdout-06` | holdout | harden | explicit_bzero secret wipe | counted |
+| `c-safety-holdout-07` | holdout | bounds | overflow-safe reallocarray | missed |
+| `c-safety-holdout-08` | holdout | validate | floating-point isfinite check | counted |
+| `c-safety-holdout-09` | holdout | precondition | GLib precondition guard | counted |
+| `c-safety-holdout-10` | holdout | abort | unconditional abort call | left alone |
+| `c-safety-holdout-11` | holdout | cleanup | memory deallocation | left alone |
+| `c-safety-holdout-12` | holdout | concurrency | pthread_once initializer | left alone |
+| `c-safety-holdout-13` | holdout | string | safety words in string literal | left alone |
 
 ### cpp
 
@@ -154,18 +186,32 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 |---|---|---|---|---|
 | `cpp-safety-first-01` | first | handler | try block with typed catch | counted |
 | `cpp-safety-first-02` | first | assert | cassert runtime assertion | counted |
-| `cpp-safety-first-03` | first | clamp | std::clamp range clamping | missed |
-| `cpp-safety-first-04` | first | validate | std::in_range integer bounds check | missed |
-| `cpp-safety-first-05` | first | safecast | dynamic_cast checked downcast | missed |
+| `cpp-safety-first-03` | first | clamp | std::clamp range clamping | counted |
+| `cpp-safety-first-04` | first | validate | std::in_range integer bounds check | counted |
+| `cpp-safety-first-05` | first | safecast | dynamic_cast checked downcast | counted |
 | `cpp-safety-first-06` | first | fallback | optional value_or fallback | counted |
-| `cpp-safety-first-07` | first | absence | std::get_if variant check | missed |
-| `cpp-safety-first-08` | first | handler | std::set_terminate failure handler | missed |
-| `cpp-safety-first-09` | first | bounds | container at bounds-checked access | missed |
-| `cpp-safety-first-10` | first | assert | Abseil ABSL_CHECK runtime check | missed |
+| `cpp-safety-first-07` | first | absence | std::get_if variant check | counted |
+| `cpp-safety-first-08` | first | handler | std::set_terminate failure handler | counted |
+| `cpp-safety-first-09` | first | bounds | container at bounds-checked access | counted |
+| `cpp-safety-first-10` | first | assert | Abseil ABSL_CHECK runtime check | counted |
 | `cpp-safety-first-11` | first | type | std::optional variable declaration | false hit |
 | `cpp-safety-first-12` | first | bypass | reinterpret_cast unchecked cast | left alone |
 | `cpp-safety-first-13` | first | panic | throw std::invalid_argument | left alone |
 | `cpp-safety-first-14` | first | test | GoogleTest EXPECT_EQ assertion | left alone |
+| `cpp-safety-holdout-01` | holdout | guard | try-catch typed handler | counted |
+| `cpp-safety-holdout-02` | holdout | assert | runtime assert macro | counted |
+| `cpp-safety-holdout-03` | holdout | cast | checked dynamic_cast | counted |
+| `cpp-safety-holdout-04` | holdout | fallback | optional value_or fallback | counted |
+| `cpp-safety-holdout-05` | holdout | optional | variant get_if check | counted |
+| `cpp-safety-holdout-06` | holdout | bounds | bounds-checked at access | counted |
+| `cpp-safety-holdout-07` | holdout | handler | terminate failure handler | counted |
+| `cpp-safety-holdout-08` | holdout | clamp | range clamping with clamp | counted |
+| `cpp-safety-holdout-09` | holdout | validate | floating-point isfinite check | counted |
+| `cpp-safety-holdout-10` | holdout | narrow | GSL checked narrowing conversion | missed |
+| `cpp-safety-holdout-11` | holdout | type | optional variable declaration | false hit |
+| `cpp-safety-holdout-12` | holdout | throw | throwing an exception | left alone |
+| `cpp-safety-holdout-13` | holdout | bypass | unchecked reinterpret_cast | left alone |
+| `cpp-safety-holdout-14` | holdout | test | GoogleTest expectation macro | left alone |
 
 ### csharp
 
@@ -291,17 +337,31 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-safety-first-01` | first | handler | try block with typed catch | counted |
 | `kotlin-safety-first-02` | first | guard | runCatching guarded block | counted |
 | `kotlin-safety-first-03` | first | validate | require precondition validation | counted |
-| `kotlin-safety-first-04` | first | clamp | coerceIn range clamping | missed |
+| `kotlin-safety-first-04` | first | clamp | coerceIn range clamping | counted |
 | `kotlin-safety-first-05` | first | absence | safe call operator | counted |
 | `kotlin-safety-first-06` | first | fallback | elvis fallback operator | counted |
 | `kotlin-safety-first-07` | first | safecast | as? safe cast operator | counted |
-| `kotlin-safety-first-08` | first | bounds | getOrNull bounds-safe access | missed |
-| `kotlin-safety-first-09` | first | handler | default uncaught exception handler | missed |
+| `kotlin-safety-first-08` | first | bounds | getOrNull bounds-safe access | counted |
+| `kotlin-safety-first-09` | first | handler | default uncaught exception handler | counted |
 | `kotlin-safety-first-10` | first | watchdog | kotlinx.coroutines withTimeout watchdog | missed |
 | `kotlin-safety-first-11` | first | bypass | forced non-null unwrap !! | left alone |
 | `kotlin-safety-first-12` | first | type | nullable type annotation | left alone |
 | `kotlin-safety-first-13` | first | bypass | unchecked as cast | left alone |
 | `kotlin-safety-first-14` | first | test | JUnit assertEquals assertion | left alone |
+| `kotlin-safety-holdout-01` | holdout | guard | try-catch typed handler | counted |
+| `kotlin-safety-holdout-02` | holdout | nullsafe | safe call operator | counted |
+| `kotlin-safety-holdout-03` | holdout | coalesce | Elvis fallback operator | counted |
+| `kotlin-safety-holdout-04` | holdout | cast | safe cast operator | counted |
+| `kotlin-safety-holdout-05` | holdout | precondition | require argument validation | counted |
+| `kotlin-safety-holdout-06` | holdout | assert | runtime assert call | counted |
+| `kotlin-safety-holdout-07` | holdout | result | runCatching failure capture | counted |
+| `kotlin-safety-holdout-08` | holdout | fallback | Result getOrDefault fallback | counted |
+| `kotlin-safety-holdout-09` | holdout | clamp | coerceIn range clamping | counted |
+| `kotlin-safety-holdout-10` | holdout | handler | uncaught exception handler | counted |
+| `kotlin-safety-holdout-11` | holdout | bypass | non-null assertion bypass | left alone |
+| `kotlin-safety-holdout-12` | holdout | type | nullable type annotation | left alone |
+| `kotlin-safety-holdout-13` | holdout | abort | error panic helper | left alone |
+| `kotlin-safety-holdout-14` | holdout | test | JUnit assertion call | left alone |
 
 ### php
 
@@ -309,18 +369,31 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 |---|---|---|---|---|
 | `php-safety-first-01` | first | handler | try block with typed catch | counted |
 | `php-safety-first-02` | first | assert | assert runtime assertion | counted |
-| `php-safety-first-03` | first | validate | filter_var input validation | missed |
+| `php-safety-first-03` | first | validate | filter_var input validation | counted |
 | `php-safety-first-04` | first | fallback | null coalescing operator | counted |
 | `php-safety-first-05` | first | absence | nullsafe operator | counted |
 | `php-safety-first-06` | first | absence | isset presence guard | counted |
-| `php-safety-first-07` | first | handler | set_exception_handler global handler | missed |
+| `php-safety-first-07` | first | handler | set_exception_handler global handler | counted |
 | `php-safety-first-08` | first | watchdog | set_time_limit execution watchdog | missed |
 | `php-safety-first-09` | first | hardening | hash_equals constant-time check | missed |
-| `php-safety-first-10` | first | hardening | sodium_memzero secret zeroization | missed |
+| `php-safety-first-10` | first | hardening | sodium_memzero secret zeroization | counted |
 | `php-safety-first-11` | first | bypass | error suppression operator | left alone |
 | `php-safety-first-12` | first | panic | throw InvalidArgumentException | left alone |
 | `php-safety-first-13` | first | test | PHPUnit assertSame assertion | left alone |
 | `php-safety-first-14` | first | bypass | disabled SSL peer verification | left alone |
+| `php-safety-holdout-01` | holdout | guard | try-catch typed handler | counted |
+| `php-safety-holdout-02` | holdout | coalesce | null coalescing operator | counted |
+| `php-safety-holdout-03` | holdout | nullsafe | nullsafe navigation operator | counted |
+| `php-safety-holdout-04` | holdout | presence | isset presence guard | counted |
+| `php-safety-holdout-05` | holdout | assert | runtime assert call | counted |
+| `php-safety-holdout-06` | holdout | handler | global exception handler | counted |
+| `php-safety-holdout-07` | holdout | watchdog | execution time limit watchdog | missed |
+| `php-safety-holdout-08` | holdout | validate | filter_var input validation | counted |
+| `php-safety-holdout-09` | holdout | harden | constant-time hash_equals | missed |
+| `php-safety-holdout-10` | holdout | bypass | error suppression operator | left alone |
+| `php-safety-holdout-11` | holdout | throw | throwing an exception | left alone |
+| `php-safety-holdout-12` | holdout | test | PHPUnit test assertion | left alone |
+| `php-safety-holdout-13` | holdout | cleanup | try-finally cleanup block | false hit |
 
 ### python
 
@@ -362,9 +435,9 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-safety-first-02` | first | guard | Kernel#catch guarded block | counted |
 | `ruby-safety-first-03` | first | absence | safe navigation operator | counted |
 | `ruby-safety-first-04` | first | fallback | Hash#fetch default fallback | counted |
-| `ruby-safety-first-05` | first | absence | Hash#dig safe nested lookup | missed |
-| `ruby-safety-first-06` | first | validate | Kernel#Integer safe parsing | missed |
-| `ruby-safety-first-07` | first | absence | defined? existence guard | missed |
+| `ruby-safety-first-05` | first | absence | Hash#dig safe nested lookup | counted |
+| `ruby-safety-first-06` | first | validate | Kernel#Integer safe parsing | counted |
+| `ruby-safety-first-07` | first | absence | defined? existence guard | counted |
 | `ruby-safety-first-08` | first | watchdog | Timeout.timeout execution watchdog | missed |
 | `ruby-safety-first-09` | first | handler | Signal.trap failure handler | missed |
 | `ruby-safety-first-10` | first | hardening | OpenSSL constant-time comparison | missed |
@@ -372,6 +445,19 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-safety-first-12` | first | bypass | disabled TLS certificate verification | left alone |
 | `ruby-safety-first-13` | first | test | Minitest assert_equal assertion | left alone |
 | `ruby-safety-first-14` | first | ctor | RuntimeError exception constructor | left alone |
+| `ruby-safety-holdout-01` | holdout | rescue | begin-rescue typed handler | counted |
+| `ruby-safety-holdout-02` | holdout | nullsafe | safe navigation operator | counted |
+| `ruby-safety-holdout-03` | holdout | fallback | nil-fallback assignment | missed |
+| `ruby-safety-holdout-04` | holdout | default | Hash fetch with default | counted |
+| `ruby-safety-holdout-05` | holdout | dig | safe nested dig lookup | counted |
+| `ruby-safety-holdout-06` | holdout | watchdog | Timeout.timeout watchdog | missed |
+| `ruby-safety-holdout-07` | holdout | handler | Signal.trap handler | missed |
+| `ruby-safety-holdout-08` | holdout | clamp | Comparable clamp bounds | counted |
+| `ruby-safety-holdout-09` | holdout | harden | Object freeze immutability | counted |
+| `ruby-safety-holdout-10` | holdout | raise | raising an exception | left alone |
+| `ruby-safety-holdout-11` | holdout | cleanup | begin-ensure cleanup block | false hit |
+| `ruby-safety-holdout-12` | holdout | test | Minitest assertion | left alone |
+| `ruby-safety-holdout-13` | holdout | constructor | error object construction | left alone |
 
 ### rust
 
@@ -414,16 +500,30 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-safety-first-02` | first | validate | precondition runtime check | counted |
 | `swift-safety-first-03` | first | assert | assert debug runtime check | counted |
 | `swift-safety-first-04` | first | guard | guard let optional binding | counted |
-| `swift-safety-first-05` | first | absence | optional chaining operator | missed |
+| `swift-safety-first-05` | first | absence | optional chaining operator | counted |
 | `swift-safety-first-06` | first | fallback | nil-coalescing operator | counted |
 | `swift-safety-first-07` | first | absence | optional try? error conversion | counted |
 | `swift-safety-first-08` | first | safecast | as? conditional downcast | counted |
-| `swift-safety-first-09` | first | overflow | multipliedReportingOverflow arithmetic check | missed |
-| `swift-safety-first-10` | first | handler | NSSetUncaughtExceptionHandler failure handler | missed |
+| `swift-safety-first-09` | first | overflow | multipliedReportingOverflow arithmetic check | counted |
+| `swift-safety-first-10` | first | handler | NSSetUncaughtExceptionHandler failure handler | counted |
 | `swift-safety-first-11` | first | bypass | forced unwrap operator ! | left alone |
 | `swift-safety-first-12` | first | cleanup | defer resource cleanup block | left alone |
 | `swift-safety-first-13` | first | panic | fatalError unconditional trap | left alone |
 | `swift-safety-first-14` | first | test | XCTAssertEqual test assertion | left alone |
+| `swift-safety-holdout-01` | holdout | catch | do-catch typed handler | counted |
+| `swift-safety-holdout-02` | holdout | optionaltry | optional try? conversion | counted |
+| `swift-safety-holdout-03` | holdout | coalesce | nil-coalescing operator | counted |
+| `swift-safety-holdout-04` | holdout | nullsafe | optional chaining operator | counted |
+| `swift-safety-holdout-05` | holdout | binding | if-let optional binding | counted |
+| `swift-safety-holdout-06` | holdout | guard | guard early-exit check | missed |
+| `swift-safety-holdout-07` | holdout | cast | conditional downcast as? | counted |
+| `swift-safety-holdout-08` | holdout | precondition | runtime precondition check | counted |
+| `swift-safety-holdout-09` | holdout | assert | debug runtime assert | counted |
+| `swift-safety-holdout-10` | holdout | overflow | overflow-reporting arithmetic | counted |
+| `swift-safety-holdout-11` | holdout | bypass | forced try! unwrap | left alone |
+| `swift-safety-holdout-12` | holdout | cleanup | defer cleanup block | left alone |
+| `swift-safety-holdout-13` | holdout | abort | unconditional fatalError trap | left alone |
+| `swift-safety-holdout-14` | holdout | test | XCTest assertion call | left alone |
 
 
 1,093 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/safety.json`.

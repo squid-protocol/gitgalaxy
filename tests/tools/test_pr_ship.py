@@ -163,3 +163,16 @@ def test_a_failed_read_is_tried_again_and_is_never_a_failed_check(monkeypatch):
         raise SystemExit("gh api failed: check your internet connection")
 
     assert ship.main(["7", "--watch-only"], down, _git([])) == 5
+
+
+def _checks(failed=(), pending=(), passed=("det",)):
+    return {"failed": list(failed), "pending": list(pending), "passed": list(passed), "neutral": []}
+
+
+def test_an_owed_prs_golden_checks_are_red_on_purpose_and_no_other_is():
+    golden = ["crucible-audit (full-precision)", "shard 2 (1675695 LOC)"]
+    code, text = ship.verdict(_checks(golden, ["ci-gate"]), owed=True)
+    assert code == 0 and "2 golden check(s) wait" in text
+    assert ship.verdict(_checks(golden, ["ci-gate"]))[0] == 1
+    assert ship.verdict(_checks([*golden, "full-suite"]), owed=True)[0] == 1
+    assert ship.verdict(_checks(golden, ["full-suite"]), owed=True)[0] is None

@@ -481,8 +481,8 @@
       "cobol/zopeneditor-sample/SAM2.cbl": 98
     },
     "cpp/NVDA": {
-      "cpp/NVDA/__init__.py": 827,
-      "cpp/NVDA/braille.py": 1062,
+      "cpp/NVDA/__init__.py": 713,
+      "cpp/NVDA/braille.py": 1046,
       "cpp/NVDA/core.py": 84,
       "cpp/NVDA/ensureuv.ps1": 27,
       "cpp/NVDA/espeak.py": 121,
@@ -656,16 +656,16 @@
       "elixir/phoenix_framework/config.ex": 9
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 187,
-      "embedded_python/meow_turtle/app.py": 535,
+      "embedded_python/meow_turtle/actuators.py": 181,
+      "embedded_python/meow_turtle/app.py": 481,
       "embedded_python/meow_turtle/bldc_driver.py": 28,
-      "embedded_python/meow_turtle/boot.py": 85,
+      "embedded_python/meow_turtle/boot.py": 76,
       "embedded_python/meow_turtle/diagnostics.py": 15,
-      "embedded_python/meow_turtle/logging.py": 11,
-      "embedded_python/meow_turtle/meowprotocol.py": 47,
+      "embedded_python/meow_turtle/logging.py": 8,
+      "embedded_python/meow_turtle/meowprotocol.py": 38,
       "embedded_python/meow_turtle/mpu6050.py": 24,
       "embedded_python/meow_turtle/ota.py": 39,
-      "embedded_python/meow_turtle/sensors.py": 215,
+      "embedded_python/meow_turtle/sensors.py": 191,
       "embedded_python/meow_turtle/tester.py": 13,
       "embedded_python/meow_turtle/tsl2591.py": 14,
       "embedded_python/meow_turtle/vibration_driver.py": 34
@@ -1412,17 +1412,17 @@
     "python/airflow": {
       "python/airflow/dag.py": 105,
       "python/airflow/s3.py": 256,
-      "python/airflow/scheduler_job_runner.py": 319
+      "python/airflow/scheduler_job_runner.py": 278
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 15
     },
     "python/cython": {
       "python/cython/MemoryView.pyx": 454,
-      "python/cython/Nodes.py": 2686
+      "python/cython/Nodes.py": 2675
     },
     "python/fastapi/fastapi": {
-      "python/fastapi/fastapi/applications.py": 50,
+      "python/fastapi/fastapi/applications.py": 45,
       "python/fastapi/fastapi/cli.py": 3,
       "python/fastapi/fastapi/encoders.py": 30,
       "python/fastapi/fastapi/exceptions.py": 17,
@@ -1445,20 +1445,20 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 8,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 18
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 12
     },
     "python/numpy": {
       "python/numpy/_linalg.py": 449,
       "python/numpy/cfuncs.py": 204,
-      "python/numpy/core.py": 1488,
-      "python/numpy/crackfortran.py": 2332,
+      "python/numpy/core.py": 1479,
+      "python/numpy/crackfortran.py": 2325,
       "python/numpy/func2subr.py": 146,
-      "python/numpy/genapi.py": 202,
+      "python/numpy/genapi.py": 199,
       "python/numpy/generate_numpy_api.py": 40,
       "python/numpy/generate_ufunc_api.py": 18,
-      "python/numpy/generate_umath.py": 215,
+      "python/numpy/generate_umath.py": 212,
       "python/numpy/lapack_litemodule.c": 15,
-      "python/numpy/symbolic.py": 613,
+      "python/numpy/symbolic.py": 607,
       "python/numpy/testutils.py": 13,
       "python/numpy/ufunc_docstrings.py": 9
     },
@@ -1467,10 +1467,10 @@
     },
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/logistic_regression.py": 9,
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 21
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 14
     },
     "python/twisted": {
-      "python/twisted/defer.py": 313,
+      "python/twisted/defer.py": 310,
       "python/twisted/http.py": 571,
       "python/twisted/reflect.py": 59,
       "python/twisted/transport.py": 311
@@ -1478,7 +1478,7 @@
     "python/wtfpython": {
       "python/wtfpython/insert_ids.py": 9,
       "python/wtfpython/mixed_tabs_and_spaces.py": 3,
-      "python/wtfpython/notebook_generator.py": 188
+      "python/wtfpython/notebook_generator.py": 187
     },
     "r/dplyr_package": {
       "r/dplyr_package/across.R": 132,

@@ -392,6 +392,7 @@ NOT_GATES.update(
         "evidence-pages.yml": "renders evidence pages from committed records",
         "family-validity-refresh.yml": "post-merge bot: re-measures the derived family-validity rows on main and opens an auto-merge PR (#8863); the PR gate is test_family_validity_refresh.py",
         "flake-history.yml": "refreshes the learned-flake cache",
+        "golden-group.yml": "blesses approved PRs together and opens their PR (#9119); that PR passes every gate, the golden ones included",
         "graph-comparison-history.yml": "appends measurements to the generated branch",
         "java-base-generation.yml": "seeds a cache for java-compile",
         "main-watch.yml": "reports another workflow's red run on main as an issue (its own control is #7155 part 2)",

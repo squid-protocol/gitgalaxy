@@ -113,3 +113,24 @@ identical files):
 
 To tell Bing (and Yandex, Seznam, Naver) about changed pages on this domain, POST them to IndexNow with `host`
 `gitgalaxy.io`, that key and `keyLocation` `https://gitgalaxy.io/ee941f8514ba50cc6a9621169f97ba1b.txt`.
+
+## 7. Launching the new docs
+
+The docs are plain files in `site/docs/`, built by `site/tools/build_docs.py`, so a pull of the site puts them online.
+Run the steps in this order. Each one is safe to stop after.
+
+1. **Release.** `pip install gitgalaxy` must give a version that has the `gitgalaxy scan` and `gitgalaxy check` commands
+   (#12084). Check in a clean environment: `python3 -m venv /tmp/gg && /tmp/gg/bin/pip install gitgalaxy && /tmp/gg/bin/gitgalaxy check --help`.
+2. **Refresh the figures.** `python site/tools/docs_languages.py && python site/tools/build_docs.py && python site/tools/build_blog.py`,
+   then commit.
+3. **Merge, back up and pull** (sections 1 and 2). Every page's Docs link moves to `/docs/` in the same pull.
+4. **nginx.** Copy the `/docs/` lines of the reference config into the live one, test and reload (section 3).
+5. **Check.** `/docs/`, `/docs/languages/` (try the lookup) and `/docs/use-gitgalaxy/the-3d-view/` load;
+   `/docs/pages/index.md` and `/docs/catalog.yml` give 404.
+6. **Turn on the redirects.** Set `live: true` in `site/docs/redirects.yml` and merge that. The wiki is republished on
+   every push to `main`: the listed pages become redirects, and the rest stay with a notice that points here.
+   Open one or two old addresses to confirm.
+7. **Tell the search engines.** Resubmit `https://gitgalaxy.io/sitemap.xml` in Search Console, and send the new addresses
+   to IndexNow (section 6).
+
+To undo the redirects, set `live: false` and merge. To undo the rest, use the rollback in section 2.

@@ -301,6 +301,15 @@ def test_bdldchk_job_case_states_its_jcls_checkpoint_and_is_listed_assumed():
     assert "BDLDCHK" not in estate["proven_jobs"] and "BDLDCHK" in estate["assumed_jobs"]
 
 
+def test_bdldchk_forged_spec_claims_only_the_steps_the_restart_runs():
+    """S3 (#12139): the generated job starts at CHK020, so CHK010 is neither claimed nor compared."""
+    path = REPO / "tests" / "equivalence" / "jobs" / "estate-job-bdldchk.forged.json"
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    assert [(s["case"], s["jcl_steps"]) for s in spec["steps"]] == [("est-bdld-sort-bdldchk-chk020", ["CHK020"])]
+    assert [o["dataset"] for o in spec["final_outputs"]] == ["PROD.BDLD.CHKOUT"]
+    assert list(spec["datasets"]) == ["PROD.BDLD.CHKSORT"]  # catalogued by the original run, found by the restart
+
+
 def test_s2_gives_no_credit_for_a_step_skipped_by_restart():
     info = {"step_cases": ["a", "b"], "step_jobs": ["J", "J"]}
     skipped = {"case": "a", "ok": True, "restart_skipped": True}

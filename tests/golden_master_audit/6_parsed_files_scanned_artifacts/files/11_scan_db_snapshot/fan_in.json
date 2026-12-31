@@ -54414,7 +54414,7 @@
         "onERC1155BatchReceived@696": 0,
         "onERC1155Received@685": 0,
         "onERC721Received@674": 0,
-        "onlyGovernance@68": 0,
+        "onlyGovernance@68": 1,
         "proposalDeadline@191": 1,
         "proposalEta@201": 1,
         "proposalNeedsQueuing@206": 1,

@@ -2363,7 +2363,7 @@
       "agc_assembly/apollo-11_luminary099_lm/TJET_LAW.agc": {
         "RUFSETUP@490": 2.8e-05,
         "TJETLAW@84": 1.6e-05,
-        "Z123COMP@321": 2.3e-05
+        "Z123COMP@321": 2.2e-05
       }
     },
     "apex/apex-recipes": {
@@ -12144,7 +12144,7 @@
         "WRI-TEST-GF-01-1@687": 1.2e-05,
         "WRI-WRITE-GF-01-0@698": 1.4e-05,
         "WRITE-LINE@576": 0.000134,
-        "WRT-LN@592": 0.000127
+        "WRT-LN@592": 0.000126
       },
       "cobol/che-che4z_nist_ccvs85/IX1144.2.cbl": {
         "BAIL-OUT-EX@616": 2e-05,
@@ -14105,7 +14105,7 @@
         "TEST-FAIL@734": 0.000116,
         "TEST-WRITE@738": 0.000212,
         "WRITE-LINE@281": 0.000172,
-        "WRT-LN@297": 0.00013
+        "WRT-LN@297": 0.000129
       },
       "cobol/che-che4z_nist_ccvs85/NC1414.2.cbl": {
         "BAIL-OUT-EX@306": 3.6e-05,
@@ -16979,7 +16979,7 @@
       "cobol/cics-genapp/lgtestc1.cbl": {
         "A-GAIN@70": 1.6e-05,
         "CLEARIT@246": 9e-06,
-        "ENDIT-STARTIT@230": 4.6e-05,
+        "ENDIT-STARTIT@230": 4.5e-05,
         "ENDIT@236": 9e-06,
         "ERROR-OUT@271": 3.8e-05,
         "MAINLINE@53": 9e-06,
@@ -17518,7 +17518,7 @@
         "cob_cache_file@1000": 1.2e-05,
         "cob_chk_dups@5353": 1.4e-05,
         "cob_chk_file_env@743": 3.2e-05,
-        "cob_chk_file_mapping@853": 2.8e-05,
+        "cob_chk_file_mapping@853": 2.7e-05,
         "cob_close@5164": 1.5e-05,
         "cob_commit@5645": 9e-06,
         "cob_copy_check@6692": 1.2e-05,
@@ -44305,7 +44305,7 @@
         "decorator@4745": 2.7e-05,
         "delete@2696": 2.8e-05,
         "exception_handler@4704": 2.1e-05,
-        "get@1567": 0.00252,
+        "get@1567": 0.002519,
         "head@3442": 1.7e-05,
         "include_router@1362": 5e-05,
         "middleware@4658": 2.8e-05,
@@ -44458,7 +44458,7 @@
         "run_endpoint_function@320": 1.2e-05,
         "serialize_response@277": 1.2e-05,
         "trace@4490": 1.3e-05,
-        "websocket@1502": 6.2e-05,
+        "websocket@1502": 6.1e-05,
         "websocket_route@1569": 2.5e-05,
         "websocket_session@141": 3.1e-05,
         "wrapper@203": 5.9e-05
@@ -54379,12 +54379,12 @@
         "_cancel@472": 1.1e-05,
         "_castVote@613": 9e-06,
         "_castVote@628": 3.8e-05,
-        "_checkGovernance@215": 1.6e-05,
+        "_checkGovernance@215": 2.2e-05,
         "_countVote@246": 1.4e-05,
         "_defaultParams@267": 2e-05,
         "_encodeStateBitmap@721": 2.9e-05,
         "_executeOperations@435": 1e-05,
-        "_executor@666": 5.3e-05,
+        "_executor@666": 5.8e-05,
         "_getVotes@239": 2.6e-05,
         "_isValidDescriptionForProposer@757": 1e-05,
         "_propose@304": 1e-05,
@@ -54414,7 +54414,7 @@
         "onERC1155BatchReceived@696": 9e-06,
         "onERC1155Received@685": 9e-06,
         "onERC721Received@674": 9e-06,
-        "onlyGovernance@68": 9e-06,
+        "onlyGovernance@68": 1.6e-05,
         "proposalDeadline@191": 1.2e-05,
         "proposalEta@201": 1.2e-05,
         "proposalNeedsQueuing@206": 1e-05,
@@ -58925,7 +58925,7 @@
         "getPropertyNameNodeForSymbol@8985": 9e-06,
         "getPropertyNameNodeForSymbolFromNameType@9002": 1.3e-05,
         "getPropertyOfObjectType@15068": 4.9e-05,
-        "getPropertyOfType@15893": 0.000193,
+        "getPropertyOfType@15893": 0.000192,
         "getPropertyOfType@1644": 9e-06,
         "getPropertyOfUnionOrIntersectionType@15799": 5.4e-05,
         "getPropertyOfVariable@4040": 1e-05,
@@ -59797,7 +59797,7 @@
         "mapToTypeNodes@7896": 1.5e-05,
         "mapType@28568": 9e-06,
         "mapType@28569": 9e-06,
-        "mapType@28570": 0.00023,
+        "mapType@28570": 0.000229,
         "mapTypeWithAlias@28596": 1.1e-05,
         "mapTypesByKeyProperty@28000": 1.2e-05,
         "mappedTypeRelatedTo@24170": 9e-06,
@@ -66539,7 +66539,7 @@
         "arrayInitAnon@20103": 1.3e-05,
         "arrayInitEmpty@19363": 1e-05,
         "backingIntType@34486": 9e-06,
-        "bitCast@30554": 1.1e-05,
+        "bitCast@30554": 1e-05,
         "bitOffsetOf@23066": 2.3e-05,
         "builtinCallArgSrc@410": 0.000116,
         "callBuiltin@6999": 2.3e-05,

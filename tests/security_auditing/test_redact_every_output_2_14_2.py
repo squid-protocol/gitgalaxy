@@ -162,6 +162,10 @@ def test_a_common_shape_is_hidden(text, secret):
         "password = hash_password(raw_password)",
         "Set the password, then call login(user, password=password).",
         "token: String, secret: Optional[str] = None",
+        "require ABSPATH . WPINC . '/global-styles-and-settings.php'",
+        'Get pass "path" name from URIMAP.',
+        'UT-PASSED PIC X(11) VALUE "PASS: "',
+        "an unconditional path clause, identified by clause",
     ],
 )
 def test_ordinary_text_stays(text):

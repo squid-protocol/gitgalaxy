@@ -38,7 +38,7 @@ STRONG = 12  # a value this long, or shorter with letters and digits mixed, may 
 # end in `-`, `+` or `/`.
 _TOKENS = re.compile(
     r"gh[pousr]_[0-9A-Za-z]{30,255}|github_pat_\w{40,255}|LS0tLS1CRUdJTi[0-9A-Za-z+/=]{20,}"
-    r"|(?<![A-Za-z0-9])(?:gl[a-z]{2,6}-[0-9A-Za-z_-]{18,}(?:\.[0-9A-Za-z_-]+){0,3}"
+    r"|(?<![A-Za-z0-9])(?:gl(?:pat|oas|dt|rt|rtr|cbt|ptt|ft|imt|agent|wt|soat|ffct)-(?=[A-Za-z_-]*[0-9])[0-9A-Za-z_-]{18,}(?:\.[0-9A-Za-z_-]+){0,3}"
     r"|xox[a-z](?:\.xox[a-z])?-[0-9A-Za-z-]{10,}|xapp-[0-9A-Za-z-]{10,}"
     r"|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|GOCSPX-[0-9A-Za-z_-]{20,}|ya29\.[0-9A-Za-z_-]{20,}"
     r"|[rs]k_(?:live|test)_[0-9A-Za-z]{16,}|whsec_[0-9A-Za-z+/=]{20,}|SG\.[0-9A-Za-z_-]{16,}\.[0-9A-Za-z_-]{16,}"
@@ -85,7 +85,7 @@ _GATED = (
 
 # --- a value named as a password ---------------------------------------------------------------------------------------
 _PASSWORD_NAME = (
-    r"pass(?:word|wd|phrase|code)?|pwd|pswd|psw|passwort|kennwort"  # noqa: S105 -- names, not a password
+    r"(?<!by)(?<!com)(?<!tres)(?<!sur)pass(?!ed|es|ing|eng|ive|age|ion)(?:word|wd|phrase|code)?|pwd|pswd|psw|passwort|kennwort"  # noqa: S105 -- names, not a password
     r"|senha|contrase(?:n|ñ)a|wachtwoord|passord"
 )
 _NAME = re.compile(
@@ -103,7 +103,6 @@ _AFTER_QUOTED = re.compile(  # name = "x", "name": "x", name: str = "x"
 _AFTER_BARE = re.compile(r"[\"']?\s{0,3}[:=]\s{0,3}(?P<value>[^\s\"'`,;(){}\[\]<>]{4,400})(?![(\[])")
 _AFTER_MORE = (
     re.compile(r"[\"']\s{0,3},\s{0,3}" + _LITERAL, re.I),  # getenv("DB_PASSWORD", "x")
-    re.compile(r"[ \t]{1,3}" + _LITERAL, re.I),  # password 'x'
     re.compile(
         r":?==\s{1,20}BY\s{1,20}==['\"]?(?P<value>[^'\"=\n]{2,100})['\"]?==", re.I
     ),  # REPLACING ==:PWD:== BY ==x==
@@ -112,6 +111,7 @@ _AFTER_MORE = (
     re.compile(r"[\"']?\s{0,3}[:=][ \t]{0,3}\\?\r?\n[\s#*/;!>-]{0,40}[\"']?(?P<value>[^\s\"',;]{12,400})"),
 )
 _AFTER_NEXT_QUOTED = re.compile(r"[\"']?\s{0,3}[:=][ \t]{0,3}\\?\r?\n[\s#*/;!>-]{0,40}" + _LITERAL)
+_AFTER_SPACE = re.compile(r"[ \t]{1,3}" + _LITERAL, re.I)  # password 'x'
 _AFTER_LIST = re.compile(r"\s{0,3}[:=]\s{0,3}\[(?P<items>[^\]\n]{1,2000})\]")
 _SQL_PASSWORD = re.compile(
     r"\b(?:IDENTIFIED\s+BY(?:\s+VALUES)?|ENCRYPTION\s+PASSWORD\s*=?)\s*(?P<quote>[\"'])?(?P<value>[^\s\"';,)]{3,200})",
@@ -128,7 +128,7 @@ _NOT_THE_VALUE = re.compile(
 _BROAD_NAME = re.compile(r"token|secret|key|clave|credentials|haslo|hasło", re.I)
 _PASSWORD_WORD = re.compile(_PASSWORD_NAME + r"|pw\b", re.I)
 _DULL = re.compile(
-    r"(?:true|false|null|none|nil|yes|no|on|off|undefined|optional|required|string|str|text|spaces?|zeros?|zeroes|low-values?"
+    r"(?:true|false|null|none|name|path|value|user|username|key|nil|yes|no|on|off|undefined|optional|required|string|str|text|spaces?|zeros?|zeroes|low-values?"
     r"|high-values?|change[-_ ]?me|password|passwd|secret|token|example|redacted|x+|\*+|\.+|-+|<[^>]*>|your[-_ ].*|.*[-_]here)$",
     re.I,
 )
@@ -154,7 +154,7 @@ _MAINFRAME = (
         r"^" + _ITEM + r"\s+DFHMDF\b(?:(?!DFHMDF)[\s\S]){0,400}?\bXINIT=(?P<value>[0-9A-F]{4,200})", re.I | re.M
     ),
     re.compile(
-        r"\bDFHMDF\b(?:(?!DFHMDF)[\s\S]){0,300}?\bDRK\b(?:(?!DFHMDF)[\s\S]){0,300}?\bINITIAL='([^'\n]{3,100})'", re.I
+        r"\bDFHMDF\b(?:(?!DFHMDF)[\s\S]){0,300}?\bDRK\b(?:(?!DFHMDF)[\s\S]){0,300}?\bINITIAL='([^'=\s]{3,100})'", re.I
     ),
     re.compile(r"\bPASSWORD=\(?(?![&,)])([A-Za-z0-9@#$]{1,8})(?:,([A-Za-z0-9@#$]{1,8}))?"),
     re.compile(
@@ -337,6 +337,7 @@ def _named_values(near: str, cobol: bool) -> Iterator[str]:
     after = (
         (_AFTER_QUOTED, False),
         (_AFTER_BARE, True),
+        (_AFTER_SPACE, True),
         (_AFTER_NEXT_QUOTED, False),
         *((pattern, not cobol) for pattern in _AFTER_MORE),
     )
@@ -465,7 +466,7 @@ def find_secrets(text: str, language: str | None = None) -> Found:
             continue
         if re.fullmatch(r"\w+\(.*", value) and not any(map(str.isdigit, value)):
             continue  # a call, `password=hash(raw)`
-        dense = " " not in value and (_mixed(value) or re.search(r"[^\w-]", value) is not None)
+        dense = " " not in value and (_mixed(value) or re.search(r"[^\w./-]", value) is not None)
         (strong if dense and (len(value) >= STRONG or (_mixed(value) and len(value) >= 8)) else weak).add(value)
         # a parser may keep only the part up to a quote or an operator
         pieces = re.split(r"['\"=~<>!,;@\s]+", value)
@@ -585,6 +586,7 @@ class Redactor:
         self._pattern: re.Pattern[str] | None = None
         self._stale = False
         self._clean: dict[str, str] = {}
+        self._plain_keys: set[str] = set()
 
     def learn(self, found: "Found | None") -> None:
         if found and not found.strong <= self._strong:
@@ -602,6 +604,7 @@ class Redactor:
         if self._stale:
             self._pattern, self._stale = _trie_regex(self._strong, bounded=False), False
             self._clean.clear()
+            self._plain_keys.clear()
         done = self._clean.get(value)
         if done is None:
             done = value
@@ -647,8 +650,11 @@ class Redactor:
                     clean = self.walk(value, weak, free or key in FREE_TEXT)
                     if clean is not value:
                         data[key] = clean
-                if isinstance(key, str) and len(key) >= 6 and self.text(key) != key:
-                    renamed = True
+                if isinstance(key, str) and len(key) >= 6 and key not in self._plain_keys:  # few names, many records
+                    if self.text(key) == key:
+                        self._plain_keys.add(key)
+                    else:
+                        renamed = True
             if renamed:
                 items = [(self.text(k) if isinstance(k, str) else k, v) for k, v in data.items()]
                 data.clear()

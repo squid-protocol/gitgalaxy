@@ -156,6 +156,20 @@
         }
       ],
       "why": "the second run's SEND TEXT answers INVREQ"
+    },
+    {
+      "name": "eoc-mode-t",
+      "commarea": null,
+      "terminal": "GT31 T",
+      "startcode": "TD",
+      "termid": "T001",
+      "userid": "CICSUSER",
+      "screen": [
+        24,
+        80
+      ],
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
     }
   ]
 }

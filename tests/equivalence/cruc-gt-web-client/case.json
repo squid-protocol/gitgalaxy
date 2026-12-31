@@ -86,6 +86,13 @@
         }
       ],
       "why": "orders.example answers 200 with a 40-byte body into a 32-byte area: LENGERR (RESP2 57), so the task shows no status"
+    },
+    {
+      "name": "eoc-ok",
+      "commarea": null,
+      "terminal": "GT85 A",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
     }
   ]
 }

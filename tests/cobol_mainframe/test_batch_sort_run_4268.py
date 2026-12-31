@@ -6,6 +6,7 @@ utility step -- never a silent success."""
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -56,6 +57,22 @@ def test_a_lowered_step_is_a_program_step_over_its_det_service(dds, sysin):
     # not an untranslated statement
     assert "Hole(" not in "\n".join(ln for ln in svc.splitlines() if "IBM abends (not modelled)" not in ln)
     assert "0 utility steps to port" in f.audit_line()
+
+
+SUMS = [" SORT FIELDS=(1,4,CH,A)\n SUM FIELDS=(5,2,ZD)\n", " SORT FIELDS=(1,4,CH,A)\n SUM FIELDS=NONE\n"]
+
+
+@pytest.mark.parametrize(("dds", "sysin"), CASES + [(_sort_in(**FB80), s) for s in SUMS], ids=[*IDS, "sum", "sum-none"])
+def test_the_step_services_flag_compares_are_plain_java(dds, sysin):
+    """#11689: no flag of the lowered program (end of file, record held, more than one record summed) is compared or
+    set through the runtime."""
+    f = _forge(dds, sysin)
+    svc = f.sources()[("base_pkg", "service")][_step(f).sort_service]
+    calls = [ln for ln in svc.splitlines() if re.search(r"Cobol\.(compare\w*|move\w*)\(.*_W_(EOF|HAVE|MANY)\b", ln)]
+    assert calls == []
+    for flag in ("EOF", "HAVE"):  # MANY is only ever set under SUM FIELDS=NONE
+        if re.search(rf'_W_{flag}\.putRaw\("Y"', svc):  # a flag the program raises is one it tests
+            assert re.search(rf'Cobol\.text\(f\d+_W_{flag}, CS\)\.equals\("Y"\)', svc), flag
 
 
 def test_the_det_runtime_the_service_runs_on_is_emitted_without_cics_and_sql():

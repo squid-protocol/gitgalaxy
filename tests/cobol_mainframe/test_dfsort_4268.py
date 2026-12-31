@@ -148,6 +148,7 @@ def _java_step(src: str, work: Path, inputs: dict[str, bytes], output: str | tup
     """The det port of the lowered step on the batch runtime: each input DD a SHR dataset of its name, the output a
     new one; returns the output dataset's bytes (a list of them for a tuple of output DDs). Skips without a JDK 17."""
     _need_java()
+    from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     (work / "DFSORTST.cbl").write_text(src)
@@ -159,7 +160,9 @@ def _java_step(src: str, work: Path, inputs: dict[str, bytes], output: str | tup
     srcdir = work / "java"
     svc = srcdir / PKG / f"service/{r.service}.java"
     svc.parent.mkdir(parents=True, exist_ok=True)
-    svc.write_text(r.java.replace("import org.springframework.stereotype.Service;\n", "").replace("@Service\n", ""))
+    # #11689: as the forge emits the step service (`_port_sort`), so GnuCOBOL's bytes are compared with that Java
+    java, _ = IDIOM.plain_call_sites(r.java, IDIOM.lifted_text_widths(r.java), high_values=False)
+    svc.write_text(java.replace("import org.springframework.stereotype.Service;\n", "").replace("@Service\n", ""))
     data = work / "datasets"
     data.mkdir()
     for dd, body in inputs.items():

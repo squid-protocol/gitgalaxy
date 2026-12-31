@@ -761,9 +761,9 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
         node, owners = stack.pop()
         owners = body_owners.pop(node.id, owners)
         # `r <- act`: the grammar's `bind` is also a definition node below, so its call is read here
-        if lang == "haskell" and node.type == "bind" and owners and _is_call_node(node, lang):
-            if (run := _hs_callee(node)) and run != owners[-1][0]:
-                owners[-1][1].add(run)
+        hs_bind = lang == "haskell" and node.type == "bind" and owners and _is_call_node(node, lang)
+        if hs_bind and (run := _hs_callee(node)) and run != owners[-1][0]:
+            owners[-1][1].add(run)
         if node.type in func_types:
             name = _func_name_for_lang(node, lang, audit)
             # C8 (#3641): an anonymous function is no unit of its own -- its calls stay with the

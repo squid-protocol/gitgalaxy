@@ -48,10 +48,58 @@ ATTESTS = {"inventory", "review", "locked"}
 ROUND_FIELDS = ("id", "date", "kind", "writer", "found", "total")
 RENDERED = "<!-- Rendered by `python tests/tools/keyword_depth.py ledger render`. Do not edit by hand. -->\n"
 
-# Child issue per family in rank order (milestone "Vocabulary Depth"); `test_skip` is an annotation contract, so it
-# sits outside the 44-site ranking.
-FIRST_CHILD_ISSUE = 12183
-EXTRA_CHILD_ISSUES = {"test_skip": 12231}
+# Families outside the keyword sites' rank order: the summary page gives them no rank.
+UNRANKED_FAMILIES = {"test_skip"}
+
+# The child issue of each family (milestone "Vocabulary Depth"), as filed. A table, not arithmetic on the rank: the
+# rank moves as languages gain rules, the issue numbers do not.
+CHILD_ISSUES = {
+    "branch": 12183,
+    "io": 12184,
+    "panics_and_aborts": 12185,
+    "safety": 12186,
+    "calls_out": 12187,
+    "cleanup": 12188,
+    "high_risk_execution": 12189,
+    "safety_bypasses": 12190,
+    "state_mutation": 12191,
+    "reflection_metaprogramming": 12192,
+    "debug_prints": 12193,
+    "telemetry": 12194,
+    "scientific": 12195,
+    "events": 12196,
+    "thread_sleeps": 12197,
+    "test": 12198,
+    "concurrency": 12199,
+    "bitwise_ops": 12200,
+    "listeners": 12201,
+    "sync_locks": 12202,
+    "explicit_casts": 12203,
+    "ipc_rpc_bridges": 12204,
+    "time_date_logic": 12205,
+    "ui_framework": 12206,
+    "comprehensions": 12207,
+    "memory_alloc": 12208,
+    "serialization_parsing": 12209,
+    "regex_execution": 12210,
+    "short_circuit": 12211,
+    "pointers": 12212,
+    "ssr_boundaries": 12213,
+    "auth_middleware": 12214,
+    "inline_asm": 12215,
+    "system_config_mutation": 12216,
+    "hardcoded_secrets": 12217,
+    "exfiltration_camouflage": 12218,
+    "lazy_evaluation": 12219,
+    "llm_api": 12220,
+    "vectorized_math": 12221,
+    "rce_funnel": 12222,
+    "lit_code_blocks": 12223,
+    "lit_diagrams": 12224,
+    "lit_links": 12225,
+    "memory_scraping": 12226,
+    "test_skip": 12231,
+}
 
 # The hidden-set first looks of rounds 1 and 2 (2026-12-26), as recorded on #12170.
 SEED_ROUNDS = {
@@ -173,20 +221,14 @@ def registry(case_families: set[str]) -> tuple[list[str], dict[str, list[str]], 
     return [*ranked, *extra], cells, {family: CONTRACTS[family] for family in cells}
 
 
-def child_issue(family: str, order: list[str]) -> int:
-    if family in EXTRA_CHILD_ISSUES:
-        return EXTRA_CHILD_ISSUES[family]
-    return FIRST_CHILD_ISSUE + [name for name in order if name not in EXTRA_CHILD_ISSUES].index(family)
-
-
 def load_ledger(family: str) -> dict[str, Any]:
     return json.loads((LEDGER / f"{family}.json").read_text(encoding="utf-8"))
 
 
-def blank_ledger(family: str, order: list[str]) -> dict[str, Any]:
+def blank_ledger(family: str) -> dict[str, Any]:
     ledger: dict[str, Any] = {
         "family": family,
-        "child_issue": child_issue(family, order),
+        "child_issue": CHILD_ISSUES.get(family),
         "taxonomy": None,
         "rounds": [],
         "cells": {},
@@ -312,8 +354,11 @@ def audit(data: dict[str, Any] | None = None) -> list[str]:
             continue
         if ledger["family"] != family:
             problems.append(f"{family}: the file names {ledger['family']}")
-        if not ledger.get("child_issue"):
-            problems.append(f"{family}: no child_issue")
+        issue = CHILD_ISSUES.get(family)
+        if issue is None:
+            problems.append(f"{family}: no entry in CHILD_ISSUES (file the child issue and add it)")
+        elif ledger.get("child_issue") != issue:
+            problems.append(f"{family}: child_issue is {ledger.get('child_issue')}, the family's issue is {issue}")
         for lang, cell in ledger["cells"].items():
             if lang not in data["cells"][family]:
                 problems.append(f"{family}/{lang}: attested, but {lang} has no rule for {family}")
@@ -362,7 +407,7 @@ def init() -> list[str]:
     for family in data["order"]:
         path = LEDGER / f"{family}.json"
         if not path.exists():
-            write_ledger(path, blank_ledger(family, data["order"]))
+            write_ledger(path, blank_ledger(family))
             made.append(family)
     return made
 
@@ -451,7 +496,7 @@ def render_matrix(data: dict[str, Any]) -> str:
     site = 0
     for family in data["order"]:
         ledger = data["ledgers"][family]
-        rank = "-" if family in EXTRA_CHILD_ISSUES else str(site := site + 1)
+        rank = "-" if family in UNRANKED_FAMILIES else str(site := site + 1)
         counts = tally(data, family)
         seen = family_look(ledger)
         look = f"{seen[0]}/{seen[1]}" + (f" (was {seen[2]})" if seen[2] is not None else "") if seen else "-"

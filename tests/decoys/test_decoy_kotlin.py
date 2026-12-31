@@ -116,7 +116,6 @@ BOUNDARY_DECOYS: list[tuple[str, str]] = (
             "val c = myas Customer\n",
             "val c = obj as customer\n",
             "x.myToInt()\n",
-            "x.toIntOrNull()\n",
             "x.toLongs()\n",
             "x.toStringx()\n",
             "x.toBooleanx()\n",
@@ -218,6 +217,8 @@ NEGATIVES: list = [
         ("explicit_casts", "val n = x.toLong()"),
         ("explicit_casts", "val n = x.toString()"),
         ("explicit_casts", "val n = x.toUInt()"),
+        # #12203: text to a number through a conversion call is a site (ruling 2026-12-27)
+        ("explicit_casts", "val n = x.toIntOrNull()"),
         ("immutability_locks", "const val MAX = 10"),
         ("immutability_locks", "private const val MAX = 10"),
         ("listeners", "flow.collect { }"),

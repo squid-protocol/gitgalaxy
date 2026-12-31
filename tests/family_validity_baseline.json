@@ -2661,11 +2661,11 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 592,
-    "n_family": 322,
+    "n_family": 344,
     "n_oracle": 343,
     "pinned": true,
-    "precision": 0.991,
-    "recall": 0.93,
+    "precision": 0.985,
+    "recall": 0.988,
     "status": "ok"
    }
   },
@@ -10520,6 +10520,28 @@
     "string_comment_boundary": null,
     "string_counts": true
    },
+   "cleanup": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": "pass",
+    "inline_comment": null,
+    "keyword": "CLOSE",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
+   "debug_prints": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": "pass",
+    "inline_comment": null,
+    "keyword": "DISPLAY",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": true
+   },
    "high_risk_execution": {
     "block_comment": null,
     "comment": "pass",
@@ -10571,6 +10593,17 @@
     "ident_boundary": null,
     "inline_comment": null,
     "keyword": "x = MOVE(y)",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
+   "ui_framework": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": null,
+    "keyword": "CURSOR AT",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
     "string_counts": false
@@ -34794,7 +34827,7 @@
    },
    "explicit_casts": {
     "added_after_run": 1,
-    "case_set_sha256": "382fb85121d7d6249f71e63ee32c6561104fe37099c908b6a91a555e5d8fab4f",
+    "case_set_sha256": "834d5c48af1afcad3c4940bea00b58befdb38e22bc090b0de1cd2d3b1e46f764",
     "classes": {
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
@@ -34814,19 +34847,19 @@
      "P7_unsafe_pointer": "pass"
     },
     "extra": 0,
-    "hits": 22,
+    "hits": 23,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 7,
     "precision": 1.0,
     "precision_ci": [
-     0.851,
+     0.857,
      1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
     "recall_ci": [
-     0.851,
+     0.857,
      1.0
     ],
     "score": 1.0,

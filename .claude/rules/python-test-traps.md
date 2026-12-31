@@ -159,6 +159,9 @@ paths:
   `crucible_pins.py bump estate` does not mention `levels.json`, and the levels-members test skips without a clone at the
   new tag: run it with `ESTATE_CRUCIBLE_PATH` on one (#9980). Writing `\uXXXX` through a heredoc can leave raw invisible
   characters (ruff RUF001): rewrite with Python (#8207).
+  A new family rule leaves the pages under `docs/keyword_depth/` stale (`test_keyword_depth_ledger.py` fails): run
+  `python tests/tools/keyword_depth.py ledger render`; `keyword_depth_ledger.py` run directly does nothing (#12682).
+  `site/tools/docs_languages.py` takes no arguments, so even `--help` rewrites `site/docs/languages.json` (#12682).
 * **A strict test for a rule a sibling PR adds fails until that PR merges:** check `merged_at` (#8650).
 * **WebFetch cannot read large ibm.com/docs JCL topic pages:** ask for a local excerpt instead of retrying.
 
@@ -285,6 +288,8 @@ paths:
   `READ_STRING` of `test_string_mask_doc_9640.py` (#11290).
 * **A language whose quoted values hold code (html inline handlers)** needs `READS_STRINGS_RULES` entries plus
   `_NEEDS_ENTRY` rows in `tests/test_string_mask_default.py`; `pr_gates --fast` `affected` catches it (#11290).
+* **A new comment-family rule in a language without the literal shield** must be listed in `UNMASKED_GAPS` of the
+  `tests/test_string_mask_*_9640.py` files that define it: run `pytest tests/test_string_mask*` before the push (#12682).
 
 ## Test, detector and regex traps (inbox, 2026-12-27)
 
@@ -340,6 +345,8 @@ paths:
   (#11793, #11886, #12150, #12160, #12163).
 * **`assert_redos_immune` needs `finditer`:** pass an adapter such as `RewriteProbe`
   (`tests/extraction/_extraction_harness.py`), not `.search` (#12113).
+* **A new `_scope_filters` entry breaks oracle tests that call `rules[...].search` directly** (only the detector applies
+  the filter): make them read the engine's count (#12678).
 * **A `func_start` alternative letting a macro call on its own line be the return type requires the typed definition and its
   body to follow:** the catalog grid and extraction tests miss the slip, `doom_rosetta_check.py` catches it (#12163).
 * **Editing the first line of a `re.compile` rule with `$` under `re.M` re-raises CodeQL `py/regex/unmatchable-dollar`**

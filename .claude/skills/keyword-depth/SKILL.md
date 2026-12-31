@@ -56,6 +56,8 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - `real` also matches unmasked text, so a gained line inside a string literal may not count in a scan: check with a scan
   before changing the rule (#12606).
 - The `yacc` rules also read lex files (`.l`, `.ll`, `.lpp`): check their real-code movement too (#12604).
+- `real objective-c` globs every `*.m` file, MATLAB's included: a bare C-call arm that allows a space before `(` also
+  matches MATLAB help text, so check which corpus folder a gained line comes from (#12665).
 - A C-family write rule: look in `real` for aliases of stderr (`err`, `errstream`) as `fprintf`'s first argument
   (#12473).
 - A `debug_prints` change can move `io`: score `python tests/tools/keyword_depth.py real io` too (#12391).

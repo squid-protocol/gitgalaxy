@@ -656,6 +656,11 @@ DEFINITION: dict[str, Any] = {
             + CHARSET_NAME
             + r"|(?:::)?Encoding\b)"
             r"|\.(?:unpack1?|pack)[ \t]{0,8}\(?[ \t]{0,8}[\"'][CcUaA]\*[\"']"
+            # #12203: the core `to_*` conversions, called on a receiver or as a `&:` block (`def self.to_s` declares one)
+            r"|(?:(?<!\.)(?<!def self)\.|&:)(?:to_(?:s|i|f|r|c|a|h|d|sym|str|int|ary|hash|set|date|time|datetime)|ord|chr)"
+            r"(?![\w?!]|[ \t]*=(?![=~]))"
+            # #12203: text to a date or a time
+            r"|\b(?:Date|DateTime|Time|Time\.zone)\.(?:parse|strptime|iso8601)\b"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # BUG FIX: `exit!` ends on `!` (non-word), so a shared trailing \b could never fire: it has its own alternative.

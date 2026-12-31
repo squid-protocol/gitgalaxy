@@ -48,7 +48,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | erlang | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4 | 5/10 | 1/4 | 11 | 14 | 18 | 7 | 7 |
+| go | 1 | V4 | 5/10 | 1/4 | 11 | 14 | 18 | 7 | 0 |
 | groovy | 3 | V4~ | 6/7 | 0/4 | 14 | 11 | 17 | 8 | 0 |
 | haskell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V3~ | - | - | 14 | 0 | 10 | 4 | 3 |
@@ -56,7 +56,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | java | 1 | V4 | 5/10 | 0/4 | 11 | 14 | 19 | 6 | 5 |
 | javascript | 1 | V4 | 6/10 | 0/4 | 8 | 14 | 15 | 7 | 3 |
 | julia | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V4 | 4/10 | 0/4 | 12 | 14 | 18 | 8 | 9 |
+| kotlin | 1 | V4 | 4/10 | 0/4 | 12 | 14 | 18 | 8 | 2 |
 | livecode | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | matlab | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -64,20 +64,20 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | objective-c | 3 | V4~ | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | ocaml | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V4 | 2/10 | 0/4 | 11 | 14 | 17 | 8 | 9 |
+| php | 1 | V4 | 2/10 | 0/4 | 11 | 14 | 17 | 8 | 0 |
 | pli | 2 | V4~ | 8/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
 | postgresql | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | python | 1 | V4 | 6/10 | 0/4 | 13 | 14 | 19 | 8 | 4 |
 | r | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V4~ | 8/9 | 0/4 | 13 | 13 | 18 | 8 | 2 |
-| ruby | 1 | V4 | 3/10 | 0/4 | 12 | 14 | 18 | 8 | 11 |
+| ruby | 1 | V4 | 3/10 | 0/4 | 12 | 14 | 18 | 8 | 0 |
 | rust | 1 | V4 | 6/10 | 0/4 | 9 | 14 | 16 | 7 | 4 |
 | scala | 3 | V4~ | 8/9 | 0/4 | 14 | 13 | 19 | 8 | 0 |
 | scheme | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V4 | 6/10 | 3/4 | 13 | 14 | 19 | 8 | 12 |
+| swift | 1 | V4 | 6/10 | 3/4 | 13 | 14 | 19 | 8 | 0 |
 | tcl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V4~ | 6/8 | 0/4 | 14 | 12 | 18 | 8 | 1 |
 | yacc | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -163,7 +163,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-explicit_casts-first-05` | first | conversion | string conversion from bytes | counted |
 | `go-explicit_casts-first-06` | first | conversion | time.Duration named type conversion | counted |
 | `go-explicit_casts-first-07` | first | conversion | rune conversion | counted |
-| `go-explicit_casts-first-08` | first | parse | strconv.Atoi text parsing | missed (ruled: owner ruling 2026-12-28 (#12170): a conversion call is an explicit cast (Owner Q1); strconv.Atoi text-to-number is named a site by the 2026-12-27 ruling) |
+| `go-explicit_casts-first-08` | first | parse | strconv.Atoi text parsing | counted (ruled: owner ruling 2026-12-28 (#12170): a conversion call is an explicit cast (Owner Q1); strconv.Atoi text-to-number is named a site by the 2026-12-27 ruling) |
 | `go-explicit_casts-first-09` | first | format | fmt.Sprintf string formatting | left alone |
 | `go-explicit_casts-first-10` | first | declaration | typed declaration without conversion | left alone |
 | `go-explicit_casts-first-11` | first | allocation | make slice allocation | left alone |
@@ -206,8 +206,8 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-explicit_casts-first-03` | first | conversion | toDouble numeric conversion | counted |
 | `kotlin-explicit_casts-first-04` | first | conversion | toInt truncation conversion | counted |
 | `kotlin-explicit_casts-first-05` | first | conversion | toUInt unsigned conversion | counted |
-| `kotlin-explicit_casts-first-06` | first | conversion | toBigDecimal numeric conversion | missed |
-| `kotlin-explicit_casts-first-07` | first | conversion | toTypedArray collection conversion | missed |
+| `kotlin-explicit_casts-first-06` | first | conversion | toBigDecimal numeric conversion | counted |
+| `kotlin-explicit_casts-first-07` | first | conversion | toTypedArray collection conversion | counted |
 | `kotlin-explicit_casts-first-08` | first | conversion | Char codepoint conversion | missed |
 | `kotlin-explicit_casts-first-09` | first | annotation | type annotation without conversion | left alone |
 | `kotlin-explicit_casts-first-10` | first | formatting | string template formatting | left alone |
@@ -222,8 +222,8 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-explicit_casts-first-02` | first | cast | bool cast expression | counted |
 | `php-explicit_casts-first-03` | first | cast | array cast expression | counted |
 | `php-explicit_casts-first-04` | first | cast | object cast expression | counted |
-| `php-explicit_casts-first-05` | first | conversion | intval conversion call | missed |
-| `php-explicit_casts-first-06` | first | conversion | boolval conversion call | missed |
+| `php-explicit_casts-first-05` | first | conversion | intval conversion call | counted |
+| `php-explicit_casts-first-06` | first | conversion | boolval conversion call | counted |
 | `php-explicit_casts-first-07` | first | conversion | settype in-place conversion | counted |
 | `php-explicit_casts-first-08` | first | formatting | sprintf string formatting | left alone |
 | `php-explicit_casts-first-09` | first | formatting | interpolated string formatting | left alone |
@@ -252,11 +252,11 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `ruby-explicit_casts-first-01` | first | conversion | to_f numeric conversion | missed |
-| `ruby-explicit_casts-first-02` | first | conversion | to_i truncation conversion | missed |
-| `ruby-explicit_casts-first-03` | first | conversion | to_sym symbol conversion | missed |
-| `ruby-explicit_casts-first-04` | first | conversion | to_a array conversion | missed |
-| `ruby-explicit_casts-first-05` | first | conversion | to_h hash conversion | missed |
+| `ruby-explicit_casts-first-01` | first | conversion | to_f numeric conversion | counted |
+| `ruby-explicit_casts-first-02` | first | conversion | to_i truncation conversion | counted |
+| `ruby-explicit_casts-first-03` | first | conversion | to_sym symbol conversion | counted |
+| `ruby-explicit_casts-first-04` | first | conversion | to_a array conversion | counted |
+| `ruby-explicit_casts-first-05` | first | conversion | to_h hash conversion | counted |
 | `ruby-explicit_casts-first-06` | first | conversion | Kernel Float conversion call | counted |
 | `ruby-explicit_casts-first-07` | first | conversion | Kernel Array conversion call | counted |
 | `ruby-explicit_casts-first-08` | first | conversion | Kernel Hash conversion call | counted |
@@ -289,13 +289,13 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-explicit_casts-first-04` | first | conversion | Int truncating conversion | counted |
 | `swift-explicit_casts-first-05` | first | conversion | Int(exactly:) failable conversion | counted |
 | `swift-explicit_casts-first-06` | first | conversion | Int(clamping:) clamping conversion | counted |
-| `swift-explicit_casts-first-07` | first | conversion | truncatingIfNeeded bit conversion | missed |
-| `swift-explicit_casts-first-08` | first | conversion | numericCast generic conversion | missed |
-| `swift-explicit_casts-first-09` | first | conversion | Array sequence conversion | missed |
+| `swift-explicit_casts-first-07` | first | conversion | truncatingIfNeeded bit conversion | counted |
+| `swift-explicit_casts-first-08` | first | conversion | numericCast generic conversion | counted |
+| `swift-explicit_casts-first-09` | first | conversion | Array sequence conversion | counted |
 | `swift-explicit_casts-first-10` | first | annotation | type annotation without conversion | left alone |
 | `swift-explicit_casts-first-11` | first | formatting | string interpolation formatting | left alone |
-| `swift-explicit_casts-first-12` | first | formatting | String(format:) formatting | false hit |
-| `swift-explicit_casts-first-13` | first | check | is type check | false hit |
+| `swift-explicit_casts-first-12` | first | formatting | String(format:) formatting | left alone |
+| `swift-explicit_casts-first-13` | first | check | is type check | left alone |
 
 
 502 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/explicit_casts.json`.

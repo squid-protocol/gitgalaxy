@@ -4228,7 +4228,7 @@
       "shell/brew/brew.rb": "Spiky Guard/Const-Heavy Files",
       "shell/brew/cask.rb": "Annotation/Test-Heavy Files",
       "shell/brew/download_strategy.rb": "Spiky Guard/Const-Heavy Files",
-      "shell/brew/formula.rb": "Annotation/Test-Heavy Files",
+      "shell/brew/formula.rb": "Spiky Guard/Const-Heavy Files",
       "shell/brew/formula_installer.rb": "State Mutators-Led Files",
       "shell/brew/sandbox.rb": "Mixed Snippets"
     },
@@ -4674,7 +4674,7 @@
       "swift/alamofire/Session.swift": "Generic/Annotation-Heavy Files"
     },
     "swift/ghostty_macos": {
-      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": "Closure-Heavy Files",
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": "Mixed Snippets",
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": "Guard/Const-Heavy Files",
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": "Annotation/Test-Heavy Files",
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": "Closure-Heavy Files",

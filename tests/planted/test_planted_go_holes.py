@@ -1881,7 +1881,7 @@ CASES["explicit_casts"] = [
     C(
         "m1",
         "M_mixed",
-        3,
+        4,  # #12203: `strconv.Itoa` is a site too (ruling 2026-12-28, value-to-text), with the int() inside it
         r"""
         func percent(done, total int) string {
             // float64(done) / float64(total) would be a ratio

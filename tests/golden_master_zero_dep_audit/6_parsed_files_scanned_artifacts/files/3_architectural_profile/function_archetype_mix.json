@@ -6074,12 +6074,12 @@
         "Type Conversions": 38
       },
       "go/core/server.go": {
-        "Compute Cores": 37,
+        "Compute Cores": 39,
         "Defensive Guards": 21,
-        "Many-Argument Workhorses": 17,
+        "Many-Argument Workhorses": 16,
         "Parameter Forwarders": 40,
         "State Mutators": 33,
-        "Type Conversions": 13
+        "Type Conversions": 12
       },
       "go/core/syscall_linux.go": {
         "Annotated / Decorated Methods": 10,
@@ -6087,9 +6087,9 @@
         "Compute Cores": 4,
         "Defensive Guards": 6,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 39,
+        "Parameter Forwarders": 38,
         "State Mutators": 2,
-        "Type Conversions": 40
+        "Type Conversions": 41
       },
       "go/core/value.go": {
         "Annotated / Decorated Methods": 27,
@@ -8781,7 +8781,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": {
         "Defensive Guards": 1,
         "Generic / Templated Code": 2,
-        "Parameter Forwarders": 1
+        "Type Conversions": 1
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": {
         "Annotated / Decorated Methods": 2,
@@ -10962,11 +10962,11 @@
       },
       "php/wordpress/formatting.php": {
         "Callbacks & Closures": 2,
-        "Compute Cores": 19,
+        "Compute Cores": 16,
         "Defensive Guards": 10,
-        "Many-Argument Workhorses": 59,
-        "Parameter Forwarders": 24,
-        "Type Conversions": 6
+        "Many-Argument Workhorses": 58,
+        "Parameter Forwarders": 23,
+        "Type Conversions": 11
       },
       "php/wordpress/functions.php": {
         "Annotated / Decorated Methods": 2,
@@ -13305,7 +13305,8 @@
       },
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": {
         "Defensive Guards": 2,
-        "Parameter Forwarders": 3
+        "Parameter Forwarders": 2,
+        "Type Conversions": 1
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
         "Callbacks & Closures": 1,
@@ -13334,18 +13335,20 @@
       "ruby/rails/Rakefile": {},
       "ruby/rails/base.rb": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 4,
+        "Compute Cores": 3,
         "Defensive Guards": 1,
-        "Interface Declarations": 12,
-        "Parameter Forwarders": 7
+        "Interface Declarations": 11,
+        "Parameter Forwarders": 6,
+        "Type Conversions": 3
       },
       "ruby/rails/blob.rb": {
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 4,
-        "Compute Cores": 4,
+        "Compute Cores": 3,
         "Defensive Guards": 7,
         "Interface Declarations": 12,
-        "Parameter Forwarders": 12
+        "Parameter Forwarders": 11,
+        "Type Conversions": 2
       },
       "ruby/rails/generator.rb": {
         "Callbacks & Closures": 7,
@@ -13364,9 +13367,9 @@
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 5,
         "Compute Cores": 2,
-        "Interface Declarations": 9,
+        "Interface Declarations": 8,
         "Parameter Forwarders": 7,
-        "Type Conversions": 1
+        "Type Conversions": 2
       },
       "ruby/rails/routing.rb": {}
     },
@@ -13427,10 +13430,9 @@
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": {
         "Callbacks & Closures": 1,
-        "Compute Cores": 1,
         "Interface Declarations": 6,
         "Many-Argument Workhorses": 1,
-        "Type Conversions": 1
+        "Type Conversions": 2
       }
     },
     "rust": {
@@ -14030,9 +14032,10 @@
         "Callbacks & Closures": 8,
         "Compute Cores": 7,
         "Defensive Guards": 3,
-        "Interface Declarations": 21,
+        "Interface Declarations": 19,
         "Many-Argument Workhorses": 2,
-        "Parameter Forwarders": 4
+        "Parameter Forwarders": 4,
+        "Type Conversions": 2
       },
       "shell/brew/cask.rb": {
         "Callbacks & Closures": 1,
@@ -14043,12 +14046,13 @@
       "shell/brew/download_strategy.rb": {
         "Branch-Dense Kernels": 4,
         "Callbacks & Closures": 7,
-        "Compute Cores": 20,
+        "Compute Cores": 17,
         "Defensive Guards": 30,
-        "Interface Declarations": 57,
+        "Interface Declarations": 51,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 18,
-        "State Mutators": 1
+        "State Mutators": 1,
+        "Type Conversions": 9
       },
       "shell/brew/formula.rb": {
         "Callbacks & Closures": 2,
@@ -14923,9 +14927,9 @@
         "Callbacks & Closures": 1,
         "Compute Cores": 1,
         "Defensive Guards": 2,
+        "Encapsulated Accessors": 1,
         "Generic / Templated Code": 8,
-        "Parameter Forwarders": 2,
-        "Type Conversions": 1
+        "Parameter Forwarders": 2
       },
       "swift/alamofire/Session.swift": {
         "Annotated / Decorated Methods": 1,
@@ -14939,7 +14943,7 @@
     },
     "swift/ghostty_macos": {
       "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": {
-        "Compute Cores": 1
+        "Type Conversions": 1
       },
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": {
         "Defensive Guards": 1
@@ -14991,7 +14995,8 @@
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": {
         "Compute Cores": 3,
-        "Parameter Forwarders": 6
+        "Parameter Forwarders": 4,
+        "Type Conversions": 2
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": {
         "Defensive Guards": 3,
@@ -15036,8 +15041,8 @@
       },
       "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": {
         "Branch-Dense Kernels": 1,
-        "Defensive Guards": 2,
-        "Type Conversions": 1
+        "Defensive Guards": 1,
+        "Type Conversions": 2
       },
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": {
         "Annotated / Decorated Methods": 4,

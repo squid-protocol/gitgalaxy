@@ -190,3 +190,90 @@ def test_an_iebgener_copy_of_data_that_is_not_carried_is_still_refused(tmp_path)
     assert [d["not_kept"] for d in ir.job_sysin() if d["dd"] == "SYSUT1"] == [True]
     (job,) = forge.jobs
     assert "its SYSUT1 is not a dataset" in job.steps[0].refused and not forge.card_datasets
+
+
+# -- #10086: a control deck that asks JES to substitute symbols is not passed on as written ----------------------------
+_CONTROL = ["SYSIN", "SYMNAMES", "SORTCNTL", "DFSPARM", "TOOLIN", "CTL1CNTL", "SYSTSIN", "STDPARM", "ISFIN"]
+
+
+def _bodies(tmp_path, jcl: str) -> dict:
+    ir, _ = _forge(tmp_path, jcl)
+    return {d["dd"]: (d["body"], d.get("not_kept")) for d in ir.job_sysin()}
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "*,SYMBOLS=JCLONLY",
+        "DATA,SYMBOLS=EXECSYS",
+        "*,SYMBOLS=(JCLONLY,LOG)",
+        "*,DLM=ZZ,SYMBOLS=CNVTSYS",
+        "*,\n//             SYMBOLS=JCLONLY",
+    ],
+    ids=["star", "data", "logging-dd", "dlm", "continued"],
+)
+def test_a_control_deck_that_asks_for_substitution_keeps_no_records(tmp_path, statement):
+    jcl = "//J JOB 1\n//S1 EXEC PGM=POSTIT\n"
+    jcl += "".join(f"//{dd} DD {statement}\n ID=&VAL\n{'ZZ' if 'DLM' in statement else '/*'}\n" for dd in _CONTROL)
+    assert _bodies(tmp_path, jcl) == dict.fromkeys(_CONTROL, ("", True))
+
+
+@pytest.mark.parametrize(
+    ("statement", "card"),
+    [("*,SYMBOLS=JCLONLY", " ID=VAL"), ("*", " ID=&VAL"), ("*,DLM=ZZ", " ID=&&VAL")],
+    ids=["no-ampersand", "no-symbols", "dlm-no-symbols"],
+)
+def test_a_control_deck_with_nothing_to_substitute_is_kept(tmp_path, statement, card):
+    end = "ZZ" if "DLM" in statement else "/*"
+    got = _bodies(tmp_path, f"//J JOB 1\n//S1 EXEC PGM=POSTIT\n//SYSIN DD {statement}\n{card}\n{end}\n")
+    assert got == {"SYSIN": (card, None)}
+
+
+@pytest.mark.parametrize(
+    "program",
+    [
+        "SORT",
+        "ICETOOL",
+        "IDCAMS",
+        "IEBGENER",
+        "IEBUPDTE",
+        "IEBPTPCH",
+        "IEBCOMPR",
+        "SDSF",
+        "DSNTIAUL",
+        "DSNTEP2",
+        "DSNTIAD",
+        "POSTIT",
+    ],
+)
+def test_a_step_whose_control_deck_is_not_substituted_is_refused(tmp_path, program):
+    dd = {"ICETOOL": "TOOLIN", "SDSF": "ISFIN"}.get(program, "SYSIN")
+    runner = program.startswith("DSNT")
+    jcl = f"//J JOB 1\n//S1 EXEC PGM={'IKJEFT01' if runner else program}\n"
+    if runner:
+        jcl += f"//SYSTSIN DD *\n DSN SYSTEM(DB2)\n RUN PROGRAM({program}) PLAN(P)\n END\n/*\n"
+    jcl += f"//{dd} DD *,SYMBOLS=JCLONLY\n X &VAL\n/*\n"
+    _, forge = _forge(tmp_path, jcl)
+    assert not any("&VAL" in body for bodies in forge.sysin.values() for body in bodies)
+    (job,) = forge.jobs
+    (step,) = job.steps
+    assert step.refused or step.call_refused
+
+
+@pytest.mark.parametrize("runner", [None, *RUNNER_PROGRAMS])
+def test_an_estate_program_is_never_handed_an_unsubstituted_deck(tmp_path, runner):
+    dds = "//SYSIN DD *,SYMBOLS=JCLONLY\n&VAL\n/*\n"
+    jcl = _under(runner, dds) if runner else f"//J JOB 1\n//S1 EXEC PGM=POSTIT\n{dds}"
+    got = _dds(tmp_path, jcl)
+    assert 'Dd.unbindable("SYSIN"' in got and "&VAL" not in got
+
+
+@pytest.mark.parametrize("override", ["RUN.SYSIN", "SYSIN"])
+def test_an_override_that_asks_for_substitution_does_not_fall_back_to_the_procedures_deck(tmp_path, override):
+    jcl = (
+        "//J JOB 1\n//P PROC\n//RUN EXEC PGM=SORT\n//SYSIN DD *\n SORT FIELDS=COPY\n/*\n//  PEND\n"
+        f"//S1 EXEC PROC=P\n//{override} DD *,SYMBOLS=JCLONLY\n SORT FIELDS=(&F,8,CH,A)\n/*\n"
+    )
+    _, forge = _forge(tmp_path, jcl)
+    (job,) = forge.jobs
+    assert job.steps[0].refused

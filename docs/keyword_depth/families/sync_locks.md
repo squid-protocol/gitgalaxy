@@ -2,7 +2,7 @@
 
 # Keyword depth: `sync_locks`
 
-Child issue #12204 (epic #12170). Contract status `declared`; doc `docs/resource_family_contracts.md`.
+Child issue #12202 (epic #12170). Contract status `declared`; doc `docs/resource_family_contracts.md`.
 
 > A site that acquires, releases or wraps a mutual-exclusion or atomic-ordering primitive so that threaded code does not race -- a lock or unlock call, a mutex, semaphore or synchronized region, an atomic operation -- in its own invocation form
 

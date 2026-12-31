@@ -2,7 +2,7 @@
 
 # Keyword depth: `pointers`
 
-Child issue #12214 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
+Child issue #12212 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
 
 > A site that takes, holds or dereferences a raw memory address -- an address-of, a pointer declaration or dereference, an unsafe pointer or raw-handle type -- in the language's pointer syntax
 

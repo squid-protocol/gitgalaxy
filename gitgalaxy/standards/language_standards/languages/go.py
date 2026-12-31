@@ -1044,7 +1044,10 @@ DEFINITION: dict[str, Any] = {
         # #12170: net/rpc and its JSON codec, an RPC client's `Call("Service.Method", ...)`, the net package's sockets, a datagram send, gRPC's
         # `NewClient`, and a cgo call (`C.int(x)` converts and `C.CString` / `C.free` manage memory: none of them is the call).
         "ipc_rpc_bridges": re.compile(
-            r"\b(net/rpc|grpc\.Dial|grpc\.DialContext|grpc\.NewClient|grpc\.NewServer|exec\.Command|syscall)\b"
+            r"\b(net/rpc|grpc\.Dial|grpc\.DialContext|grpc\.NewClient|grpc\.NewServer|exec\.Command)\b"
+            # #12204: the syscalls that cross a boundary, not the bare package name (`package syscall`, `syscall.SIGTERM`)
+            r"|\bsyscall\.(?:Socket(?:pair)?|Connect|Bind|Listen|Accept4?|Sendto|Sendmsg(?:N)?|Recvfrom|Recvmsg|Pipe2?|Mkfifo|Exec|ForkExec"
+            r"|StartProcess|(?:Raw)?Syscall\w{0,4}|NewLazyDLL|LoadLibrary|(?:Must)?LoadDLL)[ \t]*\("
             r"|\b(?:jsonrpc|rpc)\.(?:Dial(?:HTTP(?:Path)?)?|NewServer|NewClient(?:WithCodec)?|ServeConn|Register(?:Name)?)[ \t]*\("
             r"|\.Call\([ \t]*\"\w{1,60}\.\w{1,60}\"[ \t]*,"
             r"|\bnet\.(?:Dial(?:TCP|UDP|Unix|IP|Timeout)?|Listen(?:TCP|UDP|Unix|IP|Packet|Unixgram|MulticastUDP)?)[ \t]*\("

@@ -2,7 +2,7 @@
 
 # Keyword depth: `regex_execution`
 
-Child issue #12211 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
+Child issue #12210 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
 
 > A site that evaluates a regular expression -- a match, substitution or split operator, a regex constructor or compile/exec call -- at its invocation
 

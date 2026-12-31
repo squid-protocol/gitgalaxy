@@ -29,6 +29,7 @@ for --e2e. Run it from the worktree to check, with the project's venv python.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib.util
 import os
 import re
@@ -37,13 +38,21 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows: no advisory locks, so the private environments are used unlocked there
+    fcntl = None  # type: ignore[assignment]
 
 REPO = Path(__file__).resolve().parents[2]
 PY = sys.executable
 MYPY_REQUIREMENTS = "tests/requirements-mypy.txt"
 MYPY_CACHE = Path(os.environ.get("GITGALAXY_MYPY_CACHE", Path.home() / ".cache" / "gitgalaxy"))
+# How long to wait for another session that is building or using a private environment (#12638), and how often to look.
+ENV_LOCK_LIMIT_S = 900.0
+ENV_LOCK_POLL_S = 1.0
 # actionlint (MIT, rhysd/actionlint) via its PyPI wrapper, which fetches the release binary at install. 2026-10-20: #5766
 # merged `${{ (matrix.timeout || 30) - 3 }}` (expressions have no arithmetic), main started no Full Suite Gate job until
 # #5768; actionlint names that line. shellcheck / pyflakes integrations off: the gate checks the workflow files only.
@@ -350,6 +359,45 @@ def _tool_bin_dir(tool: str, env: dict[str, str]) -> Path:
     return Path(found).resolve().parent if found else Path(PY).parent
 
 
+@contextlib.contextmanager
+def env_lock(name: str) -> Iterator[None]:
+    """Hold the private environment `name` under MYPY_CACHE for this process (#12638).
+
+    Every session on the machine shares these environments, and two pip installs in one of them at once crash.
+    Waiting is announced and stops at ENV_LOCK_LIMIT_S with a message that is not a gate's finding. The kernel drops
+    the lock when the holder ends, so a killed session leaves nothing to clean up."""
+    if fcntl is None:
+        yield
+        return
+    MYPY_CACHE.mkdir(parents=True, exist_ok=True)
+    with (MYPY_CACHE / f"{name}.lock").open("a") as handle:
+        deadline, said = time.monotonic() + ENV_LOCK_LIMIT_S, False
+        while True:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise SystemExit(
+                        f"pr_gates: another session has held {handle.name} for over {ENV_LOCK_LIMIT_S:.0f}s; "
+                        "no gate failed, run this again"
+                    ) from None
+                if not said:
+                    print(f"NOTE  waiting for another session's {name} environment", flush=True)
+                    said = True
+                time.sleep(ENV_LOCK_POLL_S)
+        yield
+
+
+def run_mypy_gate(root: Path, env: dict[str, str]) -> tuple[bool, str]:
+    """Prepare and run the mypy gate. The private environment points at one worktree at a time, so the lock is held
+    until mypy has finished, not only while pip runs (#12638). A matching local mypy needs no lock."""
+    want = ci_pins(root).get("mypy")
+    shared = bool(want) and local_versions(env).get("mypy") != want
+    with env_lock(f"mypy-{want}") if shared else contextlib.nullcontext():
+        return run_gate(pinned_mypy_audit(root, env), root, env)
+
+
 def pinned_mypy_audit(root: Path, env: dict[str, str]) -> list[list[str]]:
     """The mypy gate command, run with exactly CI's mypy (#4537) and ALWAYS in a clean environment (#4551).
 
@@ -357,6 +405,7 @@ def pinned_mypy_audit(root: Path, env: dict[str, str]) -> list[list[str]]:
     otherwise it builds (once) or reuses a private venv `~/.cache/gitgalaxy/mypy-<version>` holding only the
     pinned packages plus `-e <root>`. Either way `env -i` is used (a caller's FORCE_COLOR once made the audit
     parse zero findings and pass) and "mypy used: <version> (<path>)" is printed. Never touches a shared venv.
+    Call it through `run_mypy_gate`, which holds the private environment's lock.
     """
     want = ci_pins(root).get("mypy")
     if not want or local_versions(env).get("mypy") == want:
@@ -387,14 +436,33 @@ def pinned_ruff_lint(env: dict[str, str]) -> tuple[list[list[str]], dict[str, st
         return [[*clean_prefix(bin_dir, REPO), PY, "tests/ruff_audit.py", "--ci"]], env
     venv = MYPY_CACHE / f"ruff-{want}"
     if not (venv / ".ready").exists():
-        shutil.rmtree(venv, ignore_errors=True)
-        venv.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([PY, "-m", "venv", str(venv)], check=True)  # noqa: S603
-        subprocess.run([str(venv / "bin" / "python"), "-m", "pip", "install", "-q", f"ruff=={want}"], check=True)  # noqa: S603
-        (venv / ".ready").write_text(want)
+        with env_lock(venv.name):
+            if not (venv / ".ready").exists():  # another session may have built it while this one waited
+                shutil.rmtree(venv, ignore_errors=True)
+                subprocess.run([PY, "-m", "venv", str(venv)], check=True)  # noqa: S603
+                pip = [str(venv / "bin" / "python"), "-m", "pip", "install", "-q", f"ruff=={want}"]
+                subprocess.run(pip, check=True)  # noqa: S603
+                (venv / ".ready").write_text(want)
     _announce("ruff", venv / "bin" / "ruff", venv / "bin")
     # the audit imports gitgalaxy (lint_baseline), so it runs under this interpreter with the pinned ruff first on PATH
     return [[*clean_prefix(venv / "bin", REPO), PY, "tests/ruff_audit.py", "--ci"]], env
+
+
+def _build_actionlint(venv: Path, vpy: Path, exe: Path) -> bool:
+    """Build the private actionlint venv; False (and nothing left behind) when it cannot be built."""
+    shutil.rmtree(venv, ignore_errors=True)
+    venv.parent.mkdir(parents=True, exist_ok=True)
+    pip = [str(vpy), "-m", "pip", "install", "-q", f"actionlint-py=={ACTIONLINT_PIN}"]
+    try:
+        built = subprocess.run([PY, "-m", "venv", str(venv)], capture_output=True, check=False).returncode == 0  # noqa: S603
+        built = built and subprocess.run(pip, capture_output=True, check=False).returncode == 0  # noqa: S603
+    except OSError:
+        built = False
+    if not (built and exe.exists()):
+        shutil.rmtree(venv, ignore_errors=True)
+        return False
+    (venv / ".ready").write_text(ACTIONLINT_PIN)
+    return True
 
 
 def actionlint_gate(root: Path = Path(".")) -> int:
@@ -409,21 +477,10 @@ def actionlint_gate(root: Path = Path(".")) -> int:
     bin_dir, ext = (venv / "Scripts", ".exe") if os.name == "nt" else (venv / "bin", "")
     exe = bin_dir / f"actionlint{ext}"
     if not (venv / ".ready").exists():
-        shutil.rmtree(venv, ignore_errors=True)
-        venv.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            built = subprocess.run([PY, "-m", "venv", str(venv)], capture_output=True, check=False).returncode == 0  # noqa: S603
-            built = built and subprocess.run(  # noqa: S603
-                [str(bin_dir / f"python{ext}"), "-m", "pip", "install", "-q", f"actionlint-py=={ACTIONLINT_PIN}"],
-                capture_output=True, check=False,
-            ).returncode == 0  # fmt: skip
-        except OSError:
-            built = False
-        if not (built and exe.exists()):
-            shutil.rmtree(venv, ignore_errors=True)
-            print(f"NOTE  actionlint-py=={ACTIONLINT_PIN} could not be installed: workflows not linted", flush=True)
-            return 0
-        (venv / ".ready").write_text(ACTIONLINT_PIN)
+        with env_lock(venv.name):
+            if not (venv / ".ready").exists() and not _build_actionlint(venv, bin_dir / f"python{ext}", exe):
+                print(f"NOTE  actionlint-py=={ACTIONLINT_PIN} could not be installed: workflows not linted", flush=True)
+                return 0
     _announce("actionlint", exe, bin_dir)
     # the files by name: actionlint's own discovery needs a git project root (a bare tree exits 3)
     return subprocess.run(
@@ -452,7 +509,7 @@ def attribute_failures(
         menv = dict(env, PYTHONPATH=str(wt))
         plan = plan_for(wt)
         for name in failed:
-            ok, _ = run_gate(pinned_mypy_audit(wt, menv) if name == "audits" else plan[name], wt, menv)
+            ok, _ = run_mypy_gate(wt, menv) if name == "audits" else run_gate(plan[name], wt, menv)
             labels[name] = f"pre-existing on main@{sha}" if not ok else "caused by branch"
     finally:
         subprocess.run(["git", "-C", str(REPO), "worktree", "remove", "--force", str(wt)], check=False)  # noqa: S603, S607
@@ -538,11 +595,9 @@ def main(argv: list[str] | None = None) -> int:
     for name in chosen:
         t0, ok, tail = time.time(), True, ""
         cmds, genv = plan[name], env
-        if name == "audits":
-            cmds = pinned_mypy_audit(REPO, env)
-        elif name == "lint":
+        if name == "lint":
             cmds, genv = pinned_ruff_lint(env)
-        ok, tail = run_gate(cmds, REPO, genv)
+        ok, tail = run_mypy_gate(REPO, env) if name == "audits" else run_gate(cmds, REPO, genv)
         results.append((name, ok, time.time() - t0))
         print(f"{'PASS' if ok else 'FAIL'}  {name:<9} {time.time() - t0:6.0f}s", flush=True)
         if not ok:

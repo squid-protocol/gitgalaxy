@@ -8834,11 +8834,11 @@
     "nim/nim_stdlib": {
       "Average Risk Exposures": {
         "API Exposure": "5.87%",
-        "Cognitive Load Exposure": "41.74%",
-        "Commented Logic Exposure": "10.83%",
+        "Cognitive Load Exposure": "41.41%",
+        "Commented Logic Exposure": "8.33%",
         "Concurrency Exposure": "18.81%",
-        "Documentation Exposure": "72.34%",
-        "Error & Exception Exposure": "55.58%",
+        "Documentation Exposure": "72.4%",
+        "Error & Exception Exposure": "55.61%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "48.39%",
         "Specification Exposure": "0.0%",
@@ -8847,17 +8847,17 @@
         "Testing Exposure": "37.41%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 8801.24,
+      "Directory Group Magnitude": 8921.84,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "16.1%",
         "Closure-Heavy Files": "9.7%",
         "Const/Guard-Heavy Files": "3.2%",
         "Const/Pointer-Heavy Files": "3.2%",
-        "Const/Pointer-Heavy Modules": "6.5%",
+        "Const/Pointer-Heavy Modules": "9.7%",
         "Generic/Annotation-Heavy Files": "16.1%",
         "Mixed Snippets": "6.5%",
         "Pointer/Const-Heavy Modules": "3.2%",
-        "Spiky Guard/Const-Heavy Files": "32.3%",
+        "Spiky Guard/Const-Heavy Files": "29.0%",
         "Static: Literature & Documentation": "3.2%"
       },
       "File Count": 31,

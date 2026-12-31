@@ -368,8 +368,8 @@ re-read it, and the engine is then compared with it fact by fact.
 - **The reviewers are LLMs, not people, and no field has a human sign-off.** Every number resting on a key carries
   a `*` in all three per-language matrices: no parser, compiler or person confirmed it.
 - The key also supplies scores in the other columns, wherever it holds the facts they need. For JCL those are
-  658 EXEC steps, the 744 edges they run and 830 resolved DD bindings. BMS (screen definitions) is scored on 45
-  maps, CSD (CICS resource definitions) on 104 transactions, PL/I on 8,014 call sites, and COBOL on its paragraphs,
+  658 EXEC steps, the 744 edges they run and 830 resolved DD bindings. BMS (screen definitions) is scored on
+  45 maps, CSD (CICS resource definitions) on 104 transactions, PL/I on 8,014 call sites, and COBOL on its paragraphs,
   PERFORM edges and COPY members. Each cell names the key field it was
   scored against.
 - The bar under each answer-key cell shows how much of the key is still a draft (gray), how much was checked on a sample (amber)

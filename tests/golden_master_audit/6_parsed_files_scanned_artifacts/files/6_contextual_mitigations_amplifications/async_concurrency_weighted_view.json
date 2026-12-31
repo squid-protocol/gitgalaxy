@@ -168,7 +168,7 @@
     "nim/nim_stdlib": {
       "nim/nim_stdlib/asyncfile.nim": 55,
       "nim/nim_stdlib/asyncfutures.nim": 17,
-      "nim/nim_stdlib/asynchttpserver.nim": 122,
+      "nim/nim_stdlib/asynchttpserver.nim": 132,
       "nim/nim_stdlib/asyncmacro.nim": 51,
       "nim/nim_stdlib/asyncnet.nim": 136,
       "nim/nim_stdlib/asyncstreams.nim": 7

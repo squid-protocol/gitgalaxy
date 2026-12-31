@@ -3090,11 +3090,11 @@
       "nim/SOURCES.md": 0.0
     },
     "nim/nim_stdlib": {
-      "nim/nim_stdlib/algorithm.nim": -0.368,
+      "nim/nim_stdlib/algorithm.nim": -0.562,
       "nim/nim_stdlib/async.nim": 0.0,
       "nim/nim_stdlib/asyncfile.nim": -1.192,
       "nim/nim_stdlib/asyncfutures.nim": -1.378,
-      "nim/nim_stdlib/asynchttpserver.nim": -0.523,
+      "nim/nim_stdlib/asynchttpserver.nim": -1.007,
       "nim/nim_stdlib/asyncmacro.nim": -1.702,
       "nim/nim_stdlib/asyncnet.nim": -2.243,
       "nim/nim_stdlib/asyncstreams.nim": -0.11,

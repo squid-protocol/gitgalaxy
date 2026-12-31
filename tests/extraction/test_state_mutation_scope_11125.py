@@ -157,6 +157,10 @@ def test_julia_hostile_nesting_stays_fast() -> None:
         # one-line arms, and one hit for a statement another arm already reads
         ("case c\nof '&': add(d, c)\nelse: add(d, c)\n", 2),
         ("result = 1\nx = x + 1\n", 2),
+        # a write through an empty-paren accessor; a call's comparison or a named argument is none
+        ("request.mget().url = v\nrequest.mget().headers = h\nlineFut.mget() = v\n", 3),
+        ("a.b().c().d = v\nif c: a.get().b = v\n", 2),
+        ("x.len() == 0\nf() == v\nf(a = 1)\nwhen compiles(a.b()): discard\n", 0),
     ],
 )
 def test_nim_plain_assignment(source: str, writes: int) -> None:

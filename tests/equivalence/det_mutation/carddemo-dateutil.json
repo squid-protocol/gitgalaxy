@@ -5,98 +5,227 @@
  "case": "carddemo-dateutil",
  "entry": {
   "program": "CSUTLDTC",
-  "commit": "debef0be9ab202fac77aec809cefe292d9ebcd95",
+  "commit": "7c4cd42d40b5e96d6202188bcb337b7d24222a80",
   "date": "2026-12-31",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 330,
   "out_of_scope": 17,
-  "chosen": 129,
-  "coverage": "proven on 41 calls, covering 2/2 paragraphs and 8/10 branches",
+  "chosen": 330,
+  "coverage": "proven on 43 calls, covering 2/2 paragraphs and 8/10 branches",
+  "mutant_seconds": 1595,
   "counts": {
-   "killed": 69,
+   "killed": 183,
    "timeout": 0,
-   "survived": 58,
-   "stillborn": 2,
+   "survived": 141,
+   "stillborn": 6,
    "error": 0,
    "pending": 0
   },
   "killed": [
    "005908f2df",
+   "0130016bec",
+   "01edaf92a7",
+   "022ea07df9",
+   "026a1f06e0",
+   "041c2ccb2d",
+   "044ef1b01a",
    "060014740b",
    "0625245e8c",
    "06bb45c420",
    "07521d66c6",
+   "089495fa1c",
+   "0948b3aaa5",
+   "0b97f9b9f6",
+   "0c40e2df56",
+   "0c905205fa",
    "0e18b941ff",
    "0e4147af0d",
+   "0e5ab03d3e",
    "0e8cf88aa3",
+   "107ce1a3c7",
+   "1392cf7120",
    "13b32a872d",
+   "13cac0b227",
+   "16bbd6d3a5",
+   "18e649d661",
    "19792b4ada",
    "1ba4b1aa91",
+   "1c36e90d7b",
+   "1c655325d1",
+   "1d0082ffea",
+   "2090e92947",
    "20f661a07c",
    "21315e9fc3",
+   "2297fa2c72",
    "234d65cd31",
+   "237df0723f",
+   "23d11d6fe5",
    "264eb10b2a",
    "273429a2ad",
    "2d48b5b56f",
+   "2d8adc7a88",
+   "2e095a633b",
+   "2ee14687c6",
    "30cf2a4ccc",
+   "30d956b195",
    "31e5941b44",
+   "31febf2c9a",
+   "326aa980f4",
+   "33089c072b",
    "379cc3bdec",
    "388ca92fef",
+   "38d03447b3",
+   "3a1330f482",
+   "3ad44992dd",
+   "3b4f4e5899",
+   "3c8a526197",
    "40246c5479",
+   "41f59312b4",
    "43f0a7eb19",
    "4718c14227",
+   "4ae98d64ea",
    "4ca43266af",
    "4e568dc0cf",
+   "4fa14350c6",
    "5041e88101",
    "5150dc0579",
+   "51a42cad63",
+   "51d493a8f4",
    "5249b90884",
    "53f2718fb5",
+   "54caeafb0e",
+   "59bc28221e",
+   "5a767f5c0a",
    "5b13608aed",
+   "5b9b07ecb1",
+   "5cf6f34a3f",
    "5d18608f03",
    "5d3fd6ea63",
    "6042ca6398",
+   "617fb9040d",
    "61fecee20c",
+   "6299521d7a",
+   "64bd8b0fce",
    "6759dae9c8",
+   "678b804db2",
+   "68eba04eb9",
+   "68f98741d0",
+   "68fff6a4d7",
    "6aaeef2ff6",
+   "6dff532d45",
+   "724dd8b850",
+   "77a9a7109d",
+   "78715666d4",
+   "7a57dcd122",
    "7b16524f2d",
+   "7bcf9eda72",
+   "7bdff3467f",
+   "7cdda25fcd",
    "7db2e35cc6",
+   "7f17068c5e",
    "864ee61ca9",
    "86e2bb58e6",
+   "876b3c4782",
+   "87b5643cf5",
+   "87e7b59949",
+   "882f6a03de",
+   "8945823eab",
+   "8946797e8b",
    "8b6d013357",
    "8e7b2f2af8",
    "8ef3aae5a5",
    "902e8b064e",
+   "9100c6969d",
+   "917159dd6c",
+   "93940b083d",
    "967625fc75",
    "99b85aa5d9",
    "9a84d1ae1c",
+   "9c1febfce8",
+   "a054c4fc03",
+   "a10ce6c939",
+   "a11ef12eae",
+   "a152be4c23",
+   "a4ce1d323b",
+   "a57fa87e11",
    "a5a3d24367",
    "a5d6cf0417",
+   "a620651e21",
    "a8934e1f27",
+   "abaea479c8",
    "ad58b6eab4",
+   "ba1e745f9a",
+   "bd60944015",
+   "bd96b34813",
    "bda0d7572d",
+   "bec3dc36d1",
+   "c28f68f890",
+   "c2ca50f7df",
+   "c369d2873c",
+   "ca00f9b65d",
    "cb205bc7ec",
+   "cd9064ef52",
+   "ce29ffadde",
+   "cf63068382",
    "cf9b881fae",
+   "d0a0fbe0bc",
    "d27c31dcda",
    "d5098b03f8",
    "d51ad95c1b",
    "d6577c043c",
+   "d6b59123e6",
+   "d717b05516",
+   "d75cf975c6",
+   "d89dbdac56",
    "d9dcfdbf7e",
+   "da0b8c10d2",
+   "da0dd5f36d",
+   "db408537f6",
    "db83e7847f",
+   "dc265a71db",
    "dd73639f84",
    "de0f012427",
+   "deb7d5e5f9",
    "df36fc7eb0",
+   "e31aea1d77",
+   "e650b6a0b3",
+   "e9299dbeaa",
+   "ee9982552f",
    "ef65ce63da",
+   "f0c8a7276d",
+   "f0ea09b85c",
    "f1dc0831ef",
+   "f6e413b03e",
+   "f846c036e1",
+   "fa28fa0e2a",
    "fb120a87a8",
+   "fbcad6972d",
+   "fbea2f003b",
+   "fc313dafad",
    "fd9814be71",
+   "fe77db1006",
    "ffd503b8ca"
   ],
   "stillborn": [
    "23b1c0e336",
-   "5d8957bc4f"
+   "3442622655",
+   "5d8957bc4f",
+   "6a2e177a87",
+   "9bc31c436c",
+   "c9721fe80a"
   ],
   "survived": [
+   {
+    "id": "278d1901ea",
+    "op": "LIT",
+    "file": "service/CsutldtcService.java",
+    "line": 48,
+    "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+    "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+    "method": "",
+    "twins": 1
+   },
    {
     "id": "d8221b58ef",
     "op": "LIT",
@@ -198,12 +327,42 @@
     "twins": 1
    },
    {
+    "id": "5b320bdeec",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 84,
+    "before": "private final Field f5_WS_DATE_FORMAT = Field.group(s_WS_DATE_FORMAT, 0, 258);",
+    "after": "private final Field f5_WS_DATE_FORMAT = Field.group(s_WS_DATE_FORMAT, 0, 259);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "53bd7ecc4d",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 85,
+    "before": "private final Field f6_VSTRING_LENGTH = Field.binary(s_WS_DATE_FORMAT, 0, 4, 0, true, false);",
+    "after": "private final Field f6_VSTRING_LENGTH = Field.binary(s_WS_DATE_FORMAT, 0, 4, 1, true, false);",
+    "method": "",
+    "twins": 1
+   },
+   {
     "id": "fd611c1a12",
     "op": "CON",
     "file": "service/CsutldtcService.java",
     "line": 93,
     "before": "private final Field f26_FEEDBACK_CODE = Field.group(s_FEEDBACK_CODE, 0, 12);",
     "after": "private final Field f26_FEEDBACK_CODE = Field.group(s_FEEDBACK_CODE, 0, 13);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "94a8031e9e",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 100,
+    "before": "private final Field f40_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+    "after": "private final Field f40_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
     "method": "",
     "twins": 1
    },
@@ -218,6 +377,86 @@
     "twins": 1
    },
    {
+    "id": "8c937913e5",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 114,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 45, 10, false), f20_WS_DATE, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 45, 11, false), f20_WS_DATE, CS);",
+    "method": "pack_f10_WS_MESSAGE",
+    "twins": 1
+   },
+   {
+    "id": "7cf1575a22",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 115,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), f23_WS_DATE_FMT, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 66, 11, false), f23_WS_DATE_FMT, CS);",
+    "method": "pack_f10_WS_MESSAGE",
+    "twins": 1
+   },
+   {
+    "id": "679752b8b5",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 121,
+    "before": "f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 20, 15, false), CS);",
+    "after": "/* f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 20, 15, false), CS); */",
+    "method": "unpack_f10_WS_MESSAGE",
+    "twins": 1
+   },
+   {
+    "id": "9dff3d861c",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 121,
+    "before": "f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 20, 15, false), CS);",
+    "after": "f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 21, 15, false), CS);",
+    "method": "unpack_f10_WS_MESSAGE",
+    "twins": 1
+   },
+   {
+    "id": "7e699bca1a",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 121,
+    "before": "f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 20, 15, false), CS);",
+    "after": "f17_WS_RESULT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 20, 16, false), CS);",
+    "method": "unpack_f10_WS_MESSAGE",
+    "twins": 1
+   },
+   {
+    "id": "5adb38043e",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 122,
+    "before": "f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 45, 10, false), CS);",
+    "after": "/* f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 45, 10, false), CS); */",
+    "method": "unpack_f10_WS_MESSAGE",
+    "twins": 1
+   },
+   {
+    "id": "951aa16e17",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 122,
+    "before": "f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 45, 10, false), CS);",
+    "after": "f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 46, 10, false), CS);",
+    "method": "unpack_f10_WS_MESSAGE",
+    "twins": 1
+   },
+   {
+    "id": "af2f7093e4",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 122,
+    "before": "f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 45, 10, false), CS);",
+    "after": "f20_WS_DATE = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 45, 11, false), CS);",
+    "method": "unpack_f10_WS_MESSAGE",
+    "twins": 1
+   },
+   {
     "id": "e829e07e29",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
@@ -228,12 +467,152 @@
     "twins": 1
    },
    {
+    "id": "198e9f07c6",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 123,
+    "before": "f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), CS);",
+    "after": "f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 67, 10, false), CS);",
+    "method": "unpack_f10_WS_MESSAGE",
+    "twins": 1
+   },
+   {
+    "id": "b052e49592",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 123,
+    "before": "f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), CS);",
+    "after": "f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 66, 11, false), CS);",
+    "method": "unpack_f10_WS_MESSAGE",
+    "twins": 1
+   },
+   {
+    "id": "e19fe6f93f",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 128,
+    "before": "Cobol.putBinary(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), f9_OUTPUT_LILLIAN);",
+    "after": "/* Cobol.putBinary(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), f9_OUTPUT_LILLIAN); */",
+    "method": "pack_f9_OUTPUT_LILLIAN",
+    "twins": 1
+   },
+   {
+    "id": "6d686141b8",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 128,
+    "before": "Cobol.putBinary(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), f9_OUTPUT_LILLIAN);",
+    "after": "Cobol.putBinary(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 1, true, false), f9_OUTPUT_LILLIAN);",
+    "method": "pack_f9_OUTPUT_LILLIAN",
+    "twins": 1
+   },
+   {
+    "id": "1a6f6f591d",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 129,
+    "before": "return Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false);",
+    "after": "return Field.binary(s_OUTPUT_LILLIAN, 0, 10, 0, true, false);",
+    "method": "pack_f9_OUTPUT_LILLIAN",
+    "twins": 1
+   },
+   {
+    "id": "06c737bb16",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 129,
+    "before": "return Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false);",
+    "after": "return Field.binary(s_OUTPUT_LILLIAN, 0, 9, 1, true, false);",
+    "method": "pack_f9_OUTPUT_LILLIAN",
+    "twins": 1
+   },
+   {
+    "id": "0a8057ba78",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 134,
+    "before": "f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), CS).longValue();",
+    "after": "/* f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), CS).longValue(); */",
+    "method": "unpack_f9_OUTPUT_LILLIAN",
+    "twins": 1
+   },
+   {
+    "id": "96233666d2",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 134,
+    "before": "f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), CS).longValue();",
+    "after": "f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 1, true, false), CS).longValue();",
+    "method": "unpack_f9_OUTPUT_LILLIAN",
+    "twins": 1
+   },
+   {
+    "id": "affa41d533",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 139,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+    "after": "/* Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY); */",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
     "id": "ed9d596a00",
     "op": "CON",
     "file": "service/CsutldtcService.java",
     "line": 139,
     "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
     "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 1, 4, 0, true, false), f29_SEVERITY);",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "4cdc1a9e13",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 139,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+    "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 5, 0, true, false), f29_SEVERITY);",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "855ae92a53",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 139,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+    "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 1, true, false), f29_SEVERITY);",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "10071f5d31",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 140,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+    "after": "/* Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO); */",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "a22933a13c",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 140,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+    "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 3, 4, 0, true, false), f30_MSG_NO);",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "56b566ed0e",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 140,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+    "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 5, 0, true, false), f30_MSG_NO);",
     "method": "pack_f26_FEEDBACK_CODE",
     "twins": 1
    },
@@ -268,6 +647,86 @@
     "twins": 1
    },
    {
+    "id": "624fe94f0b",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 141,
+    "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 2, false), f34_CASE_SEV_CTL, CS);",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "8c6d0b4985",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 142,
+    "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS); */",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "02a7f68672",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 142,
+    "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 6, 3, false), f35_FACILITY_ID, CS);",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "f18c0f7a41",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 142,
+    "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 4, false), f35_FACILITY_ID, CS);",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "f9b9785e93",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 143,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 8, 9, 0, true, false), f36_I_S_INFO);",
+    "after": "/* Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 8, 9, 0, true, false), f36_I_S_INFO); */",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "37a78cb068",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 143,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 8, 9, 0, true, false), f36_I_S_INFO);",
+    "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 8, 9, 1, true, false), f36_I_S_INFO);",
+    "method": "pack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "f92c947ea6",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 151,
+    "before": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), CS);",
+    "after": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 2, false), CS);",
+    "method": "unpack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
+    "id": "adb7d4a187",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 152,
+    "before": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), CS);",
+    "after": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 4, false), CS);",
+    "method": "unpack_f26_FEEDBACK_CODE",
+    "twins": 1
+   },
+   {
     "id": "35a3034d1c",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
@@ -288,6 +747,26 @@
     "twins": 1
    },
    {
+    "id": "e61ea3325e",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 158,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+    "after": "/* Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY); */",
+    "method": "pack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "59e5aa4f1e",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 158,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+    "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 1, true, false), f29_SEVERITY);",
+    "method": "pack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
     "id": "bc8994ea58",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
@@ -298,12 +777,202 @@
     "twins": 1
    },
    {
+    "id": "6099bb1afc",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 159,
+    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+    "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 1, true, false), f30_MSG_NO);",
+    "method": "pack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "4738dec27e",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 160,
+    "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS); */",
+    "method": "pack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "796666ffa3",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 160,
+    "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 1, false), f34_CASE_SEV_CTL, CS);",
+    "method": "pack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "6f6183b2c3",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 160,
+    "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 2, false), f34_CASE_SEV_CTL, CS);",
+    "method": "pack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "5c926ae822",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 161,
+    "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS); */",
+    "method": "pack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "44fda9d1bc",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 161,
+    "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), f35_FACILITY_ID, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 4, false), f35_FACILITY_ID, CS);",
+    "method": "pack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "7760bd4ad5",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 167,
+    "before": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue();",
+    "after": "/* f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue(); */",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "50271f9f26",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 167,
+    "before": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue();",
+    "after": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 1, 4, 0, true, false), CS).longValue();",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "266571a736",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 167,
+    "before": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue();",
+    "after": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 5, 0, true, false), CS).longValue();",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "b34cad9b1e",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 167,
+    "before": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), CS).longValue();",
+    "after": "f29_SEVERITY = Cobol.num(Field.binary(s_FEEDBACK_CODE, 0, 4, 1, true, false), CS).longValue();",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "c4f921f393",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 168,
+    "before": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), CS).longValue();",
+    "after": "/* f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), CS).longValue(); */",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "5411e2d851",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 168,
+    "before": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), CS).longValue();",
+    "after": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 3, 4, 0, true, false), CS).longValue();",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "9cb2619fa7",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 168,
+    "before": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), CS).longValue();",
+    "after": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 5, 0, true, false), CS).longValue();",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "1d64adf1eb",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 168,
+    "before": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), CS).longValue();",
+    "after": "f30_MSG_NO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 2, 4, 1, true, false), CS).longValue();",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
     "id": "472783a87e",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
     "line": 169,
     "before": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), CS);",
     "after": "/* f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), CS); */",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "b336a544c1",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 169,
+    "before": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), CS);",
+    "after": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 1, false), CS);",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "f7d0501093",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 169,
+    "before": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), CS);",
+    "after": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 2, false), CS);",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "cb52f1b624",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 170,
+    "before": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), CS);",
+    "after": "/* f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), CS); */",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "2db48e8f9a",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 170,
+    "before": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), CS);",
+    "after": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 6, 3, false), CS);",
+    "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
+    "twins": 1
+   },
+   {
+    "id": "cb66113dc5",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 170,
+    "before": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 3, false), CS);",
+    "after": "f35_FACILITY_ID = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 5, 4, false), CS);",
     "method": "unpack_f27_FEEDBACK_TOKEN_VALUE",
     "twins": 1
    },
@@ -318,12 +987,32 @@
     "twins": 1
    },
    {
+    "id": "6662bb4f34",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 189,
+    "before": "System.arraycopy(IMAGE_s_WS_DATE_FORMAT, 0, s_WS_DATE_FORMAT.bytes, 0, IMAGE_s_WS_DATE_FORMAT.length);",
+    "after": "/* System.arraycopy(IMAGE_s_WS_DATE_FORMAT, 0, s_WS_DATE_FORMAT.bytes, 0, IMAGE_s_WS_DATE_FORMAT.length); */",
+    "method": "initialState",
+    "twins": 1
+   },
+   {
     "id": "bf694026c0",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
     "line": 190,
     "before": "System.arraycopy(IMAGE_s_OUTPUT_LILLIAN, 0, s_OUTPUT_LILLIAN.bytes, 0, IMAGE_s_OUTPUT_LILLIAN.length);",
     "after": "/* System.arraycopy(IMAGE_s_OUTPUT_LILLIAN, 0, s_OUTPUT_LILLIAN.bytes, 0, IMAGE_s_OUTPUT_LILLIAN.length); */",
+    "method": "initialState",
+    "twins": 1
+   },
+   {
+    "id": "6d5688ccd1",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 192,
+    "before": "System.arraycopy(IMAGE_s_FEEDBACK_CODE, 0, s_FEEDBACK_CODE.bytes, 0, IMAGE_s_FEEDBACK_CODE.length);",
+    "after": "/* System.arraycopy(IMAGE_s_FEEDBACK_CODE, 0, s_FEEDBACK_CODE.bytes, 0, IMAGE_s_FEEDBACK_CODE.length); */",
     "method": "initialState",
     "twins": 1
    },
@@ -338,12 +1027,12 @@
     "twins": 1
    },
    {
-    "id": "c28f68f890",
+    "id": "b3c6f2ef1a",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
-    "line": 194,
-    "before": "System.arraycopy(IMAGE_s_LS_DATE_FORMAT, 0, s_LS_DATE_FORMAT.bytes, 0, IMAGE_s_LS_DATE_FORMAT.length);",
-    "after": "/* System.arraycopy(IMAGE_s_LS_DATE_FORMAT, 0, s_LS_DATE_FORMAT.bytes, 0, IMAGE_s_LS_DATE_FORMAT.length); */",
+    "line": 195,
+    "before": "System.arraycopy(IMAGE_s_LS_RESULT, 0, s_LS_RESULT.bytes, 0, IMAGE_s_LS_RESULT.length);",
+    "after": "/* System.arraycopy(IMAGE_s_LS_RESULT, 0, s_LS_RESULT.bytes, 0, IMAGE_s_LS_RESULT.length); */",
     "method": "initialState",
     "twins": 1
    },
@@ -398,12 +1087,32 @@
     "twins": 1
    },
    {
+    "id": "f0c98592ca",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 201,
+    "before": "f29_SEVERITY = 0L;",
+    "after": "/* f29_SEVERITY = 0L; */",
+    "method": "initialState",
+    "twins": 1
+   },
+   {
     "id": "e620327044",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
     "line": 202,
     "before": "f30_MSG_NO = 0L;",
     "after": "/* f30_MSG_NO = 0L; */",
+    "method": "initialState",
+    "twins": 1
+   },
+   {
+    "id": "459181c4a8",
+    "op": "LIT",
+    "file": "service/CsutldtcService.java",
+    "line": 203,
+    "before": "f34_CASE_SEV_CTL = \" \";",
+    "after": "f34_CASE_SEV_CTL = \"X\";",
     "method": "initialState",
     "twins": 1
    },
@@ -428,12 +1137,52 @@
     "twins": 1
    },
    {
+    "id": "b3f1b36b9b",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 211,
+    "before": "initialState();",
+    "after": "/* initialState(); */",
+    "method": "runProgram",
+    "twins": 1
+   },
+   {
+    "id": "18fe037475",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 212,
+    "before": "resetPerform();",
+    "after": "/* resetPerform(); */",
+    "method": "runProgram",
+    "twins": 1
+   },
+   {
     "id": "6f0f91109b",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
     "line": 214,
     "before": "perform(0, 2);",
     "after": "/* perform(0, 2); */",
+    "method": "runProgram",
+    "twins": 1
+   },
+   {
+    "id": "b346bb4f05",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 214,
+    "before": "perform(0, 2);",
+    "after": "perform(1, 2);",
+    "method": "runProgram",
+    "twins": 1
+   },
+   {
+    "id": "d923f3aa82",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 214,
+    "before": "perform(0, 2);",
+    "after": "perform(0, 3);",
     "method": "runProgram",
     "twins": 1
    },
@@ -448,42 +1197,12 @@
     "twins": 1
    },
    {
-    "id": "fbea2f003b",
+    "id": "a21bda3369",
     "op": "DEL",
-    "file": "service/CsutldtcService.java",
-    "line": 238,
-    "before": "System.arraycopy(areas[1], 0, f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
-    "after": "/* System.arraycopy(areas[1], 0, f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), Math.min(areas[1].length, f38_LS_DATE_FORMAT.length())); */",
-    "method": "handleCall",
-    "twins": 1
-   },
-   {
-    "id": "a152be4c23",
-    "op": "CON",
-    "file": "service/CsutldtcService.java",
-    "line": 238,
-    "before": "System.arraycopy(areas[1], 0, f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
-    "after": "System.arraycopy(areas[2], 0, f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
-    "method": "handleCall",
-    "twins": 1
-   },
-   {
-    "id": "5b9b07ecb1",
-    "op": "CON",
-    "file": "service/CsutldtcService.java",
-    "line": 238,
-    "before": "System.arraycopy(areas[1], 0, f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
-    "after": "System.arraycopy(areas[1], 1, f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
-    "method": "handleCall",
-    "twins": 1
-   },
-   {
-    "id": "ca00f9b65d",
-    "op": "CON",
     "file": "service/CsutldtcService.java",
     "line": 239,
     "before": "System.arraycopy(areas[2], 0, f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), Math.min(areas[2].length, f39_LS_RESULT.length()));",
-    "after": "System.arraycopy(areas[2], 0, f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), Math.min(areas[3].length, f39_LS_RESULT.length()));",
+    "after": "/* System.arraycopy(areas[2], 0, f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), Math.min(areas[2].length, f39_LS_RESULT.length())); */",
     "method": "handleCall",
     "twins": 1
    },
@@ -494,6 +1213,26 @@
     "line": 243,
     "before": "Cobol.move(arg3.get() == null ? \"\" : arg3.get(), f39_LS_RESULT, CS);",
     "after": "Cobol.move(arg3.get() != null ? \"\" : arg3.get(), f39_LS_RESULT, CS);",
+    "method": "handleCall",
+    "twins": 1
+   },
+   {
+    "id": "81b0b048bc",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 246,
+    "before": "perform(0, 2);",
+    "after": "perform(0, 3);",
+    "method": "handleCall",
+    "twins": 1
+   },
+   {
+    "id": "1765eef30c",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 251,
+    "before": "System.arraycopy(f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), areas[0], 0, Math.min(areas[0].length, f37_LS_DATE.length()));",
+    "after": "/* System.arraycopy(f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), areas[0], 0, Math.min(areas[0].length, f37_LS_DATE.length())); */",
     "method": "handleCall",
     "twins": 1
    },
@@ -518,33 +1257,43 @@
     "twins": 1
    },
    {
-    "id": "87b5643cf5",
+    "id": "99375a2850",
     "op": "CON",
     "file": "service/CsutldtcService.java",
-    "line": 253,
-    "before": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[2], 0, Math.min(areas[2].length, f39_LS_RESULT.length()));",
-    "after": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[3], 0, Math.min(areas[2].length, f39_LS_RESULT.length()));",
+    "line": 252,
+    "before": "System.arraycopy(f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), areas[1], 0, Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
+    "after": "System.arraycopy(f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), areas[2], 0, Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
     "method": "handleCall",
     "twins": 1
    },
    {
-    "id": "bd60944015",
-    "op": "CON",
+    "id": "e617bb8df6",
+    "op": "DEL",
     "file": "service/CsutldtcService.java",
-    "line": 253,
-    "before": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[2], 0, Math.min(areas[2].length, f39_LS_RESULT.length()));",
-    "after": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[2], 1, Math.min(areas[2].length, f39_LS_RESULT.length()));",
+    "line": 255,
+    "before": "arg1.set(Cobol.text(f37_LS_DATE, CS));",
+    "after": "/* arg1.set(Cobol.text(f37_LS_DATE, CS)); */",
     "method": "handleCall",
     "twins": 1
    },
    {
-    "id": "8946797e8b",
+    "id": "2bf9539c42",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 256,
+    "before": "arg2.set(Cobol.text(f38_LS_DATE_FORMAT, CS));",
+    "after": "/* arg2.set(Cobol.text(f38_LS_DATE_FORMAT, CS)); */",
+    "method": "handleCall",
+    "twins": 1
+   },
+   {
+    "id": "6c46e55425",
     "op": "CON",
     "file": "service/CsutldtcService.java",
-    "line": 253,
-    "before": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[2], 0, Math.min(areas[2].length, f39_LS_RESULT.length()));",
-    "after": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[2], 0, Math.min(areas[3].length, f39_LS_RESULT.length()));",
-    "method": "handleCall",
+    "line": 293,
+    "before": "protected int paragraphCount() { return 3; }",
+    "after": "protected int paragraphCount() { return 4; }",
+    "method": "paragraphCount",
     "twins": 1
    },
    {
@@ -556,6 +1305,16 @@
     "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
     "method": "run",
     "twins": 1
+   },
+   {
+    "id": "4f371ce47c",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 308,
+    "before": "pack_f10_WS_MESSAGE();",
+    "after": "/* pack_f10_WS_MESSAGE(); */",
+    "method": "p0",
+    "twins": 2
    },
    {
     "id": "72ee307fbe",
@@ -578,6 +1337,66 @@
     "twins": 1
    },
    {
+    "id": "d46f9d23f6",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 310,
+    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 15, 4, false), CS);",
+    "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 15, 4, false), CS); */",
+    "method": "p0",
+    "twins": 1
+   },
+   {
+    "id": "d1532a9208",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 310,
+    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 15, 4, false), CS);",
+    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 16, 4, false), CS);",
+    "method": "p0",
+    "twins": 1
+   },
+   {
+    "id": "e0afc88b0f",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 310,
+    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 15, 4, false), CS);",
+    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 15, 5, false), CS);",
+    "method": "p0",
+    "twins": 1
+   },
+   {
+    "id": "3045bba977",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 311,
+    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 20, 15, false), CS);",
+    "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 20, 15, false), CS); */",
+    "method": "p0",
+    "twins": 1
+   },
+   {
+    "id": "dddcaae960",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 311,
+    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 20, 15, false), CS);",
+    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 21, 15, false), CS);",
+    "method": "p0",
+    "twins": 1
+   },
+   {
+    "id": "bf5bb24c8f",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 311,
+    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 20, 15, false), CS);",
+    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 20, 16, false), CS);",
+    "method": "p0",
+    "twins": 1
+   },
+   {
     "id": "e58f400f13",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
@@ -588,12 +1407,52 @@
     "twins": 1
    },
    {
+    "id": "11d6d1576b",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 312,
+    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 45, 10, false), CS);",
+    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 46, 10, false), CS);",
+    "method": "p0",
+    "twins": 1
+   },
+   {
+    "id": "ff0b2a0fe2",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 312,
+    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 45, 10, false), CS);",
+    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 45, 11, false), CS);",
+    "method": "p0",
+    "twins": 1
+   },
+   {
     "id": "a09ad3b94f",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
     "line": 313,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 10, false), CS);",
     "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 10, false), CS); */",
+    "method": "p0",
+    "twins": 1
+   },
+   {
+    "id": "53f4fca57d",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 313,
+    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 10, false), CS);",
+    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 67, 10, false), CS);",
+    "method": "p0",
+    "twins": 1
+   },
+   {
+    "id": "afa79a180c",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 313,
+    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 10, false), CS);",
+    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 11, false), CS);",
     "method": "p0",
     "twins": 1
    },
@@ -628,6 +1487,26 @@
     "twins": 1
    },
    {
+    "id": "5c0cee4631",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 327,
+    "before": "return 1;",
+    "after": "return 2;",
+    "method": "p0",
+    "twins": 1
+   },
+   {
+    "id": "40e526982f",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 336,
+    "before": "f20_WS_DATE = Cobol.moveText(f37_LS_DATE, 10, CS);",
+    "after": "/* f20_WS_DATE = Cobol.moveText(f37_LS_DATE, 10, CS); */",
+    "method": "p1",
+    "twins": 1
+   },
+   {
     "id": "484da80307",
     "op": "CON",
     "file": "service/CsutldtcService.java",
@@ -638,12 +1517,72 @@
     "twins": 1
    },
    {
+    "id": "8d5d908d14",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 338,
+    "before": "Cobol.move(BigDecimal.valueOf(10), f6_VSTRING_LENGTH, CS);",
+    "after": "Cobol.move(BigDecimal.valueOf(11), f6_VSTRING_LENGTH, CS);",
+    "method": "p1",
+    "twins": 1
+   },
+   {
+    "id": "069a0993e5",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 341,
+    "before": "f23_WS_DATE_FMT = Cobol.moveText(f38_LS_DATE_FORMAT, 10, CS);",
+    "after": "f23_WS_DATE_FMT = Cobol.moveText(f38_LS_DATE_FORMAT, 11, CS);",
+    "method": "p1",
+    "twins": 1
+   },
+   {
+    "id": "64bd9248bf",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 343,
+    "before": "f9_OUTPUT_LILLIAN = 0L;",
+    "after": "/* f9_OUTPUT_LILLIAN = 0L; */",
+    "method": "p1",
+    "twins": 1
+   },
+   {
     "id": "42ecfb7cd3",
     "op": "DEL",
     "file": "service/CsutldtcService.java",
     "line": 345,
     "before": "pack_f26_FEEDBACK_CODE();",
     "after": "/* pack_f26_FEEDBACK_CODE(); */",
+    "method": "p1",
+    "twins": 1
+   },
+   {
+    "id": "22dedbe00a",
+    "op": "DEL",
+    "file": "service/CsutldtcService.java",
+    "line": 347,
+    "before": "unpack_f9_OUTPUT_LILLIAN();",
+    "after": "/* unpack_f9_OUTPUT_LILLIAN(); */",
+    "method": "p1",
+    "twins": 1
+   },
+   {
+    "id": "c5f4ae7d60",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 350,
+    "before": "f20_WS_DATE = Cobol.moveText(f1_WS_DATE_TO_TEST, 10, CS);",
+    "after": "f20_WS_DATE = Cobol.moveText(f1_WS_DATE_TO_TEST, 11, CS);",
+    "method": "p1",
+    "twins": 1
+   },
+   {
+    "id": "b31374e1f2",
+    "op": "LIT",
+    "file": "service/CsutldtcService.java",
+    "line": 363,
+    "before": "f17_WS_RESULT = \"Insufficient   \";",
+    "after": "f17_WS_RESULT = \"Xnsufficient   \";",
     "method": "p1",
     "twins": 1
    },
@@ -668,6 +1607,16 @@
     "twins": 1
    },
    {
+    "id": "6454122ed3",
+    "op": "CON",
+    "file": "service/CsutldtcService.java",
+    "line": 395,
+    "before": "return 3;",
+    "after": "return 4;",
+    "method": "p2",
+    "twins": 1
+   },
+   {
     "id": "388523d5b1",
     "op": "LIT",
     "file": "service/CsutldtcService.java",
@@ -682,11 +1631,11 @@
    "port": "a110184a3aafc4b9d99cbbf2c81fccaceaa4865773082997dcdca694bfef37c2",
    "runtime": "a94f6a839d012b09decb5af0ddc86b9d22ec16e54449f4d85480915a2aaa8d24",
    "generator": "8d601cc2501ee84e348b06f5d5e7df8ea4acf583f5c19856d718aa5f4f0b2023",
-   "case": "460ef8b2492cbf303ac23dd6cb5de732a2c1216ee109253ff4f6a80a4dccfeb8",
+   "case": "662f55668072c9a129ef94068fdf1623ba4f996c2202cd47973aace328c9f21e",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "6d89736d11397fce459f09c09a0d4b556eeddb4be9133f07526f205dacda476b",
+   "harness": "6411b09aa2a9d4fd339330211643de380721d58b9d1fba8fa9737afab07890d7",
    "oracle": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
-   "survivors": "5b2f033a1612c836ca893472571a1b6faede18a62eda4b257e30f010ca5932fb"
+   "survivors": "7908b8a9a505eee56f529ba4cc08e1f3f69c25cc6d99cc757790c423ffa1052a"
   },
   "components": {
    "generator": {
@@ -716,7 +1665,7 @@
     "generator:det/stmt": "010061dfe5ee77aeeab83c43cab967ea77e15da58588c54406f4ffa41da2f0f5"
    },
    "harness": {
-    "harness:call": "33b656423544850da9d809688ef1d85b34cea3a890bb33958edafa4048a08892",
+    "harness:call": "bfc9b6b193484acfba771420388407c2bdd15ddc5079b47d6ed081bd42e44ffc",
     "harness:cics": "b711c9f5d94952b2b39e68a65373dc5db8dc3ea1c1edec43ddb454c729e744a5",
     "harness:core": "abaa61b0901411838774cafe37c52fcc76daa7e6fdd88b35d569d3d2f327efbc"
    },
@@ -726,14 +1675,6 @@
     "oracle:le-conditions": "83a01eb95f0692364089d2c9dbec0020b98f1d05c30e698221836facbde60689"
    }
   },
-  "every": "000b464426 005908f2df 0130016bec 01edaf92a7 022ea07df9 026a1f06e0 02a7f68672 041c2ccb2d 044ef1b01a 060014740b 06062379f6 0625245e8c 069a0993e5 06bb45c420 06c737bb16 07521d66c6 089495fa1c 0948b3aaa5 0a8057ba78 0b97f9b9f6 0c40e2df56 0c905205fa 0e18b941ff 0e4147af0d 0e5ab03d3e 0e8cf88aa3 10071f5d31 101ae3602a 107ce1a3c7 11d6d1576b 1392cf7120 13b32a872d 13cac0b227 16bbd6d3a5 1765eef30c 18e649d661 18fe037475 19792b4ada 198e9f07c6 1a6f6f591d 1ba4b1aa91 1bf3764398 1c36e90d7b 1c655325d1 1d0082ffea 1d64adf1eb 2090e92947 20f661a07c 21315e9fc3 2297fa2c72 22dedbe00a 234d65cd31 237df0723f 23b1c0e336 23d11d6fe5 264eb10b2a 266571a736 273429a2ad 278d1901ea 2bf9539c42 2d48b5b56f 2d8adc7a88 2db48e8f9a 2e095a633b 2ee14687c6 3045bba977 30cf2a4ccc 30d956b195 31e5941b44 31febf2c9a 326aa980f4 33089c072b 3442622655 35a3034d1c 379cc3bdec 37a78cb068 388523d5b1 388ca92fef 38d03447b3 3a1330f482 3ad44992dd 3b4f4e5899 3c8a526197 3d6c209a83 3e0f86939e 40246c5479 40e526982f 41f59312b4 42ecfb7cd3 42fa84882e 43f0a7eb19 44fda9d1bc 459181c4a8 4718c14227 472783a87e 4738dec27e 4827e7a66d 484da80307 493e4c401e 4ae98d64ea 4ca43266af 4cdc1a9e13 4e568dc0cf 4f371ce47c 4fa14350c6 50271f9f26 5041e88101 5150dc0579 51a42cad63 51d493a8f4 5249b90884 5353b1e2fe 538ab615ea 53bd7ecc4d 53f2718fb5 53f4fca57d 5411e2d851 54caeafb0e 56b566ed0e 56de928de0 594a95f42f 59bc28221e 59e5aa4f1e 5a767f5c0a 5adb38043e 5b13608aed 5b320bdeec 5b9b07ecb1 5c0cee4631 5c2e489fa2 5c926ae822 5cf6f34a3f 5d18608f03 5d3fd6ea63 5d8957bc4f 6042ca6398 6099bb1afc 617fb9040d 61fecee20c 624fe94f0b 6299521d7a 63a2868719 6454122ed3 64bd8b0fce 64bd9248bf 6662bb4f34 6759dae9c8 678b804db2 679752b8b5 68eba04eb9 68f98741d0 68fff6a4d7 6a2e177a87 6aaeef2ff6 6c46e55425 6c84ca373f 6d5688ccd1 6d686141b8 6dff532d45 6f0f91109b 6f6183b2c3 724dd8b850 72513ae30a 72ee307fbe 7760bd4ad5 77a9a7109d 78715666d4 796666ffa3 79fe4e5263 7a57dcd122 7b16524f2d 7bcf9eda72 7bdff3467f 7cdda25fcd 7cf1575a22 7db2e35cc6 7e699bca1a 7f0d509606 7f17068c5e 81b0b048bc 845eef6a5b 855ae92a53 864ee61ca9 86e2bb58e6 876b3c4782 87b5643cf5 87e7b59949 882f6a03de 8945823eab 8946797e8b 8b6d013357 8c6d0b4985 8c937913e5 8d5d908d14 8e7b2f2af8 8ef3aae5a5 902e8b064e 9100c6969d 917159dd6c 93940b083d 9438b454e1 94a8031e9e 951aa16e17 96233666d2 967625fc75 99375a2850 99b85aa5d9 9a84d1ae1c 9bc31c436c 9c1febfce8 9cb2619fa7 9dff3d861c a054c4fc03 a09ad3b94f a10ce6c939 a11ef12eae a152be4c23 a21bda3369 a22933a13c a4ce1d323b a57fa87e11 a5a3d24367 a5d6cf0417 a620651e21 a8934e1f27 abaea479c8 ad58b6eab4 adb7d4a187 af2f7093e4 afa79a180c affa41d533 b052e49592 b31374e1f2 b336a544c1 b346bb4f05 b34cad9b1e b3c6f2ef1a b3f1b36b9b b968d4ac57 b98ebdaa58 ba1e745f9a bc8994ea58 bd60944015 bd96b34813 bda0d7572d bec3dc36d1 bf5bb24c8f bf694026c0 bf91405717 c28f68f890 c2ca50f7df c369d2873c c3a3e266a7 c4f921f393 c5f4ae7d60 c9721fe80a ca00f9b65d cb205bc7ec cb52f1b624 cb66113dc5 cd9064ef52 ce29ffadde cf63068382 cf7b2f650b cf9b881fae d0a0fbe0bc d1532a9208 d27c31dcda d46f9d23f6 d4e4af86f6 d5098b03f8 d51ad95c1b d6577c043c d6b59123e6 d717b05516 d75cf975c6 d8221b58ef d82f3794d5 d89dbdac56 d923f3aa82 d9dcfdbf7e da0b8c10d2 da0dd5f36d db408537f6 db83e7847f dc265a71db dd73639f84 dddcaae960 de0f012427 deb7d5e5f9 df36fc7eb0 e042e075f5 e0afc88b0f e19fe6f93f e31aea1d77 e58f400f13 e617bb8df6 e61ea3325e e620327044 e650b6a0b3 e829e07e29 e9299dbeaa ebdc6e07e2 ecc2913ecf ed9d596a00 ee9982552f ef65ce63da f0c8a7276d f0c98592ca f0ea09b85c f18c0f7a41 f1dc0831ef f6e413b03e f7d0501093 f846c036e1 f92c947ea6 f9518240f5 f9b9785e93 fa28fa0e2a fb120a87a8 fbcad6972d fbea2f003b fc313dafad fc6dbf2a76 fd611c1a12 fd9814be71 fe77db1006 ff0b2a0fe2 ff76f0314e ffd503b8ca",
-  "refreshed": {
-   "from": "2026-12-28",
-   "survivors_rerun": 67,
-   "fresh": 0,
-   "stale": [
-    "case"
-   ]
-  }
+  "every": "000b464426 005908f2df 0130016bec 01edaf92a7 022ea07df9 026a1f06e0 02a7f68672 041c2ccb2d 044ef1b01a 060014740b 06062379f6 0625245e8c 069a0993e5 06bb45c420 06c737bb16 07521d66c6 089495fa1c 0948b3aaa5 0a8057ba78 0b97f9b9f6 0c40e2df56 0c905205fa 0e18b941ff 0e4147af0d 0e5ab03d3e 0e8cf88aa3 10071f5d31 101ae3602a 107ce1a3c7 11d6d1576b 1392cf7120 13b32a872d 13cac0b227 16bbd6d3a5 1765eef30c 18e649d661 18fe037475 19792b4ada 198e9f07c6 1a6f6f591d 1ba4b1aa91 1bf3764398 1c36e90d7b 1c655325d1 1d0082ffea 1d64adf1eb 2090e92947 20f661a07c 21315e9fc3 2297fa2c72 22dedbe00a 234d65cd31 237df0723f 23b1c0e336 23d11d6fe5 264eb10b2a 266571a736 273429a2ad 278d1901ea 2bf9539c42 2d48b5b56f 2d8adc7a88 2db48e8f9a 2e095a633b 2ee14687c6 3045bba977 30cf2a4ccc 30d956b195 31e5941b44 31febf2c9a 326aa980f4 33089c072b 3442622655 35a3034d1c 379cc3bdec 37a78cb068 388523d5b1 388ca92fef 38d03447b3 3a1330f482 3ad44992dd 3b4f4e5899 3c8a526197 3d6c209a83 3e0f86939e 40246c5479 40e526982f 41f59312b4 42ecfb7cd3 42fa84882e 43f0a7eb19 44fda9d1bc 459181c4a8 4718c14227 472783a87e 4738dec27e 4827e7a66d 484da80307 493e4c401e 4ae98d64ea 4ca43266af 4cdc1a9e13 4e568dc0cf 4f371ce47c 4fa14350c6 50271f9f26 5041e88101 5150dc0579 51a42cad63 51d493a8f4 5249b90884 5353b1e2fe 538ab615ea 53bd7ecc4d 53f2718fb5 53f4fca57d 5411e2d851 54caeafb0e 56b566ed0e 56de928de0 594a95f42f 59bc28221e 59e5aa4f1e 5a767f5c0a 5adb38043e 5b13608aed 5b320bdeec 5b9b07ecb1 5c0cee4631 5c2e489fa2 5c926ae822 5cf6f34a3f 5d18608f03 5d3fd6ea63 5d8957bc4f 6042ca6398 6099bb1afc 617fb9040d 61fecee20c 624fe94f0b 6299521d7a 63a2868719 6454122ed3 64bd8b0fce 64bd9248bf 6662bb4f34 6759dae9c8 678b804db2 679752b8b5 68eba04eb9 68f98741d0 68fff6a4d7 6a2e177a87 6aaeef2ff6 6c46e55425 6c84ca373f 6d5688ccd1 6d686141b8 6dff532d45 6f0f91109b 6f6183b2c3 724dd8b850 72513ae30a 72ee307fbe 7760bd4ad5 77a9a7109d 78715666d4 796666ffa3 79fe4e5263 7a57dcd122 7b16524f2d 7bcf9eda72 7bdff3467f 7cdda25fcd 7cf1575a22 7db2e35cc6 7e699bca1a 7f0d509606 7f17068c5e 81b0b048bc 845eef6a5b 855ae92a53 864ee61ca9 86e2bb58e6 876b3c4782 87b5643cf5 87e7b59949 882f6a03de 8945823eab 8946797e8b 8b6d013357 8c6d0b4985 8c937913e5 8d5d908d14 8e7b2f2af8 8ef3aae5a5 902e8b064e 9100c6969d 917159dd6c 93940b083d 9438b454e1 94a8031e9e 951aa16e17 96233666d2 967625fc75 99375a2850 99b85aa5d9 9a84d1ae1c 9bc31c436c 9c1febfce8 9cb2619fa7 9dff3d861c a054c4fc03 a09ad3b94f a10ce6c939 a11ef12eae a152be4c23 a21bda3369 a22933a13c a4ce1d323b a57fa87e11 a5a3d24367 a5d6cf0417 a620651e21 a8934e1f27 abaea479c8 ad58b6eab4 adb7d4a187 af2f7093e4 afa79a180c affa41d533 b052e49592 b31374e1f2 b336a544c1 b346bb4f05 b34cad9b1e b3c6f2ef1a b3f1b36b9b b968d4ac57 b98ebdaa58 ba1e745f9a bc8994ea58 bd60944015 bd96b34813 bda0d7572d bec3dc36d1 bf5bb24c8f bf694026c0 bf91405717 c28f68f890 c2ca50f7df c369d2873c c3a3e266a7 c4f921f393 c5f4ae7d60 c9721fe80a ca00f9b65d cb205bc7ec cb52f1b624 cb66113dc5 cd9064ef52 ce29ffadde cf63068382 cf7b2f650b cf9b881fae d0a0fbe0bc d1532a9208 d27c31dcda d46f9d23f6 d4e4af86f6 d5098b03f8 d51ad95c1b d6577c043c d6b59123e6 d717b05516 d75cf975c6 d8221b58ef d82f3794d5 d89dbdac56 d923f3aa82 d9dcfdbf7e da0b8c10d2 da0dd5f36d db408537f6 db83e7847f dc265a71db dd73639f84 dddcaae960 de0f012427 deb7d5e5f9 df36fc7eb0 e042e075f5 e0afc88b0f e19fe6f93f e31aea1d77 e58f400f13 e617bb8df6 e61ea3325e e620327044 e650b6a0b3 e829e07e29 e9299dbeaa ebdc6e07e2 ecc2913ecf ed9d596a00 ee9982552f ef65ce63da f0c8a7276d f0c98592ca f0ea09b85c f18c0f7a41 f1dc0831ef f6e413b03e f7d0501093 f846c036e1 f92c947ea6 f9518240f5 f9b9785e93 fa28fa0e2a fb120a87a8 fbcad6972d fbea2f003b fc313dafad fc6dbf2a76 fd611c1a12 fd9814be71 fe77db1006 ff0b2a0fe2 ff76f0314e ffd503b8ca"
  }
 }

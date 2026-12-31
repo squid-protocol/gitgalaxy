@@ -46,8 +46,16 @@ not run the two audits below it, or anything in step 2. It can take over ten min
 `engine_ship_check.py` runs both golden sets, call names, call links, parsers and signal coverage in one go, with CI's package
 versions. `pr_ship.py` refuses to push an engine change without its pass. #12484 was pushed five times to find those one by one.
 
-1. Merge `origin/main` and commit the engine files first: the pass belongs to that engine.
-2. Run it with `--bless`. Fix every failure, then rerun only those with `--only`. A changed rule drops the pass.
+**Default: do not bless.** Label the PR `golden:owed`, commit no snapshots, and run `engine_ship_check.py --owed` (about 5
+minutes; no golden lock, no DOOM scans). `pr_ship.py` reads the label: the red golden checks are then expected, and exit 0
+means everything else is green. Say in the PR body what should move and why. With `shepherd:merge` it is blessed and merged
+with a group (`docs/ci.md`, "Golden groups"). Bless yourself only when the PR edits a workflow:
+
+1. Commit the engine files first: the pass belongs to that engine.
+2. Run it with `--bless`. Fix every failure and run it again: what passed is kept (`--again` reruns everything). A changed
+   rule drops the pass.
+   **Do not merge main again after a pass unless GitHub reports a conflict** (2026-12-30: a second merge voided a full pass
+   and cost 67 minutes). If you must, the pass now survives, except for the snapshots your branch rewrote: rerun with `--bless`.
 3. Read the golden movement and each "newly excluded" note, commit the goldens, push once.
 
 ### Large changes

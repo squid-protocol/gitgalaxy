@@ -570,3 +570,6 @@ A translator fix is never a hand edit of a port.
 - A job case with `restart` counts skipped steps as proven, and `s2_job_proofs.py` reads it so, though a skipped step's
   program is not compared in that run (#12461). Its `restart` must carry the JCL's checkid when the JCL states one, or
   the step reads as proven (#12471).
+- **Editing a committed hand port stales `docs/language_status/mutation_scores.json`:** re-run
+  `tests/tools/mutation.py run CASE --work DIR`, then `tests/tools/mutation_scores.py build --runs DIR --commit SHA
+  --keep-others --triage docs/language_status/mutation_scores.json` (the triage keeps the verdicts) (#12619).

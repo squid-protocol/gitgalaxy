@@ -818,9 +818,14 @@ DEFINITION: dict[str, Any] = {
         # #12170: Rust is not garbage-collected, so `Box::new` and friends count. Capacity requests of any collection
         # (`with_capacity`, `reserve`, `resize`), `vec![x; n]`, and the allocator calls. `dealloc` is a free (`cleanup`'s).
         "memory_alloc": re.compile(
-            r"\b(?:Box::new|Rc::new|Arc::new|\w+::with_capacity|GlobalAlloc|(?:std::|core::)?alloc::(?:alloc|alloc_zeroed|realloc))\b"
+            # #12208: the owning wrappers' whole constructor set (`pin`, `new_uninit`, `try_new`, `new_in`), turbofish
+            # spellings, the `_in` / `_and_hasher` capacity forms, and libc's requests over FFI.
+            r"\b(?:Box|Rc|Arc)::(?:<[^()\n]{1,60}>::)?(?:(?:try_)?new(?:_uninit|_zeroed)?(?:_slice)?(?:_in)?|new_cyclic|pin(?:_in)?)\b"
+            r"|\b\w{1,60}::(?:<[^()\n]{1,60}>::)?(?:try_)?with_capacity(?:_and_hasher)?(?:_in)?\b"
+            r"|\blibc::(?:malloc|calloc|realloc|reallocarray|aligned_alloc|posix_memalign|memalign|mmap|strdup|strndup)[ \t]*\("
+            r"|\b(?:GlobalAlloc|(?:std::|core::)?alloc::(?:alloc|alloc_zeroed|realloc))\b"
             r"|\bvec![ \t]*\[[^\];\n]{1,60};[ \t]*[^\]\n]{1,60}\]"
-            r"|\.[ \t]*(?:reserve|reserve_exact|try_reserve|resize|resize_with)[ \t]*\([ \t]*[^)\s]"
+            r"|\.[ \t]*(?:reserve|reserve_exact|try_reserve|try_reserve_exact|resize|resize_with)[ \t]*\([ \t]*[^)\s]"
         ),
         # 37. inline_asm (The Bare Metal)
         # BUG FIX: all four alternatives end in `!` (Rust macro-invocation

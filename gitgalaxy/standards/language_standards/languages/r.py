@@ -257,7 +257,7 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(r"(?<![\w.$@])(?:stop|q|quit|abort|cli_abort|stop_custom)\("),
         # #12170: any delay, not only a literal one, and the event loop's timers
         "thread_sleeps": re.compile(r"\bSys\.sleep\([ \t]*[^\s)]|\blater::later\(|(?<![\w.$@])invalidateLater\("),
-        "bitwise_ops": re.compile(r"\b(?:bitw(?:And|Or|Xor|Not|ShiftL|ShiftR)|xor)\(|\bbitops::\w+"),
+        "bitwise_ops": re.compile(r"\b(?:bitw(?:And|Or|Xor|Not|ShiftL|ShiftR)|rawShift)\(|\bbitops::\w+"),
         "sync_locks": re.compile(r"(?<![\w.$@])(?:lock|unlock|trylock|mutex)\(|\b(?:filelock|synchronicity|ipc)::\w+"),
         # The runtime lock calls, base and rlang. `makeActiveBinding` is not one (#11125): it binds a name to a function,
         # which may or may not reject a write.

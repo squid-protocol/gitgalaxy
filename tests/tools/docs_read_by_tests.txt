@@ -239,6 +239,7 @@
 /shared	tests/cobol_mainframe
 /site	tests/core_engine
 /src	tests/cobol_mainframe,tests/core_engine,tests/security_auditing,tests/tools/cultural_gauntlet.py,tests/tools/test_outcome_pilot.py,tests/tools/test_rebless_batch.py
+/srv.go	tests/core_engine
 /suite.json	tests/tools/at_extract.py
 /swagger1.json	tests/security_auditing
 /swagger2.json	tests/security_auditing

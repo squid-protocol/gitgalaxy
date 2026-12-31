@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import golden_diff
+import golden_movement
 import golden_store
 import golden_timeout_guard
 from _crucible_pin import PINNED_TAG, pin_mismatch
@@ -141,10 +142,12 @@ def main():
         if golden_master_path.exists() and golden_diff.generate_deterministic_hash(
             old_data
         ) == golden_diff.generate_deterministic_hash(new_data):
+            golden_movement.write(golden_master_path.name, [])
             print(f"\n✅ No drift detected -- {golden_master_path.name} already matches current output. Nothing to do.")
             return
 
         diffs = golden_diff.deep_compare(old_data, new_data)
+        golden_movement.write(golden_master_path.name, map(golden_movement.golden_key, diffs))
         print(f"\n--- {len(diffs)} difference(s) about to be baked into {golden_master_path.name} ---\n")
         for diff in diffs[:50]:
             print(diff)

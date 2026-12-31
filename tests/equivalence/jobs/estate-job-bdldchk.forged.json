@@ -1,0 +1,38 @@
+{
+  "case": "estate-job-bdldchk",
+  "corpus": "estate-crucible",
+  "jcl_dir": "estate/apps/BDLD/jcl",
+  "proc_dir": "estate/apps/BDLD/proclib",
+  "jobs": {
+    "BDLDCHK": "BDLDCHK.jcl"
+  },
+  "forge_utility_jobs": [
+    "BDLDCHK"
+  ],
+  "datasets": {
+    "PROD.BDLD.CHKSORT": {
+      "job": "BDLDCHK",
+      "lrecl": 40,
+      "recfm": "FB",
+      "seed": "tests/equivalence/est-bdld-sort-bdldchk-chk020/sortin.txt",
+      "source": "DCB=(RECFM=FB,LRECL=40) on CHK010's SORTOUT in estate/apps/BDLD/jcl/BDLDCHK.jcl: stands for what the original run's CHK010 catalogued before the restart; the CHK020 step case's made-up records, not in CHK010's order (the estate ships none)"
+    }
+  },
+  "steps": [
+    {
+      "case": "est-bdld-sort-bdldchk-chk020",
+      "job": "BDLDCHK",
+      "jcl_steps": [
+        "CHK020"
+      ]
+    }
+  ],
+  "final_outputs": [
+    {
+      "case": "est-bdld-sort-bdldchk-chk020",
+      "dd": "SORTOUT",
+      "job": "BDLDCHK",
+      "dataset": "PROD.BDLD.CHKOUT"
+    }
+  ]
+}

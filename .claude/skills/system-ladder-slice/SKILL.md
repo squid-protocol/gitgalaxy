@@ -103,6 +103,18 @@ $PY tests/tools/pr_ship.py N      # push, wait for the runs, mark ready, watch; 
 - DB2 DDL jobs (GENADB2, HCZMDB2) need z/OS-only clauses (STOGROUP); the DSNTIAD stub runs no SQL.
 - Text output differing only in how a DATE or DECIMAL prints is a reference-side format gap: fix it by column type.
 - A step failing IEF212I in the generated job wants its DISP=SHR data set staged (`empty`), as the chain case does.
+- A utility step run as a slice of a job still takes the whole job's JCL as `written_by`: a record length may be stated only
+  by a step outside the slice (#12526).
+- A job case for a JCL with a step the generated job does not do names it in `assumed_steps`. Never add the job to
+  `ASSUMED_CREDIT` for this (#12537).
+- An IDCAMS job step that ALTERs a cluster it did not define needs `inputs` with `"preloaded": true` on the DD, and
+  `renamed_to` to compare its records (#12537).
+- A job case whose first step is an IDCAMS step has no `case.json` there: put `"corpus"` on the job JSON, or
+  `s2_job_proofs.discover_job_cases` skips the case silently (#12589).
+- The batch forge's `steps.ended` serves both ICE043A and ICE222A: a change to it reaches the CardDemo CREASTMT proofs
+  (`test_forged_spring_nightly_8886.py`, #12602).
+- A change to `tests/tools/equivalence_job.py` makes the `affected` step of `pr_gates --fast` run the job and crucible Java
+  proofs (54 minutes on 2026-12-30): start it early with `bg-job.sh` (#12617).
 
 ## S4: a cycle
 

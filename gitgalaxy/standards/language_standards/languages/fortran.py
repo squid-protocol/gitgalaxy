@@ -581,7 +581,9 @@ DEFINITION: dict[str, Any] = {
         # Low-level byte manipulation utilizing Fortran's explicit intrinsic bitwise functions.
         # #12170: F2008's shifts join; ISHFTC leaves, a rotate being a library call and no operator (ruling 2026-12-28).
         "bitwise_ops": re.compile(
-            r"(?i)\b(?:iand|ior|ieor|not(?=[ \t]*\()|ishft|btest|ibset|ibclr|ibits|shift[lra](?=[ \t]*\())\b"
+            r"(?i)\b(?:iand|ior|ieor|not(?=[ \t]*\()|ishft|btest|ibset|ibclr|ibits|(?:d?shift[lra]|[lr]shift)(?=[ \t]*\())\b"
+            # #12200: the GNU and() / or() / xor() intrinsics; `.or.(` and `x%or(` are not them
+            r"|(?i:(?<![.\w%])(?:and|or|xor)(?=\())"
         ),
         # 44. sync_locks (Resource Management & Stability)
         # Explicit coordination to prevent race conditions .

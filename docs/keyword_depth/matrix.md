@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1790 | 291 | 206 | 30 | 58 | 1205 | 0 | 0 |
+| all waves | 1790 | 264 | 226 | 30 | 65 | 1205 | 0 | 0 |
 | wave 1: core languages | 407 | 0 | 0 | 0 | 31 | 376 | 0 | 0 |
-| wave 2: CICS-estate languages | 168 | 4 | 2 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1215 | 287 | 204 | 29 | 22 | 673 | 0 | 0 |
+| wave 2: CICS-estate languages | 168 | 3 | 3 | 1 | 5 | 156 | 0 | 0 |
+| wave 3: the rest | 1215 | 261 | 223 | 29 | 29 | 673 | 0 | 0 |
 
 ## By family, in rank order
 
@@ -33,7 +33,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 14 | [`events`](families/events.md) | #12196 | 56 | 0 | 11 | 0 | 1 | 44 | 0 | 0 | 179/209 |
 | 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 8 | 0 | 0 | 0 | 48 | 0 | 0 | 252/280 |
 | 16 | [`test`](families/test.md) | #12198 | 55 | 0 | 7 | 0 | 0 | 48 | 0 | 0 | 261/301 |
-| 17 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 0 | 9 | 0 | 3 | 41 | 0 | 0 | 319/329 (was 279) |
+| 17 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 0 | 2 | 0 | 10 | 41 | 0 | 0 | 319/329 (was 279) |
 | 18 | [`concurrency`](families/concurrency.md) | #12199 | 53 | 5 | 0 | 0 | 4 | 44 | 0 | 0 | 238/248 |
 | 19 | [`listeners`](families/listeners.md) | #12201 | 53 | 18 | 0 | 0 | 4 | 31 | 0 | 0 | 59/66 (was 13) |
 | 20 | [`explicit_casts`](families/explicit_casts.md) | #12202 | 51 | 0 | 27 | 0 | 1 | 23 | 0 | 0 | 158/226 |
@@ -42,7 +42,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 23 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 0 | 27 | 0 | 0 | 23 | 0 | 0 | 57/59 (was 33) |
 | 24 | [`ui_framework`](families/ui_framework.md) | #12206 | 50 | 26 | 0 | 0 | 0 | 24 | 0 | 0 | 189/221 |
 | 25 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 30 | 0 | 0 | 0 | 17 | 0 | 0 | 128/133 (was 83) |
-| 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 27 | 0 | 0 | 0 | 20 | 0 | 0 | 66/68 |
+| 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 0 | 27 | 0 | 0 | 20 | 0 | 0 | 66/68 |
 | 27 | [`serialization_parsing`](families/serialization_parsing.md) | #12209 | 45 | 0 | 24 | 0 | 0 | 21 | 0 | 0 | 72/75 |
 | 28 | [`short_circuit`](families/short_circuit.md) | #12210 | 42 | 24 | 0 | 0 | 0 | 18 | 0 | 0 | 119/120 (was 114) |
 | 29 | [`regex_execution`](families/regex_execution.md) | #12211 | 40 | 23 | 0 | 0 | 0 | 17 | 0 | 0 | 141/143 (was 100) |
@@ -92,7 +92,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `time_date_logic` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `ui_framework` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `comprehensions` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | - |
-| `memory_alloc` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
+| `memory_alloc` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `serialization_parsing` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `short_circuit` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `regex_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
@@ -116,7 +116,7 @@ Made 2026-12-29 for cells with no blind score, and frozen: a rating is never re-
 |---|---:|---:|---:|
 | likely bad | 153 | 0 | 0 |
 | unsure | 83 | 0 | 0 |
-| likely good | 122 | 0 | 0 |
+| likely good | 122 | 3 | 1 |
 
 | family | likely bad | unsure | likely good |
 |---|---:|---:|---:|

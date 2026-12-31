@@ -14,7 +14,6 @@ CONFIG = {
     "PARANOID_MODE": False,
     "FAIL_ON_SECRETS": False,
     "FAIL_ON_MALWARE": False,
-    "MAX_RISK_EXPOSURE": 0.0,
 }
 
 # Every unique hit the Doom study logged (issue #4547) as (orphan, anchor, importer extension, include form).

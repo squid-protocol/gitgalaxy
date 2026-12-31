@@ -8,9 +8,9 @@ Whether you are reporting a taxonomic discrepancy, refining the parsing engine, 
 
 ## ⚙️ The blAST Philosophy (Physics over ASTs)
 
-Before diving in, please remember that GitGalaxy treats code as a physical structure governed by thermodynamic laws. The blAST engine evaluates structural logic, algorithmic complexity, and calculated **risk exposures**—not just rigid syntax. 
+Before diving in, please remember that GitGalaxy treats code as a physical structure governed by thermodynamic laws. The blAST engine evaluates structural logic, algorithmic complexity, and the **Structural Surface Profile**—not just rigid syntax. 
 
-Sometimes, what appears to be a traditional parsing error might actually be the blAST engine intentionally flagging a structural anomaly or a dense risk exposure. Please keep this in mind when reporting issues or proposing changes to the extraction heuristics.
+Sometimes, what appears to be a traditional parsing error might actually be the blAST engine intentionally flagging a structural anomaly or a dense structural surface. Please keep this in mind when reporting issues or proposing changes to the extraction heuristics.
 
 ---
 

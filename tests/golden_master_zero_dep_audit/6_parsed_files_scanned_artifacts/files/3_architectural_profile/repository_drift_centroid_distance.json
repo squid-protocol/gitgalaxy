@@ -4035,7 +4035,7 @@
       "ruby/rails/base.rb": 5.235,
       "ruby/rails/blob.rb": 6.635,
       "ruby/rails/generator.rb": 7.029,
-      "ruby/rails/inbound_emails_controller.rb": 6.514,
+      "ruby/rails/inbound_emails_controller.rb": 6.549,
       "ruby/rails/metal.rb": 6.515,
       "ruby/rails/routing.rb": 5.312
     },
@@ -4046,16 +4046,16 @@
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 4.533,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 5.042,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 6.509,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 6.551,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": 3.175,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": 4.572,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": 6.242,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": 5.012,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 7.187,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": 5.447,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 6.568,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 5.988,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 5.869,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 7.356,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 7.254
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 7.444,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 7.155
     },
     "rust": {
       "rust/SOURCES.md": 0.0
@@ -4229,7 +4229,7 @@
       "shell/brew/cask.rb": 6.079,
       "shell/brew/download_strategy.rb": 6.042,
       "shell/brew/formula.rb": 6.209,
-      "shell/brew/formula_installer.rb": 6.191,
+      "shell/brew/formula_installer.rb": 5.519,
       "shell/brew/sandbox.rb": 6.902
     },
     "shell/curl": {

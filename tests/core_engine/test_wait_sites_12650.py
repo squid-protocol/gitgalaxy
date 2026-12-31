@@ -2,9 +2,9 @@
 
 import re
 import sqlite3
-import time
 
 import pytest
+from _timing import assert_scales_linearly
 
 from gitgalaxy.core.fact_channels import AUDIT_SECTIONS, CHANNELS_BY_NAME, FACT_LINES
 from gitgalaxy.core.state_rehydrator import StateRehydrator
@@ -182,15 +182,32 @@ def test_other_languages_have_no_rows():
     assert extract_wait_sites("java", "future.get();") == []
 
 
+_PY_HEAD = "import asyncio, queue, requests, socket, subprocess\ndef f():\n"
+_GO_HEAD = 'import (\n"context"\n"net/http"\n"os/exec"\n)\nfunc f() {\n'
+
+
 @pytest.mark.parametrize(
-    "unit", ["x = requests.get(", "a.b.c(" * 20, "((((", "q = queue.Queue()\nq.get()\n", "<-c <-c ", "def f():\n "]
+    ("lang", "unit"),
+    [
+        ("python", " x = requests.get("),
+        ("python", " q = queue.Queue()\n q.get()\n"),
+        ("python", " p = subprocess.Popen(c)\n p.wait()\n"),
+        ("python", " self.s = socket.socket()\n self.s.recv(1)\n"),
+        ("python", " s = socket.socket()\n s.settimeout(3)\n s.recv(1)\n"),
+        ("python", "a.b.c("),
+        ("python", "def g():\n "),
+        ("go", " <-c "),
+        ("go", " ctx := context.Background()\n exec.CommandContext(ctx, a).Run()\n"),
+        ("go", " req, _ := http.NewRequest(a)\n http.DefaultClient.Do(req)\n"),
+        ("go", " s.c = &http.Client{}\n s.c.Get(u)\n"),
+    ],
 )
-def test_hostile_input_stays_fast(unit):
-    text = "import requests, queue\n" + unit * (120_000 // len(unit))
-    start = time.monotonic()
-    extract_wait_sites("python", text)
-    extract_wait_sites("go", 'import "net/http"\n' + text)
-    assert time.monotonic() - start < 10
+def test_hostile_input_takes_time_in_line_with_its_size(lang, unit):
+    head = _PY_HEAD if lang == "python" else _GO_HEAD
+    # Both sizes are larger than `_BACK_SCAN`, so both pay for a full look back.
+    assert_scales_linearly(
+        lambda n: extract_wait_sites(lang, head + unit * (n // len(unit))), 40_000, 160_000, repeats=3, what=unit
+    )
 
 
 def _has_waits(path):

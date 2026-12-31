@@ -1428,6 +1428,296 @@
      ]
     }
    }
+  },
+  "hlasm": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://www.ibm.com/support/knowledgecenter/SSLTBW_2.4.0/com.ibm.zos.v2r4.idad500/abstract.htm",
+      "https://www.ibm.com/support/knowledgecenter/SSLTBW_2.1.0/com.ibm.zos.v2r1.idad400/bldl.htm",
+      "https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-read",
+      "https://www.ibm.com/docs/en/ibm-mq/9.3?topic=reference-calls"
+     ],
+     "forms": {
+      "open": [
+       "OPEN ( (dcb) )",
+       "EZASMI SOCKET/CONNECT"
+      ],
+      "read": [
+       "GET",
+       "READ",
+       "CHECK",
+       "POINT",
+       "OBTAIN",
+       "GET RPL=",
+       "BLDL",
+       "FIND"
+      ],
+      "write": [
+       "PUT",
+       "WRITE",
+       "PUTX",
+       "PUT RPL=",
+       "ERASE RPL=",
+       "STOW"
+      ],
+      "filesystem": [
+       "RENAME",
+       "OBTAIN (VTOC)",
+       "BLDL/FIND/STOW (PDS directory)"
+      ],
+      "network": [
+       "EZASMI TYPE=SEND/RECV/...",
+       "CALL EZASOKET"
+      ],
+      "data_store": [
+       "EXEC SQL",
+       "EXEC DLI / CALL ASMTDLI",
+       "CALL MQPUT/MQPUT1/MQGET",
+       "EXEC CICS READQ/WRITEQ/DELETEQ TS/TD"
+      ],
+      "device_ipc": [
+       "EXCP/EXCPVR",
+       "TGET",
+       "GETLINE",
+       "CALL BPX1OPN/RED/WRT/RDV/WRV"
+      ]
+     },
+     "borders": [
+      "WTO/WTOR/TPUT/PUTLINE are debug_prints'",
+      "CLOSE is cleanup's",
+      "DCB, ACB, RPL, DCBE declare; nothing moves",
+      "ENQ/DEQ/RESERVE lock; GETMAIN/STORAGE obtain",
+      "LOAD/LINK/XCTL/ATTACH bring in or call programs",
+      "SCRATCH destroys a data set: cleanup's side, not counted"
+     ]
+    }
+   }
+  },
+  "rexx": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://www.ibm.com/docs/SSLTBW_2.1.0/com.ibm.zos.v2r1.f54u200/toc.htm",
+      "https://www.ibm.com/docs/SSLTBW_2.1.0/pdf/isp2sg00.pdf",
+      "https://www.ibm.com/support/knowledgecenter/en/SSLTBW_2.2.0/com.ibm.zos.v2r2.f54sg00/lmmdel.htm"
+     ],
+     "forms": {
+      "open": [
+       "address MVS EXECIO ... (OPEN",
+       "ISPEXEC LMOPEN",
+       "ISPEXEC TBOPEN"
+      ],
+      "read": [
+       "EXECIO DISKR",
+       "LINEIN",
+       "CHARIN",
+       "PARSE EXTERNAL/PULL",
+       "OUTTRAP",
+       "ISPEXEC LMGET",
+       "ISPEXEC LMMFIND/LMMLIST",
+       "LISTDSI",
+       "SYSDSN",
+       "OGET",
+       "RECEIVE",
+       "IMPORT"
+      ],
+      "write": [
+       "EXECIO DISKW",
+       "LINEOUT",
+       "CHAROUT",
+       "PUSH",
+       "QUEUE",
+       "ISPEXEC LMPUT/LMMADD/LMMREP",
+       "ISPEXEC LMCOPY/LMMOVE",
+       "ISPEXEC TBSAVE",
+       "PRINTDS",
+       "REPRO",
+       "EXPORT",
+       "OPUT",
+       "OCOPY",
+       "TRANSMIT",
+       "ISPEXEC LMPRINT/LMCOMP"
+      ],
+      "filesystem": [
+       "RENAME",
+       "LISTCAT/LISTDS",
+       "ISPEXEC LMMREN/LMRENAME",
+       "ISPEXEC LMDLIST/LMMDISP/LMMSTATS",
+       "ISPEXEC DSINFO"
+      ],
+      "network": [
+       "SOCKET('SEND'/'RECV'/...)"
+      ],
+      "data_store": [
+       "DSNREXX EXECSQL"
+      ],
+      "device_ipc": [
+       "SYSCALL open/read/write"
+      ]
+     },
+     "borders": [
+      "SAY and SAY-like terminal output is debug_prints'",
+      "EXECIO ... (FINIS alone and LMCLOSE/LMFREE/TBCLOSE are cleanup's",
+      "TBGET/TBADD/TBPUT/TBSORT work on the in-storage table",
+      "ALLOCATE/FREE manage an allocation; nothing moves",
+      "LMINIT/LMDINIT obtain a data id; nothing moves",
+      "DELETE, LMERASE, LMMDEL are cleanup's (one owner per token)"
+     ]
+    }
+   }
+  },
+  "clist": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://www.ibm.com/docs/SSLTBW_2.1.0/com.ibm.zos.v2r1.f54u200/toc.htm",
+      "https://www.ibm.com/docs/SSLTBW_2.1.0/pdf/isp2sg00.pdf"
+     ],
+     "forms": {
+      "open": [
+       "OPENFILE",
+       "ISPEXEC LMOPEN",
+       "ISPEXEC TBOPEN"
+      ],
+      "read": [
+       "GETFILE",
+       "READ",
+       "READDVAL",
+       "ISPEXEC LMGET",
+       "ISPEXEC LMMFIND/LMMLIST",
+       "LISTDSI",
+       "SYSDSN",
+       "OGET",
+       "RECEIVE",
+       "IMPORT"
+      ],
+      "write": [
+       "PUTFILE",
+       "ISPEXEC LMPUT/LMMADD/LMMREP",
+       "ISPEXEC LMCOPY/LMMOVE",
+       "ISPEXEC TBSAVE",
+       "PRINTDS",
+       "REPRO",
+       "EXPORT",
+       "OPUT",
+       "OCOPY",
+       "TRANSMIT",
+       "ISPEXEC LMPRINT/LMCOMP"
+      ],
+      "filesystem": [
+       "RENAME",
+       "LISTCAT/LISTDS",
+       "ISPEXEC LMMREN/LMRENAME",
+       "ISPEXEC LMDLIST/LMMDISP/LMMSTATS",
+       "ISPEXEC DSINFO"
+      ]
+     },
+     "borders": [
+      "WRITE/WRITENR to the terminal are debug_prints'",
+      "CLOSFILE, LMCLOSE, LMFREE, TBCLOSE are cleanup's",
+      "TBGET/TBADD/TBPUT work on the in-storage table",
+      "ALLOCATE/FREE manage an allocation; nothing moves",
+      "DELETE, LMERASE, LMMDEL are cleanup's (one owner per token)"
+     ]
+    }
+   }
+  },
+  "db2_sql": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://public.dhe.ibm.com/ps/products/db2/info/vr111/pdf/en_US/modulesbook.pdf",
+      "https://www.ibm.com/docs/ja/SS6NHC/com.ibm.swg.im.dashdb.apdv.sqlpl.doc/doc/r0055176.html",
+      "https://www.ibm.com/docs/en/ssw_ibm_i_75/sqlp/rbafyhttpoverview.htm"
+     ],
+     "forms": {
+      "open": [
+       "OPEN cursor",
+       "UTL_FILE.FOPEN"
+      ],
+      "read": [
+       "FETCH",
+       "UTL_FILE.GET_LINE/GET_RAW",
+       "DB2MQ.MQREAD/MQRECEIVE",
+       "IMPORT FROM",
+       "LOAD FROM",
+       "INGEST FROM",
+       "RESTORE DATABASE",
+       "UNLOAD (writes the unload data set)",
+       "LOAD DATA"
+      ],
+      "write": [
+       "UTL_FILE.PUT/PUT_LINE/PUTF/PUT_RAW/NEW_LINE/FFLUSH",
+       "EXPORT TO",
+       "BACKUP DATABASE",
+       "INSERT INTO EXTERNAL"
+      ],
+      "filesystem": [
+       "UTL_FILE.FCOPY/FRENAME/FGETATTR/FREMOVE"
+      ],
+      "network": [
+       "HTTPGET/HTTPPOST/... (SYSTOOLS, DB2XML, QSYS2)",
+       "UTL_MAIL.SEND",
+       "UTL_SMTP.*",
+       "DB2MQ.MQSEND/MQPUBLISH"
+      ]
+     },
+     "borders": [
+      "embedded DML (SELECT/INSERT/UPDATE/DELETE/MERGE) stays inside the engine (contract C3)",
+      "UTL_FILE.FCLOSE / FCLOSE_ALL and CLOSE are cleanup's",
+      "DBMS_OUTPUT is debug_prints'",
+      "DECLARE CURSOR, UTL_FILE.FILE_TYPE declare; nothing moves",
+      "CALL transfers to a routine"
+     ]
+    }
+   }
+  },
+  "easytrieve": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://techdocs.broadcom.com/us/en/ca-mainframe-software/devops/ca-easytrieve-report-generator/11-6/language-reference/statements/job-statement.html",
+      "https://techdocs.broadcom.com/us/en/ca-mainframe-software/devops/ca-easytrieve-report-generator/11-6/language-reference/statements/sort-statement.html",
+      "https://techdocs.broadcom.com/us/en/ca-mainframe-software/devops/ca-easytrieve-report-generator/11-6/language-reference/statements/point-statement.html",
+      "https://techdocs.broadcom.com/us/en/ca-mainframe-software/devops/ca-easytrieve-report-generator/11-6/language-reference/statements.html"
+     ],
+     "forms": {
+      "open": [
+       "JOB INPUT <file>",
+       "SORT <in> TO <out>"
+      ],
+      "read": [
+       "GET",
+       "READ",
+       "POINT",
+       "SQL FETCH/OPEN/SELECT"
+      ],
+      "write": [
+       "PUT",
+       "WRITE",
+       "PRINT report",
+       "SQL INSERT/UPDATE/DELETE/MERGE/CALL"
+      ],
+      "data_store": [
+       "SQL statements",
+       "DLI"
+      ]
+     },
+     "borders": [
+      "DISPLAY is debug_prints'",
+      "CLOSE is cleanup's",
+      "FILE and DEFINE declare",
+      "JOB INPUT NULL names no file",
+      "quoted text is data"
+     ]
+    }
+   }
   }
  }
 }

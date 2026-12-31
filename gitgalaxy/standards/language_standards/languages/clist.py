@@ -149,12 +149,14 @@ DEFINITION: dict[str, Any] = {
         # #12170: the dataset rename, the catalog queries and the ISPF library-member and table-file services.
         "io": re.compile(
             _STMT_START
-            + r"(?:READDVAL|READ|OPENFILE|GETFILE|PUTFILE|RENAME|LISTDSI)"
+            + r"(?:READDVAL|READ|OPENFILE|GETFILE|PUTFILE|RENAME|LISTDSI"
+            # The TSO commands that move or list data sets (IDCAMS, z/OS UNIX copy and TRANSMIT / RECEIVE).
+            r"|LISTCAT|LISTC|LISTDS|PRINTDS|OPUTX?|OGETX?|OCOPY|TRANSMIT|XMIT|RECEIVE|REPRO|EXPORT|IMPORT)"
             + _R
             + r"|&SYSDSN\("
             + r"|"
             + _ISPF
-            + r"(?:LM(?:OPEN|GET|PUT|COPY|MOVE|MADD|MREP|MREN|MLIST|MFIND)|TBOPEN|TBSAVE)"
+            + r"(?:LM(?:OPEN|GET|PUT|COPY|MOVE|MADD|MREP|MREN|MLIST|MFIND|MDISP|MSTATS|DLIST|DDISP|PRINT|RENAME|COMP)|DSINFO|TBOPEN|TBSAVE)"
             + _R,
             re.I | re.M,
         ),

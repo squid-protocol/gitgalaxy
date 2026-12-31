@@ -554,7 +554,7 @@ DEFINITION: dict[str, Any] = {
             r"|" + _EXEC + r"DLI\b"
             r"|" + _STMT + r"CALL[ \t]+(?:ASMTDLI|AIBTDLI|CEETDLI)\b"
             r"|" + _STMT + r"OPEN[ \t]+\("
-            r"|" + _STMT + r"(?:GET|PUT|READ|WRITE|CHECK|POINT)[ \t]+[A-Z" + NATIONAL + r"a-z@#$(]"
+            r"|" + _STMT + r"(?:GET|PUT|PUTX|READ|WRITE|CHECK|POINT|BLDL|FIND|STOW)[ \t]+[A-Z" + NATIONAL + r"a-z@#$(]"
             # #12170: channel programs, dataset services, VSAM ERASE, terminal input, sockets, MQ queues, z/OS UNIX files.
             r"|" + _STMT + r"(?:EXCP(?:VR)?|RENAME|TGET|GETLINE)[ \t]+[A-Z" + NATIONAL + r"a-z@#$(]"
             r"|" + _STMT + r"OBTAIN[ \t]+[\w@#$]{1,63}(?:[ \t]{2}|[ \t]?$)"

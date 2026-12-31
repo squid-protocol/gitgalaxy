@@ -34,6 +34,7 @@ not run the two audits below it, or anything in step 2. It can take over ten min
 | A new `^` or `$` arm inside a joined regex | write `(?<![^\n])` for `^`, `(?m:$)` for `$`: the `CodeQL` check blocks on its false alarm | #12347, #12484 |
 | Call or import graph, or its corpus | `$PY tests/tools/call_graph_resolution.py <lang> --ci` | #11682 |
 | `cobolrt` or `det/copy/` | the checklist in the `cobolrt` skill | #11779 |
+| Java under `tests/java_targets/` | `$PY -m pytest -q tests/cobol_mainframe/test_cobolrt_api.py`; if it uses an internal member it must have, `cobolrt_api.py generate --promote-used` | #12664 |
 | A port, case or evidence input | `$PY -m pytest -q tests/cobol_mainframe/test_evidence.py` | #11743 |
 | Translator, harness, a ladder record or a ledger | `heavy-run.sh $PY tests/tools/pr_gates.py --ratchets` | |
 | A test that reads a corpus | that test again with `GITGALAXY_MAINFRAME_CORPORA=/nonexistent`: CI's full suite has no corpora, so it must skip, not fail | #11837 |
@@ -77,6 +78,16 @@ A failure you think is not yours: `pr_gates.py --vs-main` labels it "caused by b
 
 1. Commit named files only (`git add <file>`). Open a **draft** PR. The body says what changed and why, what you ran, and
    what you did not.
+   **If the issue has a `- [ ]` list, report on it in the body**, one line per box this PR works on:
+   `Checklist: done [c:<key>]`, or `Checklist: partial [c:<key>] -- <what is left>`. Name the issue with `Part of #N`, or with
+   `Closes #N` only when every open box is done. The churn gate ticks the `done` boxes after the merge; don't edit the issue.
+   33 of 35 headed PRs left this out, and their boxes stayed open. This prints the open boxes with their keys:
+
+   ```sh
+   gh issue view N --json body -q .body | python3 -c 'import hashlib, re, sys
+   for t in re.findall(r"^\s*[-*]\s+\[ \]\s+(.*?)\s*$", sys.stdin.read(), re.M):
+       print("[c:" + hashlib.sha1(" ".join(t.split()).lower().encode()).hexdigest()[:8] + "]", t[:100])'
+   ```
 2. `$PY tests/tools/pr_ship.py N` pushes, waits until GitHub has registered the runs, marks the PR ready and watches CI. Don't
    push and mark ready by hand: the draft's runs cancel the real ones (#11779). Exit 0 is green, 1 a failed check, 3 cancelled
    checks nothing replaced.

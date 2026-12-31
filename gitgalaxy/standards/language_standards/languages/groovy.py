@@ -31,6 +31,7 @@ from .java import (
     _JVM_TEST_SKIPS,
     _JVM_UNSAFE_CALLS,
 )
+from .java import DEFINITION as _JAVA_DEFINITION
 
 # #12190: IDE, Sonar and CodeNarc suppressions are comments, counted from the raw text; the other arms consume strings
 # and comments.
@@ -545,6 +546,14 @@ DEFINITION: dict[str, Any] = {
         # level-nested annotation args (`@Grab(..., version=resolve())`),
         # truncating at the inner `)`. Swapped for a bounded
         # one-level-nesting form.
+        # auth_middleware (#12593): Java's auth surface (Spring Security's and Grails' @Secured among it), plus the
+        # Grails Spring Security plugin's role checks and session calls and Groovy's paren-less GRANT / REVOKE.
+        "auth_middleware": re.compile(
+            _JAVA_DEFINITION["rules"]["auth_middleware"].pattern
+            + r"|\bSpringSecurityUtils\.(?:ifAllGranted|ifAnyGranted|ifNotGranted|doWithAuth|reauthenticate)\b"
+            r"|\bspringSecurityService\.(?:reauthenticate|isLoggedIn)\b"
+            r"|\b(?:execute|executeUpdate)[ \t]{1,20}[\"']{1,3}[ \t]{0,20}(?:GRANT|REVOKE)[ \t]"
+        ),
         "decorators": re.compile(r"^[ \t]*@[\w.]+(?:\((?:[^()]|\([^()]*\))*\))?", re.M),
         # 20. generics (Generics / Type Parameters)
         # NESTED-DELIMITER FIX (Rule 11): the flat `[^>]*` broke on one-

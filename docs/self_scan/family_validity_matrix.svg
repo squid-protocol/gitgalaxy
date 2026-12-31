@@ -25,7 +25,7 @@
 <defs><rect id="c" width="11" height="11"/><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#0f1117" stroke-width="1.4"/></pattern><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.8" fill="#aab2bd"/></pattern></defs>
 <rect class="surface" x="0" y="0" width="1084" height="1444"/>
 <text class="title" x="16" y="24">Keyword-family matrix (maintainers): every language against every family</text>
-<text class="subtitle" x="16" y="42">2,904 cells have a rule: 429 measured against a parser, 25 planted-construct test (SOP-004), 0 model-judged, 987 blind set, 834 decoy test only, 629 not tested; 2,352 cells are N/A. Open the raw file and hover over a cell for its card.</text>
+<text class="subtitle" x="16" y="42">2,911 cells have a rule: 429 measured against a parser, 25 planted-construct test (SOP-004), 0 model-judged, 987 blind set, 834 decoy test only, 636 not tested; 2,345 cells are N/A. Open the raw file and hover over a cell for its card.</text>
 <rect x="16" y="56" width="12" height="10" fill="#3b1d1d" stroke="#e5534b" stroke-width="1.2"/>
 <text class="legend" x="32" y="65">under 50%</text>
 <rect x="86" y="56" width="12" height="10" fill="#1f3b5c"/>
@@ -1292,6 +1292,7 @@
 <g class="cell" id="c20_54" tabindex="0"><title>clist / ui_framework</title><rect class="hit" x="840" y="628" width="11" height="11"/><rect x="840" y="628" width="11" height="11" fill="#b9a3e3"/></g>
 <g class="cell" id="c20_55" tabindex="0"><title>css / ui_framework</title><rect class="hit" x="852" y="628" width="11" height="11"/><rect x="852" y="628" width="11" height="11" fill="#8b949e"/></g>
 <g class="cell" id="c20_56" tabindex="0"><title>dockerfile / ui_framework</title><rect class="hit" x="864" y="628" width="11" height="11"/><rect x="864" y="628" width="11" height="11" fill="#8b949e"/><path class="pm" d="M866.6 630.6L872.4 636.4M872.4 630.6L866.6 636.4" fill="none" stroke="#5a1f1b" stroke-width="1.2" pointer-events="none"/></g>
+<use href="#c" x="876" y="628" class="u"/>
 <g class="cell" id="c20_59" tabindex="0"><title>groovy / ui_framework</title><rect class="hit" x="900" y="628" width="11" height="11"/><rect x="900" y="628" width="11" height="11" fill="#b9a3e3"/></g>
 <g class="cell" id="c20_60" tabindex="0"><title>hcl / ui_framework</title><rect class="hit" x="912" y="628" width="11" height="11"/><rect x="912" y="628" width="11" height="11" fill="#8b949e"/><path class="pm" d="M914.6 630.6L920.4 636.4M920.4 630.6L914.6 636.4" fill="none" stroke="#5a1f1b" stroke-width="1.2" pointer-events="none"/></g>
 <g class="cell" id="c20_62" tabindex="0"><title>html / ui_framework</title><rect class="hit" x="936" y="628" width="11" height="11"/><rect x="936" y="628" width="11" height="11" fill="#8b949e"/></g>
@@ -1383,6 +1384,7 @@
 <g class="cell" id="c22_54" tabindex="0"><title>clist / globals</title><rect class="hit" x="840" y="652" width="11" height="11"/><rect x="840" y="652" width="11" height="11" fill="#8b949e"/></g>
 <g class="cell" id="c22_55" tabindex="0"><title>css / globals</title><rect class="hit" x="852" y="652" width="11" height="11"/><rect x="852" y="652" width="11" height="11" fill="#8b949e"/></g>
 <g class="cell" id="c22_56" tabindex="0"><title>dockerfile / globals</title><rect class="hit" x="864" y="652" width="11" height="11"/><rect x="864" y="652" width="11" height="11" fill="#8b949e"/></g>
+<use href="#c" x="876" y="652" class="u"/>
 <g class="cell" id="c22_59" tabindex="0"><title>groovy / globals</title><rect class="hit" x="900" y="652" width="11" height="11"/><rect x="900" y="652" width="11" height="11" fill="#8b949e"/></g>
 <g class="cell" id="c22_60" tabindex="0"><title>hcl / globals</title><rect class="hit" x="912" y="652" width="11" height="11"/><rect x="912" y="652" width="11" height="11" fill="#8b949e"/></g>
 <g class="cell" id="c22_63" tabindex="0"><title>livecode / globals</title><rect class="hit" x="948" y="652" width="11" height="11"/><rect x="948" y="652" width="11" height="11" fill="#8b949e"/></g>
@@ -1749,6 +1751,7 @@
 <use href="#c" x="840" y="736" class="u"/>
 <use href="#c" x="852" y="736" class="u"/>
 <use href="#c" x="864" y="736" class="u"/>
+<use href="#c" x="876" y="736" class="u"/>
 <use href="#c" x="900" y="736" class="u"/>
 <use href="#c" x="912" y="736" class="u"/>
 <use href="#c" x="936" y="736" class="u"/>
@@ -1878,6 +1881,7 @@
 <use href="#c" x="840" y="772" class="u"/>
 <use href="#c" x="852" y="772" class="u"/>
 <use href="#c" x="864" y="772" class="u"/>
+<use href="#c" x="876" y="772" class="u"/>
 <use href="#c" x="900" y="772" class="u"/>
 <use href="#c" x="912" y="772" class="u"/>
 <use href="#c" x="936" y="772" class="u"/>
@@ -1946,6 +1950,7 @@
 <use href="#c" x="840" y="796" class="u"/>
 <use href="#c" x="852" y="796" class="u"/>
 <use href="#c" x="864" y="796" class="u"/>
+<use href="#c" x="876" y="796" class="u"/>
 <use href="#c" x="900" y="796" class="u"/>
 <use href="#c" x="912" y="796" class="u"/>
 <use href="#c" x="936" y="796" class="u"/>
@@ -2325,6 +2330,7 @@
 <g class="cell" id="c44_51" tabindex="0"><title>assembly / debug_prints</title><rect class="hit" x="804" y="916" width="11" height="11"/><rect x="804" y="916" width="11" height="11" fill="#8b949e"/><path class="pm" d="M806.6 918.6L812.4 924.4M812.4 918.6L806.6 924.4" fill="none" stroke="#5a1f1b" stroke-width="1.2" pointer-events="none"/></g>
 <g class="cell" id="c44_54" tabindex="0"><title>clist / debug_prints</title><rect class="hit" x="840" y="916" width="11" height="11"/><rect x="840" y="916" width="11" height="11" fill="#b9a3e3"/></g>
 <g class="cell" id="c44_56" tabindex="0"><title>dockerfile / debug_prints</title><rect class="hit" x="864" y="916" width="11" height="11"/><rect x="864" y="916" width="11" height="11" fill="#b9a3e3"/></g>
+<use href="#c" x="876" y="916" class="u"/>
 <g class="cell" id="c44_59" tabindex="0"><title>groovy / debug_prints</title><rect class="hit" x="900" y="916" width="11" height="11"/><rect x="900" y="916" width="11" height="11" fill="#72698e"/></g>
 <g class="cell" id="c44_60" tabindex="0"><title>hcl / debug_prints</title><rect class="hit" x="912" y="916" width="11" height="11"/><rect x="912" y="916" width="11" height="11" fill="#8b949e"/></g>
 <g class="cell" id="c44_62" tabindex="0"><title>html / debug_prints</title><rect class="hit" x="936" y="916" width="11" height="11"/><rect x="936" y="916" width="11" height="11" fill="#b9a3e3"/></g>
@@ -2706,6 +2712,7 @@
 <g><title>assembly / cleanup: predicted likely bad (96% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title><use href="#c" x="804" y="1000" class="u"/><path class="pm" d="M806.6 1002.6L812.4 1008.4M812.4 1002.6L806.6 1008.4" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
 <g class="cell" id="c51_54" tabindex="0"><title>clist / cleanup</title><rect class="hit" x="840" y="1000" width="11" height="11"/><rect x="840" y="1000" width="11" height="11" fill="#72698e"/></g>
 <g class="cell" id="c51_56" tabindex="0"><title>dockerfile / cleanup</title><rect class="hit" x="864" y="1000" width="11" height="11"/><rect x="864" y="1000" width="11" height="11" fill="#b9a3e3"/></g>
+<use href="#c" x="876" y="1000" class="u"/>
 <g class="cell" id="c51_59" tabindex="0"><title>groovy / cleanup</title><rect class="hit" x="900" y="1000" width="11" height="11"/><rect x="900" y="1000" width="11" height="11" fill="#72698e"/></g>
 <g class="cell" id="c51_60" tabindex="0"><title>hcl / cleanup</title><rect class="hit" x="912" y="1000" width="11" height="11"/><rect x="912" y="1000" width="11" height="11" fill="#8b949e"/></g>
 <g class="cell" id="c51_62" tabindex="0"><title>html / cleanup</title><rect class="hit" x="936" y="1000" width="11" height="11"/><rect x="936" y="1000" width="11" height="11" fill="#72698e"/></g>

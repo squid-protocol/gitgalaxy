@@ -23,22 +23,22 @@
 </style>
 <rect class="surface" x="0" y="0" width="2542" height="2442"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,904 rules defined: 429 measured against a parser (49 languages), 25 planted test (SOP-004), 987 blind set (SOP-003), 210 decoy test only (SOP-002), 1,253 untested or first-pass.</text>
-<rect x="16.0" y="56" width="370.8" height="16" fill="#4f9be8"/>
+<text class="subtitle" x="16" y="43">2,911 rules defined: 429 measured against a parser (49 languages), 25 planted test (SOP-004), 987 blind set (SOP-003), 210 decoy test only (SOP-002), 1,260 untested or first-pass.</text>
+<rect x="16.0" y="56" width="369.9" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
 <text class="legend" x="30" y="88">429 measured against a parser</text>
-<rect x="386.8" y="56" width="21.6" height="16" fill="#8fd694"/>
+<rect x="385.9" y="56" width="21.6" height="16" fill="#8fd694"/>
 <rect x="200" y="80" width="9" height="9" fill="#8fd694"/>
 <text class="legend" x="214" y="88">25 planted-construct test (SOP-004)</text>
-<rect x="408.4" y="56" width="853.1" height="16" fill="#b9a3e3"/>
+<rect x="407.5" y="56" width="851.0" height="16" fill="#b9a3e3"/>
 <rect x="418" y="80" width="9" height="9" fill="#b9a3e3"/>
 <text class="legend" x="432" y="88">987 blind set (SOP-003)</text>
-<rect x="1261.5" y="56" width="181.5" height="16" fill="#8b949e"/>
+<rect x="1258.5" y="56" width="181.1" height="16" fill="#8b949e"/>
 <rect x="568" y="80" width="9" height="9" fill="#8b949e"/>
 <text class="legend" x="582" y="88">210 spec-grade decoy test only (SOP-002)</text>
-<rect x="1443.0" y="56" width="1083.0" height="16" fill="#30363d"/>
+<rect x="1439.6" y="56" width="1086.4" height="16" fill="#30363d"/>
 <rect x="814" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="828" y="88">1,253 not tested yet, or first-pass decoy only</text>
+<text class="legend" x="828" y="88">1,260 not tested yet, or first-pass decoy only</text>
 <text class="h" x="16" y="120">Score in %: blue = parser, light green = SOP-004 planted test, violet = SOP-003 blind set. Grey = SOP-002 decoy test, % of checks passed. Thin x / check = SOP-007 prediction, no test</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>

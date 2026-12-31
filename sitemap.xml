@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/01-01-project-overview/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/01-02-galaxyscope-cli-reference/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/01-03-the-blast-paradigm/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
@@ -37,10 +25,6 @@
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/02-01-pipeline-overview/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/02-02-optical-orchestration/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
@@ -57,15 +41,7 @@
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/02-06-security-lens/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/02-07-the-prism/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/02-08-the-detector/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
@@ -74,18 +50,6 @@
     </url>
     <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/02-11-spectral-audit/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/02-12-audit-recorder/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/02-13-gpu-recorder/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/02-14-llm-recorder/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
@@ -149,23 +113,11 @@
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/03-06-claim-6-keyword-fingerprinting/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/03-07-claim-7-doom-comparisons/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/03-08-claim-8-empirical-validation-of-ast-free-parsing/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/03-09-claim-9-universal-logic-extraction/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/03-10-claim-10-ast-vs-heuristic-parsing/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
@@ -301,15 +253,7 @@
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/05-20-equivalence-harness/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/06-01-gitgalaxy-config/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/06-02-language-standards/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
@@ -317,47 +261,7 @@
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/07-01-code-complexity/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/07-02-stars-size/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/07-03-stars-pulse-rate/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/07-04-stars-shape/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/07-05-satellite-unit/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/07-06-satellite-orbital-distance/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/07-07-number-of-satellites/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/07-08-relative-positioning/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/07-09-node-size/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/07-10-planetary-rings/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/07-11-sequence-affinity/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
@@ -366,10 +270,6 @@
     </url>
     <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/08-01-methodology/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/08-02-sub-equations/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
@@ -1249,27 +1149,11 @@
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cics-bms-map-to-java/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cics-commarea-to-java/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cobol-comp-3-to-java-bigdecimal/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cobol-equivalence-testing/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cobol-microservice-slicing/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cobol-redefines-to-java/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
@@ -1325,15 +1209,7 @@
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/ebcdic-code-page-in-java/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/enforce-import-policy-gate/</loc>
-         <lastmod>2026-12-31</lastmod>
-    </url>
-    <url>
-         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/generate-llm-architecture-briefs/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>

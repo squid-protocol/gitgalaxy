@@ -54417,7 +54417,7 @@
     "accounted": 69,
     "chosen": 119,
     "current": true,
-    "det_port": "raw 39% (45/116 caught; 119 of 322 mutants, seed 0); 2 of 71 survivors unaccounted, of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): e6421ebb5a (WS-INLEN PIC S9(4) BINARY: over-long RECEIVE of 10001 bytes (out-of-range field read))",
+    "det_port": "raw 39% (45/116 caught; 119 of 322 mutants, seed 0); 2 of 71 survivors unaccounted, of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): e6421ebb5a (WS-INLEN PIC S9(4) BINARY: over-long RECEIVE of 10001 bytes (out-of-range field read))",
     "killed": 45,
     "l5": false,
     "mutants": 322,
@@ -54428,7 +54428,7 @@
     "unaccounted": 2
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 39% (45/116 caught; 119 of 322 mutants, seed 0); 2 of 71 survivors unaccounted, of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, not equivalent): e6421ebb5a (WS-INLEN PIC S9(4) BINARY: over-long RECEIVE of 10001 bytes (out-of-range field read)))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 39% (45/116 caught; 119 of 322 mutants, seed 0); 2 of 71 survivors unaccounted, of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): e6421ebb5a (WS-INLEN PIC S9(4) BINARY: over-long RECEIVE of 10001 bytes (out-of-range field read)))"
    ],
    "options": {
     "assumed": 6,

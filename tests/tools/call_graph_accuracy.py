@@ -1521,10 +1521,10 @@ def _scheme_position(form: Any, fn: Any) -> str:
                 if binds or (outer or "").startswith("for"):
                     return "binder"
         x = p
-    # An argument of nanopass `%seq`, or code inside a syntax template, that no unquote or unsyntax evaluates.
+    # An argument of nanopass `%seq`, or code inside a syntax template, that no unquote or unsyntax evaluates. "syntax" is `#'` in older packs.
     x = form
     while x.id != fn.id and x.parent is not None and x.type not in ("unquote", "unquote_splicing", *_SCHEME_UNSYNTAX):
-        if _scheme_head(x.parent) == "%seq" or x.parent.type in ("syntax_quote", "quasisyntax"):
+        if _scheme_head(x.parent) == "%seq" or x.parent.type in ("syntax_quote", "syntax", "quasisyntax"):
             return "template"
         x = x.parent
     return "call"

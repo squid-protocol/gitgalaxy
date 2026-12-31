@@ -3025,9 +3025,9 @@ class Orchestrator:
             [(rel, str(self.root / self.disk_paths.get(rel, rel))) for rel in self.gate_manifests],
             ManifestParser(parent_logger=logger),
         )
-        # Manifests that hold an address with a written-out password, for --fail-on-secrets (#12621). Read as text, as
+        # Paths of the manifests that hold an address with a written-out password, for --fail-on-secrets (#12621). Read as text, as
         # `check secrets` does: the parser keeps only some of the places an address can stand.
-        self.manifests_with_password = []
+        self.leaky_manifests = []
         for rel in sorted(self.gate_manifests):
             try:
                 text = read_source(self.root / self.disk_paths.get(rel, rel)).text
@@ -3035,7 +3035,7 @@ class Orchestrator:
                 logger.warning(f"Could not read {rel} to look for a password in an address: {e}")
                 continue
             if has_url_password([text]):
-                self.manifests_with_password.append(rel)
+                self.leaky_manifests.append(rel)
 
         audits = {
             "api_mapper": run_api_audit(self.root),
@@ -3165,7 +3165,7 @@ class Orchestrator:
             from gitgalaxy.metrics.signal_processor import SignalProcessor
 
             if self.config.get("FAIL_ON_SECRETS"):
-                for rel in getattr(self, "manifests_with_password", ()):
+                for rel in getattr(self, "leaky_manifests", ()):
                     if path_allowlisted(rel, self.config.get("ALLOWLIST_PATHS", [])):
                         continue
                     logger.critical(f"BUILD FAILED: Password in a dependency address in {rel}")

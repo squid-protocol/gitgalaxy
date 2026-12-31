@@ -18,6 +18,7 @@ from gitgalaxy.core.aperture import ApertureFilter
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.security.long_lines import chunk_long_lines
 from gitgalaxy.security.mainframe_secrets import mainframe_secret_hits
+from gitgalaxy.security.redaction import redact_loose
 from gitgalaxy.security.secret_text import EXTRA_SECRETS, has_url_password
 from gitgalaxy.security.security_lens import SecurityLens
 from gitgalaxy.standards.config_resolver import path_allowlisted, resolve_config, vendor_included
@@ -126,7 +127,7 @@ def main():
             # 1. DENYLIST ENFORCEMENT (Wildcard Pattern Matching)
             is_forbidden = any(fnmatch.fnmatch(file, pattern) for pattern in denylist_patterns)
             if is_forbidden and not is_whitelisted:
-                print(f"[DENYLIST MATCH] Unauthorized file pattern detected: {rel_path_str}")
+                print(f"[DENYLIST MATCH] Unauthorized file pattern detected: {redact_loose(rel_path_str)}")
                 forbidden_blocked += 1
                 leaks_found += 1
                 continue  # Skip deep scanning
@@ -136,10 +137,10 @@ def main():
 
             if reason and "CRITICAL LEAK" in reason:
                 if is_whitelisted:
-                    print(f"[ALLOWLIST BYPASS] Known safe test key ignored: {rel_path_str}")
+                    print(f"[ALLOWLIST BYPASS] Known safe test key ignored: {redact_loose(rel_path_str)}")
                     leaks_allowed += 1
                 else:
-                    print(f"[PATH BREACH] Exposed Secret File: {rel_path_str}")
+                    print(f"[PATH BREACH] Exposed Secret File: {redact_loose(rel_path_str)}")
                     leaks_found += 1
                 continue
 
@@ -167,10 +168,10 @@ def main():
 
             if sec_results["counts"].get("hardcoded_secrets", 0) > 0 or extra_hits:
                 if is_whitelisted:
-                    print(f"[ALLOWLIST BYPASS] Known safe secret ignored in: {rel_path_str}")
+                    print(f"[ALLOWLIST BYPASS] Known safe secret ignored in: {redact_loose(rel_path_str)}")
                     leaks_allowed += 1
                 else:
-                    print(f"[CONTENT BREACH] Hardcoded Credential: {rel_path_str}")
+                    print(f"[CONTENT BREACH] Hardcoded Credential: {redact_loose(rel_path_str)}")
                     secret_hits = len(sec_results["snippets"].get("hardcoded_secrets", [])) + extra_hits
                     for _ in range(secret_hits):
                         # Never log any portion of a detected secret snippet.

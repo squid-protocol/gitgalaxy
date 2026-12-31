@@ -78,9 +78,11 @@
 /NIGHTLY.jcl	tests/core_engine
 /NOPARAS.cbl	tests/cobol_mainframe
 /P.cbl	tests/cobol_mainframe
+/P.jcl	tests/security_auditing
 /P1.cbl	tests/cobol_mainframe
 /P2.cbl	tests/cobol_mainframe
 /PARMS.cpy	tests/cobol_mainframe
+/PAY.cbl	tests/security_auditing
 /PGM*.cbl	tests/cobol_mainframe
 /PGM.cbl	tests/cobol_mainframe
 /PGM1.cbl	tests/cobol_mainframe
@@ -114,6 +116,7 @@
 /a	tests/cobol_mainframe
 /a.c	tests/core_engine,tests/tools/test_evolution_facts.py,tests/tools/test_evolution_scans.py
 /a.h	tests/tools/test_evolution_scans.py
+/a.js	tests/security_auditing
 /a.py	tests/core_engine,tests/security_auditing,tests/tools/test_graph_shape_coverage.py,tests/tools/test_graph_shapes.py
 /action.yml	tests/core_engine
 /api_v1	tests/security_auditing
@@ -126,6 +129,7 @@
 /asset.blob	tests/security_auditing
 /asset.png	tests/security_auditing
 /b.c	tests/core_engine
+/b.py	tests/security_auditing
 /bad.forbidden	tests/security_auditing
 /base.h	tests/core_engine
 /baseline.json	tests/cobol_mainframe,tests/tools/test_content_keyed_baseline.py
@@ -203,7 +207,7 @@
 /mock_keys	tests/security_auditing
 /muninn.yml	tests/tools/test_check_muninn_log.py
 /native.c	tests/core_engine
-/new.py	tests/core_engine
+/new.py	tests/core_engine,tests/security_auditing
 /openapi.json	tests/security_auditing
 /openapi.yaml	tests/security_auditing
 /ops.h	tests/tools/test_call_graph_resolution_gate.py

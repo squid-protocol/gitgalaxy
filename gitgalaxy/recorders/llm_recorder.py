@@ -1936,6 +1936,7 @@ class LLMRecorder:
         """Creates a relational database for advanced SQL-based AI analysis."""
         try:
             conn = sqlite3.connect(db_path)
+            conn.execute("PRAGMA secure_delete = ON;")  # a dropped table may hold a secret an older version stored
             cursor = conn.cursor()
 
             cursor.execute("DROP TABLE IF EXISTS meta")

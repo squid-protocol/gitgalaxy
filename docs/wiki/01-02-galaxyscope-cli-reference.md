@@ -140,6 +140,7 @@ The SBOM audit keeps a hash cache at `<target>/.gitgalaxy/dependency_cache.db` b
 | `GITGALAXY_HISTORY_NOW` | **No** | Epoch seconds to use as "today" for the one-year history window, for reproducible fixtures. |
 | `GITGALAXY_HISTORY_ASOF` | **No** | `1` measures history as of the checked-out commit: the one-year window ends at HEAD's commit time, the whole window is read every time (no time or coverage cut-off), and a file with no commit in the window is dated by its last commit. For scanning old commits, for example to predict later fixes from earlier history. `GITGALAXY_HISTORY_NOW`, if set, still sets the window's end. Config key: `CHRONOMETER_CONFIG.HISTORY_AS_OF_HEAD`. |
 | `GITGALAXY_PREFETCH` | **No** | Read-ahead over the source files: `on`, `off`, or `auto` (the default). |
+| `GITGALAXY_KEEP_SOURCE_LITERALS` | **No** | Internal. The COBOL translator sets it to `1` for its own scan, whose database must hold each literal as written. It turns off the replacement of passwords and keys in every output, so do not set it for a scan whose results you share. |
 | `GITGALAXY_ASSESS_OFFLINE` | **No** | Internal. Set by `gitgalaxy assess` for its scan workers; not for direct use. |
 
 The scan has no network client, so it needs no API key or offline switch: `--llm-only` and the guardrails run locally. `tests/tools/test_cli_contract.py` fails if the engine imports one.

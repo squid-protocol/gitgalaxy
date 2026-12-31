@@ -1,10 +1,22 @@
 # Changelog
 
+## v2.14.2 (2026-12-31)
+
+A security release: v2.14.1 and earlier could still write secrets from the scanned code into their reports, databases and scan log. Upgrade, then delete the reports and databases older versions made. The [release page](https://github.com/squid-protocol/gitgalaxy/releases/tag/v2.14.2) has the details, and [Known limits](https://gitgalaxy.io/docs/accuracy/known-limits/) lists what can still get through.
+
+- **Security: secrets are hidden in every output.** The scan now collects the secrets of each file and replaces them everywhere it writes: all reports, both databases, the log, and the `change`, `evolution`, `check apis` and `logs pii` output. More kinds of password, token and key are recognized, in more languages and settings formats. The same secret gets the same mark, such as `[REDACTED]#1`, so you can still see where it is reused.
+- **Security: a password with an unescaped `/` in an address now fails `scan --fail-on-secrets`.** Before, it was missed. A build that passed may now fail.
+- **Security: a database made by an older version gets a warning.** It may still hold secrets in the rows of earlier commits. Delete it and scan again.
+- **Changed: the COBOL translator refuses a database with hidden values.** A program needs its true literals, so `--galaxy-db` with such a database stops with a message. Let the translator make its own scan. Its output holds the program's literals, secrets included, and it warns when it finds any.
+- **Fixed: stopping a scan of a zip file removes the unpacked code** and ends its worker processes.
+- **Fixed: `logs pii` masks card numbers written in groups, American Express numbers, and numbers next to a letter outside the English alphabet.**
+- **Changed: scans use about 7% to 12% more processor time**, measured on 1,201 files.
+
 ## v2.14.1 (2026-12-31)
 
 A security release: v2.14.0 and earlier could copy the secrets they found into their own reports. Upgrade, then delete the reports and databases older versions made. Scanning again into the same folder does not clear old secrets from `_master.db`. Rescan before you compare with v2.14.0, because some counts moved. The [release page](https://github.com/squid-protocol/gitgalaxy/releases/tag/v2.14.1) has the details.
 
-- **Security: reports no longer contain the secrets they find.** A secret in a comment was copied into the architecture brief and both databases, and SARIF showed the text of every secret. They now say `[REDACTED]`, with the same file and line (#12620). SARIF results that were compared by message text will look new once.
+- **Security: some secrets no longer reach the reports.** (Corrected after release: this first said that none do. v2.14.2 has the fuller fix.) A secret in a comment was copied into the architecture brief and both databases, and SARIF showed the text of every secret. They now say `[REDACTED]`, with the same file and line (#12620). SARIF results that were compared by message text will look new once.
 - **Security: a password in a dependency address is caught and hidden.** An address such as `https://user:password@host` in a manifest now fails `scan --fail-on-secrets` and `check secrets`, and is hidden in the SBOM and the log. A user name alone or a variable does not count (#12621).
 - **Security: every hardcoded secret gets its own SARIF result.** A file used to show at most three. Other rules still show up to three different examples per file, and now say how many matches there are (#12623).
 - **Security: folders that were not read are named.** `check secrets` lists them and takes `--include-vendor`, and `_audit.json` lists them for a folder that is not a Git repository (#12622).

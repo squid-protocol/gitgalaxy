@@ -42,6 +42,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.source_text import decode_bytes
+from gitgalaxy.security.redaction import redact_loose
 from gitgalaxy.tools.sensors import evolution_extras, evolution_facts, evolution_scans, evolution_self_check
 
 SCHEMA_VERSION = 1
@@ -470,7 +471,7 @@ def load_releases(repo: Path, min_ct: int, max_ct: int, max_tags: int = 16) -> l
             chosen = chosen[::step][:max_tags]
     return [
         {
-            "tag": tag,
+            "tag": redact_loose(tag),
             "date": datetime.fromtimestamp(ts, UTC).strftime("%Y-%m-%d"),
             "quarter": qlabel(ts),
         }
@@ -491,7 +492,7 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
         separators=(",", ":"),
     ).encode("utf-8")
     key = hashlib.sha256(key_payload).hexdigest()[:16]
-    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     cache_file = cache_dir / f"diff_{name}_{key}.json.gz"
     if cache_file.exists():
         try:
@@ -810,7 +811,7 @@ def _build_git_core(
         {
             "date": datetime.fromtimestamp(commits[s]["ct"], UTC).strftime("%Y-%m-%d"),
             "functions": n,
-            "subject": commits[s]["subject"][:96],
+            "subject": redact_loose(commits[s]["subject"])[:96],
             "cited_as_cause": s in cited,
             "fixes_citing": int(citing.get(s, 0)),
         }

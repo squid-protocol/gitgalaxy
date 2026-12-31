@@ -47,10 +47,11 @@ public final class AccountExtract {
 
     private void extract(Account account) {
         AccountListing.lines(account).forEach(step::print);
-        write(snapshots, ExtractRecords.snapshot(account, debitFor(account)));
-        write(balanceTables, ExtractRecords.balanceTable(account));
-        String statusRow = ExtractRecords.statusRow(account);
-        String balanceRow = ExtractRecords.balanceRow(account);
+        ExtractRows extracted = ExtractRows.of(account, debitFor(account));
+        write(snapshots, ExtractRecords.format(extracted.snapshot()));
+        write(balanceTables, ExtractRecords.format(extracted.balances()));
+        String statusRow = ExtractRecords.format(extracted.statusRow());
+        String balanceRow = ExtractRecords.format(extracted.balanceRow());
         step.print("VBRC-REC1:" + statusRow);
         step.print("VBRC-REC2:" + balanceRow);
         write(rows, statusRow);

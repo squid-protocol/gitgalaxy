@@ -5,8 +5,9 @@ import com.gitgalaxy.modernized.batchjob.Money;
 import com.gitgalaxy.modernized.batchjob.Text;
 
 import java.math.BigDecimal;
+import java.util.stream.Collectors;
 
-/** The layouts of the extracts' records. */
+/** The extracts' rows as the records of their files. */
 public final class ExtractRecords {
 
     public static final int SNAPSHOT = 107;
@@ -21,31 +22,29 @@ public final class ExtractRecords {
     private ExtractRecords() {
     }
 
-    /** {@code debit} null: the column stays blank. */
-    static String snapshot(Account account, BigDecimal debit) {
+    static String format(ExtractRows.Snapshot row) {
+        Account account = row.account();
         return account.id() + account.activeStatus() + amount(account.balance()) + amount(account.creditLimit())
                 + amount(account.cashCreditLimit()) + account.openDate() + account.expirationDate()
                 + Text.fit(compact(account.reissueDate()), DATE) + amount(account.cycleCredit())
-                + (debit == null ? " ".repeat(PACKED_AMOUNT) : Money.packed(debit, PACKED_AMOUNT)) + account.group();
+                + (row.cycleDebit() == null ? " ".repeat(PACKED_AMOUNT) : packed(row.cycleDebit())) + account.group();
     }
 
-    /** Five pairs of a balance and a cycle debit; three are filled in, partly with fixed test values. */
-    static String balanceTable(Account account) {
-        return account.id() + pair(account.balance(), "1005.00") + pair(account.balance(), "1525.00")
-                + pair(new BigDecimal("-1025.00"), "-2500.00") + pair(BigDecimal.ZERO, "0") + pair(BigDecimal.ZERO, "0");
+    static String format(ExtractRows.Balances row) {
+        return row.id() + row.slots().stream().map(slot -> amount(slot.balance()) + packed(slot.cycleDebit()))
+                .collect(Collectors.joining());
     }
 
-    static String statusRow(Account account) {
-        return account.id() + account.activeStatus();
+    static String format(ExtractRows.StatusRow row) {
+        return row.id() + row.activeStatus();
     }
 
-    static String balanceRow(Account account) {
-        return account.id() + amount(account.balance()) + amount(account.creditLimit())
-                + account.reissueDate().substring(0, 4);
+    static String format(ExtractRows.BalanceRow row) {
+        return row.id() + amount(row.balance()) + amount(row.creditLimit()) + row.reissueYear();
     }
 
-    private static String pair(BigDecimal balance, String debit) {
-        return amount(balance) + Money.packed(new BigDecimal(debit), PACKED_AMOUNT);
+    private static String packed(BigDecimal amount) {
+        return Money.packed(amount, PACKED_AMOUNT);
     }
 
     private static String amount(BigDecimal amount) {

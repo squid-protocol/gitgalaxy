@@ -8,7 +8,7 @@ same equivalence cases as the rule-based port: 1,548 screen scenarios (each thro
 reads outside its table there. The reference side is GnuCOBOL with a CICS stub, not z/OS.
 
 The account update (COACTUPC) and the account extract (CBACT01C) were the first two, on 2026-12-12 and 2026-12-11, with their own
-plumbing. On the shared classes they went from 1,630 to 1,181 and from 353 to 135 code lines.
+plumbing. On the shared classes they went from 1,630 to 1,181 and from 353 to 157 code lines.
 
 ## Size
 
@@ -39,11 +39,11 @@ files; the shared classes add 1,456 lines for all screens and 405 for all batch 
 | [CBTRN03C](../../tests/java_targets/carddemo-trnrpt/README.md) | transaction report | 545 | 1,313 | 212 | 33 runs |
 | [CBSTM03A](../../tests/java_targets/carddemo-cbstm03a/README.md) | account statements (text and HTML) | 784 | 2,793 | 337 | 25 runs |
 | [CBSTM03B](../../tests/java_targets/carddemo-cbstm03b/README.md) | file access for the statements | 162 | 508 | 154 | 99 calls |
-| [CBACT01C](../../tests/java_targets/carddemo-readacct/README.md) | account extract | 358 | 799 | 135 | 17 runs |
+| [CBACT01C](../../tests/java_targets/carddemo-readacct/README.md) | account extract | 358 | 799 | 157 | 17 runs |
 | [CBACT02C](../../tests/java_targets/carddemo-readcard/README.md) | card listing | 129 | 307 | 21 | 8 runs |
 | [CBACT03C](../../tests/java_targets/carddemo-readxref/README.md) | card cross-reference listing | 130 | 297 | 21 | 8 runs |
 | [CBCUS01C](../../tests/java_targets/carddemo-readcust/README.md) | customer listing | 130 | 355 | 21 | 8 runs |
-| **total** | | **14,558** | **42,390** | **5,722** (+ 1,861 shared) | |
+| **total** | | **14,558** | **42,390** | **5,744** (+ 1,861 shared) | |
 
 - No target has a method over 60 lines or a field backed by raw bytes. (The score reports one in the card update: an enum
   that is called `Field`.)

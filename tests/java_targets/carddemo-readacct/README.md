@@ -11,12 +11,13 @@ reference side is GnuCOBOL, not z/OS.
 | file | role | runtime use |
 |---|---|---|
 | `accountextract/AccountExtract.java` | the run: what is written for each account, and when it stops | none |
-| `accountextract/ExtractRecords.java` | the layouts of the extracts' records | none |
+| `accountextract/ExtractRows.java` | what an account becomes in each extract, as typed rows | none |
+| `accountextract/ExtractRecords.java` | those rows as the records of their files | none |
 | `accountextract/AccountListing.java` | what the listing shows of an account | none |
 | `service/Cbact01cService.java` | the files and the entry points | through `batchjob` |
 
 The rest comes from the shared package, [`carddemo-batch`](../carddemo-batch/README.md). The first version of this target
-(2026-12-11) had its own file, record and listing classes: 353 code lines, now 135.
+(2026-12-11) had its own file, record and listing classes: 353 code lines, now 157.
 
 ## Prove it again
 

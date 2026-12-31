@@ -60,14 +60,16 @@ def _hs_backtick_ops(text: str) -> str:
     """#6454: a backtick operator (`a `catch` h e`, `x `M.elem` ys`) becomes plain operators before the literal shield,
     which would blank it to the same `""` as a string. #11127: between them its name stands applied to a `0`, since
     `a `go` b` calls `go`; the right operand still follows an operator."""
-    return _HS_BACKTICK_OP.sub(lambda m: f" + {m.group(0).strip('` \t')} 0 + ", text) if "`" in text else text
+    if "`" not in text:
+        return text
+    return _HS_BACKTICK_OP.sub(lambda m: " + " + m.group(0).strip("` \t") + " 0 + ", text)
 
 
 # #11127: a `do` statement that is one name runs that action (`act`, `r <- act`), so it gets a `0` argument to be
 # read as a head. The column of a block's first statement is its layout: only a line there starts a statement.
 _HS_DO_WORD = re.compile("(?<![" + ID_CONTINUE + "'.])m?do(?![" + ID_CONTINUE + "'])")
 _HS_DO_ACTION = re.compile(
-    "(?:[^\n=<>|\"]{0,80}?<-[ \t]{0,20})?(?:[" + CAPITAL + "][" + ID_CONTINUE + "']{0,100}\\.){0,4}"
+    '(?:[^\n=<>|"]{0,80}?<-[ \t]{0,20})?(?:[' + CAPITAL + "][" + ID_CONTINUE + "']{0,100}\\.){0,4}"
     "(?P<name>(?!_)[" + SMALL + "][" + ID_CONTINUE + "']{0,100})(?=[ \t\r]{0,200}$)"
 )
 

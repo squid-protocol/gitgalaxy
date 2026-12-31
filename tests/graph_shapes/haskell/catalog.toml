@@ -1459,7 +1459,6 @@ act = pure ()
 id = "CALL-HS-030"
 kind = "call"
 title = "a generator of a list comprehension (decoy: name)"
-shape = "call:do-action+in-do"
 status = "supported"
 expect = []
 [case.files]
@@ -1484,7 +1483,6 @@ act = pure ()
 id = "CALL-HS-031"
 kind = "call"
 title = "a backtick name in a string (decoy: string)"
-shape = "call:infix"
 status = "supported"
 expect = []
 [case.files]

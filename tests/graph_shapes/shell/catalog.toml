@@ -642,7 +642,6 @@ help() { echo ok; }
 id = "CALL-SH-034"
 kind = "call"
 title = "function name in a string that is no trap action (decoy: string)"
-shape = "call:trap-string+in-function"
 status = "supported"
 expect = []
 [case.files]
@@ -679,7 +678,6 @@ _comp() { echo ok; }
 id = "CALL-SH-036"
 kind = "call"
 title = "completion word list naming a function (decoy: string)"
-shape = "call:function-argument"
 status = "supported"
 expect = []
 [case.files]
@@ -695,7 +693,7 @@ help() { echo ok; }
 id = "CALL-SH-037"
 kind = "call"
 title = "namespaced function calling the command its name ends with"
-shape = "call:namespaced+in-function"
+shape = "call:name+in-function"
 status = "supported"
 expect = ["lib.sh:log::info -> lib.sh:info"]
 [case.files]

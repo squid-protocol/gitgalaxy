@@ -16,7 +16,7 @@ That makes the COMMAREA one of the hardest parts of a CICS-to-Java migration:
 
 ## A CardDemo example
 
-Most CardDemo screens share one 160-byte COMMAREA, `CARDDEMO-COMMAREA` in [`app/cpy/COCOM01Y.cpy`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cpy/COCOM01Y.cpy) (commit 59cc6c2). The sign-on program [`app/cbl/COSGN00C.cbl`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/COSGN00C.cbl) declares the incoming block as a variable-length table and tests its length:
+CardDemo is a sample credit card application published by AWS. Most of its screens share one 160-byte COMMAREA, `CARDDEMO-COMMAREA` in [`app/cpy/COCOM01Y.cpy`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cpy/COCOM01Y.cpy) (commit 59cc6c2). The sign-on program [`app/cbl/COSGN00C.cbl`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/COSGN00C.cbl) declares the incoming block as a variable-length table and tests its length:
 
 ```cobol
 LINKAGE SECTION.
@@ -51,7 +51,7 @@ python -m gitgalaxy.tools.cobol_to_java.port_runner run carddemo_gitgalaxy_java_
 
 ## What the output looks like
 
-**A DTO generated from the copybook, with its readers cited.** Step 2 writes `dto/contract/CarddemoCommarea.java`. Its header lists which bytes each program reads and the line it reads them at, so a disagreement between programs shows up in review:
+**A data transfer object (DTO) generated from the copybook, with its readers cited.** Step 2 writes `dto/contract/CarddemoCommarea.java`. Its header lists which bytes each program reads and the line it reads them at, so a disagreement between programs shows up in review:
 
 ```java
 /**
@@ -95,7 +95,7 @@ The port also gets entry points a Spring service can call: `handleTransaction(St
 
 ## Evidence level
 
-GitGalaxy reports evidence levels, not "proven". The oracle is GnuCOBOL plus GitGalaxy's CICS model and IBM's documentation, not a real CICS region. For a CICS case the harness compares every task event in order, including each `RETURN` or `XCTL` with its COMMAREA and each `LINK` with the COMMAREA it returns. From the generated [CardDemo evidence report](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md) (main at `0cd2d311e`, 2026-12-16):
+GitGalaxy reports evidence levels, not "proven". The reference we compare with (the oracle) is GnuCOBOL plus GitGalaxy's CICS model and IBM's documentation, not a real CICS region. For a CICS case the harness compares every task event in order, including each `RETURN` or `XCTL` with its COMMAREA and each `LINK` with the COMMAREA it returns. From the generated [CardDemo evidence report](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md) (main at `0cd2d311e`, 2026-12-16):
 
 | Program | Level | Scenarios | Paragraphs | Branches (net) | Mutation testing |
 |---|---|---|---|---|---|

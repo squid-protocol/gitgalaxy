@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a change could affect | GitGalaxy docs</title>
+<meta name="description" content="List the known callers of a function, and the files that the rest of the code relies on most.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/use-gitgalaxy/before-a-change/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="What a change could affect | GitGalaxy docs">
+<meta property="og:description" content="List the known callers of a function, and the files that the rest of the code relies on most.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/use-gitgalaxy/before-a-change/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/use-gitgalaxy/">Using GitGalaxy</a></nav>
+<article>
+<h1>What a change could affect</h1>
+<p class="lede">List the known callers of a function, and the files that the rest of the code relies on most.</p>
+<p>Before you change a function, you want to know what calls it. Two commands answer that from a finished scan. These examples use hiredis, a small C library.</p>
+<p>First, scan the repository and keep the database:</p>
+<pre><code class="language-bash">gitgalaxy scan hiredis --db-only --output reports/
+</code></pre>
+<h2 id="who-calls-this-function">Who calls this function?</h2>
+<pre><code class="language-bash">gitgalaxy calls reports/hiredis_galaxy_master.db redisReconnect
+</code></pre>
+<p>The callers in the answer:</p>
+<pre><code class="language-text">1  test.c:272  do_reconnect  [import]
+2  test.c:1528  test_blocking_connection_timeouts  [file, through do_reconnect]
+</code></pre>
+<p><code>do_reconnect</code> calls the function directly. <code>test_blocking_connection_timeouts</code> calls <code>do_reconnect</code>, so a change could reach it too. The rest of the output lists what <code>redisReconnect</code> itself calls.</p>
+<p>The word in brackets says how the scan made the link. <code>import</code> means the caller includes the file that declares the function, directly or through another header.</p>
+<p>If several files define a function with that name, add <code>--file</code> with the path of the one you mean.</p>
+<h2 id="which-files-matter-most">Which files matter most?</h2>
+<pre><code class="language-bash">gitgalaxy reach reports/hiredis_galaxy_master.db --top 3
+</code></pre>
+<pre><code class="language-text">Files the most other files call into:
+  async.c              27 caller files    68 caller functions    96 one hop out
+  hiredis.c             7 caller files    64 caller functions   116 one hop out
+  sockcompat.c          6 caller files    23 caller functions    67 one hop out
+</code></pre>
+<p>A change to <code>async.c</code> needs the most care, because 27 other files call into it.</p>
+<h2 id="an-empty-list-is-not-proof">An empty list is not proof</h2>
+<p>Both commands show known callers only. The scan misses calls made through a function pointer, and calls it could not match to one function. If the list is empty, search for the name before you delete the function. <a href="/docs/accuracy/compared-with-compilers/">Compared with compilers and parsers</a> shows how much is missed in each language.</p>
+<p class="all-posts">Next: <a href="/docs/use-gitgalaxy/the-3d-view/">Reading the 3D view</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

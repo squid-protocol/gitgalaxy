@@ -243,12 +243,34 @@ SORTTEST (`samples/jcl`) keeps, from the newest TRANSACT backup, what was proces
 2022-06-02. COTRN02C's transaction is now given that date, still inside TRANREPT's window, and REPRTEST's backup carries it: the
 job writes that one record of 316, on both sides. The cycle is 25 steps and 32 hand-overs, all equal, and SORTTEST is at S5.
 
+## The full business day (2026-12-31)
+
+`tests/equivalence/jobs/carddemo-job-s4-business-day.json` is the first-day cycle carried on to the statement run, the statement as
+a PDF, and the FTP job. All 31 steps are equal and the all-Java chain has 40 hand-overs, no record's bytes differing.
+
+| Step added | Result |
+|---|---|
+| CREASTMT-PADDED (DELDEF01, STEP010 padded, STEP020, CBSTM03A) | equal: 316 records sorted; STMTFILE 1,266 and HTMLFILE 6,676 records |
+| TXT2PDF1 | equal: 16 pages, 1,266 lines in place, read by our reader, pdftotext and Ghostscript |
+| FTPJCLS | equal: the one file on the test server, byte for byte |
+
+Account 24's statement holds the ZIP COACTUPC confirmed, the night's interest and the purchase COTRN02C added.
+
+**It is not CardDemo as shipped, and it adds nothing to the S4 or S5 count.**
+
+- IBM ends the shipped CREASTMT at STEP010 (ICE043A), so it never writes a statement. The day runs our padded variant of that step.
+  The step says so (`authored`), and `s4_cycle_proofs.py` credits no job at or after an authored step, not even as assumed.
+- The PDF is our own writer's, not the TXT2PDF exec's (register X88).
+- FTPJCLS sends the made-up file its JCL names, not the statement (register X89).
+
+So the case reads NOT proven with every step equal, and `equivalence.py run` exits 1.
+
 ## Operating jobs of CardDemo that are in no cycle
 
 | Job | Why |
 |---|---|
-| CREASTMT | IBM ends it (ICE043A); where a cycle goes on from there is not settled |
-| TXT2PDF1 | prints CREASTMT's statement file, so it waits for it; S3 (assumed) |
+| CREASTMT | IBM ends it (ICE043A) before it writes anything; the business day above runs a padded variant, which credits nothing |
+| TXT2PDF1 | prints CREASTMT's statement file, which the shipped job never writes; S3 (assumed) |
 | READXREF, TRANCATG, DEFGDGD, ESDSRRDS | no online task writes what they read or reads what they write |
 | TRANFILE | its one record is binary zeros: a task would compute on invalid digits |
 | INTRDRJ1, INTRDRJ2, FTPJCLS | they move a test file CardDemo does not ship; no task touches it |
@@ -258,5 +280,4 @@ job writes that one record of 316, on both sides. The cycle is 25 steps and 32 h
 
 - Take a typed field from an earlier step's records instead of a written id.
 - The job case states the order of jobs and tasks; no schedule is read.
-- CREASTMT over the combined TRANSACT, once its stop is settled.
 - S5 is as wide as S4 now, so more jobs at S5 means more jobs in a cycle: `$PY tests/tools/s_ladder.py next` lists what is open.

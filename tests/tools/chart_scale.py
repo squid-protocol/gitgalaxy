@@ -52,14 +52,14 @@ LADDER = ("#6b6a64", "#c98500", "#d55181", "#9085e9", "#199e70", "#2f5e9e", "#8f
 INK, SOFT = "#f0efec", "#c3c2b7"
 
 
-def _text(x: float, y: float, size: float, body: str, color: str = INK, bold: bool = False) -> str:
+def text(x: float, y: float, size: float, body: str, color: str = INK, bold: bool = False) -> str:
     weight = ' font-weight="700"' if bold else ""
     return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size:.1f}" fill="{color}"{weight}>{escape(body)}</text>'
 
 
 def _wrapped(x: float, y: float, size: float, body: str, width: float) -> tuple[list[str], float]:
     lines = textwrap.wrap(body, max(int(width / (size * 0.54)), 10))
-    return [_text(x, y + i * size * 1.3, size, t, SOFT) for i, t in enumerate(lines)], y + len(lines) * size * 1.3
+    return [text(x, y + i * size * 1.3, size, t, SOFT) for i, t in enumerate(lines)], y + len(lines) * size * 1.3
 
 
 def counted_bar(
@@ -80,8 +80,8 @@ def counted_bar(
         out.append(
             f'<rect x="{lx:.1f}" y="{ty - 10 * k:.1f}" width="{12 * k:.1f}" height="{24 * k:.1f}" rx="2" fill="{color}" stroke="{NO_SCORE}" stroke-width="0.5"/>'
         )
-        out.append(_text(lx + 18 * k, ty, 14 * k, f"{n:,}", bold=True))
-        out.append(_text(lx + 18 * k, ty + 13 * k, 10.5 * k, label, SOFT))
+        out.append(text(lx + 18 * k, ty, 14 * k, f"{n:,}", bold=True))
+        out.append(text(lx + 18 * k, ty + 13 * k, 10.5 * k, label, SOFT))
     return out, ty + 18 * k
 
 
@@ -95,8 +95,8 @@ def columns(
         if mark.startswith("<"):
             out.append(f'<g transform="translate({cx:.1f} {y - 10 * k:.1f}) scale({k:g})">{mark}</g>')
         else:
-            out.append(_text(cx, y, 13 * k, mark))
-        out.append(_text(cx + 18 * k, y, 11 * k, heading, bold=True))
+            out.append(text(cx, y, 13 * k, mark))
+        out.append(text(cx + 18 * k, y, 11 * k, heading, bold=True))
         lines, end = _wrapped(cx + 18 * k, y + 14 * k, 10 * k, body, col - 30 * k)
         out += lines
         bottom = max(bottom, end)

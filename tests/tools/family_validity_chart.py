@@ -511,9 +511,9 @@ def render_summary_svg(
     table_w = sum(w + cgap for w in colw)
     width = max(gx + table_w + 16, 880)  # about the width GitHub shows a README image at: the text must stay readable
     p: list[str] = []
-    p.append(chart_scale._text(left, 36, 28, "Keyword families: how much is checked, and how well", bold=True))
+    p.append(chart_scale.text(left, 36, 28, "Keyword families: how much is checked, and how well", bold=True))
     p.append(
-        chart_scale._text(
+        chart_scale.text(
             left,
             64,
             18,
@@ -653,7 +653,7 @@ def _key(
     p += drawn
     y += 24 * k
     p.append(
-        chart_scale._text(
+        chart_scale.text(
             x, y, 11.5 * k, "The symbol in a cell is the test it had. These are different tests, not levels.", bold=True
         )
     )

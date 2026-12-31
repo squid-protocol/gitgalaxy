@@ -26,9 +26,10 @@ summary kept here.
    validation in one "How we validated it" section, with detail and caveats in collapsible
    sections on the README. The translator comes after the scanner. Never add a second
    evidence section.
-4. Run the seven-rule self-check from the doc against your actual diff before considering the
+4. Adding or changing a chart: follow the `chart-style` skill (color is the score, bars run worst to best).
+5. Run the seven-rule self-check from the doc against your actual diff before considering the
    edit done — not a vibe check, line by line.
-5. If the edit unlocks a roadmap item (e.g. a comparison script landed, a case study got
+6. If the edit unlocks a roadmap item (e.g. a comparison script landed, a case study got
    written), move that row from "Gated" to "Shipped" in `readme_evidence_roadmap.md` in the
    same PR, and add the claim to README.md itself.
 

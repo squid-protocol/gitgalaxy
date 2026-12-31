@@ -21,7 +21,8 @@ than one given a wrong caller.
 * C++: the right side of a `=` declaration at file or `namespace` / `extern "C"` scope (#11127). Not read: a class
   body (a default member initialiser), a brace or paren initialiser with no `=` (`Motor m(f());` reads like a
   prototype), a default argument, a `template` / `using` / `typedef` declaration, and an initialiser that writes a
-  lambda (its body does not run here).
+  lambda (its body does not run here). Nothing is read from a file whose braces do not pair
+  once the directives are gone (`#if` branches that each open a block): a function body could read as file scope.
 
 A call inside a type (`[u8; size()]`) is not read. `safe` is the literal-shielded copy of `text`, index for index;
 newlines are kept. Tcl and Scheme are read by
@@ -59,6 +60,7 @@ _RUST_NESTED_ITEM = re.compile(r"\b(?:fn|struct|enum|impl|trait|mod|union)\b")
 _RUST_VISIBILITY = re.compile(r"(?:\bpub[ \t]{0,8}\([^()]{0,200}\)|\b(?:pub|default))$")
 
 
+_BRACE = re.compile(r"[{}]")
 _CPP_STOP = re.compile(r"[;{}()\[\]=]")
 _CPP_SCOPE = re.compile(
     r"(?:\bnamespace\b[" + ID_CONTINUE + r": \t\r\n]{0,200}|\bextern[ \t\r\n]{0,16}\"[^\"\n]{0,8}\"[ \t\r\n]{0,16})$"
@@ -80,8 +82,19 @@ def _cpp_value_end(safe: str, start: int) -> int:
     return i
 
 
+def _braces_pair(safe: str) -> bool:
+    depth = 0
+    for m in _BRACE.finditer(safe):
+        depth += 1 if m.group(0) == "{" else -1
+        if depth < 0:
+            return False
+    return depth == 0
+
+
 def _cpp_spans(safe: str) -> list[tuple[int, int]]:
     safe = _blank(safe, _directive_spans(safe))
+    if not _braces_pair(safe):
+        return []  # `#if` branches that each open or close a block: no scope can be trusted (C8)
     spans: list[tuple[int, int]] = []
     begin = pos = 0
     unrun = (-1, False)  # one answer per statement: a long template header is searched once

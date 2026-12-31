@@ -6,9 +6,11 @@ from pathlib import Path
 import pytest
 
 from gitgalaxy.core.decl_module_text import module_text
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from _timing import assert_scales_linearly  # noqa: E402
+from _timing import assert_scales_linearly
 
 
 def kept(source: str) -> str:
@@ -55,6 +57,23 @@ def test_an_initialiser_is_kept(source, expected):
 )
 def test_what_runs_nothing_at_file_scope_is_blanked(source):
     assert "(" not in kept(source)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "void f() {\n#if A\n}\n#else\n}\n#endif\nint t = g();\n",
+        "void f() {\n#if A\n  if (a) {\n#else\n  if (b) {\n#endif\n  }\n}\nint t = g();\n",
+    ],
+)
+def test_unpaired_braces_read_nothing(source):
+    assert kept(source) == ""
+
+
+def test_a_body_the_slicer_cut_short_is_not_file_scope():
+    source = "int t = start();\nvoid setup() {\n#ifdef A\n  x = one();\n#endif\n  bool b = two();\n}\n"
+    units = StructuralExtractor("cpp", LANGUAGE_DEFINITIONS).splice(source, "")["functions"]
+    assert [u["calls_out_to"] for u in units if u["name"] == "__global_context__"] == [["start"]]
 
 
 def test_line_numbers_are_kept():

@@ -200,6 +200,7 @@
 /mid.h	tests/core_engine
 /missing.json	tests/security_auditing
 /mock_keys	tests/security_auditing
+/muninn.yml	tests/tools/test_check_muninn_log.py
 /native.c	tests/core_engine
 /new.py	tests/core_engine
 /openapi.json	tests/security_auditing
@@ -280,6 +281,7 @@ AUTHORS.md	tests/extraction
 B.md	tests/core_engine
 BROKEN_LINK.md	tests/core_engine
 C18.md	tests/cobol_mainframe
+CHANGELOG.md	tests/tools/golden_group.py,tests/tools/test_golden_group.py
 CONTRIBUTING.md	gitgalaxy,tests/tools/test_cli_contract.py,tests/tools/test_python_floor_targets.py,tests/tools/test_readme_hand_counts.py,tests/tools/update_golden_master.py
 DESIGN.md	gitgalaxy
 EUROBAT_port_ticket.md	tests/cobol_mainframe

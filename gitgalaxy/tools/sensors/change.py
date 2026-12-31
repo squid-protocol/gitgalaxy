@@ -29,6 +29,7 @@ import sys
 from pathlib import Path
 
 from gitgalaxy.core.source_text import decode_bytes
+from gitgalaxy.security.redaction import redact_tree
 from gitgalaxy.tools.sensors import libsurface, reach
 
 MIN_REPEAT = 5  # a swap seen this often in one change is reported as a repeated rename
@@ -422,7 +423,7 @@ def run(args: argparse.Namespace) -> int:
     try:
         rev = _git(args.repo, "rev-parse", args.rev).strip()
         base = _git(args.repo, "rev-parse", args.base or f"{rev}^").strip()
-        res = build_report(args.repo, rev, base, args.scan_db, args.base_db)
+        res = redact_tree(build_report(args.repo, rev, base, args.scan_db, args.base_db))
     except (RuntimeError, OSError) as exc:
         print(f"gitgalaxy change: {exc}", file=sys.stderr)
         return 2

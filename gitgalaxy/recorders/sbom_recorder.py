@@ -28,7 +28,7 @@ from gitgalaxy.security.manifest_parser import (
 )
 
 # Import exclusively from the GitGalaxy Hub
-from gitgalaxy.security.secret_text import redact_secrets
+from gitgalaxy.security.redaction import Redactor, redact_loose
 from gitgalaxy.security.security_lens import SecurityLens
 from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_lens import LanguageDetector
@@ -66,6 +66,7 @@ class SbomRecorder:
         session_meta: dict[str, Any],
         output_path: str,
         manifest_paths: list[str] | None = None,
+        redactor: Redactor | None = None,
     ) -> None:
         target_path = Path(session_meta.get("target_directory", "")).resolve()
 
@@ -122,7 +123,7 @@ class SbomRecorder:
             for raw_name, raw_version in packages.items():
                 pkg_path = slicer.locate_physical_package(base_dir, raw_name, ecosystem, repo_root=target_path)
                 # A dependency can be an address with a password in it (#12621).
-                pkg_name, pkg_version = redact_secrets(raw_name), redact_secrets(str(raw_version))
+                pkg_name, pkg_version = redact_loose(raw_name), redact_loose(str(raw_version))
 
                 coverage = "0/0 files (package not on disk)"
                 if not pkg_path:
@@ -187,6 +188,9 @@ class SbomRecorder:
 
         if self.dependency_cache is not None:
             self.dependency_cache.commit()
+
+        if redactor is not None:
+            redactor.walk(bom)
 
         # Output the sealed manifest
         try:

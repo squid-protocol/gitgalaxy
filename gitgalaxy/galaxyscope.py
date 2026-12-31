@@ -86,7 +86,7 @@ from gitgalaxy.core.temporal_verbs import (
     map_job_flow_to_temporal_verbs,
 )
 from gitgalaxy.core.time_blindness import attach_time_blindness
-from gitgalaxy.core.unicode_paths import nfc
+from gitgalaxy.core.unicode_paths import nfc, on_disk
 from gitgalaxy.core.wait_sites import extract_wait_sites
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
@@ -104,6 +104,7 @@ from gitgalaxy.security.ai_appsec_sensor import AIAppSecSensor
 from gitgalaxy.security.dev_agent_firewall import DevAgentFirewall
 from gitgalaxy.security.pipeline_pins import KEY as UNPINNED_INSTALL
 from gitgalaxy.security.pipeline_pins import scan_pipeline
+from gitgalaxy.security.redaction import KEEP_SOURCE_LITERALS, Redactor, find_secrets, guard_logs, redact_loose
 from gitgalaxy.security.secret_text import has_url_password
 from gitgalaxy.security.security_auditor import SecurityAuditor
 from gitgalaxy.security.security_lens import SecurityLens, detect_disguised_executable
@@ -363,6 +364,7 @@ def _init_worker(
 
         install_offline_guard()
     logging.getLogger().setLevel(log_level)
+    guard_logs()
     worker_logger = logging.getLogger("GalaxyScope.Worker")
 
     root = Path(root_str)
@@ -2748,6 +2750,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             # #12650: wait sites -> wait_site_data.
             "wait_sites": wait_sites,
             "popularity_hits": popularity_hits,
+            # in memory only: `_redact_outputs` takes it out before anything is written
+            "secret_values": find_secrets(cast(str, content_buffer), lang_id),
             "regex_telemetry": (logic_data.pop("regex_telemetry", {}) if is_profiling else {}),
         }
 
@@ -3501,6 +3505,8 @@ class Orchestrator:
             # Pass the array into the function, and merge the results directly
             summary["unparsable_files"].update(self._summarize_anomalies(total_unparsable))
 
+            redactor = self._redact_outputs(repository_graph, total_unparsable, summary, session_meta, report)
+
             # --- PURE OUTPUT ROUTER ---
             # Respect the exact path provided, just ensure the parent folder exists
             out_path = Path(output_file).resolve()
@@ -3650,6 +3656,7 @@ class Orchestrator:
                         session_meta=session_meta,
                         output_path=sbom_output,
                         manifest_paths=manifest_paths,
+                        redactor=redactor,
                     )
                 except Exception as e:
                     logger.error(
@@ -5355,6 +5362,7 @@ class Orchestrator:
             logger.info(f"ARCHIVE_DETECTED: Unpacking {input_path.name} to temporary lead shielding.")
             try:
                 self.temp_dir = tempfile.mkdtemp(prefix="refraction_")
+                self._clean_up_when_stopped()
                 with zipfile.ZipFile(input_path, "r") as zip_ref:
                     # DEVIOUS SHIELD: Zip Bomb Protection (Max 5GB expansion)
                     MAX_SAFE_BYTES = 5 * 1024 * 1024 * 1024
@@ -5372,6 +5380,26 @@ class Orchestrator:
                 raise InaccessibleArtifactError(f"Extraction failure: {e}") from e
 
         return input_path.resolve(strict=True)
+
+    def _clean_up_when_stopped(self) -> None:
+        """Remove the unpacked archive when the scan is told to stop (SIGTERM), which skips every `finally`."""
+        import multiprocessing
+        import signal
+        import threading
+
+        if threading.current_thread() is not threading.main_thread():
+            return  # only the main thread may set a handler
+        owner, previous = os.getpid(), signal.getsignal(signal.SIGTERM)
+
+        def stop(signum, _frame):
+            if os.getpid() == owner:  # a forked worker inherits the handler, and must not delete what others read
+                for worker in multiprocessing.active_children():  # they would wait for ever for a parent that is gone
+                    worker.terminate()
+                self.cleanup()
+            signal.signal(signum, previous if callable(previous) else signal.SIG_DFL)
+            os.kill(os.getpid(), signum)
+
+        signal.signal(signal.SIGTERM, stop)
 
     def cleanup(self):
         """
@@ -5590,7 +5618,40 @@ class Orchestrator:
         except (subprocess.CalledProcessError, FileNotFoundError):
             return {"status": "Not a Git repository (or Git not installed)"}
 
+        audit["remote_url"] = redact_loose(audit["remote_url"])  # a CI clone keeps its token in the address
         return audit
+
+    def _redact_outputs(self, repository_graph: list[dict[str, Any]] | None, *records: Any) -> Redactor:
+        """Take every recognized secret out of what the recorders are about to write.
+
+        It runs once, after every import, call and program name is resolved on the true text, and before the first
+        recorder. `KEEP_SOURCE_LITERALS` is the COBOL translator's own private scan, which needs the program's text.
+        """
+        redactor = Redactor()
+        files = repository_graph or []
+        keep = os.environ.get(KEEP_SOURCE_LITERALS) == "1"
+        for file_data in files:
+            found = file_data.get("secret_values")
+            if found is None and not keep:  # an unchanged file of a delta scan: its rows may predate redaction
+                try:
+                    path = on_disk(self.root, file_data.get("path", ""))
+                    declared = resolve_declared_encoding(file_data["path"], self.config.get("SOURCE_ENCODING"))
+                    text = read_source(str(path), declared=declared).text
+                    found = file_data["secret_values"] = find_secrets(text, file_data.get("lang_id"))
+                except (OSError, KeyError, ValueError):
+                    found = None
+            redactor.learn(found)
+            redactor.learn(find_secrets(file_data.get("path", ""), ""))
+        for excluded in (r for record in records if isinstance(record, list) for r in record if isinstance(r, dict)):
+            redactor.learn(find_secrets(str(excluded.get("path", "")), ""))  # a name can hold a token too
+        if keep:
+            for file_data in files:
+                file_data.pop("secret_values", None)
+            return redactor
+        own = (self.network_sensor.dependency_edges, self.call_sites, self.invocation_edges, self.transactions)
+        for record in (files, *records, *own, self.wrappers, self.fcall_sites, self.fcall_stats, self.skipped_folders):
+            redactor.walk(record)
+        return redactor
 
     def execute_incremental_scan(
         self,
@@ -5749,6 +5810,7 @@ class Orchestrator:
                 "zero_dependency_mode": any(missing_dependencies().values()),
             }
 
+            self._redact_outputs(repository_graph, total_unparsable, summary, session_meta)
             self.db_recorder.record_mission(
                 parsed_files=repository_graph,
                 unparsable_files=total_unparsable,
@@ -6056,6 +6118,7 @@ def main():
     )
 
     logging.getLogger().setLevel(log_level)
+    guard_logs()
 
     try:
         # ---------------------------------------------------------

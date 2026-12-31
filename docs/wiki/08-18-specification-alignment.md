@@ -6,7 +6,7 @@ description: "Measures the gap between executable logic entities (classes and fu
 > **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor.py)
 
 ## Engineering Summary
-Measures the gap between executable logic entities (classes and functions) and formal architectural specifications, design documents, or RFC references. Higher spec exposure hits lead to lower risk scores; conversely, modules with numerous functions/classes lacking specification references produce high risk exposure scores ("untraced logic"). This subsystem evaluates the input signals to calculate a formalized risk score. In GitGalaxy, this subsystem is known as the Specification Alignment Exposure metric.
+Measures the gap between executable logic entities (classes and functions) and formal architectural specifications, design documents, or RFC references. Higher spec exposure hits lead to lower scores; conversely, modules with numerous functions/classes lacking specification references produce high scores ("untraced logic"). This subsystem evaluates the input signals to calculate a formalized risk score. In GitGalaxy, this subsystem is known as the Specification Alignment Exposure metric.
 
 ## Purpose
 The metric calculates a density-based risk score (0-100) to flag files containing high-risk logic patterns and architectural deviations.
@@ -24,7 +24,7 @@ The analysis engine tallies code structural entities against specification annot
 | `spec_exposure` | Specification Hits | Traceability Counter | Count of explicit specification annotations, RFC links, or design doc references. |
 | `mp` | Path Modifier | Multiplier | Context modifier adjusting final exposure risk. |
 
-The calculation evaluates the ratio of specification hits to total code entities and inverts it to yield risk exposure:
+The calculation evaluates the ratio of specification hits to total code entities and inverts it to yield the score:
 
 ### 1. Code Entity Tally
 Sum total structural entities (functions + classes), enforcing a floor of 1:
@@ -36,7 +36,7 @@ Divide specification hits by total entities, clamped at a maximum ratio of 1.0:
 
 $$\text{Ratio} = \min\left( \frac{\text{spec\_exposure}}{\text{Entities}}, 1.0 \right)$$
 
-### 3. Inverse Risk Exposure Mapping
+### 3. Inverse Mapping
 Invert the traceability ratio so that 100% specification alignment yields 0 risk, modified by $Mp$:
 
 $$\text{Exposure} = \min((1.0 - \text{Ratio}) \times 100.0 \times Mp, 100.0)$$

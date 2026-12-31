@@ -1705,6 +1705,8 @@ def _call_qualifier(
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
             root = "::" if segments else ""
             break
+        if root_scope and sep == "." and k > 1 and text[k - 1] == "&" and text[k - 2] not in " \t\r\n(,":
+            k -= 1  # #11127: ruby's and crystal's `a&.f` is `a`'s, as `a.f`
         if sep == "." and text.startswith("...", k - 2):
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
             # member access: there is no receiver before it, so the walk ends here.
@@ -5003,6 +5005,36 @@ _NON_NEWLINE = re.compile(r"[^\n]")
 _BLANK_LINE_RUNS_RE = re.compile(r"\n(?:[ \t]*+\n){2,}")
 # `HANDSHAKE_LOOKAHEAD_LIMIT`: a scope with no close in reach is cut here.
 _BODY_CUT_SPAN = 50000
+
+# A `define_method(name) do` block with a computed name, which no slicer takes as a unit: its calls are not the class's.
+_RUBY_DEFINE_BODY = re.compile(r"\A(?:(?:private|protected|public)[ \t]+)?define(?:_singleton)?_method\b")
+
+
+def _ruby_module_text(text: str) -> str:
+    """`text` with each method body no slicer took blanked (C8: a call is dropped, never given a wrong caller).
+
+    A `do` / brace block ends at the first `end` or `}` at its head's indentation; an unclosed one blanks the rest.
+    One pass. (Every `def` is already a unit's span.)
+    """
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        body = lines[i].lstrip(" \t")
+        if not _RUBY_DEFINE_BODY.match(body):
+            i += 1
+            continue
+        j = i
+        if lines[i].rstrip().endswith(("do", "|", "{")):
+            indent = lines[i][: len(lines[i]) - len(body)]
+            closers = (indent + "end", indent + "}")
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith(closers):
+                j += 1
+        for k in range(i, min(j + 1, len(lines))):
+            lines[k] = ""
+        i = j + 1
+    return "\n".join(lines)
+
 
 # #10124: the JS/TS module unit (`StructuralExtractor._js_module_text`).
 _JS_MODULE_LANGS = ("javascript", "typescript")
@@ -9420,8 +9452,17 @@ class StructuralExtractor:
                     for line_no in set(threat_locations["api"])
                     if 0 < line_no <= len(code_lines)
                 )
+                # #12614: a plain word name matches exactly the `\w+` tokens equal to it, so one pass over the text
+                # answers all of them; one search per name took minutes on a 72k-line file. Other names keep the search.
+                api_words = set(_WORD_NAME_RE.findall(api_blob))
                 api_declared_orphans = sum(
-                    1 for name in orphan_names if re.search(_name_boundary_pattern(name), api_blob)
+                    1
+                    for name in orphan_names
+                    if (
+                        name in api_words
+                        if _WORD_NAME_RE.fullmatch(name)
+                        else re.search(_name_boundary_pattern(name), api_blob)
+                    )
                 )
 
             if orphan_count > 0:
@@ -11266,6 +11307,8 @@ class StructuralExtractor:
             if integration_mode == "mode_d":
                 mode_name = "Mode_D_Keywords"
                 sats, impact = self._slice_by_keywords(code, lang_id, rules, offset, spatial_map)
+                if lang_id == "ruby" and self.languages.get(lang_id, {}).get("module_level_unit"):
+                    self._add_ruby_module_calls(code, sats, rules, offset)
             elif integration_mode == "mode_e":
                 mode_name = "Mode_E_Terminator"
                 sats, impact = self._slice_by_terminator(code, lang_id, rules, offset, spatial_map)
@@ -15048,6 +15091,23 @@ class StructuralExtractor:
             sat["references_to"] = refs_to
             sat["references_qualifiers"] = ref_quals
 
+    def _add_ruby_module_calls(self, code: str, sats: list[FunctionNode], rules: dict[str, Any], offset: int) -> None:
+        """#11127: a `class` / `module` body runs at load, and Mode D's loose-code bucket holds only depth 0.
+
+        The module pass reads all code outside the units, a superset of that bucket, so its calls replace the
+        bucket's; with no bucket its calls-only unit is added.
+        """
+        bucket = next((s for s in sats if s["name"] == "__global_context__"), None)
+        module_sat = self._module_level_unit(code, [s for s in sats if s is not bucket], rules, offset)
+        if module_sat is None or not module_sat["calls_out_to"]:
+            return
+        if bucket is None:
+            sats.append(module_sat)
+            return
+        for key, value in module_sat.items():
+            if key.startswith("calls_out"):
+                bucket[key] = value  # type: ignore[literal-required]
+
     def _module_level_unit(
         self,
         code: str,
@@ -15076,6 +15136,8 @@ class StructuralExtractor:
             text = java_module_text(text, self._build_brace_safe_stream(text, self.primary_lang_id))
         elif self._call_lang() in PERL_MODULE_LANGS:
             text = perl_module_text(text)
+        elif self._call_lang() == "ruby":
+            text = _ruby_module_text(text)  # #11127
         elif self._call_lang() in PHP_MODULE_LANGS:
             text = php_module_text(text)
         elif self._call_lang() in C_MODULE_LANGS:

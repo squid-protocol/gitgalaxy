@@ -11,7 +11,7 @@ its verdict was `... | tee report.txt || status=$?`, which reads tee's exit code
 What it compares with tests/ci_time_baseline.json:
   * `jobs`: runner-minutes per run of each job kind (the parts of a matrix added up), the median of its latest runs.
     Nightly runs on main where the workflow has them: they do the same work every night. Otherwise the latest
-    pull-request runs in which the job did real work (over PR_MIN_WORK minutes).
+    pull-request runs (a workflow deleted from main is not measured, nor the nightlies of a removed schedule) in which the job did real work (over PR_MIN_WORK minutes).
   * `test_files`: seconds per test file in the latest nightly full suite (the `test-times-part-*` artifacts).
 
 A finding is a job over JOB_RATIO x its baseline and JOB_SLACK_MIN minutes more, a job not in the baseline that costs over
@@ -45,7 +45,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-BASELINE = Path(__file__).resolve().parents[1] / "ci_time_baseline.json"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+BASELINE = REPO_ROOT / "tests" / "ci_time_baseline.json"
+CRON = re.compile(r"(?m)^[ \t]*-[ \t]*cron:")
 SELF = "CI time watch"
 SUITE = "GitGalaxy Smoke Tests"
 
@@ -284,13 +286,34 @@ class GitHub:
         return out
 
 
+def declared(flow: dict[str, Any]) -> tuple[bool, bool]:
+    """(is the workflow still on main, does it still have a schedule), read from the checked-out file.
+
+    GitHub keeps a deleted workflow "active" and keeps the runs of a removed `schedule:` for days, so the watch would go
+    on reporting jobs main no longer runs (#12618). A workflow with no file (GitHub's own `dynamic/...`) is taken as both.
+    """
+    path = flow.get("path", "")
+    if not path.startswith(".github/workflows/"):
+        return True, True
+    file = REPO_ROOT / path
+    if not file.is_file():
+        return False, False
+    return True, bool(CRON.search(file.read_text(encoding="utf-8")))
+
+
 def measure(gh: GitHub) -> tuple[dict[str, Any], dict[str, tuple[int, str]]]:
     """(the measured times, job key -> (workflow id, the event it was measured on))."""
     now: dict[str, Any] = {"jobs": {}, "latest": {}, "test_files": {}, "suite_s": 0}
     source: dict[str, tuple[int, str]] = {}
-    flows = [w for w in gh.workflows() if w["name"] != SELF]
+    on_main = [(w, declared(w)) for w in gh.workflows() if w["name"] != SELF]
+    flows = [w for w, (there, _) in on_main if there]
+    scheduled = {w["id"] for w, (_, cron) in on_main if cron}
     with ThreadPoolExecutor(THREADS) as pool:
-        nightly = list(pool.map(lambda w: gh.runs(w["id"], "schedule", NIGHTLIES, WINDOW_DAYS), flows))
+        nightly = list(
+            pool.map(
+                lambda w: gh.runs(w["id"], "schedule", NIGHTLIES, WINDOW_DAYS) if w["id"] in scheduled else [], flows
+            )
+        )
         pulls = list(pool.map(lambda w: gh.runs(w["id"], "pull_request", PR_RUNS, WINDOW_DAYS), flows))
         ids = [r["id"] for runs in (*nightly, *pulls) for r in runs]
         kinds = dict(zip(ids, pool.map(lambda i: per_kind(gh.jobs(i)), ids), strict=True))

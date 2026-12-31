@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-userdel": {
       "case": "320c2313ae4c8c5c",
-      "java": "37ab1c4c4eb72e65",
+      "java": "4764ac32f28a01e6",
       "shared": [
         "carddemo-online"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-userdel-generated": {
       "case": "610b3f3f8b6b5a52",
-      "java": "37ab1c4c4eb72e65",
+      "java": "4764ac32f28a01e6",
       "shared": [
         "carddemo-online"
       ],
@@ -20,7 +20,7 @@
     },
     "carddemo-userdel-linked": {
       "case": "beccda9d06e6ba60",
-      "java": "37ab1c4c4eb72e65",
+      "java": "4764ac32f28a01e6",
       "shared": [
         "carddemo-online"
       ],

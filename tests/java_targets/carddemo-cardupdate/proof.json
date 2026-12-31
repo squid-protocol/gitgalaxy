@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-cardupdate": {
       "case": "92f20bde5428bb4e",
-      "java": "c427ab08e1b19bad",
+      "java": "579e7146a101a6ef",
       "shared": [
         "carddemo-online"
       ],

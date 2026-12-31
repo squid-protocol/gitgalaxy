@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-tranlist": {
       "case": "ae84c27856089659",
-      "java": "ea46c82368023bcb",
+      "java": "278e1883618e688e",
       "shared": [
         "carddemo-online"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-tranlist-linked": {
       "case": "3e5aa21c3df4a2a3",
-      "java": "ea46c82368023bcb",
+      "java": "278e1883618e688e",
       "shared": [
         "carddemo-online"
       ],

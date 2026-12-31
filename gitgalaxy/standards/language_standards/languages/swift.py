@@ -765,13 +765,23 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             # #2898: DispatchQueue removed -- in-process dispatch is concurrency's
             # (its rule already counts it); a bridge crosses a process boundary.
-            r"\b(?:NSXPCConnection|NotificationCenter)\b|\bProcess\(\)"
+            r"\b(?:NSXPCConnection|NotificationCenter|DistributedNotificationCenter)\b|\bProcess\(\)"
             # #12170: the XPC listener and C messages, a CFMessagePort, a Network.framework or BSD socket, a pipe, gRPC and Flutter's channel.
             r"|(?<!class )\bNSXPCListener[ \t]*[(.]|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
             r"|\bCFMessagePort(?:SendRequest|Create(?:Local|Remote))[ \t]*\(|\bNW(?:Connection|Listener)[ \t]*\(|\.send[ \t]*\([ \t]*content:"
-            r"|(?<![\w])(?<!func )send(?:to|msg)[ \t]*\(|(?<![.\w])Pipe\(\)"
+            r"|(?<![\w])(?<!func )send(?:to|msg)[ \t]*\(|(?<![.\w])Pipe(?:\.init)?\(\)"
             r"|@_silgen_name\b"  # ruling 2026-12-29: a foreign-function declaration
             r"|\bGRPCChannelPool\.with[ \t]*\(|(?<!class )\bFlutterMethodChannel[ \t]*\(|\b(?:\w{0,40}C|c)hannel\??\.invokeMethod[ \t]*\("
+            # processes, loaded libraries, BSD and Mach endpoints
+            r"|\b(?:NSTask|Process\.init|NSMachPort)[ \t]*\(|\bProcess\.(?:launchedProcess|run)[ \t]*\("
+            r"|(?<!func )\b(?:posix_spawnp?|dlopen|dlsym|mkfifo|shm_open|mach_msg|CFSocketCreate\w{0,30})[ \t]*\("
+            r"|(?<!func )\bsocket[ \t]*\([ \t]*(?:AF|PF)_"
+            # WebSocket, NIO and grpc-swift, Flutter's other channels, the WebKit and watch bridges
+            r"|\.webSocketTask[ \t]*\(|\.send[ \t]*\([ \t]*\.(?:string|data)[ \t]*\("
+            r"|\b(?:Client|Server|Datagram)Bootstrap[ \t]*\(|\bGRPC(?:Client|Server)[ \t]*\("
+            r"|\b(?:ClientConnection|Server)\.(?:insecure|secure|usingTLS\w{0,30}|usingPlatformAppropriateTLS)[ \t]*\("
+            r"|\bFlutter(?:Event|BasicMessage)Channel[ \t]*\(|\.(?:evaluateJavaScript|callAsyncJavaScript)[ \t]*\("
+            r"|\b\w{0,30}[Ss]ession(?:\.default)?\??\.sendMessage(?:Data)?[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. app layer;
         # UserDefaults/plist writes are the app's own state (state_mutation's),

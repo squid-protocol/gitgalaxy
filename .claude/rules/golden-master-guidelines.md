@@ -63,7 +63,8 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * `det_port.py check` in a worktree can list ~120 ports for `DatasetResolver.java` drift unrelated to your change:
   re-prove only the ports whose diff names a file you edited (#10371).
 * Long jobs: `bg-job.sh start NAME -- tests/tools/box/heavy-run.sh ...` needs the full path to `heavy-run.sh` (not on PATH,
-  exit 127, #10194). A `bg-job.sh wait` over 10 minutes is killed and takes a `( gate1; gate2 ) &` chain with it: start each
+  exit 127, #10194). `bg-job.sh start` takes no `--timeout`: it is
+  read as the command and the job dies at once; bound the wait with `bg-job.sh wait NAME SECONDS` (#12678). A `bg-job.sh wait` over 10 minutes is killed and takes a `( gate1; gate2 ) &` chain with it: start each
   long gate with its own `bg-job.sh start` (#10782). `heavy-run.sh` has nproc/4 slots (1 on the 6-core box): a job can
   queue 40+ minutes behind another worker's `pr_gates` or `proof_sweep`, so start it at once and do other work
   (#10648, #10834). Foreground `heavy-run.sh pytest` of `test_det_dli.py` or a Java-probe file (`test_jcl_forged_dataflow_4891.py`)

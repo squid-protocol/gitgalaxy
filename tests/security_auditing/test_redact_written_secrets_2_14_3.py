@@ -50,6 +50,8 @@ WRITTEN = [
     f"USERS = {{'alice': '{P}'}}",
     f"           IF WS-{PASS} EQUAL TO '{P}'",
     f"USERID=(NDMOPER,{P}) NETMAP=PROD",
+    f"//FTP EXEC PGM=FTP\n//INPUT    DD *\nftp.bank.example\nacmepay\n{P}\ncd /in\nquit\n/*\n",
+    f"LOGON RPTADM/{P}",
     f"aws configure set aws_secret_access_key {P}{P}",
     f"kind: Secret\ndata:\n  stripe: {P}{P}\n",
 ]
@@ -76,6 +78,7 @@ KEPT = [
     "/* Set the mode bit for a esa/390 psw */",
     "ssh deploy@web1 and check the login log",
     '"license": "BSD-3-Clause"',
+    "Build 2025.7.3-rc2 is shown on the login page",
     'raise AuthError("the password is wrong for user2")',
     "Copy it from https://ftp.example.org/gnu/wget-1.15.tar.gz with your login",
 ]

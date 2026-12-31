@@ -37,7 +37,7 @@ Copied-in code is skipped as well. The scan leaves out folders such as `vendor/`
 
 From v2.14.2, GitGalaxy writes `[REDACTED]` in place of the secrets it recognizes. No tool can recognize every password a person might write down, so treat this as a safety net. v2.14.3 recognizes many more: passwords in sentences and example commands, and those defined in an ignored `.env` or a settings file the scan does not read.
 
-We test this with made-up secrets. For v2.14.3, a separate AI agent that had not seen the rules wrote a set of 163, and we scored it once. The text rules left 27 of them readable, against 69 for v2.14.2. The set was made to be hard, so this is not the rate to expect in your code. These can still get through:
+We test this with made-up secrets. For v2.14.3, a separate AI agent that had not seen the rules wrote a set of 163, and we scored it once. In real scans, 9 of them could be read in some output, against 15 with v2.14.2. Most never reach an output in any version, so we also ran the rules over the full text of every file: 27 stayed readable, against 69. The set was made to be hard, so this is not the rate to expect in your code. These can still get through:
 
 - A plain word in a sentence, such as "the password is" followed by an ordinary English word. Hiding it would mean hiding ordinary words everywhere.
 - A password in a comment or a command with nothing near it that says what it is.

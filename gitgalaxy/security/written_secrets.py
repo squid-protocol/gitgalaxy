@@ -40,6 +40,7 @@ _CODE = re.compile(  # a dotted name, a call, a path, a constant, `snake_case2`
     r"\A[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+(?:\(.*)?\Z|\A[A-Za-z_]\w*\(|\A[~.]{0,2}/|\A[A-Za-z]:\\|\A[a-z][a-z0-9]*(?:_[a-z0-9]+)+\Z"
     r"|\A[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\Z|\A\*.*\*\Z|\A(?:[A-Z]{2}[A-Z0-9]*-){2,}[A-Z0-9]+\Z|\A(?:WS|LS|WK|FD|DFH|CEE|SQL)-",
 )
+_LEET = re.compile(r"\A[A-Z][A-Za-z]{0,20}[013457][a-z]{2,20}[.][A-Za-z0-9]{2,20}\Z")  # `M0nday.Ledger`
 _KIND = re.compile(
     r"(?:Token|Key|Password|Secret|Credentials?|Type|String|Provider|Handler|Service|Error|Exception|Client|Hasher|Config)\d?\Z"
 )
@@ -116,7 +117,9 @@ def dense(value: str) -> bool:
         or re.search(r"[(){}\[\]<>|\\]|\.\.|&&|=.|\A\d:|\A0x[0-9a-f]{1,10}\Z|\AU\+", value)
     ):
         return False
-    if any(p.match(value) for p in (_TECHNICAL, _MEASURE, _SPEC, _DATE, _CODE, _REFERENCE)):
+    if any(p.match(value) for p in (_TECHNICAL, _MEASURE, _SPEC, _DATE, _REFERENCE)):
+        return False
+    if _CODE.match(value) and not _LEET.match(value):
         return False
     if _FILE.search(value) or _KIND.search(value) or value[0] in "$%&{" or value.count("/") > 1:
         return False
@@ -531,7 +534,7 @@ _PROSE_WORD = re.compile(r"(?<!<)[^\s,;\"'`|/<>]{5,80}")
 # What stands near a credential word and only looks like a password: an anchor, a host and port, an archive, a cipher, a hash,
 # the name of a type.
 _NOT_NEAR = re.compile(
-    r"\A[#?+!_@:.*$]|&nbsp|:\d+\Z|\.(?:git|tar|t?gz|zip|bz2|xz|png|jpe?g|gif|svg|jar|war|exe|dll|so|rpm|deb|h|c|cpp|java|cob|cbl|cpy|jcl)\b"
+    r"\A\d+(?:\.\d+)+|\A[#?+!_@:.*$]|&nbsp|:\d+\Z|\.(?:git|tar|t?gz|zip|bz2|xz|png|jpe?g|gif|svg|jar|war|exe|dll|so|rpm|deb|h|c|cpp|java|cob|cbl|cpy|jcl)\b"
     r"|aes|sha-?\d|rc4|cbc|gcm|pkcs|hmac|xxh|oauth|\A(?:[0-9a-f]{7,}|[0-9A-F]{12,}|(?:[0-9a-f]{2}:){3,}[0-9a-f]{2})\Z|\.\w+\?|%[0-9A-F]{2}"
     r"|(?-i:[A-Z][a-z]{1,20}[A-Z][a-z]{1,20}[A-Z][a-z]{1,20}\d?\w?\Z|(?:[A-Z][a-z]{1,20}\d?){4})"
     r"|(?-i:(?:Reserved|Length|Param|Arg|Type|Value|Field|Name|Interface|User|Ex)\d?\Z)|\A\d(?:st|nd|rd|th)-|\Assh-|\A[a-z]+-\d+\.\d+\Z|(?-i:\A[a-z]{3,}@[a-z][\w.-]*\Z)|\A(?:rfc|bpo|cve|gh|pr|jira|issue)-",
@@ -1117,7 +1120,7 @@ _CODE_ITEM = re.compile(
     re.I,
 )
 _DECK = re.compile(
-    r"['\"]user [^\s'\"]{1,64} (?P<z>[^\s'\"]{4,64})['\"]|\b(?:USERID|SNODEID|PNODEID)=\([^,()\s]{1,64},(?P<a>[^,()\s]{3,64})|^\.LOGON\s+[^\s,]{1,80},(?P<b>[^\s;,]{3,64})|\bCESN\b[^\n]{0,80}?\bPS=(?P<c>[A-Z0-9@#$]{3,64})"
+    r"['\"]user [^\s'\"]{1,64} (?P<z>[^\s'\"]{4,64})['\"]|\b(?:USERID|SNODEID|PNODEID)=\([^,()\s]{1,64},(?P<a>[^,()\s]{3,64})|^\.LOGON\s+[^\s,]{1,80},(?P<b>[^\s;,]{3,64})|^LOGON\s+[A-Z0-9@#$]{1,8}/(?P<k>[^\s/,;]{4,64})|\bCESN\b[^\n]{0,80}?\bPS=(?P<c>[A-Z0-9@#$]{3,64})"
     r"|\bSSIGNON\(KEY(?:MASKED|ENCRYPTED)\((?P<d>[0-9A-F]{8,64})|\bUSERID=[A-Z0-9_$#]{1,30}/(?P<e>[^\s@'\",/)]{4,64})"
     r"|\bPASS(?:WORD)?\(\s*[+-][ \t]*\n\s*(?P<f>[^\s)&]{3,64})|\b(?:PSW|PSWD|PASSWORD|PASSWD|PWD)=(?P<g>[A-Z][A-Z@#$]{4,7})(?=[,\s]|\Z)"
     r"|\b(?:RMTPWD|PASSWORD)\((?P<h>(?=[^()\s]{0,60}\d)[A-Z0-9@#$]{5,64})\)|\bVAR\(&(?:PWD|PASSWORD|PSW)\)[^\n]{0,80}?\bVALUE\('(?P<i>[^'\n]{4,64})'",
@@ -1175,8 +1178,7 @@ def on_the_mainframe(text: str) -> Iterator[str]:
     """Passwords that reach a password field by way of another field, a comparison, or a product's own logon statement."""
     up = text.upper()
     if any(
-        w in up
-        for w in ("USERID=", "'USER ", "SNODEID=", "PNODEID=", ".LOGON", "CESN", "SSIGNON", "PASS", "PSW", "PWD")
+        w in up for w in ("USERID=", "'USER ", "SNODEID=", "PNODEID=", "LOGON", "CESN", "SSIGNON", "PASS", "PSW", "PWD")
     ):
         for m in _DECK.finditer(text):
             value = next(v for v in m.groups() if v)
@@ -1184,6 +1186,20 @@ def on_the_mainframe(text: str) -> Iterator[str]:
                 yield value
     if "VALUE" in up:
         yield from (m[1] or m[2] or m[3] for m in _CODE_ITEM.finditer(text))
+    if _FTP_HOST.search(text):
+        rows = text.splitlines()
+        for i, row in enumerate(rows):
+            if re.match(r"//\S{0,20}\s{1,40}DD\s{1,40}(?:\*|DATA)", row, re.I):
+                deck = [r[:72].strip() for r in rows[i + 1 : i + 8]]
+                stop = next((k for k, r in enumerate(deck) if r.startswith(("//", "/*"))), len(deck))
+                deck = [r for r in deck[:stop] if r and r[0] not in ";*"]
+                if (
+                    len(deck) >= 3
+                    and " " not in deck[1]
+                    and " " not in deck[2]
+                    and not {deck[1].lower(), deck[2].lower()} & _FTP_COMMANDS
+                ):
+                    yield deck[2]  # the host, the user, the password
     if not any(w in up for w in ("PASS", "PASWD", "PSW", "PWD", "PWRD", "CONNECT")):
         return
     for m in _PW_COMPARED.finditer(text):
@@ -1211,17 +1227,3 @@ def on_the_mainframe(text: str) -> Iterator[str]:
         for m in _FILLER.finditer(group.group("body")):
             if int(m.group("l")) > int(group.group("l")):
                 yield m.group("v")
-    if _FTP_HOST.search(text):
-        rows = text.splitlines()
-        for i, row in enumerate(rows):
-            if re.match(r"//\S{0,20}\s{1,40}DD\s{1,40}(?:\*|DATA)", row, re.I):
-                deck = [r[:72].strip() for r in rows[i + 1 : i + 8]]
-                stop = next((k for k, r in enumerate(deck) if r.startswith(("//", "/*"))), len(deck))
-                deck = [r for r in deck[:stop] if r and r[0] not in ";*"]
-                if (
-                    len(deck) >= 3
-                    and " " not in deck[1]
-                    and " " not in deck[2]
-                    and not {deck[1].lower(), deck[2].lower()} & _FTP_COMMANDS
-                ):
-                    yield deck[2]  # the host, the user, the password

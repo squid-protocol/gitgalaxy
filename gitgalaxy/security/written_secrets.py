@@ -546,6 +546,40 @@ _CREDENTIAL_CODE = re.compile(
     r"|authenticat|log_?in\(|signon|logon|hmac|cipher|(?:jwt|token)\.(?:sign|verify|encode|decode)|(?:real_|mysqli?_|pg_|db_|\.)connect\(|new\s+(?:pdo|mysqli)\(",
     re.I,
 )
+_CREDENTIAL_STEMS = (
+    *(
+        "pass",
+        "pwd",
+        "pw ",
+        "pw'",
+        'pw"',
+        "pw)",
+        "pw]",
+        "pw:",
+        "pw=",
+        "pw,",
+        "secret",
+        "cred",
+        "apikey",
+        "api_key",
+        "basicauth",
+        "basic_auth",
+    ),
+    *(
+        "authenticat",
+        "login(",
+        "log_in(",
+        "signon",
+        "logon",
+        "hmac",
+        "cipher",
+        "jwt.",
+        "token.",
+        "connect(",
+        "pdo(",
+        "mysqli(",
+    ),
+)
 _NAMED_ONE = re.compile(
     r"\A(?:[a-z]+[-_.:/ ])*[a-z]+\d?\Z|\A[A-Z][A-Z_]+\Z|\A[\w.-]+/[\w./-]*\Z|\A[a-z]+[A-Z]\w*[a-z]\Z"
 )
@@ -578,17 +612,17 @@ def random_words(text: str) -> Iterator[str]:
 
 def literals_near_credentials(text: str) -> Iterator[str]:
     """In code: the password-like string literals on a line that also names a credential or signs somebody in."""
-    for m in _CREDENTIAL_CODE.finditer(text):
-        start = max(text.rfind("\n", 0, m.start()) + 1, m.start() - 160)
-        end = text.find("\n", m.end())
-        for literal in _LITERAL.finditer(text, start, min(len(text) if end < 0 else end, m.end() + 200)):
-            if (
-                dense(value := literal[2])
-                and " " not in value
-                and not _NAMED_ONE.match(value)
-                and not _NOT_NEAR.search(value)
-            ):
-                yield value
+    for near in _near(text, text.lower(), _CREDENTIAL_STEMS):
+        read = 0  # up to here every literal was seen: a long line is read once, however many credential words it holds
+        for m in _CREDENTIAL_CODE.finditer(near):
+            start = max(near.rfind("\n", 0, m.start()) + 1, m.start() - 160, read)
+            end = near.find("\n", m.end())
+            stop = min(len(near) if end < 0 else end, m.end() + 200)
+            for literal in _LITERAL.finditer(near, start, stop):
+                read = literal.end()
+                value = literal[2]
+                if " " not in value and dense(value) and not _NAMED_ONE.match(value) and not _NOT_NEAR.search(value):
+                    yield value
 
 
 def in_prose(text: str) -> Iterator[str]:

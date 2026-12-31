@@ -9,6 +9,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_lens import LanguageDetector
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -16,8 +18,10 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
 if _LANGUAGES_DIR not in sys.path:
     sys.path.insert(0, _LANGUAGES_DIR)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from _strict_harness import assert_redos_immune_all  # noqa: E402 # type: ignore
+from _timing import assert_scales_linearly  # noqa: E402 # type: ignore
 
 NIM = LANGUAGE_DEFINITIONS["nim"]
 RULES = NIM["rules"]
@@ -65,6 +69,55 @@ def test_routines_are_units_with_indentation_spans():
     spans = {f["name"]: (f["start_line"], f["end_line"]) for f in _splice(SRC)["functions"]}
     assert spans["area"][0] == 4 and spans["area"][1] >= 6
     assert spans["items"][0] == 10
+
+
+def _line(content: str, needle: str) -> int:
+    return content[: content.index(needle)].count("\n") + 1
+
+
+def _extents(content: str) -> dict:
+    return {f["name"]: (f["start_line"], f["end_line"]) for f in _splice(content)["functions"]}
+
+
+@pytest.mark.parametrize("keyword", ["proc", "func", "method", "iterator", "template", "macro", "converter"])
+@pytest.mark.parametrize(
+    "header",
+    [
+        "{kw} run(\n  a: int,\n  b: int\n) =",
+        "{kw} run*(\n  a: int\n): Future[bool] {{.async.}} =",
+        "{kw} run(a: int\n) {{.since: (1, 5, 1), effectsOf: a.}} =",
+        "{kw} run*[\n  T\n](\n  a: T\n) =",
+        "{kw} run(\n  cb: proc (x: int): int {{.closure.}}\n) =",
+    ],
+)
+def test_a_wrapped_header_closing_at_the_def_indent_keeps_the_body(keyword, header):
+    """#11125: the line that closes the parameter list is part of the header, not the dedent that ends the routine."""
+    src = header.format(kw=keyword) + "\n  var x = 0\n  x += a\n\nproc next() =\n  discard\n"
+    start, end = _extents(src)["run"]
+    assert start == 1 and _line(src, "x += a") <= end < _line(src, "proc next")
+
+
+def test_wrapped_headers_backticked_and_indented():
+    src = "proc `+=`*(\n  a: var V, b: V\n) =\n  a.x += b.x\n"
+    assert _extents(src)["`+=`"] == (1, 4)
+    src = "when true:\n  method run(\n    a: int\n  ) =\n    echo a\n\necho 1\n"
+    assert _extents(src)["run"][0] == 2 and _extents(src)["run"][1] >= 5
+
+
+@pytest.mark.parametrize("inner", ["template", "proc"])
+def test_a_nested_routine_keeps_the_outer_extent(inner):
+    src = f"proc outer(\n  a: int\n) =\n  {inner} inner() =\n    discard\n  echo a\n\nproc next() =\n  discard\n"
+    assert _line(src, "echo a") <= _extents(src)["outer"][1] < _line(src, "proc next")
+
+
+def test_one_line_forward_and_unbalanced_headers_do_not_run_on():
+    src = "proc a(x: int): int\nproc b(x: int): int = x\nproc c(x: int = f(\n\nproc d() =\n  discard\n"
+    spans = _extents(src)
+    assert spans["a"][1] < 2 and spans["b"][1] < 3 and spans["c"][1] < 5
+
+
+def test_the_header_walk_is_linear():
+    assert_scales_linearly(lambda n: _splice("proc a(\n  x: int\n) =\n  discard\n" * n), 150, 1200)
 
 
 def test_func_start_forms():

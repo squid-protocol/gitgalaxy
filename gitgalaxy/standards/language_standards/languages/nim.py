@@ -171,7 +171,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # #11125: `op=`, `inc` / `dec` / `incl` / `excl`, in-place mutators (`s.add(v)`, `s.add v`), and a plain `=`
-        # that cannot be a declaration: to `result`, to a field or element (`a.b =`, `a[i] =`), or after an inline
+        # that cannot be a declaration: to `result`, to a field or element (`a.b =`, `a[i] =`, also through an empty-paren accessor, `a.get().b =`), or after an inline
         # condition (`if c: x = v`). A bare `x = v` on its own line (`rebind`) is dropped by the `nim_declaration` filter
         # in a `var` / `let` / `const` / `type` section or inside brackets.
         "state_mutation": re.compile(
@@ -179,7 +179,7 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:add|delete|insert|setLen|clear|reset|del|pop|addFirst|addLast|popFirst|popLast|sort|reverse)"
             r"(?:\(|(?=[ \t]+[\"\w@]))"
             r"|(?:(?<![^\n])[ \t]*(?:(?:if|elif|else|of|for|while|except)\b[^\n:\"#]{0,80}:[ \t]*)?"
-            r"(?:result(?![\w])|[A-Za-z]\w{0,60}(?=[.\[]))(?:\.\w{1,60}|\[[^\]\n]{0,60}\]){0,8}"
+            r"(?:result(?![\w])|[A-Za-z]\w{0,60}(?=[.\[]))(?:\.\w{1,60}(?:\(\))?|\[[^\]\n]{0,60}\]){0,8}"
             r"|(?<![^\n])[ \t]*(?:if|elif|else|of|for|while|except)\b[^\n:\"#]{0,80}:[ \t]*[A-Za-z]\w{0,60})"
             r"[ \t]*=(?![=])(?![ \t]*(?:ref|ptr|object|enum|tuple|distinct)\b)"
             # #12170: `n = n + 1` reads its own name, so it re-assigns; also the call spelling `del(s, i)` and an atomic's `store`

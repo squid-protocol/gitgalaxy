@@ -1130,7 +1130,7 @@
       "nim/nim_stdlib/algorithm.nim": "97 instances",
       "nim/nim_stdlib/asyncfile.nim": "60 instances",
       "nim/nim_stdlib/asyncfutures.nim": "51 instances",
-      "nim/nim_stdlib/asynchttpserver.nim": "40 instances",
+      "nim/nim_stdlib/asynchttpserver.nim": "41 instances",
       "nim/nim_stdlib/asyncmacro.nim": "60 instances",
       "nim/nim_stdlib/asyncnet.nim": "64 instances",
       "nim/nim_stdlib/asyncstreams.nim": "12 instances",

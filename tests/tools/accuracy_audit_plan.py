@@ -133,6 +133,7 @@ EVERYTHING = {
         "gitgalaxy/core/detector.py",
         "gitgalaxy/core/prism.py",
         T + "tree_sitter_accuracy_audit.py",
+        T + "chart_scale.py",  # the colors of the chart this job draws
         ".github/workflows/tree-sitter-accuracy-history.yml",
     ),
     TRI: (
@@ -155,6 +156,7 @@ EVERYTHING = {
         T + "tri_comparison_reconcile.py",
         T + "tri_comparison_ledger.py",
         "tests/tri_comparison_baseline_*.json",
+        T + "chart_scale.py",  # the colors of the chart this job draws
         ".github/workflows/tri-comparison-history.yml",
     ),
     GRAPH_HISTORY: (
@@ -175,6 +177,7 @@ EVERYTHING = {
         "tests/import_graph_accuracy_baseline.json",
         "tests/import_graph_corpus.json",
         "tests/call_graph_resolution*_baseline.json",
+        T + "chart_scale.py",  # the colors of the chart this job draws
         ".github/workflows/graph-comparison-history.yml",
     ),
 }

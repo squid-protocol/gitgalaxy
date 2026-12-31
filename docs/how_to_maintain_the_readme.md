@@ -72,7 +72,8 @@ closing morals, dates as YYYY-MM-DD.
    cross-language consistency. Each embeds its full live chart from the `generated` branch, in place of a summary table
    (owner, 2026-12-24). When a chart and the text give different figures, say why beside the chart. In the
    keyword section each chart has a title and comes before its method, which is collapsed under it, and counts are left
-   to the live charts (owner, 2026-12-31). Visible: what it
+   to the live charts (owner, 2026-12-31). Every chart follows the `chart-style` skill: color is the score, and bars run
+   worst to best, left to right. Visible: what it
    does not claim.
 9. **Every size, in seconds**: the chart, the batch average and one labeled single run. Refresh the tile, the text and the log link together when a new batch is published.
 10. **What GitGalaxy is, and isn't**: two paragraphs and the tool table.

@@ -96,6 +96,9 @@
 # serialise, spawn_detached, collect, cancel, step_guard) mapped losslessly
 # from CICS/JCL rows and extracted from Go, Python, Java, JS/TS, C/C++, C#,
 # Rust, and AGC assembly.
+# Since #12650, wait sites (wait_site_data, per EngineFile.wait_sites): each Python or Go call that waits on a
+# network, a process or a queue, and what limits it.
+#
 # Since #11520, guest-or-host dispatch role evidence sites (dispatch_role_data,
 # per EngineFile.dispatch_role_sites): per-file host, delegated, and guest
 # dispatch-loop evidence sites for the time-management axis (#11518).
@@ -778,6 +781,17 @@ class EngineTemporalVerb:
 
 
 @dataclass
+class EngineWaitSite:
+    """One Python or Go call that waits (#12650), from `wait_site_data`: what it waits on (network / process / queue),
+    the call, and what limits it (own / passed_in / configured / library / unknown / unlimited / none)."""
+
+    wait_kind: str
+    construct: str
+    limit: str
+    line: int
+
+
+@dataclass
 class EngineDispatchRoleSite:
     """One guest/host/delegated dispatch-role evidence site (#11520), from `dispatch_role_data`."""
 
@@ -1022,6 +1036,7 @@ class EngineFile:
     scarcity_bounds: list = field(default_factory=list)  # EngineScarcityBound, source order, #11519
     temporal_verbs: list = field(default_factory=list)  # EngineTemporalVerb, source order, #11521
     dispatch_role_sites: list = field(default_factory=list)  # EngineDispatchRoleSite, source order, #11520
+    wait_sites: list = field(default_factory=list)  # EngineWaitSite, source order, #12650
     # #3490: symbolic maps generated from BMS source for COPY members no real
     # copybook answers (EngineFile, file_path `<bms>#<MAPSET>`); never in `files`.
     symbolic_copies: list = field(default_factory=list)
@@ -7904,6 +7919,17 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                         )
                     )
         # #11520: guest-or-host dispatch role evidence sites. A pre-#11520 database has none.
+        if _has_table(cur, "wait_site_data"):
+            for row in cur.execute(
+                "SELECT file_id, wait_kind, construct, limit_source, line_number "
+                "FROM wait_site_data WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, id",
+                (repo_name, commit_hash),
+            ):
+                if row[0] in by_id:
+                    by_id[row[0]].wait_sites.append(
+                        EngineWaitSite(row[1] or "", row[2] or "", row[3] or "", int(row[4] or 0))
+                    )
+
         if _has_table(cur, "dispatch_role_data"):
             for row in cur.execute(
                 "SELECT file_id, role, kind, construct, runtime, line_number FROM dispatch_role_data "

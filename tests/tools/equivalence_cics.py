@@ -4454,6 +4454,7 @@ class EquivalenceRunTest {{
                     .withRegion({region_java})  // ASSIGN APPLID / SYSID
                     .withRegionFiles(new java.util.HashSet<>(java.util.List.of({region_files_java})))  // #7487: the files the region defines
                     .withProgram("{case["program"]}")  // the task's first program (a LINK's INVOKINGPROG)
+                    {caller_commarea(case)}
                     .withCounters(counters(sc))  // GET COUNTER: the region's named counters
                     .withTaskNumber(sc.get("taskn").asLong())  // EIBTASKN: the task's number, as the stub's $GGCICS_TASKN
                     // #4270: ASSIGN STARTCODE and an unformatted RECEIVE's input, as the stub's ($GGCICS_STARTCODE, terminal.in)
@@ -5001,6 +5002,14 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
     finally:
         if sessions:
             sessions.close()
+
+
+def caller_commarea(case: dict[str, Any]) -> str:
+    """#11664: the Java for a `linked` case's scenario task. It runs the program as the task's first (level 1), but its
+    COMMAREA is a LINK caller's storage, so the port writes it back when an abend ends the task too (#4534)."""
+    if not case.get("linked"):
+        return ""
+    return ".withCallerCommarea()  // #11664: a LINKed program's COMMAREA is its caller's"
 
 
 def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:

@@ -1297,9 +1297,9 @@
 <rect x="1128" y="530" width="40" height="28" fill="#4f9be8"/>
 <text class="num" x="1148.0" y="543">96</text>
 <text class="side" x="1131" y="538">P</text>
-<rect x="1170" y="530" width="40" height="28" fill="#4f9be8"/>
-<text class="num" x="1190.0" y="543">93</text>
-<text class="side" x="1173" y="538">R</text>
+<rect x="1170" y="530" width="40" height="28" fill="#a9d1ff"/>
+<text class="numd" x="1190.0" y="543">98</text>
+<text class="sided" x="1173" y="538">P</text>
 <rect x="1212" y="530" width="40" height="28" fill="#a9d1ff"/>
 <text class="numd" x="1232.0" y="543">98</text>
 <text class="sided" x="1215" y="538">P</text>

@@ -1,5 +1,5 @@
 {
- "commit": "31c0500ec",
+ "commit": "88cef84ea",
  "components": {
   "capabilities": {
    "groups": [
@@ -938,20 +938,20 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8465,
-     "closed": 35,
-     "closed_caught": 7818,
-     "closed_survived": 6531,
+     "caught": 8504,
+     "closed": 38,
+     "closed_caught": 8160,
+     "closed_survived": 6802,
      "equivalent": 7478,
-     "l5": 35,
+     "l5": 38,
      "measured": 42,
      "mutants": 89181,
      "programs": 44,
-     "raw_pct": 54.6,
-     "ready": 1,
+     "raw_pct": 54.8,
+     "ready": 0,
      "sampled": 15942,
      "sampled_pct": 17.9,
-     "survived": 7047,
+     "survived": 7008,
      "unreachable": 723
     },
     "cics-async-api-credit-card-application-example": {
@@ -1077,20 +1077,20 @@
     }
    },
    "total": {
-    "caught": 19485,
-    "closed": 43,
-    "closed_caught": 8769,
-    "closed_survived": 7684,
+    "caught": 19524,
+    "closed": 46,
+    "closed_caught": 9111,
+    "closed_survived": 7955,
     "equivalent": 15239,
-    "l5": 43,
+    "l5": 46,
     "measured": 92,
     "mutants": 155179,
     "programs": 158,
-    "raw_pct": 46.4,
-    "ready": 1,
+    "raw_pct": 46.5,
+    "ready": 0,
     "sampled": 42934,
     "sampled_pct": 27.7,
-    "survived": 22527,
+    "survived": 22488,
     "unreachable": 2075
    }
   },
@@ -1407,7 +1407,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-31T13:54:40Z",
+  "as_of": "2026-12-31T14:02:07Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1445,8 +1445,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 604,
-   "open": 34,
+   "closed": 605,
+   "open": 33,
    "total": 638
   },
   "measured": true,
@@ -1704,9 +1704,9 @@
     "total": 5
    },
    {
-    "closed": 294,
+    "closed": 295,
     "number": 40,
-    "open": 11,
+    "open": 10,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
     "total": 305
    },
@@ -1833,14 +1833,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 35,
+    "l5": 38,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 7,
-     "L5": 35
+     "L4": 4,
+     "L5": 38
     },
     "netted": {
      "infeasible_netted": 151,
@@ -2781,14 +2781,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 43,
+   "l5": 46,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 110,
-    "L5": 43
+    "L4": 107,
+    "L5": 46
    },
    "netted": {
     "infeasible_netted": 498,

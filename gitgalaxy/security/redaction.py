@@ -391,7 +391,7 @@ _FILE_NAME = re.compile(
 
 # The next setting, when the one before it is empty: `AWS_SECRET_ACCESS_KEY=` / `AWS_DEFAULT_REGION=us-east-1`.
 _NEXT_SETTING = re.compile(
-    r"\A[A-Za-z_][\w.-]{1,80}=(?!=?\Z)|\A[A-Za-z]\w{0,40}(?:[._]\w{1,40}){1,8}=\Z|\A\S{1,200}@\S{1,60}:\Z"
+    r"\A[A-Za-z_][\w.-]{1,80}=(?!=?\Z)|\A(?=[A-Za-z0-9]{1,40}[._])[A-Za-z][\w.]{1,200}=\Z|\A@?[^\s@]{1,200}@[^\s@]{1,60}:\Z"
 )
 
 

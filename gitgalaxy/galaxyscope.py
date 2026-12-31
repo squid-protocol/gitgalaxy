@@ -5390,7 +5390,6 @@ class Orchestrator:
 
     def _clean_up_when_stopped(self) -> None:
         """Remove the unpacked archive when the scan is told to stop (SIGTERM), which skips every `finally`."""
-        import multiprocessing
         import signal
         import threading
 

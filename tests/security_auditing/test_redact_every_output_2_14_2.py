@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from gitgalaxy.security.redaction import LogFilter, Redactor, find_secrets, redact_loose, values_regex
+from gitgalaxy.security.redaction import _NEXT_SETTING, LogFilter, Redactor, find_secrets, redact_loose, values_regex
 from gitgalaxy.security.secret_text import REDACTED, has_url_password, key_spans, redact_secrets
 from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import redacted_literals, scan_to_db
 from gitgalaxy.tools.log_scanning.pii_leak_hunter import mask_pii
@@ -360,3 +360,8 @@ def test_a_password_in_an_address_is_hidden_in_names_too() -> None:
     redactor = Redactor()
     redactor.learn(find_secrets(f". https://h.example/x.ps1?token={SHORT}\n", "powershell"))
     assert SHORT not in str(redactor.walk({"calls": [f"https://h.example/x.ps1?token={SHORT}", SHORT]}))
+
+
+def test_the_next_setting_pattern_is_linear() -> None:
+    attack = "A.A_0.__A.0" + "_" * 200_000 + "\0"
+    assert_cpu_below(lambda: _NEXT_SETTING.match(attack), 1, what="_NEXT_SETTING")

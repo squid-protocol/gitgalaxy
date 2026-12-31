@@ -7,7 +7,10 @@ This page holds the rules for the root `README.md` and for every other README in
 you touch one. The root README was rebuilt on 2026-12-06 after a seven-reviewer pass; its section order was
 revised on 2026-12-24.
 
-The tone bar is the README's own "How we validated it" section. It states a limit before a reader has to find it,
+The root README uses neutral engineering language, without "I" or "we". The one exception is the BLAST origin sentence,
+which is the owner's own (owner, 2026-12-31).
+
+The tone bar is the README's own "How it is validated" section. It states a limit before a reader has to find it,
 and every claim links to something a reader can inspect (a ledger, a baseline file, a corpus).
 
 ## The seven rules
@@ -50,27 +53,28 @@ closing morals, dates as YYYY-MM-DD.
 
 1. **Hero**: name, a headline that states language breadth and current speed (owner, 2026-12-07; the language
    count is test-pinned to the registry and the speed is the latest batch average in the first tile), a
-   three-sentence description that ends with the license, three stat tiles (average scan
+   one-line statement of the problem it solves, a three-sentence description that ends with the license, three stat tiles (average scan
    rate, languages, install dependencies), the nav row.
 2. **Quickstart**: install, the free-tier key, `gitgalaxy scan`, `--llm-only`, the Python floor, the other modes.
 3. **How it works** (owner, 2026-12-24: the call graph film goes front and center): the one-function film, then the
-   call graph film with its precision and recall in one paragraph, then the BLAST origin. Collapsed: where the BLAST
-   comparison stops.
-4. **Where it fits, and where it doesn't**: the explicit-calls test and the table of program types, labeled as a
-   judgment. The probes and the list of gaps are in `docs/what_it_reads_well.md`. Change both together.
-5. **What a scan gives you**: the scan film, the "You ask" table. Collapsed: the curl example, the seven reports,
+   call graph film with one paragraph on what each layer is checked against (the figures are in the validation
+   section; only the call link precision is repeated here), then the BLAST origin.
+4. **What a scan gives you**: the scan film, the "You ask" table. Collapsed: the curl example, the seven reports,
    the brief's contents with the cics-genapp example, the language table.
+5. **Is GitGalaxy a good scanner for your repo?**: what it reads and what hides from it, and the table of program types, labeled as a
+   judgment. The probes and the list of gaps are in `docs/what_it_reads_well.md`. Change both together.
 6. **Go further with a finished scan**: the home of the `gitgalaxy` commands, one table row each with the question it
-   answers, and one worked example. Mark a new command with the version that adds it, so the note stays true on PyPI. A command that has not merged gets one
-   line under "In development" with its issue, and no claim about results.
+   answers, and one collapsed worked example. Mark a new command with the version that adds it, so the note stays true on PyPI. A command that has not merged
+   is not listed.
 7. **What it has found**: one table, a row per study, with a Limit column. Add a row only for a published study.
-8. **How we validated it**: the upper-bound caveat and the seven measurements. Collapsed, one section each: the
+8. **How it is validated**: the upper-bound caveat and the seven measurements. Collapsed, one section each: the
    three per-language matrices, function validation, call graph and import graph validation, keyword validation,
    cross-language consistency. Each embeds its full live chart from the `generated` branch, in place of a summary table
-   (owner, 2026-12-24). When a chart and the text give different figures, say why beside the chart. Visible: what it
+   (owner, 2026-12-24). When a chart and the text give different figures, say why beside the chart. In the
+   keyword section each chart has a title and comes before its method, which is collapsed under it, and counts are left
+   to the live charts (owner, 2026-12-31). Visible: what it
    does not claim.
-9. **Every size, in seconds**: the chart, the batch average and one labeled single run. Collapsed: the model, the
-   median and how batches vary. Refresh the tile, the text and the log link together when a new batch is published.
+9. **Every size, in seconds**: the chart, the batch average and one labeled single run. Refresh the tile, the text and the log link together when a new batch is published.
 10. **What GitGalaxy is, and isn't**: two paragraphs and the tool table.
 11. **CICS to Java, built on the scanner**: a short pointer, the progress chart, and a collapsed "how a port is made
    and checked" with its limit.

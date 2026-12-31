@@ -334,6 +334,18 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 19. decorators: Decorators / Annotations. Execution context annotations.
+        # auth_middleware (#12593): a custom-permission check, the describe CRUD / field-level permission queries,
+        # stripInaccessible, a query or DML run with the user's permissions enforced, and Site's sign-on and
+        # password calls.
+        "auth_middleware": re.compile(
+            r"\bFeatureManagement\.checkPermission[ \t]*\("
+            r"|\.is(?:Accessible|Createable|Updateable|Deletable|Undeletable)[ \t]*\([ \t]*\)"
+            r"|\bSecurity\.stripInaccessible[ \t]*\("
+            r"|\bWITH[ \t\n]{1,80}(?:SECURITY_ENFORCED|USER_MODE)\b"
+            r"|\bAccessLevel\.USER_MODE\b"
+            r"|\bSite\.(?:login|validatePassword|changePassword)[ \t]*\(",
+            re.I,
+        ),
         "decorators": re.compile(r"@[a-z_]\w*(?:\([^)]*\))?", re.I),
         # 20. generics: Generics / Type Parameters. Parameterized collections (List, Map, Set).
         "generics": re.compile(r"\b(?:List|Set|Map|Iterable|Iterator)\s*<\s*[a-z_][^>]*>", re.I),

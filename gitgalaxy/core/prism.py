@@ -1093,6 +1093,10 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
             # interpolation: a nested `"#{a}"` inside a hole, or a `#{}` inside a `/regex/` or `~r//`,
             # cut the line the same way (crystal http/client.cr `"Basic #{enc("#{u}:#{p}")}"` left an
             # open hole that blanked the next 51 lines under the literal shield, literal-shields batch 2).
+            # M4 / Autoconf (#9640): `$#` is the argument count and `${#var}` a shell length, not a comment.
+            if token == "#" and lang_id == "m4":  # noqa: S105
+                alternatives.append(r"(?<!\$)(?<!\$\{)#")
+                continue
             if token == "#" and lang_id in ("ruby", "crystal", "elixir"):  # noqa: S105
                 alternatives.append(r"#(?!\{)")
                 continue

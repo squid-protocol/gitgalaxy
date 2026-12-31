@@ -5217,6 +5217,10 @@ def resolve_calls(
                 options: list[str | None] = list(quals.get(callee) or []) or [None]
                 # #6266: a C++ constructor's bare initializer-list entry is a call only to a base class
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
+                # #10711: Solidity marks `new C(..)` and a constructor-header entry: only these run C's constructor
+                runs_ctor = INIT_LIST_QUALIFIER in options
+                if lang == "solidity" and runs_ctor and len(options) > 1:
+                    options = [q for q in options if q != INIT_LIST_QUALIFIER]  # `new ns.C()` keeps its `ns`
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
                 if kind == "call" and lang in ("javascript", "typescript"):
 
@@ -5743,12 +5747,10 @@ def resolve_calls(
                 cls = None
                 if dst is not None and dst.kind == "class":
                     # A constructor call reaches the class's constructor method.
-                    # #10707: Solidity's `Helper(x)` is otherwise a cast; only a constructor-header entry runs the constructor
-                    ctor = (
-                        None
-                        if lang == "solidity" and not init_only
-                        else _constructor_of(index, dst, lang, imports=imports)
-                    )
+                    # #10711: Solidity's `Helper(x)` / `Point(1)` converts or builds a value: no unit runs
+                    if lang == "solidity" and kind == "call" and not runs_ctor:
+                        continue
+                    ctor = _constructor_of(index, dst, lang, imports=imports)
                     if ctor is not None:
                         cls, dst = dst, ctor
                 if kind == "ctor" and (cls is None or dst is None):

@@ -431,3 +431,15 @@ def test_update_receipts_cli_writes_the_receipts_file_and_load_applies_it(monkey
     # without --receipts, update still rewrites the moved fingerprints into the committed entry (a PR author's run)
     assert dcl.main(["update", str(tmp_path / "sweep.json")]) == 0
     assert json.loads((ledger_dir / f"{CASE}.json").read_text())["inputs"]["harness"] == "new"
+
+
+def test_check_names_a_case_with_more_stated_unreachable_than_uncovered(monkeypatch, tmp_path):
+    """#12653: the claims are held against every committed entry, swept or not."""
+    claim = {"unit": "P", "line": 9, "kind": "IF", "outcome": "true", "family": "G", "reason": "set by every caller"}
+    dcl.io.write_case(CASE, [claim], tmp_path / dcl.io.LEDGER.name)
+    (tmp_path / CASE).mkdir()
+    (tmp_path / CASE / "case.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(dcl, "CASES", tmp_path)
+    monkeypatch.setattr(dcl, "_ignored", lambda path: False)
+    problems, _ = dcl.check({}, {CASE: entry()}, recheck=False)  # entry(): 2/2 branches, none uncovered
+    assert any(CASE in p and "stated unreachable" in p for p in problems), problems

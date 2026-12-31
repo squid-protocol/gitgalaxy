@@ -2399,19 +2399,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 if enums is not None:
                     siblings_out.append(Result(enums[1], enums[0], {"companion": "statuses", "for": service}))
                     idiom_stats["status_enums"] = enums[0]
-            java, idiom_stats["literal_equals"] = IDIOM.plain_literal_equality(java)
-            java, idiom_stats["field_equals"] = IDIOM.plain_field_equality(java)
-            java, idiom_stats["figurative_equals"] = IDIOM.plain_figurative_equality(java)
-            java, idiom_stats["orderings"] = IDIOM.plain_ordering(java)
-            java, idiom_stats["lifted_compares"] = IDIOM.plain_lifted_compare(java, lifted_texts)
-            java, idiom_stats["byte_copies"] = IDIOM.plain_byte_copy(java)
-            java, idiom_stats["text_takes"] = IDIOM.plain_text_take(java)
-            java, idiom_stats["literal_moves"] = IDIOM.plain_literal_move(java)
-            java, idiom_stats["figurative_fills"] = IDIOM.plain_figurative_fill(
-                java, high_values=gen.program_collating is None
-            )
-            java, idiom_stats["text_moves"] = IDIOM.plain_text_move(java)
-            java, idiom_stats["number_moves"] = IDIOM.plain_number_move(java)
+            java, call_sites = IDIOM.plain_call_sites(java, lifted_texts, high_values=gen.program_collating is None)
+            idiom_stats.update(call_sites)
         if telemetry_counts is not None:
             java, rewrites = IDIOM.apply_exit_route(java, telemetry_counts)
             idiom_stats["exit_route_rewrites"] = len(rewrites)

@@ -34,6 +34,7 @@ from .javascript import (
     _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
     _JS_DEBUG_PRINTS,
+    _JS_IPC,
     _JS_LISTENERS,
     _JS_MEMORY_ALLOC,
     _JS_NOT_MEMBER,
@@ -1375,15 +1376,8 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w$.])(?<!function )(?:(?:add|sub|differenceIn(?:Calendar)?)(?:Milliseconds|Seconds|Minutes|Hours|(?:Business)?Days|Weeks|Months|Quarters|Years)"
             r"|(?:startOf|endOf)(?:Second|Minute|Hour|Day|Week|ISOWeek|Month|Quarter|Year)|parseISO|formatISO|formatDistance(?:ToNow)?(?:Strict)?)[ \t]*\("
         ),
-        "ipc_rpc_bridges": re.compile(
-            r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"
-            # #12170: a message or bytes sent to another process or host: child / parent IPC, Electron's bridge, a socket's
-            # connect, listen and send, a child's stdin pipe, a gRPC server
-            r"|\bprocess\.send(?:\?\.)?[ \t]*\(|(?:[cC]hild|[wW]orker|[pP]roc(?:ess)?)\w{0,10}\??\.send(?:\?\.)?[ \t]*\("
-            r"|\bipcRenderer\.(?:invoke|send(?:Sync|To|ToHost)?|on|once)[ \t]*\(|\bipcMain\.(?:handle(?:Once)?|on|once)[ \t]*\("
-            r"|\b(?:net|tls)\.(?:connect|createConnection|createServer)[ \t]*\(|\bdgram\.createSocket[ \t]*\("
-            r"|[sS]ocket\.(?:write|send)[ \t]*\(|\.stdin!?\??\.write[ \t]*\(|\bnew[ \t]+(?:WebSocket[ \t]*\(|grpc\.Server\b)"
-        ),
+        # #12170: see `_JS_IPC`.
+        "ipc_rpc_bridges": re.compile(_JS_IPC),
         # system_config_mutation (#3084): contract-level absence. runtime/app
         # layer; same reasoning as javascript -- host config only through
         # child_process command text.

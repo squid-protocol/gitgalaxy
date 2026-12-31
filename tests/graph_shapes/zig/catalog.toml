@@ -854,3 +854,36 @@ expect = ["src/main.zig:<module> -> src/main.zig:Box", "src/main.zig:go -> src/m
 [case.files]
 "src/main.zig" = "fn Box(comptime T: type) type {\n    return struct {\n        pub fn get(self: @This()) T {\n            _ = self;\n            return 1;\n        }\n    };\n}\n\nconst IntBox = Box(i32);\n\npub fn go(b: IntBox) i32 {\n    return b.get();\n}\n"
 "src/A.zig" = "pub fn get() void {}\n"
+
+[[case]]
+id = "CALL-ZIG-065"
+kind = "call"
+title = "self.method() in a file that names itself with @This()"
+shape = "call:self+in-function"
+status = "supported"
+expect = ["src/Motor.zig:go -> src/Motor.zig:halt"]
+[case.files]
+"src/Motor.zig" = "const Motor = @This();\n\npub fn go(self: *Motor) void {\n    self.halt();\n}\n\nfn halt(self: *Motor) void {\n    _ = self;\n}\n"
+"src/A.zig" = "pub fn halt() void {}\n"
+
+[[case]]
+id = "CALL-ZIG-066"
+kind = "call"
+title = "the file's own type name calls its method"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["src/Motor.zig:go -> src/Motor.zig:halt"]
+[case.files]
+"src/Motor.zig" = "const Motor = @This();\n\npub fn go(m: *Motor) void {\n    Motor.halt(m);\n}\n\nfn halt(self: *Motor) void {\n    _ = self;\n}\n"
+"src/A.zig" = "pub fn halt() void {}\n"
+
+[[case]]
+id = "CALL-ZIG-067"
+kind = "call"
+title = "a method of the struct a type function builds is not the file's own"
+shape = "call:selector+in-function"
+status = "supported"
+expect = []
+[case.files]
+"src/Motor.zig" = "const Motor = @This();\n\nfn Box() type {\n    return struct {\n        pub fn halt(self: *Motor) void {\n            _ = self;\n        }\n    };\n}\n\npub fn go(m: *Motor) void {\n    m.halt();\n}\n"
+"src/A.zig" = "pub fn halt() void {}\n"

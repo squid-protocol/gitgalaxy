@@ -2944,3 +2944,22 @@ def build_status_enums(service: str, package: str, records: list[L.Item]) -> tup
         "",
     ]
     return cls_name, "\n".join(lines)
+
+
+def plain_call_sites(java: str, lifted: dict[str, int], high_values: bool) -> tuple[str, dict[str, int]]:
+    """The ``cobolrt`` call-site rewrites (passes 5-12) in their order, each exact from the code alone: the Java and
+    the count per pass. ``lifted`` is ``lifted_text_widths`` of the Java while it still has its PIC comments;
+    ``high_values`` says the program has no PROGRAM COLLATING SEQUENCE. No structural pass, no companion file."""
+    stats: dict[str, int] = {}
+    java, stats["literal_equals"] = plain_literal_equality(java)
+    java, stats["field_equals"] = plain_field_equality(java)
+    java, stats["figurative_equals"] = plain_figurative_equality(java)
+    java, stats["orderings"] = plain_ordering(java)
+    java, stats["lifted_compares"] = plain_lifted_compare(java, lifted)
+    java, stats["byte_copies"] = plain_byte_copy(java)
+    java, stats["text_takes"] = plain_text_take(java)
+    java, stats["literal_moves"] = plain_literal_move(java)
+    java, stats["figurative_fills"] = plain_figurative_fill(java, high_values=high_values)
+    java, stats["text_moves"] = plain_text_move(java)
+    java, stats["number_moves"] = plain_number_move(java)
+    return java, stats

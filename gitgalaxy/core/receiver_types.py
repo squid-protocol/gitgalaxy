@@ -1393,6 +1393,8 @@ def _cpp_fields(code: str) -> _Found:
 # (`ZIG_MADE_PREFIX`, `const IntBox = Box(i32);`). Every other receiver is left out and resolves as before.
 ZIG_TYPE_PREFIX = "@zigtype:"
 ZIG_MADE_PREFIX = "@zigmade:"
+# #10711: the receiver's type is the file itself (a file-struct): its methods are the file's top-level functions
+ZIG_FILE_PREFIX = "@zigfile:"
 # a top-level (column 0) `const N = Box(` / `lib.Box(`: N is the type that PascalCase function builds
 _ZIG_MADE = re.compile(
     r"(?m)^(?:pub[ \t]++)?const[ \t]++(?P<n>[A-Za-z_]\w{0,127})[ \t]*+=[ \t]*+"
@@ -1412,6 +1414,8 @@ _ZIG_CAPTURE = re.compile(r"\|[ \t]*+\*?(" + _ZIG_NAME + r")(?:[ \t]*+,[ \t]*+\*
 # decl literals and constructors that return their own type
 _ZIG_CTOR = re.compile(r"\.(?:(?:empty|init)(?=[ \t]*+;)|init\w{0,64}[ \t]*+(?=\())")
 _ZIG_THIS = re.compile(r"\bconst[ \t]++(" + _ZIG_NAME + r")[ \t]*+=[ \t]*+@This\(\)")
+# a column-0 one names the file's struct; an indented one names a nested struct
+_ZIG_FILE_THIS = re.compile(r"(?m)^(?:pub[ \t]++)?const[ \t]++([A-Za-z_]\w{0,127})[ \t]*+=[ \t]*+@This\(\)[ \t]*+;")
 _ZIG_FN_BODY_OPEN = re.compile(r"\bfn\b[^;{]{0,800}\{")
 _ZIG_FIELD = re.compile(
     r"(?m)(?:^|[{,])[ \t]*+(?P<n>" + _ZIG_NAME + r")[ \t]*+:[ \t\r\n]*+"
@@ -1465,8 +1469,8 @@ def _zig_std(path: str | None, aliases: dict[str, str]) -> str:
 
 
 def _zig_fields(code: str) -> _Found:
-    """The file's struct fields, plus `@alias:N` (`const N = std.A.B;`), `@this:N` (`const N = @This();`) and
-    `@made:N` (`const N = Box(i32);`)."""
+    """The file's struct fields, plus `@alias:N` (`const N = std.A.B;`), `@this:N` (`const N = @This();`; `@file:N`
+    at column 0) and `@made:N` (`const N = Box(i32);`)."""
     found: _Found = {}
     aliases: dict[str, str] = {}
     for m in _ZIG_BOUND.finditer(code):
@@ -1480,6 +1484,8 @@ def _zig_fields(code: str) -> _Found:
             aliases[m.group("n")] = target
     for m in _ZIG_THIS.finditer(code):
         found["@this:" + m.group(1)] = "1"
+    for m in _ZIG_FILE_THIS.finditer(code):
+        found["@file:" + m.group(1)] = "1"
     for m in _ZIG_MADE.finditer(code):
         end = _close(code, m.end(), 1000)
         if end > 0 and code[end : end + 40].lstrip().startswith(";"):
@@ -1524,6 +1530,8 @@ def _zig_receiver_types(text: str, receivers: Iterable[str], fields: _Found) -> 
             written = r  # no value of that name: the receiver is itself the type
         if cls:
             out[r] = cls
+        elif written and "@file:" + written in fields:
+            out[ZIG_FILE_PREFIX + r] = written
         elif written and (made := fields.get("@made:" + written)):
             out[ZIG_MADE_PREFIX + r] = made
         elif written and written != r and "." not in written and written not in own_types:

@@ -86,7 +86,7 @@ from gitgalaxy.core.python_outside_receivers import (
     outside_names,
     repo_module_names,
 )
-from gitgalaxy.core.receiver_types import ZIG_MADE_PREFIX, ZIG_TYPE_PREFIX
+from gitgalaxy.core.receiver_types import ZIG_FILE_PREFIX, ZIG_MADE_PREFIX, ZIG_TYPE_PREFIX
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
@@ -4515,6 +4515,7 @@ def _unit_ends(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], int]
         for f in parsed_files
         if str(f.get("lang_id", "")).lower() in ("javascript", "typescript", "zig")
         for u in f.get("functions", []) or []
+        if u.get("name") != "__global_context__"  # the whole file, not a unit inside it
     }
 
 
@@ -4573,7 +4574,20 @@ def _zig_typed_member(
 
     `p: *Parser` under `const Parser = @import("Parser.zig");` is that file's struct: its methods are the file's
     top-level functions. `const IntBox = Box(i32);` is what the type function `Box` builds (see `_zig_type_member`).
+    #10711: `self: *Motor` under `const Motor = @This();` is this file's own struct.
     """
+    if receiver_types.get(ZIG_FILE_PREFIX + q) and member is not None:
+        # not a method of a struct a function of the file builds, which has no owning class either
+        spans = [(line, end) for (path, line), end in unit_ends.items() if path == caller.path]
+        own = [
+            d
+            for d in member.all.defs
+            if d.path == caller.path
+            and d.owner_key is None
+            and d.kind == "function"
+            and not any(line < d.line <= end for line, end in spans)
+        ]
+        return own[0] if len(own) == 1 else None
     made = receiver_types.get(ZIG_MADE_PREFIX + q)
     if made:
         found = _zig_type_member(

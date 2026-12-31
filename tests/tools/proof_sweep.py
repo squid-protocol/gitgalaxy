@@ -265,10 +265,17 @@ def det_sweep(
                             "seconds": round(row.get("translate_seconds", 0) + row.get("proof_seconds", 0), 1),
                             "phases": {"translate": {"seconds": row.get("translate_seconds", 0), "count": 1},
                                        **(row.get("phases") or {})},  # #5882: where the seconds went
-                            "uncovered": _uncovered(work / row["case"] / "proof" / "cobol" / "coverage.json"),
-                            **_uncovered_paragraphs(work / row["case"] / "proof" / "cobol" / "coverage.json"),
-                            "linked": _linked(work / row["case"] / "proof" / "cobol" / "coverage.json")}  # fmt: skip
+                            "uncovered": _uncovered(_coverage_file(work / row["case"])),
+                            **_uncovered_paragraphs(_coverage_file(work / row["case"])),
+                            "linked": _linked(_coverage_file(work / row["case"]))}  # fmt: skip
     return out
+
+
+def _coverage_file(case_dir: Path) -> Path:
+    """The proof's coverage.json: a CICS proof writes it beside the COBOL run, a batch or CALL proof at the top
+    (#12653: only the first was read, so batch and CALL entries never got an `uncovered` list)."""
+    cics = case_dir / "proof" / "cobol" / "coverage.json"
+    return cics if cics.is_file() else case_dir / "proof" / "coverage.json"
 
 
 def _linked(path: Path) -> dict[str, Any]:

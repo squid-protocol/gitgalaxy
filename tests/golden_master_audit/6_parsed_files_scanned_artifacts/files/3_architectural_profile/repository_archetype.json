@@ -3276,7 +3276,7 @@
       "php/guzzle/Client.php": "Const/Pointer-Heavy Modules",
       "php/guzzle/CurlFactory.php": "Const/Pointer-Heavy Modules",
       "php/guzzle/CurlMultiHandler.php": "Spiky Guard/Const-Heavy Files",
-      "php/guzzle/Middleware.php": "Closure/Test-Heavy Files",
+      "php/guzzle/Middleware.php": "Annotation/Test-Heavy Files",
       "php/guzzle/Pool.php": "Spiky Guard/Const-Heavy Files",
       "php/guzzle/RequestException.php": "Spiky Guard/Const-Heavy Files",
       "php/guzzle/StreamHandler.php": "Const/Pointer-Heavy Modules"
@@ -3289,7 +3289,7 @@
       "php/laravel_core/Facade.php": "Annotation/Test-Heavy Files",
       "php/laravel_core/LICENSE.md": "Static: Literature & Documentation",
       "php/laravel_core/Model.php": "Spiky Guard/Const-Heavy Files",
-      "php/laravel_core/Router.php": "Spiky Guard/Const-Heavy Files"
+      "php/laravel_core/Router.php": "Annotation/Test-Heavy Files"
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": "Closure-Heavy Files",
@@ -3297,7 +3297,7 @@
     },
     "php/magento2": {
       "php/magento2/AbstractBlock.php": "Spiky Guard/Const-Heavy Files",
-      "php/magento2/AbstractModel.php": "Spiky Guard/Const-Heavy Files",
+      "php/magento2/AbstractModel.php": "Annotation/Test-Heavy Files",
       "php/magento2/Application.php": "Annotation/Test-Heavy Files",
       "php/magento2/Http.php": "Spiky Guard/Const-Heavy Files",
       "php/magento2/Interceptor.php": "Spiky Guard/Const-Heavy Files",
@@ -4035,7 +4035,7 @@
       "ruby/rails/base.rb": "Closure-Heavy Files",
       "ruby/rails/blob.rb": "Annotation/Test-Heavy Files",
       "ruby/rails/generator.rb": "Spiky Guard/Const-Heavy Files",
-      "ruby/rails/inbound_emails_controller.rb": "Mixed Snippets",
+      "ruby/rails/inbound_emails_controller.rb": "Annotation/Test-Heavy Files",
       "ruby/rails/metal.rb": "Closure/Test-Heavy Files",
       "ruby/rails/routing.rb": "Closure/Test-Heavy Files"
     },
@@ -4715,7 +4715,7 @@
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": "Generic/Annotation-Heavy Files",
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": "Annotation/Test-Heavy Files",
       "swift/swift_nio_core/Sources_NIO_Exports.swift": "Mixed Snippets",
-      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": "Mixed Snippets"
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": "Annotation/Test-Heavy Files"
     },
     "swift/vapor_sources": {
       "swift/vapor_sources/Sources_Vapor_Application.swift": "Annotation/Test-Heavy Files",

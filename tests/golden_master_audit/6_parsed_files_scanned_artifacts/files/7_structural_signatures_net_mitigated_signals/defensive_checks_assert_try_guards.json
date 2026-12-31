@@ -1173,7 +1173,7 @@
       "cobol/gnucobol_internals/COPYING": 0,
       "cobol/gnucobol_internals/codegen.c": 1,
       "cobol/gnucobol_internals/fileio.c": 20,
-      "cobol/gnucobol_internals/numeric.c": 0,
+      "cobol/gnucobol_internals/numeric.c": 4,
       "cobol/gnucobol_internals/parser.y": 22,
       "cobol/gnucobol_internals/scanner.l": 0,
       "cobol/gnucobol_internals/syn_misc.at": 0
@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 0
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 79,
+      "cpp/mlir/flatbuffer_export.cc": 99,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 2,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 2,
@@ -1241,12 +1241,12 @@
       "cpp/mlir/tf_tfl_translate.cc": 1
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 52,
+      "cpp/powertoys/FancyZones.cpp": 55,
       "cpp/powertoys/FancyZones.h": 1,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 6,
       "cpp/powertoys/logger.cpp": 3,
-      "cpp/powertoys/main.cpp": 15,
+      "cpp/powertoys/main.cpp": 16,
       "cpp/powertoys/powertoy_module.h": 2
     },
     "cpp/serenity_ak_siphash_cpu": {
@@ -2683,7 +2683,7 @@
       "kotlin/okhttp/OkHttp.android.kt": 0,
       "kotlin/okhttp/OkHttp.jvm.kt": 0,
       "kotlin/okhttp/OkHttp.kt": 0,
-      "kotlin/okhttp/build.gradle.kts": 1
+      "kotlin/okhttp/build.gradle.kts": 2
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0,
@@ -2697,7 +2697,7 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 6,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 8,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 10,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 16,
@@ -3273,58 +3273,58 @@
       "php/SOURCES.md": 0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 31,
-      "php/guzzle/CurlFactory.php": 35,
-      "php/guzzle/CurlMultiHandler.php": 7,
-      "php/guzzle/Middleware.php": 8,
-      "php/guzzle/Pool.php": 4,
+      "php/guzzle/Client.php": 40,
+      "php/guzzle/CurlFactory.php": 42,
+      "php/guzzle/CurlMultiHandler.php": 8,
+      "php/guzzle/Middleware.php": 9,
+      "php/guzzle/Pool.php": 5,
       "php/guzzle/RequestException.php": 6,
-      "php/guzzle/StreamHandler.php": 47
+      "php/guzzle/StreamHandler.php": 55
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 18,
-      "php/laravel_core/BladeCompiler.php": 21,
-      "php/laravel_core/Collection.php": 34,
-      "php/laravel_core/Container.php": 72,
+      "php/laravel_core/Application.php": 25,
+      "php/laravel_core/BladeCompiler.php": 23,
+      "php/laravel_core/Collection.php": 59,
+      "php/laravel_core/Container.php": 87,
       "php/laravel_core/Facade.php": 7,
       "php/laravel_core/LICENSE.md": 0,
-      "php/laravel_core/Model.php": 54,
-      "php/laravel_core/Router.php": 29
+      "php/laravel_core/Model.php": 65,
+      "php/laravel_core/Router.php": 42
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 0,
       "php/laravel_validation_rules/LICENSE.md": 0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 14,
-      "php/magento2/AbstractModel.php": 15,
+      "php/magento2/AbstractBlock.php": 15,
+      "php/magento2/AbstractModel.php": 24,
       "php/magento2/Application.php": 3,
       "php/magento2/Http.php": 4,
       "php/magento2/Interceptor.php": 3,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 122,
+      "php/magento2/Mysql.php": 151,
       "php/magento2/ObjectManager.php": 1
     },
     "php/symfony": {
-      "php/symfony/Application.php": 78,
-      "php/symfony/ContainerBuilder.php": 119,
-      "php/symfony/EventDispatcher.php": 35,
-      "php/symfony/HttpKernel.php": 31,
-      "php/symfony/Parser.php": 3,
-      "php/symfony/Request.php": 70,
-      "php/symfony/Router.php": 10
+      "php/symfony/Application.php": 82,
+      "php/symfony/ContainerBuilder.php": 143,
+      "php/symfony/EventDispatcher.php": 46,
+      "php/symfony/HttpKernel.php": 36,
+      "php/symfony/Parser.php": 4,
+      "php/symfony/Request.php": 81,
+      "php/symfony/Router.php": 17
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 0
     },
     "php/wordpress": {
-      "php/wordpress/admin-ajax.php": 3,
-      "php/wordpress/class-wp-query.php": 204,
-      "php/wordpress/formatting.php": 57,
-      "php/wordpress/functions.php": 140,
+      "php/wordpress/admin-ajax.php": 4,
+      "php/wordpress/class-wp-query.php": 259,
+      "php/wordpress/formatting.php": 75,
+      "php/wordpress/functions.php": 234,
       "php/wordpress/license.txt": 0,
-      "php/wordpress/plugin.php": 34,
-      "php/wordpress/wp-login.php": 60,
+      "php/wordpress/plugin.php": 42,
+      "php/wordpress/wp-login.php": 70,
       "php/wordpress/wp-settings.php": 1
     },
     "plaintext": {
@@ -4031,12 +4031,12 @@
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0,
-      "ruby/rails/Rakefile": 3,
-      "ruby/rails/base.rb": 1,
-      "ruby/rails/blob.rb": 9,
+      "ruby/rails/Rakefile": 5,
+      "ruby/rails/base.rb": 3,
+      "ruby/rails/blob.rb": 11,
       "ruby/rails/generator.rb": 0,
-      "ruby/rails/inbound_emails_controller.rb": 0,
-      "ruby/rails/metal.rb": 0,
+      "ruby/rails/inbound_emails_controller.rb": 1,
+      "ruby/rails/metal.rb": 1,
       "ruby/rails/routing.rb": 0
     },
     "ruby/rails_http_token_auth": {
@@ -4227,7 +4227,7 @@
       "shell/brew/brew": 20,
       "shell/brew/brew.rb": 12,
       "shell/brew/cask.rb": 9,
-      "shell/brew/download_strategy.rb": 78,
+      "shell/brew/download_strategy.rb": 79,
       "shell/brew/formula.rb": 9,
       "shell/brew/formula_installer.rb": 0,
       "shell/brew/sandbox.rb": 0
@@ -4538,7 +4538,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 22
+      "sql/baseline/schema.php": 25
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,
@@ -4665,21 +4665,21 @@
       "swift/SOURCES.md": 0
     },
     "swift/alamofire": {
-      "swift/alamofire/AFError.swift": 17,
+      "swift/alamofire/AFError.swift": 18,
       "swift/alamofire/Alamofire.podspec": 0,
       "swift/alamofire/Package.swift": 0,
-      "swift/alamofire/ParameterEncoder.swift": 13,
-      "swift/alamofire/Request.swift": 58,
-      "swift/alamofire/Response.swift": 18,
-      "swift/alamofire/Session.swift": 33
+      "swift/alamofire/ParameterEncoder.swift": 14,
+      "swift/alamofire/Request.swift": 85,
+      "swift/alamofire/Response.swift": 19,
+      "swift/alamofire/Session.swift": 35
     },
     "swift/ghostty_macos": {
       "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 0,
-      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": 7,
-      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 24,
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": 8,
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 31,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 0,
       "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 0,
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 1,
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 4,
       "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 0,
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 3,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": 0,
@@ -4691,12 +4691,12 @@
       "swift/swift_argument_parser/LICENSE.txt": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 4,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 5,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 24,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 27,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 7,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 5,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 6,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 8,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 6,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 7,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 1,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": 2,
@@ -4706,24 +4706,24 @@
       "swift/swift_nio_core/LICENSE.txt": 0,
       "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 0,
       "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 3,
-      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 12,
-      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 16,
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 14,
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 17,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 0,
       "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 4,
-      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 0,
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 1,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 1,
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 12,
       "swift/swift_nio_core/Sources_NIO_Exports.swift": 0,
-      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 1
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 2
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 12,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 14,
       "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 13,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 18,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 19,
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 6,
-      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 4,
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 8,
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": 0,

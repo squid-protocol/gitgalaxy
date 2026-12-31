@@ -2,7 +2,7 @@
 
 # Keyword depth: `ipc_rpc_bridges`
 
-Child issue #12203 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
+Child issue #12204 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
 
 > A site that crosses a process or host boundary through a bridge -- an RPC or IPC client or server construction, a pipe or socket-message send, a foreign-function or platform-channel call -- at its invocation
 

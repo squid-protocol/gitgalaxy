@@ -87,6 +87,7 @@ from gitgalaxy.core.temporal_verbs import (
 )
 from gitgalaxy.core.time_blindness import attach_time_blindness
 from gitgalaxy.core.unicode_paths import nfc
+from gitgalaxy.core.wait_sites import extract_wait_sites
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
 from gitgalaxy.core.yield_topology import annotate_function_lock_scopes, attach_yield_topology
@@ -2394,6 +2395,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             scarcity_bounds: list = []  # #11519: scarcity bounds (by `scarcity_bounds_dialect`)
             temporal_verbs: list = []  # #11521: language-neutral temporal verbs (cics, jcl, go)
             dispatch_role_sites: list = []  # #11520: guest/host/delegated evidence sites
+            wait_sites: list = []  # #12650: calls that wait on a network, a process or a queue
 
             # 1. Extract raw file dependencies. An inert (static-asset) language
             # normally skips this whole phase, but one that explicitly DECLARES
@@ -2611,6 +2613,13 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 except Exception:
                     logging.exception("Deadline propagation annotation failed for language '%s'.", lang_id)
 
+            # #12650: which Python and Go calls wait, on what, and what limits the wait.
+            if not is_inert:
+                try:
+                    wait_sites = extract_wait_sites(lang_id, refraction["code_stream"])
+                except Exception:
+                    logging.exception("Wait site extraction failed for language '%s'.", lang_id)
+
             # #11520: guest-or-host dispatch role evidence sites across code languages.
             if not is_inert:
                 try:
@@ -2734,6 +2743,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             "temporal_verbs": temporal_verbs,
             # #11520: guest/host/delegated evidence sites -> dispatch_role_data.
             "dispatch_role_sites": dispatch_role_sites,
+            # #12650: wait sites -> wait_site_data.
+            "wait_sites": wait_sites,
             "popularity_hits": popularity_hits,
             "regex_telemetry": (logic_data.pop("regex_telemetry", {}) if is_profiling else {}),
         }

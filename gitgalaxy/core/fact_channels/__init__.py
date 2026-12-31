@@ -48,6 +48,7 @@ from gitgalaxy.core.fact_channels import (
     transaction,
     uow_handler,
     vsam_define,
+    wait_site,
     web_service,
 )
 from gitgalaxy.core.fact_channels._base import AuditSection, FactChannel, FactLine, FactSummary
@@ -81,6 +82,7 @@ CHANNELS: tuple[FactChannel, ...] = (
     scarcity_bound.CHANNEL,
     temporal_verb.CHANNEL,
     dispatch_role.CHANNEL,
+    wait_site.CHANNEL,
 )
 
 CHANNELS_BY_NAME: dict[str, FactChannel] = {c.name: c for c in CHANNELS}

@@ -815,7 +815,7 @@ def test_the_core_readme_points_at_the_registry():
 # A per-file payload key that is deliberately not reported is listed here with its reason.
 _NO_AUDIT_SECTION = {"section_copies"}  # reader-applied COPY ... REPLACING, no standalone report rows yet
 _NO_LLM_LINE = {"section_copies", "entry_points"}  # the brief carries no bullet for these two
-_HIDDEN = {"scarcity_bounds", "dispatch_role_sites"}  # failed the #11526 hand check: stored, never reported
+_HIDDEN = {"scarcity_bounds", "dispatch_role_sites", "wait_sites"}  # no passed check (#11526, #12651): stored only
 
 
 def _per_file_payload_keys():

@@ -180,6 +180,19 @@
    ]
   },
   {
+   "id": "9c013e9725",
+   "op": "ROR",
+   "line": 1368,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "INQACC's own LINK ABNDPROC, after the storm-drain SYNCPOINT ROLLBACK in ABEND-HANDLING answered other than NORMAL, is where this handler index is read. INQACC reaches the section only through HANDLE ABEND LABEL, which leaves the exit deactivated, and it codes no HANDLE CONDITION or IGNORE CONDITION, so a failed LINK abends the task inside condition() and no index ever comes back to compare.",
+   "tried": [
+    "handler-abndproc-link-pgmiderr",
+    "handler-afcs-abndproc-link-notauth"
+   ]
+  },
+  {
    "id": "f9950bfb54",
    "op": "DEL",
    "line": 1379,

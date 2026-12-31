@@ -5225,6 +5225,11 @@ _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS: dict[str, frozenset[str]] = {
     # #6266: kotlin has no `sizeof` either; `filelump_t.sizeof()` is a companion-object call (kocoa). Only
     # `sizeof`: `require(..)` stays dropped, which keyword-rosetta's kotlin a.kt is locked against.
     "kotlin": frozenset({"sizeof"}),
+    # #12187: Swift reserves none of these; `#require(x)` (Swift Testing) is a call to `require` (C3)
+    "swift": frozenset(
+        {"def", "function", "using", "sizeof", "typeof", "alignof", "decltype", "include", "require"}
+        | {"require_once", "include_once", "except", "finally"}
+    ),
     # #6454: `return` (Monad), `try`, `catch` and `finally` (Control.Exception) are ordinary functions in haskell
     # #10128: so is every other word of the global set that haskell does not reserve (`for`, `while`, `require`)
     "haskell": frozenset(
@@ -7079,6 +7084,7 @@ _PREPROC_DIRECTIVE_RE = re.compile(r"[ \t\f\v]*+#[ \t\f\v]*+(\w*)(.*)")
 # A statically-decidable `#if` condition: an integer literal (dec/hex/bin with an
 # optional u/l suffix) or `true`/`false`. Anything else is unknown.
 _PREPROC_INT_LITERAL_RE = re.compile(r"(0[xX][0-9a-fA-F]+|0[bB][01]+|[0-9]+)[uUlL]{0,3}")
+_SWIFT_DIRECTIVE_LINE_RE = re.compile(r"\A[ \t]*+#(?:if|elseif|else|endif|warning|error|sourceLocation)\b")
 _PREPROC_IF_OPENERS = frozenset({"if", "ifdef", "ifndef"})
 # `#elseif` is Swift's spelling; `#elifdef` / `#elifndef` are C23/C++23.
 _PREPROC_ELIF_KEYWORDS = frozenset({"elif", "elseif", "elifdef", "elifndef"})
@@ -10892,6 +10898,10 @@ class StructuralExtractor:
         comment_markers = r"#|--|//"
         if lang_id == "matlab":
             comment_markers = r"%|#|--|//"
+        elif lang_id == "swift":
+            # #12187: `//` is Swift's only line comment. `#` opens a macro expansion (`#expect(x)`, `#Preview {`),
+            # a raw string or a compiler form, and `--` is not one: the shared markers blanked the rest of the line.
+            comment_markers = r"//"
         elif lang_id in _DECREMENT_OPERATOR_LANGS:
             # #5633: `--` is the decrement operator here, never a comment. A line starting
             # `--vars[ReadVar()];` (or `for (;; --i, x.f())`) was blanked to its end,
@@ -11046,12 +11056,20 @@ class StructuralExtractor:
         # `\\ run(1)` read as a call and `\\ a // b` or a lone `"` as a comment or a quote opener.
         zig_ml_alt = r"(?:^|(?<=[ \t]))\\\\[^\n]*|" if lang_id == "zig" else ""
         rust_raw_alt = RUST_RAW_STRING_PATTERN + "|" if lang_id == "rust" else ""  # #10791
+        # #12187: swift's `#"..."#` (any number of `#`), closed by as many as opened it; bounded, so an unclosed
+        # opener costs a fixed scan.
+        swift_raw_alt = (
+            r'(?<!#)(?P<sraw>#++)(?:"""[\s\S]{0,20000}?"""(?P=sraw)|"[^\n]{0,2000}?"(?P=sraw))|'
+            if lang_id == "swift"
+            else ""
+        )
         atomic_string_pattern = (
             heredoc_opener_alt + r'""".*?"""|'  # Python Triple Double
             r"'''.*?'''|"  # Python Triple Single
             + block_comment_alt
             + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'  # C++ Raw String Literal (e.g. R"EOF(...)EOF")
             + rust_raw_alt  # after the C++ branch, so its `\1` keeps its group number
+            + swift_raw_alt
             + r'@"[^"]*(?:""[^"]*)*"|'  # THE FIX: Unrolled C# Verbatim Shield (O(N) safe)
             f"{standard_double}|"  # Standard Double
             f"{standard_single}|"  # Standard Single
@@ -12587,6 +12605,9 @@ class StructuralExtractor:
         if lang_id in self._C_FAMILY_MACRO_LANGS and "#" in safe_code:
             lines = safe_code.split("\n")
             for i, (is_directive, is_live) in enumerate(_preproc_line_liveness(lines)):
+                # #12187: a swift line starting `#expect(..) {` is a macro expansion, not a directive.
+                if is_directive and is_live and lang_id == "swift" and not _SWIFT_DIRECTIVE_LINE_RE.match(lines[i]):
+                    continue
                 if is_directive or not is_live:
                     lines[i] = _blank_line(lines[i])
             safe_code = "\n".join(lines)

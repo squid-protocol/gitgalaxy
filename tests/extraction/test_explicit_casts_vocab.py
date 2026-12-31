@@ -202,6 +202,8 @@ LOOKALIKES = {
     "javascript": [
         "toString() {",
         "const s = Object.prototype.toString.call(x);",
+        "const h = b.toString('hex');",
+        'const e = b.toString("base64url");',
         "const t = Date.now();",
         "const e = Object.entries(o);",
         "x.charCodeAtSafe(0);",
@@ -209,6 +211,8 @@ LOOKALIKES = {
     "typescript": [
         "toString() {",
         "const s = Object.prototype.toString.call(x);",
+        "const h = b.toString('hex');",
+        'const e = b.toString("base64url");',
         "const t = Date.now();",
         "const e = Object.entries(o);",
         "x.charCodeAtSafe(0);",

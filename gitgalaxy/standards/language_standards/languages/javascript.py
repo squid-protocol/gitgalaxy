@@ -121,7 +121,9 @@ _JS_CONVERSION_CALL = (
 # #12203: the conversion methods, shared with TypeScript: value to text, a collection to an array, text to a date, an object
 # from entry pairs, and character codes to text and back. The dot makes each a use, never a declaration.
 _JS_CONVERSION_METHOD = (
-    r"\.(?:to(?:String|Array)|charCodeAt|codePointAt)[ \t]*\("
+    r"\.(?:toArray|charCodeAt|codePointAt)[ \t]*\("
+    # hex and base64 are another codec, not value to text or bytes to text (#12170)
+    r"|\.toString[ \t]*\((?![ \t]*[\"'`](?:hex|base64(?:url)?)[\"'`])"
     r"|(?<![\w$.])(?:Date\.parse|Object\.fromEntries|String\.from(?:CharCode|CodePoint))[ \t]*\("
 )
 # #12198 (owner ruling 2026-12-28): a runner control on the jest / vitest object (`jest.setTimeout`, `jest.useFakeTimers` and

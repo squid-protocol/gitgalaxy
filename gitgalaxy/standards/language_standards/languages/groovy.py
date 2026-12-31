@@ -19,7 +19,6 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
-from .java import DEFINITION as _JAVA_DEFINITION
 from .java import (
     _JVM_BRIDGE_CALLS,
     _JVM_BYTES_TEXT,
@@ -32,6 +31,7 @@ from .java import (
     _JVM_TEST_SKIPS,
     _JVM_UNSAFE_CALLS,
 )
+from .java import DEFINITION as _JAVA_DEFINITION
 
 # #12190: IDE, Sonar and CodeNarc suppressions are comments, counted from the raw text; the other arms consume strings
 # and comments.

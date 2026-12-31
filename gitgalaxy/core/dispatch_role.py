@@ -17,6 +17,11 @@
 #
 # Part of #11518 (the time-management axis).
 #
+# A wait behind a call (#12433): `indirect` rows note, in C, C++ and Objective-C, a wait outside any loop and a call in an
+# open-ended loop. `resolve_indirect_loops` joins them over function names and adds the host row. They are inputs only.
+# Stated limits: other languages are not joined; a wait reached through a function pointer, or more than three calls
+# deep, is missed; a loop that serves events while it does other work (redis loading a file) also counts.
+#
 # DISCIPLINE:
 #   - Pure bounded per-line regexes + O(N) single-pass loop-context tracking
 #     and string-literal masking (no AST, no multiline backtracking, ReDoS-
@@ -27,11 +32,13 @@
 # ==============================================================================
 from __future__ import annotations
 
+import bisect
 import re
 from collections import Counter
 from pathlib import PurePosixPath
 from typing import Any
 
+from gitgalaxy.core.loop_pacing import paces_loop
 from gitgalaxy.core.path_roles import is_non_production_path
 
 # Mandatory risk / caveat stated in every repo-level report (#11520).
@@ -80,6 +87,8 @@ _NON_CODE_LANGS: frozenset[str] = frozenset(
 _INDENT_LOOP_LANGS: frozenset[str] = frozenset({"python", "nim"})
 _WINDOW_LOOP_LANGS: frozenset[str] = frozenset({"ruby", "lua", "ada", "elixir", "erlang", "shell", "bash", "matlab"})
 _C_LIKE_DEMUX_LANGS: frozenset[str] = frozenset({"c", "cpp", "objective-c", "rust", "zig", "nim"})
+# Languages where the wait is looked for behind a call (`resolve_indirect_loops`).
+_INDIRECT_LANGS: frozenset[str] = frozenset({"c", "cpp", "objective-c"})
 _GO_LANGS: frozenset[str] = frozenset({"go"})
 _AGC_LANGS: frozenset[str] = frozenset({"agc_assembly"})
 
@@ -90,6 +99,7 @@ _MAX_LINE_LEN = 4096
 _SITE_CAPS: dict[str, int] = {
     "host": 25,
     "delegated": 15,
+    "indirect": 25,
     "guest": 5,
 }
 
@@ -125,6 +135,12 @@ _RE_SINGLE_FD_SELECT = re.compile(
     r"(?![^,\n]{0,40}(?:max|high|top|nfds|n_fds))"
     r"[\w.\[\]>-]{1,40}\s{0,8}\+\s{0,8}1\s{0,8},"
 )
+# `select` as a sleep: no descriptors at all, only a time (#12433).
+_RE_SELECT_SLEEP = re.compile(
+    r"(?<![.\w>])select\s{0,8}\([^,\n]{1,40}(?:,\s{0,8}(?:NULL|nullptr|0|\(fd_set\s{0,4}\*\)\s{0,4}0)\s{0,8}){3},"
+)
+_RE_FD_SET = re.compile(r"\bFD_SET\s{0,8}\(\s{0,8}([^,\n]{1,80}?)\s{0,8},")
+_FD_SET_WINDOW = 40
 _RE_KEVENT_CHANGES_ONLY = re.compile(
     r"\bkevent6?4?\s{0,8}\([^;\n]{1,120},\s{0,8}(?:NULL|nullptr|0)\s{0,8},\s{0,8}0\s{0,8},\s{0,8}(?:NULL|nullptr|0)\s{0,8}\)"
 )
@@ -154,6 +170,25 @@ _RE_RUST_STOP = re.compile(
 )
 _RE_RUST_TIMER = re.compile(
     r"\.tick\s{0,8}\(|\bsleep(?:_until)?\s{0,8}\(|\btimeout\w{0,8}\s{0,8}\(|\binterval\b|\bdeadline\b|\bticker\b|\btimer\b"
+)
+
+# The wait may sit in a function the loop calls (redis `aeMain` -> `aeProcessEvents` -> `aeApiPoll` -> `epoll_wait`, #12433).
+# The names are only candidates: `resolve_indirect_loops` needs a real wait at the end of the calls.
+_RE_LOOP_CALL = re.compile(r"\b([A-Za-z_]\w{0,80})\s{0,8}\(")
+_RE_ONE_SLOT_ARGS = re.compile(r"[^,()\n]{1,60},\s{0,8}1\s{0,8},")
+_RE_LOOP_CALL_NAME = re.compile(r"event|poll|wait|dispatch|iterat|once|select|reactor|loop", re.IGNORECASE)
+_NOT_CALLS = frozenset({"if", "for", "while", "switch", "return", "sizeof", "defined", "do", "else", "select", "poll"})
+_INDIRECT_ROLE = "indirect"
+_WAIT_OUTSIDE_LOOP = "wait_outside_loop"
+_LOOP_CALL = "loop_call"
+VIA_CALL_KIND = "event_demux_via_call"
+_INDIRECT_HOPS = 3
+
+# A scheduler choosing among its own ready queues: `for (queue in readyQueues)` inside its loop (okhttp `TaskRunner`).
+_RE_READY_QUEUE_SCAN = re.compile(
+    r"\bfor\s{0,4}\(?\s{0,4}(?:\w{1,40}\s{1,4}){1,3}(?:in|of|:)\s{1,4}"
+    r"(?:\w{1,20}\.)?_?(?:ready|run|runnable)_?(?:queues?|list|tasks?)\b",
+    re.IGNORECASE,
 )
 
 # A popped heap item only counts as dispatched if it is then run. Top-k and graph searches (Dijkstra) pop and read.
@@ -193,9 +228,13 @@ _RE_TICK_STEP_IN_LOOP = re.compile(
 )
 
 # HOST: repo-defined cooperative / executive yield points
+# `swapcontext` / `makecontext` switch between a program's own contexts, so a call is evidence. The others are the host's
+# yield: calling one (a spinlock's `sched_yield()`) is being a guest, and only defining one makes the repo the host (#12433).
 _RE_DEFINED_YIELD = re.compile(
-    r"\b(?:swapcontext|makecontext|taskYIELD|portYIELD"
-    r"|osThreadYield|k_yield|sched_yield)\s{0,8}\("
+    r"\b(?:swapcontext|makecontext)\s{0,8}\("
+    r"|^\s{0,20}#\s{0,8}define\s{1,8}(?:taskYIELD|portYIELD|osThreadYield|k_yield|sched_yield)\s{0,8}\("
+    r"|^\s{0,20}(?:(?:static|extern|inline|void|int|osStatus_t|__syscall)\s{1,8}){1,4}"
+    r"(?:osThreadYield|k_yield|sched_yield)\s{0,8}\([^;\n]{0,80}$"
 )
 _RE_YIELD_DEF = re.compile(
     r"\b(?:def|fn|func|void|int)\s{1,8}(?:yield_to_scheduler|scheduler_yield|task_yield|coro_yield|fiber_yield|coop_yield)\s{0,8}\("
@@ -279,7 +318,8 @@ _SITE_LITERALS: tuple[str, ...] = (
     "heappop", "heap.Pop", "pick_next_task", "next_runnable", "dequeue_ready", "drain_ready",
     "pop_ready", "schedule_next", "dispatch_", "run_next_task",
     "heap", "queue", "run_list", "runlist", "ready",
-    "run_once", "process_events", "advance_tick", "step_simulation", "step_frame",
+    "run_once", "process_events", "Queue", "wait", "Wait", "event", "Event", "Poll", "Loop", "loop", "Dispatch",
+    "Iterat", "iterat", "Once", "once", "Select", "reactor", "runnable", "Ready", "Run", "advance_tick", "step_simulation", "step_frame",
     "tud_task", "tuh_task",
     "swapcontext", "makecontext", "YIELD", "ThreadYield", "_yield", "yield_to_scheduler",
     # delegated
@@ -405,6 +445,32 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
             }
         )
 
+    line_offsets: list[int] = []
+
+    def _emit_indirect(line: str, line_no: int, in_loop: bool) -> None:
+        """Note a wait outside any loop, or a call in an open-ended loop that may lead to one (#12433)."""
+        if not in_loop:
+            wait = _RE_STRONG_DEMUX.search(line) or _RE_POSIX_DEMUX.search(line)
+            one_source = _RE_ONE_SLOT_WAIT.search(line) or _RE_KEVENT_CHANGES_ONLY.search(line)
+            if (
+                wait
+                and "kqueue" not in wait.group(0)
+                and not one_source
+                and not _is_single_source_wait(line, lines, line_no)
+            ):
+                _emit(_INDIRECT_ROLE, _WAIT_OUTSIDE_LOOP, wait.group(0).rstrip("(").strip(), line_no)
+            return
+        for call in _RE_LOOP_CALL.finditer(line):
+            name = call.group(1)
+            if name in _NOT_CALLS or not _RE_LOOP_CALL_NAME.search(name) or _RE_STRONG_DEMUX.match(call.group(0)):
+                continue
+            if _RE_ONE_SLOT_ARGS.match(line, call.end()):  # `Curl_poll(pfd, 1, 1000)`: one source
+                continue
+            if not line_offsets:
+                line_offsets.extend([0, *(i + 1 for i, ch in enumerate(code_stream) if ch == "\n")])
+            if paces_loop(code_stream, line_offsets[line_no - 1] + call.start()):
+                _emit(_INDIRECT_ROLE, _LOOP_CALL, name, line_no)
+
     use_indent = lang in _INDENT_LOOP_LANGS
     use_window = lang in _WINDOW_LOOP_LANGS
     is_c_like = lang in _C_LIKE_DEMUX_LANGS
@@ -438,6 +504,8 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
         line = _mask_line_strings(raw_line)
         stripped = line.lstrip()
         indent = len(line) - len(stripped)
+
+        outer_loop = bool(loop_depths or loop_indents)  # a loop opened before this line
 
         # --- Update loop context ---
         if use_indent:
@@ -520,13 +588,15 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
             continue
 
         if in_loop:
+            if outer_loop and (m_ready := _RE_READY_QUEUE_SCAN.search(line)):
+                _emit("host", "custom_queue_drain", m_ready.group(0).strip(), line_no)
             m_demux = _RE_STRONG_DEMUX.search(line)
             if m_demux and (_RE_ONE_SLOT_WAIT.search(line) or _RE_KEVENT_CHANGES_ONLY.search(line)):
                 m_demux = None
             if m_demux:
                 _emit("host", "event_demux_loop", m_demux.group(0).rstrip("(").strip(), line_no)
             elif is_c_like and (m_posix := _RE_POSIX_DEMUX.search(line)):
-                single_fd = _RE_SINGLE_FD_POLL.search(line) or _RE_SINGLE_FD_SELECT.search(line)
+                single_fd = _is_single_source_wait(line, lines, line_no)
                 nim_one_shot = lang == "nim" and not (loop_headers and _RE_UNCONDITIONAL_LOOP.match(loop_headers[-1]))
                 if not (single_fd or nim_one_shot):
                     _emit("host", "event_demux_loop", m_posix.group(0).rstrip("(").strip(), line_no)
@@ -559,6 +629,9 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
             if m_tick:
                 _emit("host", "tick_step_loop", m_tick.group(0).rstrip("(").strip(), line_no)
 
+        if is_c_like and lang in _INDIRECT_LANGS:
+            _emit_indirect(line, line_no, in_loop)
+
         m_yield = _RE_DEFINED_YIELD.search(line) or _RE_YIELD_DEF.search(line)
         if m_yield:
             _emit("host", "defined_yield_point", m_yield.group(0).rstrip("(").strip(), line_no)
@@ -580,6 +653,88 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
 
     sites.sort(key=lambda s: (s["line"], s["role"], s["kind"]))
     return sites
+
+
+def _is_single_source_wait(line: str, lines: list[str], line_no: int) -> bool:
+    """A `select` / `poll` that cannot choose between sources: one descriptor, or none (a sleep)."""
+    if _RE_SINGLE_FD_POLL.search(line) or _RE_SINGLE_FD_SELECT.search(line) or _RE_SELECT_SLEEP.search(line):
+        return True
+    if "select" not in line:
+        return False
+    # The sets were filled just above: one descriptor, however many sets it is in (curl `tool_doswin.c`, #12433).
+    above = lines[max(0, line_no - 1 - _FD_SET_WINDOW) : line_no]
+    for back in range(len(above) - 1, -1, -1):
+        if above[back].startswith("}"):  # the end of the function before this one
+            above = above[back:]
+            break
+    sources = {m.group(1) for ln in above if "FD_SET" in ln for m in _RE_FD_SET.finditer(ln)}
+    return len(sources) == 1 and "[" not in next(iter(sources))
+
+
+def resolve_indirect_loops(parsed_files: list[dict[str, Any]]) -> int:
+    """Add a host site where an open-ended loop calls a function that ends in a demultiplexing wait (#12433).
+
+    A name leads to a wait only if every definition of it in the repo does: redis has one `aeApiPoll` per platform, and
+    each one waits. Calls are followed `_INDIRECT_HOPS` deep. Safe to run again on restored files.
+    """
+    files = [f for f in parsed_files or () if (f.get("lang_id") or "").lower() in _INDIRECT_LANGS]
+    waits: dict[str, str] = {}
+    calls_of: dict[str, list[set[str]]] = {}
+    direct: dict[str, list[str | None]] = {}
+    loops: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for f in files:
+        sites = [s for s in f.get("dispatch_role_sites") or () if s.get("kind") != VIA_CALL_KIND]
+        if len(sites) != len(f.get("dispatch_role_sites") or ()):
+            f["dispatch_role_sites"] = sites
+        wait_sites = [s for s in sites if s.get("kind") == _WAIT_OUTSIDE_LOOP]
+        loops.extend((f, s) for s in sites if s.get("kind") == _LOOP_CALL)
+        # A site belongs to the last function that starts at or above it: the end line is not saved for a restored scan.
+        starts = sorted(
+            int(fn.get("start_line", 0) or 0)
+            for fn in f.get("functions") or ()
+            if isinstance(fn, dict) and not fn.get("is_synthetic_slice")
+        )
+        wait_in: dict[int, str] = {}
+        for s in wait_sites:
+            at = bisect.bisect_right(starts, int(s["line"])) - 1
+            if at >= 0:
+                wait_in.setdefault(starts[at], str(s["construct"]))
+        for func in f.get("functions") or ():
+            if not isinstance(func, dict) or func.get("is_synthetic_slice"):
+                continue
+            name = str(func.get("name") or "")
+            direct.setdefault(name, []).append(wait_in.get(int(func.get("start_line", 0) or 0)))
+            calls_of.setdefault(name, []).append({str(c) for c in func.get("calls_out_to") or ()})
+    if not loops:
+        return 0
+    waits = {n: str(found[0]) for n, found in direct.items() if all(found)}
+    for _hop in range(_INDIRECT_HOPS - 1):
+        reached: dict[str, str] = {}
+        for name, bodies in calls_of.items():
+            if name in waits:
+                continue
+            leads = [next((c for c in sorted(b) if c in waits), None) for b in bodies]
+            if all(leads):
+                reached[name] = waits[str(leads[0])]
+        if not reached:
+            break
+        waits.update(reached)
+    added = 0
+    for f, s in loops:
+        wait = waits.get(str(s["construct"]))
+        if wait is None:
+            continue
+        f["dispatch_role_sites"].append(
+            {
+                "role": "host",
+                "kind": VIA_CALL_KIND,
+                "construct": _short_construct(f"{s['construct']} -> {wait}"),
+                "runtime": None,
+                "line": s["line"],
+            }
+        )
+        added += 1
+    return added
 
 
 def classify_file_dispatch_role(sites: list[dict[str, Any]]) -> str:

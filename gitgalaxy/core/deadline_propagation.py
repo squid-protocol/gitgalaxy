@@ -480,8 +480,64 @@ def _extract_cs_cts_arg(text: str, open_paren_idx: int) -> str | None:
 _NUM_OR_CONST_RE = re.compile(r"^[0-9]+(?:\.[0-9]+)?(?:[LlFfDd]|ms|s)?$|^[A-Z][A-Z0-9_]{2,}$")
 
 
+# #12582: `ignore_timeout`, `hasTimeout` and `on_timeout` name a switch or a callback about a deadline, not a deadline.
+_SWITCH_NAME_RE = re.compile(
+    r"^_{0,2}(?:ignore|no|has|have|is|use|with|without|suppress|skip|disable|enable|allow|should|on|"
+    r"(?:raise|fail|throw|retry|abort|exit|log|warn)(?:_?on)?)(?:_|(?=[A-Z]))\w{0,40}(?:time_?out|deadline)s?$",
+    re.IGNORECASE,
+)
+_SWITCH_CAMEL_RE = re.compile(r"^[a-z]+(?:[A-Z]|_)")
+_BOOL_TYPE_RE = re.compile(r"^(?:(?:std::)?(?:Optional|Option)[\[<][ \t]{0,4})?(?:bool|boolean)\b", re.IGNORECASE)
+_BOOL_DEFAULT_RE = re.compile(r"^(?:true|false)$", re.IGNORECASE)
+_CALLABLE_TYPE_RE = re.compile(
+    r"\bCallable\b|\bAwaitable\b|\bFunction\b|\b(?:Func|Action|Predicate|Consumer|Supplier|BiConsumer|BiFunction)\b"
+    r"|\bRunnable\b|\bEventHandler\b|\bFn(?:Mut|Once)?\s{0,4}\(|\bfn\s{0,4}\(|->|=>"
+)
+
+
+def _is_switch_or_callback(name: str, typ: str = "", default: str = "") -> bool:
+    """A parameter that says what to do about a deadline instead of carrying one (#12582)."""
+    typ = typ.strip()
+    if typ and (_BOOL_TYPE_RE.match(typ) or _CALLABLE_TYPE_RE.search(typ)):
+        return True
+    if _BOOL_DEFAULT_RE.match(default.strip()):
+        return True
+    return _SWITCH_NAME_RE.match(name) is not None and _SWITCH_CAMEL_RE.match(name.lstrip("_")) is not None
+
+
+def _default_of(item: str) -> str:
+    """The default value written after a parameter's top-level `=`, or ''."""
+    parts = _split_top_level(item, "=")
+    return "=".join(parts[1:]).strip() if len(parts) > 1 else ""
+
+
+# A body that only says it has none: `...`, or raising "not implemented", after an optional docstring.
+_PY_STUB_BODY_RE = re.compile(
+    r"^(?:[rRuU]?(?:\"{3}(?:[^\"]|\"(?!\"\")){0,4000}\"{3}|'{3}(?:[^']|'(?!'')){0,4000}'{3}|\"[^\"\n]{0,400}\"|'[^'\n]{0,400}'))?\s*"
+    r"(?:\.\.\.|raise[ \t]{1,8}NotImplementedError\b(?:[ \t]{0,8}\([^()\n]{0,400}\))?)?\s*$"
+)
+_BRACE_DECL_LANGS = frozenset({"java", "csharp", "javascript", "typescript", "rust", "kotlin"})
+
+
+def _is_declaration_only(norm_lang: str, body: str) -> bool:
+    """Whether what follows the parameter list is no body: an interface method, an overload or an abstract stub (#12582)."""
+    if norm_lang == "python":
+        _head, colon, rest = body.partition(":")
+        if not colon:
+            return False
+        # The return annotation may hold no colon worth splitting on; an empty rest means the slice ended early.
+        return bool(rest.strip()) and _PY_STUB_BODY_RE.match(rest.strip()) is not None
+    if norm_lang in _BRACE_DECL_LANGS:
+        if "{" in body or "=>" in body:
+            return False
+        return norm_lang != "kotlin" or "=" not in body
+    return False
+
+
 def _is_deadline_param_name(name: str, *, include_signal: bool = False) -> bool:
     """Return True if *name* matches a deadline/timeout parameter naming convention."""
+    if _is_switch_or_callback(name):
+        return False
     low = name.lower()
     if low in _EXACT_DEADLINE_NAMES:
         return True
@@ -676,7 +732,7 @@ def _parse_python_deadline_params(param_inner: str) -> tuple[bool, list[str], st
         if not _IDENT_EXACT_RE.match(name) or name in ("self", "cls"):
             continue
 
-        if _is_foreign_ctx(name, type_ann):
+        if _is_foreign_ctx(name, type_ann) or _is_switch_or_callback(name, type_ann, _default_of(item)):
             continue
         if _is_deadline_param_name(name):
             accepts = True
@@ -715,7 +771,7 @@ def _parse_java_deadline_params(param_inner: str, limits: bool = False) -> tuple
         typ = " ".join(tokens[:-1])
         if not _IDENT_EXACT_RE.match(name):
             continue
-        if _is_foreign_ctx(name, typ):
+        if _is_foreign_ctx(name, typ) or _is_switch_or_callback(name, typ, _default_of(item)):
             continue
         if _JAVA_DEADLINE_TYPE_RE.search(typ) and _time_type_is_deadline(name, typ, _JAVA_DEADLINE_TYPE_RE, limits):
             accepts = True
@@ -760,7 +816,7 @@ def _parse_csharp_deadline_params(param_inner: str) -> tuple[bool, list[str], st
         typ = " ".join(tokens[:-1])
         if not _IDENT_EXACT_RE.match(name):
             continue
-        if _is_foreign_ctx(name, typ):
+        if _is_foreign_ctx(name, typ) or _is_switch_or_callback(name, typ, _default_of(item)):
             continue
         if _CS_CANCEL_TOKEN_TYPE_RE.search(typ):
             accepts = True
@@ -844,7 +900,7 @@ def _parse_js_ts_deadline_params(param_inner: str, is_ts: bool) -> tuple[bool, l
         if not _IDENT_EXACT_RE.match(name) or name == "this":
             continue
 
-        if _is_foreign_ctx(name, type_ann):
+        if _is_foreign_ctx(name, type_ann) or _is_switch_or_callback(name, type_ann, _default_of(item)):
             continue
         if (type_ann and _JS_ABORT_SIGNAL_TYPE_RE.search(type_ann)) or name.lower() in _SIGNAL_NAMES:
             accepts = True
@@ -886,7 +942,7 @@ def _parse_rust_deadline_params(param_inner: str, limits: bool = False) -> tuple
         if not _IDENT_EXACT_RE.match(name) or name == "_":
             continue
 
-        if _is_foreign_ctx(name, typ):
+        if _is_foreign_ctx(name, typ) or _is_switch_or_callback(name, typ, _default_of(item)):
             continue
         if _RUST_DEADLINE_TYPE_RE.search(typ) and _time_type_is_deadline(name, typ, _RUST_DEADLINE_TYPE_RE, limits):
             accepts = True
@@ -933,7 +989,7 @@ def _parse_kotlin_deadline_params(param_inner: str, limits: bool = False) -> tup
         if not _IDENT_EXACT_RE.match(name):
             continue
 
-        if _is_foreign_ctx(name, typ):
+        if _is_foreign_ctx(name, typ) or _is_switch_or_callback(name, typ, _default_of(item)):
             continue
         if _JAVA_DEADLINE_TYPE_RE.search(typ) and _time_type_is_deadline(name, typ, _JAVA_DEADLINE_TYPE_RE, limits):
             accepts = True
@@ -1325,6 +1381,9 @@ def analyze_function_deadline(
     accepts, deadline_params, match_rule = _parse_deadline_params(norm_lang, param_inner, func_code=func_code)
 
     body = func_code[body_offset:] if body_offset < len(func_code) else ""
+    declaration_only = accepts and _is_declaration_only(norm_lang, body)
+    if declaration_only:  # nothing here could pass the deadline on, so nothing here dropped it (#12582)
+        accepts, deadline_params, match_rule = False, [], None
     calls_out_set = {c for c in calls_out if isinstance(c, str) and c}
 
     derived_vars: set[str] = set(deadline_params)

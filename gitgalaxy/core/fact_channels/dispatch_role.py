@@ -44,7 +44,7 @@ _AUDIT_SECTION = AuditSection(
 
 
 def _line_dispatch_role(f: dict[str, Any]) -> list[str]:
-    rows = f.get("dispatch_role_sites") or []
+    rows = [r for r in f.get("dispatch_role_sites") or () if r.get("role") != "indirect"]  # inputs, not evidence
     if not rows:
         return []
     file_role = classify_file_dispatch_role(rows)

@@ -30,8 +30,10 @@ import re
 from pathlib import PurePosixPath
 from typing import Any
 
-from gitgalaxy.core.dispatch_role import DELEGATION_CAVEAT
+from gitgalaxy.core.dispatch_role import DELEGATION_CAVEAT, VIA_CALL_KIND
 from gitgalaxy.core.path_roles import is_non_production_path
+from gitgalaxy.core.scarcity_bounds import UNLIMITED
+from gitgalaxy.core.temporal_verbs import ONE_SHOT_WAITS, PACES_LOOP
 
 SHAPE_NAMES: tuple[str, ...] = ("linear", "reactive", "queued", "clockwork", "preemptive")
 
@@ -229,8 +231,12 @@ def _file_shape_votes(
 
     # --- 2. Clockwork ---
     # Explicit intervals/delays, ticker loops, cron/schedule/WAITLIST temporal verbs.
+    # A one-off wait is not a schedule: it counts only when it paces a loop (#12581).
     has_clockwork_verb = any(
-        _CLOCKWORK_VERB_HINTS.search(f"{v.get('source_verb') or ''} {v.get('timing') or ''} {v.get('detail') or ''}")
+        (v.get("source_verb") not in ONE_SHOT_WAITS or PACES_LOOP in str(v.get("detail") or ""))
+        and _CLOCKWORK_VERB_HINTS.search(
+            f"{v.get('source_verb') or ''} {v.get('timing') or ''} {v.get('detail') or ''}"
+        )
         for v in verbs
     )
     if (
@@ -262,7 +268,7 @@ def _file_shape_votes(
         del_sites
         or "handler_registration" in guest_kinds
         or bool(cics_cmds)
-        or ("event_demux_loop" in host_kinds and votes["preemptive"] < 1.0)
+        or (host_kinds & {"event_demux_loop", VIA_CALL_KIND} and votes["preemptive"] < 1.0)
     ):
         votes["reactive"] = 1.0
     elif "runtime_async" in guest_kinds and not has_queue_bound and votes["clockwork"] == 0.0:
@@ -298,7 +304,7 @@ def _build_budget(scope_files: list[dict[str, Any]]) -> dict[str, Any]:
         path = str(f.get("path") or "")
         for b in f.get("scarcity_bounds") or ():
             kind = str(b.get("bound_kind") or "").strip()
-            if not kind:
+            if not kind or kind == UNLIMITED:  # a wait written as endless is a fact, not a budget (#12432)
                 continue
             files_with_bounds.add(path)
             by_kind_files.setdefault(kind, set()).add(path)

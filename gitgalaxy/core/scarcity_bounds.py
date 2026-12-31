@@ -14,6 +14,17 @@
 #   - interval  ticker/cron/poll periods, setInterval(fn, 1000), NewTicker(...)
 #   - delay     how long work is put off before it runs (AGC WAITLIST, DELAYJOB). Other languages'
 #               sleeps and one-shot timers are still `timeout`, as #11519 defined it.
+#   - unlimited a time limit written as "no limit" (#12432). Not a bound: nothing that counts limits counts it.
+#
+# What the sentinels mean (#12432):
+#   any time limit of -1                                            unlimited
+#   0 in poll, epoll_wait, WaitForSingleObject, settimeout,         timeout (return at once)
+#     setTimeout, a Python `timeout=0` argument
+#   0 in CURLOPT_TIMEOUT(_MS), Java setSoTimeout / setConnectTimeout, unlimited
+#     and a `timeout` field in Go, Java, Kotlin, JavaScript
+#   0 in alarm, sleep, usleep and the other sleeps                  no row (disarm, or give up the turn)
+#   0 assigned to a timeout in C, C++, C#, Rust, Python             no row (not set yet)
+#   NULL, None, INFINITE, Wait(-1)                                  no row
 #
 # Part of #11518 (the time-management axis). Scope of #11519: Go, Java, Python,
 # JavaScript/TypeScript. Other languages get per-language follow-ons.
@@ -53,6 +64,10 @@ SUPPORTED_DIALECTS: frozenset[str] = frozenset(
         "agc_assembly",
     }
 )
+
+# A time limit written as "no limit" (#12432): `poll(fds, n, -1)`, `setSoTimeout(0)`. A row of its own kind, so nothing
+# that counts limits counts it.
+UNLIMITED = "unlimited"
 
 BOUND_KINDS: tuple[str, ...] = ("pool", "queue", "timeout", "retry", "iteration", "interval", "delay")
 
@@ -2532,6 +2547,67 @@ def _extract_self_enforced(
     return hits
 
 
+# What a zero time limit means, by API (#12432). A construct in neither table keeps its row: for `poll`, `epoll_wait`,
+# `settimeout`, `WaitForSingleObject` or a Python `timeout=0` argument zero means "return at once", which is a limit.
+_ZERO_IS_NO_WAIT: frozenset[str] = frozenset(
+    {
+        "alarm", "usleep", "sleep", "Sleep", "nanosleep", "std::this_thread::sleep_for",  # disarm, or give up the turn
+        "time.sleep", "asyncio.sleep", "time.Sleep", "Thread.sleep", "thread::sleep", "tokio::time::sleep",
+        "Task.Delay", "Thread.Sleep", "delay",
+    }
+)  # fmt: skip
+_ZERO_IS_UNLIMITED: frozenset[str] = frozenset(
+    {"CURLOPT_TIMEOUT", "CURLOPT_TIMEOUT_MS", "setSoTimeout", "setConnectTimeout", "setReadTimeout"}
+)
+# A zero `Timeout` field is "no timeout" in these languages' own clients: Go http.Client, OkHttp, axios, Node sockets.
+_ZERO_FIELD_IS_UNLIMITED: frozenset[str] = frozenset({"go", "java", "kotlin", "javascript"})
+_NUMBERS_RE = re.compile(r"(?<![\w.])\d[\d_]{0,20}(?:\.\d{1,20})?")
+_TIME_FIELD_RE = re.compile(r"time_?out", re.IGNORECASE)
+_PY_PLAIN_ASSIGN_RE = re.compile(r"^[ \t]{0,200}[\w.]{1,120}[ \t]{0,8}(?::[^=\n]{1,80})?=(?!=)")
+
+
+def _time_limit_kind(row: dict[str, Any], dialect: str, line_text: str) -> str | None:
+    """The kind a `timeout` row should have once its sentinels are read, or None when it limits nothing."""
+    if row["symbolic"]:
+        return "timeout"
+    literal, construct = str(row["literal"]), str(row["construct"])
+    if re.match(r"-[ \t]{0,4}\d", literal) or re.search(r"\([ \t]{0,4}-[ \t]{0,4}\d", literal):
+        return UNLIMITED
+    if any(float(n.replace("_", "")) for n in _NUMBERS_RE.findall(literal)) or not re.search(r"\b0", literal):
+        return "timeout"
+    if re.search(r"\b0[xXbBoO][0-9a-fA-F_]{0,20}[1-9a-fA-F]", literal):
+        return "timeout"
+    if construct in _ZERO_IS_NO_WAIT:
+        return None
+    if construct in _ZERO_IS_UNLIMITED:
+        return UNLIMITED
+    if _TIME_FIELD_RE.search(construct) and construct not in ("settimeout", "setTimeout"):
+        if dialect in _ZERO_FIELD_IS_UNLIMITED:
+            return UNLIMITED
+        # C, C++, C#, Rust and a plain Python assignment: a value not set yet, so neither a limit nor its absence.
+        if dialect != "python" or _PY_PLAIN_ASSIGN_RE.match(line_text):
+            return None
+    return "timeout"
+
+
+def _read_sentinels(rows: list[dict[str, Any]], dialect: str, code: str) -> list[dict[str, Any]]:
+    """Drop or rename the `timeout` rows whose literal says there is no limit (#12432)."""
+    if not any(r["bound_kind"] == "timeout" and not r["symbolic"] for r in rows):
+        return rows
+    lines = code.split("\n")
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if row["bound_kind"] == "timeout":
+            text = lines[row["line"] - 1] if 0 < row["line"] <= len(lines) else ""
+            kind = _time_limit_kind(row, dialect, text)
+            if kind is None:
+                continue
+            row["bound_kind"] = kind
+        out.append(row)
+    return out
+
+
+_SENTINEL_DIALECTS = frozenset({"go", "java", "kotlin", "python", "javascript", "c_cpp", "csharp", "rust"})
 _SHIELDED_DIALECTS = frozenset({"go", "java", "kotlin", "python", "javascript", "c_cpp", "csharp", "rust", "pli"})
 
 
@@ -2554,4 +2630,5 @@ def extract_scarcity_bounds(dialect: str, code_stream: str) -> list[dict[str, An
             seen.add(key)
             hits.append((pos, item))
     hits.sort(key=lambda pair: pair[0])
-    return [item for _, item in hits]
+    rows = [item for _, item in hits]
+    return _read_sentinels(rows, dialect, code_stream) if dialect in _SENTINEL_DIALECTS else rows

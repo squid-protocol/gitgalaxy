@@ -42,6 +42,7 @@ import re
 from typing import Any
 
 from gitgalaxy.core import agc_executive
+from gitgalaxy.core.loop_pacing import paces_loop
 from gitgalaxy.core.scarcity_bounds import _shield_strings_and_comments
 
 TEMPORAL_VERBS: tuple[str, ...] = (
@@ -2060,7 +2061,65 @@ _DIALECT_EXTRACTORS = {
 }
 
 
+# Waits that end by themselves, as spelled in `source_verb` -> the name to look for in the source (#12581). One of them
+# says nothing about a schedule unless it paces a loop, and then `detail` says so. A ticker, a cron entry or a repeating
+# timer is not here: it repeats by itself. Neither is a scheduled callback, which may re-arm itself.
+ONE_SHOT_WAITS: dict[str, str] = {
+    "time.Sleep": "time.Sleep",
+    "time.After": "time.After",
+    "time.NewTimer": "time.NewTimer",
+    "time.sleep": "time.sleep",
+    "asyncio.sleep": "asyncio.sleep",
+    "Thread.sleep": "sleep",
+    "TimeUnit.sleep": "sleep",
+    "delay": "delay",
+    "Task.Delay": "Task.Delay",
+    "Thread.Sleep": "Thread.Sleep",
+    "tokio::time::sleep": "tokio::time::sleep",
+    "tokio::time::sleep_until": "tokio::time::sleep_until",
+    "thread::sleep": "thread::sleep",
+    "std::this_thread::sleep_for": "sleep_for",
+    "std::this_thread::sleep_until": "sleep_until",
+    "sleep": "sleep",
+    "usleep": "usleep",
+    "nanosleep": "nanosleep",
+    "Sleep": "Sleep",
+    "alarm": "alarm",
+}
+PACES_LOOP = "paces loop"
+
+
+def _shield_for(dialect: str, code: str) -> str:
+    if dialect == "go":
+        return _shield_go(code)
+    if dialect == "python":
+        return _shield_python(code)
+    return _shield_c_like(code, backtick=dialect == "javascript", rust_lifetimes=dialect == "rust")
+
+
+def _mark_loop_pacing(dialect: str, code_stream: str, rows: list[dict[str, Any]]) -> None:
+    """Say in `detail` which one-shot waits pace a loop (#12581)."""
+    waits = [r for r in rows if r["verb"] == "defer" and r["source_verb"] in ONE_SHOT_WAITS]
+    if not waits:
+        return
+    shielded = _shield_for(dialect, code_stream)
+    starts = [0, *(i + 1 for i, ch in enumerate(shielded) if ch == "\n")]
+    for row in waits:
+        line = row["line"]
+        if not 0 < line <= len(starts):
+            continue
+        pos = shielded.find(ONE_SHOT_WAITS[row["source_verb"]], starts[line - 1])
+        end = starts[line] if line < len(starts) else len(shielded)
+        if 0 <= pos < end and paces_loop(shielded, pos, row["timing"], indented=dialect == "python"):
+            row["detail"] = f"{row['detail']}; {PACES_LOOP}" if row["detail"] else PACES_LOOP
+
+
 def extract_temporal_verbs(dialect: str, code_stream: str) -> list[dict[str, Any]]:
     """Dispatch temporal-verb extraction for a non-mainframe dialect."""
     fn = _DIALECT_EXTRACTORS.get(dialect)
-    return fn(code_stream) if fn is not None else []
+    if fn is None:
+        return []
+    rows = fn(code_stream)
+    if dialect != "agc_assembly":
+        _mark_loop_pacing(dialect, code_stream, rows)
+    return rows

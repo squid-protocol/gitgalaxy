@@ -42,7 +42,11 @@ from gitgalaxy.core.dead_code import attach_dead_code_metrics
 from gitgalaxy.core.deadline_propagation import annotate_function_deadlines, attach_deadline_propagation
 from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
-from gitgalaxy.core.dispatch_role import classify_repo_dispatch_role, extract_dispatch_role_sites
+from gitgalaxy.core.dispatch_role import (
+    classify_repo_dispatch_role,
+    extract_dispatch_role_sites,
+    resolve_indirect_loops,
+)
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
 from gitgalaxy.core.git_limits import GIT_CALL_TIMEOUT_S
@@ -4348,6 +4352,7 @@ class Orchestrator:
         t_deadline = time.time()
         self.deadline_propagation_summary = attach_deadline_propagation(self.parsed_files, self.fcall_sites)
         logger.debug(f"⏱️ EXECUTION_TIME [Deadline Propagation]: {time.time() - t_deadline:.2f}s")
+        resolve_indirect_loops(self.parsed_files)  # #12433: event loops whose wait is behind a call
         # #11524: per-file and per-repo time-blindness grade (exposure without temporal control).
         t_blind = time.time()
         self.time_blindness_summary = attach_time_blindness(self.parsed_files, self.deadline_propagation_summary)

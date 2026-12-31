@@ -236,6 +236,13 @@ _NON_BLOCKING_SLEEP_BY_LANG: dict[str, re.Pattern[str]] = {
         re.IGNORECASE,
     ),
 }
+# #12637: a timer, a delayed selector and `dispatch_after` return at once. `sleep`, `sleepForTimeInterval:`,
+# `waitUntilDate:`, `lockBeforeDate:` and a timed `dispatch_*_wait` block, and stay.
+_NON_BLOCKING_SLEEP_BY_LANG["objective-c"] = re.compile(
+    r"\b(?:scheduledTimer|timer)WithTimeInterval[ \t]{0,8}:"
+    r"|\bdispatch_after(?:_f)?[ \t]{0,8}\("
+    r"|\bperformSelector[ \t]{0,8}:[^;\]\n]{0,300}\bafterDelay[ \t]{0,8}:"
+)
 _NON_BLOCKING_SLEEP_BY_LANG["embedded_python"] = _NON_BLOCKING_SLEEP_BY_LANG["python"]
 _NON_BLOCKING_SLEEP_BY_LANG["cs"] = _NON_BLOCKING_SLEEP_BY_LANG["csharp"]
 for _cpp_alias in ("c++", "cc", "cxx"):

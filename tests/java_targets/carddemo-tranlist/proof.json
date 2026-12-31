@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "carddemo-tranlist": {
+      "case": "ae84c27856089659",
+      "java": "ea46c82368023bcb",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (40 scenarios through runTask; 40 through the facade, 40 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "carddemo-tranlist-linked": {
+      "case": "3e5aa21c3df4a2a3",
+      "java": "ea46c82368023bcb",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (2 scenarios through runTask; 2 through the facade, 2 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

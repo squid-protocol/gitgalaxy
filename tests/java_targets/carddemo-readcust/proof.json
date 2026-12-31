@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "carddemo-readcust": {
+      "case": "2c666effedc54703",
+      "java": "4eb83d28cb5cdc30",
+      "shared": [
+        "carddemo-batch"
+      ],
+      "result": "PROVED (7 runs)",
+      "proved": "2026-12-31"
+    },
+    "carddemo-readcust-generated": {
+      "case": "ee2c95a650945fdd",
+      "java": "4eb83d28cb5cdc30",
+      "shared": [
+        "carddemo-batch"
+      ],
+      "result": "PROVED (1 run)",
+      "proved": "2026-12-31"
+    }
+  }
+}

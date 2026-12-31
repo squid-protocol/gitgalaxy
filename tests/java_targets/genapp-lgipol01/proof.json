@@ -1,0 +1,11 @@
+{
+  "cases": {
+    "genapp-lgipol01": {
+      "case": "126e98b479072fc2",
+      "java": "64a593063983bb1d",
+      "shared": [],
+      "result": "PROVED (19 scenarios through runTask; 19 through the facade, 19 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

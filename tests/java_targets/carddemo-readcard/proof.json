@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "carddemo-readcard": {
+      "case": "a1b228fcec0deaf1",
+      "java": "b68d0baac18c0483",
+      "shared": [
+        "carddemo-batch"
+      ],
+      "result": "PROVED (7 runs)",
+      "proved": "2026-12-31"
+    },
+    "carddemo-readcard-generated": {
+      "case": "a1971b61a2ad94eb",
+      "java": "b68d0baac18c0483",
+      "shared": [
+        "carddemo-batch"
+      ],
+      "result": "PROVED (1 run)",
+      "proved": "2026-12-31"
+    }
+  }
+}

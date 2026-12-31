@@ -1,0 +1,13 @@
+{
+  "cases": {
+    "carddemo-tranadd": {
+      "case": "818bfceca9b72694",
+      "java": "fd9358a68f987413",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (80 scenarios through runTask; 80 through the facade, 80 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "carddemo-report": {
+      "case": "ef4b0222e5b13515",
+      "java": "0d6ea59160dc11eb",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (32 scenarios through runTask; 32 through the facade, 32 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "carddemo-report-generated": {
+      "case": "7944ccecfb16e314",
+      "java": "0d6ea59160dc11eb",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (51 scenarios through runTask; 51 through the facade, 51 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

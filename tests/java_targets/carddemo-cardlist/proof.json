@@ -1,0 +1,13 @@
+{
+  "cases": {
+    "carddemo-cardlist": {
+      "case": "6ed6ee625b0e407b",
+      "java": "2bae8c422daa2ed6",
+      "shared": [
+        "carddemo-online"
+      ],
+      "result": "PROVED (62 scenarios through runTask; 62 through the facade, 62 entered by a facade method; 16 not judged)",
+      "proved": "2026-12-31"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "cases": {
+    "genapp-lgicdb01": {
+      "case": "9201fd0852cf9748",
+      "java": "98412b5b6ad9d3c9",
+      "shared": [],
+      "result": "PROVED (18 scenarios through runTask; 18 through the facade, 18 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "genapp-lgicdb01-generated": {
+      "case": "979039382c682d74",
+      "java": "98412b5b6ad9d3c9",
+      "shared": [],
+      "result": "PROVED (23 scenarios through runTask; 23 through the facade, 23 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "genapp-lgicus01": {
+      "case": "7fd65d5024b71036",
+      "java": "98412b5b6ad9d3c9",
+      "shared": [],
+      "result": "PROVED (6 scenarios through runTask; 6 through the facade, 6 entered by a facade method)",
+      "proved": "2026-12-31"
+    },
+    "genapp-lgicus01-generated": {
+      "case": "90e2d7727c47d2ff",
+      "java": "98412b5b6ad9d3c9",
+      "shared": [],
+      "result": "PROVED (21 scenarios through runTask; 21 through the facade, 21 entered by a facade method)",
+      "proved": "2026-12-31"
+    }
+  }
+}

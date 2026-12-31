@@ -24,12 +24,10 @@
 <text class="small" x="304.4" y="68.0">Partly supported</text>
 <rect x="413.6" y="59.0" width="10.0" height="10.0" rx="2" fill="#3568c0"></rect>
 <text class="small" x="427.6" y="68.0">Supported</text>
-<text class="head" x="20" y="96">Calls: 62 shapes, 33,867 uses. Supported 93.5%, partly 0.7%, known gap 4.6%, untested 1.1%</text>
-<rect x="64.0" y="104.0" width="8.0" height="16.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 379 of 33,867 uses (1.1%), 39 shapes</title></rect>
-<rect x="74.0" y="104.0" width="39.5" height="16.0" rx="0" fill="#c93636"><title>Known gap: 1,574 of 33,867 uses (4.6%), 3 shapes</title></rect>
-<rect x="115.4" y="104.0" width="4.5" height="16.0" rx="0" fill="#cd9000"><title>Partly supported: 246 of 33,867 uses (0.7%), 1 shapes</title></rect>
-<rect x="121.9" y="104.0" width="832.1" height="16.0" rx="0" fill="#3568c0"><title>Supported: 31,668 of 33,867 uses (93.5%), 19 shapes</title></rect>
-<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">93.5%</text>
+<text class="head" x="20" y="96">Calls: 62 shapes, 33,867 uses. Supported 98.9%, partly 0.0%, known gap 0.0%, untested 1.1%</text>
+<rect x="64.0" y="104.0" width="7.9" height="16.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 375 of 33,867 uses (1.1%), 38 shapes</title></rect>
+<rect x="73.9" y="104.0" width="880.1" height="16.0" rx="0" fill="#3568c0"><title>Supported: 33,492 of 33,867 uses (98.9%), 24 shapes</title></rect>
+<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">98.9%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
@@ -46,12 +44,12 @@
 <rect x="78.4" y="168.1" width="12.4" height="113.9" rx="2" fill="#3568c0"><title>call:member+in-function+receiver-name: 6,260 uses in 5 repos (receiver-qualified-call); Supported; CALL-SOL-008, CALL-SOL-009</title></rect>
 <rect x="92.8" y="172.0" width="12.4" height="110.0" rx="2" fill="#3568c0"><title>call:member+in-function+receiver-type: 4,625 uses in 5 repos (receiver-qualified-call); Supported; CALL-SOL-007</title></rect>
 <rect x="107.2" y="191.2" width="12.4" height="90.8" rx="2" fill="#3568c0"><title>call:member+in-function+receiver-this: 1,066 uses in 2 repos (self-receiver-call); Supported; CALL-SOL-005</title></rect>
-<rect x="121.5" y="192.7" width="12.4" height="89.3" rx="2" fill="#c93636"><title>call:member+in-function+receiver-chained: 951 uses in 3 repos (chained-call); Known gap; CALL-SOL-010</title></rect>
+<rect x="121.5" y="192.7" width="12.4" height="89.3" rx="2" fill="#3568c0"><title>call:member+in-function+receiver-chained: 951 uses in 3 repos (chained-call); Supported; CALL-SOL-010, CALL-SOL-041</title></rect>
 <rect x="135.9" y="204.2" width="12.4" height="77.8" rx="2" fill="#3568c0"><title>call:name+in-function+multiline: 391 uses in 3 repos (bare-name-call); Supported; CALL-SOL-002</title></rect>
-<rect x="150.3" y="207.0" width="12.4" height="75.0" rx="2" fill="#c93636"><title>call:modifier+bare+in-function: 317 uses in 5 repos (other-call-shape); Known gap; CALL-SOL-017</title></rect>
-<rect x="164.7" y="207.4" width="12.4" height="74.6" rx="2" fill="#c93636"><title>call:type-named+in-function: 306 uses in 5 repos (bare-name-call); Known gap; CALL-SOL-025</title></rect>
+<rect x="150.3" y="207.0" width="12.4" height="75.0" rx="2" fill="#3568c0"><title>call:modifier+bare+in-function: 317 uses in 5 repos (other-call-shape); Supported; CALL-SOL-017, CALL-SOL-039</title></rect>
+<rect x="164.7" y="207.4" width="12.4" height="74.6" rx="2" fill="#3568c0"><title>call:type-named+in-function: 306 uses in 5 repos (bare-name-call); Supported; CALL-SOL-025, CALL-SOL-042</title></rect>
 <rect x="179.1" y="210.0" width="12.4" height="72.0" rx="2" fill="#3568c0"><title>call:member+in-function+receiver-super: 251 uses in 4 repos (self-receiver-call); Supported; CALL-SOL-006</title></rect>
-<rect x="193.5" y="210.3" width="12.4" height="71.7" rx="2" fill="#cd9000"><title>call:new+in-function: 246 uses in 2 repos (constructor-call); Partly supported; CALL-SOL-014, CALL-SOL-015</title></rect>
+<rect x="193.5" y="210.3" width="12.4" height="71.7" rx="2" fill="#3568c0"><title>call:new+in-function: 246 uses in 2 repos (constructor-call); Supported; CALL-SOL-014, CALL-SOL-015</title></rect>
 <rect x="207.9" y="213.4" width="12.4" height="68.6" rx="2" fill="#3568c0"><title>call:member+in-function+receiver-index: 193 uses in 2 repos (bare-name-call); Supported; CALL-SOL-012</title></rect>
 <rect x="222.3" y="215.9" width="12.4" height="66.1" rx="2" fill="#3568c0"><title>call:member+in-function+receiver-member: 160 uses in 2 repos (receiver-qualified-call); Supported; CALL-SOL-011</title></rect>
 <rect x="236.6" y="217.9" width="12.4" height="64.1" rx="2" fill="#3568c0"><title>call:name+in-constructor: 137 uses in 4 repos (bare-name-call); Supported; CALL-SOL-020</title></rect>
@@ -86,7 +84,7 @@
 <rect x="653.9" y="263.9" width="12.4" height="18.1" rx="2" fill="#3568c0"><title>call:base+in-inheritance: 4 uses in 1 repos (bare-name-call); Supported; CALL-SOL-019</title></rect>
 <rect x="668.3" y="263.9" width="12.4" height="18.1" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:member+in-constructor+receiver-chained: 4 uses in 2 repos (chained-call); Untested</title></rect>
 <rect x="682.6" y="263.9" width="12.4" height="18.1" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:modifier+bare+in-constructor: 4 uses in 1 repos (other-call-shape); Untested</title></rect>
-<rect x="697.0" y="263.9" width="12.4" height="18.1" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-function+options: 4 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="697.0" y="263.9" width="12.4" height="18.1" rx="2" fill="#3568c0"><title>call:new+in-function+options: 4 uses in 1 repos (other-call-shape); Supported; CALL-SOL-043</title></rect>
 <rect x="711.4" y="263.9" width="12.4" height="18.1" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:type-named+outside-function: 4 uses in 2 repos (bare-name-call); Untested</title></rect>
 <rect x="725.8" y="267.7" width="12.4" height="14.3" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:member+in-function+options+receiver-index: 3 uses in 2 repos (other-call-shape); Untested</title></rect>
 <rect x="740.2" y="267.7" width="12.4" height="14.3" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:modifier+bare+in-fallback: 3 uses in 1 repos (other-call-shape); Untested</title></rect>

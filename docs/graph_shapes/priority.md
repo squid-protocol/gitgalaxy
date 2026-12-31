@@ -19,62 +19,62 @@ Total on the table: 1.64 points of known gaps and 0.150 points of expected gaps 
 | 2 | 0.246 | 5.3% | 67% | cpp | calls | #10708: CALL-CPP-019 (`call:name`) |
 | 3 | 0.144 | 5.2% | 75% | kotlin | calls | #10708: CALL-KT-021, CALL-KT-022, CALL-KT-023 (`call:new`, `call:name`, `call:name+in-accessor`) |
 | 4 | 0.131 | 4.8% | 82% | csharp | calls | #10708: CALL-CS-026, CALL-CS-027 (`call:new`, `call:selector+in-accessor`) |
-| 5 | 0.058 | 16.2% | 85% | cpp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:qualified`, `call:selector+dot+in-fn+template`, `call:name+multiline` and 2 more) |
+| 5 | 0.058 | 16.2% | 86% | cpp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:qualified`, `call:selector+dot+in-fn+template`, `call:name+multiline` and 2 more) |
 | 6 | 0.046 | 3.3% | 88% | dart | calls | #11127: CALL-DART-034, CALL-DART-035 (`call:selector`, `call:name+generic`) |
 | 7 | 0.040 | 8.7% | 90% | kotlin | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-lambda+multiline+trailing-lambda`, `call:other+in-lambda`, `call:selector+in-method+trailing-lambda` and 2 more) |
-| 8 | 0.040 | 1.4% | 92% | csharp | calls | #11127: CALL-CS-025 (`call:other+in-method`) |
-| 9 | 0.034 | 11.0% | 94% | csharp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:new+in-method+type-args`, `call:selector` and 2 more) |
+| 8 | 0.040 | 1.4% | 93% | csharp | calls | #11127: CALL-CS-025 (`call:other+in-method`) |
+| 9 | 0.034 | 11.0% | 95% | csharp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:new+in-method+type-args`, `call:selector` and 2 more) |
 | 10 | 0.031 | 1.2% | 96% | rust | calls | #11127: CALL-RS-083 (`call:chained+in-fn+turbofish`) |
 | 11 | 0.029 | 1.0% | 98% | kotlin | calls | #11127: CALL-KT-024 (`call:selector+in-method`) |
 | 12 | 0.009 | 1.2% | 98% | swift | calls | #11127: CALL-SW-039 (`call:name+in-init`) |
-| 13 | 0.005 | 6.3% | 98% | dart | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:cascade+in-closure`, `call:cascade+in-closure+multiline`, `call:cascade+in-function+multiline` and 2 more) |
+| 13 | 0.005 | 6.3% | 99% | dart | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:cascade+in-closure`, `call:cascade+in-closure+multiline`, `call:cascade+in-function+multiline` and 2 more) |
 | 14 | 0.004 | 0.3% | 99% | c | calls | probe: write catalog cases for the 1 most-written untested shapes (`call:other+multiline`) |
 | 15 | 0.003 | 8.0% | 99% | rust | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:self+in-fn+multiline`, `call:selector+in-closure+multiline`, `call:name+in-closure+multiline` and 2 more) |
-| 16 | 0.003 | 8.5% | 99% | solidity | calls | #10711: CALL-SOL-010 (`call:member+in-function+receiver-chained`) |
-| 17 | 0.002 | 0.4% | 99% | perl | calls | #10707: CALL-PL-018 (`call:super+in-sub`) |
-| 18 | 0.002 | 4.3% | 99% | scheme | calls | #10713: CALL-SC-010, CALL-SC-011 (`call:name+in-define`) |
-| 19 | 0.002 | 5.6% | 99% | haskell | calls | #10714: CALL-HS-016, CALL-HS-017, CALL-HS-018, CALL-HS-019 and 1 more (`call:do-action+in-do`, `call:operator-arg`, `call:infix`) |
-| 20 | 0.001 | 4.5% | 99% | solidity | calls | #10714: CALL-SOL-017 (`call:modifier+bare+in-function`) |
-| 21 | 0.001 | 4.3% | 99% | solidity | calls | #11125: CALL-SOL-025 (`call:type-named+in-function`) |
-| 22 | 0.001 | 8.8% | 99% | swift | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:name+in-lambda+trailing-closure`, `call:name+multiline` and 2 more) |
-| 23 | 0.001 | 2.2% | 100% | scala | calls | #10714: CALL-SCA-008 (`call:infix+in-method`) |
-| 24 | 0.001 | 0.1% | 100% | perl | imports | #11127: IMP-PL-046 (`import:use+base`) |
-| 25 | 0.001 | 40.6% | 100% | scheme | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+multiline`, `call:other+in-define+multiline` and 2 more) |
-| 26 | 0.001 | 12.1% | 100% | php | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:chained`, `call:chained+in-method+multiline`, `call:selector+in-closure` and 2 more) |
-| 27 | 0.001 | 1.7% | 100% | solidity | calls | #10710: CALL-SOL-014 (`call:new+in-function`) |
-| 28 | 0.001 | 2.0% | 100% | haskell | calls | #10713: CALL-HS-024 (`call:name`) |
-| 29 | 0.001 | 15.9% | 100% | fsharp | calls | #10711: CALL-FS-009, CALL-FS-015 (`call:qualified`, `call:method`) |
-| 30 | 0.000 | 15.3% | 100% | haskell | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dollar+in-do`, `call:qualified+in-do`, `call:qualified+in-let` and 2 more) |
-| 31 | 0.000 | 23.5% | 100% | scala | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-body`, `call:new+in-body`, `call:selector+in-body` and 2 more) |
-| 32 | 0.000 | 4.1% | 100% | lua | calls | #10711: CALL-LUA-003, CALL-LUA-004 (`call:method+in-function`, `call:self+in-function`) |
-| 33 | 0.000 | 13.5% | 100% | java | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-field-init`, `call:new+in-field-init`, `call:name+in-ctor` and 2 more) |
-| 34 | 0.000 | 9.2% | 100% | perl | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-sub+multiline`, `call:qualified`, `call:chained-method+in-sub` and 2 more) |
-| 35 | 0.000 | 1.8% | 100% | tcl | calls | #10709: CALL-TCL-021 (`call:command+in-proc+one-line-body`) |
-| 36 | 0.000 | 0.8% | 100% | scala | calls | #10707: CALL-SCA-003 (`call:super+in-method`) |
-| 37 | 0.000 | 8.1% | 100% | fsharp | calls | #10709: CALL-FS-007, CALL-FS-008 (`call:name+in-lambda`, `call:name+multiline`) |
-| 38 | 0.000 | 16.5% | 100% | groovy | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:method+dotted+in-closure`, `call:method+chained+in-closure`, `call:constructor+in-closure` and 2 more) |
-| 39 | 0.000 | 5.7% | 100% | fsharp | calls | #10713: CALL-FS-003 (`call:qualified`) |
-| 40 | 0.000 | 34.6% | 100% | lua | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector`, `call:selector+in-closure`, `call:name+multiline` and 2 more) |
-| 41 | 0.000 | 4.3% | 100% | fsharp | calls | #10710: CALL-FS-010 (`call:new`) |
-| 42 | 0.000 | 59.6% | 100% | r | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda`, `call:name+piped` and 2 more) |
-| 43 | 0.000 | 1.6% | 100% | apex | calls | #10707: CALL-APX-008, CALL-APX-009, CALL-APX-010 (`call:super-ctor+in-ctor`, `call:this-ctor+in-ctor`, `call:super+in-method`) |
-| 44 | 0.000 | 14.9% | 100% | crystal | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:chained+in-block`, `call:constant`, `call:method+in-block` and 2 more) |
-| 45 | 0.000 | 15.6% | 100% | tcl | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:command+in-expr+in-proc+in-substitution+in-switch`, `call:command+in-proc+in-substitution+in-switch`, `call:object-method+in-proc+in-substitution` and 2 more) |
-| 46 | 0.000 | 0.6% | 100% | tcl | calls | #10711: CALL-TCL-016 (`call:my+in-proc`) |
-| 47 | 0.000 | 18.4% | 100% | fsharp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:expression+multiline`, `call:qualified+in-lambda`, `call:pipe+forward+multiline` and 2 more) |
-| 48 | 0.000 | 3.2% | 100% | solidity | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:member+in-function+multiline+receiver-name`, `call:member+in-function+multiline+receiver-this`, `call:member+in-function+multiline+receiver-cast` and 2 more) |
-| 49 | 0.000 | 3.5% | 100% | go | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-literal`, `call:builtin+in-literal+multiline`, `call:literal+in-go+in-literal` and 2 more) |
-| 50 | 0.000 | 9.2% | 100% | javascript | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:attribute+multiline+name-argument`, `new:name+name-argument`, `call:this+name-argument` and 2 more) |
-| 51 | 0.000 | 4.7% | 100% | ruby | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:local+block+no-parens`, `call:chained+block+no-parens`, `call:expression-attribute+no-parens` and 2 more) |
-| 52 | 0.000 | 4.8% | 100% | typescript | calls | probe: write catalog cases for the 5 most-written untested shapes (`new:name+in-callback+name-argument`, `call:attribute+await+in-callback+name-argument`, `call:dotted-attribute+in-callback+multiline` and 2 more) |
-| 53 | 0.000 | 28.7% | 100% | objective-c | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:other+in-fn` and 2 more) |
-| 54 | 0.000 | 12.0% | 100% | elixir | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:remote+multiline`, `call:name+in-fn+in-test`, `call:name+in-test` and 2 more) |
-| 55 | 0.000 | 6.6% | 100% | shell | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dynamic+in-pipeline`, `call:path`, `call:dynamic+in-list` and 2 more) |
-| 56 | 0.000 | 21.0% | 100% | erlang | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:local+multiline`, `call:macro+in-guard`, `call:local+in-comprehension` and 2 more) |
-| 57 | 0.000 | 5.6% | 100% | zig | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:chained+in-test`, `call:other+in-function`, `call:self+in-function+multiline` and 2 more) |
-| 58 | 0.000 | 3.9% | 100% | python | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+await`, `call:attribute+await+multiline`, `call:name+await+multiline` and 2 more) |
-| 59 | 0.000 | 13.7% | 100% | ocaml | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+labeled`, `call:name+labeled+multiline` and 2 more) |
-| 60 | 0.000 | 34.0% | 100% | julia | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:macro+multiline`, `call:name+in-macro`, `call:macro+in-macro` and 2 more) |
+| 16 | 0.002 | 0.4% | 99% | perl | calls | #10707: CALL-PL-018 (`call:super+in-sub`) |
+| 17 | 0.002 | 4.3% | 99% | scheme | calls | #10713: CALL-SC-010, CALL-SC-011 (`call:name+in-define`) |
+| 18 | 0.002 | 5.6% | 99% | haskell | calls | #10714: CALL-HS-016, CALL-HS-017, CALL-HS-018, CALL-HS-019 and 1 more (`call:do-action+in-do`, `call:operator-arg`, `call:infix`) |
+| 19 | 0.001 | 8.8% | 99% | swift | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:name+in-lambda+trailing-closure`, `call:name+multiline` and 2 more) |
+| 20 | 0.001 | 2.2% | 100% | scala | calls | #10714: CALL-SCA-008 (`call:infix+in-method`) |
+| 21 | 0.001 | 0.1% | 100% | perl | imports | #11127: IMP-PL-046 (`import:use+base`) |
+| 22 | 0.001 | 40.6% | 100% | scheme | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+multiline`, `call:other+in-define+multiline` and 2 more) |
+| 23 | 0.001 | 12.1% | 100% | php | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:chained`, `call:chained+in-method+multiline`, `call:selector+in-closure` and 2 more) |
+| 24 | 0.001 | 2.0% | 100% | haskell | calls | #10713: CALL-HS-024 (`call:name`) |
+| 25 | 0.001 | 15.9% | 100% | fsharp | calls | #10711: CALL-FS-009, CALL-FS-015 (`call:qualified`, `call:method`) |
+| 26 | 0.000 | 15.3% | 100% | haskell | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dollar+in-do`, `call:qualified+in-do`, `call:qualified+in-let` and 2 more) |
+| 27 | 0.000 | 23.5% | 100% | scala | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-body`, `call:new+in-body`, `call:selector+in-body` and 2 more) |
+| 28 | 0.000 | 4.1% | 100% | lua | calls | #10711: CALL-LUA-003, CALL-LUA-004 (`call:method+in-function`, `call:self+in-function`) |
+| 29 | 0.000 | 13.5% | 100% | java | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-field-init`, `call:new+in-field-init`, `call:name+in-ctor` and 2 more) |
+| 30 | 0.000 | 1.8% | 100% | tcl | calls | #10709: CALL-TCL-021 (`call:command+in-proc+one-line-body`) |
+| 31 | 0.000 | 9.2% | 100% | perl | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-sub+multiline`, `call:qualified`, `call:chained-method+in-sub` and 2 more) |
+| 32 | 0.000 | 0.8% | 100% | scala | calls | #10707: CALL-SCA-003 (`call:super+in-method`) |
+| 33 | 0.000 | 8.1% | 100% | fsharp | calls | #10709: CALL-FS-007, CALL-FS-008 (`call:name+in-lambda`, `call:name+multiline`) |
+| 34 | 0.000 | 16.5% | 100% | groovy | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:method+dotted+in-closure`, `call:method+chained+in-closure`, `call:constructor+in-closure` and 2 more) |
+| 35 | 0.000 | 5.7% | 100% | fsharp | calls | #10713: CALL-FS-003 (`call:qualified`) |
+| 36 | 0.000 | 34.6% | 100% | lua | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector`, `call:selector+in-closure`, `call:name+multiline` and 2 more) |
+| 37 | 0.000 | 4.3% | 100% | fsharp | calls | #10710: CALL-FS-010 (`call:new`) |
+| 38 | 0.000 | 1.6% | 100% | apex | calls | #10707: CALL-APX-008, CALL-APX-009, CALL-APX-010 (`call:super-ctor+in-ctor`, `call:this-ctor+in-ctor`, `call:super+in-method`) |
+| 39 | 0.000 | 59.6% | 100% | r | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda`, `call:name+piped` and 2 more) |
+| 40 | 0.000 | 14.9% | 100% | crystal | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:chained+in-block`, `call:constant`, `call:method+in-block` and 2 more) |
+| 41 | 0.000 | 15.6% | 100% | tcl | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:command+in-expr+in-proc+in-substitution+in-switch`, `call:command+in-proc+in-substitution+in-switch`, `call:object-method+in-proc+in-substitution` and 2 more) |
+| 42 | 0.000 | 0.6% | 100% | tcl | calls | #10711: CALL-TCL-016 (`call:my+in-proc`) |
+| 43 | 0.000 | 18.4% | 100% | fsharp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:expression+multiline`, `call:qualified+in-lambda`, `call:pipe+forward+multiline` and 2 more) |
+| 44 | 0.000 | 3.5% | 100% | go | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-literal`, `call:builtin+in-literal+multiline`, `call:literal+in-go+in-literal` and 2 more) |
+| 45 | 0.000 | 9.2% | 100% | javascript | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:attribute+multiline+name-argument`, `new:name+name-argument`, `call:this+name-argument` and 2 more) |
+| 46 | 0.000 | 4.7% | 100% | ruby | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:local+block+no-parens`, `call:chained+block+no-parens`, `call:expression-attribute+no-parens` and 2 more) |
+| 47 | 0.000 | 4.8% | 100% | typescript | calls | probe: write catalog cases for the 5 most-written untested shapes (`new:name+in-callback+name-argument`, `call:attribute+await+in-callback+name-argument`, `call:dotted-attribute+in-callback+multiline` and 2 more) |
+| 48 | 0.000 | 28.7% | 100% | objective-c | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:other+in-fn` and 2 more) |
+| 49 | 0.000 | 12.0% | 100% | elixir | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:remote+multiline`, `call:name+in-fn+in-test`, `call:name+in-test` and 2 more) |
+| 50 | 0.000 | 6.6% | 100% | shell | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dynamic+in-pipeline`, `call:path`, `call:dynamic+in-list` and 2 more) |
+| 51 | 0.000 | 21.0% | 100% | erlang | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:local+multiline`, `call:macro+in-guard`, `call:local+in-comprehension` and 2 more) |
+| 52 | 0.000 | 5.6% | 100% | zig | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:chained+in-test`, `call:other+in-function`, `call:self+in-function+multiline` and 2 more) |
+| 53 | 0.000 | 3.9% | 100% | python | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+await`, `call:attribute+await+multiline`, `call:name+await+multiline` and 2 more) |
+| 54 | 0.000 | 13.7% | 100% | ocaml | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+labeled`, `call:name+labeled+multiline` and 2 more) |
+| 55 | 0.000 | 34.0% | 100% | julia | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:macro+multiline`, `call:name+in-macro`, `call:macro+in-macro` and 2 more) |
+| 56 | 0.000 | 1.1% | 100% | matlab | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:method+multiline`, `call:name+in-lambda+multiline`, `call:method+in-lambda` and 2 more) |
+| 57 | 0.000 | 8.4% | 100% | powershell | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+assigned`, `call:method+in-script-block`, `call:member-method+in-script-block` and 2 more) |
+| 58 | 0.000 | 2.4% | 100% | fortran | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:function+multiline`, `call:function+in-function+in-if+multiline`, `call:subroutine+in-function+no-args` and 2 more) |
+| 59 | 0.000 | 37.2% | 100% | shell | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) |
+| 60 | 0.000 | 3.2% | 100% | solidity | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:member+in-function+multiline+receiver-name`, `call:member+in-function+multiline+receiver-this`, `call:member+in-function+multiline+receiver-cast` and 2 more) |
 
 ## By language
 
@@ -87,7 +87,6 @@ Total on the table: 1.64 points of known gaps and 0.150 points of expected gaps 
 | dart | 2.77% | 0.046 | 0.005 |
 | rust | 5.05% | 0.031 | 0.003 |
 | swift | 1.49% | 0.009 | 0.001 |
-| solidity | 0.07% | 0.006 | 0.000 |
 | perl | 0.99% | 0.003 | 0.000 |
 | haskell | 0.06% | 0.002 | 0.000 |
 | scheme | 0.08% | 0.002 | 0.001 |
@@ -105,3 +104,4 @@ Total on the table: 1.64 points of known gaps and 0.150 points of expected gaps 
 | typescript | 11.36% | 0.000 | 0.000 |
 | javascript | 10.00% | 0.000 | 0.000 |
 | ruby | 1.98% | 0.000 | 0.000 |
+| shell | 1.36% | 0.000 | 0.000 |

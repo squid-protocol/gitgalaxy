@@ -6,27 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 62 | 33,867 | supported 93.5%, partly supported 0.7%, known gap 4.6%, untested 1.1% |
+| calls | 62 | 33,867 | supported 98.9%, untested 1.1% |
 | imports | 14 | 1,546 | supported 98.0%, untested 2.0% |
 
 ![solidity](solidity.svg)
 
 ## Next in the priority order
 
-- calls: #10711: CALL-SOL-010 (`call:member+in-function+receiver-chained`) (8.5% of its calls, score 0.003)
-- calls: #10714: CALL-SOL-017 (`call:modifier+bare+in-function`) (4.5% of its calls, score 0.001)
-- calls: #11125: CALL-SOL-025 (`call:type-named+in-function`) (4.3% of its calls, score 0.001)
-- calls: #10710: CALL-SOL-014 (`call:new+in-function`) (1.7% of its calls, score 0.001)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:member+in-function+multiline+receiver-name`, `call:member+in-function+multiline+receiver-this`, `call:member+in-function+multiline+receiver-cast` and 2 more) (3.2% of its calls, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:member+in-function+receiver-chained` | 951 | 3 | Known gap | CALL-SOL-010 |
-| `call:modifier+bare+in-function` | 317 | 5 | Known gap | CALL-SOL-017 |
-| `call:type-named+in-function` | 306 | 5 | Known gap | CALL-SOL-025 |
-| `call:new+in-function` | 246 | 2 | Partly supported | CALL-SOL-014, CALL-SOL-015 |
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import+list+named+relative`, `import:import+list+named+package`, `import:import+bare+list+named` and 2 more) (2.0% of its imports, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 

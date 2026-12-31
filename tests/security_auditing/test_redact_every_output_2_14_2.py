@@ -259,7 +259,7 @@ def _fill(text: str) -> str:
 def test_ways_to_write_a_password_the_first_fix_missed(text: str, secret: str) -> None:
     secret = _fill(secret)
     found = find_secrets(_fill(text), "")
-    assert any(secret in value for value in found.strong | found.weak)
+    assert any(secret in value for value in found.every())
 
 
 @pytest.mark.parametrize(
@@ -329,3 +329,36 @@ def test_a_traceback_in_the_log_is_cleaned() -> None:
 )
 def test_token_formats_their_vendors_publish(token: str) -> None:
     assert token not in redact_loose(f"call with {token} now")
+
+
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("num_tokens = CreateCompressed2Tree(tree, tokens);\n", "CreateCompressed2Tre"),
+        ("pass_mask = _mm_castsi128_ps(p32_0);\n", "_mm_castsi128_p"),
+        ("secretnext = EndGame1\n", "EndGame1"),
+        ("MF_SECRET = 0x00080000,\n", "0x00080000"),
+        ("VK_SUBPASS_DEPENDENCY = VK_STRUCTURE_TYPE_SUBPASS_DEPENDENCY_2,\n", "VK_STRUCTURE_TYPE_SUBPASS_DEPENDENCY_2"),
+        ("tls://127.0.0.1:443?key=private.key&cert=x\n", "private.key"),
+        ("the attribute identified by 'attr_name'\n", "attr_name"),
+        ("BASIC Lokhttp3/logging/HttpLogging\n", "Lokhttp3/logging/HttpLogging"),
+        ("AWS_SECRET_ACCESS_KEY=\nAWS_DEFAULT_REGION=us-east-1\n", "us-east-1"),
+        ('S3_SECRET_KEY = "s3_secret_key"\n', "s3_secret_key"),
+    ],
+)
+def test_names_in_code_are_left_in_the_graph(text: str, name: str) -> None:
+    redactor = Redactor()
+    redactor.learn(find_secrets(text, "cpp"))
+    assert redactor.walk({"calls": [name, f"{name}s"], "path": name}) == {"calls": [name, f"{name}s"], "path": name}
+
+
+def test_a_password_that_may_be_a_name_is_hidden_in_any_files_text() -> None:
+    redactor = Redactor()
+    redactor.learn(find_secrets(f"DB_PASSWORD={SHORT}\n", "python"))
+    assert SHORT not in redactor.walk({"docstring": f"uses {SHORT} here"})["docstring"]
+
+
+def test_a_password_in_an_address_is_hidden_in_names_too() -> None:
+    redactor = Redactor()
+    redactor.learn(find_secrets(f". https://h.example/x.ps1?token={SHORT}\n", "powershell"))
+    assert SHORT not in str(redactor.walk({"calls": [f"https://h.example/x.ps1?token={SHORT}", SHORT]}))

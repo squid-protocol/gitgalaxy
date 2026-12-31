@@ -64,7 +64,10 @@ _QUERY = re.compile(
     r"=([^\s&#\"'<>`;,)]{6,})",
     re.I,
 )
-_HEADER = re.compile(r"\b(?:bearer|basic)\s{1,3}(?=[A-Za-z._~+/=-]{0,80}[0-9])([A-Za-z0-9._~+/=-]{12,})", re.I)
+_HEADER = re.compile(
+    r"\b(?:bearer|basic)\s{1,3}(?![\w.-]{1,80}/[a-z]{4,40}/)(?=[A-Za-z._~+/=-]{0,80}[0-9])([A-Za-z0-9._~+/=-]{12,})",
+    re.I,
+)
 _AUTHORIZATION = re.compile(  # any scheme; dense, or it is prose
     r"\bauthorization[\"']?\s{0,3}[:=,]\s{0,3}[\"']?(?:token|basic|bearer|apikey|api-key|digest|negotiate)\s{1,3}"
     r"(?=[^\s\"']{0,200}(?:[0-9=]|(?-i:[a-z][A-Z][^\s\"']{0,20}[a-z][A-Z][^\s\"']{0,20}[a-z][A-Z])))([A-Za-z0-9._~+/=-]{8,})",
@@ -118,7 +121,7 @@ _GATED = (
 
 # --- a value named as a password ---------------------------------------------------------------------------------------
 _PASSWORD_NAME = (
-    r"(?<!by)(?<!com)(?<!tres)(?<!sur)pass(?!ed|es|ing|eng|ive|age|ion)(?:word|wd|phrase|code)?|pwd|pswd|psw|passwort|kennwort"  # noqa: S105 -- names, not a password
+    r"(?<!by)(?<!com)(?<!tres)(?<!sur)(?<!sub)pass(?!ed|es|ing|eng|ive|age|ion)(?:word|wd|phrase|code)?|pwd|pswd|psw|passwort|kennwort"  # noqa: S105 -- names, not a password
     r"|senha|contrase(?:n|ñ)a|wachtwoord|passord"
 )
 _NAME = re.compile(
@@ -133,7 +136,7 @@ _AFTER_QUOTED = re.compile(  # name = "x", "name": "x", name: str = "x"
     r"(?:[A-Za-z&]{0,2}|[$@]{1,2}|b?r#{1,3})\(?(?P<q>[\"'`])(?P<value>(?:(?!(?P=q))[^\n\\]|\\.|(?P=q){2}){1,400})(?P=q)",
     re.I,
 )
-_AFTER_BARE = re.compile(r"[\"']?\s{0,3}[:=]\s{0,3}(?P<value>[^\s\"'`,;(){}\[\]<>]{4,400})(?![(\[])")
+_AFTER_BARE = re.compile(r"[\"']?\s{0,3}[:=]\s{0,3}(?P<value>[^\s\"'`,;(){}\[\]<>]{4,400})(?![^\s\"'`,;){}\]<>])")
 _AFTER_MORE = (
     re.compile(r"[\"']\s{0,3},\s{0,3}" + _LITERAL, re.I),  # getenv("DB_PASSWORD", "x")
     re.compile(
@@ -173,10 +176,11 @@ _SQL_PASSWORD = re.compile(
     r"\b(?:(?:ROLE|USER)\s{1,20}[^\s;]{1,64}[^;\n]{0,80}?\sPASSWORD|IDENTIFIED\s{1,20}BY(?:\s{1,20}VALUES)?|ENCRYPTION\s{1,20}PASSWORD(?:\s{0,20}=)?)\s{0,40}(?P<quote>[\"'])?(?P<value>[^\s\"';,)]{3,200})",
     re.I,
 )
+_SQL_VERB = re.compile(r"(?i:\b(?:create|alter|grant|connect|set)\b)|IDENTIFIED\s{1,20}BY")
 
 # A name that talks about a password without holding one.
 _NOT_THE_VALUE = re.compile(
-    r"(?:flag|(?<!p)sw|switch|prompt|msg|message|expired?|expiry|len|length|file|path|name|label|field|column|header|title|(?<!plain)(?<!clear)text"
+    r"^(?:num|max|min|n|total|count)_?tokens?|public_?key|(?:flag|(?<!p)sw|switch|prompt|msg|message|expired?|expiry|len|length|file|path|name|label|field|column|header|title|(?<!plain)(?<!clear)text"
     r"|hint|help|error|url|uri|type|status|count|cnt|min|max|attempts?|policy|regex|pattern|id|ind|format|days|date|env|var)"
     r"s?\d{0,3}$",
     re.I,
@@ -363,18 +367,36 @@ STEMS = (
 
 class Found(NamedTuple):
     """The secrets of one file. `strong` values are safe to replace anywhere. A `weak` one (`PAYROLL`) is also an
-    ordinary word, so it is replaced only in this file's free-text fields."""
+    ordinary word, so it is replaced only in this file's free-text fields. A `loose` one (`EndGame1`) may be a name in the
+    code: it is replaced in the free text of every file, and never in a name, path or import."""
 
     strong: frozenset[str]
     weak: frozenset[str]
+    loose: frozenset[str] = frozenset()
+
+    def every(self) -> frozenset[str]:
+        return self.strong | self.weak | self.loose
 
 
 def _mixed(value: str) -> bool:
     return any(map(str.isdigit, value)) and any(map(str.isalpha, value))
 
 
+# Unquoted code: a number in base 16, a constant's name.
+_CODE_NAME = re.compile(r"\A(?:0[xX][0-9A-Fa-f]{1,16}[uUlL]{0,3}|[A-Z][A-Z0-9]{0,40}(?:_[A-Z0-9]{1,40}){1,12})\Z")
+_FILE_NAME = re.compile(
+    r"\A[\w./-]{1,200}\.(?:key|pem|crt|cert?|p12|pfx|jks|json|ya?ml|txt|env|conf|cfg|ini|properties)\Z", re.I
+)
+
+
+# The next setting, when the one before it is empty: `AWS_SECRET_ACCESS_KEY=` / `AWS_DEFAULT_REGION=us-east-1`.
+_NEXT_SETTING = re.compile(
+    r"\A[A-Za-z_][\w.-]{1,80}=(?!=?\Z)|\A[A-Za-z]\w{0,40}(?:[._]\w{1,40}){1,8}=\Z|\A\S{1,200}@\S{1,60}:\Z"
+)
+
+
 def _holds_no_secret(value: str) -> bool:
-    if _PLACEHOLDER.fullmatch(value) or _DULL.match(value) or REDACTED in value:
+    if _PLACEHOLDER.fullmatch(value) or _DULL.match(value) or REDACTED in value or _FILE_NAME.match(value):
         return True
     if value[:1] in "$%":  # a variable, unless it holds a sign no variable has: `$ecret99!Mango`
         return not (_mixed(value) and re.fullmatch(r"[$%]\w+[!#@^*~?][^\s(){}\[\]]*", value))
@@ -386,8 +408,12 @@ def _named(name: str, value: str, bare: bool) -> str | None:
     value = value.strip()
     if _NOT_THE_VALUE.search(name) or len(value) < 2 or _holds_no_secret(value):
         return None
+    if re.sub(r"\W|_", "", value).lower() in re.sub(r"\W|_", "", name).lower():
+        return None  # S3_SECRET_KEY = "s3_secret_key"
     if bare and (
-        not _mixed(value)
+        _CODE_NAME.match(value)
+        or _NEXT_SETTING.match(value)
+        or not _mixed(value)
         or _TYPE_NAME.match(value)
         or len(value) < 6
         or re.search(r"\w\.\w+\(|^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+$", value)
@@ -449,7 +475,8 @@ def _named_by_place(near: str, name: "re.Match[str]") -> Iterator[str]:
 
 def _named_values(near: str, cobol: bool) -> Iterator[str]:
     for m in _SQL_PASSWORD.finditer(near):
-        if m["quote"] or _mixed(m["value"]):  # `identified by clause` is prose
+        # `identified by clause` and `the user identified by 'attr_name'` are prose
+        if _mixed(m["value"]) or (m["quote"] and _SQL_VERB.search(near, max(0, m.start() - 300), m.end())):
             yield m["value"]
     after = (
         (_AFTER_QUOTED, False),
@@ -599,6 +626,17 @@ _VENDOR = re.compile(
 )
 
 
+def _may_be_a_name(value: str, text: str) -> bool:
+    """`next = EndGame1` reads as a name or as a password. Such a value is hidden in the file's own text, never in names."""
+    if len(value) >= 24 or not value.isidentifier() or _VENDOR.match(value):
+        return False
+    if re.search(rf"[?&][\w.-]{{1,60}}={re.escape(value)}\b", text):
+        return False  # `/a?token=Kite9Harbor`: an address is recorded as a call or a resource
+    if len(value) < STRONG:
+        return f":{value}@" not in text  # even in quotes: `"texture2d"`
+    return not any(f"{before}{value}{after}" in text for before, after in ('""', "''", "``", ":@", "/@", "=@"))
+
+
 def _defined(name: str, text: str) -> bool:
     """Whether the file imports, defines or calls `name`."""
     if text.count(name) < 2 and f"{name}(" not in text:
@@ -616,6 +654,7 @@ def find_secrets(text: str, language: str | None = None) -> Found:
     """The secret values written out in one file's text. `language` None: unknown, so every shape is tried."""
     strong: set[str] = set()
     weak: set[str] = set()
+    loose: set[str] = set()
     mainframe = language is None or language in _MAINFRAME_LANGUAGES
     found = list(_values(text, mainframe))
     if mainframe and (language or _MAINFRAME_HINT.search(text)):
@@ -632,12 +671,13 @@ def find_secrets(text: str, language: str | None = None) -> Found:
         if value.isidentifier() and _mixed(value) and not _VENDOR.match(value) and _defined(value, text):
             continue  # `password = sha256_hash`, `token: OAuth2Client`
         dense = " " not in value and (_mixed(value) or re.search(r"[^\w./-]", value) is not None)
-        (strong if dense and (len(value) >= STRONG or (_mixed(value) and len(value) >= 8)) else weak).add(value)
+        sure = dense and (len(value) >= STRONG or (_mixed(value) and len(value) >= 8))
+        (weak if not sure else loose if _may_be_a_name(value, text) else strong).add(value)
         # a parser may keep only the part up to a quote or an operator
         pieces = re.split(r"['\"=~<>!,;@\s]+", value)
         if len(pieces) > 1:
             strong.update(p for p in pieces if len(p) >= 8 and _mixed(p))
-    return Found(frozenset(strong), frozenset(weak))
+    return Found(frozenset(strong), frozenset(weak), frozenset(loose - strong))
 
 
 def redact_loose(text: str) -> str:
@@ -645,7 +685,7 @@ def redact_loose(text: str) -> str:
     if len(text) < 6:
         return text
     found = find_secrets(text, "")  # first: `redact_secrets` may take only the front of a token and leave its end bare
-    for value in sorted(found.strong | found.weak, key=len, reverse=True):
+    for value in sorted(found.every(), key=len, reverse=True):
         text = text.replace(value, REDACTED)
     return redact_secrets(text)
 
@@ -769,6 +809,8 @@ class Redactor:
 
     def __init__(self) -> None:
         self._strong: set[str] = set()
+        self._loose: set[str] = set()
+        self._loose_pattern: re.Pattern[str] | None = None
         self._fronts: dict[str, set[str]] = {}
         self._ends: dict[str, set[str]] = {}
         self._longest = 0
@@ -779,6 +821,9 @@ class Redactor:
         self._plain_keys: set[str] = set()
 
     def learn(self, found: "Found | None") -> None:
+        if found and not found.loose <= self._loose:
+            self._loose |= found.loose
+            self._stale = True
         if found and not found.strong <= self._strong:
             for value in found.strong - self._strong:
                 self._fronts.setdefault(value[:6].lower(), set()).add(value.lower())
@@ -791,13 +836,14 @@ class Redactor:
         key = match.group(0).lower()
         return self._marks.setdefault(key, f"{REDACTED}#{len(self._marks) + 1}")
 
-    def text(self, value: str, weak: "re.Pattern[str] | None" = None) -> str:
-        """`value` with every known secret replaced, then every shape."""
+    def text(self, value: str, weak: "re.Pattern[str] | None" = None, free: bool = False) -> str:
+        """`value` with every known secret replaced, then every shape. `free`: it is text, not a name."""
         if self._stale:
             # a short one stands alone, so `account1` leaves `account10_total` whole
             long = _any_of((v for v in self._strong if len(v) >= STRONG), bounded=False)
             short = _any_of((v for v in self._strong if len(v) < STRONG), bounded=True)
-            self._pattern, self._stale = re.compile("|".join(filter(None, (long, short))), re.I), False
+            self._pattern, self._stale = re.compile("|".join(filter(None, (long, short))) or r"(?!)", re.I), False
+            self._loose_pattern = values_regex(self._loose, bounded=True)
             self._clean.clear()
             self._plain_keys.clear()
         done = self._clean.get(value)
@@ -811,12 +857,14 @@ class Redactor:
                 if "://" in done:
                     done = _CUT_LOGIN.sub(rf"\1{REDACTED}", done)
             self._clean[value] = done
+        if free and self._loose_pattern:
+            done = self._loose_pattern.sub(self._mark, done)
         return weak.sub(self._mark, done) if weak and done else done
 
     def source_line(self, line: str, found: Found) -> str:
         """A line of a program, whatever its case, without the secrets `found` in that program."""
         self.learn(found)
-        return self.text(line, values_regex(found.weak, bounded=True))
+        return self.text(line, values_regex(found.weak, bounded=True), free=True)
 
     def cut_end(self, value: str) -> str:
         """`value` without the front part of a secret at its end: snippets and comments are cut to a fixed length."""
@@ -842,7 +890,7 @@ class Redactor:
         """Redact plain data in place (dicts and lists keep their identity) and return it. A file's own record brings its
         `secret_values`, which are used for its free-text fields and taken out."""
         if isinstance(data, str):
-            clean = self.text(data, weak if free else None)
+            clean = self.text(data, weak if free else None, free)
             if free and self._fronts and len(clean) >= 24:
                 clean = self.cut_end(clean)
                 if len(data) == WAIT_SNIPPET:

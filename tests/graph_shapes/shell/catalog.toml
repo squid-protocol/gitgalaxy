@@ -642,6 +642,7 @@ help() { echo ok; }
 id = "CALL-SH-034"
 kind = "call"
 title = "function name in a string that is no trap action (decoy: string)"
+decoy = "string"
 status = "supported"
 expect = []
 [case.files]
@@ -678,6 +679,7 @@ _comp() { echo ok; }
 id = "CALL-SH-036"
 kind = "call"
 title = "completion word list naming a function (decoy: string)"
+decoy = "string"
 status = "supported"
 expect = []
 [case.files]

@@ -69,6 +69,8 @@ REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO))
 
+import infeasible_outcomes as io  # noqa: E402
+
 CASES = REPO / "tests" / "equivalence"
 LEDGER_DIR = CASES / "det_sweep_coverage"  # #4789: one <CASE>.json per case
 LEGACY = CASES / "det_sweep_coverage.json"  # the retired single file (det-sweep-coverage/1)
@@ -309,6 +311,8 @@ def check(det: dict[str, dict[str, Any]], ledger: dict[str, dict[str, Any]],
     for case in sorted(ledger):
         if not (CASES / case / "case.json").is_file():
             problems.append(f"coverage ledger: {case}: no such case any more -- {fix}")
+    # #12653: held against every committed entry, not only the swept ones, so a partial sweep cannot miss one
+    problems += io.contradictions(ledger, io.load(CASES / io.LEDGER.name))
     for case, row in sorted(det.items()):
         if not row.get("proved"):
             continue

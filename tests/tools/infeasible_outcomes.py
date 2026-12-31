@@ -227,18 +227,59 @@ def is_open(e: dict[str, Any], open_: set[tuple[int, str]], paragraphs: set[str]
     return (int(e["line"]), e["outcome"]) in open_
 
 
+def over_netted(cov: tuple[int, int, int, int], entries: list[dict[str, Any]]) -> tuple[bool, bool]:
+    """(paragraphs, branches): are more stated unreachable than `cov` leaves uncovered? Netting them would read
+    above 100% (#12653)."""
+    pc, pl, bc, bt = cov
+    np = sum(1 for e in entries if is_paragraph(e))
+    return np > pl - pc, len(entries) - np > bt - bc
+
+
+def contradictions(measured: dict[str, dict[str, Any]],
+                   stated_by_case: dict[str, list[dict[str, Any]]]) -> list[str]:  # fmt: skip
+    """The stated claims the committed det-sweep ledger (case -> {paragraphs, branches, uncovered?}) already
+    contradicts, with no sweep (#12653): more stated than left uncovered, and, where the ledger names every uncovered
+    branch outcome, a stated one it does not name (a later scenario or fault run reaches it, and another miss can
+    cancel it in the counts)."""
+    out = []
+    for case, row in sorted(measured.items()):
+        entries = stated_by_case.get(case)
+        if not entries:
+            continue
+        p, b = row["paragraphs"], row["branches"]
+        cov = (p["covered"], p["live"], b["covered"], b["total"])
+        np = sum(1 for e in entries if is_paragraph(e))
+        for over, stated_n, open_n, what in zip(over_netted(cov, entries), (np, len(entries) - np),
+                                                (cov[1] - cov[0], cov[3] - cov[2]), ("paragraphs", "branches")):  # fmt: skip
+            if over:
+                out.append(f"infeasible outcomes: {case}: {stated_n} {what} stated unreachable but only {open_n} "
+                           "uncovered, so one is reached (the claim is wrong: remove it)")  # fmt: skip
+        listed = outcome_set((row.get("uncovered") or {}).get("branches") or [])
+        if len(listed) < cov[3] - cov[2]:
+            continue  # no list, or an incomplete one: it cannot show that an outcome ran
+        out += [f"infeasible outcomes: {case}: {key(e)} is stated unreachable but the coverage ledger does not list it "
+                "as uncovered (the claim is wrong: remove it)"
+                for e in entries if not is_paragraph(e) and (int(e["line"]), e["outcome"]) not in listed]  # fmt: skip
+    return out
+
+
 def adjust(case: str, cov: tuple[int, int, int, int] | None, uncovered: Iterable[Any] | None,
            ledger: dict[str, list[dict[str, Any]]] | None = None) -> tuple[tuple[int, int, int, int] | None, list[str], list[str]]:  # fmt: skip
     """(coverage with the case's stated outcomes taken out of the branch total, the keys taken out, the keys the
     proof reached -- refuted claims). `uncovered` is the proof's uncovered outcomes; None when only counts are known
-    (the committed det-sweep ledger, which CI's det-sweep holds to `check`): every entry is then taken as uncovered."""
+    (the committed det-sweep ledger, which CI's det-sweep holds to `check`): every entry is then taken as uncovered,
+    unless more are stated than the counts leave uncovered. Then a claim of that kind was reached and the counts
+    cannot say which (#12653): none of that kind is taken out, and all of them are returned as reached."""
     entries = (load() if ledger is None else ledger).get(case, [])
     if cov is None or not entries:
         return cov, [], []
     pc, pl, bc, bt = cov
     if uncovered is None:
-        np = sum(1 for e in entries if is_paragraph(e))
-        return (pc, pl - np, bc, bt - (len(entries) - np)), [key(e) for e in entries], []
+        over_p, over_b = over_netted(cov, entries)
+        bad = [e for e in entries if (over_p if is_paragraph(e) else over_b)]
+        out = [e for e in entries if e not in bad]
+        np = sum(1 for e in out if is_paragraph(e))
+        return (pc, pl - np, bc, bt - (len(out) - np)), [key(e) for e in out], [key(e) for e in bad]
     open_, paras = outcome_set(uncovered), paragraph_set(uncovered)
     out = [e for e in entries if is_open(e, open_, paras)]
     reached = [key(e) for e in entries if not is_open(e, open_, paras)]

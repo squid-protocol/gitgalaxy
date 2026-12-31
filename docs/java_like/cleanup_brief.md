@@ -52,14 +52,16 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
 ## The loop
 
 Start with `java_cleanup.py brief` (input 4) and give its `prompt.md` to the model. Use one `W` for every case of an
-estate, and pass each earlier case's cleaned directory as `--shared`. Copy a class you reuse into your own directory:
-`prove` sees only the det port and your files.
+estate, and pass each earlier case's cleaned directory as `--shared`. `prove` sees only the det port and your files. To
+reuse a class, copy it into your own directory, or keep it in a directory of its own and pass that to `prove` as
+`--shared` (repeat it for more than one; a later one, and then `--clean`, wins over an earlier one). The CardDemo targets
+do this with `tests/java_targets/carddemo-online/port` and `carddemo-batch/port`.
 
 Put the cleaned files in a directory laid out like a det port (`service/`, `account/`, ... under the modernized
 package; see `tests/java_targets/<case>/port`) and run, after every change:
 
 ```
-python3 tests/tools/java_cleanup.py prove CASE --clean DIR --work W [--first-difference] \
+python3 tests/tools/java_cleanup.py prove CASE --clean DIR --work W [--shared DIR] [--first-difference] \
     [--note "what changed"]
 ```
 

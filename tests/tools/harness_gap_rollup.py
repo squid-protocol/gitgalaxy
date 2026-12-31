@@ -50,6 +50,18 @@ class Cause:
 # First match wins: put the narrower causes first.
 CAUSES: tuple[Cause, ...] = (
     Cause(
+        "abend-ended-commarea",
+        "A LINKed program's COMMAREA after an abend that ends the task: the port copies it back only on RETURN",
+        "translator: copy the COMMAREA back when the program abends too, then compare it (#11664)",
+        (r"copies the COMMAREA back only on RETURN",),
+    ),
+    Cause(
+        "terminal-caller-object",
+        "Only the padding of the Java caller's COMMAREA object moves: the COBOL value is the same",
+        "none in the harness (it compares that object, #9630): no COBOL behaviour differs; an owner ruling, or keep open",
+        (r"only the Java object's padding moves",),
+    ),
+    Cause(
         "db2-timestamp-blank",
         "Only Db2 for z/OS could read a blank inside a timestamp string differently (Db2 LUW reads the same instant)",
         "judge on Db2 for z/OS; or record and compare bound host-variable text on both legs (stricter than Db2's result)",

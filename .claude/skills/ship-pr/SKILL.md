@@ -34,6 +34,7 @@ not run the two audits below it, or anything in step 2. It can take over ten min
 | A new `^` or `$` arm inside a joined regex | write `(?<![^\n])` for `^`, `(?m:$)` for `$`: the `CodeQL` check blocks on its false alarm | #12347, #12484 |
 | Call or import graph, or its corpus | `$PY tests/tools/call_graph_resolution.py <lang> --ci` | #11682 |
 | `cobolrt` or `det/copy/` | the checklist in the `cobolrt` skill | #11779 |
+| Java under `tests/java_targets/` | `$PY -m pytest -q tests/cobol_mainframe/test_cobolrt_api.py`; if it uses an internal member it must have, `cobolrt_api.py generate --promote-used` | #12664 |
 | A port, case or evidence input | `$PY -m pytest -q tests/cobol_mainframe/test_evidence.py` | #11743 |
 | Translator, harness, a ladder record or a ledger | `heavy-run.sh $PY tests/tools/pr_gates.py --ratchets` | |
 | A test that reads a corpus | that test again with `GITGALAXY_MAINFRAME_CORPORA=/nonexistent`: CI's full suite has no corpora, so it must skip, not fail | #11837 |

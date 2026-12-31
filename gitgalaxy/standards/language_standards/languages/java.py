@@ -359,6 +359,7 @@ DEFINITION: dict[str, Any] = {
             "high_risk_execution": "outside_literals+typed_receiver",
             # #11121: `assertX(` / `verify(` of a name the file declares as its own method is not a framework call
             "test": "outside_literals+java_test_declared",
+            "panics_and_aborts": "outside_literals+imported_ending_call",  # #12185
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,  # #3359 C1 annotation guard; #4124 `X<T>(`
@@ -1014,7 +1015,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(throw|System\.exit)\b|\bRuntime[ \t]*\.[ \t]*getRuntime\(\)[ \t]*\.[ \t]*(?:exit|halt)\b"
             # #10894 (2026-12-11 ruling): a test framework's unconditional fail stops the running test (JUnit `Assert.fail`, `Assertions.fail`);
             # `assertX` checks stop only when they fail and stay out
-            r"|\b(?:Assert|Assertions)[ \t]*\.[ \t]*fail\b"
+            r"|\b(?:Assert|Assertions|Fail)[ \t]*\.[ \t]*fail\b"
+            # #12185: Android's own-process kill, and the statically imported bare names (`imported_ending_call`
+            # keeps one only when the file imports it and declares no method of that name)
+            r"|\bProcess\.killProcess[ \t]*\([ \t]*(?:android\.os\.)?Process\.myPid\(\)"
+            r"|(?<![\w.$])(?:fail|failBecauseExceptionWasNotThrown|shouldHaveThrown|exit)[ \t]*\("
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9764: also a timed `wait(ms)` (a bare `wait()` waits without a timeout), `LockSupport.park*`, and a `ScheduledExecutorService.schedule*` deferral, a timed `Thread.join(ms)`.

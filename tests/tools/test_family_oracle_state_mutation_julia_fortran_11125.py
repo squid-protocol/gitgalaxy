@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import family_oracle as fo
 from _timing import assert_scales_linearly
 
+from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _RULE = LANGUAGE_DEFINITIONS["julia"]["rules"]["state_mutation"]
@@ -59,9 +60,19 @@ _NOT_WRITES = [
 ]
 
 
+def _source(statement: str) -> str:
+    return f"function f(x, v)\n {statement}\nend\n"
+
+
+def _counted(statement: str) -> int:
+    """What the engine counts: the rule, then its `julia_first_binding` scope filter."""
+    splice = StructuralExtractor("julia", LANGUAGE_DEFINITIONS).splice(_source(statement), "")
+    return splice["equations"].get("state_mutation", 0)
+
+
 def _sites(statement: str) -> int:
     oracle = fo.get_oracle("julia")
-    source = f"function f(x, v)\n {statement}\nend\n"
+    source = _source(statement)
     fn = next(node for (name, _), node in oracle.index(source).items() if name == "f")
     return oracle.count(fn)[0].get("mutation", 0)
 
@@ -69,13 +80,13 @@ def _sites(statement: str) -> int:
 @pytest.mark.parametrize(("statement", "writes"), [(s, True) for s in _WRITES] + [(s, False) for s in _NOT_WRITES])
 def test_oracle_and_rule_agree(statement, writes):
     assert bool(_sites(statement)) is writes, "oracle"
-    assert bool(_RULE.search(statement)) is writes, "rule"
+    assert bool(_counted(statement)) is writes, "rule"
 
 
-def test_a_plain_rebinding_is_a_gap_of_the_rule():
-    """`x` is a parameter, so `x = v` writes existing state; one line cannot tell it from a first binding."""
+def test_a_plain_rebinding_is_a_write():
+    """`x` is a parameter, so `x = v` writes existing state; the scope filter, not the line, tells it."""
     assert _sites("x = v")
-    assert not _RULE.search("x = v")
+    assert _counted("x = v") == 1
 
 
 @pytest.mark.parametrize(

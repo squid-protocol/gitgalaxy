@@ -338,6 +338,33 @@ def test_prove_prints_and_logs_the_cobol_line_behind_the_difference(tmp_path: Pa
     assert "COBOL line: not located (SystemExit: corpus not fetched)" in capsys.readouterr().out
 
 
+def test_prove_lays_shared_classes_first_and_the_target_over_them(tmp_path: Path, monkeypatch, capsys):
+    _cases(tmp_path, monkeypatch, {"aaa": {"corpus": "fake", "program_source": "cbl/AAA.cbl"}})
+    monkeypatch.setattr(jc, "_det_port", lambda case, work: _tree(tmp_path / "det", {"service/A.java": "det"}))
+    first = _tree(tmp_path / "s1", {"online/Text.java": "first", "online/Screen.java": "screen"})
+    second = _tree(tmp_path / "s2", {"online/Text.java": "second", "rules/Rule.java": "shared"})
+    clean = _tree(tmp_path / "clean", {"service/A.java": "clean", "rules/Rule.java": "own"})
+    seen = {}
+
+    def harness(cmd, **kwargs):
+        port = Path(cmd[cmd.index("--port") + 1])
+        seen.update({f.relative_to(port).as_posix(): f.read_text() for f in port.rglob("*.java")})
+        _tree(Path(cmd[cmd.index("--keep") + 1]), {"report.json": json.dumps({"proven": True})})
+        return jc.subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(jc.subprocess, "run", harness)
+    args = ["prove", "aaa", "--clean", str(clean), "--work", str(tmp_path / "w")]
+    assert jc.main([*args, "--shared", str(first), "--shared", str(second)]) == 0
+    assert seen == {
+        "service/A.java": "clean",
+        "online/Text.java": "second",
+        "online/Screen.java": "screen",
+        "rules/Rule.java": "own",
+    }
+    with pytest.raises(SystemExit, match="not a directory"):
+        jc.main([*args, "--shared", str(tmp_path / "missing")])
+
+
 def _session(tmp_path, monkeypatch, *ids):
     """A session transcript holding one message per id, each a minute in the future of the mark before it."""
     monkeypatch.setenv(jc.session_usage.SESSION_ENV, "s1")
@@ -505,3 +532,10 @@ def test_prove_names_what_the_contract_check_cannot_cover(tmp_path: Path, monkey
     assert _prove_with_contract(tmp_path, monkeypatch, _DET_SERVICE, quirk_case) == 0
     out = capsys.readouterr().out
     assert said in out if said else "contract:" not in out
+
+
+def test_an_idcams_step_names_no_case_of_its_own():
+    """The hand-written target of job TRANTYPE (three IDCAMS steps) made `brief` exit for every CardDemo case."""
+    job = jc.load_case("carddemo-job-trantype")
+    assert any("idcams" in step for step in job["steps"])
+    assert jc.case_programs(job) == []

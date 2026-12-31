@@ -122,6 +122,8 @@ DEFINITION: dict[str, Any] = {
             "explicit_casts": "outside_literals+kotlin_import_alias",
             # #11121: `assertX(` / `verify(` of a name the file declares with `fun` is its own helper
             "test": "outside_literals+kotlin_test_declared",
+            # #12185: `import org.junit.Assert.fail` names the call, it ends nothing
+            "panics_and_aborts": "outside_literals+kotlin_import_alias+imported_ending_call",
             # #11125: a plain `=` directly inside `(` names an argument, over any number of lines
             "state_mutation": "outside_literals+named_argument",
         },
@@ -711,6 +713,8 @@ DEFINITION: dict[str, Any] = {
             # #12185: an imported `fail("..")` (a string message: `fail(msg)` may be a local function), the qualified
             # stdlib spellings, and the JVM / Android process exits.
             r"|(?<![\w.])fail[ \t]*\([ \t\n]{0,40}\""
+            # #12185: `fail()` / `fail(message)` count only when the file imports `fail` (`imported_ending_call`)
+            r"|(?<![\w.])fail[ \t]*\("
             r"|\bkotlin\.(?:system\.exitProcess|error)[ \t]*\("
             r"|\bRuntime\.getRuntime\(\)\.exit\("
             r"|\bProcess\.killProcess[ \t]*\([ \t]*(?:android\.os\.)?Process\.myPid\(\)"

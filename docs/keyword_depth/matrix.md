@@ -8,8 +8,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1790 | 238 | 251 | 30 | 60 | 1204 | 7 | 0 |
-| wave 1: core languages | 407 | 0 | 0 | 0 | 25 | 377 | 5 | 0 |
+| all waves | 1790 | 238 | 251 | 30 | 48 | 1216 | 7 | 0 |
+| wave 1: core languages | 407 | 0 | 0 | 0 | 13 | 389 | 5 | 0 |
 | wave 2: CICS-estate languages | 168 | 2 | 4 | 1 | 5 | 156 | 0 | 0 |
 | wave 3: the rest | 1215 | 236 | 247 | 29 | 30 | 671 | 2 | 0 |
 
@@ -26,7 +26,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 7 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 6 | 0 | 1 | 54 | 0 | 0 | 180/232 |
 | 8 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 8 | 0 | 13 | 40 | 0 | 0 | 273/352 |
 | 9 | [`debug_prints`](families/debug_prints.md) | #12193 | 60 | 0 | 11 | 0 | 0 | 49 | 0 | 0 | 267/308 |
-| 10 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 60 | 0 | 9 | 0 | 14 | 37 | 0 | 0 | 142/152 |
+| 10 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 60 | 0 | 9 | 0 | 2 | 49 | 0 | 0 | 68/72 (was 47) |
 | 11 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 10 | 0 | 0 | 2 | 48 | 0 | 0 | 254/327 (was 113) |
 | 12 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 9 | 0 | 0 | 48 | 0 | 0 | 299/315 |
 | 13 | [`telemetry`](families/telemetry.md) | #12194 | 57 | 0 | 12 | 0 | 3 | 42 | 0 | 0 | 163/185 |
@@ -76,7 +76,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `safety_bypasses` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `state_mutation` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `debug_prints` | V4 | V4 | V4~ | V4~ | V4~ | V4~ | V4 | V4~ | V4~ | V4~ | V4~ | V4 |
-| `panics_and_aborts` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `panics_and_aborts` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `reflection_metaprogramming` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `scientific` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `telemetry` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |

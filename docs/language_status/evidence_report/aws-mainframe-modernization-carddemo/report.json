@@ -8426,7 +8426,7 @@
      "covered": 17,
      "total": 17
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "10031-INSERT-DB:151:none",
      "10032-UPDATE-DB:177:none",
@@ -8468,8 +8468,10 @@
      "live": 9
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "0d2a05b3b18a2a6618250ad815a5fdef1e0e562f",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8695,9 +8697,10 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
-   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "stale_since": "0d2a05b3b18a2a6618250ad815a5fdef1e0e562f",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -15465,6 +15468,7 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
+     "harness",
      "oracle"
     ],
     "stale_since": "ed7cb2bd1d49c7f5bea4c20eae0eb3633113385a",
@@ -15523,6 +15527,7 @@
        "scenarios": 62,
        "scenarios_equal": 62,
        "stale_inputs": [
+        "harness",
         "oracle",
         "generator",
         "rules"
@@ -15583,6 +15588,7 @@
       "scenarios": 62,
       "scenarios_equal": 62,
       "stale_inputs": [
+       "harness",
        "oracle",
        "generator",
        "rules"
@@ -16109,6 +16115,7 @@
    },
    "stale_inputs": [
     "translator",
+    "harness",
     "oracle",
     "det_mutation:case"
    ],
@@ -18677,6 +18684,7 @@
        "scenarios": 32,
        "scenarios_equal": 32,
        "stale_inputs": [
+        "harness",
         "generator",
         "rules"
        ],
@@ -18749,6 +18757,7 @@
       "scenarios": 32,
       "scenarios_equal": 32,
       "stale_inputs": [
+       "harness",
        "generator",
        "rules"
       ],
@@ -21553,6 +21562,7 @@
        "scenarios": 80,
        "scenarios_equal": 80,
        "stale_inputs": [
+        "harness",
         "generator",
         "rules"
        ],
@@ -21613,6 +21623,7 @@
       "scenarios": 80,
       "scenarios_equal": 80,
       "stale_inputs": [
+       "harness",
        "generator",
        "rules"
       ],
@@ -25559,6 +25570,7 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
+     "harness",
      "oracle"
     ],
     "stale_since": "41f051082b7b5530e700bd326a80dcb0b0834a41",
@@ -25947,6 +25959,7 @@
    },
    "stale_inputs": [
     "translator",
+    "harness",
     "oracle"
    ],
    "stale_since": "41f051082b7b5530e700bd326a80dcb0b0834a41",
@@ -26375,7 +26388,7 @@
      "covered": 377,
      "total": 377
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1210-EDIT-ACCOUNT:1791:false",
      "1210-EDIT-ACCOUNT:1805:false",
@@ -26587,8 +26600,10 @@
      "live": 95
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "bd1f99b9f849d4dda358d8f9b8f1badc18171023",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -27177,9 +27192,10 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
-   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "stale_since": "bd1f99b9f849d4dda358d8f9b8f1badc18171023",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -27273,7 +27289,7 @@
      "covered": 61,
      "total": 61
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1300-SETUP-SCREEN-ATTRS:567:true",
      "2210-EDIT-ACCOUNT:657:false",
@@ -27365,8 +27381,10 @@
      "live": 32
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "6f9e8774a96d9f3683e8d7c5ea8864650f6a0f99",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -27426,6 +27444,7 @@
        "scenarios": 44,
        "scenarios_equal": 44,
        "stale_inputs": [
+        "harness",
         "generator",
         "rules"
        ],
@@ -27542,6 +27561,7 @@
       "scenarios": 44,
       "scenarios_equal": 44,
       "stale_inputs": [
+       "harness",
        "generator",
        "rules"
       ],
@@ -28075,9 +28095,10 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
-   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "stale_since": "6f9e8774a96d9f3683e8d7c5ea8864650f6a0f99",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -28109,7 +28130,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "A000-MAIN:128:OTHER",
      "A000-MAIN:128:WHEN@131"
@@ -28141,8 +28162,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "0d2a05b3b18a2a6618250ad815a5fdef1e0e562f",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -28184,6 +28207,7 @@
        "scenarios": 1,
        "scenarios_equal": 1,
        "stale_inputs": [
+        "harness",
         "generator",
         "rules"
        ],
@@ -28229,6 +28253,7 @@
       "scenarios": 1,
       "scenarios_equal": 1,
       "stale_inputs": [
+       "harness",
        "generator",
        "rules"
       ],
@@ -28439,9 +28464,10 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
-   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "stale_since": "0d2a05b3b18a2a6618250ad815a5fdef1e0e562f",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],

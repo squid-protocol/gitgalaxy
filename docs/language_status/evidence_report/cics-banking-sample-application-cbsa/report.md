@@ -365,7 +365,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 ### src/base/cobol_src/BANKDATA.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `0d2a05b3b18a` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of cbsa-bankdata against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 86% (128/149 caught; 150 of 1968 mutants, seed 0); 4 of 21 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))
@@ -1421,7 +1421,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 ### src/base/cobol_src/XFRFUN.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `9ec975fa8a3c` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 45 scenarios of cbsa-xfrfun against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 54% (80/149 caught; 150 of 3436 mutants, seed 0); 63 of 69 survivors unaccounted)

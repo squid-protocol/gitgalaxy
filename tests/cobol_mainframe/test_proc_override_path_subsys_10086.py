@@ -71,7 +71,7 @@ def test_a_concatenated_override_is_not_marked_twice():
 def test_a_generation_dd_so_overridden_is_refused(override):
     rows = expand_flow_rows(jcl_job_flow(_jcl("DSN=P.D(+1),DISP=(NEW,CATLG)", override)), "GENJOB")
     with pytest.raises(JclGdgRefused, match="names a generation"):
-        resolve_gdg(rows, "GENJOB", {"P.D": {"generations": []}}, JclFlow(rows).run("GENJOB", {}))
+        resolve_gdg(rows, "GENJOB", {"P.D": {"generations": []}}, JclFlow(rows).run("GENJOB", {"RUN.S1": {"rc": 0}}))
 
 
 @pytest.mark.parametrize("override", ["PATH='/u/x'", "SUBSYS=JES2", "SYSOUT=A"])

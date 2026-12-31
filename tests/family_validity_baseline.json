@@ -6158,6 +6158,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "auth_middleware": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "FeatureManagement.checkPermission()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "bitwise_ops": {
     "block_comment": "pass",
     "comment": "pass",
@@ -12811,6 +12822,17 @@
    }
   },
   "groovy": {
+   "auth_middleware": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "@PreAuthorize()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "bitwise_ops": {
     "block_comment": "pass",
     "comment": "pass",

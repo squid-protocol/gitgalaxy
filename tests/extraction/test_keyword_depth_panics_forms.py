@@ -281,3 +281,23 @@ def test_a_junit3_class_and_a_file_of_its_own_fail() -> None:
 @pytest.mark.parametrize("lang", ["java", "kotlin"])
 def test_an_import_line_alone_is_no_site(lang: str) -> None:
     assert run_snippet(lang, "panics_and_aborts", "import org.junit.Assert.fail;\n") == 0
+
+
+@pytest.mark.parametrize(
+    "imported", ["org.junit.Assert.fail", "org.junit.jupiter.api.fail", "kotlin.test.*", "org.junit.Assert.*"]
+)
+def test_kotlin_imported_fail_is_a_site_without_a_string(imported: str) -> None:
+    assert run_snippet("kotlin", "panics_and_aborts", f"import {imported}\nfun t() {{\n    x {{ fail() }}\n}}\n") == 1
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "fun t() {\n    fail()\n}\n",
+        "import org.junit.Assert.fail as boom\nfun t() {\n    fail()\n}\n",
+        "import kotlin.test.*\nfun fail() {}\nfun t() {\n    fail()\n}\n",
+        "import org.junit.Assert.fail\nfun t() {\n    job.fail()\n}\n",
+    ],
+)
+def test_kotlin_bare_fail_not_imported_is_no_site(code: str) -> None:
+    assert run_snippet("kotlin", "panics_and_aborts", code) == 0

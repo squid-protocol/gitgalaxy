@@ -7642,6 +7642,7 @@ _JAVA_STATIC_IMPORT = re.compile(r"(?m)^[ \t]*import[ \t]+static[ \t]+([\w.]{1,2
 _CSHARP_USING_STATIC = re.compile(
     r"(?m)^[ \t]*(?:global[ \t]+)?using[ \t]+static[ \t]+(?:global::)?([\w.]{1,200})[ \t]*;"
 )
+_KOTLIN_IMPORTED_NAME = re.compile(r"(?m)^[ \t]*import[ \t]+([\w.]{1,200})\.(\*|\w{1,100})(?![\w.]|[ \t]+as\b)")
 _ASSERTJ_FAILS = frozenset({"fail", "failBecauseExceptionWasNotThrown", "shouldHaveThrown"})
 _STATIC_ENDING_NAMES: dict[str, frozenset[str]] = {
     "org.junit.Assert": frozenset({"fail"}),
@@ -7659,6 +7660,8 @@ _STATIC_ENDING_NAMES: dict[str, frozenset[str]] = {
     "System.Diagnostics.Debug": frozenset({"Fail"}),
     "System.Environment": frozenset({"Exit"}),
 }
+# Kotlin also imports a package's top-level `fail`
+_KOTLIN_FAIL_SOURCES = frozenset({"kotlin.test", "org.junit.jupiter.api"})
 _JUNIT3_CLASS = re.compile(r"\bextends[ \t\n]{1,40}(?:junit\.framework\.)?(?:TestCase|Assert)\b")
 _BARE_ENDING_CALL = re.compile(r"(fail|failBecauseExceptionWasNotThrown|shouldHaveThrown|exit|Fail|Exit)[ \t]*\(")
 
@@ -7698,6 +7701,13 @@ def _imported_ending_matches(seg_lang: str, code: str, matches: list[re.Match[st
     if seg_lang == "csharp":
         for found in _CSHARP_USING_STATIC.finditer(code):
             imported |= _STATIC_ENDING_NAMES.get(found.group(1), frozenset())
+    elif seg_lang == "kotlin":
+        for found in _KOTLIN_IMPORTED_NAME.finditer(code):
+            source = found.group(1)
+            names = _STATIC_ENDING_NAMES.get(source, frozenset())
+            if source in _KOTLIN_FAIL_SOURCES:
+                names |= {"fail"}
+            imported |= names if found.group(2) == "*" else names & {found.group(2)}
     else:
         for found in _JAVA_STATIC_IMPORT.finditer(code):
             names = _STATIC_ENDING_NAMES.get(found.group(1), frozenset())

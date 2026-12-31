@@ -27,6 +27,7 @@ from .._shared_patterns import (
 from .._tree_and_bytes import ARGS
 from .c import (
     _C_ALLOC_CALLS,
+    _C_CALL_SITE,
     _C_CHECK_OFF,
     _C_CONCURRENCY_CALLS,
     _C_CONSOLE_FD,
@@ -45,6 +46,7 @@ from .c import (
     _C_REGEX_CALLS,
     _C_RELEASE_CALLS,
     _C_RISK_CALLS,
+    _C_SAFETY_CALLS,
     _C_SERIALIZATION,
     _C_STATE_MUTATION,
     _C_SYNC_CALLS,
@@ -647,6 +649,14 @@ DEFINITION: dict[str, Any] = {
             r"\b(try|catch|finally|std::unique_ptr|std::shared_ptr|std::weak_ptr|override|final|noexcept|static_assert|assert|std::optional|std::expected|std::span|std::variant|std::lock_guard|std::atomic)\b"
             # #11123: the handled-absence member call `.value_or(` / `->value_or<T>(`
             r"|(?:\.|->)[ \t]{0,20}value_or(?=[ \t]{0,20}(?:<(?:[^<>()\n]|<[^<>()\n]{0,40}>){0,60}>)?[ \t]{0,20}\()"
+            # #12186 (keyword depth V4): C's vocabulary, then checked access, range and alternative checks, checked
+            # downcasts, parsing, failure handlers and library assertion macros. Bare `CHECK(` is a test framework's.
+            r"|" + _C_SAFETY_CALLS + r"|\bstd::(?:ranges::)?(?:clamp|in_range|get_if|holds_alternative|from_chars)"
+            r"(?=[ \t]{0,20}[(<])"
+            r"|\bdynamic_(?:pointer_)?cast(?=[ \t]{0,20}<)"
+            r"|(?:\.|->)[ \t]{0,20}(?:at(?=[ \t]{0,20}\((?![ \t]{0,20}\)))|has_value(?=[ \t]{0,20}\())"
+            r"|" + _C_CALL_SITE + r"(?:set_terminate|set_new_handler|Expects|Ensures|BOOST_(?:STATIC_)?ASSERT(?:_MSG)?"
+            r"|(?:ABSL_(?:RAW_|INTERNAL_)?)?D?CHECK_(?:EQ|NE|LE|LT|GE|GT|NOTNULL|OK|STREQ|STRNE|STRCASEEQ|STRCASENE|NEAR|DOUBLE_EQ|FLOAT_EQ|INDEX|BOUNDS)|ABSL_(?:RAW_|INTERNAL_)?D?CHECK|DCHECK)(?=[ \t]*\()"
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowing errors or bypassing types. EXCLUDES standard casting (Phase 5).

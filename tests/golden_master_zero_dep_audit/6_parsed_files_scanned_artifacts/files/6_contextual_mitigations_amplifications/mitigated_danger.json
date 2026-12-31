@@ -211,7 +211,7 @@
       "php/symfony/ContainerBuilder.php": "1 instances"
     },
     "php/wordpress": {
-      "php/wordpress/functions.php": "2 instances",
+      "php/wordpress/functions.php": "5 instances",
       "php/wordpress/wp-login.php": "20 instances"
     },
     "powershell/PowerToys": {

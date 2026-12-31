@@ -316,3 +316,16 @@ def test_a_traceback_in_the_log_is_cleaned() -> None:
         record = logging.LogRecord("x", logging.ERROR, "x", 1, "failed", None, sys.exc_info())
     LogFilter().filter(record)
     assert _fill("{A}") not in logging.Formatter().format(record)
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "cf" + "ut_" + "aB3dE6gH9j" * 4 + "1a2b3c4d",
+        "sntr" + "yu_" + "0a1b2c3d" * 8,
+        "xw" + "fp-" + "123456789012-1a2b3c4d5e6f",
+        "shp" + "ua_" + "0a1b2c3d" * 4,
+    ],
+)
+def test_token_formats_their_vendors_publish(token: str) -> None:
+    assert token not in redact_loose(f"call with {token} now")

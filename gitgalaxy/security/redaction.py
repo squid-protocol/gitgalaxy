@@ -42,15 +42,15 @@ STRONG = 12  # a value this long, or shorter with letters and digits mixed, may 
 _TOKENS = re.compile(
     r"gh[pousr]_[0-9A-Za-z]{30,255}|github_pat_\w{40,255}|LS0tLS1CRUdJTi[0-9A-Za-z+/=]{20,}"
     r"|(?<![A-Za-z0-9])(?:gl(?:pat|oas|dt|rt|rtr|cbt|ptt|ft|imt|agent|wt|soat|ffct)-(?=[A-Za-z_-]{0,60}[0-9])[0-9A-Za-z_-]{18,}(?:\.[0-9A-Za-z_-]+){0,3}"
-    r"|xox[a-z](?:\.xox[a-z])?-[0-9A-Za-z-]{10,}|xapp-\d-[0-9A-Za-z-]{10,}"
+    r"|xox[a-z](?:\.xox[a-z])?-[0-9A-Za-z-]{10,}|xapp-\d-[0-9A-Za-z-]{10,}|xwfp-(?=[A-Za-z-]{0,60}\d)[0-9A-Za-z-]{10,}"
     r"|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|GOCSPX-[0-9A-Za-z_-]{20,}|ya29\.[0-9A-Za-z_-]{20,}"
     r"|[rs]k_(?:live|test)_[0-9A-Za-z]{16,}|whsec_[0-9A-Za-z+/=]{20,}|SG\.[0-9A-Za-z_-]{16,}\.[0-9A-Za-z_-]{16,}"
     r"|npm_[0-9A-Za-z]{30,}|pypi-[0-9A-Za-z_-]{40,}|dckr_pat_[0-9A-Za-z_-]{20,}|hf_[0-9A-Za-z]{30,}"
     r"|sk-(?=[A-Za-z_-]{0,60}[0-9])[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{30,}|dapi[0-9a-f]{32}(?:-\d)?"
-    r"|shp(?:at|ca|pa|ss)_[0-9a-fA-F]{32}|\d{8,10}:AA[0-9A-Za-z_-]{32,34}|do[opr]_v1_[0-9a-f]{64}"
+    r"|shp(?:at|ca|pa|ss|ua)_[0-9a-fA-F]{32}|\d{8,10}:AA[0-9A-Za-z_-]{32,34}|do[opr]_v1_[0-9a-f]{64}"
     r"|hv[sbr]\.[0-9A-Za-z_-]{20,}|glsa_[0-9A-Za-z_]{30,}|AGE-SECRET-KEY-1[0-9A-Z]{50,}"
     r"|PMAK-[0-9a-f]{24}-[0-9a-f]{34}|lin_api_[0-9A-Za-z]{32,}|dp\.(?:pt|st|ct|sa|scim|audit)\.[0-9A-Za-z._-]{30,}"
-    r"|rubygems_[0-9a-f]{48}|ATATT3[0-9A-Za-z_=-]{50,}"
+    r"|cf(?:k|ut|at|oat)_[0-9A-Za-z._-]{40,}|sntry[a-z]_[0-9A-Za-z+/=_-]{40,}|rubygems_[0-9a-f]{48}|ATATT3[0-9A-Za-z_=-]{50,}"
     r"|eyJ[0-9A-Za-z_-]{8,}\.[0-9A-Za-z_-]{8,}(?:\.[0-9A-Za-z_-]*){1,3})"
 )
 _HOOKS = re.compile(  # a secret that is part of an address's path

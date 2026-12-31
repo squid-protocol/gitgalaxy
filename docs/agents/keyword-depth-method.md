@@ -5,6 +5,8 @@ description: "Keyword depth (#12170): the blind-case method for measuring how ma
 
 **Skill:** `.claude/skills/keyword-depth/SKILL.md` (the steps). **Tool:** `tests/tools/keyword_depth.py`.
 **Cases:** `tests/extraction/keyword_depth/cases.json`, run by `tests/extraction/test_keyword_depth.py`.
+**Score:** `SOP-003`, `docs/agents/blind-set-protocol.md`. Whole batches of cases: `tests/extraction/keyword_depth/batch/`, run by
+`tests/extraction/test_keyword_depth_batch.py`.
 **Tracking:** the cell ledger and matrix, `docs/keyword_depth/matrix.md` (plan: `docs/keyword_depth/plan.md`). After a round, record it in the family's ledger file and run `python tests/tools/keyword_depth.py ledger render`; CI fails on a stale page.
 
 ## The question
@@ -72,6 +74,15 @@ The same twelve languages and the same author. Hidden set, first look, rules fro
 
 Lookalikes counted: 9 of 132 before (all `concurrency`), none after. Of the 36 cells, 18 found under half before and none does now.
 Three of the 18 misses are timed waits, which `thread_sleeps` owns.
+
+## Predicted ratings: which cells to work first
+
+`tests/extraction/keyword_depth/ledger/predictions.json` rates 358 unscored cells by the chance that their rule is bad.
+`python tests/tools/keyword_depth.py ledger predictions` lists them, worst first. The file says how the ratings were made and tested.
+
+- A rating ranks work. The charts draw it as a thin x or check mark, the lowest rung of evidence. It never changes a V level.
+- How the ratings were made, their caveats, how to record a result and the review due from 2027-01-05 are in
+  [SOP-007](predicted-rating-protocol.md).
 
 ## Mistakes the method caught
 

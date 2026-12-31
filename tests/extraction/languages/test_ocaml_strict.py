@@ -9,6 +9,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_lens import LanguageDetector
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -208,8 +210,41 @@ def test_state_mutation_and_concurrency():
     assert _hits("concurrency", "let t = Thread.create f ()\nlet* x = y in\nMutex.lock m\n") == [
         "Thread.create",
         "let*",
-        "Mutex.lock",
-    ]
+    ]  # owner ruling 2026-12-26 (#12170): a lock is sync_locks', not concurrency's
+    assert _hits("sync_locks", "Mutex.lock m\n") == ["Mutex.lock"]
+
+
+_SIZED = [f"int{w}_{e}" for w in (16, 32, 64) for e in ("le", "be", "ne")] + [f"uint16_{e}" for e in ("le", "be", "ne")]
+STDLIB_WRITES = [
+    *(
+        f"Array.{n}"
+        for n in "set unsafe_set fill blit sort stable_sort fast_sort map_inplace mapi_inplace shuffle".split()
+    ),
+    *(f"Bytes.{n}" for n in "set unsafe_set fill unsafe_fill blit unsafe_blit blit_string unsafe_blit_string".split()),
+    *(f"Bytes.set_{n}" for n in ["int8", "uint8", *_SIZED, "utf_8_uchar", "utf_16le_uchar", "utf_16be_uchar"]),
+    *(f"Hashtbl.{n}" for n in "add add_seq replace replace_seq remove reset clear filter_map_inplace".split()),
+    *(f"Buffer.{n}" for n in "add_string add_seq add_int32_le blit clear reset truncate".split()),
+    *(f"Queue.{n}" for n in "push add add_seq pop take take_opt drop clear transfer".split()),
+    *(f"Stack.{n}" for n in "push add_seq pop pop_opt drop clear".split()),
+    *(f"Atomic.{n}" for n in "set exchange compare_and_set fetch_and_add incr decr".split()),
+    "ArrayLabels.set",
+    "BytesLabels.unsafe_set",
+    "MoreLabels.Hashtbl.add",
+]
+
+
+@pytest.mark.parametrize("call", STDLIB_WRITES)
+def test_stdlib_in_place_write_counts(call):
+    assert len(_hits("state_mutation", f"let () = {call} t x\n")) == 1
+
+
+@pytest.mark.parametrize(
+    "call",
+    "Array.get Array.map Array.sub Bytes.get_int32_le Bytes.sub Bytes.extend Hashtbl.find Queue.peek Stack.top "
+    "Buffer.contents Atomic.get Atomic.make set_x Foo.set_int32".split(),
+)
+def test_stdlib_read_or_user_function_does_not_count(call):
+    assert _hits("state_mutation", f"let v = {call} t x\n") == []
 
 
 def test_doc_decorators_and_generics():

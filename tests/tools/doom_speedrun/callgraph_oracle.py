@@ -18,8 +18,8 @@ Reads the scans ``doom_speedrun.py scan`` leaves under ``<work>/scans/<sha>/<por
    possible false edge.
 
 Results go to ``<work>/results/<sha>/callgraph.{json,md}``. ``--baseline`` compares with a committed baseline and
-``--fail-on-regression`` exits 1 when a port's recall or precision drops, or a consensus count grows (the hook for the
-DOOM-rosetta nightly, #5619). ``--clang`` adds the libclang reference of ``doom_clang_calls.py`` for the C ports
+``--fail-on-regression`` exits 1 when a port's recall or precision drops, or a consensus count grows (run by hand:
+CI gates call edges through the DOOM-rosetta golden). ``--clang`` adds the libclang reference of ``doom_clang_calls.py`` for the C ports
 (its recall, precision and the disagreement count in files clang parsed without a fatal error, apart from the files
 it could not) and gates the same way against the baseline's ``clang`` section. Licensed ports only: the tool refuses
 any port outside ``LICENSED``.

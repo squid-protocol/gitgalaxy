@@ -9,7 +9,7 @@ description: "This page is the contract for the gitgalaxy scan command: its flag
 
 ## The Contract
 
-This page is the contract for the `gitgalaxy scan` command. Up to v2.14.0 it was installed as `galaxyscope`, with `blast` as a second name (#12084).
+This page is the contract for the `gitgalaxy scan` command. Up to v2.13.0 it was installed as `galaxyscope`, with `blast` as a second name (#12084).
 
 * Every flag, environment variable and exit code listed here does what its row says.
 * The parser and this page must agree in both directions. `tests/tools/test_cli_contract.py` fails on a listed flag the parser lacks, a parser flag this page omits, an exit code the code cannot produce, and a `gitgalaxy scan` command in the docs that uses a flag the parser lacks. It also runs the example at the bottom of this page.
@@ -74,7 +74,6 @@ Gates are off by default. A gate that trips makes the scan exit `1` after every 
 | Flag | Promise |
 | :--- | :--- |
 | `--fail-on-secrets` | Fails on a detected hardcoded secret that is not marked as mitigated. Detection is regex-based, and lines of 250 or more characters are read too. A file the scan excludes is not judged: for example an `.ini` or `.toml` file (unsupported extension), or a file with a line over 500 characters among its first 100 (the saturation gate, which has exceptions for prose, data and recognised source). |
-| `--max-risk-exposure N` | Fails if any file's highest risk vector is at or above `N` percent. `0.0` disables it. |
 | `--max-systemic-threat N` | Fails if any file's structural magnitude times normalized blast radius is at or above `N`. `0.0` disables it. Limits set before #3112 must be re-tuned. |
 
 **Gates run on an `--incremental` scan too.** A delta scan judges every file, unchanged ones included, with the same suppressions, so it fails on what a full scan fails on.

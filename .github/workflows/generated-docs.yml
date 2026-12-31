@@ -56,6 +56,7 @@ on:
       - "tests/tools/keyword_depth_matrix_svg.py"  # #12170: the vocabulary-depth matrix and its ledger sources
       - "tests/tools/keyword_depth_ledger.py"
       - "tests/tools/svg_hover_cards.py"
+      - "tests/tools/predicted_marks.py"
       - "tests/extraction/keyword_depth/**"
       - "tests/tools/language_sheets.py"
       - "tests/family_validity_baseline.json"
@@ -108,6 +109,7 @@ on:
       - "tests/tools/keyword_depth_matrix_svg.py"  # #12170: the vocabulary-depth matrix and its ledger sources
       - "tests/tools/keyword_depth_ledger.py"
       - "tests/tools/svg_hover_cards.py"
+      - "tests/tools/predicted_marks.py"
       - "tests/extraction/keyword_depth/**"
       - "tests/tools/language_sheets.py"
       - "tests/family_validity_baseline.json"
@@ -249,14 +251,28 @@ jobs:
           python tests/tools/det_mutation.py fetch \
             || echo "::warning title=Generated docs::the det mutation runs could not be fetched: L5 reads as not measured"
 
+      - name: Fetch the evidence receipts (#8033)
+        # `--live` below judges what is stale; without them every re-check that changed no claim reads as stale
+        run: >-
+          python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json
+          tests/equivalence/det_sweep_receipts.json tests/equivalence/det_mutation_receipts.json
+
       # L5 floats (owner 2026-12-22), so the chart must read it that way too. progress_report.py takes each program's level
       # from the stored evidence report, which only Evidence Refresh rebuilds: left alone, the chart kept the level of the
       # last refresh (CardDemo 33 against 38 from the ledgers fetched above, 2026-12-27). `--refresh` recomputes every
       # report from the repo and these ledgers for every estate with no corpora and no proofs (about a minute), so L5 slides like L0-L4.
       - name: Recompute the evidence reports from the fetched runs
+        id: evidence
+        env:
+          EVIDENCE_REPORT_WRITE_INDEX: "1"  # the index carries the totals; without it the publish below would send the stub
         run: |
-          python tests/tools/evidence_report.py --refresh \
-            || echo "::warning title=Generated docs::the evidence reports could not be recomputed: the chart keeps the stored levels"
+          # --live: read the coverage ledgers as committed now. Without it a program kept its old branch count beside its
+          # new list of unreachable branches: CSUTLDTC showed L3 (4 of 8) when its ledger said 8 of 8 (2026-12-30, #12601).
+          if python tests/tools/evidence_report.py --refresh --live; then
+            echo "recomputed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Generated docs::the evidence reports could not be recomputed: the chart keeps the stored levels"
+          fi
 
       - name: Render the pages into the checkout (must succeed and be deterministic)
         env:
@@ -283,3 +299,12 @@ jobs:
             docs/agents/baselines-register.md \
             docs/graph_shapes/*.md docs/graph_shapes/*.svg
           echo "published the generated pages from main $GITHUB_SHA: https://github.com/${GITHUB_REPOSITORY}/tree/generated/docs/language_status" >> "$GITHUB_STEP_SUMMARY"
+
+      # The chart above is drawn from these recomputed reports, so publish them too: on 2026-12-30 progress.md said 43
+      # programs at L5 while the per-estate reports beside it still said 41, the level of the last Evidence Refresh.
+      - name: Publish the evidence reports the chart was drawn from
+        if: steps.evidence.outputs.recomputed == 'true'
+        run: |
+          python tests/tools/generated_branch.py publish --stamp evidence-report \
+            --message "evidence report levels as of main $GITHUB_SHA" \
+            docs/language_status/evidence_report

@@ -176,9 +176,9 @@ def test_the_creastmt_job_stops_at_step010_as_the_chain_does_in_both_modes(res):
 
 
 def test_the_stopped_sort_writes_no_dataset(res):
-    """The step ends before it sorts: no sorted TRXFL generation exists in either mode (the chain's STEP010 wrote none either)."""
+    """The step ends before it sorts, but ends normally (RC 16): SORTOUT `(NEW,CATLG,DELETE)` is catalogued, empty (#12139)."""
     for mode in ("strict", "skip"):
-        assert "AWS.M2.CARDDEMO.TRXFL.SEQ" not in res["raw"]["datasets"][mode]
+        assert res["raw"]["datasets"][mode]["AWS.M2.CARDDEMO.TRXFL.SEQ"]["size"] == 0
 
 
 def test_the_forged_job_stops_where_the_chain_stopped(res):
@@ -188,10 +188,10 @@ def test_the_forged_job_stops_where_the_chain_stopped(res):
             assert _row(res, case)["modes"][mode]["issues"] == []
 
 
-def test_eight_of_nine_steps_are_equal_in_each_mode(res):
+def test_nine_of_ten_steps_are_equal_in_each_mode(res):
     out = efs.render(res, "carddemo-nightly")
-    assert "carddemo-nightly: executed Spring jobs equal to the chain over 8 of 9 steps (strict)" in out
-    assert "carddemo-nightly: executed Spring jobs equal to the chain over 8 of 9 steps (skip)" in out
+    assert "carddemo-nightly: executed Spring jobs equal to the chain over 9 of 10 steps (strict)" in out
+    assert "carddemo-nightly: executed Spring jobs equal to the chain over 9 of 10 steps (skip)" in out
     json.dumps(res)  # the result is plain data
 
 

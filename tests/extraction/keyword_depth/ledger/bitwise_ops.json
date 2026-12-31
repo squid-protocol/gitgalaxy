@@ -1,7 +1,1061 @@
 {
  "family": "bitwise_ops",
  "child_issue": 12200,
- "taxonomy": null,
- "rounds": [],
- "cells": {}
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "Claude (claude-sonnet) for #12200, headed session",
+  "groups": {
+   "mask": "a binary and, or, xor or and-not operator between two integer or flag operands (a set, dict or array union or intersection and a type union are not sites)",
+   "complement": "a unary operator that inverts the bits of one integer value (a logical not of a bool is not a site)",
+   "shift": "an operator that shifts an integer's bits left or right, the unsigned and overflow shifts included (stream <<, >>, a list append << and a closure pipe are not sites)",
+   "compound": "a compound assignment whose operator is a bitwise or shift operator, on integer or flag operands (a state_mutation site too)"
+  }
+ },
+ "rounds": [
+  {
+   "id": "bitwise_ops-first-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 110,
+   "total": 117,
+   "pr": 12413,
+   "rules_sha": "1a1d1e5486",
+   "set_sha256": "27d10c99724afae4bf338f3317459bcdd7ffd893e8990688c510ba79f5940d3c",
+   "note": "Rules as on main, no rule change. Plants only; 48 of 48 lookalikes left alone. Sets t4-a-first and t4-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened."
+  },
+  {
+   "id": "bitwise_ops-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 319,
+   "total": 329,
+   "old_found": 279,
+   "old_total": 329,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "abap": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "ada": [
+     4,
+     4,
+     0,
+     3
+    ],
+    "apex": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "c": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "cobol": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "cpp": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "crystal": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "csharp": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "dart": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "db2_sql": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "elixir": [
+     6,
+     6,
+     1,
+     3
+    ],
+    "erlang": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "fortran": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "fsharp": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "go": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "groovy": [
+     9,
+     10,
+     1,
+     4
+    ],
+    "haskell": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "hlasm": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "java": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "javascript": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "julia": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "kotlin": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "livecode": [
+     4,
+     4,
+     0,
+     3
+    ],
+    "lua": [
+     6,
+     6,
+     0,
+     3
+    ],
+    "matlab": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "nim": [
+     5,
+     5,
+     0,
+     4
+    ],
+    "objective-c": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "ocaml": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "perl": [
+     10,
+     10,
+     1,
+     4
+    ],
+    "php": [
+     10,
+     10,
+     1,
+     4
+    ],
+    "pli": [
+     4,
+     6,
+     1,
+     4
+    ],
+    "postgresql": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "powershell": [
+     5,
+     5,
+     0,
+     4
+    ],
+    "python": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "r": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "rexx": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "ruby": [
+     10,
+     10,
+     1,
+     4
+    ],
+    "rust": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "scala": [
+     10,
+     10,
+     2,
+     4
+    ],
+    "scheme": [
+     8,
+     8,
+     0,
+     2
+    ],
+    "shell": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "solidity": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "sqlite": [
+     5,
+     5,
+     0,
+     3
+    ],
+    "swift": [
+     6,
+     10,
+     0,
+     4
+    ],
+    "tcl": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "typescript": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "zig": [
+     10,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 8 of 181 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "bitwise_ops-first-2026-12-30-wave2",
+   "date": "2026-12-30",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 11,
+   "total": 19,
+   "pr": 12566,
+   "rules_sha": "321e356468",
+   "set_sha256": "5da2613e1dea232e893f0d5ffe561856a115146181cfe0381817144561615b78",
+   "note": "COBOL, Db2 SQL and REXX. Score of the rules as on main; 22 of 22 lookalikes left alone. 19 of 19 after the rule changes, no lookalike counted. The author labelled 10 library routine calls (CBL_*, CEESI*, UTL_RAW) as sites; the 2026-12-28 ruling (operator position only) makes them lookalikes. The V2 inventory was committed before the set was opened; the ARexx single-bit built-ins were added to it from the misses, after checking their documentation."
+  },
+  {
+   "id": "bitwise_ops-first-2026-12-30-wave3",
+   "date": "2026-12-30",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 77,
+   "total": 93,
+   "pr": 12604,
+   "rules_sha": "0f517f7eb6",
+   "set_sha256": "eac9a2477f3a6db0581d0826eb8034471d3e881bd834c61e3b55d520dbd7a44a",
+   "note": "ACS, AGC assembly, assembly, Fortran, R, yacc and ZScript. Score of the rules as on main. 93 of 93 after the rule changes. The V2 inventory was committed before the set was opened; R rawShift was added to it from a miss."
+  }
+ ],
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.python.org/3/reference/expressions.html",
+      "https://docs.python.org/3/reference/simple_stmts.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a >>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       ">>>="
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a >>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       ">>>="
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://go.dev/ref/spec"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b",
+       "a &^ b"
+      ],
+      "complement": [
+       "^a (unary)"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       "&^="
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://doc.rust-lang.org/reference/expressions/operator-expr.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "!a on a visibly integer operand (a literal, a cast or a typed constant)"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/bitwise-and-shift-operators"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a >>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       ">>>="
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/language/operator_arithmetic",
+      "https://en.cppreference.com/w/cpp/language/operator_assignment",
+      "https://en.cppreference.com/w/cpp/language/operator_alternative"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b",
+       "a bitand b",
+       "a bitor b",
+       "a xor b"
+      ],
+      "complement": [
+       "~a",
+       "compl a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       "and_eq",
+       "or_eq",
+       "xor_eq"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/operator_arithmetic",
+      "https://en.cppreference.com/w/c/language/operator_assignment",
+      "https://en.cppreference.com/w/c/language/operator_alternative"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b",
+       "a bitand b, a bitor b, a xor b (<iso646.h>)"
+      ],
+      "complement": [
+       "~a",
+       "compl a (<iso646.h>)"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       "and_eq, or_eq, xor_eq (<iso646.h>)"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/syntax/operators_rdoc.html",
+      "https://docs.ruby-lang.org/en/master/Integer.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.php.net/manual/en/language.operators.bitwise.php",
+      "https://www.php.net/manual/en/language.operators.assignment.php"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://kotlinlang.org/docs/numbers.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/"
+     ],
+     "forms": {
+      "mask": [
+       "a and b",
+       "a or b",
+       "a xor b",
+       "a.and(b) / a.or(b) / a.xor(b)"
+      ],
+      "complement": [
+       "a.inv()"
+      ],
+      "shift": [
+       "a shl n",
+       "a shr n",
+       "a ushr n"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/advancedoperators/"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a &<< n",
+       "a &>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       "&<<=",
+       "&>>="
+      ]
+     }
+    }
+   }
+  },
+  "cobol": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.ibm.com/docs/en/SS6SG3_6.4.0/lr/ref/rlinffun.html",
+      "https://www.ibm.com/docs/en/SSLTBW_3.1.0/pdf/ceea300_v3r1.pdf",
+      "https://www.microfocus.com/documentation/visual-cobol/VC30/DevHub/HHPTCHPTIP05.html",
+      "https://www.microfocus.com/documentation/visual-cobol/VC30/DevHub/HRLHLPDF603S002.html",
+      "https://gnucobol.sourceforge.io/doc/gnucobol.html"
+     ],
+     "forms": {
+      "mask": [
+       "a B-AND b",
+       "a B-OR b",
+       "a B-XOR b"
+      ],
+      "complement": [
+       "B-NOT a"
+      ],
+      "shift": [
+       "a B-SHIFT-L n",
+       "a B-SHIFT-R n",
+       "a B-SHIFT-LC n",
+       "a B-SHIFT-RC n"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "db2_sql": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.ibm.com/docs/en/SSEPEK_13.0.0/sqlref/src/tpc/db2z_bif_bitwise.html"
+     ],
+     "forms": {
+      "mask": [
+       "BITAND(a, b)",
+       "BITOR(a, b)",
+       "BITXOR(a, b)",
+       "BITANDNOT(a, b)"
+      ],
+      "complement": [
+       "BITNOT(a)"
+      ],
+      "shift": [],
+      "compound": []
+     }
+    }
+   }
+  },
+  "rexx": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.ibm.com/docs/en/zos/3.1.0?topic=functions-bitand-bit-by-bit",
+      "https://ftp.fau.de/mirrors/aminet/dev/lang/regina-doc.pdf"
+     ],
+     "forms": {
+      "mask": [
+       "BITAND(a, b)",
+       "BITOR(a, b)",
+       "BITXOR(a, b)",
+       "CALL BITAND a, b",
+       "BITSET(s, n)",
+       "BITCLR(s, n)",
+       "BITTST(s, n)",
+       "BITCHG(s, n)"
+      ],
+      "complement": [],
+      "shift": [],
+      "compound": []
+     }
+    }
+   }
+  },
+  "acs": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://zdoom.org/wiki/ACS",
+      "https://zdoom.org/wiki/Operators"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "agc_assembly": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.ibiblio.org/apollo/assembly_language_manual.html"
+     ],
+     "forms": {
+      "mask": [
+       "MASK k",
+       "RAND chan",
+       "WAND chan",
+       "ROR chan",
+       "WOR chan",
+       "RXOR chan"
+      ],
+      "complement": [
+       "COM"
+      ],
+      "shift": [
+       "SL1..SL4",
+       "SR1..SR4",
+       "SL n",
+       "SR n",
+       "SL1R / SR1R"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "assembly": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.felixcloutier.com/x86/",
+      "https://developer.arm.com/documentation/ddi0602/latest",
+      "https://github.com/riscv/riscv-isa-manual",
+      "https://sourceware.org/binutils/docs/as/i386_002dVariations.html"
+     ],
+     "forms": {
+      "mask": [
+       "and / andl / andq / ands",
+       "or / orl / orr / orn / ori",
+       "xor / xorl / eor / eon / xori",
+       "nor",
+       "bic",
+       "andn",
+       "pand / por / pxor / pandn (and v- forms)",
+       "bts / btr / btc"
+      ],
+      "complement": [
+       "not / notl",
+       "mvn"
+      ],
+      "shift": [
+       "shl / shr / sal / sar (suffixed)",
+       "lsl / lsr / asr",
+       "sll / srl / sra (and i / v forms)",
+       "rol / ror",
+       "psllw / pslld / psllq / psrl* / psra*",
+       "shld / shrd",
+       "rcl / rcr"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "fortran": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://gcc.gnu.org/onlinedocs/gfortran/Intrinsic-Procedures.html"
+     ],
+     "forms": {
+      "mask": [
+       "iand(i, j)",
+       "ior(i, j)",
+       "ieor(i, j)",
+       "and(i, j)",
+       "or(i, j)",
+       "xor(i, j)",
+       "ibset(i, p)",
+       "ibclr(i, p)",
+       "ibits(i, p, n)",
+       "btest(i, p)"
+      ],
+      "complement": [
+       "not(i)"
+      ],
+      "shift": [
+       "ishft(i, s)",
+       "shiftl(i, s)",
+       "shiftr(i, s)",
+       "shifta(i, s)",
+       "lshift(i, s)",
+       "rshift(i, s)",
+       "dshiftl(i, j, s)",
+       "dshiftr(i, j, s)"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "r": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://stat.ethz.ch/R-manual/R-devel/library/base/html/bitwise.html",
+      "https://stat.ethz.ch/R-manual/R-devel/library/base/html/Logic.html"
+     ],
+     "forms": {
+      "mask": [
+       "bitwAnd(a, b)",
+       "bitwOr(a, b)",
+       "bitwXor(a, b)"
+      ],
+      "complement": [
+       "bitwNot(a)"
+      ],
+      "shift": [
+       "bitwShiftL(a, n)",
+       "bitwShiftR(a, n)",
+       "rawShift(x, n)"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "yacc": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/operator_arithmetic",
+      "https://www.gnu.org/software/bison/manual/bison.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "zscript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://zdoom.org/wiki/Operators"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a >>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       ">>>="
+      ]
+     }
+    }
+   }
+  }
+ }
 }

@@ -7,8 +7,9 @@
 * A baselined test fails past **2.5x** (`FACTOR`) its recorded seconds. The baseline only shrinks: `python tests/tools/time_ratchet.py
   update --times .test_durations` (or the junit-free times file a run writes with `GITGALAXY_TEST_TIMES=file`) lowers entries
   and drops those at or under 10 s; it never raises or adds one. Never hand-edit a number up.
-* The whole-suite budget (`suite_budget_s`) is gated on the nightly main run (>10% over fails and files one issue) and only
-  reported on PRs. When the suite gets faster, `update` lowers it.
+* **The whole suite, each test file and each CI job are watched daily** by `ci-time-watch.yml` against
+  `tests/ci_time_baseline.json`: something much slower opens `main is red: CI time watch`, which the fleet works. Find the
+  cause; `ci_time_watch.py update --accept KEY --reason TEXT` records a cost only when it is worth it.
 * Local check: `python tests/tools/pr_gates.py --ratchets --only-ratchets time` (reads the committed `.test_durations`).
 * **A test near the limit locally can exceed it on CI** (runners are 1.2-2x slower). Since #5186 an unmarked, unbaselined
   test fails only over 15 s (`FAIL_S`); 10-15 s is a warning. Mark one `slow(reason=...)` up front only if it cannot be

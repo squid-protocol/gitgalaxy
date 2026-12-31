@@ -1092,6 +1092,28 @@
     "unit": "declarations"
    }
   },
+  "embedded_python": {
+   "encapsulation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 135,
+    "n_family": 18,
+    "n_oracle": 18,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 135,
+    "n_family": 66,
+    "n_oracle": 70,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.943,
+    "status": "ok"
+   }
+  },
   "erlang": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
@@ -1182,6 +1204,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "encapsulation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 268,
+    "n_family": 25,
+    "n_oracle": 25,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 22,
@@ -1202,6 +1234,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 268,
+    "n_family": 15,
+    "n_oracle": 15,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "go": {
@@ -1792,12 +1834,12 @@
    "time_date_logic": {
     "corpus": "retrofit",
     "functions": 2616,
-    "n_family": 6,
-    "n_oracle": 16,
+    "n_family": 17,
+    "n_oracle": 17,
     "pinned": false,
     "precision": 1.0,
-    "recall": 0.375,
-    "status": "misses"
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "javascript": {
@@ -2187,10 +2229,10 @@
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 246,
-    "n_family": 69,
+    "n_family": 67,
     "n_oracle": 67,
     "pinned": true,
-    "precision": 0.971,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
@@ -2207,10 +2249,10 @@
    "decorators": {
     "corpus": "language-crucible v1.9.0",
     "functions": 246,
-    "n_family": 167,
+    "n_family": 163,
     "n_oracle": 158,
     "pinned": true,
-    "precision": 0.94,
+    "precision": 0.963,
     "recall": 0.994,
     "status": "ok"
    },
@@ -2227,10 +2269,10 @@
    "encapsulation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 246,
-    "n_family": 11,
+    "n_family": 9,
     "n_oracle": 9,
     "pinned": true,
-    "precision": 0.818,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
@@ -2338,12 +2380,12 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 246,
-    "n_family": 18,
+    "n_family": 13,
     "n_oracle": 13,
     "pinned": true,
-    "precision": 0.722,
+    "precision": 1.0,
     "recall": 1.0,
-    "status": "over-counts"
+    "status": "ok"
    },
    "test": {
     "corpus": "language-crucible v1.9.0",
@@ -2511,12 +2553,12 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 741,
-    "n_family": 370,
+    "n_family": 319,
     "n_oracle": 299,
     "pinned": true,
-    "precision": 0.797,
+    "precision": 0.925,
     "recall": 0.987,
-    "status": "over-counts"
+    "status": "ok"
    },
    "thread_sleeps": {
     "corpus": "language-crucible v1.9.0",
@@ -2561,6 +2603,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 89,
+    "n_family": 82,
+    "n_oracle": 82,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "nim": {
@@ -2703,6 +2755,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 272,
+    "n_family": 27,
+    "n_oracle": 27,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "perl": {
@@ -3415,12 +3477,12 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 442,
-    "n_family": 129,
+    "n_family": 161,
     "n_oracle": 157,
     "pinned": true,
-    "precision": 0.969,
-    "recall": 0.796,
-    "status": "misses"
+    "precision": 0.975,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "rexx": {
@@ -3460,13 +3522,13 @@
    },
    "bitwise_ops": {
     "corpus": "brew",
-    "functions": 5710,
-    "n_family": 602,
-    "n_oracle": 113,
+    "functions": 5851,
+    "n_family": 47,
+    "n_oracle": 46,
     "pinned": false,
-    "precision": 0.043,
-    "recall": 0.23,
-    "status": "both"
+    "precision": 0.979,
+    "recall": 1.0,
+    "status": "ok"
    },
    "branch": {
     "corpus": "language-crucible v1.9.0",
@@ -3879,10 +3941,10 @@
    "args": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
-    "n_family": 449,
+    "n_family": 447,
     "n_oracle": 434,
     "pinned": true,
-    "precision": 0.967,
+    "precision": 0.971,
     "recall": 1.0,
     "status": "ok"
    },
@@ -3899,10 +3961,10 @@
    "branch": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
-    "n_family": 324,
+    "n_family": 323,
     "n_oracle": 304,
     "pinned": true,
-    "precision": 0.938,
+    "precision": 0.941,
     "recall": 1.0,
     "status": "ok"
    },
@@ -3920,10 +3982,10 @@
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
-    "n_family": 274,
+    "n_family": 272,
     "n_oracle": 278,
     "pinned": true,
-    "precision": 0.989,
+    "precision": 0.996,
     "recall": 0.975,
     "status": "ok"
    },
@@ -3960,10 +4022,10 @@
    "encapsulation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
-    "n_family": 189,
+    "n_family": 187,
     "n_oracle": 187,
     "pinned": true,
-    "precision": 0.989,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
@@ -4041,10 +4103,10 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
-    "n_family": 160,
+    "n_family": 153,
     "n_oracle": 152,
     "pinned": true,
-    "precision": 0.95,
+    "precision": 0.993,
     "recall": 1.0,
     "status": "ok"
    },
@@ -4882,9 +4944,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ENQUEUE_",
+    "keyword": "STARTING NEW TASK",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
     "string_counts": false
@@ -5025,9 +5087,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "FREE",
+    "keyword": "CREATE DATA",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
     "string_counts": false
@@ -5091,9 +5153,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ABS",
+    "keyword": "NEW cl_gui_chart_engine()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
     "string_counts": false
@@ -5127,17 +5189,6 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "ENQUEUE_",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": null,
-    "string_counts": false
-   },
-   "telemetry": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "BAL_LOG_CREATE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
     "string_counts": false
@@ -5757,7 +5808,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "GNATCOLL.Traces",
+    "keyword": "GNATCOLL.Traces.Trace",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -6144,9 +6195,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Queueable",
+    "keyword": "@future",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -6206,6 +6257,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "explicit_casts": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "String.valueOf()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "generics": {
     "block_comment": "pass",
     "comment": "pass",
@@ -6254,20 +6316,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "Http",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "memory_alloc": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Limits.getHeapSize",
+    "keyword": "Database.executeBatch",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -6322,7 +6373,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "Decimal",
+    "keyword": "setScale",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -6942,9 +6993,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "fork",
+    "keyword": "fork()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -7151,9 +7202,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "sleep",
+    "keyword": "sleep()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -7235,7 +7286,7 @@
     "keyword": "EXIT",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "io": {
     "block_comment": "pass",
@@ -7259,17 +7310,6 @@
     "string_comment_boundary": null,
     "string_counts": false
    },
-   "panics_and_aborts": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": null,
-    "keyword": "EXIT",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": null,
-    "string_counts": true
-   },
    "safety_bypasses": {
     "block_comment": "pass",
     "comment": "pass",
@@ -7277,6 +7317,39 @@
     "ident_boundary": null,
     "inline_comment": null,
     "keyword": "ERROR OFF",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": true
+   },
+   "state_mutation": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": null,
+    "keyword": "ISPEXEC TBADD",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": true
+   },
+   "telemetry": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": null,
+    "keyword": "ISPEXEC LOG MSG",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": true
+   },
+   "ui_framework": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": null,
+    "keyword": "ISPEXEC EDIT",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
     "string_counts": true
@@ -7927,9 +8000,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "mmap",
+    "keyword": "mmap()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -8149,7 +8222,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "std::chrono::system_clock",
+    "keyword": "clock_gettime()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -8215,9 +8288,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": null,
+    "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "def finalize",
+    "keyword": "at_exit",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -8294,7 +8367,18 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "subscribe",
+    "keyword": "publish",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "explicit_casts": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "String.new(x)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -8361,6 +8445,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "Process.run",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "listeners": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": "pass",
+    "inline_comment": "pass",
+    "keyword": "at_exit",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -8497,17 +8592,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "sync_locks": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "Mutex",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "system_config_mutation": {
     "block_comment": null,
     "comment": "pass",
@@ -8537,6 +8621,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "expect_raises",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "thread_sleeps": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "sleep()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -8967,9 +9062,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "RenderFragment",
+    "keyword": "@page",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -9033,9 +9128,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "sleep",
+    "keyword": "sleep()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -9044,9 +9139,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "DateTimeOffset",
+    "keyword": "Environment.TickCount",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -9407,6 +9502,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "explicit_casts": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "as int",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "generics": {
     "block_comment": "pass",
     "comment": "pass",
@@ -9433,9 +9539,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "exit",
+    "keyword": "exit()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -9612,6 +9718,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "x = A-Z_a-z(y)",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "telemetry": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "developer.log()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -10488,7 +10605,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "def terminate()",
+    "keyword": "on_exit()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -10610,6 +10727,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "System.cmd",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "io": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Stream.resource",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -10775,6 +10903,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "describe",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "thread_sleeps": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Process.sleep()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -11957,9 +12096,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "exit",
+    "keyword": "exit()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12166,9 +12305,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ILogger",
+    "keyword": "Log.Information",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12575,9 +12714,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ExecuteTemplate",
+    "keyword": "ExecuteTemplate()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12611,6 +12750,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "trace.Span",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "test": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "suite.Run()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12720,9 +12870,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "synchronized",
+    "keyword": "CompletableFuture.runAsync",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12844,6 +12994,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "File",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "ipc_rpc_bridges": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "SocketChannel.open()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -13195,9 +13356,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "subscribe",
+    "keyword": "subscribe x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -14765,9 +14926,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ModelAndView",
+    "keyword": "new ModelAndView()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -14831,9 +14992,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "delay",
+    "keyword": "delay()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -15680,17 +15841,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "encapsulation": {
-    "block_comment": "leak",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "export x",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "events": {
     "block_comment": "leak",
     "comment": "pass",
@@ -15939,7 +16089,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ReentrantLock()",
+    "keyword": "lock()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -15984,6 +16134,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "@test_skip",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "thread_sleeps": {
+    "block_comment": "leak",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "sleep(x)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -16335,9 +16496,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "sin",
+    "keyword": "sin()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -16434,9 +16595,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "delay",
+    "keyword": "delay()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -16526,7 +16687,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "dispatch",
+    "keyword": "pendingMessages",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -16733,9 +16894,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "sqrt",
+    "keyword": "sqrt()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -16769,6 +16930,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "$_POST",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "state_mutation": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "sort x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -16946,7 +17118,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "addEventListener",
+    "keyword": "dispatchEvent",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -17043,9 +17215,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "subscribe",
+    "keyword": "subscribe()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -18162,7 +18334,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "log4m",
+    "keyword": "logDebug",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -18360,9 +18532,9 @@
     "block_comment": "leak",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "execCmd",
+    "keyword": "execCmd()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -18580,9 +18752,9 @@
     "block_comment": "leak",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "newConsoleLogger",
+    "keyword": "info()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -18605,6 +18777,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "skip",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "thread_sleeps": {
+    "block_comment": "leak",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "sleep()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -18725,9 +18908,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "printf",
+    "keyword": "printf()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -18813,9 +18996,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "abort",
+    "keyword": "abort()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -18912,9 +19095,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "abort",
+    "keyword": "abort()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -18978,9 +19161,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "sin",
+    "keyword": "sin()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -19235,7 +19418,18 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Sys.signal",
+    "keyword": "Bus.write",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "explicit_casts": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "String.of_bytes",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -19257,7 +19451,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Sys.command",
+    "keyword": "Sys.command()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -19335,6 +19529,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "CArray.start",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "reflection_metaprogramming": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Deriving.add",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -19456,6 +19661,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "Alcotest.skip",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "thread_sleeps": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Thread.delay x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -19840,9 +20056,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": null,
+    "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "Log::Log4perl",
+    "keyword": "log_info",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -20128,9 +20344,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "shell_exec",
+    "keyword": "shell_exec()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -20227,9 +20443,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "bcadd",
+    "keyword": "bcadd()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -20260,9 +20476,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Response",
+    "keyword": "View::make()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -20326,9 +20542,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "sleep",
+    "keyword": "sleep()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -20337,9 +20553,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "strtotime",
+    "keyword": "strtotime()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21247,7 +21463,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Register-ObjectEvent",
+    "keyword": "Wait-Event",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21311,9 +21527,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "on_",
+    "keyword": "Register-ObjectEvent",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21373,6 +21589,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "scientific": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Get-Random",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "serialization_parsing": {
     "block_comment": "pass",
     "comment": "pass",
@@ -21410,9 +21637,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "lock",
+    "keyword": "Lock-Object",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21423,7 +21650,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Write-Verbose",
+    "keyword": "Start-Transcript",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21951,9 +22178,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "render_template",
+    "keyword": "render_template()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -22417,7 +22644,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "message()",
+    "keyword": "log_info()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -22440,6 +22667,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "skip_if()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "thread_sleeps": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Sys.sleep(x)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -22563,17 +22801,6 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "ADDRESS",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "panics_and_aborts": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "EXIT",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -23336,7 +23563,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "std::process::Command",
+    "keyword": "UdpSocket::bind()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -23444,9 +23671,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "f32",
+    "keyword": "std::simd",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -23477,9 +23704,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "actix_web",
+    "keyword": "Html()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -23546,17 +23773,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "std::thread::sleep",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "time_date_logic": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "std::time::Duration",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -23655,9 +23871,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Future",
+    "keyword": "Future()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -23756,7 +23972,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "System.exit",
+    "keyword": "System.exit()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -23996,9 +24212,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ignore",
+    "keyword": "ignore()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24093,17 +24309,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "debug_prints": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "display",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "events": {
     "block_comment": "pass",
     "comment": "pass",
@@ -24155,6 +24360,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "read",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "listeners": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": "pass",
+    "inline_comment": "pass",
+    "keyword": "sigaction",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24225,17 +24441,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "sync_locks": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "make-mutex",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "telemetry": {
     "block_comment": "pass",
     "comment": "pass",
@@ -24243,6 +24448,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "syslog",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "test": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "require rackunit",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24429,9 +24645,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "read",
+    "keyword": "add-zsh-hook",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24443,17 +24659,6 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "alias",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "panics_and_aborts": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "exit",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24863,17 +25068,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "x = push(y)",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "telemetry": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "console.log",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -25460,7 +25654,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "URLSession",
+    "keyword": "NSXPCConnection",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -25781,7 +25975,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "bind",
+    "keyword": "fileevent",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -25845,9 +26039,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "bind",
+    "keyword": "trace add",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -25900,9 +26094,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "expr",
+    "keyword": "sin()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -26080,7 +26274,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "console.log",
+    "keyword": "console.log()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -26133,9 +26327,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "dispatchEvent",
+    "keyword": "dispatchEvent()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -26386,9 +26580,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "random",
+    "keyword": "gl-matrix",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -27184,9 +27378,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "f16",
+    "keyword": "std.math",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -27239,9 +27433,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Mutex",
+    "keyword": "lock()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -27272,9 +27466,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "assume",
+    "keyword": "error.SkipZigTest",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -36019,7 +36213,7 @@
    },
    "time_date_logic": {
     "added_after_run": 1,
-    "case_set_sha256": "85e083eebcff338d4538f2325bc281d7664caf940d4a5c5ff7ed32cba40e81f2",
+    "case_set_sha256": "5586c0a32566cb00c7a3e187b5a2bda482416343ea9b28ac5d3e8dd5d2a78603",
     "classes": {
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
@@ -36040,22 +36234,22 @@
      "P8_chained_calls": "fail"
     },
     "extra": 0,
-    "hits": 20,
+    "hits": 22,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 8,
     "precision": 1.0,
     "precision_ci": [
-     0.839,
+     0.851,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.952,
+    "recall": 0.957,
     "recall_ci": [
-     0.773,
+     0.79,
      0.992
     ],
-    "score": 0.952,
+    "score": 0.957,
     "side": "R"
    }
   },

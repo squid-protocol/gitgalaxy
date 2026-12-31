@@ -210,7 +210,7 @@
       "assembly/bootos/os.asm": 61
     },
     "assembly/cosmopolitan": {
-      "assembly/cosmopolitan/BUILD.mk": 1,
+      "assembly/cosmopolitan/BUILD.mk": 24,
       "assembly/cosmopolitan/ape.S": 39,
       "assembly/cosmopolitan/loader.c": 28,
       "assembly/cosmopolitan/notice.inc": 0,
@@ -528,7 +528,7 @@
       "c/cosmopolitan_intrin/countbits.c": 1
     },
     "c/cpython": {
-      "c/cpython/Makefile.pre.in": 244,
+      "c/cpython/Makefile.pre.in": 272,
       "c/cpython/ceval.c": 115,
       "c/cpython/compile.c": 60,
       "c/cpython/dictobject.c": 282,
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 4,
       "livecode/livecode/log.livecodescript": 1,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 13,
       "livecode/livecode/network.livecodescript": 16,
@@ -3008,24 +3007,24 @@
       "makefile/SOURCES.md": 0
     },
     "makefile/cosmopolitan_build_mk": {
-      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 0,
-      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 0,
-      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 0,
-      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 0,
-      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 0,
-      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 0
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 4,
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 9,
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 1,
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 1,
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 1,
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 1
     },
     "makefile/freebsd": {
       "makefile/freebsd/COPYRIGHT": 0,
-      "makefile/freebsd/Makefile": 1
+      "makefile/freebsd/Makefile": 0
     },
     "makefile/micropython_make": {
       "makefile/micropython_make/docs_Makefile": 0,
-      "makefile/micropython_make/extmod_extmod.mk": 0,
-      "makefile/micropython_make/py_dynruntime.mk": 2,
+      "makefile/micropython_make/extmod_extmod.mk": 3,
+      "makefile/micropython_make/py_dynruntime.mk": 10,
       "makefile/micropython_make/py_mkenv.mk": 1,
-      "makefile/micropython_make/py_mkrules.mk": 7,
-      "makefile/micropython_make/py_py.mk": 1
+      "makefile/micropython_make/py_mkrules.mk": 31,
+      "makefile/micropython_make/py_py.mk": 6
     },
     "markdown": {
       "markdown/SOURCES.md": 0

@@ -21,6 +21,23 @@ from .._shared_patterns import (
     SIZED_ARG,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS, CHARSET, SETID_OCTAL
+
+# scientific (#12195): Apache Commons Math (linear algebra, decompositions, statistics) and ND4J (n-dimensional arrays), the two
+# dominant JVM numeric libraries (owner ruling 2026-12-28: up to two per job). Shared with kotlin.
+_JVM_SCIENTIFIC_LIBS = (
+    r"\b(?:MatrixUtils|RealMatrix|RealVector|Array2DRowRealMatrix|BlockRealMatrix|ArrayRealVector|OpenMapRealMatrix"
+    r"|(?:LU|QR|Cholesky|Eigen|SingularValue)Decomposition|DescriptiveStatistics|SummaryStatistics|SimpleRegression"
+    r"|OLSMultipleLinearRegression|PearsonsCorrelation|NormalDistribution|Nd4j|INDArray)\b|\borg\.apache\.commons\.math3?\."
+)
+
+# #12170 ui_framework: Swing's component classes. Shared with kotlin.
+_SWING_WIDGETS = (
+    r"J(?:Button|ToggleButton|Label|TextField|FormattedTextField|TextArea|TextPane|EditorPane|PasswordField|CheckBox"
+    r"|CheckBoxMenuItem|RadioButton|RadioButtonMenuItem|ComboBox|List|Table|Tree|ScrollPane|SplitPane|TabbedPane"
+    r"|LayeredPane|DesktopPane|InternalFrame|Dialog|Window|Menu|MenuBar|MenuItem|PopupMenu|ToolBar|Slider|Spinner"
+    r"|ProgressBar|ScrollBar|Separator|FileChooser|ColorChooser)"
+)
 
 
 def _not_after_keywords(*keywords: str) -> str:
@@ -105,6 +122,33 @@ _JVM_SYNC_CALLS = (
     r"|\.[ \t]*(?:signal|signalAll|countDown)[ \t]*\([ \t]*\)|(?<!void )(?<!fun )\bnotify(?:All)?[ \t]*\([ \t]*\)"
 )
 
+# #12170: the socket opens and sends, RMI, the native bridges (FFM, JNA, `System.loadLibrary`) and gRPC channels and servers.
+# Shared by java and groovy (kotlin and scala write their own forms of these).
+_JVM_SOCKET_CALLS = (
+    r"\bnew[ \t]+(?:java\.net\.)?(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
+    r"|\bnative[ \t]+[\w.<>\[\]]{1,80}[ \t]+\w{1,80}[ \t]*\([^()\n]{0,200}\)[^;{}\n]{0,80};"  # ruling 2026-12-29: a JNI declaration
+    r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
+    r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
+    r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("
+    r"|\.downcallHandle[ \t]*\(|\.upcallStub[ \t]*\(|\bNative\.load(?:Library)?[ \t]*\(|\bSystem\.load(?:Library)?[ \t]*\("
+    r"|\b(?:ManagedChannelBuilder|NettyChannelBuilder|OkHttpChannelBuilder)\.for(?:Address|Target)[ \t]*\("
+    r"|\b(?:NettyServerBuilder|ServerBuilder)\.for(?:Port|Address)[ \t]*\("
+)
+
+# #12204: more bridge forms every JVM language writes the same way -- a child process and its stdin pipe, socket factories and
+# ZeroMQ, asynchronous and local sockets, a pipe, a WebSocket send, gRPC stubs, JMX, and native libraries.
+_JVM_BRIDGE_CALLS = (
+    r"\bRuntime\.(?:getRuntime\(\)\.|runtime\.)?(?:exec|load|loadLibrary)[ \t]*\(|(?<![\w.])runtime\.(?:exec|load|loadLibrary)[ \t]*\("
+    r"|\.[ \t]*create(?:Server)?Socket[ \t]*\(|\.socket\([ \t]*(?:ZMQ|SocketType)\."
+    r"|\bAsynchronous(?:Server)?SocketChannel\.open[ \t]*\(|\bPipe\.open[ \t]*\("
+    r"|\bnew[ \t]+(?:android\.net\.)?Local(?:Server)?Socket[ \t]*\("
+    r"|[pP]roc(?:ess)?\.(?:getOutputStream[ \t]*\(|outputStream\b)"
+    r"|(?:\bws(?:[A-Z_]\w{0,20})?|(?:[sS]ocket|[rR]emote)(?:\(\))?)\.send(?:Text|Binary)[ \t]*\("
+    r"|Grpc\.new(?:Blocking(?:V2)?|Future)?Stub[ \t]*\(|\bGrpc\.new(?:Channel|Server)Builder(?:ForPort|ForAddress)?[ \t]*\("
+    r"|\bJMXConnector(?:Server)?Factory\.(?:connect|newJMXConnector(?:Server)?)[ \t]*\("
+    r"|\bSymbolLookup\.libraryLookup[ \t]*\(|\bNative\.register[ \t]*\("
+)
+
 # #12170: ends a process, starts a program, runs script text, loads native code or jars, rewrites a loaded class, or wipes a store.
 _JVM_RISK_CALLS = (
     r"\b(?:Runtime\.getRuntime\(\)\.(?:exec|halt|exit|load|loadLibrary)|System\.(?:exit|load|loadLibrary)|URLClassLoader\.newInstance|DefaultExecutor\(\)\.execute)[ \t]*\("
@@ -116,8 +160,22 @@ _JVM_RISK_CALLS = (
     r"|\bPosixFilePermissions\.fromString[ \t]*\([ \t]*\"[r-][w-][xsS-][r-][w-][xsS-][r-]w[xtT-]\"|\.[ \t]*add[ \t]*\([ \t]*PosixFilePermission\.OTHERS_WRITE\b"
     r"|\.[ \t]*setWritable[ \t]*\([ \t]*true[ \t]*,[ \t]*false[ \t]*\)|(?<![\w.])[rR]untime\.[ \t]*(?:exec|halt|exit|load|loadLibrary)[ \t]*\("
     r"|\bgetSystemJavaCompiler[ \t]*\(|\bnew[ \t]+GroovyShell\b|\bSystem\.setSecurityManager[ \t]*\([ \t]*null\b"
-    r"|\bdeleteDirectory[ \t]*\([ \t]*new[ \t]+File[ \t]*\([ \t]*\"/\""
     r"|(?:[eE]ngine|[cC]ompiledScript|[sS]hell)\w{0,20}(?:\([^()\n]{0,60}\))?\.[ \t]*eval(?:uate)?[ \t]*\(|(?<![\w.])(?:[pP]roc|[pP]rocess|\w{1,30}Process)\.[ \t]*destroy[ \t]*\("
+    # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+    r"|(?:(?<=\.)|(?<![\w>\]][ \t])(?<!\w)|(?<=\breturn[ \t])|(?<=\belse[ \t]))(?:deleteDirectory|deleteRecursively|deleteRecursive|deleteDir|cleanDirectory|fullyDelete)[ \t]*\("
+    r"|(?:[fF]s|FS|[fF]ile[sS]ystem)(?:\([^()\n]{0,60}\))?\.[ \t]*delete[ \t]*\(" + ARGS + r",[ \t]*true[ \t]*\)"
+    r"|\"unix:mode\"[ \t]*,[ \t]*" + SETID_OCTAL
+)
+
+# Owner ruling 2026-12-29 (#12170): text to bytes and back. `getBytes` / `toString` need a charset (`getBytes()` alone is String's;
+# `rs.getBytes("col")`, `buf.getBytes(0, dst)` read a field or a buffer). Shared with groovy, kotlin and scala.
+_JVM_BYTES_TEXT = (
+    r"\.[ \t]*getBytes[ \t]*\(\s*(?:\)|"
+    + CHARSET
+    + r")|\bnew[ \t]+(?:java\.lang\.)?String[ \t]*\(\s{0,80}(?![\s\")])|\.[ \t]*toString[ \t]*\([ \t]*"
+    + CHARSET
+    + r"|(?:\bUTF_(?:8|16(?:[BL]E)?)|\bUS_ASCII|\bISO_8859_1|[cC]harset|\bdefaultCharset\(\))\.(?:en|de)code[ \t]*\("
+    r"|\.(?:copyFromUtf8|toStringUtf8)[ \t]*\("
 )
 
 # #12170: raw memory is `safety_bypasses`' alone (owner ruling 2026-12-26).
@@ -244,6 +302,32 @@ DEFINITION: dict[str, Any] = {
                 ),
             },
             "concurrency": {"r_thread": ("Thread",)},
+            # #12205: `plus`, `format`, `toMillis`... on a value the file declares as one of these
+            "time_date_logic": {
+                "r_time": (
+                    "Instant",
+                    "Duration",
+                    "LocalDate",
+                    "LocalDateTime",
+                    "LocalTime",
+                    "ZonedDateTime",
+                    "OffsetDateTime",
+                    "OffsetTime",
+                    "YearMonth",
+                    "Period",
+                    "Clock",
+                    "ChronoUnit",
+                    "TimeUnit",
+                    "DateTimeFormatter",
+                    "SimpleDateFormat",
+                    "DateFormat",
+                    "Date",
+                    "Calendar",
+                    "GregorianCalendar",
+                    "Timestamp",
+                )
+            },
+            "high_risk_execution": {"r_thread": ("Thread",)},
             "events": {
                 "r_producer": (
                     "Producer",
@@ -271,6 +355,8 @@ DEFINITION: dict[str, Any] = {
             "io": "outside_literals+typed_receiver",
             "concurrency": "outside_literals+typed_receiver",
             "events": "outside_literals+typed_receiver",
+            "time_date_logic": "outside_literals+typed_receiver",
+            "high_risk_execution": "outside_literals+typed_receiver",
             # #11121: `assertX(` / `verify(` of a name the file declares as its own method is not a framework call
             "test": "outside_literals+java_test_declared",
         },
@@ -467,6 +553,12 @@ DEFINITION: dict[str, Any] = {
             # `Validate.*`, Spring's `Assert.notNull`...) and an installed uncaught-exception handler (a failure handler).
             r"\b(try\b(?![ \t\n]*\()|catch|assert|Objects\.requireNonNull|instanceof)\b|@(Valid|Validated|NotNull|NonNull|NotBlank)\b"
             r"|\.[ \t]*(?:orElse|orElseGet|getOrDefault|setDefaultUncaughtExceptionHandler|setUncaughtExceptionHandler)[ \t]*\("
+            # #12186: the future's recovery arm, `orElseThrow(supplier)` (the no-argument one is safety_bypasses'), the
+            # overflow-checked arithmetic and the non-finite checks.
+            r"|\.[ \t]*exceptionally(?:Compose)?(?:Async)?[ \t]*\("
+            r"|\.[ \t]*orElseThrow[ \t]*\((?![ \t\n]{0,40}\))"
+            r"|\b(?:Strict)?Math\.(?:add|subtract|multiply|increment|decrement|negate|toInt|abs|divide|floorDiv|ceilDiv|pow)Exact[ \t]*\("
+            r"|\b(?:Double|Float)(?:\.|::)(?:isNaN|isInfinite|isFinite)\b"
             # #9950: `java.util.Objects`' whole validation / fallback vocabulary beside `requireNonNull`: the fallback forms `requireNonNullElse(Get)` and the
             # bounds checks `checkIndex`, `checkFromToIndex`, `checkFromIndexSize`. `Map.getOrDefault` above is the Map's own fallback read.
             r"|\bObjects\.(?:requireNonNullElse(?:Get)?|check(?:Index|FromToIndex|FromIndexSize))[ \t]*\("
@@ -489,7 +581,12 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C2: `ProcessBuilder builder;` declares a variable; `new ProcessBuilder(`
         # is the site.
         # #12170: `Unsafe` moved to `safety_bypasses` (owner ruling 2026-12-26).
-        "high_risk_execution": re.compile(_JVM_RISK_CALLS + r"|\bnew\s+(?:ProcessBuilder|URLClassLoader)\b"),
+        "high_risk_execution": re.compile(
+            _JVM_RISK_CALLS + r"|\bnew\s+(?:ProcessBuilder|URLClassLoader)\b"
+            # #12189: a forced stop on any other name, counted when the file declares it a Thread (`_typed_receivers`).
+            # Java only: the shared JVM arms keep to names and nearby declarations.
+            r"|(?:(?<![\w.$])|(?<=\bthis\.))(?P<r_thread>[A-Za-z_$][\w$]{0,40})\.(?:stop|suspend)[ \t]*\([ \t]*\)"
+        ),
         # 9. io (I/O & Network Boundaries)
         # The det port's runtime (cobolrt) is the I/O boundary of a translated COBOL program: its calls
         # stand where the COBOL had READ / WRITE / EXEC SQL, and the program itself names no File or
@@ -677,6 +774,22 @@ DEFINITION: dict[str, Any] = {
         "ui_framework": re.compile(
             r"\b(?:SwingUtilities|JFrame|JPanel|javafx\.|ModelAndView|ModelMap|Model|VaadinSession|FacesContext|UIComponent)\b"
             r"|@ModelAttribute"
+            # #12170: Swing / AWT components and layouts, built or subclassed (`JFrame` / `JPanel` count above).
+            r"|\b(?:new|extends)[ \t]+(?:javax\.swing\.)?" + _SWING_WIDGETS + r"\b"
+            r"|\bnew[ \t]+(?:BorderLayout|FlowLayout|GridLayout|GridBagLayout|GridBagConstraints|BoxLayout|CardLayout"
+            r"|GroupLayout|SpringLayout)\b|\bJOptionPane\.show\w{1,40}[ \t]*\("
+            r"|\.(?:setLayout|repaint|revalidate|setVisible|setContentPane|setDefaultCloseOperation|setJMenuBar)[ \t]*\("
+            r"|\.add[ \t]*\([^;\n]{1,120}\b(?:BorderLayout\.[A-Z]|GridBagConstraints\b)"
+            r"|(?:[pP]anel|[fF]rame|[pP]ane|[tT]oolBar|[mM]enu|[mM]enuBar|[dD]ialog|getContentPane\(\))\.add[ \t]*\("
+            r"|(?:[lL]abel|[bB]utton|[bB]tn|[tT]extField|[tT]extArea|[tT]extPane|[tT]extView|[eE]ditText|[tT]itleView"
+            r"|[mM]enuItem|\btv\w{0,40})\.set(?:Text|Icon|Hint)[ \t]*\("
+            # #12170: JavaFX scene nodes (ASM's `new Label()` takes no argument) and scene-graph writes.
+            r"|\bnew[ \t]+(?:Stage|Scene|VBox|HBox|BorderPane|GridPane|StackPane|AnchorPane|FlowPane|FXMLLoader)[ \t]*\("
+            r"|\bnew[ \t]+(?:Button|Label|TextField|TextArea|CheckBox)[ \t]*\((?=[ \t]*[^ \t)])"
+            r"|\.getChildren\(\)\.(?:add|addAll|setAll|remove|clear)[ \t]*\("
+            # #12170: Android views.
+            r"|(?<!void )\b(?:findViewById|setContentView)[ \t]*(?:<[\w.]{1,60}>[ \t]*)?\(|\.inflate[ \t]*\([ \t]*R\.layout\."
+            r"|\bLayoutInflater\.from[ \t]*\(|\b(?:Toast\.makeText|Snackbar\.make)[ \t]*\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8863: an anonymous callable only -- a lambda `x ->` / `(a, b) ->` / `() ->`. A method reference (`Foo::bar`) names an
@@ -721,10 +834,19 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:stream|parallelStream|map|filter|reduce|collect|flatMap|forEach|anyMatch|noneMatch|gather)\("
+            # #12170: the typed maps, `allMatch`, `forEachOrdered`, `mapMulti`, and a stream's aggregates (ruling
+            # 2026-12-28), which take no argument
+            r"|\.(?:mapTo(?:Obj|Int|Long|Double)|flatMapTo(?:Int|Long|Double)|mapMulti|allMatch|forEachOrdered|takeWhile"
+            r"|dropWhile)\(|\.(?:average|sum|summaryStatistics)\(\)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
+        # #12195 (owner rulings 2026-12-28): `Math` / `StrictMath` members but the utilities (abs, round, rint, min, max,
+        # floor, ceil: sites in no language), the library number, random and Vector API types, and two dominant libraries:
+        # Apache Commons Math (linear algebra, statistics) and ND4J (arrays). `_JVM_SCIENTIFIC_LIBS` is kotlin's too.
         "scientific": re.compile(
-            r"\b(Math\.|BigDecimal|BigInteger|Random|SecureRandom|StrictMath|VectorSpecies|FloatVector|IntVector)\b"
+            r"(?:\bjava\.lang\.|(?<![\w.$]))(?:Math|StrictMath|FastMath)\.(?!(?:abs|absExact|round|rint|min|max|floor|ceil)\b)[A-Za-z_]"
+            r"|\b(?:BigDecimal|BigInteger|Random|SecureRandom|ThreadLocalRandom|SplittableRandom|VectorSpecies"
+            r"|(?:Float|Double|Int|Long|Short|Byte)Vector)\b|" + _JVM_SCIENTIFIC_LIBS
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic proxies. A bare `ClassLoader` type name is not a call (#8862).
@@ -781,7 +903,10 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `@ResponseBody`/`@ResponseStatus` both start with `@`
         # (non-word) -- same leading-\b bug as ui_framework above.
         "ssr_boundaries": re.compile(
-            r"\b(?:ModelAndView|FacesServlet|HttpServletRequest|HttpServletResponse|JspWriter|ThymeleafViewResolver)\b"
+            r"\bnew[ \t]+(?:ModelAndView|FacesServlet|ThymeleafViewResolver)[ \t]*\("
+            # #12170: not an import or a class literal, which render nothing; a JSP forward, Thymeleaf, FreeMarker, a named template file.
+            r"|\.getRequestDispatcher[ \t]*\(|\b\w{0,40}[tT]emplateEngine\.process[ \t]*\(|\.getTemplate[ \t]*\([^()\n]{0,120}\)\.process[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
             r"|@ResponseBody|@ResponseStatus"
         ),
         # 32. events (Event Emitters / Pub-Sub)
@@ -834,6 +959,10 @@ DEFINITION: dict[str, Any] = {
         "pointers": re.compile(
             r"\b(?:MemorySegment|MemoryAddress|AddressLayout|SymbolLookup)\b"
             r"|\bValueLayout\.(?:ADDRESS(?:_UNALIGNED)?|OfAddress)\b"
+            # #12170: a buffer's or segment's native address read out, and JNA's pointer types, declared or built
+            r"|(?:[bB]uf(?:fer)?|[sS]egment|[sS]eg|[pP]tr|[pP]ointer|[mM]emory)\.address\(\)"
+            r"|\bnew[ \t]+(?:com\.sun\.jna\.(?:ptr\.)?)?(?:Pointer|PointerByReference)[ \t]*\("
+            r"|(?<![\w.] )(?<![\w.])(?:Pointer|PointerByReference)[ \t]+[a-z]\w{0,60}[ \t]*[=;]"
             r"|\b\w{0,30}(?:[Uu]nsafe|UNSAFE)(?:\(\))?\.(?:getAddress|putAddress)[ \t]*\("
         ),
         # 36. memory_alloc
@@ -850,6 +979,9 @@ DEFINITION: dict[str, Any] = {
             # #9802: `System.out.format(...)` is `printf`'s alias.
             r"\b(?:System\.out\.(?:print|println|printf|format)|System\.err\.(?:print|println|printf|format))\b"
             r"|\.printStackTrace\(\)"
+            # #12170 (ruling 2026-12-27): every write to the console streams, a dump addressed to one, and the stack dump
+            r"|\bSystem\.(?:out|err)\.(?:write|writeBytes|append)[ \t]*\(|\bThread\.dumpStack[ \t]*\("
+            r"|\.(?:list|store|dump|printStackTrace)[ \t]*\([ \t]*System\.(?:out|err)\b"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
@@ -872,6 +1004,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bCharacter\.(?:forDigit|digit|getNumericValue|toChars)[ \t]*\("
             r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|ZoneId|ZoneOffset|Year|YearMonth|MonthDay"
             r"|DayOfWeek|Month)\.(?:parse|of\w*|from)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _JVM_BYTES_TEXT
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/System.exit/halt)
         # #9766 / #9768: `Runtime.getRuntime().exit(n)` / `.halt(n)` end the process as `System.exit` does. The bare words `halt` and `abort` are not anchored
@@ -889,9 +1023,10 @@ DEFINITION: dict[str, Any] = {
             # #9942: the timed forms of the java.util.concurrent blocking API, read by the method (the receiver is a latch, condition, barrier, executor, TimeUnit...):
             # `await(n, unit)` (an `await` with an argument; a bare `await()` waits without a timeout, as a bare `wait()` does), `awaitNanos`, `awaitUntil`,
             # `awaitTermination`, `TimeUnit.timedJoin` / `timedWait`, and the timed `poll` / `offer` / `waitFor` / `exchange` / `tryTransfer` whose last argument is a TimeUnit.
-            r"\b(Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep|delay)\b"
+            # #12170: `delay` counts as a call, not as the name of a field or variable; Guava's `sleepUninterruptibly`; a timed `tryLock` / `tryAcquire`.
+            r"\b(?:Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep)\b|(?<!void )\b(?:delay|sleepUninterruptibly)[ \t]*\("
             r"|\.[ \t]*(?:await[ \t]*\([ \t]*[^ \t)]|(?:awaitNanos|awaitUntil|awaitTermination|timedJoin|timedWait)[ \t]*\()"
-            r"|\.[ \t]*(?:poll|offer|waitFor|exchange|tryTransfer)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){0,200}?,[ \t]*(?:\w+\.)*(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
+            r"|\.[ \t]*(?:poll|offer|waitFor|exchange|tryTransfer|tryLock|tryAcquire)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){0,200}?,[ \t]*(?:\w+\.)*(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
             r"|\b(?<!void )wait[ \t]*\([ \t]*[^ \t)]|\bLockSupport\.park\w*\b"
             r"|\.[ \t]*join[ \t]*\([ \t]*(?:\d[\d_]*[lL]?|\w+|\w+(?:\.\w+)*\([ \t]*\d[\d_]*[lL]?[ \t]*\))[ \t]*\)"
             r"|\.[ \t]*(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
@@ -995,6 +1130,14 @@ DEFINITION: dict[str, Any] = {
             r"|\.authorizeHttpRequests\("
             r"|\bnew[ \t]+LoginContext\("
             r"|\.checkPermission\("
+            # #12170: JAAS sign-on and sign-off and its privileged run, SASL and GSS-API verification, Spring Security's manager, password check
+            # and filter registration, the servlet container's own login, and a GRANT / REVOKE statement run from code.
+            r"|\b(?:\w{0,40}L|l)oginContext\.log(?:in|out)\(|\bSubject\.(?:doAs|doAsPrivileged|callAs)\("
+            r"|\.evaluateResponse\(|\.(?:accept|init)SecContext\("
+            r"|\b\w{0,40}[aA]uthentication(?:Manager|Provider)\.authenticate\(|\b\w{0,40}[eE]ncoder\.matches\("
+            r"|\b(?:req|request|httpRequest|httpServletRequest)\.(?:login|logout|authenticate|isUserInRole)\("
+            r"|\.addFilter(?:Before|After|At)?\([^;\n]{0,160}?Auth"
+            r"|\b(?:execute|executeUpdate|prepareStatement|update)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         "serialization_parsing": re.compile(_JVM_SERIALIZATION),
         # #8863: `Pattern.compile` / `Pattern.matches` and a `.matches(` called on a variable, call result, string literal or a chained line (`str.matches(re)`,
@@ -1007,6 +1150,8 @@ DEFINITION: dict[str, Any] = {
             # (JPA's `em.find(Type, id)`); the Matcher's own `find()` takes no argument.
             r"\.[ \t]*(?:replaceAll|replaceFirst|split|splitAsStream|asPredicate|asMatchPredicate|lookingAt|results)[ \t]*\("
             r"|\.[ \t]*find[ \t]*\([ \t]*\)"
+            # #12170: `java.util.Scanner` runs a pattern over its input too.
+            r"|\.[ \t]*(?:findInLine|findWithinHorizon)[ \t]*\("
             r"|\bPattern\.(?:compile|matches)\b|(?:\b[a-z][" + ID_CONTINUE + r"]*|[)\"]|(?m:^)[ \t]*)\.matches\("
         ),
         "time_date_logic": re.compile(
@@ -1014,20 +1159,28 @@ DEFINITION: dict[str, Any] = {
             # `Duration` in a signature or a local declaration (`Duration timeout = cfg.getTimeout();` computes nothing).
             # #9944: a unit constant (`TimeUnit.SECONDS`, `ChronoUnit.DAYS`) names a unit and computes nothing: it counts only as the receiver of a call
             # (`TimeUnit.SECONDS.toMillis(2)`, `TimeUnit.SECONDS.sleep(1)`, `ChronoUnit.DAYS.between(a, b)`).
-            # #9943: duration / date arithmetic on a value -- java.time's whole arithmetic vocabulary: `plus` / `minus` and the unit forms
-            # (`plusDays`, `minusHours`...), `until`, `truncatedTo`, `multipliedBy`, `dividedBy` -- on any receiver (`d.plusDays(3)`).
-            r"\b(?:Instant|Duration|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|Period|Clock|DateTimeFormatter"
-            r"|Calendar|Date|ZoneId|ZoneOffset)\.[A-Za-z]"
+            # #9943: duration / date arithmetic on a value. A name only java.time (and Joda) has counts on any receiver (`d.plusDays(3)`,
+            # `a.isBefore(b)`, `t.atZone(z)`). `plus`, `minus`, `until`, `format`, `toMillis`... are other types' methods too (#12205: fineract's
+            # `Money.plus` / `.minus` was 9 in 10 of its hits): they count on a receiver the file declares as a clock, date or duration type
+            # (`_typed_receivers`), right after `now()`, or, for `plus` / `minus`, with an argument that names a unit or duration type.
+            r"\b(?:Instant|Duration|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|YearMonth|MonthDay|Year|Period|Clock"
+            r"|DateTimeFormatter|DateFormat|Calendar|Date|ZoneId|ZoneOffset|TimeZone)\.(?!class\b)[A-Za-z]"
             r"|\b(?:TimeUnit|ChronoUnit)\.[A-Z_]+\.[a-z]"
             r"|\bTimeUnit\.(?:of|valueOf)[ \t]*\("
-            r"|\.[ \t]*(?:(?:plus|minus)(?:Nanos|Millis|Seconds|Minutes|Hours|Days|Weeks|Months|Years)?|until|truncatedTo|multipliedBy|dividedBy)[ \t]*\("
-            r"|\bSystem\.(?:currentTimeMillis|nanoTime)\b|\bnew\s+(?:Date|SimpleDateFormat|GregorianCalendar)\b"
+            r"|\.[ \t]*(?:(?:plus|minus)(?:Nanos|Millis|Seconds|Minutes|Hours|Days|Weeks|Months|Years)|truncatedTo|isBefore|isAfter|at(?:Zone|Offset|StartOfDay)"
+            r"|with(?:ZoneSame(?:Instant|Local)|OffsetSame(?:Instant|Local)|DayOf(?:Month|Year)|Month|Year))[ \t]*\("
+            r"|\b(?P<r_time>[a-z_]\w*)[ \t\n]*\.[ \t]*(?:until|multipliedBy|dividedBy|isEqual|format|parse|between|convert|instant|millis|before|after"
+            r"|to(?:Nanos|Micros|Millis|Seconds|Minutes|Hours|Days)|(?:plus|minus)(?![ \t]*\([^()\n]{0,80}\b(?:Duration|Period|ChronoUnit|TimeUnit)\b))[ \t]*\("
+            r"|\.[ \t]*(?:plus|minus)[ \t]*\((?=[^()\n]{0,80}\b(?:Duration|Period|ChronoUnit|TimeUnit)\b)"
+            r"|(?<=now\(\))[ \t\n]*\.[ \t]*(?:plus|minus|until|format)[ \t]*\("
+            r"|\bSystem\.(?:currentTimeMillis|nanoTime)\b|\bnew\s+(?:[a-z]\w*\.){0,4}(?:Date|SimpleDateFormat|GregorianCalendar|Timestamp)[ \t]*\("
         ),
         # The det port's CICS program control (cobol.py's EXEC CICS LINK / XCTL / RETURN). Not `task.start(`:
         # Kafka and Elasticsearch name their worker tasks `task` and start them.
         "ipc_rpc_bridges": re.compile(
             r"\b(ProcessBuilder|KafkaTemplate|RabbitTemplate|JmsTemplate|java\.rmi)\b"
             r"|\btask\.(?:link|xctl|returnTransid)\("
+            r"|" + _JVM_SOCKET_CALLS + r"|" + _JVM_BRIDGE_CALLS
         ),
         # system_config_mutation (#3084): contract-level absence. no host-config
         # primitive; java.util.prefs writes the app's own preference tree

@@ -168,11 +168,11 @@ GATES = (
     Gate("answer-key-guard", "answer-key-guard.yml", "answer key changes without a re-census", notice=True),
     # Jobs inside a listed workflow that hold a PR on their own
     Gate(
-        "suite-time",
+        "test-time ratchet",
         "smoke-test.yml",
         "a test over 15 s, or a baselined test past 2.5x its recorded time (#5166)",
         "tests/tools/test_time_ratchet.py::test_an_unmarked_test_fails_only_over_fifteen_seconds",
-        job="suite-time",
+        job="full-suite-part",
         open_gap="a test gated on GITGALAXY_NIGHTLY is first timed on the scheduled run",
     ),
     Gate(
@@ -283,9 +283,9 @@ GATES = (
     Gate(
         "doom-rosetta",
         "doom-rosetta.yml",
-        "any drift in the pinned DOOM ports against tests/golden_doom_rosetta, and call-graph regressions (#5619)",
+        "any drift in the pinned DOOM ports against tests/golden_doom_rosetta, call edges included (#5619)",
         f"{C}::test_doom_rosetta_main_exits_1_on_drift",
-        open_gap="the scan is stubbed, and the call-graph lane has no control",
+        open_gap="the scan is stubbed",
     ),
     Gate(
         "equivalence-e2e",
@@ -384,6 +384,7 @@ NOT_GATES.update(
         "cache-prune.yml": "deletes stale Actions caches",
         "canary-control.yml": "opens the weekly control PR from a daily tick (#7155 part 2); the gates it exercises are the ones listed above",
         "call-resolution-history.yml": "appends a measurement row after a push to main",
+        "ci-time-watch.yml": "daily check for CI jobs and test files slower than recorded; gates no change, its red run is Main Watch's issue",
         "ci-cap-report.yml": "daily report of tight job caps; gates no change, its red run is Main Watch's issue for the fleet",
         "deploy-docs.yml": "publishes the docs site",
         "doc-drift.yml": "files documentation issues from the doc-refs backlog, never fails a change",
@@ -391,6 +392,7 @@ NOT_GATES.update(
         "evidence-pages.yml": "renders evidence pages from committed records",
         "family-validity-refresh.yml": "post-merge bot: re-measures the derived family-validity rows on main and opens an auto-merge PR (#8863); the PR gate is test_family_validity_refresh.py",
         "flake-history.yml": "refreshes the learned-flake cache",
+        "golden-group.yml": "blesses approved PRs together and opens their PR (#9119); that PR passes every gate, the golden ones included",
         "graph-comparison-history.yml": "appends measurements to the generated branch",
         "java-base-generation.yml": "seeds a cache for java-compile",
         "main-watch.yml": "reports another workflow's red run on main as an issue (its own control is #7155 part 2)",

@@ -10,10 +10,12 @@
 
 from typing import Any
 
+from gitgalaxy.core.ada_calls import ada_call_pass
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._tree_and_bytes import ARGS
 
 # #10128: Ada writes a parameterless procedure or entry call with no parentheses (`Report;`, `Set.Clear;`,
 # RM 6.4), so `name(` never saw it. A name or dotted name that is a whole statement can be nothing else.
@@ -30,7 +32,7 @@ _ADA_RESERVED = frozenset(
 # A candidate: a whole (dotted) name just before `;`. A name after `.`, `'` or a closing quote starts no match.
 _ADA_BARE_STATEMENT = re.compile(
     r"(?<![" + ID_CONTINUE + r".'\"])[" + ID_START + r"][" + ID_CONTINUE + r"]*"
-    r"(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*)*(?=\s*;)"
+    r"(?:\s*\.\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*){0,8}(?=\s*;)"
 )
 # The words that open a sequence of statements. Not `or`: `A or B;` is an expression.
 _ADA_STATEMENT_OPENERS = frozenset({"begin", "then", "else", "loop", "do", "select"})
@@ -107,7 +109,7 @@ def _ada_applied_name_start(text: str, i: int) -> int | None:
 def _ada_open_bare_calls(text: str, out: list[str]) -> None:
     """The `;` in `out` ending a bare call statement of `text` becomes `(`, so `calls_out` reads the name."""
     for m in _ADA_BARE_STATEMENT.finditer(text):
-        if any(part.lower() in _ADA_RESERVED for part in m.group(0).split(".")):
+        if any(part.strip().lower() in _ADA_RESERVED for part in m.group(0).split(".")):
             continue  # `null;`, `return;`, `Handler.all;`
         end = m.start()
         while end > 0 and text[end - 1].isspace():
@@ -130,6 +132,10 @@ _ADA_NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"]*"
 _ADA_DOTTED = _ADA_NAME + r"(?:\." + _ADA_NAME + r")*(?:'Class)?"
 # #10128: an operator symbol, a function's name when quoted (`function "<"`): the whole set of RM 6.1(9).
 _ADA_OPERATOR = r'"(?:<=|>=|/=|\*\*|[=<>+&*/-]|and|or|xor|mod|rem|abs|not)"'
+# #12170: `X : T with Address => Y'Address;` and `for X'Address use Y'Address;` read one object's bytes as another type.
+_ADA_OVERLAY = (
+    r"(?:\bAddress\s*=>|\bfor\s+[" + ID_CONTINUE + r"]{1,80}'Address\s+use)\s*[" + ID_CONTINUE + r".]{1,120}'Address\b"
+)
 # The name a subprogram header declares, quotes included for an operator.
 _ADA_SUBPROGRAM_NAME = r"(?:" + _ADA_NAME + r"|" + _ADA_OPERATOR + r")"
 _ADA_NO_CALL_PARENS = (
@@ -225,6 +231,37 @@ def _ada_calls_out_rewrite(text: str) -> str:
     return "".join(out)
 
 
+def _ada_call(names: str) -> str:
+    """#12170: a call of one of `names`, bare or qualified: the name before its `(`, never the profile that declares it."""
+    return (
+        r"(?<!["
+        + ID_CONTINUE
+        + r"])(?<!procedure )(?<!function )(?<!entry )(?<!accept )(?:"
+        + names
+        + r")[ \t\n]*(?=\()"
+    )
+
+
+# #12170: the first argument of a `Put_Line` / `New_Line` that names a file object: a name followed by `,` (`Put_Line` has
+# one parameter on the console) or `File =>`. The standard streams are the console.
+_ADA_CONSOLE = r"(?:[\w.]{0,60}\.)?(?:Standard|Current)_(?:Output|Error)\b"
+_ADA_TO_FILE = (
+    r"\(\s*(?:File\s*=>\s*(?!"
+    + _ADA_CONSOLE
+    + r")|(?!"
+    + _ADA_CONSOLE
+    + r")["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r".]*\s*,)"
+)
+_ADA_ENDS_FILE_LINE = r"\s*\([ \t]*[" + ID_CONTINUE + r".]{0,60}File[ \t]*\)"  # `New_Line (Out_File);`
+# `Put` also prints a number with its width (`Put (Count, 4)`), so a positional file must carry `File` in its name.
+_ADA_PUT_TO_FILE = (
+    r"\(\s*(?:File\s*=>\s*(?!" + _ADA_CONSOLE + r")|[" + ID_CONTINUE + r".]{0,60}File[" + ID_CONTINUE + r"]{0,40}\s*,)"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Ada 2012 / SPARK 2014 (GNAT Pro / GNAT CE)",
@@ -280,6 +317,7 @@ DEFINITION: dict[str, Any] = {
         "calls_out": CALLS_OUT_C_STYLE,
         "_calls_out_pre_shield": _ada_calls_out_pre_shield,
         "_calls_out_rewrite": _ada_calls_out_rewrite,
+        "_calls_out_file_pass": ada_call_pass,
         # #3359 (contract C2) / #10128: a reserved word is never a callee (`access procedure (`,
         # `A'Range (1)`); `Volatile` and `Suppress` are pragma names.
         "_calls_out_ignore": _ADA_RESERVED | {"volatile", "suppress"},
@@ -287,7 +325,8 @@ DEFINITION: dict[str, Any] = {
         # branch: Ada's short-circuit forms are the two-word "and then"/
         # "or else" (no && / || symbols exist in Ada).
         "branch": re.compile(
-            r"\b(?:(?<!end[ \t])(?:if|case|loop)|elsif|else|when|for|while|exit)\b",
+            # #12170: a `select` statement chooses between its alternatives at run time, as Go's does.
+            r"\b(?:(?<!end[ \t])(?:if|case|loop|select)|elsif|else|when|for|while)\b",
             re.I,
         ),
         "short_circuit": re.compile(r"\b(?:and[ \t]+then|or[ \t]+else)\b", re.I),
@@ -304,7 +343,7 @@ DEFINITION: dict[str, Any] = {
         # explicit checklist) plus package (Ada's module/namespace
         # boundary keyword) and return (statement form, distinct from
         # func_start's own "return TYPE" clause).
-        "structural_boundaries": re.compile(r"\b(?:procedure|function|package|begin|end|return)\b", re.I),
+        "structural_boundaries": re.compile(r"\b(?:procedure|function|package|begin|end|return|exit)\b", re.I),
         # func_start: STRICT EXECUTION ANCHORING (Rule 7) -- only a real
         # subprogram BODY, not a bare spec-only declaration. Ada's spec
         # declaration ends `;` right after the profile/return type with
@@ -361,8 +400,13 @@ DEFINITION: dict[str, Any] = {
         # (array index-range query), which shares the bare word but has
         # nothing to do with a type's strict-typing constraint.
         "safety": re.compile(
-            r"\bexception\b|\bwhen[ \t]+others\b"
-            r"|\bpragma[ \t]+(?:Assert|Assertion_Policy|Precondition|Postcondition|Invariant|Predicate)\b"
+            # #12170: `Bad : exception;` declares a type of error and guards nothing. `'Valid` tests a value, `Unsuppress`
+            # turns a check back on, and a task's termination handler is an installed failure handler. The language's own
+            # assertion procedure is safety's, not test's (ruling 2026-12-28).
+            r"\bexception\b(?!\s*(?:;|renames\b))|\bwhen[ \t]+others\b"
+            r"|'Valid(?:_Scalars)?\b|\bAda\.Assertions\.Assert[ \t]*\("
+            r"|" + _ada_call(r"Set_Specific_Handler|Set_Dependents_Fallback_Handler") + r""
+            r"|\bpragma[ \t]+(?:Unsuppress|Assert|Assertion_Policy|Precondition|Postcondition|Invariant|Predicate)\b"
             r"|(?<!')\brange\b",
             re.I,
         ),
@@ -374,7 +418,11 @@ DEFINITION: dict[str, Any] = {
         # (bypasses accessibility/aliasing rules entirely).
         "safety_bypasses": re.compile(
             r"\bUnchecked_Conversion\b|\bpragma[ \t]+Suppress\b|\bpragma[ \t]+Import\b"
-            r"|'Unrestricted_Access\b",
+            r"|'Un(?:restricted|checked)_Access\b"
+            # #12170: checks and warnings turned off, a swallowed exception, and one object laid over another's address.
+            r"|\bpragma[ \t]+(?:Warnings|Style_Checks|SPARK_Mode)[ \t]*\([ \t]*Off\b|\bSPARK_Mode[ \t]*=>[ \t]*Off\b"
+            r"|\bwhen[ \t]+others[ \t]*=>[ \t\n]*null[ \t]*;"
+            r"|" + _ADA_OVERLAY,
             re.I,
         ),
         # high_risk_execution: GNAT.OS_Lib.OS_Exit is Ada's real
@@ -383,13 +431,36 @@ DEFINITION: dict[str, Any] = {
         # ordinary language-level exception/task-termination constructs
         # routed to panics_and_aborts per the branch/func_start
         # exclusion notes above).
-        "high_risk_execution": re.compile(r"\bOS_Exit\b|\bGNAT\.OS_Lib\.OS_Exit\b", re.I),
+        "high_risk_execution": re.compile(
+            # #12170: OS_Abort, and running another program: GNAT's Spawn family and the POSIX binding's Exec.
+            r"\bOS_Exit\b|\bGNAT\.OS_Lib\.OS_Exit\b|(?<!procedure )\bOS_Abort\b"
+            r"|\bGNAT\.(?:OS_Lib|Expect(?:\.TTY)?)\.(?:Non_Blocking_)?Spawn\b"
+            r"|" + _ada_call(r"(?:Non_Blocking_)?Spawn") + r""
+            r"|\bPOSIX\.Unsafe_Process_Primitives\.Exec(?:_Search)?\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|" + _ada_call(r"(?:Ada\.Directories\.)?Delete_Tree") + r""
+            r"|"
+            + _ada_call(r"(?:GNAT\.Directory_Operations\.)?Remove_Dir")
+            + r"\("
+            + ARGS
+            + r",[ \t\n]*(?:Recursive[ \t]*=>[ \t]*)?True\b",
+            re.I,
+        ),
         # io: disk/network/external-system boundaries. EXCLUDES
         # Put_Line/Put (stdout -- debug_prints below).
         "io": re.compile(
-            r"\bAda\.Text_IO\.(?:Open|Create|Close|Delete|Reset)\b"
-            r"|\bAda\.Directories\b|\bAda\.Streams\b|\bAda\.Direct_IO\b"
-            r"|\bAda\.Sequential_IO\b|\bGNAT\.Sockets\b",
+            # #12170: a close is cleanup's (ruling 2026-12-11); composing or splitting a file name moves nothing. A `Put_Line` with a file first is a file write (ruling 2026-12-27).
+            r"\bAda\.Text_IO\.(?:Open|Create|Delete|Reset)\b"
+            # A context or use clause names the package and is import's (io contract C2).
+            r"|(?<!with )(?<!use )(?:\bAda\.Directories\b(?!\.(?:Compose|Full_Name|Simple_Name|Containing_Directory|Extension|Base_Name"
+            r"|End_Search)\b)"
+            r"|\bAda\.Streams\b(?!\.Stream_IO\.Close\b)|\bAda\.Direct_IO\b"
+            r"|\bAda\.Sequential_IO\b|\bGNAT\.Sockets\b(?!\.(?:Close_Socket|Close_Selector|Shutdown_Socket)\b))"
+            r"|(?<!procedure )\b(?:Put_Line|New_Line)(?=\s*" + _ADA_TO_FILE + r")"
+            r"|(?<!procedure )\bPut(?=\s*" + _ADA_PUT_TO_FILE + r")|\bNew_Line(?=" + _ADA_ENDS_FILE_LINE + r")"
+            r"|" + _ada_call(r"Get_Line|Get_Immediate|Skip_Line") + r""
+            r"|\bGNAT\.Serial_Communications\.(?:Open|Read|Write)\b"
+            r"|\bGNATCOLL\.SQL\.Exec\.(?:Execute|Fetch|Insert_And_Get_PK|Commit|Rollback)\b",
             re.I,
         ),
         # api (Public / Exported Surface): per #76's explicit ask -- package specifications. EXCLUDES
@@ -462,14 +533,26 @@ DEFINITION: dict[str, Any] = {
         ),
         # test: AUnit (the dominant Ada unit-testing framework) and the
         # standard-library Ada.Assertions.Assert.
-        "test": re.compile(r"\bAUnit\b|\bAda\.Assertions\b|\bAssert[ \t]*\(", re.I),
+        "test": re.compile(
+            # #12170: the language's own assertion (`pragma Assert`, Ada.Assertions.Assert) is safety's (ruling 2026-12-28).
+            # Overriding a test case's Set_Up / Tear_Down declares its fixture. Ahven is the other xUnit framework.
+            r"\bAUnit\b|(?<!pragma )(?<!Ada\.Assertions\.)\bAssert[ \t]*\(|\bAhven\.(?:Fail|Assert)\b"
+            r"|\bprocedure[ \t]+(?:Set_Up|Tear_Down)(?:_Case)?[ \t\n]*\([ \t]*\w{1,60}[ \t]*:[ \t]*in[ \t]+out\b",
+            re.I,
+        ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # concurrency: Ada's built-in hardware concurrency model --
         # tasks, protected objects, the select/accept rendezvous, and
         # delay. Broad domain signal, intentionally overlapping the more
         # specific sync_locks/thread_sleeps/events/listeners below (same
         # design already established for COBOL's EXEC CICS ENQ/DELAY).
-        "concurrency": re.compile(r"\btask\b|\bprotected\b|\bselect\b|\bdelay\b|\baccept\b|\bentry\b", re.I),
+        "concurrency": re.compile(
+            # #12170: `requeue` hands the caller to another entry, Ada 2022's `parallel` starts threads of control, and a
+            # timing event is a timer (ruling 2026-12-11: a timer is thread_sleeps' too).
+            r"\btask\b|\bprotected\b|\bselect\b|\bdelay\b|\baccept\b|\bentry\b|\brequeue\b"
+            r"|\bparallel(?=\s*(?:\([^()\n]{0,80}\)\s*)?(?:for|do)\b)|" + _ada_call(r"Set_Handler"),
+            re.I,
+        ),
         # ui_framework: no idiomatic built-in UI paradigm (GtkAda exists
         # but isn't a realistic default host -- Strict Feature Parity,
         # Rule 4: an empty/never-matching rule is worse than an absent
@@ -596,7 +679,12 @@ DEFINITION: dict[str, Any] = {
         # events: a task/protected object *accepting* an entry call --
         # the moment a message/event is actually handled. Intentionally
         # overlaps concurrency's broader domain signal above.
-        "events": re.compile(r"\baccept\b", re.I),
+        # #12170: also a D-Bus connection or send, and a GObject signal or property notification (GtkAda).
+        "events": re.compile(
+            r"\baccept\b|\bD_Bus\.Connection\.(?:Connect|Send)\b|\bGlib\.Object\.Notify\b|"
+            + _ada_call(r"Emit_By_Name"),
+            re.I,
+        ),
         # dependency_injection: no idiomatic IoC/DI framework or
         # convention in Ada (generics already cover its real compile-
         # time parameterization mechanism).
@@ -623,34 +711,80 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # telemetry: GNATCOLL.Traces, the de facto AdaCore-ecosystem
         # tracing/logging library.
-        "telemetry": re.compile(r"\bGNATCOLL\.Traces\b", re.I),
+        # #12170: only a call that records (ruling 2026-12-27, #12194): creating a handle or reading the configuration is not
+        # one, nor is the context clause. Util.Log (Ada Utility Library) is the second logging library.
+        "telemetry": re.compile(
+            r"\bGNATCOLL\.Traces\.(?:Trace|Assert|Increase_Indent|Decrease_Indent)\b"
+            r"|(?<![\w.])(?<!procedure )Trace[ \t]*\([ \t]*[" + ID_START + r"][" + ID_CONTINUE + r".]*[ \t]*,"
+            r"|\bUtil\.Log\.Loggers\.(?:Debug|Info|Warn|Error|Fatal|Print)\b"
+            r"|\bLog\.(?:Debug|Info|Warn|Error|Fatal)[ \t]*\(",
+            re.I,
+        ),
         # debug_prints: Ada.Text_IO's Put_Line/Put/New_Line -- the
         # stdout-print idiom, distinct from io's file/network calls
         # above.
-        "debug_prints": re.compile(r"\bPut_Line\b|\bPut[ \t]*\(|\bNew_Line\b", re.I),
+        "debug_prints": re.compile(
+            # #12170: text put to a file or into a string buffer (`Put (To => ..)`) is no console write (ruling 2026-12-27).
+            r"\bPut_Line\b(?!\s*" + _ADA_TO_FILE + r")"
+            r"|\bNew_Line\b(?!\s*" + _ADA_TO_FILE + r"|" + _ADA_ENDS_FILE_LINE + r")"
+            r"|\bPut\b(?=\s*\()(?!\s*(?:\(\s*To\s*=>|" + _ADA_PUT_TO_FILE + r"))|\bPrint_Info_Stdout\b",
+            re.I,
+        ),
         # explicit_casts: Ada qualified-expression syntax
         # `Type_Name'(Expr)` -- a real, lexically-unambiguous marker for
         # explicit type conversion/qualification (unlike a bare type
         # conversion `T(Expr)`, which is syntactically identical to a
         # function call and can't be told apart without semantic info).
         "explicit_casts": re.compile(
-            r"\b(?<![" + ID_CONTINUE + r"])[" + ID_START + r"][" + ID_CONTINUE + r".]*'\(", re.I
+            r"\b(?<![" + ID_CONTINUE + r"])[" + ID_START + r"][" + ID_CONTINUE + r".]{0,200}'\("
+            # #12170: a reinterpretation is a site here and of safety_bypasses (ruling 2026-12-28).
+            r"|"
+            + _ADA_OVERLAY
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            + r"|\bUTF_Encoding\.(?:\w{1,30}\.)?(?:Encode|Decode|Convert)[ \t]*\(",
+            re.I,
         ),
         # panics_and_aborts (Error Exits): `raise` (exception propagation) and
         # `abort` (forceful task termination -- the schema's own
         # baseline definition lists "abort()" as a canonical example).
-        "panics_and_aborts": re.compile(r"\braise\b|\babort\b", re.I),
+        "panics_and_aborts": re.compile(
+            # #12170: the call forms of a raise, and the process-exit calls the contract names.
+            r"\braise\b|\babort\b|"
+            + _ada_call(r"Raise_Exception|Reraise_Occurrence|Abort_Task|OS_Exit")
+            + r"|(?<!procedure )\bOS_Abort\b",
+            re.I,
+        ),
         # thread_sleeps (Sleeps & Timed Waits): the `delay` statement.
-        "thread_sleeps": re.compile(r"\bdelay\b", re.I),
-        # bitwise_ops: Interfaces' Shift_Left/Shift_Right/Rotate_Left/
-        # Rotate_Right, and `xor` (unlike bare `and`/`or`, `xor` has no
+        # #12170: and arming a timing event, a timer (ruling 2026-12-11).
+        "thread_sleeps": re.compile(r"\bdelay\b|" + _ada_call(r"Set_Handler"), re.I),
+        # bitwise_ops: Interfaces' Shift_Left/Shift_Right, the only
+        # spelling of a shift, and `xor` (unlike bare `and`/`or`, `xor` has no
         # short-circuit "and then"/"or else"-style logical variant in
         # Ada, so it's unambiguously the bitwise/boolean-parity
         # operator, not a branch-control keyword).
-        "bitwise_ops": re.compile(r"\bShift_Left\b|\bShift_Right\b|\bRotate_Left\b|\bRotate_Right\b|\bxor\b", re.I),
+        "bitwise_ops": re.compile(
+            # #12170: a rotate is a bit-manipulation library call and no site (ruling 2026-12-28). `and` / `or` / `not` are
+            # modular operators only where an operand is visibly one: a based literal or an Unsigned_N conversion.
+            r"\bShift_Left\b|\bShift_Right\b|\bShift_Right_Arithmetic\b|\bxor\b"
+            r"|\b(?:and|or|not)\b(?=\s+(?:(?:2|8|16)#[0-9A-F_]{1,40}#|(?:Interfaces\.)?Unsigned_\d{1,3}\s*\())",
+            re.I,
+        ),
         # sync_locks: protected objects/types are Ada's built-in
         # monitor/mutex primitive. Intentionally overlaps concurrency.
-        "sync_locks": re.compile(r"\bprotected\b|\bSuspension_Object\b", re.I),
+        "sync_locks": re.compile(
+            # #12170: waiting on or signalling a suspension object or a barrier, and the atomic operations and lock calls. A
+            # lock's type and an `Atomic` aspect or pragma are declarations, not sites (rulings 2026-12-26).
+            r"\bprotected\b|"
+            + _ada_call(
+                r"Suspend_Until_True|Wait_For_Release|Set_True|Set_False"
+                r"|Atomic_(?:Test_And_Set|Clear|Load|Store|Exchange|Compare_And_Exchange)"
+                r"|Atomic_(?:(?:Fetch_And_)?(?:Add|Subtract)|(?:Add|Subtract)_And_Fetch|Increment|Decrement)"
+            )
+            # `GNAT.Task_Lock` and the `GNAT.Semaphores` objects take no argument, so there is no `(`.
+            + r"|\bTask_Lock\.(?:Lock|Unlock)\b|\.Seize\b"
+            r"|(?:semaphore|mutex|(?<![a-z])(?:sem|lock))\w{0,30}\.Release\b",
+            re.I,
+        ),
         # immutability_locks (Immutability): the `constant` keyword.
         "immutability_locks": re.compile(r"\bconstant\b", re.I),
         # cleanup: Ada.Unchecked_Deallocation (the generic instantiated
@@ -659,14 +793,25 @@ DEFINITION: dict[str, Any] = {
         # Unchecked_Conversion in safety_bypasses above -- this mirrors
         # C's free()/dispose(), a normal cleanup action, not a type-
         # safety bypass.
-        "cleanup": re.compile(r"\bAda\.Unchecked_Deallocation\b|\bFinalize\b|\bAda\.Finalization\b", re.I),
+        "cleanup": re.compile(
+            # #12170: declaring Finalize releases nothing (contract C1). Closing a file, socket or directory search, giving
+            # storage back to its pool and deleting a file or directory do.
+            r"\bAda\.Unchecked_Deallocation\b|(?<!procedure )(?<!end )\bFinalize\b|\bAda\.Finalization\b|"
+            + _ada_call(
+                r"Close|Close_Socket|Close_Selector|End_Search|Deallocate|Deallocate_Subpool|Delete_File|Delete_Directory"
+                r"|Delete_Tree"
+            )
+            + r"|\bAda\.Text_IO\.Delete\b",
+            re.I,
+        ),
         # encapsulation (Private Scope): the `private` keyword (package private parts,
         # private type declarations).
         "encapsulation": re.compile(r"\bprivate\b", re.I),
         # listeners: a task entry declaration -- the endpoint waiting to
         # receive an external call, before it's actually accepted
         # (events, above).
-        "listeners": re.compile(r"\bentry\b", re.I),
+        # #12170: and attaching an interrupt handler, a signal handler (ruling 2026-12-26).
+        "listeners": re.compile(r"\bentry\b|\bpragma[ \t]+Attach_Handler\b|" + _ada_call(r"Attach_Handler"), re.I),
         # test_skip: no native language/AUnit-standard skip primitive;
         # falls back to a comment-marker convention.
         "test_skip": re.compile(r"--[ \t]*(?:SKIP|SKIPPED|DISABLED)\b", re.I),

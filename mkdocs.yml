@@ -14,8 +14,9 @@ theme:
   custom_dir: "overrides"  # author JSON-LD + gitgalaxy.io link under each page
   palette:
     scheme: "slate"
-    primary: "deep purple"
-    accent: "cyan"
+    primary: "custom"  # colours: docs/wiki/stylesheets/blog-look.css, the gitgalaxy.io blog's look
+    accent: "custom"
+  font: false  # system fonts, like the blog; nothing loaded from Google
   features:
     - "navigation.tabs"
     - "navigation.sections"
@@ -36,6 +37,9 @@ extra:
       name: "GitHub Source Code"
 
 docs_dir: "docs/wiki"
+
+hooks:
+  - "scripts/wiki_redirects.py"  # sends moved pages to gitgalaxy.io/docs/ once site/docs/redirects.yml says live
 
 markdown_extensions:
   - pymdownx.highlight:
@@ -91,6 +95,9 @@ plugins:
         'LLM-reports/CICS-Cobol_llm_report.md': 'wiki/LLM-reports/CICS-Cobol_llm_report.md'
         '04-07-terabyte-log-scanner.md': '04-07-log-scanner.md'
   - search
+
+extra_css:
+  - "stylesheets/blog-look.css"
 
 extra_javascript:
   - "javascripts/mathjax.js"
@@ -446,7 +453,7 @@ nav:
         - 'Planetary Rings': "07-10-planetary-rings.md"
         - 'Sequence Affinity': "07-11-sequence-affinity.md"
         - 'Misc Equations': "07-12-misc-equations.md"
-    - '8. Risk Exposures & Color Labeling':
+    - '8. Structural Surface Profile & Color Labeling':
         - 'Methodology': "08-01-methodology.md"
         - 'Sub-Equations': "08-02-sub-equations.md"
         - 'Transforming Regex Counts': "08-03-transforming-regex-counts.md"

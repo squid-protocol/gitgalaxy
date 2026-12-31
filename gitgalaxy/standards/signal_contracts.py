@@ -190,6 +190,14 @@ _ROWS = [
         status="declared",
         doc="docs/calls_out_rule_contract.md",
         issue=3327,
+        rulings=(
+            "2026-12-28 (#12170, PR #12413): a named infix call (Kotlin `key to value`, `0 until n`, `n downTo 0`) is a call of that name; Kotlin's bitwise operator functions written infix (`shl`, `shr`, `ushr`, `and`, `or`, `xor`) are operators, bitwise_ops' alone.",
+            "2026-12-28 (#12170, PR #12413): the C++ named casts (`static_cast`, `dynamic_cast`, `reinterpret_cast`, `const_cast`) are keywords (C2), not calls, and their target type is no callee.",
+            "2026-12-28 (#12170, PR #12413): a composite or struct literal (Go `T{..}`, Rust `Foo { .. }`) runs no callable and is not a call; a Rust tuple-struct `Point(1, 2)` stays one (C3).",
+            "2026-12-28 (#12170, PR #12413): constructor chaining is a call wherever it reaches a real constructor: Java `this(..)` / `super(..)`, C# `: this(..)` / `: base(..)`, Kotlin `: this(..)` / `: super(..)`, JavaScript and TypeScript `super(..)`, Swift `super.init`, PHP `parent::__construct`; the entry name follows #3772. This overturns #3361 (a constructor's `super(x)` is not a call).",
+            "2026-12-28 (#12170, PR #12413): Ruby `super` calls the parent's method of the same name, as Python `super().m()` does (#8161), and is a call.",
+            "2026-12-29 (#12170): COBOL INVOKE is a call of the method it names; an intrinsic FUNCTION is not recorded. CICS LINK / XCTL reach the graph through the invocation resolver (XCTL as a transfer, C4), not through this list.",
+        ),
     ),
     _c(
         "branch",
@@ -200,6 +208,10 @@ _ROWS = [
         doc="docs/branch_rule_contract.md",
         issue=2822,
         planted=True,
+        rulings=(
+            "2026-12-29 (#12170): JCL COND= decides whether a step runs and is a site, beside safety or safety_bypasses.",
+            "2026-12-29 (#12170): a loop jump (break, continue, next, last, ITERATE) chooses no path itself and is not a site; the condition that guards it is.",
+        ),
     ),
     _c(
         "short_circuit",
@@ -259,6 +271,11 @@ _ROWS = [
         doc="docs/safety_rule_contract.md",
         issue=2869,
         planted=True,
+        rulings=(
+            "2026-12-28 (#12170, PR #12413): the language's built-in runtime assertion is safety's in every language (C1): Rust `assert!` / `assert_eq!` / `assert_ne!`, Kotlin `assert(`, Swift `assert` / `precondition`; see test's ruling of the same day.",
+            "2026-12-29 (#12170): a COBOL statement's failure phrase (ON SIZE ERROR, INVALID KEY, AT END, ON OVERFLOW, ON EXCEPTION) handles that failure and is a site, beside branch; this overturns #2822's branch-only reading. The NOT forms are branch's alone.",
+            "2026-12-29 (#12170): SQL COALESCE / IFNULL / NULLIF is a fallback form and a site, beside branch, in every SQL dialect.",
+        ),
     ),
     _c(
         "safety_bypasses",
@@ -272,6 +289,9 @@ _ROWS = [
         rulings=(
             "2026-12-27 (#12170): a forced unwrap on an optional or result value (Rust unwrap() and expect(), Kotlin !!, Swift !) is safety_bypasses' alone; an explicit panic!, throw or raise is panics_and_aborts'.",
             "2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.",
+            "2026-12-28 (#12170, PR #12413): every reinterpretation, whatever its spelling, is a site here and an explicit_casts site too (`transmute`, `unsafeBitCast`, `Unsafe.As`, `ctypes.cast`, `reinterpret_cast`, a C pointer cast); Kotlin `as` counts here only when its target is a generic type or a type parameter, as Java's `(T)x`.",
+            "2026-12-29 (#12170): COBOL REDEFINES is an explicit_casts site but not a safety_bypasses site, an exception to the 2026-12-28 reinterpretation ruling: it is an ordinary record-layout clause.",
+            "2026-12-29 (#12170): reading past locks (WITH UR, SKIP LOCKED) and silencing errors (REXX MSG('OFF'), CLIST CONTROL NOMSG, LiveCode `lock errorDialogs`, make `-include`) are sites.",
         ),
     ),
     _c(
@@ -283,6 +303,10 @@ _ROWS = [
         doc="docs/high_risk_execution_rule_contract.md",
         issue=2878,
         planted=True,
+        rulings=(
+            "2026-12-29 (#12170): an abend (EXEC CICS ABEND, CALL 'CEE3ABD') ends the task or process and is a site, beside panics_and_aborts; this overturns #2485.",
+            "2026-12-29 (#12170): a shell `exit` is a site; so are a recursive tree delete (rm -rf, shutil.rmtree, os.RemoveAll) and setting a setuid or setgid bit (chmod u+s), in every language.",
+        ),
     ),
     _c(
         "io",
@@ -296,6 +320,7 @@ _ROWS = [
         rulings=(
             "2026-12-11 (#8863): closing a file, socket or connection is not io -- it moves no data; it is cleanup's hit.",
             "2026-12-27 (#12170): writing text to the console or a diagnostic stream for a developer is debug_prints' site, not io; reading standard input and reading or writing files, sockets and other outside systems stay io.",
+            "2026-12-29 (#12170): a control statement in a JCL in-stream payload is a site when the step runs the utility that owns it and the DD is one that utility reads commands from; this overturns #3002's exclusion. Here: IDCAMS REPRO / EXPORT / IMPORT, FTP GET / PUT, Db2 LOAD / UNLOAD.",
         ),
     ),
     _c(
@@ -316,6 +341,10 @@ _ROWS = [
         doc="docs/state_mutation_rule_contract.md",
         issue=2765,
         planted=True,
+        rulings=(
+            "2026-12-29 (#12170): a control statement in a JCL in-stream payload is a site when the step runs the utility that owns it and the DD is one that utility reads commands from; this overturns #3002's exclusion. Here: IDCAMS ALTER.",
+            "2026-12-29 (#12170): SQL SELECT INTO, DELETE and TRUNCATE write state and are sites, as INSERT and UPDATE are.",
+        ),
     ),
     _c(
         "dead_code",
@@ -345,6 +374,13 @@ _ROWS = [
         doc="docs/test_rule_contract.md",
         issue=2852,
         planted=True,
+        rulings=(
+            "2026-12-28 (#12170, PR #12413): creating, programming or verifying a test double (Mockito `mock` / `verify`, `new Mock<`, MockK `mockk`, RSpec `allow(..).to receive`) is a site; this records what the language sections already count (mocks are not test_skip, 2026-12-26).",
+            "2026-12-28 (#12170, PR #12413): an expected-failure marker whose test still runs (`pytest.mark.xfail`, `XCTExpectFailure`, `withKnownIssue`, `.failing`) is test, not test_skip; `xfail(run=False)` does not run and is test_skip.",
+            "2026-12-28 (#12170, PR #12413): the language's built-in runtime assertion is safety's under C1 in every language: Rust `assert!` / `assert_eq!` / `assert_ne!`, Kotlin `assert(`, Swift `assert` / `precondition`, as C, Python and Lua already are. This overturns #11123 (`assert!` and Kotlin `assert(` are test's). A framework's assertion (`XCTAssert*`, kotlin.test `assertEquals`, JUnit `assert*`) stays test.",
+            "2026-12-28 (#12170, PR #12413): runner controls (`t.Parallel`, `t.Helper`, `t.Log`, `jest.setTimeout`, `jest.useFakeTimers`, `@Timeout`, `@Tag`) are not sites; the test-context calls that declare, fail or clean up are: Go `t.Run` (case), `t.Error` / `t.Errorf` / `t.Fail` / `t.FailNow` / `t.Fatal` (failure; `t.Fatal` is also panics_and_aborts'), `t.Cleanup` / `addCleanup` (fixture), Minitest `flunk` and kotlin.test `fail`.",
+            "2026-12-28 (#12170, PR #12413): a call of an assertion helper the file itself declares is the file's own helper and not a site, in every language (as Java and Kotlin, #11121); an inherited helper still counts.",
+        ),
     ),
     # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
     _c(
@@ -366,6 +402,7 @@ _ROWS = [
                 "2026-12-26 (#12170): a plain channel send or receive (Go ch <- x, <-ch; Rust recv()) is not a site: it passes data "
                 "between tasks that already run. Go select is one."
             ),
+            "2026-12-29 (#12170): EXEC CICS ENQ and DEQ are sync_locks' alone, not concurrency sites: they serialize on a resource and start, await or hand off no work.",
         ),
     ),
     _c(
@@ -422,6 +459,10 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-28 (#12170, PR #12413): a collection aggregate (`.average()`, LINQ `Average` / `Sum`) is a site here, not a scientific one.",
+            "2026-12-29 (#12170): sorting is not a site in any language.",
+        ),
     ),
     _c(
         "scientific",
@@ -431,6 +472,14 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-28 (#12170, PR #12413): a machine primitive type name (Rust `f32` / `f64`, Swift `Double` / `Float`, C `_Float16`, `complex`, a bare `I`) is not a site; a library numeric, matrix or array type is (the contract's typed form).",
+            "2026-12-28 (#12170, PR #12413): judged by function, not by import: power, root, exponential, logarithm, trigonometric, hyperbolic and special functions are sites in every language, Python's builtin `pow` included; the utilities `abs`, `round`, `min`, `max`, `floor`, `ceil` and `trunc` are sites in no language.",
+            "2026-12-28 (#12170, PR #12413): a collection aggregate (`.average()`, LINQ `Average` / `Sum`, `reduce`) is comprehensions'; a library statistics call (`statistics.mean`, `np.mean`) stays a site.",
+            "2026-12-28 (#12170, PR #12413): libraries counted besides the standard library: up to two dominant ones per job the contract names (elementary math, linear algebra and arrays, plotting, GPU), in the form of telemetry's 2026-12-27 ruling; Python's plotting library is matplotlib.",
+            "2026-12-28 (#12170, PR #12413): a linear-algebra call vectorized_math also names (`np.dot`, `matmul`, `einsum`) is a site of each.",
+            "2026-12-28 (#12170, PR #12413): integer bit-manipulation library calls (popcount, rotate, leading or trailing zeros: Go `bits.*`, C++ `std::popcount`, Rust `count_ones`, Java `Integer.bitCount`) are neither scientific nor bitwise_ops.",
+        ),
     ),
     _c(
         "reflection_metaprogramming",
@@ -508,17 +557,21 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-29 (#12170): a type name, import or annotation alone (http.ResponseWriter, HttpServletResponse) is not a site; the hook or render call is.",
+        ),
     ),
     _c(
         "events",
         "subsystems",
         "site",
-        "A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction, a signal connect -- in call form",
+        "A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction -- in call form",
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
         rulings=(
             "2026-12-27 (#12170): Ruby ActiveSupport::Notifications.instrument is an events site (in-process publish/subscribe), not telemetry.",
+            "2026-12-29 (#12170): hooking up a handler (C# `button.Click += OnClick`, Qt connect, g_signal_connect, `.on(..)`, addObserver) is listeners' alone; events keeps the publish or raise and the channel or client construction.",
         ),
     ),
     _c(
@@ -549,6 +602,7 @@ _ROWS = [
         issue=2897,
         rulings=(
             "2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.",
+            "2026-12-29 (#12170): a null-pointer constant or a null test (NULL, nullptr, IntPtr.Zero, ptr::null()) is not a site.",
         ),
     ),
     _c(
@@ -562,6 +616,7 @@ _ROWS = [
         rulings=(
             "2026-12-27 (#12170): in garbage-collected languages only a buffer or capacity-sized request counts (new byte[n], make([]T, n), Vec::with_capacity, ByteBuffer.allocate); constructing an ordinary object (new Foo() in Java or C#, a Python class call) is not a site. malloc-family calls and C++ new always count.",
             "2026-12-27 (#12170): raw object allocation without a size is not a site (Python object.__new__, Ruby Class#allocate, PHP newInstanceWithoutConstructor, Go reflect.New, Python array.array built from values), by the garbage-collected-language ruling above. C++ std::make_unique and std::make_shared are sites: C++ is not garbage-collected and they wrap new.",
+            "2026-12-29 (#12170): releasing storage (COBOL FREE, EXEC CICS FREEMAIN) is cleanup's alone: this family counts requests.",
         ),
     ),
     _c(
@@ -612,6 +667,12 @@ _ROWS = [
         issue=2897,
         rulings=(
             '2026-12-27 (#12170): converting text to a number through a parse or conversion call (int("3"), parseInt, strconv.Atoi, Integer.parseInt) is a site, as int(x) on a float is; serialization_parsing stays limited to structured interchange formats.',
+            "2026-12-28 (#12170, PR #12413): every reinterpretation is a site of both explicit_casts and safety_bypasses, whatever its spelling: `reinterpret_cast`, a C pointer cast `(char*)obj`, Rust `transmute`, Swift `unsafeBitCast`, C# `Unsafe.As`, Python `ctypes.cast`.",
+            "2026-12-28 (#12170, PR #12413): a forced cast (Swift `as!`) is a site of both families; Kotlin `as` is always an explicit_casts site and a safety_bypasses site only when its target is a generic type or a type parameter, as Java's `(T)x` (#12190).",
+            "2026-12-28 (#12170, PR #12413): a type test (`is`, `instanceof`, `isinstance`, a type switch), with or without a pattern binding, converts nothing and is not a site.",
+            "2026-12-28 (#12170, PR #12413): Owner Q1 (2026-12-02), recorded here: a conversion call is an explicit cast. Value-to-text (`toString()`, `to_string()`, `to_s`, `ToString()`, `strconv.Itoa`), collection conversion (`toList()`, `ToList()`, `Array(xs)`, `list(x)`, `toTypedArray()`) and text to a boolean, enum or date (`Boolean.parseBoolean`, `Enum.Parse`, `LocalDate.parse`) are sites in every language; a date parse is also a time_date_logic site.",
+            "2026-12-28 (#12170, PR #12413): `String(format:)` and other formatting calls are not casts.",
+            "2026-12-29 (#12170): turning text into bytes or bytes into text (str.encode / decode, getBytes, TextEncoder, []byte(s)) is a site.",
         ),
     ),
     _c(
@@ -629,6 +690,7 @@ _ROWS = [
                 "ruling on checks stands)."
             ),
             "2026-12-27 (#12170): a forced unwrap on an optional or result value (Rust unwrap() and expect(), Kotlin !!, Swift !) is safety_bypasses' site, not panics_and_aborts'; an explicit panic!, throw, raise, unreachable! or fatal-error call stays a panics_and_aborts site.",
+            "2026-12-29 (#12170): a script's or batch program's plain exit statement (shell `exit`, REXX / CLIST EXIT, PL/I STOP) ends it as STOP RUN does: high_risk_execution's, not a panic. A process-exit call (sys.exit, System.exit) stays a site, as the contract names it.",
         ),
     ),
     _c(
@@ -659,6 +721,12 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-28 (#12170, PR #12413): a compound bitwise or shift assignment (`&=`, `|=`, `^=`, `<<=`, `>>=`, `>>>=`) is a site, and a state_mutation site too.",
+            "2026-12-28 (#12170, PR #12413): a bit-manipulation library call (popcount, rotate, leading zeros) is no site: the contract is operator position only, and the call is not scientific either.",
+            "2026-12-28 (#12170, PR #12413): Rust `!x` is a complement site only where an operand is visibly an integer (a literal, a cast or a typed constant); on a bool it is logical not.",
+            "2026-12-28 (#12170, PR #12413): a site needs integer or flag operands: set, dict or array union and intersection (Python `s1 | s2`, Ruby `a & b` on arrays), stream `<<` / `>>`, Ruby `list << x`, type unions and closure pipes are not sites. Where text cannot tell an integer operation from an overload, the counted overload is a known false hit, not a rule target; C++ `a | b` and `a & b` between names count.",
+        ),
     ),
     _c(
         "sync_locks",
@@ -668,6 +736,7 @@ _ROWS = [
         status="declared",
         doc="docs/resource_family_contracts.md",
         issue=8862,
+        rulings=("2026-12-29 (#12170): EXEC CICS ENQ and DEQ are sites of this family alone, not of concurrency.",),
     ),
     _c(
         "immutability_locks",
@@ -687,7 +756,10 @@ _ROWS = [
         doc="docs/cleanup_rule_contract.md",
         issue=2888,
         planted=True,
-        rulings=("2026-12-11 (#8863): closing a file, socket or connection is cleanup, never io.",),
+        rulings=(
+            "2026-12-11 (#8863): closing a file, socket or connection is cleanup, never io.",
+            "2026-12-29 (#12170): a control statement in a JCL in-stream payload is a site when the step runs the utility that owns it and the DD is one that utility reads commands from; this overturns #3002's exclusion. Here: IDCAMS DELETE, IEHPROGM SCRATCH / UNCATLG, TSO DELETE / FREE.",
+        ),
     ),
     _c(
         "encapsulation",
@@ -713,6 +785,8 @@ _ROWS = [
             ),
             "2026-12-26 (#12170): installing a shutdown or crash hook (addShutdownHook, panic::set_hook) is a site, like a signal handler.",
             "2026-12-26 (#12170): assigning a handler property (el.onclick = fn) is a site, as C#'s += is; assigning null is not.",
+            "2026-12-29 (#12170): CICS HANDLE ABEND / HANDLE CONDITION and LE CEEHDLR install a failure handler: safety's, not listeners'.",
+            "2026-12-29 (#12170): hooking up a handler is a site here and not an events site, in every language (C# `+=`, Qt connect, g_signal_connect, `.on(..)`).",
         ),
     ),
     _c(
@@ -749,6 +823,7 @@ _ROWS = [
         rulings=(
             "2026-12-27 (#12170): libraries counted besides the standard library: Python PyYAML; JavaScript js-yaml and PapaParse; Java Jackson and Gson; Kotlin kotlinx.serialization and Jackson; Go gopkg.in/yaml and google.golang.org/protobuf; Rust serde_json and prost; C# Newtonsoft.Json; C++ nlohmann/json and protobuf; C cJSON and libxml2; Ruby Nokogiri; PHP symfony/yaml; Swift Yams. Platform APIs (Foundation coders, System.Text.Json, System.Xml, javax.xml, Java object streams) are standard library.",
             "2026-12-27 (#12170): Java and Kotlin Transformer.transform is not a site: the same call runs XSLT and no pattern can tell the two apart. Known gap, kept as a strict xfail.",
+            "2026-12-29 (#12170): COBOL STRING and UNSTRING are not sites: they join and split plain text and name no interchange format; STRING and UNSTRING stay state_mutation sites.",
         ),
     ),
     _c(
@@ -770,6 +845,10 @@ _ROWS = [
         issue=2897,
         rulings=(
             "2026-12-27 (#12170): parsing a date or time string into a calendar value (strptime, DateTime.Parse, time.Parse, LocalDate.parse) is a site: it instantiates a calendar value.",
+            "2026-12-28 (#12170, PR #12413): Owner Q5 (2026-12-02), extended to every language: reading a calendar field or epoch value of an existing date (`getFullYear`, `.Year`, `t.Unix()`, `toEpochMilli`, `.timestamp()`) is not a site; converting a duration's units (`toMillis`, `inWholeMilliseconds`) is.",
+            "2026-12-28 (#12170, PR #12413): timers (`setTimeout`, `time.NewTicker`, `Timer.scheduledTimer`) are thread_sleeps' (2026-12-11), not time_date_logic.",
+            "2026-12-28 (#12170, PR #12413): a benchmark or elapsed-time helper (`measureTimeMillis`, `Stopwatch.StartNew`, `timeit`, `Benchmark.measure`, XCTest `measure {}`) is a clock read; recording into a telemetry timer stays telemetry's.",
+            "2026-12-28 (#12170, PR #12413): libraries counted besides the standard library, at most two per language: Python dateutil and pytz; JavaScript date-fns and moment; Kotlin kotlinx-datetime; Rust chrono and time; C# NodaTime; C++ Howard Hinnant's date and Boost.Date_Time; Ruby ActiveSupport; PHP Carbon; Go, C and Swift the standard library only.",
         ),
     ),
     _c(
@@ -780,6 +859,10 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-29 (#12170): a COBOL CALL of a local program and ordinary EXEC SQL / EXEC DLI are not sites; a CALL of an MQ, socket or HTTP service, SQL CONNECT and a stored-procedure CALL are.",
+            '2026-12-29 (#12170): a TCP socket opened and a foreign-function declaration ([DllImport], extern "C", JNI native, ctypes.CDLL) are sites; a plain HTTP client call (Net::HTTP, URLSession, curl_exec) is io\'s.',
+        ),
     ),
     _c(
         "system_config_mutation",
@@ -881,6 +964,7 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=("2026-12-29 (#12170): each site counts once; the former extra 50 a hit is gone.",),
     ),
     _c(
         "exfiltration_camouflage",
@@ -972,6 +1056,7 @@ HELPER_KEYS: dict[str, str] = {
     "_anonymous_literals": "{pattern, reject_before} -- the unnamed callables of the language (go `func(a int) {`, javascript arrows and anonymous `function`s, java lambdas), the LAST matched group = the parameter-list body; detector.py lists each match no unit owns as `anonymous_literals` ({start_idx, args}) beside `functions`, so their declared parameters count toward the args family without a synthetic unit (#9890); `reject_before` (regex or None) drops a match whose preceding text it matches (java `case X ->`), `angle` true nests `<>` when counting",
     "_visibility_export": "per-function export-statement form, for the api orphan census (#2727/#2729)",
     "_visibility_export_list": "capture group(s) = a region holding MANY exported names, same census (#2823)",
+    "_visibility_export_all": "a match means the file exports every function, so each is is_public (erlang -compile(export_all), #11125)",
     "_args_arrow_count_groups": "args strategy: arrow-function parameter groups",
     "_transfers_out": "regex whose one group names the target of an unconditional transfer of control (COBOL GO TO) -- recorded per function as transfers_to beside calls_out_to, never in it (calls_out contract C4, #3362)",
     "_calls_out_ignore": "frozenset of callee names UNIONed with the detector's global calls_out ignore set; a language declared `identifier_case: insensitive` authors them lowercase and compares casefolded (keywords filtered in any spelling), every other language compares exactly (#3359) -- Epic #3264 Phase 3 (#3282)",

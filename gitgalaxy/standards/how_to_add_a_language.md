@@ -87,7 +87,7 @@ justification comment — the audit's check 3 catches a mismatch either way.
 | Construct | Owner(s) | Ruling |
 |---|---|---|
 | `CLOSE` (cursor/file/handle) | `cleanup` only | #2841 C2 — releasing a resource is cleanup's, never io's |
-| `DELETE FROM` / record delete | `cleanup` only | #2843/#2888 — removal below the store; NOT `state_mutation` |
+| `DELETE FROM` / record delete | `cleanup`; in SQL also `state_mutation` | #2843/#2888 — removal below the store; the `state_mutation` dual is SQL's by ruling 2026-12-29 (#12170), with `TRUNCATE` and `SELECT INTO` |
 | `TRUNCATE`, `DROP DATABASE\|TABLESPACE\|STOGROUP` | `high_risk_execution` | whole-store destruction family (#2878) |
 | `DROP TABLE\|VIEW\|INDEX\|...` | `safety_bypasses` **and** `cleanup` | deliberate dual (sqlite's shape) |
 | `CREATE TRIGGER` | `func_start` **and** `events` | deliberate dual |
@@ -122,11 +122,11 @@ needs a validated deviation-ledger entry there (`tools/na_check.py --ci` says wh
 **Prompt:**
 You are an expert compiler engineer and static analysis specialist. Please generate a GitGalaxy REGISTRY regex dictionary for **[TARGET LANGUAGE]** using the strict rules defined below. 
 
-This dictionary defines the **Structural Signatures** used by an AST-free parsing engine to create a system of consistent 1:1 cross-language comparisons. The engine calculates risk exposures across implicit and explicit language behaviors. The engine uses `re.M` (Multiline) to scan 50,000+ line enterprise files at extreme velocity.
+This dictionary defines the **Structural Signatures** used by an AST-free parsing engine to create a system of consistent 1:1 cross-language comparisons. The engine calculates structural surface vectors across implicit and explicit language behaviors. The engine uses `re.M` (Multiline) to scan 50,000+ line enterprise files at extreme velocity.
 
 ### 🚨 CRITICAL ENGINE RULES
 1. **Semantic Intent Over Keyword Matching (Implicit vs. Explicit):** Do not just hunt for explicit keywords; capture the practical reality of the language. If defining `api` (Public Surface Area), determine if the language is implicitly public (e.g., Python, Fortran). If so, the regex must capture standard function/subroutine definitions, not just the rare use of an explicit public or export tag.
-2. **Idiomatic Paradigm Alignment:** Do not penalize a language for operating within its standard paradigm. Example: Standard C-style pointer casting is standard operating procedure, not a structural fracture. It must be routed to `explicit_casts` (Resource Management), NOT placed in `safety_bypasses` where it will artificially trigger risk alerts.
+2. **Idiomatic Paradigm Alignment:** Do not penalize a language for operating within its standard paradigm. Example: Standard C-style pointer casting is standard operating procedure, not a structural fracture. It must be routed to `explicit_casts` (Resource Management). A cast that *reinterprets* memory (`(char*)obj` between unrelated types, `reinterpret_cast`, `transmute`) is also a `safety_bypasses` site (owner rulings 2026-12-27 and 2026-12-28, #12170): every reinterpretation is a site of both, whatever its spelling.
 3. **Annotation & Execution Isolation:** When assessing Technical Debt or High-Risk Execution, isolate human commentary from execution flow. Example: `TODO` and `FIXME` are planned debt. They must NEVER be placed in execution-blocking keys like `high_risk_execution`, otherwise a file with high developer documentation will be falsely penalized as a volatile execution risk.
 4. **Strict Feature Parity (Use `None`):** If a structural dimension does not exist natively in the target language (e.g., pointers in JavaScript, decorators in C), you MUST explicitly set its key to `None`. Do not force a fit.
 5. **Absolute ReDoS Immunity (No Catastrophic Backtracking):** Bound all wildcards. Never use `.*` inside brackets. Always use negation (e.g., `<[^>]*>`). In `re.M` mode, `\s` matches newlines (`\n`). 
@@ -296,7 +296,7 @@ Generate a valid Python dictionary matching this exact structure.
         "spec_exposure": re.compile(r""), 
         # ssr_boundaries: A server-side rendering boundary -- a framework's data-loading or render-mode hook, a server/client directive, or a template-render call -- in the framework's own form. Includes: getServerSideProps, getStaticProps, "use server", render_template(. EXCLUDES the words `request` or `template` as ordinary identifiers or in prose, and a type named Request; a language with no rendering framework records None. Declared contract (batch #2897): docs/domain_sensor_contracts.md.
         "ssr_boundaries": re.compile(r""), 
-        # events: A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction, a signal connect -- in call form. Includes: emit(, dispatchEvent(, EventEmitter, Kafka/AMQP clients, signal/slot connect. EXCLUDES a bare verb (`emit`, `signal`) in a string or as an ordinary function name, and the receiving side (listeners'). Declared contract (batch #2897): docs/domain_sensor_contracts.md.
+        # events: A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction -- in call form. Includes: emit(, dispatchEvent(, EventEmitter, Kafka/AMQP clients. EXCLUDES a bare verb (`emit`, `signal`) in a string or as an ordinary function name, and the receiving side (listeners'). Declared contract (batch #2897): docs/domain_sensor_contracts.md.
         "events": re.compile(r""), 
         # dependency_injection: An inversion-of-control marker -- an injection annotation, a provider or module registration, a container or factory declaration -- attached to the declaration it wires. Includes: @Autowired, @Inject, @Bean, @Configuration, ApplicationContext. EXCLUDES a plain import and a macro-prerequisite directive (`AC_REQUIRE` is macros' territory); a language with no IoC convention records None. Declared contract (batch #2897): docs/domain_sensor_contracts.md.
         "dependency_injection": re.compile(r""), 

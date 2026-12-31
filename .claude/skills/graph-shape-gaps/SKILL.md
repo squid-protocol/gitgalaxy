@@ -120,6 +120,8 @@ fix leaves the mechanism tested in the forms real code uses most.
 
 **Writing a case** (run `tests/tools/test_graph_shapes.py` after editing; the grid script does not check all of these):
 
+- Before working an unticked checklist line, read the named cases' `status` in the catalog: a line can be unticked while
+  its cases are already `supported` (#12546).
 - `shape` must be a key the miner reports for that case's own files; an identifier passed as an argument adds
   `+name-argument`, so use literals when the shape does not name it (#10499, #10559, #10833).
 - A new catalog needs a string, comment and name decoy for each edge kind (#10870).
@@ -132,8 +134,8 @@ fix leaves the mechanism tested in the forms real code uses most.
   property (`const api = {`, `exports.math = {`), `export default {`, and literals nested in them. In a call argument or
   returned literal it is not, so a "draws nothing" case passes vacuously: add a positive control (#12250, #12263).
 - SQL call labels drop the schema (`CALL S1.P2` is labelled `b.sql:P2`) (#10790).
-- On a loaded box, narrow `test_shape` with `-k "not test_shape or <CODE>"`: the all-language run can pass 20 minutes
-  (#10839).
+- On a loaded box, narrow `test_shapes` (one test per 20 cases) with `-k "not test_shapes or <lang>-"`: the all-language
+  run can pass 20 minutes (#10839).
 
 **Adding or changing an extractor** (`tests/tools/graph_shape_miner.py`):
 
@@ -156,8 +158,9 @@ fix leaves the mechanism tested in the forms real code uses most.
 - A fixture under a directory named `freetype/` or `vendor/` is vendored and never scanned: the edge never appears
   (#11793, #12015).
 - `graph_shapes.py <lang>` does not check a catalog case's `shape`; run `test_graph_shapes.py` after adding one, with
-  `-k "CALL-JS or CALL-TS or IMP-JS or IMP-TS"` rather than `-k "JS or TS"` (matches far more, over 10 min) (#11889,
-  #11917).
+  `-k "every_entry_shape or CALL-JS or CALL-TS or IMP-JS or IMP-TS"` rather than `-k "JS or TS"` (#11889, #11917).
+  Keep `every_entry_shape` in any `-k` filter: without it the test that checks each `shape` is skipped, and CI is the
+  first to run it (#12338, #12343, #12371, #12428, #12549). Alone it takes 3 s.
 - A receiver-typing fixture puts the namesake distractor in a file sorting before the right one (`motor.rs` before
   `pump.rs`), or a wrong name-only link passes (#11940).
 - A Zig call through an import const links only when the const is named like its file (CALL-ZIG-048): name fixtures so
@@ -174,6 +177,26 @@ fix leaves the mechanism tested in the forms real code uses most.
   first on `PYTHONPATH` (#11886, #12086).
 - `pr_gates.py` overwrites `PYTHONPATH`, so that `--target` pack has no effect there: use a scratch venv whose `.pth`
   puts the pinned pack first (#12015).
+
+- `fcall_data` stores only the callee name and step: to read a call site, grep the callee within the caller's
+  `start_line` .. `start_line + loc` (#11331).
+- Run a scratch control before cataloging a `decoy = "name"`: a Python false edge on a stdlib method name drew with no
+  repo import in the file (#11336).
+- Objective-C: a detector-side qualifier mark does nothing until the resolver's objc branch (which sets
+  `qualifier=None`) handles it. `tests/tools/explain_call.py` shows the `<var>` call going external (#11341).
+- A Swift `_calls_out_rewrite` header blank must also cover a signature continued over lines (`) -> T {`) and a loop
+  label (`Outer: for x in y {`): diff the golden `calls_out_to` added and removed callees before a bless (#11530).
+- A Rust `use` capture that admits a bare `#` draws an edge from `quote!` interpolation (`use #path::Item;`); it shows
+  as `imports_unknown` golden drift in `bevy_ecs_macros.rs` (#11832).
+- A file-scope macro invocation with no semicolon and one identifier argument is not a `call_expression` to the miner:
+  give the fixture a second argument or a literal (#11930).
+- `call_graph_resolution.py javascript|typescript` needs `typescript@6.0.2`: `npm --prefix <scratch> install` it and set
+  `NODE_PATH` (#12080).
+- A TypeScript `class_body_spans` entry starts at the class name, not at `class`: prefix `class ` before passing the
+  slice to `file_field_types`. The resolver's typed step drops a TypeScript class the caller does not import; a type
+  reached through another file's field needs `typed_scope` set (#12297).
+- A Swift receiver typed only for its class name (`Engine.make()`) must not go into the instance-typed receiver map,
+  which refuses static methods: substitute the qualifier instead (#12506).
 
 ## Filing
 

@@ -6,10 +6,10 @@ name: DOOM-rosetta
 # ports. Clones are fetched shallow at the manifest SHA at run time (never committed, never cached: a PR-scoped cache
 # is invisible to every other PR, and the repo's Actions cache is already at its 10 GB cap). Each shard writes its wall
 # time to the job summary: the PR wall time is the slowest shard.
-# Slice 4 (#5630): the `callgraph` job scans the baseline's licensed C/C++ ports and fails on a call-graph
-# recall/precision drop against tests/tools/doom_speedrun/callgraph_baseline.json. It runs nightly, and on a ready PR
-# only when the PR changes the call-graph engine, its oracles or the baseline (#6266: as a nightly-only check it went
-# red three nights running on changes that had merged green).
+# Call graph: the golden holds a hash of each file's call edges, so an edge gained or lost is drift here. The engine
+# was validated against libclang on these ports (#5630); that oracle and the cross-port consensus are run by hand
+# (tests/tools/doom_speedrun/callgraph_oracle.py --clang), not here. The golden's summary keeps each port's tree-sitter
+# recall and precision, so a re-bless shows whether the edges got better or worse.
 
 on:
   pull_request:
@@ -25,6 +25,7 @@ on:
       - "tests/doom_rosetta/**"
       - "tests/golden_doom_rosetta/**"
       - "tests/tools/doom_rosetta_check.py"
+      - "tests/golden_movement.py"
       - "tests/tools/crucible_shard_plan.py"  # #5919: the plan job's shard count and timeout
       - "tests/tools/ci_shard_plan.py"
       # only the modules the check imports (test_workflow_paths_cover_the_check_imports keeps this list whole); the
@@ -38,12 +39,9 @@ on:
       - "tests/tools/clang_callgraph.py"
       - "ci/requirements/treesitter.*"  # #8481: the tree-sitter pack is the oracle's grammar
       - "ci/requirements/solver.*"  # #8481: pins the same pack
-      - "tests/tools/doom_speedrun/callgraph_baseline.json"  # the callgraph job's PR scope (below)
       - "gitgalaxy/galaxyscope.py"
       - ".github/workflows/doom-rosetta.yml"
       - "!**/*.md"  # no scan reads a Markdown file of this repo
-  schedule:
-    - cron: "37 6 * * *"  # nightly (#5630)
   workflow_dispatch:
 
 permissions:
@@ -55,7 +53,7 @@ concurrency:
 
 jobs:
   plan:
-    if: ${{ github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}  # #5104; the nightly runs `callgraph` only: draft PRs skip heavy CI
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}  # #5104: draft PRs skip heavy CI
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -78,7 +76,7 @@ jobs:
 
   shard:
     needs: plan
-    if: ${{ github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}  # #5104; the nightly runs `callgraph` only: draft PRs skip heavy CI
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}  # #5104: draft PRs skip heavy CI
     name: shard ${{ matrix.shard }} (${{ matrix.loc }} LOC)
     runs-on: ubuntu-24.04  # ctags is the oracle: its version must not move with the image (#8158)
     timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout) }}  # #5919: the slowest planned shard x 1.5, not hand-set
@@ -130,9 +128,21 @@ jobs:
           ctags --version | head -1
 
       - name: Scan the shard and diff against the golden
+        env:
+          GOLDEN_MOVEMENT_DIR: ${{ runner.temp }}/movement
         run: |
           cd gitgalaxy
           python -m pytest -m doom_rosetta tests/doom_rosetta -q -p no:cacheprovider
+
+      # #9119: a PR labelled `golden:owed` commits no snapshots; the group's bless is compared with this record
+      - name: Keep what moved
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-movement-doom-${{ matrix.shard }}
+          path: ${{ runner.temp }}/movement
+          if-no-files-found: ignore
+          overwrite: true
 
       - name: Report shard wall time
         if: always()
@@ -142,74 +152,3 @@ jobs:
         env:
           MATRIX_SHARD: ${{ matrix.shard }}
           MATRIX_LOC: ${{ matrix.loc }}
-
-  # #5630 slice 4: C/C++ call-graph accuracy (tests/tools/doom_speedrun/callgraph_oracle.py) on the baseline's licensed
-  # ports. Not a PR check (a scan of 20 ports): nightly and on demand. Exit 1 = recall/precision fell past tolerance, a
-  # baseline port is missing, consensus engine-misses / false edges grew, or the libclang reference (--clang) lost recall /
-  # precision or gained disagreements in clean files; regenerate the baseline only with an
-  # explained engine change (README, "C/C++ call-graph oracle").
-  callgraph:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}  # #5104: drafts skip
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
-      DOOM_SPEEDRUN_WORK: ${{ github.workspace }}/../doom-work
-    steps:
-      - name: Checkout GitGalaxy
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: gitgalaxy
-          persist-credentials: false
-
-      # A PR runs the job only when it changes what the call graph is built or scored with; any other PR ends here.
-      - name: Scope
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          if [ -z "$PR" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          files=$(CI_RETRY_CAPTURE=1 gitgalaxy/tests/tools/ci_retry.sh 4 10 -- gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate -q '.[].filename')
-          hits=$(printf '%s\n' "$files" | grep -E '^(gitgalaxy/core/(detector|call_resolver)\.py|gitgalaxy/galaxyscope\.py|gitgalaxy/standards/language_standards/(_shared_patterns\.py|languages/(c|cpp)\.py)|tests/tools/doom_speedrun/(callgraph_oracle|doom_speedrun)\.py|tests/tools/doom_speedrun/callgraph_baseline\.json|tests/tools/clang_callgraph\.py|ci/requirements/(treesitter|solver)\.(txt|in)|\.github/workflows/doom-rosetta\.yml)$' || true)
-          if [ -n "$hits" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; echo "call-graph inputs changed:"; echo "$hits"
-          else echo "run=false" >> "$GITHUB_OUTPUT"; echo "no call-graph input changed: skipped"; fi
-
-      - name: Setup Python
-        if: steps.scope.outputs.run == 'true'
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-          cache: "pip"
-          cache-dependency-path: |
-            gitgalaxy/pyproject.toml
-            gitgalaxy/ci/requirements/*.txt
-
-      - name: Install GitGalaxy
-        if: steps.scope.outputs.run == 'true'
-        run: |
-          cd gitgalaxy
-          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/yaml.txt
-          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
-          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
-          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/callgraph.txt  # libclang, for --clang below
-
-      - name: Fetch and scan the baseline's ports
-        if: steps.scope.outputs.run == 'true'
-        run: |
-          cd gitgalaxy
-          ports=$(python -c "import json; print(','.join(sorted(json.load(open('tests/tools/doom_speedrun/callgraph_baseline.json'))['ports'])))")
-          python tests/tools/doom_speedrun/doom_speedrun.py fetch --only "$ports"
-          python tests/tools/doom_speedrun/doom_speedrun.py scan --only "$ports"
-
-      - name: Score call-graph accuracy against the baseline
-        if: steps.scope.outputs.run == 'true'
-        run: |
-          cd gitgalaxy
-          python tests/tools/doom_speedrun/callgraph_oracle.py --only all --clang \
-            --baseline tests/tools/doom_speedrun/callgraph_baseline.json --fail-on-regression
-
-      - name: Publish the report
-        if: always() && steps.scope.outputs.run == 'true'
-        run: cat "$DOOM_SPEEDRUN_WORK"/results/*/callgraph.md >> "$GITHUB_STEP_SUMMARY" || true

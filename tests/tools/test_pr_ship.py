@@ -47,6 +47,23 @@ def test_push_is_never_forced_and_goes_to_the_prs_own_branch():
     assert not any("push" in c for c in calls)
 
 
+def test_an_engine_change_without_a_local_pass_is_not_pushed():
+    calls = []
+    with pytest.raises(ship.Refused, match="no local pass"):
+        ship.push(_pr(), _git(calls), lambda _run: "no local pass for: doom-1")
+    assert not any("push" in c for c in calls)
+    assert (
+        ship.push(_pr(sha=SHA), _git(calls), lambda _run: "no local pass") == SHA
+    )  # nothing to push: nothing to check
+
+
+def test_a_pr_approved_for_merge_is_not_pushed_under_its_label():
+    calls = []
+    with pytest.raises(ship.Refused, match="shepherd:merge"):
+        ship.push(_pr(labels=["shepherd:merge"]), _git(calls))
+    assert not any("push" in c for c in calls)
+
+
 @pytest.mark.parametrize(
     ("pr", "git"),
     [
@@ -146,3 +163,18 @@ def test_a_failed_read_is_tried_again_and_is_never_a_failed_check(monkeypatch):
         raise SystemExit("gh api failed: check your internet connection")
 
     assert ship.main(["7", "--watch-only"], down, _git([])) == 5
+
+
+def _checks(failed=(), pending=(), passed=("det",)):
+    return {"failed": list(failed), "pending": list(pending), "passed": list(passed), "neutral": []}
+
+
+def test_an_owed_prs_golden_checks_are_red_on_purpose_and_no_other_is():
+    # as pr_check names a red check: with its conclusion (#12643)
+    golden = ["crucible-audit (full-precision) (failure)", "shard 2 (1675695 LOC) (failure)"]
+    code, text = ship.verdict(_checks(golden, ["ci-gate"]), owed=True)
+    assert code == 0 and "2 golden check(s) wait" in text
+    assert ship.verdict(_checks(golden, ["ci-gate"]))[0] == 1
+    assert ship.verdict(_checks([*golden, "full-suite (failure)"]), owed=True)[0] == 1
+    assert ship.verdict(_checks(["crucible-audit (full-precision) (timed_out)"]), owed=True)[0] == 1
+    assert ship.verdict(_checks(golden, ["full-suite"]), owed=True)[0] is None

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What GitGalaxy does | GitGalaxy docs</title>
+<meta name="description" content="GitGalaxy reads a code repository and reports what is in it, how the parts connect, and where to look first.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="What GitGalaxy does | GitGalaxy docs">
+<meta property="og:description" content="GitGalaxy reads a code repository and reports what is in it, how the parts connect, and where to look first.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<h1>What GitGalaxy does</h1>
+<p>Point GitGalaxy at a repository and it finds the functions, the calls between them and the imports between files. It writes the result as reports you can read, query or give to an AI assistant. It does not build or run the code, so it also works on old, incomplete or broken code.</p>
+<h2 id="try-it">Try it</h2>
+<p>GitGalaxy needs Python 3.11 or newer. It is free for noncommercial use; companies need a commercial license.</p>
+<pre><code class="language-bash">pip install gitgalaxy
+gitgalaxy scan path/to/repository
+</code></pre>
+<p><a href="/docs/use-gitgalaxy/first-scan/">Your first scan</a> explains what happens next.</p>
+<h2 id="how-it-looks-at-code">How it looks at code</h2>
+<p>The scan sorts the words of each language into <a href="/docs/how-it-works/keyword-families/">keyword families</a>, such as words that make decisions, words that change data and words that handle errors. Counting them shows how each function is built. <a href="/docs/how-it-works/the-idea/">Why this works</a> without a compiler has a page of its own.</p>
+<figure><video src="/docs/media/function-c.mp4" poster="/docs/media/function-c.png" autoplay muted loop playsinline controls aria-label="GitGalaxy reading one function from the zlib library. Each color is a keyword family. Code © Jean-loup Gailly and Mark Adler, zlib license."></video><figcaption>GitGalaxy reading one function from the zlib library. Each color is a keyword family. Code © Jean-loup Gailly and Mark Adler, zlib license.</figcaption></figure>
+
+<p>People use it to:</p>
+<ul>
+<li><strong>Understand an unfamiliar codebase.</strong> The scan writes an <a href="/docs/use-gitgalaxy/first-scan/">architecture brief</a> that names the main files, what depends on them, and where to start reading.</li>
+<li><strong>See what a change could affect.</strong> <a href="/docs/use-gitgalaxy/before-a-change/">Two commands</a> list the known callers of the function you are about to edit.</li>
+<li><strong>Check code automatically.</strong> Scans can run in <a href="/docs/use-gitgalaxy/ci-checks/">continuous integration (CI)</a> and fail a build when they find a hardcoded secret.</li>
+<li><strong>Move COBOL to Java.</strong> Separate tools translate mainframe programs and <a href="/docs/cobol-to-java/how-translation-is-tested/">test each translation</a> against the original.</li>
+</ul>
+<p>It finds functions in 66 languages and file formats, and that has been <a href="/docs/accuracy/results-by-language/">tested in 43 of them</a>. Scans average about 20,000 lines per second (764 public repositories, measured December 2026). GitGalaxy runs on your own computer, and your code is not uploaded.</p>
+<details><summary>Languages supported (66)</summary>
+<p><strong>Core languages.</strong> C, C#, C++, Go, Java, JavaScript, Kotlin, PHP, Python, Ruby, Rust, Swift.</p>
+<p><strong>Mainframe languages.</strong> BMS (CICS screens), CLIST, COBOL, CSD (CICS definitions), Db2 SQL, Easytrieve, HLASM (IBM assembler), JCL, PL/I, REXX.</p>
+<p><strong>All other languages.</strong> ABAP, ACS, Ada, Apex, Apollo Guidance Computer assembly, Assembly, Crystal, CSS, Dart, Dockerfile, Elixir, Erlang, F#, Fortran, Groovy, Haskell, HCL (Terraform), HTML, Julia, LiveCode, Lua, M4, Makefile, MATLAB, MicroPython and CircuitPython, Nim, Objective-C, OCaml, Perl, PostgreSQL, PowerShell, R, Scala, Scheme, Shell (Bash), Solidity, SQL (SQLite), Tcl, TypeScript, Windows batch, Yacc, YAML, Zig, ZScript.</p>
+<p><a href="/docs/languages/">See what is captured from each one</a>.</p>
+</details>
+
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<p>GitGalaxy describes code. It does not score quality or predict bugs. It recognizes code by its patterns and does not compile it, so it misses some functions and some of the calls between them. <a href="/docs/accuracy/compared-with-compilers/">Compared with compilers and parsers</a> gives the measured figures.</p>
+</article>
+<h2>Read more</h2>
+<ul class="systems">
+<li><a href="/docs/use-gitgalaxy/"><strong>Using GitGalaxy</strong><span>Install it, scan a repository, and read what comes back.</span></a></li>
+<li><a href="/docs/how-it-works/"><strong>How it works</strong><span>The ideas behind GitGalaxy, shown on real code, from one function to a whole repository.</span></a></li>
+<li><a href="/docs/languages/"><strong>Languages supported</strong><span>Every language GitGalaxy reads, what is captured from each, and a lookup for the words behind each family.</span></a></li>
+<li><a href="/docs/accuracy/"><strong>Accuracy</strong><span>How the results are tested, how each language scores, and where GitGalaxy falls short.</span></a></li>
+<li><a href="/docs/security/"><strong>Security checks</strong><span>What a scan flags, how to read a finding, and what the checks miss.</span></a></li>
+<li><a href="/docs/cobol-to-java/"><strong>COBOL to Java</strong><span>How mainframe programs are translated, how each translation is tested, and the details that usually go wrong. Written for people who know COBOL.</span></a></li>
+</ul>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

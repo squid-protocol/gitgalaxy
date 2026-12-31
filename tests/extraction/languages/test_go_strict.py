@@ -92,7 +92,11 @@ _GO_SIMPLE_CASES = [
     ("scientific", "math.Sqrt(4)", "foo.math()"),
     ("serialization_parsing", "json.Unmarshal(data, &v)", "json.Marshaled = true"),
     ("spec_exposure", "// [SPEC-123] implements the contract", "// spec sheet"),
-    ("ssr_boundaries", "var w http.ResponseWriter", "var w foo.ResponseWriter"),
+    (
+        "ssr_boundaries",
+        "tmpl.ExecuteTemplate(w, name, data)",
+        "var w http.ResponseWriter",
+    ),  # ruling 2026-12-29 (#12170): not a type name alone
     ("state_mutation", "x = 5", "x := 5"),  # #2765: `:=` declares; the re-assignment is the write
     ("structural_boundaries", "package main", "packaged = true"),
     ("structural_boundaries", "map[string]int", "map_name"),

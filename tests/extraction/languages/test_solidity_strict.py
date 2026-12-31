@@ -56,7 +56,7 @@ _SOLIDITY_SIMPLE_CASES = [
     ("events", "emit Transfer(from, to, amount);", "eventuallySettled = true;"),
     ("memory_alloc", "new uint256[](10);", "renewed = true;"),
     ("inline_asm", "assembly { let x := 1 }", "assemblyLine = 5;"),
-    ("telemetry", 'console.log("debug");', "consoleWidget.render();"),
+    ("debug_prints", 'console.log("debug");', "consoleWidget.render();"),
     ("explicit_casts", "uint256(x);", "uint256 x;"),
     ("panics_and_aborts", 'revert("error");', "revertedCount += 1;"),
     ("bitwise_ops", "a & b;", "a && b;"),

@@ -255,6 +255,7 @@ def test_the_event_path_reruns_the_flaked_evidence_run(monkeypatch):
     monkeypatch.setattr(mw, "run_legs", lambda repo, run_id: (["db2 1/6", "db2", "refresh"], []))
     monkeypatch.setattr(mw, "failed_jobs", lambda repo, run_id: [SHARD, DB2, SUMMARY])
     monkeypatch.setattr(mw, "apply", lambda repo, acts, dry: applied.extend(acts))
+    monkeypatch.setattr(mw, "report_of", lambda repo, wf, run_id: "")
     monkeypatch.setattr(mw, "gh", lambda *args: calls.append(args))
     mw.cmd_event("x/y", False)
     assert [a["op"] for a in applied] == ["create"] and "rerun once" in applied[0]["body"]
@@ -570,3 +571,28 @@ def test_the_push_runs_fewer_workflows_exist():
         if line.startswith("name:")
     }
     assert set(mw.PUSH_RUNS_FEWER) <= names
+
+
+REPORT = "| job | `Smoke / part #/#` | 36 min | 80 min |"
+
+
+def test_a_job_hands_its_own_report_to_the_issue():
+    """CI time watch names what slowed down in an error annotation titled with its workflow's name."""
+    notes = [
+        {"title": "", "message": "Process completed with exit code 1."},
+        {"title": "CI time watch", "message": REPORT},
+        {"title": "another tool", "message": "x"},
+    ]
+    assert mw.own_report("CI time watch", notes) == REPORT and mw.own_report(WF, notes) == ""
+    assert len(mw.own_report("w", [{"title": "w", "message": "x" * 99_999}])) == mw.REPORT_MAX
+    (a,) = mw.decide(snap(report=REPORT))
+    assert a["op"] == "create" and REPORT in a["body"]
+    (a,) = mw.decide(snap(report=REPORT, issue=issue()))
+    assert a["op"] == "comment" and REPORT in a["body"]
+    assert "None" not in mw.decide(snap(report=""))[0]["body"]
+
+
+def test_a_watch_of_last_nights_runs_is_not_dispatched_again(monkeypatch, capsys):
+    monkeypatch.setattr(mw, "gh", lambda *a: pytest.fail(f"asked GitHub: {a}"))
+    mw.reverify("o/r", {"number": 1}, {"name": "CI time watch", "head_sha": "a", "updated_at": ""}, "", False)
+    assert "no re-verify" in capsys.readouterr().out

@@ -1,0 +1,1508 @@
+{
+ "jobs": {
+  "aws-mainframe-modernization-carddemo": {
+   "ACCTFILE": {
+    "app/jcl/ACCTFILE.jcl": [
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP15"
+     }
+    ]
+   },
+   "CARDFILE": {
+    "app/jcl/CARDFILE.jcl": [
+     {
+      "programs": [
+       "SDSF"
+      ],
+      "step": "CLCIFIL"
+     },
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS",
+       "DELETE AWS.M2.CARDDEMO.CARDDATA.VSAM.AIX"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP15"
+     },
+     {
+      "commands": [
+       "DEFINE ALTERNATEINDEX AWS.M2.CARDDEMO.CARDDATA.VSAM.AIX"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP40"
+     },
+     {
+      "commands": [
+       "DEFINE PATH AWS.M2.CARDDEMO.CARDDATA.VSAM.AIX.PATH"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP50"
+     },
+     {
+      "commands": [
+       "BLDINDEX  AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP60"
+     },
+     {
+      "programs": [
+       "SDSF"
+      ],
+      "step": "OPCIFIL"
+     }
+    ]
+   },
+   "CBPAUP0J": {
+    "app/app-authorization-ims-db2-mq/jcl/CBPAUP0J.jcl": [
+     {
+      "programs": [
+       "DFSRRC00",
+       "CBPAUP0C"
+      ],
+      "step": "STEP01"
+     }
+    ]
+   },
+   "COMBTRAN": {
+    "app/jcl/COMBTRAN.jcl": [
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "STEP05R"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     }
+    ]
+   },
+   "CREASTMT": {
+    "app/jcl/CREASTMT.JCL": [
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.TRXFL.SEQ",
+       "DELETE AWS.M2.CARDDEMO.TRXFL.VSAM.KSDS",
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.TRXFL.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "DELDEF01"
+     },
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "STEP010"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP020"
+     },
+     {
+      "programs": [
+       "IEFBR14"
+      ],
+      "step": "STEP030",
+      "unread": true
+     },
+     {
+      "programs": [
+       "CBSTM03A"
+      ],
+      "step": "STEP040"
+     }
+    ]
+   },
+   "CUSTFILE": {
+    "app/jcl/CUSTFILE.jcl": [
+     {
+      "programs": [
+       "SDSF"
+      ],
+      "step": "CLCIFIL"
+     },
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP15"
+     },
+     {
+      "programs": [
+       "SDSF"
+      ],
+      "step": "OPCIFIL"
+     }
+    ]
+   },
+   "DEFGDGD": {
+    "app/jcl/DEFGDGD.jcl": [
+     {
+      "commands": [
+       "DEFINE GENERATIONDATAGROUP AWS.M2.CARDDEMO.TRANTYPE.BKUP"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "STEP20"
+     },
+     {
+      "commands": [
+       "DEFINE GENERATIONDATAGROUP AWS.M2.CARDDEMO.TRANCATG.PS.BKUP"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP30"
+     },
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "STEP40"
+     },
+     {
+      "commands": [
+       "DEFINE GENERATIONDATAGROUP AWS.M2.CARDDEMO.DISCGRP.BKUP"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP50"
+     },
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "STEP60"
+     }
+    ]
+   },
+   "DISCGRP": {
+    "app/jcl/DISCGRP.jcl": [
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.DISCGRP.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.DISCGRP.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP15"
+     }
+    ]
+   },
+   "DUSRSECJ": {
+    "app/jcl/DUSRSECJ.jcl": [
+     {
+      "programs": [
+       "IEFBR14"
+      ],
+      "step": "PREDEL",
+      "unread": true
+     },
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "STEP01"
+     },
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS",
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP02"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP03"
+     }
+    ]
+   },
+   "ESDSRRDS": {
+    "app/jcl/ESDSRRDS.jcl": [
+     {
+      "programs": [
+       "IEFBR14"
+      ],
+      "step": "PREDEL",
+      "unread": true
+     },
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "STEP01"
+     },
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.USRSEC.VSAM.ESDS",
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.USRSEC.VSAM.ESDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP02"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP03"
+     },
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.USRSEC.VSAM.RRDS",
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.USRSEC.VSAM.RRDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP04"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     }
+    ]
+   },
+   "FTPJCLS": {
+    "app/jcl/FTPJCL.JCL": [
+     {
+      "programs": [
+       "FTP"
+      ],
+      "step": "STEP1"
+     }
+    ]
+   },
+   "INTCALC": {
+    "app/jcl/INTCALC.jcl": [
+     {
+      "programs": [
+       "CBACT04C"
+      ],
+      "step": "STEP15"
+     }
+    ]
+   },
+   "INTRDRJ1": {
+    "app/jcl/INTRDRJ1.JCL": [
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "IDCAMS"
+     },
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "STEP01"
+     }
+    ]
+   },
+   "INTRDRJ2": {
+    "app/jcl/INTRDRJ2.JCL": [
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "IDCAMS"
+     }
+    ]
+   },
+   "LOADPADB": {
+    "app/app-authorization-ims-db2-mq/jcl/LOADPADB.JCL": [
+     {
+      "programs": [
+       "DFSRRC00",
+       "PAUDBLOD"
+      ],
+      "step": "STEP01"
+     }
+    ]
+   },
+   "MNTTRDB2": {
+    "app/app-transaction-type-db2/jcl/MNTTRDB2.jcl": [
+     {
+      "programs": [
+       "IKJEFT01",
+       "COBTUPDT"
+      ],
+      "step": "STEP1"
+     }
+    ]
+   },
+   "POSTTRAN": {
+    "app/jcl/POSTTRAN.jcl": [
+     {
+      "programs": [
+       "CBTRN02C"
+      ],
+      "step": "STEP15"
+     }
+    ]
+   },
+   "PRTCATBL": {
+    "app/jcl/PRTCATBL.jcl": [
+     {
+      "programs": [
+       "IEFBR14"
+      ],
+      "step": "DELDEF",
+      "unread": true
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05R.PRC001"
+     },
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "STEP10R"
+     }
+    ]
+   },
+   "READACCT": {
+    "app/jcl/READACCT.jcl": [
+     {
+      "programs": [
+       "IEFBR14"
+      ],
+      "step": "PREDEL",
+      "unread": true
+     },
+     {
+      "programs": [
+       "CBACT01C"
+      ],
+      "step": "STEP05"
+     }
+    ]
+   },
+   "READCARD": {
+    "app/jcl/READCARD.jcl": [
+     {
+      "programs": [
+       "CBACT02C"
+      ],
+      "step": "STEP05"
+     }
+    ]
+   },
+   "READCUST": {
+    "app/jcl/READCUST.jcl": [
+     {
+      "programs": [
+       "CBCUS01C"
+      ],
+      "step": "STEP05"
+     }
+    ]
+   },
+   "READXREF": {
+    "app/jcl/READXREF.jcl": [
+     {
+      "programs": [
+       "CBACT03C"
+      ],
+      "step": "STEP05"
+     }
+    ]
+   },
+   "REPRTEST": {
+    "samples/jcl/REPRTEST.jcl": [
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05.PRC001"
+     }
+    ]
+   },
+   "SORTTEST": {
+    "samples/jcl/SORTTEST.jcl": [
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "STEP05R"
+     }
+    ]
+   },
+   "TCATBALF": {
+    "app/jcl/TCATBALF.jcl": [
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.TCATBALF.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.TCATBALF.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP15"
+     }
+    ]
+   },
+   "TRANBKP": {
+    "app/jcl/TRANBKP.jcl": [
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05R.PRC001"
+     },
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+       "DELETE AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     }
+    ]
+   },
+   "TRANCATG": {
+    "app/jcl/TRANCATG.jcl": [
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.TRANCATG.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.TRANCATG.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP15"
+     }
+    ]
+   },
+   "TRANEXTR": {
+    "app/app-transaction-type-db2/jcl/TRANEXTR.jcl": [
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "STEP20"
+     },
+     {
+      "programs": [
+       "IEFBR14"
+      ],
+      "step": "STEP30",
+      "unread": true
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAUL"
+      ],
+      "step": "STEP40"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAUL"
+      ],
+      "step": "STEP50"
+     }
+    ]
+   },
+   "TRANFILE": {
+    "app/jcl/TRANFILE.jcl": [
+     {
+      "programs": [
+       "SDSF"
+      ],
+      "step": "CLCIFIL"
+     },
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+       "DELETE AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP15"
+     },
+     {
+      "commands": [
+       "DEFINE ALTERNATEINDEX AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP20"
+     },
+     {
+      "commands": [
+       "DEFINE PATH AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX.PATH"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP25"
+     },
+     {
+      "commands": [
+       "BLDINDEX  AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP30"
+     },
+     {
+      "programs": [
+       "SDSF"
+      ],
+      "step": "OPCIFIL"
+     }
+    ]
+   },
+   "TRANIDX": {
+    "app/jcl/TRANIDX.jcl": [
+     {
+      "commands": [
+       "DEFINE ALTERNATEINDEX AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP20"
+     },
+     {
+      "commands": [
+       "DEFINE PATH AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX.PATH"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP25"
+     },
+     {
+      "commands": [
+       "BLDINDEX  AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP30"
+     }
+    ]
+   },
+   "TRANREPT": {
+    "app/jcl/TRANREPT.jcl": [
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05R.PRC001"
+     },
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "STEP05R"
+     },
+     {
+      "programs": [
+       "CBTRN03C"
+      ],
+      "step": "STEP10R"
+     }
+    ]
+   },
+   "TRANTYPE": {
+    "app/jcl/TRANTYPE.jcl": [
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.TRANTYPE.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.TRANTYPE.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP15"
+     }
+    ]
+   },
+   "TXT2PDF1": {
+    "app/jcl/TXT2PDF1.JCL": [
+     {
+      "programs": [
+       "IKJEFT1B",
+       "TXT2PDF"
+      ],
+      "step": "TXT2PDF"
+     }
+    ]
+   },
+   "UNLDGSAM": {
+    "app/app-authorization-ims-db2-mq/jcl/UNLDGSAM.JCL": [
+     {
+      "programs": [
+       "DFSRRC00",
+       "DBUNLDGS"
+      ],
+      "step": "STEP01"
+     }
+    ]
+   },
+   "UNLDPADB": {
+    "app/app-authorization-ims-db2-mq/jcl/UNLDPADB.JCL": [
+     {
+      "programs": [
+       "IEFBR14"
+      ],
+      "step": "STEP0",
+      "unread": true
+     },
+     {
+      "programs": [
+       "DFSRRC00",
+       "PAUDBUNL"
+      ],
+      "step": "STEP01"
+     }
+    ]
+   },
+   "XREFFILE": {
+    "app/jcl/XREFFILE.jcl": [
+     {
+      "commands": [
+       "DELETE AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS",
+       "DELETE AWS.M2.CARDDEMO.CARDXREF.VSAM.AIX"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP05"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP10"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP15"
+     },
+     {
+      "commands": [
+       "DEFINE ALTERNATEINDEX AWS.M2.CARDDEMO.CARDXREF.VSAM.AIX"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP20"
+     },
+     {
+      "commands": [
+       "DEFINE PATH AWS.M2.CARDDEMO.CARDXREF.VSAM.AIX.PATH"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP25"
+     },
+     {
+      "commands": [
+       "BLDINDEX  AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "STEP30"
+     }
+    ]
+   }
+  },
+  "cics-banking-sample-application-cbsa": {
+   "BANKDATA": {
+    "etc/install/base/installjcl/BANKDATA.jcl": [
+     {
+      "commands": [
+       "DELETE @BANK_PREFIX@.ABNDFILE",
+       "DEFINE CLUSTER @BANK_PREFIX@.ABNDFILE"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "BANKDAT0"
+     },
+     {
+      "commands": [
+       "DELETE @BANK_PREFIX@.CUSTOMER",
+       "DEFINE CLUSTER @BANK_PREFIX@.CUSTOMER"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "BANKDAT1"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "BANKDATA"
+      ],
+      "step": "BANKDAT5"
+     }
+    ]
+   },
+   "BTCHSQL": {
+    "etc/install/base/db2jcl/BTCHSQL.jcl": [
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTEP2"
+      ],
+      "step": "GRANT"
+     }
+    ]
+   }
+  },
+  "cics-genapp": {
+   "GENADB2": {
+    "base/cntl/db2cre.jcl": [
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CREATE"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRGRACC"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "INSERT"
+     }
+    ],
+    "base/cntl/db2del.jcl": [
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "DELETE"
+     }
+    ]
+   },
+   "GENAVSAM": {
+    "base/cntl/adef121.jcl": [
+     {
+      "commands": [
+       "DELETE <USRHLQ>.GENAPP.KSDSCUST"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "DELETE1"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER <USRHLQ>.GENAPP.KSDSCUST"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "DEFINE1"
+     },
+     {
+      "commands": [
+       "DELETE <USRHLQ>.GENAPP.KSDSPOLY"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "DELETE2"
+     },
+     {
+      "commands": [
+       "DEFINE CLUSTER <USRHLQ>.GENAPP.KSDSPOLY"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "DEFINE2"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "CUSTDATA"
+     },
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "POLYDATA"
+     }
+    ]
+   }
+  },
+  "estate-crucible": {
+   "BDLDCHK": {
+    "estate/apps/BDLD/jcl/BDLDCHK.jcl": [
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "CHK010"
+     },
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "CHK020"
+     }
+    ]
+   },
+   "BDLDCKJ": {
+    "estate/apps/BDLD/jcl/BDLDCKJ.jcl": [
+     {
+      "programs": [
+       "BDLDCKP"
+      ],
+      "step": "CKP010"
+     }
+    ]
+   },
+   "BDLDGDG": {
+    "estate/apps/BDLD/jcl/BDLDGDG.jcl": [
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "GEN010"
+     }
+    ]
+   },
+   "BDLDINC": {
+    "estate/apps/BDLD/jcl/BDLDINC.jcl": [
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "INC010"
+     }
+    ]
+   },
+   "BDLDNITE": {
+    "estate/apps/BDLD/jcl/BDLDNITE.jcl": [
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "SORT010"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "BDLDDB2"
+      ],
+      "step": "LOAD020"
+     },
+     {
+      "if": true,
+      "programs": [
+       "BDLDRPT"
+      ],
+      "step": "RPT030"
+     },
+     {
+      "if": true,
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "ERR040"
+     }
+    ]
+   },
+   "BDLDOUT": {
+    "estate/apps/BDLD/jcl/BDLDOUT.jcl": [
+     {
+      "programs": [
+       "BDLDRPT"
+      ],
+      "step": "OUT010"
+     },
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "OUT020"
+     }
+    ]
+   },
+   "BDLDOVR": {
+    "estate/apps/BDLD/jcl/BDLDOVR.jcl": [
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "QTR.SRT010"
+     },
+     {
+      "programs": [
+       "BDLDRPT"
+      ],
+      "step": "QTR.RPT020"
+     }
+    ]
+   },
+   "BDLDSET": {
+    "estate/apps/BDLD/jcl/BDLDSET.jcl": [
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "SET010"
+     }
+    ]
+   },
+   "BDLDSYS": {
+    "estate/apps/BDLD/jcl/BDLDSYS.jcl": [
+     {
+      "programs": [
+       "BDLDRPT"
+      ],
+      "step": "SYS010"
+     },
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "SYS020"
+     },
+     {
+      "only": true,
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "SYS030"
+     }
+    ]
+   },
+   "BDLDUT2": {
+    "estate/apps/BDLD/jcl/BDLDUT2.jcl": [
+     {
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "IDC010"
+     },
+     {
+      "programs": [
+       "IEBCOPY"
+      ],
+      "step": "CPY020"
+     },
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "JNK030"
+     }
+    ]
+   },
+   "BDLDUT3": {
+    "estate/apps/BDLD/jcl/BDLDUT3.jcl": [
+     {
+      "programs": [
+       "ICETOOL"
+      ],
+      "step": "ICE010"
+     },
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "SRT020"
+     },
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "SRT030"
+     },
+     {
+      "programs": [
+       "IEBUPDTE"
+      ],
+      "step": "UPD040"
+     },
+     {
+      "programs": [
+       "IEBPTPCH"
+      ],
+      "step": "PCH050"
+     },
+     {
+      "programs": [
+       "IEBCOMPR"
+      ],
+      "step": "CMP060"
+     },
+     {
+      "programs": [
+       "IEFBR14"
+      ],
+      "step": "ALC070",
+      "unread": true
+     },
+     {
+      "programs": [
+       "IEFBR14"
+      ],
+      "step": "DEL080",
+      "unread": true
+     }
+    ]
+   },
+   "BDLDUTIL": {
+    "estate/apps/BDLD/jcl/BDLDUTIL.jcl": [
+     {
+      "commands": [
+       "DELETE PROD.BDLD.XREF",
+       "DEFINE CLUSTER PROD.BDLD.XREF"
+      ],
+      "programs": [
+       "IDCAMS"
+      ],
+      "step": "IDC010"
+     },
+     {
+      "programs": [
+       "IEBGENER"
+      ],
+      "step": "GEN020"
+     },
+     {
+      "programs": [
+       "ICETOOL"
+      ],
+      "step": "ICE030"
+     },
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "SRT040"
+     }
+    ]
+   }
+  },
+  "example-health-apis": {
+   "HCZMDB2": {
+    "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl": [
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CREATE"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS1"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS2"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS3"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS4"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS5"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS6"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS7"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS8"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRGRACC"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "INSERT"
+     }
+    ],
+    "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2DEL.jcl": [
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "DELETE"
+     }
+    ],
+    "HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl": [
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CREATE"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS1"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS2"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS3"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS4"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS5"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS6"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS7"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRTABS8"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "CRGRACC"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "DSNTIAD"
+      ],
+      "step": "INSERT"
+     }
+    ]
+   }
+  }
+ },
+ "note": "generated by tests/tools/s2_step_accounts.py --write; never hand-edit"
+}

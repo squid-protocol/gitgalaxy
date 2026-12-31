@@ -10,6 +10,9 @@ Owner rulings:
 
 - 2026-12-27 (#12170): a forced unwrap on an optional or result value (Rust unwrap() and expect(), Kotlin !!, Swift !) is safety_bypasses' alone; an explicit panic!, throw or raise is panics_and_aborts'.
 - 2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.
+- 2026-12-28 (#12170, PR #12413): every reinterpretation, whatever its spelling, is a site here and an explicit_casts site too (`transmute`, `unsafeBitCast`, `Unsafe.As`, `ctypes.cast`, `reinterpret_cast`, a C pointer cast); Kotlin `as` counts here only when its target is a generic type or a type parameter, as Java's `(T)x`.
+- 2026-12-29 (#12170): COBOL REDEFINES is an explicit_casts site but not a safety_bypasses site, an exception to the 2026-12-28 reinterpretation ruling: it is an ordinary record-layout clause.
+- 2026-12-29 (#12170): reading past locks (WITH UR, SKIP LOCKED) and silencing errors (REXX MSG('OFF'), CLIST CONTROL NOMSG, LiveCode `lock errorDialogs`, make `-include`) are sites.
 
 Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 
@@ -23,72 +26,76 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | 2026-12-28 | hidden | gemini-4-neon-high | 24/27 (88%) | 15/27 (55%) | 12387 |
 | 2026-12-28 | first | gemini-4-neon-high | 6/16 (37%) | - | 12412 |
 | 2026-12-28 | hidden | gemini-4-neon-high | 14/16 (87%) | 6/16 (37%) | 12412 |
+| 2026-12-29 | hidden | claude-opus | 9/13 (69%) | - | 12484 |
+| 2026-12-29 | hidden | gemini-4-neon-high | 171/219 (78%) | 71/219 (32%) | 12484 |
 
 ## Cells
 
-| language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
-|---|---:|---|---:|---:|---:|---:|---:|
-| abap | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ada | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V4 | 8 | 11 | 11 | 8 | 5 |
-| clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V4 | 11 | 13 | 16 | 8 | 1 |
-| crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4 | 13 | 14 | 19 | 8 | 2 |
-| css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| elixir | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| embedded_python | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4 | 11 | 12 | 15 | 8 | 0 |
-| groovy | 3 | V4~ | 10 | 10 | 12 | 8 | 1 |
-| haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V4 | 9 | 13 | 14 | 8 | 1 |
-| javascript | 1 | V4 | 8 | 9 | 9 | 8 | 2 |
-| jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V4 | 7 | 12 | 11 | 8 | 0 |
-| livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| makefile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| matlab | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| nim | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V4 | 8 | 11 | 11 | 8 | 0 |
-| pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V4 | 13 | 12 | 17 | 8 | 0 |
-| r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V4 | 8 | 8 | 8 | 8 | 0 |
-| rust | 1 | V4 | 13 | 14 | 19 | 8 | 1 |
-| scala | 3 | V4~ | 14 | 14 | 20 | 8 | 1 |
-| scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
-| tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| yacc | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| yaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| zig | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| zscript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+`hidden look` is the cell's own first look: forms found, and lookalikes wrongly counted. `family` means only the family's total was kept.
+
+| language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| abap | 3 | V4~ | 6/6 | 0/4 | 13 | 10 | 15 | 8 | 0 |
+| ada | 3 | V4~ | 6/9 | 0/4 | 12 | 13 | 17 | 8 | 3 |
+| agc_assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V4~ | 5/5 | 1/4 | 12 | 9 | 13 | 8 | 2 |
+| assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| c | 1 | V4 | 3/7 | 0/4 | 8 | 11 | 11 | 8 | 5 |
+| clist | 2 | V3~ | - | - | 9 | 4 | 5 | 8 | 1 |
+| cobol | 2 | V4~ | 4/6 | 0/3 | 23 | 17 | 25 | 15 | 4 |
+| cpp | 1 | V4 | 8/9 | 0/4 | 11 | 13 | 16 | 8 | 1 |
+| crystal | 3 | V4~ | 5/8 | 0/4 | 10 | 12 | 14 | 8 | 3 |
+| csharp | 1 | V4 | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 2 |
+| css | 3 | V4~ | 1/1 | 0/4 | 6 | 5 | 3 | 8 | 0 |
+| dart | 3 | V4~ | 6/6 | 0/4 | 11 | 10 | 13 | 8 | 0 |
+| db2_sql | 2 | V4~ | 2/3 | 0/4 | 8 | 7 | 7 | 8 | 2 |
+| dockerfile | 3 | V4~ | 2/2 | 0/3 | 8 | 5 | 6 | 7 | 0 |
+| elixir | 3 | V4~ | 4/4 | 0/4 | 11 | 8 | 11 | 8 | 3 |
+| embedded_python | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V4~ | 2/4 | 0/4 | 8 | 8 | 8 | 8 | 3 |
+| fortran | 3 | V4~ | 5/7 | 0/4 | 9 | 11 | 12 | 8 | 3 |
+| fsharp | 3 | V4~ | 6/9 | 0/4 | 13 | 13 | 18 | 8 | 4 |
+| go | 1 | V4 | 7/8 | 0/4 | 11 | 12 | 15 | 8 | 0 |
+| groovy | 3 | V4~ | 4/4 | 0/4 | 20 | 18 | 22 | 16 | 1 |
+| haskell | 3 | V4~ | 5/8 | 0/4 | 12 | 12 | 16 | 8 | 4 |
+| hcl | 3 | V4~ | 3/3 | 0/4 | 8 | 7 | 7 | 8 | 0 |
+| hlasm | 2 | V4~ | 0/2 | 0/3 | 9 | 5 | 7 | 7 | 5 |
+| html | 3 | V4~ | 4/5 | 0/4 | 9 | 9 | 10 | 8 | 1 |
+| java | 1 | V4 | 8/9 | 0/4 | 9 | 13 | 14 | 8 | 1 |
+| javascript | 1 | V4 | 3/5 | 0/4 | 8 | 9 | 9 | 8 | 2 |
+| jcl | 2 | V4~ | 3/5 | 0/4 | 23 | 22 | 29 | 16 | 10 |
+| julia | 3 | V4~ | 5/8 | 0/4 | 11 | 12 | 15 | 8 | 4 |
+| kotlin | 1 | V4 | 6/8 | 0/4 | 7 | 12 | 11 | 8 | 0 |
+| livecode | 3 | V4~ | 1/2 | 0/2 | 8 | 4 | 6 | 6 | 0 |
+| lua | 3 | V4~ | 5/6 | 0/4 | 8 | 10 | 10 | 8 | 1 |
+| m4 | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| makefile | 3 | V4~ | 2/3 | 0/3 | 7 | 6 | 6 | 7 | 1 |
+| matlab | 3 | V4~ | 3/4 | 0/4 | 8 | 8 | 8 | 8 | 1 |
+| nim | 3 | V4~ | 8/8 | 0/4 | 11 | 12 | 15 | 8 | 0 |
+| objective-c | 3 | V4~ | 6/6 | 0/4 | 12 | 10 | 14 | 8 | 0 |
+| ocaml | 3 | V4~ | 8/9 | 0/4 | 13 | 13 | 18 | 8 | 2 |
+| perl | 3 | V4~ | 1/2 | 0/3 | 10 | 5 | 8 | 7 | 2 |
+| php | 1 | V4 | 6/7 | 0/4 | 8 | 11 | 11 | 8 | 0 |
+| pli | 2 | V4~ | 6/9 | 0/4 | 14 | 13 | 19 | 8 | 5 |
+| postgresql | 3 | V4~ | 4/4 | 0/4 | 11 | 8 | 11 | 8 | 0 |
+| powershell | 3 | V4~ | 5/6 | 0/3 | 11 | 9 | 13 | 7 | 1 |
+| python | 1 | V4 | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
+| r | 3 | V4~ | 4/5 | 0/3 | 10 | 8 | 11 | 7 | 1 |
+| rexx | 2 | V4~ | 0/3 | 0/4 | 9 | 7 | 8 | 8 | 4 |
+| ruby | 1 | V4 | 4/4 | 0/4 | 8 | 8 | 8 | 8 | 0 |
+| rust | 1 | V4 | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 1 |
+| scala | 3 | V4~ | 7/7 | 0/4 | 27 | 25 | 36 | 16 | 2 |
+| scheme | 3 | V4~ | 7/9 | 0/3 | 11 | 12 | 16 | 7 | 2 |
+| shell | 3 | V4~ | 1/2 | 0/3 | 10 | 5 | 8 | 7 | 1 |
+| solidity | 3 | V4~ | 2/2 | 0/3 | 9 | 5 | 7 | 7 | 1 |
+| sqlite | 3 | V4~ | 0/2 | 0/2 | 9 | 4 | 7 | 6 | 2 |
+| swift | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
+| tcl | 3 | V4~ | 2/2 | 0/3 | 6 | 5 | 4 | 7 | 0 |
+| typescript | 3 | V4~ | 7/8 | 0/4 | 13 | 12 | 17 | 8 | 2 |
+| yacc | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| yaml | 3 | V4~ | 6/7 | 0/4 | 12 | 11 | 15 | 8 | 2 |
+| zig | 3 | V4~ | 8/8 | 0/4 | 12 | 12 | 16 | 8 | 0 |
+| zscript | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
@@ -517,3 +524,5 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-safety_bypasses-holdout-13` | holdout | error | catch block logging error | left alone |
 | `swift-safety_bypasses-holdout-14` | holdout | assertion | precondition runtime check | left alone |
 
+
+859 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/safety_bypasses.json`.

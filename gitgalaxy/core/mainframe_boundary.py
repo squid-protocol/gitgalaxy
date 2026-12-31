@@ -354,7 +354,14 @@ _JCL_STATEMENT = re.compile(
 # `EXEC PGM=X`. `EXEC name` / `EXEC PROC=name` invoke a PROCEDURE, not a
 # program: jcl.py's `api` rule already owns that relation and #3200 asks for
 # PGM= specifically.
-_JCL_EXEC_PGM = re.compile(r"\bPGM=([A-Z" + NATIONAL + r"0-9_#$@]+)", re.I)
+_JCL_EXEC_PGM = re.compile(r"\bPGM=([A-Z" + NATIONAL + r"0-9_#$@]+)(?![&A-Z" + NATIONAL + r"0-9_#$@])", re.I)
+# #10713: a program named by a symbol (`PGM=&MOD`, `PGM=DFH&SFX`), and by the DD of an earlier step that holds its
+# load module (`PGM=*.LKED.SYSLMOD`; z/OS MVS JCL Reference, PGM parameter).
+_JCL_EXEC_PGM_SYMBOL = re.compile(r"\bPGM=([A-Z" + NATIONAL + r"0-9_#$@]*&[A-Z" + NATIONAL + r"0-9_#$@&.]+)", re.I)
+_JCL_EXEC_PGM_BACKREF = re.compile(
+    r"\bPGM=\*\.([A-Z" + NATIONAL + r"0-9#$@]+)\.([A-Z" + NATIONAL + r"0-9#$@]+)(?!\.)", re.I
+)
+_JCL_MEMBER = re.compile(r"\(([A-Z" + NATIONAL + r"#$@][A-Z" + NATIONAL + r"0-9#$@]{0,7})\)\Z", re.I)
 # `DSN=`/`DSNAME=` on a DD. `&&NAME` is a job-local temporary dataset and `*`
 # opens an in-stream payload -- neither is an external binding, and jcl.py's
 # `_dependency_capture` already excludes both for the same reason. `+` is in the
@@ -2072,6 +2079,19 @@ def _jcl_boundary(code_stream: str) -> dict[str, list[dict[str, Any]]]:
                         "line": line,
                     }
                 )
+            elif (named := _JCL_EXEC_PGM_SYMBOL.search(operands)) is not None:
+                held: dict[str, Any] = {"dsn": named.group(1).upper()}
+                calls.append({"verb": "EXEC PGM", "form": "symbolic", "operand": held["dsn"], "line": line, "": held})
+                if current is not None:
+                    current["rows"].append((held, dict(current["sets"])))
+                else:
+                    job_rows.append((held, dict(job_sets)))
+            elif (built := _JCL_EXEC_PGM_BACKREF.search(operands)) is not None:
+                step_dd = (built.group(1).upper(), built.group(2).upper())
+                # the last DD of that name before this step
+                held = next((d for d in reversed(datasets) if (d["step_name"], d["dd_name"]) == step_dd), {})
+                operand = f"*.{step_dd[0]}.{step_dd[1]}"
+                calls.append({"verb": "EXEC PGM", "form": "backref", "operand": operand, "line": line, "": held})
             elif current is None:
                 ops = _jcl_operands(operands)
                 proc_name = next((v for k, v in ops if k == "PROC"), None) or next(
@@ -2111,7 +2131,21 @@ def _jcl_boundary(code_stream: str) -> dict[str, list[dict[str, Any]]]:
                     job_rows.append((row, dict(job_sets)))
 
     _jcl_resolve_datasets(job_rows, procs)
-    return {"calls": calls, "datasets": datasets}
+    return {"calls": [c for c in calls if _jcl_named_program(c)], "datasets": datasets}
+
+
+def _jcl_named_program(call: dict[str, Any]) -> bool:
+    """Whether an `EXEC PGM=` names its program in this file; a symbol's or a back reference's `target` is set here.
+    One whose value only the submission or another member supplies stays out."""
+    if "" not in call:
+        return True
+    name = str(call.pop("").get("dsn_resolved") or "")
+    if call["form"] == "backref":
+        member = _JCL_MEMBER.search(name)
+        name = member.group(1) if member else ""
+    line = call.pop("line")
+    call.update(target=name.upper(), line=line)
+    return bool(re.fullmatch(r"[^\W\d][\w#$@]{0,7}|[#$@][\w#$@]{0,7}", name))
 
 
 def _csd_attributes(record: str) -> dict[str, str]:

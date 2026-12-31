@@ -18,18 +18,24 @@ from .._shared_patterns import (
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     SIZED_ARG,
+    bare_math_call,
     commented_keyword_statement,
     kotlin_calls_out_rewrite,
 )
+from .._tree_and_bytes import CHARSET
 from .java import (
+    _JVM_BRIDGE_CALLS,
+    _JVM_BYTES_TEXT,
     _JVM_LISTENER_CALLS,
     _JVM_MEMORY_ALLOC,
     _JVM_RISK_CALLS,
+    _JVM_SCIENTIFIC_LIBS,
     _JVM_SERIALIZATION,
     _JVM_SYNC_CALLS,
     _JVM_TELEMETRY,
     _JVM_TEST_SKIPS,
     _JVM_UNSAFE_CALLS,
+    _SWING_WIDGETS,
 )
 
 # An extension function's receiver type and its dot, shared by `args` and
@@ -96,6 +102,9 @@ DEFINITION: dict[str, Any] = {
     # #8161 (PR 5): receiver types (core/overload_types.receiver_types), read by the resolver only to keep a
     # receiver of a library type (`val s: String`) off same-named repo functions; not yet for its `typed` step
     "calls_out_receiver_types": True,
+    # #12436: coroutine, kotlin.time and java.util.concurrent forms (core/scarcity_bounds.py, core/temporal_verbs.py)
+    "scarcity_bounds_dialect": "kotlin",
+    "temporal_verbs_dialect": "kotlin",
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -113,6 +122,8 @@ DEFINITION: dict[str, Any] = {
             "explicit_casts": "outside_literals+kotlin_import_alias",
             # #11121: `assertX(` / `verify(` of a name the file declares with `fun` is its own helper
             "test": "outside_literals+kotlin_test_declared",
+            # #11125: a plain `=` directly inside `(` names an argument, over any number of lines
+            "state_mutation": "outside_literals+named_argument",
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_KOTLIN,  # #3359 C1 annotation guard; #4124 `X<T>(`; #6266 `x.f { .. }`
@@ -253,14 +264,28 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
-        # #11123: the region openers and `?.` (it matched only at a line end). `assert(` is `test`'s.
+        # #11123: the region openers and `?.` (it matched only at a line end).
+        # Owner ruling 2026-12-28 (#12170, C1 in every language, overturning #11123): the stdlib's runtime `assert(` is
+        # this family's, as `require` / `check`; kotlin.test's `assertEquals` / `assertTrue` stay `test`'s.
         # A declaration is not the handled-absence call: `fun onFailure(`, or (extension and generic forms) a name whose
         # first parameter is typed (`fun <T> X.onFailure(action: ...`), which a call never writes.
         # C2: error() raises. C1: sealed/Result type-level. C4: bare fold is an ordinary fold.
         "safety": re.compile(
-            r"\?\.|\btry(?=[ \t\n]{0,40}\{)|\bcatch(?=[ \t\n]{0,40}\()|\bfinally(?=[ \t\n]{0,40}\{)|as\?|(?:(?<!\bfun )\b(?:require|requireNotNull|check|checkNotNull|onSuccess|onFailure|runCatching)\b(?![ \t]{0,20}\([ \t\r\n]{0,40}"
+            r"\?\.|\btry(?=[ \t\n]{0,40}\{)|\bcatch(?=[ \t\n]{0,40}\()|\bfinally(?=[ \t\n]{0,40}\{)|as\?|(?:(?<!\bfun )\b(?:require|requireNotNull|check|checkNotNull|assert|onSuccess|onFailure|runCatching)\b(?![ \t]{0,20}\([ \t\r\n]{0,40}"
             r"(?:(?:@\w{1,40}(?:\([^()\n]{0,60}\))?|crossinline|noinline|vararg)[ \t\r\n]{1,40}){0,3}\w{1,60}[ \t]{0,10}:(?!:))"
             r"|\bis|(?<![\w-])!is)\b|\?:"
+            # #12186 (keyword depth V4): range clamping, the stdlib's `OrNull` / default / recovery calls, non-finite
+            # checks and uncaught-exception handlers. `withTimeoutOrNull` is a watchdog, not listed.
+            r"|\.[ \t]{0,20}coerce(?:In|AtLeast|AtMost)(?=[ \t]{0,20}\()"
+            r"|\.[ \t]{0,20}(?:get|first|last|single|elementAt|random|max|min|maxBy|minBy|maxOf|minOf|maxWith|minWith|reduce"
+            r"|reduceRight|reduceIndexed|removeFirst|removeLast|firstNotNullOf|await|exception"
+            r"|to(?:U?(?:Int|Long|Short|Byte)|Float|Double|Boolean(?:Strict)?|BigInteger|BigDecimal))OrNull"
+            r"(?=[ \t]{0,20}[({<])"
+            r"|\.[ \t]{0,20}(?:getOrElse|getOrDefault|getOrPut|orEmpty|ifEmpty|ifBlank|recover|recoverCatching)"
+            r"(?=[ \t]{0,20}[({])"
+            r"|\.[ \t]{0,20}is(?:NaN|Finite|Infinite)(?=[ \t]{0,20}\()"
+            r"|\bsetDefaultUncaughtExceptionHandler\b|\.uncaughtExceptionHandler(?=[ \t]{0,20}=(?!=))"
+            r"|(?<!: )\bCoroutineExceptionHandler(?=[ \t]{0,20}[({])"
         ),
         # 7. safety_bypasses (Unsafe Constructs: !! force unwrap, unsafe casts, lateinit, @Suppress)
         # Force unwrapping, unsafe casts, and suppression.
@@ -290,6 +315,19 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:readText|readBytes|readLines|writeText|writeBytes|appendText|appendBytes|useLines|bufferedReader|bufferedWriter"
             r"|inputStream|outputStream|listFiles|openConnection|openStream)\b"
             r"|(?<![\w.])(?:readLine|readln|readlnOrNull)\("
+            # #12184: the JVM calls java.py counts (HttpClient, OkHttp, JDBC, JPA, RestTemplate, NIO), and more of
+            # kotlin.io's File extensions. A bare `.read(` / `.write(` on an unknown receiver stays uncounted.
+            r"|(?<![\w.])DatagramSocket\("
+            r"|\.(?:readLine|readAllBytes|readAllLines|getInputStream|getOutputStream|sendAsync|forEachLine|printWriter"
+            r"|copyRecursively|deleteRecursively|mkdirs|createNewFile)\b[ \t]{0,4}[({]"
+            r"|\.[ \t]{0,4}send(?:Async)?[ \t]{0,4}\((?=[^;\n]{0,200}?\bBodyHandlers\.)"
+            r"|\.newCall[ \t]{0,4}\((?:[^()\n]|\([^()\n]{0,100}\)){0,200}\)[ \t\n]{0,40}\.[ \t]{0,4}(?:execute|enqueue)[ \t]{0,4}\("
+            r"|\.(?:executeQuery|executeUpdate|executeBatch|executeLargeUpdate|createNativeQuery|getForObject|getForEntity"
+            r"|postForObject|postForEntity|postForLocation|exchangeToMono|exchangeToFlux)(?:<[^<>()\n]{0,60}>)?[ \t]{0,4}\("
+            r"|\.getResultList\b"
+            r"|\b(?:DriverManager|dataSource)\.getConnection[ \t]{0,4}\("
+            r"|\bSystem\.`?in`?\.read[ \t]{0,4}\("
+            r"|\b(?:FileChannel|AsynchronousFileChannel|SocketChannel|ServerSocketChannel|DatagramChannel)\.open\("
         ),
         # 10. api (Public / Exported Surface)
         # Exposed surface. Implicit public/internal defaults + Ktor/Spring routes.
@@ -381,9 +419,14 @@ DEFINITION: dict[str, Any] = {
             r"|Mock|InjectMocks|Spy|Captor|MockK|RelaxedMockK|SpyK|InjectMockKs|MockkBean|SpykBean"
             r"|Nested|DisplayName|ExtendWith|RunWith|TestInstance)\b"
             r"|\bMockito\b"
-            r"|\b(?:assert[A-Za-z0-9_]{0,40}|mockk|spyk|test)[ \t]*\("
+            # Owner ruling 2026-12-28 (#12170): the bare `assert(` is the stdlib's runtime assertion, safety's (C1); a framework
+            # assertion has a longer name (`assertEquals(`, `assertFailsWith<E> {`, `assertIs<T>(`). kotlin.test's `fail(` is a
+            # site (not a member `.fail(`), as MockK's `mockk<T>(`, `verify(exactly = 1) {`, mockito-kotlin's bare `verify(mock)`
+            # and coroutines-test's `runTest {`.
+            r"|\b(?:assert[A-Za-z0-9_]{1,40}|mockk|spyk|mockkObject|mockkStatic)[ \t]*(?:<[^<>\n]{1,80}>[ \t]*)?[({]|\btest[ \t]*\("
+            r"|(?<![\w.])(?:fail|verify)[ \t]*\("
             r"|\b(?:shouldBe|shouldNotBe)\b"
-            r"|\b(?:every|coEvery|verify|coVerify)[ \t]*\{"
+            r"|\b(?:every|coEvery|verify|coVerify|runTest)[ \t]*(?:\([^()\n]{0,200}\)[ \t]*)?\{"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
@@ -401,6 +444,20 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"@Composable|\bModifier\b|\b(Column|Row|Box|Text|Image|Button|Scaffold|LazyColumn|LazyRow|Surface|remember|mutableStateOf|findViewById|View|Activity|Fragment)\b"
+            # #12170: Compose's effects and the rest of its common components, as calls.
+            r"|(?<!fun )(?<![\w.])(?:LaunchedEffect|DisposableEffect|SideEffect|rememberSaveable|rememberCoroutineScope"
+            r"|TextField|OutlinedTextField|BasicTextField|Card|Icon|IconButton|TextButton|OutlinedButton|FloatingActionButton"
+            r"|Spacer|HorizontalDivider|Divider|TopAppBar|AlertDialog|Checkbox|RadioButton|LinearProgressIndicator"
+            r"|CircularProgressIndicator|LazyVerticalGrid|NavHost)[ \t]*[({]"
+            # #12170: Android views.
+            r"|(?<!fun )(?<![\w.])setContent(?:View[ \t]*\(|[ \t]*\{)|\.inflate[ \t]*\([ \t]*(?:R\.layout\.|layoutInflater\b)"
+            r"|\bLayoutInflater\.from[ \t]*\(|\b(?:Toast\.makeText|Snackbar\.make)[ \t]*\("
+            r"|(?:\b[bB]inding\.\w{1,60}|[lL]abel|[bB]utton|[bB]tn|[tT]extView|[tT]itleView|[eE]ditText|\btv\w{0,40})"
+            r"\.(?:text|visibility|isVisible|isEnabled|hint)[ \t]*=(?!=)"
+            # #12170: Swing on the JVM (no `new` in Kotlin), and the DOM through kotlinx.browser.
+            r"|(?<![\w.])(?:JFrame|JPanel|JOptionPane\.show\w{1,40}|" + _SWING_WIDGETS + r")[ \t]*\("
+            r"|\bdocument\.(?:getElementById|getElementsBy\w{1,20}|querySelector(?:All)?|createElement)[ \t]*\("
+            r"|\.(?:appendChild|insertBefore|removeChild|querySelector(?:All)?)[ \t]*\(|\.(?:innerHTML|textContent)[ \t]*=(?!=)"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # OPTIMIZED: Removed overlapping whitespace quantifiers to fix ReDoS.
@@ -465,10 +522,27 @@ DEFINITION: dict[str, Any] = {
         # Functional collection transformations.
         "comprehensions": re.compile(
             r"\.(?:map|mapNotNull|filter|filterNot|reduce|fold|flatMap|zip|associate|groupBy|forEach|any|all|none|find)\b"
+            # #12170: their indexed, keyed and accumulating siblings and the aggregates (ruling 2026-12-28), as calls
+            r"|\.(?:mapIndexed|mapIndexedNotNull|mapValues|mapKeys|mapTo|mapNotNullTo|filterIndexed|filterNotNull|filterIsInstance"
+            r"|filterKeys|filterValues|filterTo|flatMapIndexed|flatMapTo|forEachIndexed|onEach|foldIndexed|foldRight"
+            r"|reduceOrNull|reduceIndexed|runningFold|runningReduce|scan|associateBy|associateWith|associateTo|groupingBy|partition"
+            r"|sumOf|maxOf|minOf|maxByOrNull|minByOrNull|firstNotNullOf|takeWhile|dropWhile)"
+            r"(?:<[^<>\n]{1,60}>)?[ \t]*[({]|\.(?:average|sum)\(\)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
+        # #12195 (owner rulings 2026-12-28): a `kotlin.math` / `Math` / `StrictMath` member but the utilities (abs, round,
+        # floor, ceil, truncate, min, max: sites in no language), a bare kotlin.math function in its call form (not `fun log(`,
+        # not `logger.log(`), the `.pow(` extension, the number and random types, multik (`mk.`) and the JVM libraries.
         "scientific": re.compile(
-            r"\b(kotlin\.math\.|java\.lang\.Math\.|StrictMath\.|Random\.|sin|cos|tan|sqrt|exp|log|abs|BigDecimal|BigInteger)\b"
+            r"(?:\bkotlin\.math\.|\bjava\.lang\.Math\.|(?<![\w.$])(?:Math|StrictMath|FastMath)\.)"
+            r"(?!(?:abs|absExact|absoluteValue|round|rint|roundToInt|roundToLong|floor|ceil|truncate|min|max)\b)[A-Za-z_]"
+            r"|"
+            + bare_math_call(
+                r"sqrt|cbrt|exp|expm1|ln|ln1p|log|log2|log10|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|hypot"
+            )
+            + r"|\.pow[ \t]*\(|\b(?:BigDecimal|BigInteger|Random\.|SecureRandom)\b"
+            r"|\bmk\.(?:ndarray|zeros|ones|identity|linalg|math|stat|d[1-4n]array|arange|linspace|rand)\b|"
+            + _JVM_SCIENTIFIC_LIBS
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and optimization hooks.
@@ -524,8 +598,11 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: Thymeleaf's engine, FreeMarker, and a named template file, as java counts them.
         "ssr_boundaries": re.compile(
             r"\b(ApplicationCall|call\.respond|call\.respondText|call\.respondHtml|ServerResponse|ModelAndView)\b"
+            r"|\b\w{0,40}[tT]emplateEngine\.process[ \t]*\(|\.getTemplate[ \t]*\([^()\n]{0,120}\)\.process[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # BUG FIX: required a literal `(`, but Kotlin's idiomatic
@@ -537,7 +614,7 @@ DEFINITION: dict[str, Any] = {
         # (`LiveData<T>`, `: Observer`) is no site. `.send(` is read only on a producer / template name: a coroutine
         # channel send is a queue.
         "events": re.compile(
-            r"\.(?:collect|collectLatest|observe|subscribe|onNext)\s*[\(\{]"
+            r"\.onNext\s*[\(\{]"
             r"|\.[ \t]*(?:publish|publishEvent|basicPublish|convertAndSend|dispatchEvent|sendBroadcast|sendOrderedBroadcast|postValue"
             r"|notifyObservers|emit|tryEmit\w{0,20}|emitNext|emitComplete|emitError|fire(?!And)[A-Z]\w{0,60})[ \t]*\("
             r"|(?<![\w.])(?<!\bfun )emit[ \t]*\("
@@ -566,6 +643,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bValueLayout\.(?:ADDRESS(?:_UNALIGNED)?|OfAddress)\b"
             r"|\b\w{0,30}(?:[Uu]nsafe|UNSAFE)(?:\(\))?\.(?:getAddress|putAddress)[ \t]*\("
             r"|\.(?:ptr|pointed)\b|\.addressOf[ \t]*\("
+            # #12170: an address lent or taken: `array.refTo(0)`, `ref.asCPointer()`
+            r"|\.(?:refTo|asCPointer|asStableRef|reinterpret<[^()\n]{1,60}>)[ \t]*[(<]"
         ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170: the Java requests plus Kotlin's sized array constructors (`ByteArray(n)`, `Array(n) { }`, `arrayOfNulls`), sized
@@ -587,7 +666,12 @@ DEFINITION: dict[str, Any] = {
             + r"|\b(?:Timber|Log|Logger|LoggerFactory)\.(?:i|e|w|d|v|info|error|warn|warning|debug|trace|verbose)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(println|print)\b\s*\("),
+        "debug_prints": re.compile(
+            r"\b(?:System\.(?:out|err)\.)?(println|print)\b\s*\("
+            # #12170 (ruling 2026-12-27): the console streams' other writers, and the stack dumps, as java
+            r"|\bSystem\.(?:out|err)\.(?:printf|format|write|append)\s*\(|\.printStackTrace\((?=[ \t]*(?:\)|System\.))"
+            r"|\bThread\.dumpStack\s*\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             # #11123: the match starts at `as`, so a cast written inside a string is dropped by the literal filter (a line-start
@@ -597,6 +681,11 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*|\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)\(\)"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![sS]tream)(?<!\bbaos)(?<!\bbos)(?<!\bout)(?<!\bos)(?<!utput)(?<!uffer)(?<!Writer)(?<!Array)(?<![uU][uU][iI][dD])(?<![cC]hannel)(?<![cC]hannel\(\))(?<!Stream\(\))(?<!\bbody)(?<!\bbody\?)(?<!\bit)(?<!\bthis)\.toByteArray\(\)(?![ \t]*[:={])|\.toByteArray\([ \t]*"
+            + CHARSET
+            + r"|\.(?:encodeToByteArray|decodeToString)[ \t]*\(|(?<![\w.])String[ \t]*\([ \t]*(?![ \t\")])|"
+            + _JVM_BYTES_TEXT
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9330: `return` is an error return at most, not an abort (#8868); a bare `error(` /
@@ -614,7 +703,16 @@ DEFINITION: dict[str, Any] = {
             r"|\bProcess\.killProcess[ \t]*\([ \t]*(?:android\.os\.)?Process\.myPid\(\)"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(delay|Thread\.sleep|yield)\b"),
+        # #12170: `delay` is the call, not a name; `yield()` hands the thread over without a delay and is concurrency's (go's Gosched, #9814).
+        # The timed forms of java.util.concurrent, as java counts them, and kotlin.concurrent's timers.
+        "thread_sleeps": re.compile(
+            r"(?<![.\w])(?<!fun )delay[ \t]*\(|\bThread\.sleep\b|\bTimeUnit\.[A-Z_]+\.sleep[ \t]*\("
+            r"|\.(?:await|awaitTermination|tryAcquire|tryLock|poll|offer|waitFor)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){1,200}?,"
+            r"[ \t]*(?:\w+\.)?(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
+            r"|\bLockSupport\.park(?:Nanos|Until)[ \t]*\(|\.join[ \t]*\([ \t]*\d"
+            r"|\.(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\((?!\))"
+            r"|(?<![.\w])(?<!fun )(?:fixedRateTimer[ \t]*\(|timer[ \t]*\([^()\n]{0,120}?\bperiod[ \t]*=)"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9330: Kotlin's bitwise operators are the infix functions `and` / `or` as well.
         "bitwise_ops": re.compile(
@@ -683,6 +781,15 @@ DEFINITION: dict[str, Any] = {
             r"|\binstall\(Authentication\)"
             r"|\.authorizeHttpRequests\b"
             r"|(?<!fun )\bauthenticate[ \t]*[({]"
+            # #12170: the JVM forms java counts: JAAS, SASL and GSS-API, the permission check, Spring's password check and filter registration,
+            # the servlet's login, and a GRANT / REVOKE statement run from code.
+            r"|\bLoginContext\(|\.checkPermission\("
+            r"|\b(?:\w{0,40}L|l)oginContext\.log(?:in|out)\(|\bSubject\.(?:doAs|doAsPrivileged|callAs)\("
+            r"|\.evaluateResponse\(|\.(?:accept|init)SecContext\("
+            r"|\b\w{0,40}[eE]ncoder\.matches\("
+            r"|\b(?:req|request|httpRequest|httpServletRequest)\.(?:login|logout|isUserInRole)\("
+            r"|\.addFilter(?:Before|After|At)?\([^;\n]{0,160}?Auth"
+            r"|\b(?:execute|executeUpdate|prepareStatement|update)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # BUG FIX: `Gson\(\)` ends on `)` -- shared trailing \b never
         # fired. Never matched.
@@ -704,6 +811,10 @@ DEFINITION: dict[str, Any] = {
         # #9330: `.matches(` / `.find(` are collection and string members, not regex sites.
         "regex_execution": re.compile(
             r"\bRegex[.(]|\.toRegex\(|\bPattern\.(?:compile|matches|quote)\(|\.(?:matcher|matchEntire|containsMatchIn)\("
+            # #12170: the members collections and strings share, on a receiver named like a regex, and the infix call
+            r"|(?:\b[rR]egex|\bregexp|\bpattern|\bREGEX|\bPATTERN|\w(?:Regex|Regexp|Pattern|_REGEX|_PATTERN|_RE))"
+            r"\??\.(?:find|findAll|matches|matchAt|matchesAt|split|splitToSequence|replace(?:First)?(?!\([\"']))\("
+            r"|[\w)\"][ \t]{1,4}matches[ \t]{1,4}(?:\w{0,60}[rR]egex\b|\w{0,60}REGEX\b)"
         ),
         "time_date_logic": re.compile(
             r"\b(?:System\.(?:currentTimeMillis|nanoTime)|measureTime(?:Millis|Nanos)?|measureNanoTime)\b"
@@ -720,6 +831,20 @@ DEFINITION: dict[str, Any] = {
         # zero-argument form (`HttpClient()`), where `)` follows.
         "ipc_rpc_bridges": re.compile(
             r"\b(?:BroadcastReceiver|ProcessBuilder|bindService)\b|\bIntent\(|\bHttpClient\("
+            # #12170: the JVM's socket opens and sends, RMI, native bridges and gRPC, as java counts them; Android's Binder call and Flutter's channel.
+            r"|(?<![.\w])(?<!class )(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
+            r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
+            r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
+            r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("
+            r"|\.downcallHandle[ \t]*\(|\.upcallStub[ \t]*\(|\bNative\.load(?:Library)?[ \t]*\(|\bSystem\.load(?:Library)?[ \t]*\("
+            r"|\b(?:ManagedChannelBuilder|NettyChannelBuilder|OkHttpChannelBuilder)\.for(?:Address|Target)[ \t]*\("
+            r"|\b(?:NettyServerBuilder|ServerBuilder)\.for(?:Port|Address)[ \t]*\("
+            r"|\b\w{0,30}[bB]inder\.transact[ \t]*\(|(?<!class )\bMethodChannel[ \t]*\(|\b(?:\w{0,40}C|c)hannel\??\.invokeMethod[ \t]*\("
+            # #12204: a JNI declaration (ruling 2026-12-29), Ktor's socket builder, a qualified or local socket, a coroutine gRPC stub.
+            r"|\bexternal[ \t]+(?:(?:override|suspend|inline|operator|infix)[ \t]+){0,3}fun\b|\baSocket[ \t]*\("
+            r"|\bjava\.net\.(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
+            r"|(?<![.\w])(?<!class )Local(?:Server)?Socket[ \t]*\(|GrpcKt\.\w{1,60}CoroutineStub[ \t]*\("
+            r"|" + _JVM_BRIDGE_CALLS
         ),
         # system_config_mutation (#3084): contract-level absence. JVM app layer;
         # same reasoning as java -- no host-config primitive of its own.

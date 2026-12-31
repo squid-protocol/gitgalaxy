@@ -32,6 +32,9 @@ assertion guards the running program — it fires in deployment, not under a
 harness — so safety's contract claims it, and in every affected language the
 safety rule already owned the token (mass conserved): C's `assert(` (assert.h),
 python's and embedded_python's `assert` statement, Lua's builtin `assert(`.
+Owner ruling 2026-12-28 (#12170, PR #12413) extends C1 to every language: Rust `assert!` /
+`assert_eq!` / `assert_ne!`, Kotlin `assert(` and Swift `assert` / `precondition` are safety's, overturning
+#11123; #12198 moved Rust's (with `debug_assert*!`) and Kotlin's from the test rules to the safety rules.
 This is #2626's python resolution stated as a rule for language 47:
 embedded_python still carried the bare `assert` token #2626 removed from
 python (the twin was missed), and c's rule ended `|\bassert\s*\(`. A
@@ -171,7 +174,7 @@ morphology.
 | powershell | 203 | 2 | conforms (Pester `Should`/`Describe`/`It` forms) |
 | python | 1221 | 2 | conforms (#2626 already removed `assert`; framework names + `def test_`); #9623: an import line and a dotted chain (`unittest.TestCase`, `pytest.fixture`) are one site each; `embedded_python` likewise |
 | ruby | 2 → 0 | 2 | validated (#2853): C3 anchors describe/context/it/before/after/let/subject/expect and minitest assert_*/refute_* to their framework forms; prose (`# context`, `assertions`) no longer fires |
-| rust | 464 | 2 | conforms (`#[test]`/`assert!` macros — the macro *is* the framework form) |
+| rust | 464 | 2 | conforms (`#[test]` and the test crates' macros); `assert!` / `assert_eq!` / `assert_ne!` moved to safety under the 2026-12-28 C1 ruling (#12198) |
 | scala | 0 | 2 | conforms (framework names + `it should`) |
 | scheme | 0 | 2 | conforms (paren-anchored srfi-64 forms) |
 | shell | 59 | 2 | shunit2 and bats vocabularies, gated on the file (see "Shell framework forms") |
@@ -303,3 +306,24 @@ anchored to its framework spelling, never to a bare everyday word (C3).
 - **Residue (open neighbours):** Java `mock(` / `spy(` with no class literal, Moq `.Setup(` / `.Verify(` (a member call
   with no type evidence), Ruby `allow(`, and a shell file that reaches shunit2 or bats only through a helper. None is
   needed by a burned estate.
+
+## The 2026-12-28 rulings in the rules (#12198)
+
+- **C1 everywhere:** Rust's `assert!` / `assert_eq!` / `assert_ne!` and `debug_assert*!` and Kotlin's `assert(` are safety's;
+  Swift's were already. Framework assertions stay: `assert_matches!`, proptest's `prop_assert*!`, kotlin.test's `assert…(`.
+- **Runner controls:** `jest.*` / `vi.*` timer and config calls (`setTimeout`, `useFakeTimers`, `advanceTimers…`,
+  `setSystemTime`, `retryTimes`, `setConfig`) are not sites; Go's `t.Parallel` / `t.Helper` / `t.Log` never were.
+- **Sites added:** Go `func(t *testing.T)` literals (a subtest `t.Run("x", func(t *testing.T) {` is one site), testify's
+  `suite.Run(` and mock verifiers, `gomock.`; Python `self.subTest(` / `addCleanup(` / `fail(`, `def setUp…`, `doctest`,
+  `MagicMock` / `AsyncMock` / `create_autospec`, `monkeypatch.`, a mock's `.assert_called…(`; JS/TS a double's
+  `.mockReturnValue(` family, node:test's `mock.fn(` and its `require` / `import`, `vi.` members; Kotlin `fail(`, bare
+  `verify(`, `assertX<T>(` / `assertX {`, `mockk<T>(`, `verify(..) {`, `runTest {`; Ruby `Minitest`, `flunk`,
+  `must_*` / `wont_*`, `double("x")` / `instance_double`, `allow(x).to`, the shared-group words, `around`; Rust
+  `#[fixture]`, `#[case(..)]`, proptest / rstest named, `prop_assert*!`; Swift `import Testing|Quick|Nimble`, `QuickSpec`,
+  Nimble's `expect(x).to(`.
+- **The file's own helper** (`own_test_helper` filter): Python `self.assertX(` of a `def assertX(` in the file, Ruby
+  `def assert_x` / `refute_x` and its calls, C / C++ uses of a `#define`d assertion-shaped macro (Java and Kotlin
+  already, #11121; Kotlin now also reads `assertX<T>(` and `name {`). The other languages count only framework-qualified
+  names (`Assert.`, `XCTAssert…`, `assert.X(`, PHPUnit's spelled-out names), which a file's own helper does not reach.
+- **Open:** a Go `t.X(` on a receiver whose type the file does not show, `cfg!(test)` / `cfg_attr(test, ..)`,
+  `InitGoogleTest`, `httptest` (unruled); `node:assert` named.

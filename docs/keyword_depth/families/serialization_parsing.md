@@ -10,6 +10,7 @@ Owner rulings:
 
 - 2026-12-27 (#12170): libraries counted besides the standard library: Python PyYAML; JavaScript js-yaml and PapaParse; Java Jackson and Gson; Kotlin kotlinx.serialization and Jackson; Go gopkg.in/yaml and google.golang.org/protobuf; Rust serde_json and prost; C# Newtonsoft.Json; C++ nlohmann/json and protobuf; C cJSON and libxml2; Ruby Nokogiri; PHP symfony/yaml; Swift Yams. Platform APIs (Foundation coders, System.Text.Json, System.Xml, javax.xml, Java object streams) are standard library.
 - 2026-12-27 (#12170): Java and Kotlin Transformer.transform is not a site: the same call runs XSLT and no pattern can tell the two apart. Known gap, kept as a strict xfail.
+- 2026-12-29 (#12170): COBOL STRING and UNSTRING are not sites: they join and split plain text and name no interchange format; STRING and UNSTRING stay state_mutation sites.
 
 Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rulings still open).
 
@@ -20,56 +21,60 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | 2026-12-27 | first | gemini-4-neon-high | 47/124 (37%) | - | #12276 |
 | 2026-12-27 | hidden | gemini-4-neon-high | 80/88 (90%) | 39/88 (44%) | 12293 |
 | 2026-12-27 | hidden | gemini-4-neon-high | 19/20 (95%) | 6/20 (30%) | - |
+| 2026-12-29 | hidden | claude-opus | 10/10 (100%) | - | 12484 |
+| 2026-12-29 | hidden | gemini-4-neon-high | 62/65 (95%) | 49/65 (75%) | 12484 |
 
 ## Cells
 
-| language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
-|---|---:|---|---:|---:|---:|---:|---:|
-| ada | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V4 | 20 | 6 | 14 | 12 | 2 |
-| cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V4 | 20 | 6 | 14 | 12 | 1 |
-| crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4 | 14 | 14 | 20 | 8 | 1 |
-| dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| elixir | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| embedded_python | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4 | 14 | 28 | 30 | 12 | 0 |
-| haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V4 | 14 | 13 | 19 | 8 | 2 |
-| javascript | 1 | V4 | 13 | 11 | 16 | 8 | 1 |
-| julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V4 | 13 | 10 | 15 | 8 | 3 |
-| livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| makefile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| matlab | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| nim | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V4 | 14 | 14 | 20 | 8 | 2 |
-| pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
-| r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
-| rust | 1 | V4 | 20 | 19 | 23 | 16 | 0 |
-| scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
-| typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| zig | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+`hidden look` is the cell's own first look: forms found, and lookalikes wrongly counted. `family` means only the family's total was kept.
+
+| language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| ada | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| c | 1 | V4 | 2/2 | 0/4 | 20 | 6 | 14 | 12 | 2 |
+| cobol | 2 | V4~ | 10/10 | 0/3 | 28 | 27 | 40 | 15 | 0 |
+| cpp | 1 | V4 | 2/2 | 0/4 | 20 | 6 | 14 | 12 | 1 |
+| crystal | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| csharp | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
+| dart | 3 | V4~ | 4/5 | 0/3 | 11 | 8 | 12 | 7 | 1 |
+| db2_sql | 2 | V4~ | 7/7 | 0/3 | 14 | 10 | 17 | 7 | 0 |
+| dockerfile | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| elixir | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| embedded_python | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| fortran | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| fsharp | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| go | 1 | V4 | family | - | 14 | 28 | 30 | 12 | 0 |
+| haskell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| hcl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| hlasm | 2 | V4~ | 6/6 | 0/3 | 11 | 9 | 13 | 7 | 0 |
+| java | 1 | V4 | 6/9 | 0/4 | 14 | 13 | 19 | 8 | 2 |
+| javascript | 1 | V4 | 7/7 | 0/4 | 13 | 11 | 16 | 8 | 1 |
+| julia | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| kotlin | 1 | V4 | 6/6 | 0/4 | 13 | 10 | 15 | 8 | 3 |
+| livecode | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| lua | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| makefile | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| matlab | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| nim | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| objective-c | 3 | V4~ | 8/9 | 0/3 | 14 | 12 | 19 | 7 | 1 |
+| ocaml | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| perl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| php | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 2 |
+| pli | 2 | V4~ | 9/9 | 0/4 | 14 | 13 | 19 | 8 | 0 |
+| postgresql | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| powershell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| python | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
+| r | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| ruby | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
+| rust | 1 | V4 | family | - | 20 | 19 | 23 | 16 | 0 |
+| scala | 3 | V4~ | 6/7 | 0/4 | 13 | 11 | 16 | 8 | 1 |
+| shell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| solidity | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| sqlite | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| swift | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
+| typescript | 3 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
+| zig | 3 | V4~ | 4/4 | 0/3 | 11 | 7 | 11 | 7 | 0 |
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
@@ -509,3 +514,5 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-serialization_parsing-holdout-13` | holdout | io | Data(contentsOf:) plain read | left alone |
 | `swift-serialization_parsing-holdout-14` | holdout | type | Codable struct declaration | left alone |
 
+
+238 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/serialization_parsing.json`.

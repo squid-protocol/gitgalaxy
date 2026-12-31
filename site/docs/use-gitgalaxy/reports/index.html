@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The reports a scan writes | GitGalaxy docs</title>
+<meta name="description" content="Six files, what each one is for, and how to ask for only the one you need.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/use-gitgalaxy/reports/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="The reports a scan writes | GitGalaxy docs">
+<meta property="og:description" content="Six files, what each one is for, and how to ask for only the one you need.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/use-gitgalaxy/reports/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/use-gitgalaxy/">Using GitGalaxy</a></nav>
+<article>
+<h1>The reports a scan writes</h1>
+<p class="lede">Six files, what each one is for, and how to ask for only the one you need.</p>
+<p>A scan writes six files. Most people need one or two of them.</p>
+<table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Open</th>
+<th>Write only this one</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Get to know a codebase</td>
+<td><code>_galaxy_llm.md</code>, the architecture brief</td>
+<td><code>--llm-only</code></td>
+</tr>
+<tr>
+<td>Ask your own questions</td>
+<td><code>_master.db</code>, a SQLite database of files, functions and calls</td>
+<td><code>--db-only</code></td>
+</tr>
+<tr>
+<td>Show findings in a code-scanning tool</td>
+<td><code>_sarif.json</code>, in the SARIF format</td>
+<td><code>--sarif-only</code></td>
+</tr>
+<tr>
+<td>List the project's dependencies</td>
+<td><code>_sbom.json</code>, a software bill of materials in the CycloneDX format</td>
+<td><code>--sbom-only</code></td>
+</tr>
+<tr>
+<td>Keep a full record of the scan</td>
+<td><code>_audit.json</code></td>
+<td><code>--audit-only</code></td>
+</tr>
+</tbody>
+</table>
+<p>The sixth file, <code>_galaxy_graph.sqlite</code>, holds the data behind the brief and is written with it.</p>
+<p>To ask the database who calls a function, use the commands in <a href="/docs/use-gitgalaxy/before-a-change/">What a change could affect</a>. If you write your own queries, note that the <code>fcall_data</code> table also holds guesses. Rows whose <code>step</code> is <code>receiver</code>, <code>nearest</code>, <code>unseen</code> or <code>overload</code> are often wrong.</p>
+<p>You can combine the options. <code>--db-only --sbom-only</code> writes those two reports and nothing else.</p>
+<h2 id="the-3d-view">The 3D view</h2>
+<p>The <a href="https://gitgalaxy.io/">viewer</a> draws a repository as an interactive map. It reads a seventh file, which a scan writes only when asked:</p>
+<pre><code class="language-bash">gitgalaxy scan path/to/repository --emit-gpu
+</code></pre>
+<p>Drop the resulting <code>_gpu.json</code> file onto the viewer page. <a href="/docs/use-gitgalaxy/the-3d-view/">Reading the 3D view</a> explains what you see there.</p>
+<h2 id="what-the-measurements-mean">What the measurements mean</h2>
+<p>The reports include measurements such as how much branching a file contains, or how much of it has no error handling. Each one shows where a pattern is concentrated in this repository. A high value shows you where to look first.</p>
+<p class="all-posts">Next: <a href="/docs/use-gitgalaxy/before-a-change/">What a change could affect</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

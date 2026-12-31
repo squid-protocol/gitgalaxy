@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.aperture import VIRTUALENV_CANDIDATE_NAMES, VendorDirectoryDetector, looks_like_virtualenv
+from gitgalaxy.core.git_limits import GIT_CALL_TIMEOUT_S, GitWatchdog
 from gitgalaxy.core.source_text import open_source
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.standards.config_resolver import resolve_config
@@ -193,10 +194,13 @@ class Chronometer:
                     capture_output=True,
                     text=True,
                     check=True,
+                    timeout=self._git_limit(),
                 )
                 if res.stdout.strip() == "true":
                     self.is_git_enabled = True
                     self.logger.debug("Git worktree verified. Commencing Deep Boundary Survey.")
+            except subprocess.TimeoutExpired as e:
+                self.logger.warning(f"git did not answer within {e.timeout:.0f}s. Falling back to OS Walk.")
             except (subprocess.CalledProcessError, FileNotFoundError, OSError):
                 self.logger.warning("Not inside a git worktree (or git unavailable). Falling back to OS Walk.")
 
@@ -230,6 +234,10 @@ class Chronometer:
             f"Cached Artifacts: {len(self.mtime_map)}"
         )
 
+    def _git_limit(self) -> float | None:
+        """Seconds a git call may take, or a git stream may stay silent (#12438); none in as-of mode, by contract."""
+        return None if self.history_as_of else GIT_CALL_TIMEOUT_S
+
     def _check_history_reliable(self):
         """#4548: a shallow clone (or a one-commit span) dates every file at the checkout commit.
 
@@ -244,8 +252,11 @@ class Chronometer:
                 capture_output=True,
                 text=True,
                 check=True,
+                timeout=self._git_limit(),
             )
             shallow = res.stdout.strip() == "true"
+        except subprocess.TimeoutExpired as e:
+            self.logger.warning(f"git did not say within {e.timeout:.0f}s whether the clone is shallow; assuming not.")
         except (subprocess.CalledProcessError, OSError):
             pass
         if shallow or self.repo_max_time - self.repo_min_time < 300.0:
@@ -268,6 +279,7 @@ class Chronometer:
                     capture_output=True,
                     text=True,
                     check=True,
+                    timeout=self._git_limit(),
                 )
                 if res_max.stdout.strip():
                     self.repo_max_time = float(res_max.stdout.strip())
@@ -279,6 +291,7 @@ class Chronometer:
                     capture_output=True,
                     text=True,
                     check=True,
+                    timeout=self._git_limit(),
                 )
                 first_commits = res_min.stdout.strip().split("\n")
                 if first_commits and first_commits[0]:
@@ -289,6 +302,7 @@ class Chronometer:
                         capture_output=True,
                         text=True,
                         check=True,
+                        timeout=self._git_limit(),
                     )
                     if res_min_time.stdout.strip():
                         self.repo_min_time = float(res_min_time.stdout.strip())
@@ -371,6 +385,7 @@ class Chronometer:
                 capture_output=True,
                 text=True,
                 check=True,
+                timeout=self._git_limit(),
             )
             tracked_files = {nfc(p) for p in res.stdout.split("\0") if p}  # #3815: keyed as the scan stores
             total_files = len(tracked_files)
@@ -498,7 +513,9 @@ class Chronometer:
             # stdout=subprocess.PIPE above guarantees this is never None.
             assert process.stdout is not None  # noqa: S101
 
-            for line in process.stdout:
+            # The guard in the loop runs only when git prints a line; the watchdog ends a silent git (#12438).
+            watchdog = GitWatchdog(process, budget_s=timeout_limit - (time.time() - start_time))
+            for line in watchdog.lines(process.stdout):
                 # [TIMEOUT GUARD] Enforce the hard compute timeout
                 if time.time() - start_time > timeout_limit:
                     break
@@ -557,6 +574,11 @@ class Chronometer:
                     self.mtime_map[path_key] = current_ts
 
                 processed_lines += 1
+
+            if watchdog.fired:
+                self.logger.warning(
+                    f"git log went silent: history sweep stopped at its {timeout_limit}s budget. Churn is partial."
+                )
 
         except Exception as e:
             self.logger.error(f"Git log streaming failure: {e}")
@@ -664,7 +686,8 @@ class Chronometer:
                 cmd, cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1
             )
             assert process.stdout is not None  # noqa: S101 -- type narrowing only
-            for line in process.stdout:
+            watchdog = GitWatchdog(process, idle_s=self._git_limit())
+            for line in watchdog.lines(process.stdout):
                 clean_line = line.strip()
                 if not clean_line:
                     continue
@@ -687,6 +710,9 @@ class Chronometer:
                     missing.discard(path_key)
                     if not missing:
                         break
+            if watchdog.fired:
+                complete = False
+                self.logger.warning("git log went silent: stopped dating files by their last commit.")
         except Exception as e:
             complete = False
             self.logger.error(f"Git log backfill failure: {e}")
@@ -731,7 +757,8 @@ class Chronometer:
                 cmd, cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1
             )
             assert process.stdout is not None  # noqa: S101 -- type narrowing only
-            for line in process.stdout:
+            watchdog = GitWatchdog(process, idle_s=self._git_limit())
+            for line in watchdog.lines(process.stdout):
                 clean = line.strip()
                 if not clean:
                     continue
@@ -760,6 +787,9 @@ class Chronometer:
                 who[author] = who.get(author, 0) + 1
                 if ts > self.act_last.get(key, 0.0):
                     self.act_last[key] = ts
+            if watchdog.fired:
+                complete = False
+                self.logger.warning("git log went silent: the activity readings are not available for this scan.")
         except Exception as e:
             complete = False
             self.logger.error(f"Activity pass streaming failure: {e}")

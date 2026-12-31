@@ -1024,7 +1024,7 @@
       "cobol/cics-genapp/lgacdb02.cbl": 2,
       "cobol/cics-genapp/lgacus01.cbl": 2,
       "cobol/cics-genapp/lgacvs01.cbl": 2,
-      "cobol/cics-genapp/lgapdb01.cbl": 2,
+      "cobol/cics-genapp/lgapdb01.cbl": 3,
       "cobol/cics-genapp/lgapol01.cbl": 2,
       "cobol/cics-genapp/lgapvs01.cbl": 2,
       "cobol/cics-genapp/lgastat1.cbl": 2,
@@ -1049,7 +1049,7 @@
       "cobol/cics-genapp/lgucdb01.cbl": 2,
       "cobol/cics-genapp/lgucus01.cbl": 2,
       "cobol/cics-genapp/lgucvs01.cbl": 2,
-      "cobol/cics-genapp/lgupdb01.cbl": 2,
+      "cobol/cics-genapp/lgupdb01.cbl": 3,
       "cobol/cics-genapp/lgupol01.cbl": 2,
       "cobol/cics-genapp/lgupvs01.cbl": 2,
       "cobol/cics-genapp/lgwebst5.cbl": 2,
@@ -1277,7 +1277,7 @@
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 0
     },
     "crystal/kemal_framework": {
-      "crystal/kemal_framework/kemal.cr": 3,
+      "crystal/kemal_framework/kemal.cr": 2,
       "crystal/kemal_framework/kemal_base_log_handler.cr": 0,
       "crystal/kemal_framework/kemal_cli.cr": 0,
       "crystal/kemal_framework/kemal_config.cr": 3,
@@ -1323,9 +1323,9 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 2,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 1
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 2
     },
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 0,
@@ -1448,7 +1448,7 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 0
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 5,
+      "dart/flutter/editable_text.dart": 3,
       "dart/flutter/events.dart": 0,
       "dart/flutter/framework.dart": 0,
       "dart/flutter/navigator.dart": 1,
@@ -2374,7 +2374,7 @@
       "java/springboot/OnClassCondition.java": 0,
       "java/springboot/ServletWebServerApplicationContext.java": 0,
       "java/springboot/SpringApplication.java": 5,
-      "java/springboot/WebMvcAutoConfiguration.java": 0
+      "java/springboot/WebMvcAutoConfiguration.java": 1
     },
     "javascript": {
       "javascript/SOURCES.md": 0
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 2,
@@ -3158,7 +3157,7 @@
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 3,
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 4,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 0,
@@ -3321,8 +3320,8 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 0,
-      "php/wordpress/formatting.php": 10,
-      "php/wordpress/functions.php": 24,
+      "php/wordpress/formatting.php": 15,
+      "php/wordpress/functions.php": 28,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
       "php/wordpress/wp-login.php": 6,
@@ -4009,7 +4008,7 @@
       "rexx/ibm_z_zos/wjscrck.rexx": 1,
       "rexx/ibm_z_zos/wjsdvino.rexx": 0,
       "rexx/ibm_z_zos/wjssh.rexx": 0,
-      "rexx/ibm_z_zos/wjssmfr.rexx": 0,
+      "rexx/ibm_z_zos/wjssmfr.rexx": 2,
       "rexx/ibm_z_zos/wjsst92.rexx": 0
     },
     "ruby": {
@@ -4036,7 +4035,7 @@
       "ruby/rails/base.rb": 0,
       "ruby/rails/blob.rb": 0,
       "ruby/rails/generator.rb": 0,
-      "ruby/rails/inbound_emails_controller.rb": 1,
+      "ruby/rails/inbound_emails_controller.rb": 2,
       "ruby/rails/metal.rb": 0,
       "ruby/rails/routing.rb": 0
     },
@@ -4076,11 +4075,11 @@
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
       "rust/bevy_asset_examples/LICENSE-MIT": 0,
       "rust/bevy_asset_examples/image_node.rs": 0,
-      "rust/bevy_asset_examples/rotation.rs": 0
+      "rust/bevy_asset_examples/rotation.rs": 1
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 0,
-      "rust/holylang/compile.rs": 1,
+      "rust/holylang/compile.rs": 3,
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
       "rust/holylang/parser.rs": 0,
@@ -4115,7 +4114,7 @@
       "rust/tokio/builder.rs": 3,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 10,
+      "rust/tokio/interval.rs": 12,
       "rust/tokio/lib.rs": 0,
       "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
@@ -4539,7 +4538,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 3
+      "sql/baseline/schema.php": 2
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,
@@ -5088,7 +5087,7 @@
       "zig/tigerbeetle/state_machine.zig": 0
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 0,
+      "zig/zig/Compilation.zig": 6,
       "zig/zig/InternPool.zig": 0,
       "zig/zig/Sema.zig": 0,
       "zig/zig/Type.zig": 0,

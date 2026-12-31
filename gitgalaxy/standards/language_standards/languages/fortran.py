@@ -10,6 +10,7 @@
 
 from typing import Any
 
+from gitgalaxy.core.fortran_calls import fortran_call_pass
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import (
@@ -34,6 +35,17 @@ _CALLS_OUT_IGNORE_WORDS = (
     "if elseif while do select case where forall read write print open close inquire rewind "
     "backspace endfile return stop pause allocate deallocate nullify goto assign associate "
     "block format wait flush type class"
+)
+
+# #12170: `y = TRANSFER(x, mold)` (a value, so it follows an operator or an opening bracket) and `CALL C_F_POINTER(p, x)`.
+_REINTERPRETS = r"(?<=[=(,+*/\-])\s{0,20}\bTRANSFER\s*\(|\bC_F_(?:PROC)?POINTER\s*\("
+# #12170: a WRITE to the console or the error stream: `*`, unit 6, unit 0, and iso_fortran_env's names for them (`stderr` /
+# `stdout` are what `use, intrinsic :: iso_fortran_env` is usually asked to call them).
+_CONSOLE_UNIT = r"(?:UNIT\s*=\s*)?(?:\*|[06]\b|(?:OUTPUT|ERROR)_UNIT\b|STD(?:OUT|ERR)\b)"
+# The type-specific names of the elementary functions (`DSQRT`, `ALOG10`, `CEXP`) and the F2008 special functions.
+_MATH_FUNCS = (
+    r"[DC]?(?:SQRT|EXP|LOG|SIN|COS)|A?LOG(?:10)?|D(?:LOG10|TAN|ASIN|ACOS|ATAN2?|SINH|COSH|TANH)|TAN|ASIN|ACOS|ATAN2?"
+    r"|SINH|COSH|TANH|ASINH|ACOSH|ATANH|HYPOT|NORM2|ERF|ERFC|ERFC_SCALED|GAMMA|LOG_GAMMA|BESSEL_[JY][01N]"
 )
 
 DEFINITION: dict[str, Any] = {
@@ -133,6 +145,7 @@ DEFINITION: dict[str, Any] = {
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_CALL_VERB,
+        "_calls_out_file_pass": fortran_call_pass,
         # #5638: intrinsics and statement words that read `NAME(` but are not a user routine, lowercase
         "_calls_out_ignore": frozenset(_CALLS_OUT_IGNORE_WORDS.split()),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
@@ -277,14 +290,19 @@ DEFINITION: dict[str, Any] = {
         # never actually matched in practice. Split it out of the shared group.
         "safety": re.compile(
             r"\bIMPLICIT\s+NONE\b|\bINTENT\s*\(\s*(?:IN|OUT|INOUT)\s*\)|"
-            r"\b(?:ALLOCATABLE|SAVE|PARAMETER|VALUE|ERROR\s+STOP|ASYNCHRONOUS|ASSOCIATED|ALLOCATED|PRESENT)\b",
+            r"\b(?:ALLOCATABLE|SAVE|PARAMETER|VALUE|ERROR\s+STOP|ASYNCHRONOUS|ASSOCIATED|ALLOCATED|PRESENT)\b"
+            # #12170: validation calls of ieee_arithmetic / ieee_exceptions, and choosing which exceptions trap.
+            r"|\bIEEE_(?:IS_FINITE|IS_NAN|IS_NORMAL|GET_FLAG|SET_HALTING_MODE)\s*\(",
             re.I,
         ),
         # 7. safety_bypasses (Unsafe Constructs: COMMON, EQUIVALENCE and implicit typing)
         # Actively bypasses memory safety and compiler predictability.
         # Legacy memory sharing (`COMMON`, `EQUIVALENCE`), dangerous implicit typing rules, and unprotected legacy array `DIMENSION` bounds.
         "safety_bypasses": re.compile(
-            r"\b(COMMON|EQUIVALENCE|IMPLICIT\s+(?:REAL|INTEGER|CHARACTER|COMPLEX|LOGICAL|DOUBLE))\b",
+            r"\b(COMMON|EQUIVALENCE|IMPLICIT\s+(?:REAL|INTEGER|CHARACTER|COMPLEX|LOGICAL|DOUBLE))\b"
+            # #12170: a reinterpretation (`TRANSFER(x, mold)`, a C address given a Fortran type; ruling 2026-12-28) and the
+            # assumed type `TYPE(*)`, which accepts an argument of any type unchecked.
+            r"|" + _REINTERPRETS + r"|\bTYPE\s*\(\s*\*\s*\)",
             re.I,
         ),
         # 8. danger (High-Risk Execution)
@@ -294,7 +312,7 @@ DEFINITION: dict[str, Any] = {
         # ASSIGN rewrites where control goes and RETURN n abandons the caller's flow, both stay;
         # C1a STOP/ERROR STOP/CALL EXIT|ABORT and C1b CALL SYSTEM/EXECUTE_COMMAND_LINE join.
         "high_risk_execution": re.compile(
-            r"\b(?:ASSIGN|RETURN\s+\d+|ERROR\s+STOP|STOP|CALL\s+(?:EXIT|ABORT|SYSTEM|EXECUTE_COMMAND_LINE))\b|\bEXECUTE_COMMAND_LINE\s*\(",
+            r"\b(?:ASSIGN|RETURN\s+\d+|ERROR\s+STOP|STOP|CALL\s+(?:EXIT|ABORT|MPI_ABORT|SYSTEM|EXECUTE_COMMAND_LINE))\b|\bEXECUTE_COMMAND_LINE\s*\(",
             re.I,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -311,7 +329,11 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             # #2841 contract C2: CLOSE is cleanup's hit.
             r"\b(?:OPEN|READ|INQUIRE|REWIND|BACKSPACE|ENDFILE|FLUSH|FORMAT)\b|"
-            r"\bWRITE\s*\((?:\s|(?!\*|6\b)[^,\s])[^,]*,",
+            # #12170: a write to the error stream is debug_prints', like one to `*` (ruling 2026-12-27).
+            r"\bWRITE\s*\((?!\s*" + _CONSOLE_UNIT + r"\s*[,)])[^,\n]{1,200},"
+            # #12170: the data calls of NetCDF and HDF5, the two file libraries of the language's own field.
+            r"|\b(?:NF90|NF|NFMPI)_(?:OPEN|CREATE|SYNC|(?:GET|PUT)_(?:VAR|ATT)\w{0,30})\s*\("
+            r"|\bH5(?:[AD](?:READ|WRITE)|F(?:OPEN|CREATE|FLUSH))_F\s*\(",
             re.I,
         ),
         # 10. api (Public / Exported Surface)
@@ -343,7 +365,10 @@ DEFINITION: dict[str, Any] = {
             # start (optional label) means `INTEGER :: X = 1` (the `::` breaks the match)
             # and a `KIND=`/`UNIT=` specifier inside a call do not count; a `DO I = 1, N`
             # header writes its control variable like C's `for (i = 0`.
-            r"^[ \t]*(?:\d{1,5}[ \t]+)?(?!(?:KIND|LEN|UNIT|FMT|FILE|STATUS|ACTION|IOSTAT|ERR|ACCESS|FORM|RECL|IOMSG|STAT|ERRMSG)[ \t]*=)"
+            # #12170: a one-line `IF (..)`, `WHERE (..)` or `FORALL (..)` runs the assignment that follows it.
+            r"^[ \t]*(?:\d{1,5}[ \t]+)?"
+            r"(?:(?:IF|WHERE|FORALL)[ \t]*\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,120}\)){0,160}\)){1,240}\)[ \t]*)?"
+            r"(?!(?:KIND|LEN|UNIT|FMT|FILE|STATUS|ACTION|IOSTAT|ERR|ACCESS|FORM|RECL|IOMSG|STAT|ERRMSG)[ \t]*=)"
             r"[A-Za-z_]\w*(?:[ \t]*\([^()\n]{0,120}\))?(?:%[A-Za-z_]\w*(?:[ \t]*\([^()\n]{0,120}\))?){0,5}[ \t]*=(?![=>])"
             r"|^[ \t]*(?:\d{1,5}[ \t]+)?DO[ \t]+(?:\d{1,5}[ \t]*,?[ \t]*)?[A-Za-z_]\w*[ \t]*=",
             re.I | re.M,
@@ -374,15 +399,21 @@ DEFINITION: dict[str, Any] = {
         # preceded the `@`, never true for how these annotations are
         # actually written. None ever matched at all.
         "test": re.compile(
-            r"@test\b|@assertEqual\b|@assertTrue\b|@assertFalse\b|@assertException\b|call[ \t]+assert_[a-z_]+",
-            re.I,
+            r"@test\b|@(?:mpi)?assert[a-z]{1,40}\b|call[ \t]+assert_[a-z_]+"
+            # #12170: pFUnit's fixtures and suites, and test-drive (the fpm / stdlib test library).
+            r"|@(?:mpitest|before|after|testcase|testparameter|suite)\b"
+            r"|^[ \t]*use[ \t]+testdrive\b|\bnew_(?:unittest|testsuite)[ \t]*\(|\bcall[ \t]+(?:test_failed|skip_test)[ \t]*\("
+            r"|\bcall[ \t]+run_(?:testsuite|selected)[ \t]*\(",
+            re.I | re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         # Fortran 2008/2018 Coarrays (distributed shared memory programming natively in the language) and OpenMP pragmas.
         "concurrency": re.compile(
-            r"\b(COARRAY|SYNC\s+ALL|SYNC\s+IMAGES|SYNC\s+MEMORY|CRITICAL|LOCK|UNLOCK|FAIL\s+IMAGE|FORM\s+TEAM|MPI_[A-Za-z_]+)\b|!\$(?:OMP|ACC)\b",
-            re.I,
+            r"\b(COARRAY|SYNC\s+ALL|SYNC\s+IMAGES|SYNC\s+MEMORY|CRITICAL|LOCK|UNLOCK|FAIL\s+IMAGE|FORM\s+TEAM|MPI_[A-Za-z_]+)\b|!\$(?:OMP|ACC)\b"
+            # #12170: a loop whose iterations may run concurrently, and asynchronous I/O: the transfer it starts, the wait.
+            r"|\bDO\s+CONCURRENT\b|\bASYNCHRONOUS\s*=\s*['\"]YES|^[ \t]*WAIT[ \t]*\((?![^\n]{0,200}\)[ \t]*=)",
+            re.I | re.M,
         ),
         # 16. ui_framework (UI / View Components)
         # Fortran handles math and background computing. No native UI frameworks exist.
@@ -431,14 +462,24 @@ DEFINITION: dict[str, Any] = {
         # #2899: intrinsics anchored to their call form -- with re.I, bare `sum`, `exp`,
         # `mod` etc. matched ordinary variable names (fortran's top bleed, 28/file).
         "scientific": re.compile(
-            r"\b(MATMUL|DOT_PRODUCT|TRANSPOSE|SUM|PRODUCT|MAXVAL|MINVAL|MAXLOC|MINLOC|RESHAPE|SQRT|EXP|LOG|LOG10|SIN|COS|TAN|ASIN|ACOS|ATAN|ATAN2|SINH|COSH|TANH|CEILING|FLOOR|MOD|MODULO)\s*\(|KIND\s*=",
-            re.I,
+            r"\b(MATMUL|DOT_PRODUCT|TRANSPOSE|SUM|PRODUCT|MAXVAL|MINVAL|MAXLOC|MINLOC|RESHAPE|MOD|MODULO|"
+            # #12170: judged by function (ruling 2026-12-28): the special functions and the legacy type-specific names join;
+            # CEILING and FLOOR (utilities) and a primitive's `KIND=` leave. BLAS / LAPACK are the linear algebra library,
+            # PLplot the plotting one, and the random generator counts as C's does.
+            + _MATH_FUNCS
+            + r")\s*\(|\bCALL\s+(?:RANDOM_NUMBER|RANDOM_SEED)\b"
+            r"|\bCALL\s+[SDCZ](?:(?:GE|GB|GT|PO|PB|PT|SY|HE|TR|TB|TP|OR|UN)(?:SV|SVX|TRF|TRS|TRI|CON|EV|EVD|EVR|EVX|SVD|SDD|LS|LSY|LSD|QRF"
+            r"|MM|MV|SM|RK|R2K|GQR|MQR)|AXPY|COPY|SCAL|SWAP|GER|GERU|GERC)\s*\("
+            r"|\bCALL\s+PL(?:INIT|END|ENV|COL0|LAB|LINE|POIN|STRING|HIST|BIN|FILL|CONT|SHADES?|SURF3D|MESH|SSUB|ADV|BOX)\b"
+            r"|^[ \t]*USE\b[^!\n]{0,40}\bIEEE_ARITHMETIC\b",
+            re.I | re.M,
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto).
         # High Cognitive Load: Memory aliasing (`EQUIVALENCE`), multiple entry points (`ENTRY`), Object-Oriented runtime dispatch (`CLASS DEFAULT`, `%`), and unstructured `NAMELIST` loading.
         "reflection_metaprogramming": re.compile(
-            r"\b(EQUIVALENCE|ENTRY|SELECT\s+TYPE|CLASS\s+DEFAULT|NAMELIST|VOLATILE)\b",
-            re.I,
+            # #12170: ENTRY as a statement; `entry%name` and `entry = 1` use a variable.
+            r"\b(EQUIVALENCE|SELECT\s+TYPE|CLASS\s+DEFAULT|NAMELIST|VOLATILE)\b|^[ \t]*ENTRY[ \t]+[A-Za-z_]",
+            re.I | re.M,
         ),
         # 24. import (Dependency Inclusions)
         # Dependency linkage across Fortran modules and files.
@@ -510,27 +551,47 @@ DEFINITION: dict[str, Any] = {
         # 38. telemetry (The Structured Observers)
         # CRITICAL GUARDRAIL: Isolates structured diagnostic output (custom Fortran loggers) away from raw terminal prints.
         "telemetry": re.compile(
-            r"\b(?:call[ \t]+)?(?:log_info|log_error|log_warn|log_debug|logger%info|logger%error|logger%warn|logger%debug|flog)\b",
+            r"\b(?:call[ \t]+)?(?:log_info|log_error|log_warn|log_debug|logger%info|logger%error|logger%warn|logger%debug|flog)\b"
+            # #12170: the recording methods of stdlib_logger, on any logger object.
+            r"|%[ \t]*log_(?:information|warning|error|debug|message|io_error|text_error)[ \t]*\(",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # Raw terminal output natively dumping to stdout.
-        "debug_prints": re.compile(r"\b(?:PRINT\b|WRITE\s*\(\s*(?:\*|6)\s*[,)])", re.I),
+        "debug_prints": re.compile(
+            r"\b(?:PRINT\b|WRITE\s*\(\s*" + _CONSOLE_UNIT + r"\s*[,)])"
+            # #12170: gfortran's stack dump.
+            r"|\bCALL\s+BACKTRACE\b",
+            re.I,
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         # Forceful type coercion bypassing the safety engine. Strictly defining known Fortran intrinsic type conversion functions.
-        "explicit_casts": re.compile(r"(?i)\b(?:int|real|cmplx|dble|achar|char|iachar|ichar)[ \t]*\([^)]*\)"),
+        "explicit_casts": re.compile(
+            r"(?i)\b(?:int|real|cmplx|dble|achar|char|iachar|ichar)[ \t]*\([^)]*\)"
+            # #12170: a reinterpretation is a site here and of safety_bypasses (ruling 2026-12-28).
+            r"|" + _REINTERPRETS
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # Hard execution destruction and unrecoverable exceptions.
-        "panics_and_aborts": re.compile(r"(?i)\b(?:stop|error[ \t]+stop|call[ \t]+(?:exit|abort))\b"),
+        "panics_and_aborts": re.compile(r"(?i)\b(?:stop|error[ \t]+stop|call[ \t]+(?:exit|abort|mpi_abort))\b"),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # Forcing threads to sleep.
-        "thread_sleeps": re.compile(r"(?i)\bcall[ \t]+(?:sleep|usleep)\b"),
+        "thread_sleeps": re.compile(r"(?i)\bcall[ \t]+(?:sleep|usleep|sleepqq|pxfsleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation utilizing Fortran's explicit intrinsic bitwise functions.
-        "bitwise_ops": re.compile(r"(?i)\b(?:iand|ior|ieor|not(?=[ \t]*\()|ishft|ishftc|btest|ibset|ibclr|ibits)\b"),
+        # #12170: F2008's shifts join; ISHFTC leaves, a rotate being a library call and no operator (ruling 2026-12-28).
+        "bitwise_ops": re.compile(
+            r"(?i)\b(?:iand|ior|ieor|not(?=[ \t]*\()|ishft|btest|ibset|ibclr|ibits|(?:d?shift[lra]|[lr]shift)(?=[ \t]*\())\b"
+            # #12200: the GNU and() / or() / xor() intrinsics; `.or.(` and `x%or(` are not them
+            r"|(?i:(?<![.\w%])(?:and|or|xor)(?=\())"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         # Explicit coordination to prevent race conditions .
-        "sync_locks": re.compile(r"(?i)\b(?:lock|unlock|critical|sync[ \t]+all|sync[ \t]+images|sync[ \t]+memory)\b"),
+        "sync_locks": re.compile(
+            r"(?i)\b(?:lock|unlock|critical|sync[ \t]+all|sync[ \t]+images|sync[ \t]+memory)\b"
+            # #12170: the atomic subroutines on coarrays.
+            r"|\bcall[ \t]+atomic_(?:define|ref|add|and|or|xor|cas|fetch_(?:add|and|or|xor))\b"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # Explicit locking of data to prevent mutation .
         # BUG FIX: the shared trailing `\b` broke the intent(...) alternative,
@@ -540,7 +601,12 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"(?i)\bparameter\b|\bintent[ \t]*\([ \t]*in[ \t]*\)"),
         # 46. cleanup (Resource Cleanup / Teardown)
         # Explicit destruction of state or closing of streams .
-        "cleanup": re.compile(r"(?i)\b(?:close|deallocate|nullify)\b|\bfree\b(?=[ \t]*\()"),
+        "cleanup": re.compile(
+            r"(?i)\b(?:close|deallocate|nullify)\b|\bfree\b(?=[ \t]*\()"
+            # #12170: MPI's teardown and handle releases, a NetCDF dataset's or an HDF5 object's close.
+            r"|\bcall[ \t]+mpi_(?:finalize|(?:comm|type|win|group|op|info)_free|file_close)\b"
+            r"|\b(?:nf90|nf|nfmpi)_close[ \t]*\(|\bh5(?:[a-z]{1,2})?close_f[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Logic hidden from view via visibility modifiers .
         "encapsulation": re.compile(r"(?i)\bprivate\b"),

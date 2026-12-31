@@ -6,7 +6,7 @@ title: "Chronometer: Code Churn and File Stability from Git History"
 
 > **File Reference:** [`gitgalaxy/metrics/chronometer.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/chronometer.py)
 
-The Chronometer component measures code churn (frequency of changes) and file stability by analyzing Git history. While the rest of the pipeline performs static analysis on the codebase at a single point in time, the Chronometer provides the historical context required by the Signal Processor to calculate risk exposure metrics.
+The Chronometer component measures code churn (frequency of changes) and file stability by analyzing Git history. While the rest of the pipeline performs static analysis on the codebase at a single point in time, the Chronometer provides the historical context required by the Signal Processor to calculate the history vectors.
 
 ## Batch Processing Strategy
 
@@ -21,7 +21,7 @@ To accurately calculate the age and stability of files, the engine must first es
 * **Boundary Discovery:** The component queries `git rev-list` and `git log` to find the timestamps of the first commit and the latest commit across the entire project.
 * **Cosmetic Commit Filtering:** The Chronometer automatically loads `.git-blame-ignore-revs` (if available), filtering out cosmetic commits (e.g., mass code-formatting by Prettier or Black) from the churn calculations.
 * **1-Year Sweep:** Rather than parsing the entire history of older repositories, the component limits its churn scan to the past 12 months. This guarantees that metrics reflect recent development activity without wasting resources on older, stable code.
-* **Dynamic Halting:** To conserve RAM and CPU, the scanner dynamically halts once it has mapped 50% of the active repository, or hits a hard cap of 5,000 files. In the code the 50% rule applies only to repositories of more than 200 files (a smaller one is read to the end), and the stream also stops after a 15-second timeout (`STREAM_TIMEOUT_SECONDS`), so on a large repository some files have no history in the sweep even when they changed.
+* **Dynamic Halting:** To conserve RAM and CPU, the scanner dynamically halts once it has mapped 50% of the active repository, or hits a hard cap of 5,000 files. In the code the 50% rule applies only to repositories of more than 200 files (a smaller one is read to the end), and the stream also stops after a 60-second timeout (`STREAM_TIMEOUT_SECONDS`), even when git has gone silent, so on a large repository some files have no history in the sweep even when they changed.
 
 ## Process Management & Fallbacks
 

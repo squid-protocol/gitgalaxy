@@ -62,8 +62,17 @@ from typing import Any, NamedTuple
 from gitgalaxy.core import overload_types
 from gitgalaxy.core.c_module_text import C_MODULE_LANGS
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
+from gitgalaxy.core.cobol_sections import COBOL_AT
 from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
+from gitgalaxy.core.legacy_targets import (
+    AdaUnits,
+    FortranNames,
+    PliCompilations,
+    Target,
+    fortran_targets,
+    pli_targets,
+)
 from gitgalaxy.core.python_outside_receivers import (
     NONE_PREFIX,
     ORIGIN_PREFIX,
@@ -1134,6 +1143,30 @@ class _Bucket:
         return self._methods
 
 
+def _cpp_tie_order(functions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """`functions` with every set of same-named ones reordered in the slots they hold, for the ties the first one wins.
+
+    A free function comes before a class's member (`fmt::format(x)` is not `formatter<bytes>::format`), and among the
+    free ones, or one class's, the last written comes first; classes keep their listed order. The detector lists a
+    file's functions by weight, so without this a changed `branch` count moved C++ links (#12170).
+    """
+    groups: dict[str, dict[str, list[int]]] = {}  # name -> owner ("" = free) -> slots
+    for i, fn in enumerate(functions):
+        owner = str(fn.get("parent_class_name") or "")
+        groups.setdefault(str(fn.get("name") or ""), {}).setdefault(owner, []).append(i)
+    out = list(functions)
+    for owners in groups.values():
+        by_line = {
+            owner: sorted(slots, key=lambda i: int(functions[i].get("start_line", 0) or 0), reverse=True)
+            for owner, slots in owners.items()
+        }
+        slot_owner = sorted((i, owner) for owner, slots in owners.items() for i in slots)
+        ranked = by_line.get("", []) + [by_line[owner].pop(0) for _, owner in slot_owner if owner]
+        for (slot, _), i in zip(slot_owner, ranked, strict=True):
+            out[slot] = functions[i]
+    return out
+
+
 def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]:
     """(link group, name key) -> every definition of that name, in scan order.
 
@@ -1155,7 +1188,10 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
             start = int(cls.get("start_line", 0) or 0)
             definition = _Definition(path, dir_, parts, stem, name, start, None, "class", pkg=pkg)
             entries.append(((group, _key(entry, lang)), definition))
-        for func in f.get("functions", []) or []:
+        functions = f.get("functions", []) or []
+        if lang == "cpp":
+            functions = _cpp_tie_order(functions)
+        for func in functions:
             if func.get("is_synthetic_slice"):
                 continue
             shape = func.get("def_shape") or None
@@ -1276,7 +1312,7 @@ _CONSTRUCTOR_NAMES: dict[str, tuple[str, ...]] = {
     "swift": ("init",),
     "solidity": ("constructor",),
 }
-_CLASS_NAMED_CONSTRUCTOR_LANGS = frozenset({"java", "csharp", "cpp", "dart", "apex", "objective-c"})
+_CLASS_NAMED_CONSTRUCTOR_LANGS = frozenset({"java", "csharp", "cpp", "dart", "apex", "objective-c", "powershell"})
 
 
 def _constructor_of(
@@ -1680,6 +1716,10 @@ def _run_included_hooks(
         parents[(group, "+" + module)] = {**prepended, **mixed}
 
 
+_PARENT_CTOR_WORDS = {"csharp": "base"}
+_CSHARP_INTERFACE_NAME = re.compile(r"I[A-Z][a-z]")
+
+
 def _expand_super_ctor(
     func: dict[str, Any],
     index: dict[tuple[str, str], "_Bucket"],
@@ -1690,8 +1730,8 @@ def _expand_super_ctor(
 ) -> None:
     """#3772: a constructor's `super(...)` becomes a call to its in-repo superclass's constructor.
 
-    The detector keeps `super` (with its argument counts) only in a constructor; here it is
-    replaced by the direct parent classes the scan knows. A parent outside the repo
+    C#'s word is `base` (#12187). The detector keeps the word (with its argument counts) only in a
+    constructor; here it is replaced by the direct parent classes the scan knows. A parent outside the repo
     (`Exception`) leaves no call. The counts move to the parent name for overload choice.
     """
     owner = func.get("parent_class_name") or _leaf(str(func.get("name") or ""))[1]
@@ -1701,10 +1741,18 @@ def _expand_super_ctor(
     # an `extends Base<T>` is recorded with its type arguments: `Base` names the class
     # (a header broken after `extends A` can leave `A implements` as one recorded name)
     named = sorted({_leaf(p.split("<")[0].split()[0])[0] for p in direct if p.strip()})
-    known = [p for p in named if _is_class(index, group, p, lang)]
+    # #12187: a C# base list also names interfaces (`I` + capital + small), which have no constructor
+    known = [
+        p
+        for p in named
+        if _is_class(index, group, p, lang) and not (lang == "csharp" and _CSHARP_INTERFACE_NAME.match(p))
+    ]
+    # #12187: `X<T, K> : X<T>` beside `X<T> : Y` merges both base lists under one name: no guess
+    if lang == "csharp" and len(known) > 1 and any(_key(p, lang) == okey for p in known):
+        known = []
     arities = func.setdefault("calls_out_arities", {})
     quals = func.setdefault("calls_out_qualifiers", {})
-    keyword = "super"
+    keyword = _PARENT_CTOR_WORDS.get(lang, "super")
     counts = arities.pop(keyword, None)
     quals.pop(keyword, None)
     calls = [c for c in func["calls_out_to"] if c != keyword]
@@ -1764,6 +1812,45 @@ def _swift_class_fields(parsed_files: list[dict[str, Any]]) -> dict[str, dict[st
     return found
 
 
+def _swift_type_names(parsed_files: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
+    """#11127: type key ("" the file level) -> name -> what a `typealias` names, "" for a type parameter or where
+    two declarations differ."""
+    found: dict[str, dict[str, str]] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "swift":
+            continue
+        for alias, to in (f.get("namespace_imports") or {}).items():
+            if alias.startswith(_SWIFT_TYPE_PREFIX):
+                scope, _, name = alias[len(_SWIFT_TYPE_PREFIX) :].partition(" ")
+                held = found.setdefault("" if scope == "-" else _key(scope, "swift"), {})
+                held[name] = to if held.get(name, to) == to else ""
+    return found
+
+
+def _swift_declared_type(
+    name: str,
+    names: dict[str, dict[str, str]],
+    lineage: list[str],
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+) -> str:
+    """#11127: the type a written Swift name stands for in the caller's class: through aliases, "" for a type
+    parameter. The class's own declarations hide a repo type of the same name, a file-level alias does not."""
+    for _ in range(4):  # an alias of an alias; a cycle stops here
+        to = next((held[name] for k in lineage if name in (held := names.get(k, {}))), None)
+        if to is None:
+            to = None if _is_class(index, group, name, "swift") else names.get("", {}).get(name)
+        if to is None:
+            break
+        head, _, leaf = to.rpartition(".")
+        if head and not _is_class(index, group, head.rsplit(".", 1)[-1], "swift"):
+            return to  # `Foundation.Data`: a module's type, no repo class of the leaf name
+        if leaf == name:
+            break
+        name = leaf
+    return name
+
+
 def _swift_self_fields(
     fields: dict[str, dict[str, str]],
     receiver_types: dict[str, str],
@@ -1777,6 +1864,46 @@ def _swift_self_fields(
         if q and q not in out:
             out[q] = next((held[name] for k in lineage if name in (held := fields.get(k, {}))), "")
     return out
+
+
+# #11127: member names the Swift standard library gives its collections, optionals and results
+_SWIFT_LIBRARY_MEMBERS = frozenset(
+    {
+        *("map", "flatMap", "compactMap", "mapError", "flatMapError", "filter", "reduce", "forEach", "get"),
+        *("first", "last", "append", "insert", "remove", "removeAll", "contains", "joined", "sorted", "split"),
+        *("min", "max", "index", "count", "enumerated", "reversed", "prefix", "suffix"),
+    }
+)
+
+
+def _swift_library_receiver(
+    qualifier: str,
+    callee: str,
+    target: "_Definition",
+    held: str,
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    parents: "_Parents",
+    owners: set[str],
+    parameter: bool = False,
+) -> bool:
+    """#11127: True when `qualifier.callee()` is a library object's call that `target` cannot answer.
+
+    A type no repo class is named after (`Result`, `[Tree]`, `JSONEncoder.`) is answered only by what the repo
+    adds to it, to a type it conforms to, or to another library type (a superclass or protocol the scan cannot
+    see). A receiver with no readable type is refused the standard library's member names only.
+    """
+    held = held or (qualifier if not parameter and qualifier[:1].isupper() and "." not in qualifier else "")
+    if held == "Self":
+        return False
+    if not held:
+        return callee in _SWIFT_LIBRARY_MEMBERS
+    if _is_class(index, group, held, "swift"):
+        return False
+    if target.owner_key in _lineage(held, group, "swift", parents):
+        return False
+    added = target.owner_key in owners and not _is_class(index, group, str(target.owner_key), "swift")
+    return not added or callee in _SWIFT_LIBRARY_MEMBERS
 
 
 def _field_walk(
@@ -1869,6 +1996,58 @@ def _go_embedding(class_fields: _ClassFields, classes: list[str], hop: str) -> l
             if embedded and _dirname(class_fields[inner][0]) == _dirname(path):
                 seen.append(inner)
     return seen
+
+
+def _php_returns(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], str]:
+    """#11127: (class key, method key) -> the class the method declares it returns, "" where two differ."""
+    found: dict[tuple[str, str], str] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "php":
+            continue
+        for unit in f.get("functions", []) or []:
+            if owner := str(unit.get("parent_class_name") or ""):
+                key = (_key(_leaf(owner)[0], "php"), _key(_leaf(str(unit.get("name") or ""))[0], "php"))
+                returned = str(unit.get("return_type") or "")
+                found[key] = returned if found.get(key, returned) == returned else ""
+    return found
+
+
+def _php_deferred(
+    value: str,
+    lineage: list[str],
+    class_fields: _ClassFields,
+    returns: dict[tuple[str, str], str],
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    parents: _Parents,
+    path: str,
+    imported: Iterable[str],
+) -> str:
+    """#11127: `Class` / `Class|use\\Path` for what one PHP file cannot read, else "". `[]prop` is the element of a
+    property an ancestor declares; `Class.make()|use\\Path` is what another class's static `make` returns."""
+    if value.startswith("[]"):
+        prop = value[2:]
+        for key in lineage:
+            fields = class_fields.get(key, ("", {}, ()))[1]
+            if prop + "[]" in fields:
+                return fields[prop + "[]"]
+            if prop in fields:
+                return ""  # redeclared with no element type
+        return ""
+    call, _, written = value.partition("|")
+    cls, _, method = call.removesuffix("()").partition(".")
+    bucket = index.get((group, _key(cls, "php")))
+    if not _is_class(index, group, cls, "php") or (
+        written and bucket is not None and _php_elsewhere(bucket, written, path, imported)
+    ):
+        return ""
+    for depth, key in enumerate(_lineage(cls, group, "php", parents)):
+        returned = returns.get((key, _key(method, "php")))
+        if returned is not None:
+            if returned == "self":
+                return cls if depth == 0 else ""  # inherited: `new self` or `new static` is not told apart
+            return returned
+    return ""
 
 
 def _is_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, lang: str) -> bool:
@@ -2441,6 +2620,7 @@ class _File:
     """What one calling file brings to every lookup made from it."""
 
     __slots__ = (
+        "ada_units",
         "aliases",
         "class_files",
         "depth",
@@ -2459,6 +2639,7 @@ class _File:
         "pkg",
         "prepends",
         "rust",
+        "rust_impls",
         "shadowed",
         "singleton",
         "super_lineage",
@@ -2491,6 +2672,8 @@ class _File:
         self.includes = includes
         # #8161 (R4): the crate's module tree, for a Rust caller
         self.rust: _RustTree | None = None
+        # #11127: type key -> the traits it implements, `*` the blanket impls (shared, repo-wide)
+        self.rust_impls: dict[str, set[str]] = {}
         # #8161 (X3): class name key -> the files defining a class of that name (shared, repo-wide)
         self.class_files: dict[str, set[str]] = {}
         # #3788: a namespace alias (`import * as ns from "x"`) -> the files `ns.f()` may reach
@@ -2508,6 +2691,7 @@ class _File:
         self.imported_stems = {_stem(p) for p in imported}
         self.imported_dirs = {posixpath.basename(_dirname(p)) for p in imported}
         self.java_imports: tuple[str, ...] = ()
+        self.ada_units: AdaUnits | None = None  # #10713: the library units, with `includes` the files this one sees
 
 
 _Cache = dict[tuple[str, str, int], _Definition | None]
@@ -2722,6 +2906,8 @@ def _ladder(cset: _Set, caller: _File, visible_only: bool, cache: _Cache) -> tup
 
 # #11127: the alias-key prefix of a Swift `extension X: P` (network_risk_sensor.SWIFT_CONFORMANCE_PREFIX)
 _SWIFT_CONFORMANCE_PREFIX = "extension conforms "
+_SWIFT_TYPE_PREFIX = "swift type "  # network_risk_sensor.SWIFT_TYPE_PREFIX
+_RUST_IMPL_PREFIX = "impl trait "  # network_risk_sensor.RUST_IMPL_PREFIX
 # #8161 (G3): the alias-key prefix of a Go dot import (network_risk_sensor.GO_DOT_IMPORT_PREFIX)
 _GO_DOT_IMPORT_PREFIX = ". "
 # #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
@@ -3219,7 +3405,30 @@ _RUST_PRIMITIVE_STD_NAMES = frozenset(
 )
 
 
-def _rust_primitive_method(bucket: _Bucket, lang: str, segs: list[str], owned: Any) -> _Definition | None:
+def _rust_impls(parsed_files: list[dict[str, Any]]) -> dict[str, set[str]]:
+    """#11127: type key -> the traits some `impl` in the repo implements for it."""
+    out: dict[str, set[str]] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "rust":
+            continue
+        for key, trait in (f.get("namespace_imports") or {}).items():
+            if key.startswith(_RUST_IMPL_PREFIX):
+                ty = key[len(_RUST_IMPL_PREFIX) :].partition(" ")[0]
+                out.setdefault(_key(ty, "rust"), set()).add(_key(trait, "rust"))
+    return out
+
+
+def _rust_trait_method(caller: _File, owner_key: str, owned: Any) -> _Definition | None:
+    """#11127: the body a type gets from a trait it implements (its default), when it has no
+    method of its own; None when two of its traits have one (Rust then needs the trait named)."""
+    traits = caller.rust_impls.get(owner_key, set())
+    found = [d for t in sorted(traits) if (d := owned(t)) is not None]
+    return found[0] if len(found) == 1 else None
+
+
+def _rust_primitive_method(
+    bucket: _Bucket, lang: str, segs: list[str], owned: Any, default: Callable[[str], _Definition | None]
+) -> _Definition | None:
     """#11127: the repo's `impl .. for <primitive>` method a path on a primitive names, or the trait's own body
     when the path names the trait (`<u32 as Go>::hello`, a default `u32` does not override); else None."""
     trait = segs[0] if len(segs) == 3 and segs[1] == "as" else None
@@ -3228,7 +3437,7 @@ def _rust_primitive_method(bucket: _Bucket, lang: str, segs: list[str], owned: A
     declared = owned(_key(trait, lang)) if trait else None
     if declared is None and bucket.defs and _leaf(bucket.defs[0].name)[0] in _RUST_PRIMITIVE_STD_NAMES:
         return None
-    return owned(_key(segs[-1], lang)) or declared
+    return owned(_key(segs[-1], lang)) or declared or default(_key(segs[-1], lang))
 
 
 def _rust_path(bucket: _Bucket, caller: _File, path: str, owned: Any, cache: _Cache) -> tuple[str, _Definition | None]:
@@ -3247,8 +3456,10 @@ def _rust_path(bucket: _Bucket, caller: _File, path: str, owned: Any, cache: _Ca
         if d is None and "as" in segs[1:-1]:
             # #11127: `<Pump as Go>::f` of a default `f` written in `trait Go`
             d = owned(_key(segs[segs.index("as", 1) - 1], caller.lang))
+        if d is None:
+            d = _rust_trait_method(caller, _key(last, caller.lang), owned)  # #11127: `Pump::f` of a trait default
         return ("qualified", d) if d is not None else ("none", None)
-    d = _rust_primitive_method(bucket, caller.lang, segs, owned)
+    d = _rust_primitive_method(bucket, caller.lang, segs, owned, lambda k: _rust_trait_method(caller, k, owned))
     if d is not None:
         return "qualified", d
     up = 0
@@ -3397,10 +3608,16 @@ def _resolve_one(
     if qualifier is not None and qualifier.startswith("!"):
         return "none", None  # #5634: a macro invocation `name!(..)` is never a call of a function `name`
 
-    if caller.lang == "rust" and qualifier == "str" and "str" not in (typed or {}):
-        d = owned("str")  # #11127: `"s".f()` is a repo `impl .. for str`, else as unknown as any expression
+    if caller.lang == "rust" and qualifier in _RUST_PRIMITIVES and qualifier not in (typed or {}):
+        # #11127: `"s".f()`, `1u32.f()` reach a repo `impl .. for <primitive>` or a trait default. A string's else
+        # stays as unknown as any expression (a `Deref` chain); a number, `bool` or `char` reaches nothing else
+        d = owned(qualifier)
+        if d is None and bucket.defs and _leaf(bucket.defs[0].name)[0] not in _RUST_PRIMITIVE_STD_NAMES:
+            d = _rust_trait_method(caller, qualifier, owned)
         if d is not None:
             return "typed", d
+        if qualifier != "str":
+            return "none", None
         qualifier = "<expr>"
 
     if qualifier == VARIABLE_QUALIFIER:
@@ -3473,6 +3690,10 @@ def _resolve_one(
             qualifier = "self"
         else:
             return _rust_path(bucket, caller, path, owned, cache)
+    if caller.ada_units is not None and qualifier:
+        in_unit = caller.ada_units.call(bucket.defs, caller.path, caller.includes or set(), qualifier)
+        if in_unit is not None:
+            return in_unit.step, in_unit.definition
     if caller.lang == "dart" and qualifier and caller.aliases.get(qualifier.split(".", 1)[0]) == {""}:
         return "none", None  # #10713: an import prefix of a library outside the repo names no repo function
     if caller.lang == "go" and qualifier and caller.aliases:
@@ -3495,6 +3716,8 @@ def _resolve_one(
         hit = walk(lineage)
         if hit is not None:
             return hit
+        if caller.lang == "rust" and lineage and (d := _rust_trait_method(caller, lineage[0], owned)) is not None:
+            return "class", d
         if caller.lang == "java" and external_base:
             # #10711: Java's `this.m()` is an own or inherited member; with a library base that is the library's
             return "none", None
@@ -3534,6 +3757,8 @@ def _resolve_one(
                 d = next((m for m in by_owner.get(owner_key, ()) if m.shape != C_STATIC_SHAPE), None)
                 if d is None:
                     return "none", None  # #11127: an instance never calls a type method: the type is not this repo's
+            if d is None and caller.lang == "rust":
+                d = _rust_trait_method(caller, owner_key, owned)
             if d is not None:
                 return "typed", d
         if caller.lang == "java":
@@ -4404,6 +4629,8 @@ def resolve_calls(
                         bucket_f[fname] = resolved_ft
     chain_fields = {lang: _class_fields(parsed_files, lang) for lang in _FIELD_CHAIN_LANGS}
     swift_fields = _swift_class_fields(parsed_files)
+    php_returns = _php_returns(parsed_files)
+    swift_names = _swift_type_names(parsed_files)
     # #11127: the types whose members some swift file writes; a library one (`extension String`) has no class row
     swift_owners = {
         _key(_leaf(str(u["parent_class_name"]))[0], "swift")
@@ -4417,6 +4644,21 @@ def resolve_calls(
     # a candidate set is shared by every caller in that directory
     cache: _Cache = {}
     imports = _with_reexports(_imports_by_file(dependency_edges), star_exports)
+    # #11127: a property assigned another class's factory is typed once every method's return type is known
+    for key, (owner_path, fields, raw) in chain_fields["php"].items():
+        if any(t.partition("|")[0].endswith("()") for t in fields.values()):
+            chain_fields["php"][key] = (
+                owner_path,
+                {
+                    n: _php_deferred(
+                        t, [], {}, php_returns, index, "php", parents, owner_path, imports.get(owner_path, set())
+                    )
+                    if t.partition("|")[0].endswith("()")
+                    else t
+                    for n, t in fields.items()
+                },
+                raw,
+            )
     closures: dict[str, set[str]] = {}
     sites: list[dict[str, Any]] = []
     by_step: Counter[str] = Counter()
@@ -4444,6 +4686,7 @@ def resolve_calls(
     go_packages = _go_package_files(parsed_files)
     rust_paths = {str(f.get("path", "")) for f in parsed_files if str(f.get("lang_id", "")).lower() == "rust"}
     rust_tree = _RustTree(rust_paths, imports) if rust_paths else None
+    rust_impls = _rust_impls(parsed_files)
     c_sources = _c_sources_by_stem(parsed_files)
     class_files: dict[str, set[str]] = {}
     for (_g, key), b in index.items():
@@ -4505,6 +4748,21 @@ def resolve_calls(
 
     js_exports = _js_export_tables(parsed_files, namespace_aliases or {})
 
+    # #10713 / #10711: what the visibility rules of Ada, Fortran and PL/I prove (core/legacy_targets.py)
+    def paths_of(language: str) -> list[str]:
+        return [str(p.get("path", "")) for p in parsed_files if str(p.get("lang_id", "")).lower() == language]
+
+    def definitions_in(language: str) -> Callable[[str], list[_Definition]]:
+        def lookup(name: str) -> list[_Definition]:
+            found = index.get((_group(language), _key(name, language)))
+            return found.defs if found is not None else []
+
+        return lookup
+
+    ada_units = AdaUnits(paths_of("ada"), imports)
+    fortran_names = FortranNames(parsed_files, imports, definitions_in("fortran"))
+    pli_units = PliCompilations(paths_of("pli"), imports)
+
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
@@ -4540,7 +4798,9 @@ def resolve_calls(
                 {a: _alias_scope(t, imports, star_exports) for a, t in file_aliases.items()},
             )
         if lang == "rust":
-            caller.rust = rust_tree
+            caller.rust, caller.rust_impls = rust_tree, rust_impls
+        if lang == "ada":
+            caller.ada_units, caller.includes = ada_units, ada_units.visible(src_path)
         caller.class_files = class_files
         if lang in ("javascript", "typescript"):
             caller.js_imports = _js_import_bindings(file_aliases)
@@ -4573,7 +4833,8 @@ def resolve_calls(
         module_types: dict[str, str] = {}
         for unit in f.get("functions", []) or []:
             # #10124: not JS/TS, which records no shadowing: a module binding's type stays with the module unit.
-            if unit.get("calls_only") and lang not in ("javascript", "typescript"):
+            # #11127: nor ruby, whose class body and top-level locals no `def` can see
+            if unit.get("calls_only") and lang not in ("javascript", "typescript", "ruby"):
                 # `@...` keys are C type facts (#9042), no receiver of anything
                 held = unit.get("calls_out_receiver_types") or {}
                 module_types.update(
@@ -4588,8 +4849,14 @@ def resolve_calls(
             # #3362: calls, then unconditional transfers (COBOL GO TO). A transfer
             # resolves by the same ladder (it names a unit the same way) but is
             # its own `kind`: it never counts toward the call-resolution rates.
-            if lang in OVERLOAD_LANGS and lang != "kotlin" and "super" in (func.get("calls_out_to") or []):
+            word = _PARENT_CTOR_WORDS.get(lang, "super")
+            if lang in OVERLOAD_LANGS and lang != "kotlin" and word in (func.get("calls_out_to") or []):
                 _expand_super_ctor(func, index, parents, group, lang, file_parents)
+            proven: dict[str, Target] = {}
+            if lang == "fortran":
+                proven = fortran_targets(func, src_path, fortran_names)
+            elif lang == "pli":
+                proven = pli_targets(func, src_path, pli_units, definitions_in("pli"))
             calls: list[str] = func.get("calls_out_to") or []
             qualifier_map = func.get("calls_out_qualifiers") or {}
             cref: _Cref | None = None
@@ -4684,9 +4951,25 @@ def resolve_calls(
                         # in another) types the name "": the caller's own class knows which field it means
                         if not receiver_types.get(fname):
                             receiver_types[fname] = ftype
-            if lang == "swift" and lineage:
-                written = (q for qs in qualifier_map.values() for q in qs if q)
-                receiver_types = _swift_self_fields(swift_fields, receiver_types, written, lineage)
+            swift_parameters: frozenset[str] = frozenset()  # qualifiers that are a type parameter
+            swift_aliases: dict[str, str] = {}  # type-name qualifier -> the type a `typealias` names
+            if lang == "swift":
+                written = {q for qs in qualifier_map.values() for q in qs if q}
+                unit_types = func.get("calls_out_receiver_types") or {}
+                if lineage:
+                    receiver_types = _swift_self_fields(swift_fields, receiver_types, written, lineage)
+                named = {
+                    q: _swift_declared_type(q, swift_names, lineage, index, group)
+                    for q in written
+                    if q[:1].isupper() and "." not in q and q != "Self"
+                }
+                receiver_types = {
+                    q: _swift_declared_type(str(c), swift_names, lineage, index, group) if c else c
+                    for q, c in receiver_types.items()
+                }
+                # `Engine.make()` under `typealias Engine = Motor` is `Motor.make()`, a type's call, not an instance's
+                swift_aliases = {q: c for q, c in named.items() if c and c != q and not receiver_types.get(q)}
+                swift_parameters = frozenset(q for q, c in named.items() if not c or unit_types.get(q) == "")
             if lang == "cpp" and class_alias_targets:
                 receiver_types = {q: class_alias_targets.get(str(c), c) if c else c for q, c in receiver_types.items()}
             if lang in ("python", "embedded_python"):
@@ -4697,6 +4980,24 @@ def resolve_calls(
                     else func_return_types.get((group, _key(str(c), lang))) or c
                     for q, c in receiver_types.items()
                 }
+            if lang == "php":
+                deferred = [q for q, c in receiver_types.items() if str(c).startswith("[]") or str(c).endswith("()")]
+                for q in deferred:
+                    value = str(receiver_types[q])
+                    if value.endswith("()") and not value.startswith("[]"):  # `[]m()` is a member, not a factory
+                        value += "|" + str(receiver_types.get(ORIGIN_PREFIX + q) or "")
+                    cls, _, use_path = _php_deferred(
+                        value,
+                        lineage,
+                        chain_fields["php"],
+                        php_returns,
+                        index,
+                        group,
+                        parents,
+                        caller.path,
+                        caller.imported,
+                    ).partition("|")
+                    receiver_types = {**receiver_types, q: cls, ORIGIN_PREFIX + q: use_path}
             typed = {
                 q: _lineage(c, group, lang, parents)
                 for q, c in receiver_types.items()
@@ -4981,6 +5282,8 @@ def resolve_calls(
                     _lineage: list[str] = own_lineage if callee in main_defs else lineage,
                     _typed: dict[str, list[str]] = typed,
                     _typed_scope: dict[str, set[str]] = typed_scope,
+                    _swift_parameters: frozenset[str] = swift_parameters,
+                    _swift_aliases: dict[str, str] = swift_aliases,
                     _expr_chains: dict[str, list[str]] = expr_chains,
                     _callee: str = callee,
                     _kind: str = kind,
@@ -5160,8 +5463,9 @@ def resolve_calls(
 
                         if (imported_bare := _js_imported_bare(_named, _caller, _callee)) is not None:
                             return imported_bare[0], imported_bare[1], q
+                    written_q = _swift_aliases.get(q, q) if q else q
                     st, d = _resolve_one(
-                        _bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage, external_base
+                        _bucket, _caller, _lineage, written_q, cache, _typed, _typed_scope, _qual_lineage, external_base
                     )
                     # #11127: a superclass outside the repo (`UITableViewController`) may inherit what an
                     # extension adds to a library type above it (`extension UIViewController`)
@@ -5181,6 +5485,27 @@ def resolve_calls(
                         ]
                         if len(added) == 1:
                             return "unique", added[0], q
+                    if (
+                        d is not None
+                        and _lang == "swift"
+                        and _kind == "call"
+                        and q
+                        and q not in ("self", "super", "Self")
+                        and st not in ("typed", "qualified", "class")
+                        and not (q == "<expr>" and st == "file")  # `.count(min:)`: a leading-dot sibling
+                        and _swift_library_receiver(
+                            q,
+                            _callee,
+                            d,
+                            _swift_aliases.get(q) or str(_receiver_types.get(q) or ""),
+                            index,
+                            _group,
+                            parents,
+                            swift_owners,
+                            q in _swift_parameters,
+                        )
+                    ):
+                        return "none", None, q
                     return st, d, q
 
                 step, dst, used = _resolve_option(options[0])
@@ -5264,6 +5589,23 @@ def resolve_calls(
                             external_recv = True
                     if external_recv:
                         step, dst = "none", None
+                if kind == "call" and callee in proven:
+                    step, dst = proven[callee]
+                facts = func.get("calls_out_receiver_types") or {}
+                if (
+                    lang == "ada"
+                    and dst is not None
+                    and step in ("import", "unique")
+                    and qualifier_map.get(callee) == [""]
+                ):
+                    if ada_units.hidden(src_path, dst.path, callee, facts):
+                        step, dst = "none", None
+                elif lang == "cobol" and COBOL_AT + _key(callee, lang) in facts and bucket is not None:
+                    # #10731: a paragraph name two sections hold, qualified or written inside one of them
+                    line = int(facts[COBOL_AT + _key(callee, lang)])
+                    step, dst = next(
+                        (("file", d) for d in bucket.defs if (d.path, d.line) == (src_path, line)), (step, dst)
+                    )
                 if kind == "reference" and (step not in _REFERENCE_STEPS or dst is None or dst.kind != "function"):
                     continue  # a variable, a class, or a name the scope cannot see: no row
                 if kind == "reference" and lang == "c" and step == "import" and _imported_definers(bucket, caller) > 1:
@@ -5371,13 +5713,27 @@ def resolve_calls(
                         cls, dst = dst, ctor
                 if kind == "ctor" and (cls is None or dst is None):
                     continue  # not a repository class with a constructor of its own: no unit runs that we know
+                if lang == "powershell" and dst is not None and dst.kind == "class":
+                    continue  # #10710: a class without a constructor runs no unit, and a bare command never names one
                 # #3835: a confident call to one of several overloads -> the overloads
                 # its argument counts pick, each its own row; a count that cannot
                 # choose leaves an ambiguous `overload` row (the first overload kept
                 # as the guess), which is never an edge
                 targets: list[tuple[str, _Definition | None]] = [(step, dst)]
+                delegated = (func.get("calls_out_arities") or {}).get(callee) or []
+                if lang == "kotlin" and callee == "constructor" and dst is not None and delegated:
+                    # #12187: `: this(..)` that fits no other secondary constructor reaches the primary one,
+                    # which is no unit of its own, so there is no edge to draw
+                    others = [
+                        d
+                        for d in _overloads(index, dst, group, lang)
+                        if not (d.path == src_path and d.line == caller_line)
+                    ]
+                    if not any(d.fits(int(n)) for d in others for n in delegated):
+                        targets = []
                 if (
-                    kind in ("call", "ctor")
+                    targets
+                    and kind in ("call", "ctor")
                     and lang in OVERLOAD_LANGS
                     and dst is not None
                     and dst.kind == "function"

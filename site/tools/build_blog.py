@@ -39,7 +39,7 @@ import markdown
 import yaml
 
 SITE_URL = "https://gitgalaxy.io"
-DOCS_URL = "https://squid-protocol.github.io/gitgalaxy/"
+DOCS_URL = "/docs/"
 GITHUB_URL = "https://github.com/squid-protocol/gitgalaxy"
 BLOG_TITLE = "GitGalaxy blog"
 STORIES_DESC = "Why famous programs matter, who wrote them, and podcasts and videos to continue with."
@@ -428,6 +428,10 @@ def render_sitemap(posts: list[Post], cats: list[Category], stories: list[Story]
     urls += [(p.url, p.date) for p in posts]
     if stories:
         urls += [(f"{SITE_URL}/stories/", None), *((SITE_URL + s.url, None) for s in stories)]
+    # The docs are built by build_docs.py, so run that first.
+    docs = SITE / "docs"
+    pages = sorted(p.parent.relative_to(docs).as_posix() for p in docs.rglob("index.html"))
+    urls += [(f"{SITE_URL}/docs/" + ("" if p == "." else f"{p}/"), None) for p in pages]
     body = "".join(
         f"<url><loc>{esc(u)}</loc>" + (f"<lastmod>{d.isoformat()}</lastmod>" if d else "") + "</url>\n" for u, d in urls
     )
@@ -519,7 +523,7 @@ def render_llms(cats: list[Category], stories: list[Story]) -> str:
         + "> GitGalaxy scans a code repository without building it and maps it down to the function. "
         + "This site has a 3D viewer for the scans, the stories of famous programs, and studies of real software.\n\n",
         "The viewer needs JavaScript. The pages below are plain HTML.\n\n## About\n\n",
-        f"- [Documentation]({DOCS_URL}): how the engine works and what it measures\n",
+        f"- [Documentation]({SITE_URL}{DOCS_URL}): how the engine works and what it measures\n",
         f"- [Source code]({GITHUB_URL}): the engine and this site\n",
         f"- [About Joe Esquibel]({SITE_URL}/about/): who builds GitGalaxy and why\n",
     ]

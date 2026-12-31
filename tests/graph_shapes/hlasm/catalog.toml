@@ -775,3 +775,33 @@ SUB      CSECT
          BR    14
          END   SUB
 '''
+
+[[case]]
+id = "CALL-HLASM-026"
+kind = "call"
+title = "EXEC CICS START of a transaction named in a field"
+shape = "call:cics-start+identifier"
+status = "out-of-contract"
+why = "the transaction name is data at run time"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+observed = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         EXEC CICS START TRANSID(TRNAME)
+         BR    14
+TRNAME   DC    CL4'TRN1'
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+"APP.csd" = '''
+DEFINE PROGRAM(SUB) GROUP(APP)
+DEFINE TRANSACTION(TRN1) GROUP(APP) PROGRAM(SUB)
+'''

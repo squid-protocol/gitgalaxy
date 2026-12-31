@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How functions join into a map | GitGalaxy docs</title>
+<meta name="description" content="Functions are linked by the calls between them, then added up into classes, files, folders and the whole repository.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/from-functions-to-repositories/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="How functions join into a map | GitGalaxy docs">
+<meta property="og:description" content="Functions are linked by the calls between them, then added up into classes, files, folders and the whole repository.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/from-functions-to-repositories/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/how-it-works/">How it works</a></nav>
+<article>
+<h1>How functions join into a map</h1>
+<p class="lede">Functions are linked by the calls between them, then added up into classes, files, folders and the whole repository.</p>
+<p>The counts for one function show how it is built. To see the architecture, you need to know how the functions fit together.</p>
+<figure><video src="/docs/media/callgraph-c.mp4" poster="/docs/media/callgraph-c.png" autoplay muted loop playsinline controls aria-label="Starting from gzread() in zlib, the film follows its calls outward until the whole library is in view: 25 files and 187 functions, joined by 291 calls and 33 includes. Code © Jean-loup Gailly and Mark Adler, zlib license."></video><figcaption>Starting from gzread() in zlib, the film follows its calls outward until the whole library is in view: 25 files and 187 functions, joined by 291 calls and 33 includes. Code © Jean-loup Gailly and Mark Adler, zlib license.</figcaption></figure>
+
+<h2 id="two-kinds-of-link">Two kinds of link</h2>
+<ul>
+<li>The <strong>call graph</strong> records which function calls which.</li>
+<li>The <strong>import graph</strong> records which file uses which.</li>
+</ul>
+<p>Use them to see <a href="/docs/use-gitgalaxy/before-a-change/">what a change could affect</a>. A function called from forty places needs more care than one called from a single place.</p>
+<h2 id="adding-the-results-up">Adding the results up</h2>
+<p>The counts for each function are combined at every larger scale.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What you can ask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Function</td>
+<td>How is it built, and what calls it?</td>
+</tr>
+<tr>
+<td>Class</td>
+<td>Which class changes the most state?</td>
+</tr>
+<tr>
+<td>File</td>
+<td>Which other files depend on this one?</td>
+</tr>
+<tr>
+<td>Folder</td>
+<td>Where are the notes about unfinished work concentrated?</td>
+</tr>
+<tr>
+<td>Repository</td>
+<td>How is the whole codebase put together?</td>
+</tr>
+</tbody>
+</table>
+<p>When a number for a folder looks unusual, you can follow it down to the files and functions behind it.</p>
+<h2 id="what-the-map-leaves-out">What the map leaves out</h2>
+<p>When several functions share a name and the scan cannot tell which one is meant, it leaves the call out of the graph. It also cannot follow connections made through a web address, a message queue or a configuration file. <a href="/docs/accuracy/compared-with-compilers/">Compared with compilers and parsers</a> shows how much is missed.</p>
+<p class="all-posts">Next: <a href="/docs/how-it-works/comparing-code/">Comparing code by its shape</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

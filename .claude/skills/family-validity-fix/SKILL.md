@@ -94,6 +94,11 @@ A cell is red when the weaker of recall and precision is under 0.8 on at least 1
   with `FileNotFoundError: 'gitgalaxy'` (#12312).
 - A new `Family` entry in a `family_oracle_*.py` spec breaks the family-list pin in that language's
   `tests/tools/test_family_oracle*.py`: update the pin in the same PR (#12312).
+- A reading written up in `docs/family_oracle_readings.md` is not a committed cell: check
+  `tests/family_validity_baseline.json` before counting a cell as measured (#12547).
+- A dialect that shares an extension (`embedded_python` with `.py`) needs a `language` attribute on its family oracle,
+  or the sweep scores the parent language's files too (#12564).
+- `tests/family_validity_baseline.json` has many stale cells: update only your own, never commit a full `--write` (#12634).
 
 ## Report back
 Per cell: before and after (recall / precision, functions), the cause class, and what you left. Plus CPU, rosetta, bless

@@ -55,6 +55,21 @@
    ]
   },
   {
+   "id": "5aeda8d58e",
+   "op": "LIT",
+   "line": 60,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "The initial four bytes of MQ-BUFFER-LENGTH are never read: CODATE01 moves 1000 (or the reply length) to the item before each MQGET and MQPUT, and packing it overwrites all four bytes.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "85fb76ac65",
    "op": "LIT",
    "line": 69,
@@ -81,15 +96,32 @@
    ]
   },
   {
-   "id": "f38c6c9e52",
+   "id": "959775c3f7",
    "op": "LIT",
-   "line": 79,
-   "before": "\"AAAAAAAAAAEAAAACAAAAAAAAB9UAAAfjAAAH8QAAB/UAAAf3AAAH/gAACB8AAAggAAAIJQAAAAEAAAACAAAABAAAABAAAACAAAABAAAAAgAAACAAAAAAAAAAAAEAAAACAAAABAAAAEAAACAAAABAAAAAAAIAAAAEAAAAIAAAIAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgTVFTVFIgICAAAAAAAAAAAQAAAAIAAAAIAAAAAQAAAAAAAAABAAAAAg==\"));",
-   "after": "\"XAAAAAAAAAEAAAACAAAAAAAAB9UAAAfjAAAH8QAAB/UAAAf3AAAH/gAACB8AAAggAAAIJQAAAAEAAAACAAAABAAAABAAAACAAAABAAAAAgAAACAAAAAAAAAAAAEAAAACAAAABAAAAEAAACAAAABAAAAAAAIAAAAEAAAAIAAAIAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgTVFTVFIgICAAAAAAAAAAAQAAAAIAAAAIAAAAAQAAAAAAAAABAAAAAg==\"));",
+   "line": 73,
+   "before": "\"UE1PIAAAAAEAAAAA/////wAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XE1PIAAAAAEAAAAA/////wAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
    "verdict": "equivalent",
-   "reason": "image byte(s) [0] of s_MQ_CONSTANTS lie in no item the program names (inert-image)",
+   "reason": "The corrupted first byte of the put-options image is rewritten from MQPMO-STRUCID (\"PMO \") by pack_f49 before each of the two MQPUT calls.",
    "tried": [
-    "inert-image"
+    "error-close-fails-2162",
+    "input-close-fails-twice",
+    "put-and-error-put-fail"
+   ]
+  },
+  {
+   "id": "3c9c4841f2",
+   "op": "LIT",
+   "line": 83,
+   "before": "\"VE0gIAAAAAEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XE0gIAAAAAEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed byte is the first of MQTM-STRUCID in the initial storage. pack of MQTM rewrites the whole StrucId from its variable before RETRIEVE, and the program never tests that field.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -172,139 +204,27 @@
    ]
   },
   {
-   "id": "572339e25d",
+   "id": "9738c17213",
    "op": "CON",
-   "line": 146,
-   "before": "private final Field f11_WS_ABS_TIME = Field.packed(s_WS_DATE_TIME, 0, 15, 0, true);",
-   "after": "private final Field f11_WS_ABS_TIME = Field.packed(s_WS_DATE_TIME, 1, 15, 0, true);",
+   "line": 148,
+   "before": "private final Field f235_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f235_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);",
    "verdict": "equivalent",
-   "reason": "WS-ABS-TIME moved to offset 1 of WS-DATE-TIME: ASKTIME writes it and FORMATTIME reads the same field (same bytes), and FORMATTIME then overwrites WS-MMDDYYYY (byte 8, the one it now overlaps) before the STRING reads it; nothing else names WS-ABS-TIME",
-   "tried": [
-    "empty-request-then-reply-fail",
-    "get-fails-second",
-    "two-requests-ids"
-   ]
-  },
-  {
-   "id": "6886445e48",
-   "op": "CON",
-   "line": 164,
-   "before": "private final Field f93_MQOD_OBJECTQMGRNAME = Field.alphanumeric(s_MQ_OBJECT_DESCRIPTOR, 60, 48, false);",
-   "after": "private final Field f93_MQOD_OBJECTQMGRNAME = Field.alphanumeric(s_MQ_OBJECT_DESCRIPTOR, 61, 48, false);",
-   "verdict": "equivalent",
-   "reason": "every write of MQOD-OBJECTQMGRNAME is a MOVE SPACES; byte 60 is already a space in the MQOD image, and the extra byte at 108 is the first of DynamicQName, which MQOPEN reads only for a model queue and this runtime reads not at all",
-   "tried": [
-    "start-clear-aid",
-    "start-pf3-aid"
-   ]
-  },
-  {
-   "id": "004ab7e7ae",
-   "op": "CON",
-   "line": 181,
-   "before": "private final Field f177_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
-   "after": "private final Field f177_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);",
-   "verdict": "equivalent",
-   "reason": "f177_EIBDATE is only stored into: bytes 4..7 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "reason": "The longer EIBTRNID write only reaches bytes of DFHEIBLK that back no EIB item CODATE01 reads; the program never reads EIBTRNID.",
    "tried": [
     "eib-resp-unread"
    ]
   },
   {
-   "id": "4748973c52",
+   "id": "a479234c5a",
    "op": "CON",
-   "line": 187,
-   "before": "private final Field f234_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
-   "after": "private final Field f234_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);",
+   "line": 154,
+   "before": "private final Field f264_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f264_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
    "verdict": "equivalent",
-   "reason": "f234_EIBTASKN is only stored into: bytes 12..15 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "d5c783a556",
-   "op": "CON",
-   "line": 187,
-   "before": "private final Field f226_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
-   "after": "private final Field f226_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);",
-   "verdict": "equivalent",
-   "reason": "f226_EIBTASKN is only stored into: bytes 12..15 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "ca578b28db",
-   "op": "CON",
-   "line": 188,
-   "before": "private final Field f219_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
-   "after": "private final Field f219_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
-   "verdict": "equivalent",
-   "reason": "EIBTASKN's byte window is dead: the facts pass finds no reachable statement or runtime read of it (solver-unobservable)",
-   "tried": [
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea",
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "b27df7712b",
-   "op": "CON",
-   "line": 192,
-   "before": "private final Field f262_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
-   "after": "private final Field f262_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
-   "verdict": "equivalent",
-   "reason": "GG_RETURN_CODE (f262_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "reason": "GG_RETURN_CODE is read only by the batch entry points, and CODATE01 is a CICS task that ends with EXEC CICS RETURN.",
    "tried": [
     "return-code-unread"
-   ]
-  },
-  {
-   "id": "e939cca8d0",
-   "op": "CON",
-   "line": 192,
-   "before": "private final Field f254_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
-   "after": "private final Field f254_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
-   "verdict": "equivalent",
-   "reason": "GG_RETURN_CODE (f254_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
-   "tried": [
-    "return-code-unread"
-   ]
-  },
-  {
-   "id": "f47ee040e3",
-   "op": "CON",
-   "line": 192,
-   "before": "private final Field f245_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
-   "after": "private final Field f245_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);",
-   "verdict": "equivalent",
-   "reason": "EIBRESP2 (bytes 80..83 of the EIB block) is only stored into and no item that is read shares those bytes",
-   "tried": [
-    "eib-resp-unread",
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
-   ]
-  },
-  {
-   "id": "459b67f1d1",
-   "op": "DEL",
-   "line": 318,
-   "before": "Cobol.putBinary(Field.binary(s_QMGR_HANDLE_CONN, 0, 9, 0, true, false), f217_QMGR_HANDLE_CONN);",
-   "after": "/* Cobol.putBinary(Field.binary(s_QMGR_HANDLE_CONN, 0, 9, 0, true, false), f217_QMGR_HANDLE_CONN); */",
-   "verdict": "equivalent",
-   "reason": "QMGR-HANDLE-CONN is 0 throughout (CODATE01 issues no MQCONN) and its storage starts as binary 0, so the skipped store leaves the same 4 bytes",
-   "tried": [
-    "start-clear-aid",
-    "start-pf3-aid"
    ]
   },
   {
@@ -496,6 +416,21 @@
    ]
   },
   {
+   "id": "1410c99603",
+   "op": "CON",
+   "line": 380,
+   "before": "f37_MQ_APPL_REASON_CODE = Cobol.num(Field.zoned(s_MQ_ERR_DISPLAY, 58, 5, 0, false, false, false), CS);",
+   "after": "f37_MQ_APPL_REASON_CODE = Cobol.num(Field.zoned(s_MQ_ERR_DISPLAY, 58, 5, 1, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack of MQ-APPL-REASON-CODE runs only right after INITIALIZE has zeroed MQ-ERR-DISPLAY, and zero read with one decimal place is still zero; every later use follows a fresh MOVE.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "9d75ae6e1e",
    "op": "LIT",
    "line": 386,
@@ -530,6 +465,30 @@
    ]
   },
   {
+   "id": "57e85fa06f",
+   "op": "CON",
+   "line": 388,
+   "before": "Cobol.putText(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 8, 48, false), f204_MQTM_QNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 8, 49, false), f204_MQTM_QNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f201_MQTM's longer write reaches byte 56 of the trigger message, which a later statement of the same helper writes again.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "61deae981a",
+   "op": "CON",
+   "line": 389,
+   "before": "Cobol.putText(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 56, 48, false), f205_MQTM_PROCESSNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 56, 49, false), f205_MQTM_PROCESSNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f201_MQTM's longer write reaches byte 104 of the trigger message, which a later statement of the same helper writes again.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "9e995b0ccf",
    "op": "LIT",
    "line": 391,
@@ -561,18 +520,6 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
-   ]
-  },
-  {
-   "id": "5c7f643afe",
-   "op": "DEL",
-   "line": 395,
-   "before": "f102_MQRC_HOBJ_ERROR = 2019L;",
-   "after": "/* f102_MQRC_HOBJ_ERROR = 2019L; */",
-   "verdict": "equivalent",
-   "reason": "every read of f102_MQRC_HOBJ_ERROR follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
    ]
   },
   {
@@ -637,19 +584,6 @@
    ]
   },
   {
-   "id": "ac6302326b",
-   "op": "CON",
-   "line": 417,
-   "before": "Cobol.putText(Field.alphanumeric(s_REPLY_MESSAGE, 0, 1000, false), f220_REPLY_MESSAGE, CS);",
-   "after": "Cobol.putText(Field.alphanumeric(s_REPLY_MESSAGE, 0, 1001, false), f220_REPLY_MESSAGE, CS);",
-   "verdict": "equivalent",
-   "reason": "the storage of REPLY-MESSAGE is exactly 1000 bytes and the store is clipped to it, so a declared length of 1001 writes the same bytes",
-   "tried": [
-    "start-clear-aid",
-    "start-pf3-aid"
-   ]
-  },
-  {
    "id": "a9f3c1a768",
    "op": "DEL",
    "line": 425,
@@ -662,33 +596,18 @@
    ]
   },
   {
-   "id": "b2d41fd85c",
+   "id": "97b647ebe7",
    "op": "DEL",
-   "line": 445,
-   "before": "f144_MQMO_MATCH_CORREL_ID = 2L;",
-   "after": "/* f144_MQMO_MATCH_CORREL_ID = 2L; */",
+   "line": 437,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_OBJECT_DESCRIPTOR, 8, 9, 0, true, false), f91_MQOD_OBJECTTYPE);",
+   "after": "/* Cobol.putBinary(Field.binary(s_MQ_OBJECT_DESCRIPTOR, 8, 9, 0, true, false), f91_MQOD_OBJECTTYPE); */",
    "verdict": "equivalent",
-   "reason": "MQMO-MATCH-CORREL-ID is stored at the top level before every read of it; the initial literal never reaches a read",
+   "reason": "The initial storage image of the object descriptor already holds 1 in MQOD-OBJECTTYPE (MQOT-Q), nothing moves another value there, and the queue manager does not rewrite it.",
    "tried": [
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea",
-    "store-dominates-read"
-   ]
-  },
-  {
-   "id": "f36ab73a56",
-   "op": "DEL",
-   "line": 461,
-   "before": "f142_MQGMO_ACCEPT_TRUNCATED_MSG = 64L;",
-   "after": "/* f142_MQGMO_ACCEPT_TRUNCATED_MSG = 64L; */",
-   "verdict": "equivalent",
-   "reason": "every read of f142_MQGMO_ACCEPT_TRUNCATED_MSG follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -704,18 +623,6 @@
    ]
   },
   {
-   "id": "014f156492",
-   "op": "DEL",
-   "line": 469,
-   "before": "f142_MQGMO_BROWSE_NEXT = 32L;",
-   "after": "/* f142_MQGMO_BROWSE_NEXT = 32L; */",
-   "verdict": "equivalent",
-   "reason": "every read of f142_MQGMO_BROWSE_NEXT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
    "id": "2808abeada",
    "op": "LIT",
    "line": 472,
@@ -728,129 +635,48 @@
    ]
   },
   {
-   "id": "05e4559b9c",
-   "op": "AOR",
-   "line": 475,
-   "before": "Cobol.store(f177_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f177_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f177_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "8fa7226893",
-   "op": "AOR",
-   "line": 475,
-   "before": "Cobol.store(f177_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f177_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f177_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "f78f1ec582",
-   "op": "AOR",
-   "line": 475,
-   "before": "Cobol.store(f177_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f177_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f177_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "1e99b937f0",
-   "op": "AOR",
-   "line": 476,
-   "before": "Cobol.store(f176_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f176_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f176_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "4b15647526",
-   "op": "AOR",
-   "line": 476,
-   "before": "Cobol.store(f176_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f176_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f176_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "8f57fbb9ac",
-   "op": "AOR",
-   "line": 476,
-   "before": "Cobol.store(f176_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f176_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f176_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "adeb2aba09",
-   "op": "AOR",
-   "line": 476,
-   "before": "Cobol.store(f176_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f176_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f176_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "6eace8404f",
+   "id": "2c3bd15442",
    "op": "DEL",
-   "line": 482,
-   "before": "f181_MQCA_Q_NAME = 2016L;",
-   "after": "/* f181_MQCA_Q_NAME = 2016L; */",
+   "line": 480,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_CONDITION_CODE, 0, 9, 0, true, false), f17_MQ_CONDITION_CODE);",
+   "after": "/* Cobol.putBinary(Field.binary(s_MQ_CONDITION_CODE, 0, 9, 0, true, false), f17_MQ_CONDITION_CODE); */",
    "verdict": "equivalent",
-   "reason": "MQCA-Q-NAME is stored at the top level before every read of it; the initial literal never reaches a read",
+   "reason": "MQ-CONDITION-CODE is output only on every MQI call: the queue manager replaces it before the program reads it, so what was stored there before the call cannot matter.",
    "tried": [
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea",
-    "store-dominates-read"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
-   "id": "7e28c70715",
-   "op": "DEL",
-   "line": 487,
-   "before": "calen = cx(task, 873);",
-   "after": "/* calen = cx(task, 873); */",
+   "id": "ba5ed6f25b",
+   "op": "CON",
+   "line": 492,
+   "before": "return Field.binary(s_MQ_REASON_CODE, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_MQ_REASON_CODE, 0, 9, 1, true, false);",
    "verdict": "equivalent",
-   "reason": "local calen at line 487 is overwritten at line 489 before any read (local-unread)",
+   "reason": "The Field returned for MQ-REASON-CODE is handed to the queue manager as a storage reference (bytes and offset only); its declared scale takes no part in what the call writes.",
    "tried": [
-    "local-unread"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
-   "id": "849ebbb972",
+   "id": "6c5e6dd787",
    "op": "DEL",
-   "line": 498,
-   "before": "f179_MQPER_NOT_PERSISTENT = 0L;",
-   "after": "/* f179_MQPER_NOT_PERSISTENT = 0L; */",
+   "line": 503,
+   "before": "Cobol.putText(Field.alphanumeric(s_REQUEST_MSG_COPY, 15, 985, false), f227_WS_FILLER, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_REQUEST_MSG_COPY, 15, 985, false), f227_WS_FILLER, CS); */",
    "verdict": "equivalent",
-   "reason": "every read of f179_MQPER_NOT_PERSISTENT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "reason": "WS-FILLER of REQUEST-MSG-COPY is named only in its declaration: no statement of CODATE01 reads REQUEST-MSG-COPY as a group or that item, so its stored bytes are unobservable.",
    "tried": [
-    "store-dominates-read"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -867,141 +693,17 @@
    ]
   },
   {
-   "id": "1b34363fed",
-   "op": "DEL",
-   "line": 506,
-   "before": "f179_MQAT_MVS = 2L;",
-   "after": "/* f179_MQAT_MVS = 2L; */",
+   "id": "5bfe4fdecd",
+   "op": "CON",
+   "line": 521,
+   "before": "f16_MQ_HCONN = Cobol.num(Field.binary(s_MQ_HCONN, 0, 9, 0, true, false), CS).longValue();",
+   "after": "f16_MQ_HCONN = Cobol.num(Field.binary(s_MQ_HCONN, 0, 9, 1, true, false), CS).longValue();",
    "verdict": "equivalent",
-   "reason": "every read of f179_MQAT_MVS follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "reason": "MQ-HCONN is never set (no MQCONN), so it is zero wherever it is unpacked, and zero read at scale 1 is still zero.",
    "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
-   "id": "312453db0d",
-   "op": "AOR",
-   "line": 523,
-   "before": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "EIBDATE in the EIB block image is only stored into (the port's own facts pass finds no read item sharing its bytes), so the changed byte of this image is never read",
-   "tried": [
-    "eib-resp-unread",
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
-   ]
-  },
-  {
-   "id": "96ff1debba",
-   "op": "AOR",
-   "line": 523,
-   "before": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "EIBDATE in the EIB block image is only stored into (the port's own facts pass finds no read item sharing its bytes), so the changed byte of this image is never read",
-   "tried": [
-    "eib-resp-unread",
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
-   ]
-  },
-  {
-   "id": "ecd1fc43bb",
-   "op": "AOR",
-   "line": 523,
-   "before": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "EIBDATE in the EIB block image is only stored into (the port's own facts pass finds no read item sharing its bytes), so the changed byte of this image is never read",
-   "tried": [
-    "eib-resp-unread",
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
-   ]
-  },
-  {
-   "id": "33825a7d02",
-   "op": "AOR",
-   "line": 524,
-   "before": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "EIBTIME in the EIB block image is only stored into; no read EIB item shares its bytes, so the changed byte is never read",
-   "tried": [
-    "eib-resp-unread",
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
-   ]
-  },
-  {
-   "id": "6c5c8e7eba",
-   "op": "AOR",
-   "line": 524,
-   "before": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "EIBTIME in the EIB block image is only stored into; no read EIB item shares its bytes, so the changed byte is never read",
-   "tried": [
-    "eib-resp-unread",
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
-   ]
-  },
-  {
-   "id": "a1feee4043",
-   "op": "AOR",
-   "line": 524,
-   "before": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "EIBTIME in the EIB block image is only stored into; no read EIB item shares its bytes, so the changed byte is never read",
-   "tried": [
-    "eib-resp-unread",
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
-   ]
-  },
-  {
-   "id": "eaaca4e2c3",
-   "op": "AOR",
-   "line": 524,
-   "before": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "EIBTIME in the EIB block image is only stored into; no read EIB item shares its bytes, so the changed byte is never read",
-   "tried": [
-    "eib-resp-unread",
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
+    "error-close-fails-2162",
+    "input-close-fails-twice",
+    "put-and-error-put-fail"
    ]
   },
   {
@@ -1044,15 +746,18 @@
    ]
   },
   {
-   "id": "b6d567a356",
-   "op": "DEL",
-   "line": 534,
-   "before": "f228_WS_RESP_CD = 0L;",
-   "after": "/* f228_WS_RESP_CD = 0L; */",
+   "id": "0cb32e7b93",
+   "op": "CON",
+   "line": 533,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_MESSAGE_DESCRIPTOR, 28, 9, 0, true, false), f70_MQMD_CODEDCHARSETID);",
+   "after": "Cobol.putBinary(Field.binary(s_MQ_MESSAGE_DESCRIPTOR, 28, 10, 0, true, false), f70_MQMD_CODEDCHARSETID);",
    "verdict": "equivalent",
-   "reason": "every read of f228_WS_RESP_CD follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "reason": "Ten digits make an eight byte store at MQMD-CODEDCHARSETID: the high word holds zero or the manager's CCSID as zero means, and the following MQMD-FORMAT bytes are packed again afterwards.",
    "tried": [
-    "store-dominates-read"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -1121,102 +826,6 @@
    ]
   },
   {
-   "id": "33d63c3077",
-   "op": "DEL",
-   "line": 547,
-   "before": "Cobol.store(f226_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
-   "after": "/* Cobol.store(f226_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f226_EIBTASKN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "4f217637ce",
-   "op": "AOR",
-   "line": 549,
-   "before": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f224_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "74fbc66f95",
-   "op": "AOR",
-   "line": 549,
-   "before": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f224_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "b94b5d0f0c",
-   "op": "AOR",
-   "line": 549,
-   "before": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f224_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "063f9869e3",
-   "op": "AOR",
-   "line": 550,
-   "before": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f223_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "560a9b87b0",
-   "op": "AOR",
-   "line": 550,
-   "before": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f223_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "851a66ec59",
-   "op": "AOR",
-   "line": 550,
-   "before": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f223_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "f84f55ad32",
-   "op": "AOR",
-   "line": 550,
-   "before": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f223_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
    "id": "bf3cf48fe7",
    "op": "NEG",
    "line": 558,
@@ -1229,99 +838,18 @@
    ]
   },
   {
-   "id": "239ae4a50e",
-   "op": "AOR",
-   "line": 565,
-   "before": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "id": "6567c896b4",
+   "op": "CON",
+   "line": 572,
+   "before": "f80_MQMD_ACCOUNTINGTOKEN = Cobol.text(Field.alphanumeric(s_MQ_MESSAGE_DESCRIPTOR, 208, 32, false), CS);",
+   "after": "f80_MQMD_ACCOUNTINGTOKEN = Cobol.text(Field.alphanumeric(s_MQ_MESSAGE_DESCRIPTOR, 209, 32, false), CS);",
    "verdict": "equivalent",
-   "reason": "f232_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "MQMD-ACCOUNTINGTOKEN is carried only into the reply put, which uses MQPMO-DEFAULT-CONTEXT: the queue manager generates the context, so the token the program held is replaced.",
    "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "7dcb2b5ee4",
-   "op": "AOR",
-   "line": 565,
-   "before": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f232_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "a6f91dd1ce",
-   "op": "AOR",
-   "line": 565,
-   "before": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f232_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "080f4c157e",
-   "op": "AOR",
-   "line": 566,
-   "before": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f231_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "382791ba17",
-   "op": "AOR",
-   "line": 566,
-   "before": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f231_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "61e925e20d",
-   "op": "AOR",
-   "line": 566,
-   "before": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f231_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "f334c0990a",
-   "op": "AOR",
-   "line": 566,
-   "before": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f231_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "4fa23ed814",
-   "op": "DEL",
-   "line": 579,
-   "before": "f128_MQOO_INPUT_EXCLUSIVE = 4L;",
-   "after": "/* f128_MQOO_INPUT_EXCLUSIVE = 4L; */",
-   "verdict": "equivalent",
-   "reason": "every read of f128_MQOO_INPUT_EXCLUSIVE follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -1338,15 +866,18 @@
    ]
   },
   {
-   "id": "5462578d35",
-   "op": "DEL",
-   "line": 605,
-   "before": "f154_MQPMO_NO_SYNCPOINT = 4L;",
-   "after": "/* f154_MQPMO_NO_SYNCPOINT = 4L; */",
+   "id": "a0a0c34c6d",
+   "op": "CON",
+   "line": 600,
+   "before": "f47_MQGMO_SIGNAL2 = Cobol.num(Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 20, 9, 0, true, false), CS).longValue();",
+   "after": "f47_MQGMO_SIGNAL2 = Cobol.num(Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 20, 9, 1, true, false), CS).longValue();",
    "verdict": "equivalent",
-   "reason": "every read of f154_MQPMO_NO_SYNCPOINT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "reason": "MQGMO-SIGNAL2 is a reserved field that is always zero here and the program never names it, so reading it back with a different scale still yields zero.",
    "tried": [
-    "store-dominates-read"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -1363,18 +894,6 @@
    ]
   },
   {
-   "id": "1aa68c0349",
-   "op": "DEL",
-   "line": 616,
-   "before": "f165_MQMD_VERSION_2 = 2L;",
-   "after": "/* f165_MQMD_VERSION_2 = 2L; */",
-   "verdict": "equivalent",
-   "reason": "every read of f165_MQMD_VERSION_2 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
    "id": "0e2b96f123",
    "op": "DEL",
    "line": 620,
@@ -1385,18 +904,6 @@
    "tried": [
     "atk-empty-data",
     "atk-highbyte-msgid"
-   ]
-  },
-  {
-   "id": "728af560d6",
-   "op": "DEL",
-   "line": 624,
-   "before": "f173_MQMT_DATAGRAM = 8L;",
-   "after": "/* f173_MQMT_DATAGRAM = 8L; */",
-   "verdict": "equivalent",
-   "reason": "every read of f173_MQMT_DATAGRAM follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
    ]
   },
   {
@@ -1443,30 +950,6 @@
    ]
   },
   {
-   "id": "95e2561954",
-   "op": "DEL",
-   "line": 644,
-   "before": "f193_MQOP_STOP = 4L;",
-   "after": "/* f193_MQOP_STOP = 4L; */",
-   "verdict": "equivalent",
-   "reason": "every read of f193_MQOP_STOP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
-   "id": "c4e8003163",
-   "op": "DEL",
-   "line": 645,
-   "before": "f194_MQOP_REGISTER = 256L;",
-   "after": "/* f194_MQOP_REGISTER = 256L; */",
-   "verdict": "equivalent",
-   "reason": "every read of f194_MQOP_REGISTER follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
    "id": "2890932ea5",
    "op": "DEL",
    "line": 648,
@@ -1493,15 +976,15 @@
    ]
   },
   {
-   "id": "e276138574",
-   "op": "LIT",
-   "line": 649,
-   "before": "f210_QMGR_NAME = \"                                                \";",
-   "after": "f210_QMGR_NAME = \"X                                               \";",
+   "id": "9a3b064cb7",
+   "op": "CON",
+   "line": 654,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_DATE_TIME, 8, 10, false), f12_WS_MMDDYYYY, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_DATE_TIME, 8, 11, false), f12_WS_MMDDYYYY, CS);",
    "verdict": "equivalent",
-   "reason": "f210_QMGR_NAME's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "reason": "WS-MMDDYYYY always holds exactly its 10 characters and nothing pads it, so the wider write copies the same 10 bytes.",
    "tried": [
-    "store-dominates-read"
+    "solver-unobservable"
    ]
   },
   {
@@ -1526,30 +1009,6 @@
     "atk-no-trigger-data",
     "atk-several-requests",
     "atk-unknown-request-queue"
-   ]
-  },
-  {
-   "id": "6acef3dc3f",
-   "op": "CON",
-   "line": 664,
-   "before": "Cobol.store(f205_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
-   "after": "Cobol.store(f205_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f205_EIBRESP2 at line 664 is unconditionally overwritten by f205_EIBRESP2 at line 667 before any read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
-   "id": "020658e3fc",
-   "op": "DEL",
-   "line": 689,
-   "before": "Cobol.move(task.transid(), f233_EIBTRNID, CS);",
-   "after": "/* Cobol.move(task.transid(), f233_EIBTRNID, CS); */",
-   "verdict": "equivalent",
-   "reason": "f233_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
    ]
   },
   {
@@ -1673,27 +1132,57 @@
    ]
   },
   {
-   "id": "4641317a74",
-   "op": "DEL",
-   "line": 756,
-   "before": "Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS);",
-   "after": "/* Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS); */",
+   "id": "fe3f33badc",
+   "op": "CON",
+   "line": 701,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_PUT_MESSAGE_OPTIONS, 12, 9, 0, true, false), f54_MQPMO_TIMEOUT);",
+   "after": "Cobol.putBinary(Field.binary(s_MQ_PUT_MESSAGE_OPTIONS, 12, 10, 0, true, false), f54_MQPMO_TIMEOUT);",
    "verdict": "equivalent",
-   "reason": "f37_MQ_APPL_REASON_CODE at line 756 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 759 before any read (store-dominates-read)",
+   "reason": "A ten digit store of the MQPMO timeout of -1 sign-extends to the same four bytes at offset 12, and the bytes it spills over are packed again from their own variables afterwards.",
    "tried": [
-    "store-dominates-read"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
-   "id": "357dc9d9b2",
-   "op": "DEL",
-   "line": 808,
-   "before": "Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS);",
-   "after": "/* Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS); */",
+   "id": "a5015d977e",
+   "op": "CON",
+   "line": 705,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_PUT_MESSAGE_OPTIONS, 28, 9, 0, true, false), f58_MQPMO_INVALIDDESTCOUNT);",
+   "after": "Cobol.putBinary(Field.binary(s_MQ_PUT_MESSAGE_OPTIONS, 29, 9, 0, true, false), f58_MQPMO_INVALIDDESTCOUNT);",
    "verdict": "equivalent",
-   "reason": "f37_MQ_APPL_REASON_CODE at line 808 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 817 before any read (store-dominates-read)",
+   "reason": "MQPMO-INVALIDDESTCOUNT is zero throughout (single queue puts, never set by the program); writing it one byte later stores zeros that the next field's pack overwrites.",
    "tried": [
-    "store-dominates-read"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
+   "id": "80773adf3e",
+   "op": "LIT",
+   "line": 763,
+   "before": "java.util.Map.entry(\"1000-CONTROL\", 0)",
+   "after": "java.util.Map.entry(\"X000-CONTROL\", 0)",
+   "verdict": "equivalent",
+   "reason": "The paragraph name 1000-CONTROL is looked up only for a HANDLE ABEND label, and CODATE01 has no HANDLE command.",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7c6a2669db",
+   "op": "DEL",
+   "line": 812,
+   "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+   "verdict": "equivalent",
+   "reason": "Every read of a DFHEIBLK item follows a store of that item in its own method, so the block's initial image is never read.",
+   "tried": [
+    "inert-image"
    ]
   },
   {
@@ -1722,6 +1211,21 @@
    ]
   },
   {
+   "id": "72ec43fd0c",
+   "op": "LIT",
+   "line": 824,
+   "before": "f13_WS_TIME = \"        \";",
+   "after": "f13_WS_TIME = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "WS-TIME is read only by the STRING that builds the reply, which follows FORMATTIME, and FORMATTIME with TIMESEP fills all eight characters first.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "91b3ab1887",
    "op": "NEG",
    "line": 825,
@@ -1747,6 +1251,21 @@
    ]
   },
   {
+   "id": "f59b8e5247",
+   "op": "LIT",
+   "line": 839,
+   "before": "f28_SAVE_MSGID = \"                        \";",
+   "after": "f28_SAVE_MSGID = \"X                       \";",
+   "verdict": "equivalent",
+   "reason": "SAVE-MSGID is set from MQMD-MSGID on each successful MQGET before the reply put copies it back, so its initial content is never read.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "9c5ebc57aa",
    "op": "BDM",
    "line": 873,
@@ -1761,6 +1280,36 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
+   ]
+  },
+  {
+   "id": "95dd6c550b",
+   "op": "LIT",
+   "line": 880,
+   "before": "f80_MQMD_ACCOUNTINGTOKEN = \"\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\";",
+   "after": "f80_MQMD_ACCOUNTINGTOKEN = \"X00\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\";",
+   "verdict": "equivalent",
+   "reason": "The initial MQMD accounting token is overwritten by MQGET on the request descriptor, and the reply put under default context does not take the program's token.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
+   "id": "c91e17213a",
+   "op": "LIT",
+   "line": 890,
+   "before": "f92_MQOD_OBJECTNAME = \"                                                \";",
+   "after": "f92_MQOD_OBJECTNAME = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "MQOD-OBJECTNAME is moved from the error, input or reply queue name before each of the three MQOPEN calls, so the value it starts with is never used.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -1781,6 +1330,18 @@
    ]
   },
   {
+   "id": "c2695580ff",
+   "op": "DEL",
+   "line": 906,
+   "before": "f109_MQRC_INT_ATTR_COUNT_TOO_SMALL = 2022L;",
+   "after": "/* f109_MQRC_INT_ATTR_COUNT_TOO_SMALL = 2022L; */",
+   "verdict": "equivalent",
+   "reason": "The initial value of MQRC-INT-ATTR-COUNT-TOO-SMALL is overwritten by the store that precedes its every read.",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "373ee82020",
    "op": "CON",
    "line": 908,
@@ -1794,25 +1355,25 @@
    ]
   },
   {
-   "id": "98e3284864",
+   "id": "0398692d82",
    "op": "DEL",
-   "line": 941,
-   "before": "Cobol.store(f70_MQMD_CODEDCHARSETID, v9, false, CS);",
-   "after": "/* Cobol.store(f70_MQMD_CODEDCHARSETID, v9, false, CS); */",
+   "line": 927,
+   "before": "f130_MQOO_INPUT_EXCLUSIVE = 4L;",
+   "after": "/* f130_MQOO_INPUT_EXCLUSIVE = 4L; */",
    "verdict": "equivalent",
-   "reason": "f70_MQMD_CODEDCHARSETID at line 941 is unconditionally overwritten by f70_MQMD_CODEDCHARSETID at line 944 before any read (store-dominates-read)",
+   "reason": "MQOO-INPUT-EXCLUSIVE is stored before each read of it, so the deleted initialisation is never observed.",
    "tried": [
     "store-dominates-read"
    ]
   },
   {
-   "id": "db2ebeeaa7",
+   "id": "414b65ea24",
    "op": "DEL",
-   "line": 944,
-   "before": "Cobol.store(f53_MQPMO_OPTIONS, v10, false, CS);",
-   "after": "/* Cobol.store(f53_MQPMO_OPTIONS, v10, false, CS); */",
+   "line": 958,
+   "before": "f161_MQPMO_NO_CONTEXT = 16384L;",
+   "after": "/* f161_MQPMO_NO_CONTEXT = 16384L; */",
    "verdict": "equivalent",
-   "reason": "f53_MQPMO_OPTIONS at line 944 is unconditionally overwritten by f53_MQPMO_OPTIONS at line 947 before any read (store-dominates-read)",
+   "reason": "MQPMO-NO-CONTEXT is stored before each read of it, so dropping its first assignment changes no value read.",
    "tried": [
     "store-dominates-read"
    ]
@@ -1828,6 +1389,18 @@
    "tried": [
     "atk-empty-data",
     "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "9c7047b434",
+   "op": "DEL",
+   "line": 975,
+   "before": "f178_MQHC_UNUSABLE_HCONN = -1L;",
+   "after": "/* f178_MQHC_UNUSABLE_HCONN = -1L; */",
+   "verdict": "equivalent",
+   "reason": "MQHC-UNUSABLE-HCONN is stored before each read of it, so its deleted first assignment has no reader.",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {
@@ -1885,6 +1458,35 @@
    ]
   },
   {
+   "id": "708b7802f2",
+   "op": "LIT",
+   "line": 1017,
+   "before": "f223_ERROR_MESSAGE = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f223_ERROR_MESSAGE = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "ERROR-MESSAGE has one use, in 9000-ERROR, which first MOVEs all of MQ-ERR-DISPLAY over it, so its initial literal is never read.",
+   "tried": [
+    "error-close-fails-2162",
+    "input-close-fails-twice",
+    "put-and-error-put-fail"
+   ]
+  },
+  {
+   "id": "a42c8000f0",
+   "op": "LIT",
+   "line": 1019,
+   "before": "f227_WS_FILLER = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         \";",
+   "after": "f227_WS_FILLER = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of WS-FILLER is replaced by INITIALIZE or the MOVE of the request message, and no statement reads the item in any case.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "7a187988d6",
    "op": "NEG",
    "line": 1021,
@@ -1899,18 +1501,6 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
-   ]
-  },
-  {
-   "id": "85035376c2",
-   "op": "DEL",
-   "line": 1024,
-   "before": "Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS);",
-   "after": "/* Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS); */",
-   "verdict": "equivalent",
-   "reason": "f35_MQ_APPL_CONDITION_CODE at line 1024 is unconditionally overwritten by f35_MQ_APPL_CONDITION_CODE at line 1029 before any read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
    ]
   },
   {
@@ -1938,36 +1528,6 @@
    ]
   },
   {
-   "id": "241cdd2d53",
-   "op": "CON",
-   "line": 1042,
-   "before": "f25_MQ_MSG_ID = Cobol.moveText(f74_MQMD_MSGID, 24, CS);",
-   "after": "f25_MQ_MSG_ID = Cobol.moveText(f74_MQMD_MSGID, 25, CS);",
-   "verdict": "equivalent",
-   "reason": "the 25th character is a pad space that goes from MQ-MSG-ID to SAVE-MSGID and is truncated by the MOVE into the 24-byte MQMD-MSGID, their only reader",
-   "tried": [
-    "start-clear-aid",
-    "start-pf3-aid"
-   ]
-  },
-  {
-   "id": "33428a2abb",
-   "op": "DEL",
-   "line": 1043,
-   "before": "Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS);",
-   "after": "/* Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS); */",
-   "verdict": "equivalent",
-   "reason": "the reason-code move in 5000's OK arm feeds MQ-APPL-* items read only through MQ-ERR-DISPLAY at three sinks (9000-ERROR, lines 269 and 438), each reached only after its own site sets all four fields; 5000 never reaches a sink",
-   "tried": [
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
-   ]
-  },
-  {
    "id": "b159681052",
    "op": "NEG",
    "line": 1050,
@@ -1992,73 +1552,15 @@
    ]
   },
   {
-   "id": "b8794da347",
-   "op": "LIT",
-   "line": 1052,
-   "before": "Cobol.move(\"MQCLOSE ERR\", f33_MQ_APPL_RETURN_MESSAGE, CS);",
-   "after": "Cobol.move(\"XQCLOSE ERR\", f33_MQ_APPL_RETURN_MESSAGE, CS);",
+   "id": "be3fba285b",
+   "op": "CON",
+   "line": 1062,
+   "before": "calen = DetCics.eibCalen(task, 1040);",
+   "after": "calen = DetCics.eibCalen(task, 1041);",
    "verdict": "equivalent",
-   "reason": "the 'MQCLOSE ERR' literal in 5000's OTHER arm feeds MQ-APPL-* items read only at sinks whose own site sets the message first; 5000 never reaches a sink",
+   "reason": "eibCalen only goes into EIBCALEN, and CODATE01 never reads EIBCALEN, so another constant there is not seen.",
    "tried": [
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
-   ]
-  },
-  {
-   "id": "774aa6da53",
-   "op": "DEL",
-   "line": 1057,
-   "before": "f14_MQ_QUEUE = f203_INPUT_QUEUE_NAME;",
-   "after": "/* f14_MQ_QUEUE = f203_INPUT_QUEUE_NAME; */",
-   "verdict": "equivalent",
-   "reason": "MQ-QUEUE is only ever written; no statement of the program reads it.",
-   "tried": [
-    "atk-mqclose-1",
-    "atk-mqclose-2",
-    "atk-mqclose-3",
-    "atk-mqget-2",
-    "atk-mqopen-2",
-    "atk-mqopen-3",
-    "atk-mqput-2",
-    "atk-no-error-queue",
-    "atk-no-reply-queue",
-    "atk-no-request",
-    "atk-no-trigger-data",
-    "atk-several-requests",
-    "atk-unknown-request-queue"
-   ]
-  },
-  {
-   "id": "d62fbe81f6",
-   "op": "DEL",
-   "line": 1060,
-   "before": "Cobol.move(f156_INPUT_QUEUE_NAME, f39_MQ_APPL_QUEUE_NAME, CS);",
-   "after": "/* Cobol.move(f156_INPUT_QUEUE_NAME, f39_MQ_APPL_QUEUE_NAME, CS); */",
-   "verdict": "equivalent",
-   "reason": "f39_MQ_APPL_QUEUE_NAME at line 1060 is unconditionally overwritten by f39_MQ_APPL_QUEUE_NAME at line 1063 before any read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
-   "id": "412c89b1b1",
-   "op": "DEL",
-   "line": 1078,
-   "before": "Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS);",
-   "after": "/* Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS); */",
-   "verdict": "equivalent",
-   "reason": "the cond-code move in 5100's OTHER arm feeds MQ-APPL-* items read only through MQ-ERR-DISPLAY at sinks whose own site sets all four fields first; 5100 never reaches a sink",
-   "tried": [
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
+    "eib-calen-unread"
    ]
   },
   {
@@ -2071,23 +1573,6 @@
    "reason": "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read (flow-plumbing)",
    "tried": [
     "flow-plumbing"
-   ]
-  },
-  {
-   "id": "c3d54f2d86",
-   "op": "DEL",
-   "line": 1082,
-   "before": "Cobol.move(f196_INPUT_QUEUE_NAME, f39_MQ_APPL_QUEUE_NAME, CS);",
-   "after": "/* Cobol.move(f196_INPUT_QUEUE_NAME, f39_MQ_APPL_QUEUE_NAME, CS); */",
-   "verdict": "equivalent",
-   "reason": "the queue-name move in 5100's OTHER arm feeds MQ-APPL-QUEUE-NAME, read only at sinks whose own site sets it first; 5100 never reaches a sink",
-   "tried": [
-    "no-error-queue-with-request",
-    "request-aid-pf3",
-    "request-close-error-fails",
-    "request-close-input-fails",
-    "request-close-reply-fails",
-    "request-with-commarea"
    ]
   },
   {
@@ -2108,27 +1593,18 @@
    ]
   },
   {
-   "id": "8bf9399935",
+   "id": "b09355a992",
    "op": "LIT",
-   "line": 1092,
-   "before": "f220_REPLY_MESSAGE = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
-   "after": "f220_REPLY_MESSAGE = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "line": 1090,
+   "before": "region.run(task, \"CODATE01\", this::runTask);",
+   "after": "region.run(task, \"XODATE01\", this::runTask);",
    "verdict": "equivalent",
-   "reason": "the STRING INTO f220_REPLY_MESSAGE right after line 1092 rewrites character(s) [0] of the literal (store-dominates-read)",
+   "reason": "The name given to region.run keys the program table and names the running program for LINK, XCTL and ASSIGN PROGRAM. CODATE01.cbl has none of those statements, so it is never read.",
    "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
-   "id": "38d35f2699",
-   "op": "LIT",
-   "line": 1094,
-   "before": "Cobol.move(\"MQCLOSE ERR\", f33_MQ_APPL_RETURN_MESSAGE, CS);",
-   "after": "Cobol.move(\"XQCLOSE ERR\", f33_MQ_APPL_RETURN_MESSAGE, CS);",
-   "verdict": "equivalent",
-   "reason": "f33_MQ_APPL_RETURN_MESSAGE at line 1094 is unconditionally overwritten by f33_MQ_APPL_RETURN_MESSAGE at line 1097 before any read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -2145,28 +1621,18 @@
    ]
   },
   {
-   "id": "d4182e30fc",
-   "op": "DEL",
-   "line": 1122,
-   "before": "Cobol.move(f28_SAVE_MSGID, f74_MQMD_MSGID, CS);",
-   "after": "/* Cobol.move(f28_SAVE_MSGID, f74_MQMD_MSGID, CS); */",
+   "id": "ad569c940f",
+   "op": "LIT",
+   "line": 1162,
+   "before": "f220_QUEUE_MESSAGE = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f220_QUEUE_MESSAGE = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
    "verdict": "equivalent",
-   "reason": "the reply's MQMD is the one MQGET filled, with no MQ call in between, so MQMD-MSGID already holds the bytes that SAVE-MSGID was copied from; a request with non-ASCII MsgId bytes survived, so the round trip is exact",
+   "reason": "QUEUE-MESSAGE is only ever written (INITIALIZE at the start of the program); no statement moves it to a buffer or reads it, so the value it starts with is unobservable.",
    "tried": [
-    "atk-empty-data",
-    "atk-highbyte-msgid"
-   ]
-  },
-  {
-   "id": "4393be6628",
-   "op": "DEL",
-   "line": 1140,
-   "before": "Cobol.move(BigDecimal.valueOf(f18_MQ_REASON_CODE), f37_MQ_APPL_REASON_CODE, CS);",
-   "after": "/* Cobol.move(BigDecimal.valueOf(f18_MQ_REASON_CODE), f37_MQ_APPL_REASON_CODE, CS); */",
-   "verdict": "equivalent",
-   "reason": "f37_MQ_APPL_REASON_CODE at line 1140 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 1145 before any read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -2192,6 +1658,92 @@
    "tried": [
     "atk-empty-data",
     "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "aa934f9c1a",
+   "op": "DEL",
+   "line": 1438,
+   "before": "Cobol.move(f221_REQUEST_MESSAGE, f224_REQUEST_MSG_COPY, CS);",
+   "after": "/* Cobol.move(f221_REQUEST_MESSAGE, f224_REQUEST_MSG_COPY, CS); */",
+   "verdict": "equivalent",
+   "reason": "REQUEST-MSG-COPY receives the request but CODATE01 never reads WS-FUNC, WS-KEY or the group: the date reply does not depend on what the request says.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
+   "id": "48d167b700",
+   "op": "CON",
+   "line": 1531,
+   "before": "f35_MQ_APPL_CONDITION_CODE = Cobol.zoned(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), 2, 0, false, false, CS);",
+   "after": "f35_MQ_APPL_CONDITION_CODE = Cobol.zoned(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), 2, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "This branch runs only when MQ-CONDITION-CODE equals MQCC-OK, which is 0, and 0 stored with one decimal place is still 0.",
+   "tried": [
+    "error-close-fails-2162",
+    "input-close-fails-twice",
+    "put-and-error-put-fail"
+   ]
+  },
+  {
+   "id": "3fc9222953",
+   "op": "DEL",
+   "line": 1574,
+   "before": "unpack_f218_ERROR_QUEUE_HANDLE();",
+   "after": "/* unpack_f218_ERROR_QUEUE_HANDLE(); */",
+   "verdict": "equivalent",
+   "reason": "Unpacking the error queue handle after MQPUT re-reads a handle the call takes as input only: the queue manager does not change Hobj, so the variable already holds it.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
+   "id": "684be88e5b",
+   "op": "DEL",
+   "line": 1657,
+   "before": "f37_MQ_APPL_REASON_CODE = Cobol.zoned(BigDecimal.valueOf(f18_MQ_REASON_CODE), 5, 0, false, false, CS);",
+   "after": "/* f37_MQ_APPL_REASON_CODE = Cobol.zoned(BigDecimal.valueOf(f18_MQ_REASON_CODE), 5, 0, false, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "After this MOVE only 8000-TERMINATION runs, and every later read of MQ-APPL-REASON-CODE (via 9000-ERROR) follows a fresh MOVE of a new call's codes.",
+   "tried": [
+    "error-close-fails-2162",
+    "input-close-fails-twice",
+    "put-and-error-put-fail"
+   ]
+  },
+  {
+   "id": "6b4694659f",
+   "op": "CON",
+   "line": 1731,
+   "before": "f37_MQ_APPL_REASON_CODE = Cobol.zoned(BigDecimal.valueOf(f18_MQ_REASON_CODE), 5, 0, false, false, CS);",
+   "after": "f37_MQ_APPL_REASON_CODE = Cobol.zoned(BigDecimal.valueOf(f18_MQ_REASON_CODE), 6, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The failing MQCLOSE reason code is an IBM MQRC of at most four digits, so a sixth digit of receiving width changes nothing in PIC 9(05).",
+   "tried": [
+    "error-close-fails-2162",
+    "input-close-fails-twice",
+    "put-and-error-put-fail"
+   ]
+  },
+  {
+   "id": "ba60e043f4",
+   "op": "CON",
+   "line": 1731,
+   "before": "f37_MQ_APPL_REASON_CODE = Cobol.zoned(BigDecimal.valueOf(f18_MQ_REASON_CODE), 5, 0, false, false, CS);",
+   "after": "f37_MQ_APPL_REASON_CODE = Cobol.zoned(BigDecimal.valueOf(f18_MQ_REASON_CODE), 5, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The failing MQCLOSE reason code is a whole number of at most four digits, so keeping one decimal place leaves the same value.",
+   "tried": [
+    "error-close-fails-2162",
+    "input-close-fails-twice",
+    "put-and-error-put-fail"
    ]
   }
  ]

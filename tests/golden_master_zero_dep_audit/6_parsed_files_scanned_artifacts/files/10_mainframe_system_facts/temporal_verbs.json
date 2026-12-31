@@ -5115,6 +5115,56 @@
         }
       ]
     },
+    "kotlin/okhttp": {
+      "kotlin/okhttp/Dispatcher.kt": [
+        {
+          "Detail": "acquire",
+          "Line": 49,
+          "Source Verb": "synchronized",
+          "Target": "this",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 69,
+          "Source Verb": "synchronized",
+          "Target": "this",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 178,
+          "Source Verb": "synchronized",
+          "Target": "this",
+          "Verb": "serialise"
+        }
+      ]
+    },
+    "kotlin/retrofit_kotlin": {
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": [
+        {
+          "Line": 251,
+          "Source Verb": "async",
+          "Target": "GlobalScope",
+          "Token": "deferred",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 256,
+          "Source Verb": "Job.cancel",
+          "Target": "deferred",
+          "Token": "deferred",
+          "Verb": "cancel"
+        }
+      ],
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": [
+        {
+          "Line": 89,
+          "Source Verb": "Deferred.await",
+          "Verb": "collect"
+        }
+      ]
+    },
     "python/airflow": {
       "python/airflow/s3.py": [
         {

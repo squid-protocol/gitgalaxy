@@ -188,7 +188,7 @@ DUALS = [
     ("go", "sync_locks", "defer s.mu.Unlock()"),
     ("typescript", "state_mutation", "mySet.delete('x');"),
     ("javascript", "state_mutation", "mySet.delete('x');"),
-    ("shell", "panics_and_aborts", "exit 1"),
+    ("shell", "high_risk_execution", "exit 1"),  # ruling 2026-12-29 (#12170): no longer panics_and_aborts'
     ("shell", "high_risk_execution", "rm -rf /"),
     ("makefile", "func_start", "clean:"),
 ]

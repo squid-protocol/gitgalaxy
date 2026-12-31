@@ -42,7 +42,7 @@ It is free for noncommercial use, and a company needs a commercial license.
 ```bash
 pip install gitgalaxy                              # zero install dependencies
 export GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER" # free tier, for noncommercial use
-gitgalaxy scan path/to/repo                           # all seven reports
+gitgalaxy scan path/to/repo                           # six reports (--emit-gpu adds the 3D viewer's)
 gitgalaxy scan path/to/repo --llm-only                # just the architecture brief, for you or your agent
 ```
 
@@ -182,7 +182,7 @@ file. Clone curl and run `gitgalaxy scan --llm-only <path>` to reproduce it.
 | **SARIF** | Findings for CI and security dashboards |
 | **CycloneDX SBOM** | Dependency inventory |
 | **Forensic audit manifest** (JSON) | Every file seen, read or set aside, for automation and audit |
-| **3D visualization data** | Repository topology for the [Visualizer](https://gitgalaxy.io/) |
+| **3D visualization data** | Repository topology for the [Visualizer](https://gitgalaxy.io/). Written only with `--emit-gpu` or `--gpu-only` |
 
 </details>
 
@@ -245,8 +245,7 @@ history, one question at a time, and print a list or a count you can check. None
 | [`gitgalaxy similar`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/02-23-blast-atlas.md) † | Which functions in one scan nearly match, or stand out from, those in another? | two scans, one of them built into an atlas first |
 | [`gitgalaxy assess`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/readiness/README.md) | What stands between this COBOL or CICS estate and a Java port? | the source. The translation check needs `gitgalaxy[translator]` |
 
-<sub>† New in v2.14.0, where `calls` was named `neighbourhood` and `similar` was named `blast`. Up to that release `libraries` was `libsurface`,
-and a scan was its own command, `galaxyscope`. The [changelog](https://github.com/squid-protocol/gitgalaxy/blob/main/CHANGELOG.md) maps every old name to its new one.</sub>
+<sub>† New in v2.14.0. That release also renamed `libsurface` to `libraries`, and moved the scan from its own command, `galaxyscope`, to `gitgalaxy scan`. The [changelog](https://github.com/squid-protocol/gitgalaxy/blob/main/CHANGELOG.md) maps every old name to its new one.</sub>
 
 **An example.** What is near `inflate_table` in zlib?
 
@@ -381,9 +380,9 @@ GitGalaxy's function list is compared with Tree-sitter's and Universal Ctags' on
 chart header on each language sheet names the exact tool versions and corpus release. The numbers describe that
 setup, not the tools in general.
 
-- **Raw agreement with Tree-sitter** (38 languages, table read 2026-12-24). Function precision is 100% in 18
-  languages and 99% or better in 26. The lowest are Kotlin (79.3%) and Apex (80.5%). Function recall is 100% in 20
-  languages and 99% or better in 25. The lowest are Makefile (42.9%) and Kotlin (79.3%). The full table is in
+- **Raw agreement with Tree-sitter** (38 languages, table read 2026-12-29). Function precision is 100% in 18
+  languages and 99% or better in 26. The lowest are Kotlin (79.3%) and Apex (80.5%). Function recall is 100% in 21
+  languages and 99% or better in 26. The lowest are Kotlin (79.3%) and Apex (90.8%). The full table is in
   [the language registry](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/standards/language_standards/__init__.py).
 - **Disagreements are read against the real source and given a verdict.** A disagreement is not always an engine
   error. Sometimes the parser is the one that is wrong, as in the Roslyn file above. Of 278 disagreement shapes
@@ -443,8 +442,9 @@ rankings come from the call graph.
 definition. "Callee names" only asks whether the call was seen. Python's call resolution reads 86.5% because it also counts
 decorators and functions passed as values, and leaves out 196 links we class as reference artifacts. With those left in it is
 81.8%. These come from a set of sample files. On Flask, kept whole, the 86.5% is 69.9%. The 55.0% in the chart's footnote sets plain calls alone against all of those links, so it is too low for calls.
-"Hub agreement" asks whether the most depended-on files match. In Go they do not: 47% of the top ten agree, and the order
-runs the other way (-0.46). Do not rely on file rankings there.
+"Hub agreement" asks whether the most depended-on files match. Go is ranked by package and OCaml
+by module, because that is what their imports name. In Go the engine puts a package's whole rank on one file of it, so read
+a high-ranking Go file as "this package matters", not "this file does".
 
 <p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/graph_coverage_chart.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/graph_coverage_chart.svg" width="100%" alt="Precision and recall of imports, callee names, call resolution and hub agreement for every measured language, with the unmeasured languages listed"></a></p>
 
@@ -462,25 +462,30 @@ coverage and is not an accuracy score.
 <a id="keyword-validation"></a>
 
 <details>
-<summary><strong>Keyword validation: 2,942 rules, and how many are tested</strong></summary>
+<summary><strong>Keyword validation: 2,899 rules, and how many are tested</strong></summary>
 
 Every per-function signal (I/O, regex, time, decorators, bitwise and so on) is a keyword family with a written
 contract ([`signal_contracts.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/standards/signal_contracts.py):
-72 families across 73 code languages). There are 2,942 language-by-family rules, and 2,162 of them have
+72 families across 73 code languages). There are 2,899 language-by-family rules, and 1,275 of them have
 no quotable test yet. The rest are tested on these rungs.
 
-| Rung | Rules (chart of 2026-12-24) | What the test does |
+| Rung, best first | Rules (chart of 2026-12-29) | What the test does |
 |---|---|---|
-| **Parser** (blue cells) | 358, in 48 languages. In 28 of those only the function and type rules are covered | A parser (Python `ast`, Tree-sitter) says what each function does. The family is scored against it on recall and precision, and the cell shows the lower of the two. |
-| **Planted constructs** (light green) | none on this chart | Known constructs are planted among fake-outs (comments, strings, identifiers, near misses), run through the real pipeline and scored the same way ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/planted-test-protocol.md)). |
-| **Decoy only** (gray) | 422 | The family's keyword is planted in a comment and in a string. The test shows the rule ignores them. It does not measure the family. |
-| **Not tested, or a first pass only** | 2,162 | Nothing quotable yet. |
+| **Parser** (blue cells) | 423, in 48 languages. In 14 of those only the function and type rules are covered | A parser (Python `ast`, Tree-sitter) says what each function does. The family is scored against it on recall and precision, and the cell shows the lower of the two. |
+| **Planted constructs** (light green) | 25 with no parser score | Known constructs are planted among fake-outs (comments, strings, identifiers, near misses), run through the real pipeline and scored the same way ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/planted-test-protocol.md)). |
+| **Blind set** (violet) | 966 with nothing above | Another model writes common forms and lookalikes without seeing the rules. The set stays sealed until the rules are frozen and is scored once ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/blind-set-protocol.md)). A cell has about six forms, so read one cell's score as rough. |
+| **Decoy only** (gray) | 210 | The family's keyword is planted in a comment and in a string. The test shows the rule ignores them. It does not measure the family. |
+| **Not tested, or a first pass only** | 1,275 | Nothing quotable yet. |
+| **Predicted only** (thin ✗ or ✓) | 270 of the rules above | No test was run. A statistical estimate of which rules are likely bad or likely good, made to rank which to check first ([SOP-007](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/predicted-rating-protocol.md)). |
 
 - The measured cells range from 4% to 100%. The chart prints every score, including the bad ones.
 - A cell shows the lower of recall and precision, so a family that finds every construct but also fires on strings
   does not look good.
 - A planted score on the set a rule was tuned against is optimistic. The blind-holdout mean is the figure to trust
   ([protocol, section 10](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/planted-test-protocol.md)).
+- A thin ✗ or ✓ ranks what to check first. In a back-test 76% of the cells marked ✗ were bad, against 48% of all cells and 21% of
+  those marked ✓. It comes mostly from how the same family did in other languages, so it is not a test of that rule and is not
+  counted as one. We will update it as cells are scored.
 - There is one corpus per language, and the parser's reading is our interpretation of each contract. It is not
   ground truth. Cells marked † come from repositories that are not pinned and are exploratory
   ([epic #8863](https://github.com/squid-protocol/gitgalaxy/issues/8863)).
@@ -490,7 +495,10 @@ no quotable test yet. The rest are tested on these rungs.
 
 [![Keyword families: how much is checked, and how well](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)
 
-**The full map**, every language against every family. Blue is scored against a parser, dark gray is untested. Light gray here
+Each cell shows one result, the best evidence it has: parser, then model-judged audit, planted test, blind set, decoy test. A decoy cell can
+also carry the predicted ✗ or ✓.
+
+**The full map**, every language against every family. Blue is scored against a parser, violet on a blind set, dark gray is untested. Light gray here
 also includes first-pass decoy tests, which the table above counts as not tested.
 
 <p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg" width="100%" alt="Matrix of every keyword family against every language, colored by how each rule was tested and how it scored"></a></p>
@@ -504,6 +512,8 @@ first set, hidden set scored, reviewed on real code, locked. This matrix shows t
 reading the matrix above uses. The column on the right is how much of the family's hidden vocabulary the rules
 found on their first look, before any fix, and the score before that round's rule changes. That score is per family,
 because a round is scored per family. A cell is a count of work done, not a claim that the rule is correct.
+A thin ✗ (likely bad) or ✓ (likely good) is a prediction for a cell nobody has scored. It sits below the ladder and only ranks
+what to check next ([SOP-007 and its caveats](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/predicted-rating-protocol.md)).
 
 <p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/keyword_depth/matrix.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/keyword_depth/matrix.svg" width="100%" alt="Matrix of every keyword family against every language, colored by how far the vocabulary depth ladder has been taken, with each family's hidden-set first-look score"></a></p>
 

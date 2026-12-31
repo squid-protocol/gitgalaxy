@@ -296,6 +296,18 @@
    ]
   },
   {
+   "id": "02a804b8f5",
+   "op": "CON",
+   "line": 850,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 25, false), f59_CDEMO_CUST_FNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 26, false), f59_CDEMO_CUST_FNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f48_CARDDEMO_COMMAREA: bytes 68-68 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "4dd0ab5cfa",
    "op": "AOR",
    "line": 883,
@@ -309,6 +321,66 @@
     "invalid-key-typed-outputs",
     "select-row-without-key",
     "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "0a1d953f32",
+   "op": "DEL",
+   "line": 889,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), f944_PA_CARD_NUM, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), f944_PA_CARD_NUM, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-CARD-NUM is not displayed or compared by COPAUS0C, and GNP supplies the whole detail segment, so skipping its pack leaves every output unchanged.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
+   ]
+  },
+  {
+   "id": "03cc192d26",
+   "op": "DEL",
+   "line": 906,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), f965_PA_AUTH_FRAUD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), f965_PA_AUTH_FRAUD, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-FRAUD is not used by any COPAUS0C statement; the byte left unpacked is overwritten by GNP when a detail segment is returned and is never displayed otherwise.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
+   ]
+  },
+  {
+   "id": "09d45cd85b",
+   "op": "CON",
+   "line": 915,
+   "before": "f944_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), CS);",
+   "after": "f944_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f944_PA_CARD_NUM is read only by putText into 16-byte items, which copy its first 16 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0554ad26d7",
+   "op": "CON",
+   "line": 922,
+   "before": "f951_PA_AUTH_RESP_REASON = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 64, 4, false), CS);",
+   "after": "f951_PA_AUTH_RESP_REASON = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 65, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-RESP-REASON is never displayed or tested, and the next pack writes only its first four characters back, so reading a fifth character has no effect.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
    ]
   },
   {
@@ -338,6 +410,34 @@
    ]
   },
   {
+   "id": "05991f4122",
+   "op": "CON",
+   "line": 992,
+   "before": "return Field.alphanumeric(s_WS_VARIABLES, 277, 11, false);",
+   "after": "return Field.alphanumeric(s_WS_VARIABLES, 277, 12, false);",
+   "verdict": "equivalent",
+   "reason": "The key field grows one byte past WS-CARD-RID-ACCT-ID into unused working storage. Both account-keyed reads match on the 11-byte key length, and nothing else reads that extra byte.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
+   ]
+  },
+  {
+   "id": "05fc32984b",
+   "op": "CON",
+   "line": 1003,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 10, false), f883_ACCT_OPEN_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 11, false), f883_ACCT_OPEN_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f877_ACCOUNT_RECORD: bytes 58-58 of s_ACCOUNT_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "f8fa6349ad",
    "op": "LIT",
    "line": 1032,
@@ -351,6 +451,18 @@
     "invalid-key-typed-outputs",
     "select-row-without-key",
     "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "08538fdbc5",
+   "op": "CON",
+   "line": 1036,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 84, 50, false), f909_CUST_ADDR_LINE_1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 84, 51, false), f909_CUST_ADDR_LINE_1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f904_CUSTOMER_RECORD: bytes 134-134 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -368,6 +480,38 @@
    ]
   },
   {
+   "id": "046c7b1e99",
+   "op": "CON",
+   "line": 1044,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 10, false), f919_CUST_DOB_YYYY_MM_DD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 309, 10, false), f919_CUST_DOB_YYYY_MM_DD, CS);",
+   "verdict": "equivalent",
+   "reason": "The shifted write of CUST-DOB lands in the customer record before CUSTDAT is read into it; the later pack of CUST-EFT-ACCOUNT-ID rewrites the spilled byte, and the date of birth is never used.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
+   ]
+  },
+  {
+   "id": "037f4a3a22",
+   "op": "DEL",
+   "line": 1062,
+   "before": "f919_CUST_DOB_YYYY_MM_DD = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 10, false), CS);",
+   "after": "/* f919_CUST_DOB_YYYY_MM_DD = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 10, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "CUST-DOB-YYYY-MM-DD is never moved, compared or displayed by COPAUS0C, so leaving its Java copy unrefreshed after the customer read changes nothing.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
+   ]
+  },
+  {
    "id": "c7a1e91b52",
    "op": "AOR",
    "line": 1063,
@@ -377,6 +521,18 @@
    "reason": "f1077_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "01e63be415",
+   "op": "CON",
+   "line": 1064,
+   "before": "f921_CUST_PRI_CARD_HOLDER_IND = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 1, false), CS);",
+   "after": "f921_CUST_PRI_CARD_HOLDER_IND = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f921_CUST_PRI_CARD_HOLDER_IND is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -401,6 +557,38 @@
    "reason": "f1076_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "003733c3af",
+   "op": "CON",
+   "line": 1071,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f934_PA_DECLINED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 5, 0, true, false), f934_PA_DECLINED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "The wider binary write spills into bytes 54-55 of PENDING-AUTH-SUMMARY. A successful GU replaces the whole segment, and the declined count is moved to the screen only after a successful GU; no other statement reads those bytes.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
+   ]
+  },
+  {
+   "id": "01ae4cd2a7",
+   "op": "DEL",
+   "line": 1071,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f934_PA_DECLINED_AUTH_CNT);",
+   "after": "/* Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f934_PA_DECLINED_AUTH_CNT); */",
+   "verdict": "equivalent",
+   "reason": "Without the pack, the declined count in the segment keeps older bytes. A successful GU then overwrites the whole PENDING-AUTH-SUMMARY, and the count is only displayed under that success, so the older bytes are never observed.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
    ]
   },
   {
@@ -505,6 +693,38 @@
     "dto-invalid-key-all-page-keys",
     "invalid-key-typed-date-balance",
     "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "03dca214c0",
+   "op": "LIT",
+   "line": 1381,
+   "before": "f958_PA_MERCHANT_ID = \"               \";",
+   "after": "f958_PA_MERCHANT_ID = \"X              \";",
+   "verdict": "equivalent",
+   "reason": "The initial content of PA-MERCHANT-ID is never shown or tested: the program only carries the field into the detail segment area, which GNP overwrites.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
+   ]
+  },
+  {
+   "id": "066a2019ee",
+   "op": "LIT",
+   "line": 1388,
+   "before": "f965_PA_AUTH_FRAUD = \" \";",
+   "after": "f965_PA_AUTH_FRAUD = \"X\";",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-FRAUD is write-back only in this program: whatever its first value, GNP replaces the segment bytes and no screen field or condition reads it.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
    ]
   },
   {
@@ -729,6 +949,22 @@
     "dto-invalid-key-all-page-keys",
     "invalid-key-typed-date-balance",
     "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "0a8d6d6491",
+   "op": "CON",
+   "line": 2860,
+   "before": "f25_WS_DISPLAY_COUNT = Cobol.zoned(BigDecimal.valueOf(f934_PA_DECLINED_AUTH_CNT), 3, 0, false, false, CS);",
+   "after": "f25_WS_DISPLAY_COUNT = Cobol.zoned(BigDecimal.valueOf(f934_PA_DECLINED_AUTH_CNT), 4, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-DISPLAY-COUNT feeds only the next move, which formats it into three digits and so drops the fourth digit again; the count on the screen is identical for every value.",
+   "tried": [
+    "atk-acct-first-notfnd",
+    "atk-cust-notfnd",
+    "atk-declined-many-enter",
+    "atk-fifty-pf8",
+    "atk-no-summary-again"
    ]
   }
  ]

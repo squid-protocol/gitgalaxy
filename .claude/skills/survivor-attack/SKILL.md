@@ -135,6 +135,12 @@ packed before a READ) is not a COMMAREA value: attack it with a record or a `fau
 A mutant on a record's filler or type pack / unpack needs a record whose filler is not blank, committed in the case's
 dataset file (#12447).
 
+A generated READ packs the typed fields into storage before reading, so a failed first read with no INVALID KEY shows
+the fields' initial literals. A mutant of such an initial literal is killable with a first-read fault: do not state it
+`equivalent` (#12501). This needs a VALUE literal; an item with no VALUE clause falls under "After a kill" below.
+
+A scale mutant on a corpus field that is zero in every record needs an added record, not another fault (#12511).
+
 ## After a kill
 
 Do not add a scenario for a kill that needs the initial content of an item with no VALUE clause: it rests on register L3
@@ -159,6 +165,10 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 ## Traps
 
 **`try` inputs.** One refused input refuses the whole batch: read `attacks/<ts>/baseline.log` (and the `bg-job.sh` log).
+- `RETURN ... LENGTH` above the DTO size makes `DetCics.commareaOut` return the packed bytes and ignore the DTO, so a
+  mutant in an `out_` / `fill_` setter on that path cannot be observed (#12545).
+- An ROR mutant in an AID if-chain affects every later key (PF21's also sends PF24 to PFK09): try those keys before
+  stating it `equivalent` (#12545).
 - An injected fault that fired on neither side is `refused` (no information), not `port-differs`; one that fired on one side only is still `port-differs` (#10984, #9630).
 - A name is new, lowercase kebab-case (#9467). `"aid": null` is rejected, so a mutant that differs only on a null AID
   cannot be killed.
@@ -171,6 +181,9 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 - `survived` with `0/0 events equal` in `attacks/*/baseline.log` is no attack: both sides stopped at once (#11984).
 - `det_mutation.py rejudge` skips a case whose ledger entry is stale, a changed `case.json` included: attack the new input
   with `try` under a scenario name the case does not have yet (#12339).
+  Or run `det_mutation.py refresh <case>` first: it drops the survivors that now die (#11954).
+- `det_mutation.account` / `orphaned` need `det_mutation.py fetch` first and entries from `det_mutation.load`: a raw
+  ledger file reads as empty (#12308).
 - "`ID` is not a mutant of this port" means the translator changed since the published run: find the matching mutant in
   the freshly translated port (`--work`'s `det/<case>/port`) by its Java line (#12345).
 - An IMS checkpoint drops the database position (CBPAUP0C): an input that checkpoints inside the loop needs a fault on
@@ -185,11 +198,17 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 - Faults: RECEIVE-MAP INVREQ takes no resp2 (X71); SEND MAP INVREQ always carries RESP2 200, so use TSIOERR to separate the
   two (#11890, #11971). `ims_seed` record numbers are 0-based, and inserted keys stay unique and ascending (#11903).
 - On a call case every `file_faults` fault must fire: prepend the case's own calls under new names (#11705).
+- The same holds for any planned fault (`le_faults` too): give inputs that fire it, or the trial fails on "never fired"
+  instead of judging the mutant (#12588).
+- Before calling something a facade gap, check that the case's committed hand port calls `task.planned()` for that
+  command (#12619).
 - `try --apply` rewrites the whole case.json: insert the scenario by hand to keep the diff small (#11777).
 - A scenario's `"device"` overrides the case-level one: `"3270"` makes RECEIVE return NORMAL, not the LUTYPE2 EOC, and can
   kill mutants the EOC path hides. A fault `resp` must be a name the harness knows (`ec.CICS_RESP`) (#11133).
 - HCDEED (`cruc-hc-deedit-uctranst`): a U-mode input on a terminal other than ZZZZ needs the `INQ-TERMINAL` 4 and
   `SET-TERMINAL` 4 TERMIDERR faults, or the port refuses the whole batch and every mutant reads `port-differs` (#11141).
+- Keep a CALL case's attack args short: about 20 characters worked, 50 broke the generated COBOL driver (#12458).
+- An MQ fault's `reason` is per verb: it must be one `equivalence_mq.FAULT_REASONS` gives that call (#12458).
 - `--inputs` is a plain JSON array; a `{"scenarios": [...]}` object fails with `'str' object has no attribute 'get'`
   (#11179).
 - A named-counter program needs a scenario whose `counters` already hold its names, or a mutated pool or counter name
@@ -203,6 +222,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 
 **Ledgers.**
 - `det_mutation.py state` adds verdicts and keeps stale ones for mutants that no longer survive: prune them (#11174).
+- `det_mutation.py state` refuses the whole batch if one `equivalent` / `unreachable` / `undefined-by-ibm` reason is
+  under 40 characters (`MIN_REASON`, #12458).
 - A sister case's reason is matched by Java text, so it can cross programs (wrong class name, a false "no DFHCOMMAREA"):
   restate it per file, re-check class names, literals and line numbers, and pair sister mutants on (file, operator,
   normalised text, ordinal) (#11172, #11174).
@@ -232,6 +253,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   `apply_sibling` if timeouts hit dead code (#9523).
 - `refresh` can also record a stall as a `timeout` kill, which disproves a sound claim: check `killed_by` in
   `<work>/<case>/rerun/mutation.json` names a scenario before dropping a note (#11730).
+- Before removing a note because a run "killed" its mutant, grep the run log: a `timeout` under load is not an output
+  difference. Re-run those ids alone (#12477).
 - A full `run` on a loaded box can score an inert mutant as `timeout` too, which counts as a kill and refutes a correct
   `equivalent` note: re-run that mutant alone before removing the note (#12410).
 - A note can leave the sample when the port moves: check `tests/tools/l5_gap_report.py` as well as the table's
@@ -281,9 +304,12 @@ input in INPUTS.json has a `name`, a `why`, and exactly one of:
 | `"fault": {"plan": [{"dd": DD, "op": "READ", "nth": 1, "status": "NN"}]}` | Runs a fault run beside the main run |
 | `"fault": {"plan": [], "sysin": "...", "ims_seed": {DBD: {"insert": [...]}}}` | The fault run states its own SYSIN and IMS records (`equivalence_ims.py`); `plan` may be empty then |
 
+An `ims_seed`-only fault has `"plan": []`: a test that reads `plan[0]` over every fault of a case breaks on it (#12545).
+
 All the inputs of one `try` go into the same run. A record that makes the step ABEND early hides everything after it:
 aim at paths the run continues through, and use a `fault` for an error path. The kill is kept by copying the record,
-SYSIN or fault from the trial case `try` prints into `tests/equivalence/<case>/case.json`.
+SYSIN or fault from the trial case `try` prints into `tests/equivalence/<case>/case.json`. The `fault` wrapper belongs to
+INPUTS.json only: in `case.json` a `faults` entry holds `plan` / `sysin` / `ims_seed` itself (#12458).
 
 ## What `check` refuses in a PR
 

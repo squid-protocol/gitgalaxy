@@ -346,13 +346,42 @@ def catalog_decks(datasets: dict[str, dict] | None, case: dict) -> dict[str, str
     as the forge reads it. The case's one starting generation must be the spec's seed."""
     out = {}
     for dsn, d in (datasets or {}).items():
-        if d.get("catalog") != "case":
+        if d.get("catalog") != "case" or _preloaded_cluster(dsn, case):  # a cluster is `cluster_seeds`' to define
             continue
         entry = (case.get("gdgs") or {}).get(dsn) or {}
         start = [Path(g).name for g in entry.get("generations", ())]
         if not isinstance(entry.get("limit"), int) or start != [Path(d.get("seed", "")).name]:
             raise ValueError(f"{dsn}: the case states no LIMIT, or its starting generations are not the spec's seed")
         out[f"CATALOG({dsn})"] = f"  DEFINE GENERATIONDATAGROUP (NAME({dsn}) LIMIT({entry['limit']}))\n"
+    return out
+
+
+def _preloaded_cluster(dsn: str, case: dict) -> tuple[dict, str] | None:
+    """(DD spec, starting records file) of the job case's IDCAMS cluster `dsn` that holds records before its step."""
+    for st in case.get("steps", ()):
+        for dd, d in (st.get("idcams") or {}).get("dds", {}).items():
+            if d.get("cluster") == dsn and d.get("preloaded") is True:
+                return d, st.get("inputs", {}).get(dd, "")
+    return None
+
+
+def cluster_seeds(datasets: dict[str, dict] | None, case: dict, seeds: dict[str, str] | None = None) -> dict[str, str]:
+    """{job: IDCAMS deck} that catalogs each preloaded KSDS the spec starts as the job case states it (`"catalog":
+    "case"`, #12139). A job that only ALTERs or PRINTs the cluster has no DEFINE, so the generated job's catalog would
+    not hold it: the case's record length and key (the ones the chain ran with) are stated as a DEFINE, and the runtime
+    loads the records from the seeded file, which must be the case's own. Added after the `seeds` a job already has."""
+    out = dict(seeds or {})
+    for dsn, d in (datasets or {}).items():
+        if d.get("catalog") != "case" or not (found := _preloaded_cluster(dsn, case)):
+            continue
+        dd, start = found
+        if Path(start).name != Path(d.get("bytes", "")).name or d.get("lrecl") != dd["reclen"]:
+            raise ValueError(f"{dsn}: the spec's seed or LRECL is not the case's starting cluster")
+        (key,) = dd["keys"]
+        out[d["job"]] = out.get(d["job"], "") + (
+            f" DEFINE CLUSTER (NAME({dsn}) INDEXED -\n"
+            f"        KEYS({key['length']} {key['offset']}) RECORDSIZE({dd['reclen']} {dd['reclen']}))\n"
+        )
     return out
 
 
@@ -684,15 +713,37 @@ def _not_run(forge, job, jcl_step: str) -> str | None:
     return None
 
 
-def compare_run(forge, spec: dict, rcs: dict, ran: set[str], run: dict) -> list[dict]:
+def step_rcs(spec: dict, report: dict) -> dict[tuple[str, str], int]:
+    """(case step, JCL step) -> the code of each JCL step of an `ieb` case step (#12139): the model's list, one per
+    `jcl_steps` entry. `chain_rcs` holds no single answer for such a step, and unchecked codes would prove nothing."""
+    codes = {
+        s["case"]: s["return_code"]["assumed"]
+        for s in report.get("steps") or []
+        if isinstance(s.get("return_code"), dict) and isinstance(s["return_code"].get("assumed"), list)
+    }
+    return {
+        (m["case"], j): rc
+        for m in spec["steps"]
+        if m["case"] in codes
+        for j, rc in zip(m["jcl_steps"], codes[m["case"]], strict=True)
+    }
+
+
+def compare_run(
+    forge, spec: dict, rcs: dict, ran: set[str], run: dict, per_step: dict[tuple[str, str], int] | None = None
+) -> list[dict]:
     """Per case step, what each Spring run did against what the chain did. `rcs` is `chain_rcs(report)`, `ran` the
-    case steps IBM reached."""
+    case steps IBM reached, `per_step` is `step_rcs(spec, report)`."""
     kinds = {j.job: j for j in forge.jobs}
     rows = []
     for m in spec["steps"]:
         cname = m["case"]
         job = kinds[m["job"]]
-        want = f"RC={rcs[cname]}" if cname in ran and rcs.get(cname) is not None else None
+        wants = {
+            j: f"RC={rc}"
+            for j in m["jcl_steps"]
+            if cname in ran and (rc := (per_step or {}).get((cname, j), rcs.get(cname))) is not None
+        }
         row = {"case": cname, "job": m["job"], "jcl_steps": m["jcl_steps"], "kind": _kind(job), "modes": {}}
         for mode in ("strict", "skip"):
             issues: list[str] = []
@@ -715,7 +766,7 @@ def compare_run(forge, spec: dict, rcs: dict, ran: set[str], run: dict) -> list[
                 elif mode == "skip" and (why := _not_run(forge, job, j)):
                     # skip-unimplemented returns 0 for a step the forge cannot run: never an RC the chain's answer matches
                     issues.append(f"{j}: not run, skip-unimplemented returned {code}: {why}")
-                elif want is not None and code != want:
+                elif (want := wants.get(j)) is not None and code != want:
                     issues.append(f"{j}: forged {code}, chain {want}")
             row["modes"][mode] = {
                 "status": "differs" if issues else "equal", "issues": issues, "got": got, "job": jr["status"],
@@ -814,10 +865,15 @@ def scan_and_run(
             control_members={m: (corpus / p).read_text("utf-8") for m, p in spec.get("control_members", {}).items()}
             | catalog_decks(spec.get("datasets"), case),
             # #8886 slice 10: a job's catalog starts with what another job's IDCAMS step DEFINEd (TRANIDX's KSDS)
-            catalog_seeds={
-                job: jcl_instream_deck((corpus / spec["jcl_dir"] / c["jcl"]).read_text("utf-8"), c["step"])
-                for job, c in spec.get("catalog_seeds", {}).items()
-            },
+            # #12139: and with the preloaded KSDS the job case states
+            catalog_seeds=cluster_seeds(
+                spec.get("datasets"),
+                case,
+                {
+                    job: jcl_instream_deck((corpus / spec["jcl_dir"] / c["jcl"]).read_text("utf-8"), c["step"])
+                    for job, c in spec.get("catalog_seeds", {}).items()
+                },
+            ),
         )
         rcs = chain_rcs(report)
         ran = {s["case"] for s in case["steps"]} - set((report.get("ibm_stop") or {}).get("not_reached") or [])
@@ -830,7 +886,7 @@ def scan_and_run(
                          submitted=tuple(spec.get("submitted", ())))  # fmt: skip
         if run is None:
             return None
-        rows = compare_run(forge, spec, rcs, ran, run)
+        rows = compare_run(forge, spec, rcs, ran, run, step_rcs(spec, report))
         return {
             "rows": rows,
             "datasets": compare_datasets(spec, report, run, chain)

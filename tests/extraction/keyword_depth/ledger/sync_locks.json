@@ -15,7 +15,215 @@
    "pr": "#12175",
    "rules_sha": null,
    "set_sha256": null,
-   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept.",
+   "langs": [
+    "python",
+    "javascript",
+    "java",
+    "go",
+    "rust",
+    "csharp",
+    "cpp",
+    "ruby",
+    "php",
+    "kotlin",
+    "swift",
+    "c"
+   ]
+  },
+  {
+   "id": "sync_locks-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 8,
+   "total": 10,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "jcl": [
+     0,
+     2,
+     0,
+     4
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 8 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "sync_locks-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 84,
+   "total": 85,
+   "old_found": 56,
+   "old_total": 85,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "cobol": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "dart": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "db2_sql": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "groovy": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "hlasm": [
+     7,
+     7,
+     0,
+     3
+    ],
+    "jcl": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "objective-c": [
+     10,
+     10,
+     0,
+     3
+    ],
+    "pli": [
+     9,
+     10,
+     0,
+     3
+    ],
+    "scala": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "typescript": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "zig": [
+     10,
+     10,
+     0,
+     2
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 37 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "sync_locks-hidden-2026-12-30",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 40,
+   "total": 40,
+   "old_found": 13,
+   "old_total": 40,
+   "pr": 12527,
+   "rules_sha": "cd44a16b91",
+   "set_sha256": "e8c16b3c526c569d2d326b90032c2ebfcf65127424fe9c26a762bd51bf2b49d3",
+   "cells": {
+    "ada": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "erlang": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "fsharp": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "julia": [
+     10,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = origin/main at 95f3be2ea4. One look; old rules counted 3 of 16 lookalikes. First set (same writer and brief): 12 of 40 before, 40 of 40 after."
+  },
+  {
+   "id": "sync_locks-hidden-2026-12-30-b",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 50,
+   "total": 50,
+   "old_found": 17,
+   "old_total": 50,
+   "pr": 12533,
+   "rules_sha": "eb0a27d8ac",
+   "set_sha256": "9e1a46abec56bf181606855b8ae0b2a0f891481b594de8ea59121283caa65198",
+   "cells": {
+    "haskell": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "ocaml": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "nim": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "perl": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "powershell": [
+     10,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = origin/main at c6f7a12f67. One look; old rules counted 4 of 20 lookalikes. First set (same writer and brief): 19 of 49 before, 49 of 49 after."
   }
  ],
  "cells": {}

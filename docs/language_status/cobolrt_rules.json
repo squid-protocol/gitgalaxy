@@ -649,7 +649,8 @@
     "head",
     "slice",
     "hex",
-    "cmpKey",
+    "keyOrder",
+    "isFiller",
     "end",
     "entry",
     "pair",
@@ -696,6 +697,19 @@
     "close",
     "records",
     "toString"
+   ]
+  },
+  {
+   "id": "IEB",
+   "prefix": "IEB",
+   "title": "IEBPTPCH and IEBCOMPR steps (job harness)",
+   "files": [
+    "job/IebUtil.java"
+   ],
+   "done": true,
+   "about": "The record handling of IEBPTPCH PRINT TYPORG=PO and IEBCOMPR, ASSUMED (register X97), checked by tests/cobol_mainframe/test_batch_iebutil_12139.py. The batch forge runs it (JclSteps.iebptpch / iebcompr).",
+   "plumbing": [
+    "records"
    ]
   }
  ],
@@ -5612,6 +5626,29 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-IDC-ALTER-LIST-PRINT",
+   "family": "IDC",
+   "title": "ALTER NEWNAME of a cluster renames its catalog entry; LISTCAT ENTRIES and PRINT INDATASET only test that the entry exists (no listing is written); not-found condition codes are ASSUMED",
+   "methods": [
+    "alter",
+    "listcat",
+    "printData",
+    "notFound",
+    "oneArg",
+    "copyAs"
+   ],
+   "ibm": {
+    "doc": "idcams",
+    "section": "ALTER; LISTCAT; PRINT"
+   },
+   "options": [],
+   "register": [
+    "X94"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-IDC-DELETE",
    "family": "IDC",
    "title": "DELETE of a cluster, alternate index or path: a base takes its alternate indexes and paths with it only with CLUSTER named, otherwise refused",
@@ -5885,6 +5922,38 @@
    "options": [],
    "register": [
     "X89"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IEB-PRINT",
+   "family": "IEB",
+   "title": "IEBPTPCH PRINT TYPORG=PO: each member's records written at the RECORD FIELD length, in member order",
+   "methods": [
+    "print"
+   ],
+   "ibm": null,
+   "ibm_note": "DFSMSdfp Utilities (SC23-6864), IEBPTPCH and IEBCOMPR. ASSUMED: no headings, titles or control characters; return code 0 or 8, with no stop at ten mismatches and no messages.",
+   "options": [],
+   "register": [
+    "X97"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IEB-COMPARE",
+   "family": "IEB",
+   "title": "IEBCOMPR of two sequential data sets: the first record that differs, or none",
+   "methods": [
+    "firstDifference"
+   ],
+   "ibm": null,
+   "ibm_note": "DFSMSdfp Utilities (SC23-6864), IEBPTPCH and IEBCOMPR. ASSUMED: no headings, titles or control characters; return code 0 or 8, with no stop at ten mismatches and no messages.",
+   "options": [],
+   "register": [
+    "X97"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

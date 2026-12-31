@@ -42,7 +42,11 @@ _DART_SIMPLE_CASES = [
     ("dependency_injection", "GetIt.instance.get<Foo>();", "foo.get();"),
     ("doc", "/// This is a doc comment", "// A regular comment"),
     ("encapsulation", "int _secret = 5;", "int secret = 5;"),
-    ("events", "myStream.listen(onData);", "foo.listenTo(onData);"),
+    (
+        "events",
+        "controller.sink.add(value);",
+        "myStream.listen(onData);",
+    ),  # ruling 2026-12-29 (#12170): a handler hookup is listeners'
     ("explicit_casts", "x as String;", "String x = 'a';"),
     ("fragile_debt", "// HACK: workaround", "// HACKATHON: event"),
     ("func_start", "void foo() {", "class Foo {"),

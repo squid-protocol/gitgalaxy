@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results by language | GitGalaxy docs</title>
+<meta name="description" content="How many functions, calls and imports GitGalaxy finds in each language, and how many of them are right.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/accuracy/results-by-language/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Results by language | GitGalaxy docs">
+<meta property="og:description" content="How many functions, calls and imports GitGalaxy finds in each language, and how many of them are right.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/accuracy/results-by-language/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/accuracy/">Accuracy</a></nav>
+<article>
+<h1>Results by language</h1>
+<p class="lede">How many functions, calls and imports GitGalaxy finds in each language, and how many of them are right.</p>
+<p>Each cell shows two percentages: how many of the real ones were <strong>found</strong>, then how many of the reported ones were <strong>right</strong>. So <code>98 / 100</code> means 98% were found, and everything reported was right.</p>
+<p>As of 30 December 2026, functions have been tested in 43 languages, calls in 37 and imports in 45.</p>
+<link rel="stylesheet" href="/docs/explorer.css">
+<details open><summary>Core languages (12)</summary>
+<table class="results">
+<thead><tr><th>Language</th><th>Functions</th><th>Calls</th><th>Imports</th></tr></thead>
+<tbody>
+<tr><td>C</td><td>100 / 99.5</td><td>57.9 / 100</td><td>100 / 100</td></tr>
+<tr><td>C#</td><td>98.9 / 99.9</td><td>79 / 99.7</td><td>100 / 100</td></tr>
+<tr><td>C++</td><td>100 / 100</td><td>60.9 / 99.3</td><td>100 / 100</td></tr>
+<tr><td>Go</td><td>100 / 100</td><td>77.8 / 99.6</td><td>100 / 100</td></tr>
+<tr><td>Java</td><td>100 / 100</td><td>82.5 / 99.8</td><td>100 / 100</td></tr>
+<tr><td>JavaScript</td><td>99 / 98.4</td><td>90.3 / 99.4</td><td>100 / 100</td></tr>
+<tr><td>Kotlin</td><td>79.3 / 79.3</td><td>55.3 / 98.5</td><td>100 / 100</td></tr>
+<tr><td>PHP</td><td>100 / 100</td><td>97.9 / 99.9</td><td>100 / 99.2</td></tr>
+<tr><td>Python</td><td>100 / 100</td><td>86.5 / 99.9</td><td>100 / 99.9</td></tr>
+<tr><td>Ruby</td><td>98.7 / 99.6</td><td>100 / 99.9&dagger;</td><td>99.6 / 100</td></tr>
+<tr><td>Rust</td><td>100 / 100</td><td>81.5 / 98.3</td><td>100 / 100</td></tr>
+<tr><td>Swift</td><td>96.9 / 96</td><td>98.4 / 99.3&dagger;</td><td>98.8 / 100</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>Mainframe languages (10)</summary>
+<table class="results">
+<thead><tr><th>Language</th><th>Functions</th><th>Calls</th><th>Imports</th></tr></thead>
+<tbody>
+<tr><td>BMS (CICS screens)</td><td>100 / 100*</td><td class="na">N/A</td><td class="na">not tested</td></tr>
+<tr><td>CLIST</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">N/A</td></tr>
+<tr><td>COBOL</td><td>100 / 100*</td><td>99.7 / 100*</td><td>100 / 98.1*</td></tr>
+<tr><td>CSD (CICS definitions)</td><td>100 / 100*</td><td class="na">N/A</td><td class="na">not tested</td></tr>
+<tr><td>Db2 SQL</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+<tr><td>Easytrieve</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not assessed</td></tr>
+<tr><td>HLASM (IBM assembler)</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+<tr><td>JCL</td><td>100 / 100*</td><td>100 / 100*</td><td>100 / 100*</td></tr>
+<tr><td>PL/I</td><td class="na">not tested</td><td>100 / 100*</td><td class="na">not tested</td></tr>
+<tr><td>REXX</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>All other languages (48)</summary>
+<table class="results">
+<thead><tr><th>Language</th><th>Functions</th><th>Calls</th><th>Imports</th></tr></thead>
+<tbody>
+<tr><td>ABAP</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+<tr><td>ACS</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+<tr><td>Ada</td><td>100 / 99.3</td><td>99.3 / 100&dagger;</td><td>90.5 / 100</td></tr>
+<tr><td>Apex</td><td>90.8 / 80.5</td><td>94.8 / 98.4&dagger;</td><td class="na">not tested</td></tr>
+<tr><td>Apollo Guidance Computer assembly</td><td>99.9 / 95.4*</td><td>100 / ?*</td><td class="na">not tested</td></tr>
+<tr><td>Assembly</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+<tr><td>Crystal</td><td>98.2 / 90.1</td><td>99.5 / 88.9&dagger;</td><td>99.4 / 100</td></tr>
+<tr><td>CSS</td><td>100 / 100</td><td class="na">N/A</td><td>100 / 100</td></tr>
+<tr><td>Dart</td><td>99.8 / 99.3</td><td>99.9 / 99.2&dagger;</td><td>100 / 100</td></tr>
+<tr><td>Dockerfile</td><td class="na">not tested</td><td class="na">N/A</td><td class="na">not tested</td></tr>
+<tr><td>Elixir</td><td class="na">not tested</td><td class="na">not tested</td><td>97.3 / 92.9</td></tr>
+<tr><td>Erlang</td><td>100 / 100</td><td class="na">not tested</td><td>100 / 100</td></tr>
+<tr><td>F#</td><td>100 / 100</td><td>83.7 / 96.2&dagger;</td><td>100 / 100</td></tr>
+<tr><td>Fortran</td><td>97.2 / 100</td><td>97.6 / 88.5&dagger;</td><td>98.8 / 100</td></tr>
+<tr><td>GLSL</td><td class="gap">not built yet</td><td class="gap">not built yet</td><td class="gap">not built yet</td></tr>
+<tr><td>Groovy</td><td class="na">not tested</td><td>97 / 99.9&dagger;</td><td>99.5 / 100</td></tr>
+<tr><td>Haskell</td><td>94.1 / 99.4</td><td>100 / 100&dagger;</td><td>100 / 100</td></tr>
+<tr><td>HCL (Terraform)</td><td class="na">not tested</td><td class="na">N/A</td><td>100 / 100</td></tr>
+<tr><td>HLO</td><td class="gap">not built yet</td><td class="gap">not built yet</td><td class="na">N/A</td></tr>
+<tr><td>HTML</td><td>100 / 100</td><td class="na">N/A</td><td>100 / 100</td></tr>
+<tr><td>Julia</td><td>97.8 / 99.5</td><td class="na">not tested</td><td>99.4 / 99.4</td></tr>
+<tr><td>LiveCode</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+<tr><td>Lua</td><td>100 / 84.1</td><td>99.3 / 97.7&dagger;</td><td>100 / 100</td></tr>
+<tr><td>M4</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+<tr><td>Makefile</td><td>100 / 100</td><td class="na">not tested</td><td>100 / 100</td></tr>
+<tr><td>Markdown</td><td class="na">N/A</td><td class="na">N/A</td><td class="na">not tested</td></tr>
+<tr><td>MATLAB</td><td>100 / 100</td><td>100 / 100&dagger;</td><td>100 / 100</td></tr>
+<tr><td>MicroPython and CircuitPython</td><td>100 / 100</td><td>98.4 / 100&dagger;</td><td>100 / 100</td></tr>
+<tr><td>MLIR</td><td class="gap">not built yet</td><td class="gap">not built yet</td><td class="na">not assessed</td></tr>
+<tr><td>Nim</td><td>91.1 / 92.9</td><td class="na">not tested</td><td>96.7 / 99.7</td></tr>
+<tr><td>Objective-C</td><td>96.3 / 96.7</td><td>99.7 / 100&dagger;</td><td>99.9 / 100</td></tr>
+<tr><td>OCaml</td><td class="na">not tested</td><td class="na">not tested</td><td>100 / 100</td></tr>
+<tr><td>Perl</td><td>100 / 100</td><td>100 / 99.5&dagger;</td><td>100 / 100</td></tr>
+<tr><td>PostgreSQL</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+<tr><td>PowerShell</td><td>100 / 100</td><td>97 / 98.3&dagger;</td><td>98.8 / 100</td></tr>
+<tr><td>R</td><td>98.4 / 96.9</td><td class="na">not tested</td><td>100 / 100</td></tr>
+<tr><td>Scala</td><td>99 / 100</td><td>100 / 98.9&dagger;</td><td>98.3 / 100</td></tr>
+<tr><td>Scheme</td><td class="na">not tested</td><td>88.8 / 99.9&dagger;</td><td>100 / 100</td></tr>
+<tr><td>Shell (Bash)</td><td>99.3 / 98.4</td><td>98.8 / 98.9&dagger;</td><td>100 / 100</td></tr>
+<tr><td>Solidity</td><td>100 / 95.1</td><td>99.7 / 100&dagger;</td><td>100 / 100</td></tr>
+<tr><td>SQL (SQLite)</td><td class="na">not tested</td><td class="na">N/A</td><td>100 / 100</td></tr>
+<tr><td>Tcl</td><td>100 / 98</td><td>90.8 / 99.1&dagger;</td><td>90.6 / 99.7</td></tr>
+<tr><td>TypeScript</td><td>99.8 / 100</td><td>83 / 100</td><td>100 / 100</td></tr>
+<tr><td>Windows batch</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not assessed</td></tr>
+<tr><td>Yacc</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+<tr><td>YAML</td><td class="na">not tested</td><td class="na">N/A</td><td class="na">not tested</td></tr>
+<tr><td>Zig</td><td>100 / 100</td><td>99.9 / 99.9&dagger;</td><td>100 / 100</td></tr>
+<tr><td>ZScript</td><td class="na">not tested</td><td class="na">not tested</td><td class="na">not tested</td></tr>
+</tbody>
+</table>
+</details>
+
+<h2 id="the-marks">The marks</h2>
+<ul>
+<li><strong>†</strong> The test checked only whether the call was noticed. It did not check which function the call was linked to. The stricter test covers 11 languages, listed in <a href="/docs/accuracy/compared-with-compilers/">Compared with compilers and parsers</a>.</li>
+<li><strong>*</strong> The answer came from a list checked by AI models, not by a parser, a compiler or a person.</li>
+<li><strong>?</strong> This figure has not been measured.</li>
+<li><strong>not tested</strong> GitGalaxy reports these, and we have not checked them yet.</li>
+<li><strong>not built yet</strong> The language has them, and GitGalaxy has no rule for them.</li>
+<li><strong>not assessed</strong> GitGalaxy has no rule, and we have not settled whether it should.</li>
+<li><strong>N/A</strong> The language does not have them.</li>
+</ul>
+<p><a href="/docs/accuracy/how-we-test/">How we test accuracy</a> explains the method. Scores for the keyword families are on the <a href="/docs/languages/">languages page</a>.</p>
+<p class="all-posts">Next: <a href="/docs/accuracy/compared-with-compilers/">Compared with compilers and parsers</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

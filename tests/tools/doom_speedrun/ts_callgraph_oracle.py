@@ -161,6 +161,27 @@ def _super_ctor_target(node):
     return callee_name(target) if target is not None else None
 
 
+def _base_ctor_target(node):
+    """The superclass a C# ``: base(...)`` chains to (#12187): the first base-list entry, unless it names an interface."""
+    if not any(c.type == "base" for c in node.children):
+        return None
+    cls = node.parent
+    while cls is not None and cls.type not in ("class_declaration", "record_declaration"):
+        cls = cls.parent
+    bases = next((c for c in cls.named_children if c.type == "base_list"), None) if cls is not None else None
+    name = callee_name((bases.named_children or [None])[0]) if bases is not None else None
+    return None if name is None or re.match(r"I[A-Z][a-z]", name) else name
+
+
+def _kotlin_infix_target(node):
+    """The function a Kotlin named infix call names (`a to b` calls `to`, #12187); a bitwise one is an operator."""
+    kids = node.named_children
+    if len(kids) != 3 or kids[1].type != "simple_identifier":
+        return None
+    name = text_of(kids[1])
+    return None if name in ("and", "or", "xor", "shl", "shr", "ushr") else name
+
+
 def _has_arguments(call):
     """True when a Kotlin call carries a parenthesised argument list (not just a trailing lambda)."""
     return any(c.type == "value_arguments" for k in call.children if k.type == "call_suffix" for c in k.children)
@@ -209,6 +230,15 @@ class Body:
                         callees.add(fn.id)
             elif n.type == "explicit_constructor_invocation":
                 name = _super_ctor_target(n)
+                if name is not None:
+                    self.calls.add(name)
+            elif spec.parser == "kotlin" and n.type == "infix_expression":
+                name = _kotlin_infix_target(n)
+                if name is not None:
+                    self.calls.add(name)
+                    callees.add(n.named_children[1].id)
+            elif spec.parser == "csharp" and n.type == "constructor_initializer":
+                name = _base_ctor_target(n)
                 if name is not None:
                     self.calls.add(name)
             elif n.type in spec.ctors:

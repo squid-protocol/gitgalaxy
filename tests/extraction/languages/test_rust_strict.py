@@ -49,7 +49,8 @@ _RUST_SIMPLE_CASES = [
     ("state_mutation", "x = 2;", "let mut x = 1;"),  # #2765: `mut` marks the binding; the write is the assignment
     ("dead_code", "// fn foo() {}", "// just a note"),
     ("doc", "/// doc comment", "// just a note"),
-    ("test", "assert!(x)", "let x = 1;"),
+    # owner ruling 2026-12-28 (#12170, overturning #11123): std's `assert!` is safety's runtime guard (C1), not test's
+    ("test", "#[test]", "assert!(x)"),
     ("concurrency", "async fn foo() {}", "fn foo() {}"),
     ("ui_framework", "html! { <div></div> }", "let x = 1;"),
     ("closures", "let f = |a| { a + 1 };", "let x = 1;"),
@@ -57,14 +58,19 @@ _RUST_SIMPLE_CASES = [
     ("decorators", "#[derive(Debug)]", "let x = 1;"),
     ("generics", "fn foo<T>(x: T) {}", "let x = 1;"),
     ("comprehensions", ".map(|x| x + 1)", "let x = 1;"),
-    ("scientific", "let x: f64 = 1.0;", "let x = 1;"),
+    # #12195 (owner ruling 2026-12-28): the primitive `f64` is not a site; a float math method is.
+    ("scientific", "let r = x.sqrt();", "let x: f64 = 1.0;"),
     ("reflection_metaprogramming", "macro_rules! foo {}", "let x = 1;"),
     ("import", "use std::collections::HashMap;", "let x = 1;"),
     ("ownership", "// Author: Jane Doe", "// just a note"),
     ("planned_debt", "// TODO: fix this", "// done"),
     ("fragile_debt", "// HACK: workaround", "// clean"),
     ("spec_exposure", "[SPEC-123]", "// just a note"),
-    ("ssr_boundaries", "use actix_web::web;", "let x = 1;"),
+    (
+        "ssr_boundaries",
+        "HttpResponse::Ok().body(page)",
+        "use actix_web::web;",
+    ),  # ruling 2026-12-29 (#12170): not an import alone
     ("events", "let tx: Sender<i32>;", "let x = 1;"),
     ("dependency_injection", "use axum::extract::State;", "let x = 1;"),
     ("memory_alloc", "Box::new(x)", "let x = 1;"),
@@ -163,7 +169,8 @@ def test_rust_macro_invocation_boundary_regression():
     """
     old_patterns = {
         "high_risk_execution": re.compile(r"\b(panic!|todo!|unimplemented!|process::exit|abort)\b"),
-        "test": re.compile(
+        # the assertion macros were `test`'s then; owner ruling 2026-12-28 (#12170) moved them to `safety` (C1)
+        "safety": re.compile(
             r"#\[(?:tokio::)?test\]|#\[cfg\(test\)\]|\b(?:assert!|assert_eq!|assert_ne!)\b|\b(?:describe|it|test)\s*\("
         ),
         "globals": re.compile(r"\b(static\s+mut|lazy_static!|OnceCell|OnceLock|LazyLock|std::env::var)\b"),
@@ -179,7 +186,7 @@ def test_rust_macro_invocation_boundary_regression():
     }
     realistic = {
         "high_risk_execution": 'panic!("oops")',
-        "test": "assert!(x)",
+        "safety": "assert!(x)",
         "globals": "lazy_static! { static ref X: u32 = 5; }",
         "reflection_metaprogramming": "macro_rules! foo { () => {}; }",
         "macros": "macro_rules! foo { () => {}; }",
@@ -485,8 +492,8 @@ def test_rust_branch_deep_cases():
     assert branch.search("foo()?.bar()")
     assert not branch.search("x && y || z")  # short_circuit now (#8862)
     assert RUST_RULES["short_circuit"].search("x && y || z")
-    assert branch.search("break 'outer;")
-    assert branch.search("continue 'inner;")
+    assert not branch.search("break 'outer;")  # ruling 2026-12-29 (#12170): a loop jump chooses no path
+    assert not branch.search("continue 'inner;")  # ruling 2026-12-29 (#12170): a loop jump chooses no path
     assert branch.search("} else if {")
     # Negative deep cases (bugs we fixed)
     assert not branch.search("let r#match = 1;")

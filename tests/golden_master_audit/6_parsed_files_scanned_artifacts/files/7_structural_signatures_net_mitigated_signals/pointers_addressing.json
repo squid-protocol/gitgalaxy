@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,
@@ -4067,7 +4066,7 @@
       "rust/bevy/bevy_ecs_macros.rs": 0,
       "rust/bevy/bevy_ecs_query.rs": 0,
       "rust/bevy/bevy_ecs_table.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 0,
+      "rust/bevy/bevy_ecs_world.rs": 6,
       "rust/bevy/bevy_reflect_path.rs": 0,
       "rust/bevy/bevy_render_phase.rs": 0,
       "rust/bevy/bevy_schedule_graph.rs": 0
@@ -4093,7 +4092,7 @@
       "rust/serde/serde_core_de_impls.rs": 0,
       "rust/serde/serde_core_de_mod.rs": 0,
       "rust/serde/serde_core_macros.rs": 0,
-      "rust/serde/serde_derive_de.rs": 1,
+      "rust/serde/serde_derive_de.rs": 2,
       "rust/serde/serde_internals_ast.rs": 0,
       "rust/serde/serde_internals_attr.rs": 0,
       "rust/serde/test_annotations.rs": 0
@@ -4101,7 +4100,7 @@
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
       "rust/syn/bigint.rs": 0,
-      "rust/syn/buffer.rs": 5,
+      "rust/syn/buffer.rs": 15,
       "rust/syn/classify.rs": 0,
       "rust/syn/custom_keyword.rs": 0,
       "rust/syn/custom_punctuation.rs": 0,
@@ -4109,7 +4108,7 @@
       "rust/syn/derive.rs": 0
     },
     "rust/tokio": {
-      "rust/tokio/addr_of.rs": 6,
+      "rust/tokio/addr_of.rs": 11,
       "rust/tokio/block_on.rs": 0,
       "rust/tokio/blocking.rs": 0,
       "rust/tokio/builder.rs": 0,
@@ -4120,7 +4119,7 @@
       "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
       "rust/tokio/tokio_mpsc_bounded.rs": 0,
-      "rust/tokio/tokio_named_pipe.rs": 12,
+      "rust/tokio/tokio_named_pipe.rs": 13,
       "rust/tokio/tokio_udp.rs": 20
     },
     "rust/tokio_util_rand": {
@@ -4128,10 +4127,10 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 0,
-      "rust/wasmtime/wasmtime_instance.rs": 4,
+      "rust/wasmtime/wasmtime_instance.rs": 7,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 0,
       "rust/wasmtime/wasmtime_isle_parser.rs": 0,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 36
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 58
     },
     "scala": {
       "scala/SOURCES.md": 0

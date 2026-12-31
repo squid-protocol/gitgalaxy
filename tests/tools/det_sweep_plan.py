@@ -81,9 +81,21 @@ EVIDENCE_TARGET_S = 10 * 60  # the sweep and records ran ~11 min a shard on 4 an
 EVIDENCE_CEILING = 60  # minutes
 RECORD_S = 57.0
 DURATIONS = CASES / "det_sweep_durations.json"
-IGNORED = {"tests/equivalence/det_sweep_durations.json"}  # only balances shards, never a verdict
+# #12618: the job runner (tests/equivalence/jobs/) and the modules only it (or another workflow) uses. The sweep proves
+# tests/equivalence/*/case.json and never a job case, so none can move a det proof; a change to one forced a full sweep.
+# test_det_sweep_plan.py walks the sweep's imports and fails if it starts to use one.
+JOB_ONLY = tuple(
+    f"tests/tools/equivalence_{n}.py"
+    for n in (
+        "dsntep2", "dsntiad", "dsntiaul", "e2e_plan", "e2e_select", "env", "forged_utility", "ftp", "gdg",
+        "idcams_java", "iebutil", "intrdr", "job", "job_db2", "job_ims", "job_java", "job_mutation", "txt2pdf",
+    )
+)  # fmt: skip
+# det_sweep_durations.json only balances shards, never a verdict
+IGNORED = {"tests/equivalence/det_sweep_durations.json", *JOB_ONLY}
 # #5885: the mutation scores and their survivors (det_mutation.py, evidence_report.py): no det proof reads them
 IGNORED_DIRS = ("tests/equivalence/det_mutation/", "tests/equivalence/det_mutation_survivors/")
+IGNORED_DIRS += ("tests/equivalence/jobs/",)  # #12618: job cases, see JOB_ONLY
 # #4814: a change confined to these is judged by what it does to the generated ports: `det_port.py check` translates
 # every case at the base and at HEAD and names the ports that differ; only those (and their dependents) are proven.
 # Only the translator + runtime -- everything a port's bytes come from. Anything else that can move a verdict without

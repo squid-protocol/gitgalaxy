@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, SMALL
 
 from .._shared_patterns import CALLS_OUT_OCAML, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._tree_and_bytes import SETID_OCTAL
 
 # A value name starts with a lowercase letter or `_` (a capital is a constructor or module); `'` may continue it.
 _VALUE = r"[" + SMALL + r"][" + ID_CONTINUE + r"']*"
@@ -63,7 +64,11 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # branch: if, match, guards, loops, `try`, `function`, and match ARMS (a leading `|` whose line carries the
         # arrow; a variant constructor `| A of int` has none).
-        "branch": re.compile(r"\b(?:if|match|when|while|for|try|function)\b|^[ \t]*\|(?![|\]}])[^\n]*->", re.M),
+        "branch": re.compile(
+            # #12170: `try` guards a region and decides nothing (branch contract C1); it is safety's.
+            r"\b(?:if|match|when|while|for|function)\b|^[ \t]*\|(?![|\]}])[^\n]*->",
+            re.M,
+        ),
         # args: group 1 is the curried parameter list of a binding that takes at least one parameter.
         "args": re.compile(
             _BINDER + _VALUE + r"[ \t]+(" + _PARAM + r"(?:[ \t]+" + _PARAM + r")*)[ \t]*(?::[^=\n]{0,200})?=(?!=)",
@@ -104,23 +109,37 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         "safety": re.compile(
+            # #12170: also `assert` (C1 in every language, ruling 2026-12-28), the handled-failure arms `Error e ->` and `exception E ->`, and an installed
+            # signal or uncaught-exception handler.
             r"\btry\b|\b(?:List\.find_opt|Hashtbl\.find_opt|Option\.(?:value|bind|map|fold|join|is_some)"
             r"|Result\.(?:bind|map|map_error|value))\b|\bNone[ \t]*->|\b[a-z_]\w*_opt\b"
+            r"|\bassert\b(?![ \t]+false\b)(?=[ \t]*[(!\w])|\bError[ \t]+(?:[a-z_][\w']{0,60}|\([^()\n]{0,120}\)|`\w{1,60})[ \t]*->"
+            r"|\|[ \t]*exception[ \t]+[\w(]|\bSys\.(?:set_signal|signal)\b|\bset_uncaught_exception_handler\b"
         ),
         "safety_bypasses": re.compile(
-            r"\b(?:Obj\.(?:magic|repr|obj)|Option\.get|List\.(?:hd|tl|nth)|Array\.unsafe_(?:get|set)"
+            # #12170: also `Result.get_ok`, a handler that drops every exception (`with _ -> ()`) and an `Error _ -> ()` arm.
+            r"\b(?:Obj\.(?:magic|repr|obj)|Option\.get|Result\.get_(?:ok|error)|List\.(?:hd|tl|nth)|Array\.unsafe_(?:get|set)"
             r"|(?:String|Bytes)\.unsafe_\w+|Marshal\.from_\w+)\b|\bassert[ \t]+false\b|^[ \t]*\[@@@(?:ocaml\.)?warning\b"
-            r"|\[@(?:ocaml\.)?warning[ \t]+\"-",
+            r"|\[@(?:ocaml\.)?warning[ \t]+\"-"
+            r"|\bwith\s{1,80}(?:\|[ \t]*)?_\w*[ \t]*->\s{0,80}(?:\(\)|None\b|false\b|\"\")|\bError[ \t]+_\w*[ \t]*->\s{0,80}\(\)",
             re.M,
         ),
         "high_risk_execution": re.compile(
-            r"\b(?:Sys\.command|Unix\.(?:exec\w*|system|open_process\w*|create_process\w*)|Dynlink\.loadfile\w*"
-            r"|Toploop\.\w+)\b"
+            # #12170: a command run on an argument, not `Sys.command` passed as a value (C2); also `exit n`, `Unix._exit`, a signal sent and a C library loaded.
+            r"\b(?:Sys\.command|Unix\.(?:exec\w*|system|open_process\w*|create_process\w*|_exit|kill)|Dynlink\.loadfile\w*"
+            r"|Dl\.dlopen)\b(?![ \t]*(?:in\b|;|\)|$))|\bToploop\.\w+\b"
+            r"|(?<![\w.'#~?])(?:Stdlib\.)?exit(?=[ \t]+(?!(?:in|with|then|and|of|do|else)\b)[\w(!])"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<!let )(?<!rec )(?<!and )(?<!val )\brm_rf(?=[ \t]+[\w(\"~])|\b(?:FileUtil\.rm|OS\.(?:Dir|Path)\.delete)\b[^\n;]{0,120}?~recurse:true\b"
+            r"|\bUnix\.f?chmod\b[^\n;]{0,120}?" + SETID_OCTAL
         ),
         "io": re.compile(
-            r"\b(?:open_in(?:_bin)?|open_out(?:_bin)?|input_line|input_char|really_input(?:_string)?|output_string"
-            r"|output_char|read_line|In_channel\.\w+|Out_channel\.\w+"
-            r"|Unix\.(?:openfile|read|write|socket|connect|bind|listen|accept|send|recv)"
+            # #12170: a write to `stdout` / `stderr` is debug_prints' alone (ruling 2026-12-27). Also directory and file-status calls and Sqlite3
+            # statements.
+            r"\b(?:open_in(?:_bin)?|open_out(?:_bin)?|input_line|input_char|input_value|really_input(?:_string)?|read_line|In_channel\.\w+|Out_channel\.\w+"
+            r"|(?:output_string|output_char|output_bytes|output_value)\b(?![ \t]+(?:stdout|stderr)\b)"
+            r"|Unix\.(?:openfile|read|write|single_write|socket|connect|bind|listen|accept|send|recv|sendto|recvfrom|opendir|readdir|mkdir|stat|lstat|rename|truncate|ftruncate)"
+            r"|Sys\.(?:readdir|file_exists|is_directory|rename|mkdir)|Sqlite3\.(?:exec\w*|step|db_open|iter|fold)"
             r"|Lwt_io\.\w+|Lwt_unix\.\w+|Eio\.(?:Path|Flow|Net)\.\w+)\b"
         ),
         "api": re.compile(
@@ -128,20 +147,30 @@ DEFINITION: dict[str, Any] = {
             r"|Resto\w*\.\w+|Httpaf\.\w+|H2\.\w+)\b"
         ),
         "state_mutation": re.compile(
+            # #12170: also queue, stack and atomic-cell writes. #11125: the in-place functions of those stdlib
+            # modules in full, with the `Labels` twins of Array and Bytes.
             r"<-(?![-<])|:=(?!=)|\b(?:incr|decr)\b"
-            r"|\b(?:Hashtbl\.(?:add|replace|remove|reset|clear)|Array\.(?:set|fill|blit|sort)|Bytes\.(?:set|fill|blit)"
-            r"|Buffer\.(?:add_\w+|clear|reset))\b"
+            r"|\b(?:Hashtbl\.(?:add|add_seq|replace|replace_seq|remove|reset|clear|filter_map_inplace)"
+            r"|Array(?:Labels)?\.(?:set|unsafe_set|fill|blit|sort|stable_sort|fast_sort|map_inplace|mapi_inplace|shuffle)"
+            r"|Bytes(?:Labels)?\.(?:set|unsafe_set|fill|unsafe_fill|blit|unsafe_blit|blit_string|unsafe_blit_string"
+            r"|set_(?:u?int(?:8|16_[lbn]e)|int(?:32|64)_[lbn]e|utf_(?:8|16[bl]e)_uchar))"
+            r"|Buffer\.(?:add_\w+|blit|clear|reset|truncate)"
+            r"|Queue\.(?:push|add|add_seq|pop|take|take_opt|drop|clear|transfer)"
+            r"|Stack\.(?:push|add_seq|pop|pop_opt|drop|clear)"
+            r"|Atomic\.(?:set|exchange|compare_and_set|fetch_and_add|incr|decr))\b"
         ),
         "dead_code": re.compile(r"^[ \t]*\(\*[ \t]*(?:let|open|module|include|type|print_\w+|Printf\.printf)\b", re.M),
         # doc: `(** ... *)` doc comments (not the empty `(**)`) and `[@@ocaml.doc` attributes.
         "doc": re.compile(r"\(\*\*(?![*)])|\[@@?ocaml\.doc\b"),
         "test": re.compile(
+            # #12170: also OUnit's `>::` / `>:::` case and suite operators and its `bracket` fixtures.
             r"\b(?:Alcotest|OUnit2?|QCheck2?|Crowbar)\b|\blet%(?:test|expect_test|test_unit)\b|%expect_test\b|\[%expect\b"
-            r"|\bassert_equal\b"
+            r"|\bassert_equal\b|>:::?|(?<![\w.'])bracket(?:_tmpfile|_tmpdir)?(?=[ \t]+[a-z(][\w' .]{0,80}[ \t][a-z(])"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         "concurrency": re.compile(
-            r"\b(?:Thread\.\w+|Mutex\.\w+|Condition\.\w+|Domain\.\w+|Atomic\.\w+|Event\.\w+"
+            # #12170: a lock, a condition or an atomic cell is sync_locks' (reading of 2026-12-26), and `Thread.delay` only blocks (thread_sleeps').
+            r"\b(?:Thread\.(?!delay\b|self\b|id\b)\w+|Domain\.\w+|Event\.\w+"
             r"|Lwt\.(?:async|join|pick|choose|bind|both)|Lwt_main\.run|Eio\.(?:Fiber|Domain|Switch)\.\w+"
             r"|Effect\.\w+|Async\.\w+)\b|\blet%lwt\b|\blet\*"
         ),
@@ -159,10 +188,16 @@ DEFINITION: dict[str, Any] = {
             r"(?:map|mapi|map2|filter|filter_map|fold_left|fold_right|fold|iter|iteri|concat_map|flat_map|exists|for_all)\b"
         ),
         "scientific": re.compile(
-            r"\b(?:Owl\w*|Lacaml\w*|Bigarray|Gsl\w*)\b|\bFloat\.(?:sqrt|exp|log|pow|sin|cos|tan|abs)\b"
+            # #12170: the elementary functions of Stdlib applied in an expression, `Float`'s logs and constants, `Random` and `Complex`;
+            # `Float.abs` is a utility, never a site (ruling 2026-12-28).
+            r"\b(?:Owl\w*|Lacaml\w*|Bigarray|Gsl\w*)\b|\bFloat\.(?:sqrt|cbrt|exp2?|expm1|log|log2|log10|log1p|pow|a?sinh?|a?cosh?|a?tanh?|atan2|hypot|pi|erfc?)\b"
+            r"|\b(?:Random|Complex)\.(?:State\.)?(?!t\b)[a-z]\w*|^[ \t]*open[ \t]+Complex\b"
+            r"|(?<![\w.'#~?])(?<!let )(?<!and )(?<!val )(?:sqrt|log10|log1p|expm1|a?sinh?|a?cosh?|a?tanh?|atan2|hypot)(?=[ \t]+[\w(!~])|(?<=[*+/-]\. )(?:exp|log)(?=[ \t]+[\w(!~])",
+            re.M,
         ),
         "reflection_metaprogramming": re.compile(
-            r"\b(?:Obj\.\w+|Marshal\.\w+|Dynlink\.\w+|Toploop\.\w+|Printexc\.\w+)\b|\[%+[a-z_]"
+            # #12170: also a ppx rewriter's own definitions.
+            r"\b(?:Obj\.\w+|Marshal\.\w+|Dynlink\.\w+|Toploop\.\w+|Printexc\.\w+|(?:Ppxlib\.)?(?:Extension\.(?:V\d\.)?declare\w*|Driver\.(?:V\d\.)?register_transformation\w*|Deriving\.add))\b|\[%+[a-z_]"
         ),
         "import": re.compile(r"^[ \t]*(?:open!?|include)[ \t]+[A-Z]|^#(?:require|use|load)\b", re.M),
         # Group 1 is a module path (`open Core.Std`, `include Foo_bar`), group 2 a toplevel directive's string
@@ -186,7 +221,9 @@ DEFINITION: dict[str, Any] = {
         "fragile_debt": GLOBAL_FRAGILE_DEBT,
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         "events": re.compile(
-            r"\b(?:Lwt_condition\.\w+|Event\.\w+|React\.\w+|Lwt_react\.\w+|Sys\.(?:signal|set_signal))\b"
+            # #12170: also the Core Bus, AMQP, Kafka and Redis client calls.
+            r"\b(?:Lwt_condition\.\w+|Event\.\w+|React\.\w+|Lwt_react\.\w+"
+            r"|Bus\.(?:write|create)|Amqp_client\w*\.\w+\.(?:connect|open_channel|publish)|Kafka\w*\.(?:new_producer|new_consumer|produce\w*)|Redis\w*\.(?:\w+\.)?publish)\b"
         ),
         "dependency_injection": re.compile(r"\bfunctor\b|^[ \t]*module[ \t]+[A-Z]\w*[ \t]*\([A-Z]\w*[ \t]*:", re.M),
         "macros": re.compile(r"\[%+[a-z_][\w.]*|\{%[a-z_]\w*|\blet%\w+"),
@@ -203,37 +240,58 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         "telemetry": re.compile(
-            r"\b(?:Logs\.\w+|Log\.(?:info|debug|warn|err|app)|Lwt_log\w*\.\w+|Prometheus\w*\.\w+|Opentelemetry\w*\.\w+)\b"
+            # #12170: only a call that records (ruling 2026-12-27): `Logs.set_level` and `Prometheus.Counter.v` do not. Also Async's `Log.Global`.
+            r"\b(?:Logs(?:_lwt)?\.(?:app|err|warn|info|debug|msg|kmsg|on_error\w*)|Log\.(?:Global\.)?(?:info|debug|warn|err|error|app|printf|string|sexp)"
+            r"|Lwt_log\w*\.(?:(?:debug|info|notice|warning|error|fatal|log)\w*)"
+            r"|Prometheus\.(?:Counter|Gauge|Summary|Histogram|DefaultHistogram)\.(?:inc|inc_one|dec|dec_one|set|observe|time|track_inprogress)|Opentelemetry\w*\.\w+)\b"
         ),
         "debug_prints": re.compile(
-            r"\b(?:Printf\.(?:printf|eprintf)|Format\.(?:printf|eprintf)|print_endline|prerr_endline|print_string"
-            r"|prerr_string|print_newline|Printexc\.print_backtrace)\b"
+            # #12170: every Stdlib console printer, and a write addressed to `stdout` / `stderr`.
+            r"\b(?:Printf\.(?:printf|eprintf)|Format\.(?:printf|eprintf|print_\w+)|Fmt\.(?:pr|epr)|Printexc\.print_backtrace)\b"
+            r"|\b(?:print|prerr)_(?:endline|string|newline|int|float|char|bytes)\b"
+            r"|\b(?:output_string|output_char|output_bytes|(?:Printf\.)?fprintf)[ \t]+(?:stdout|stderr)\b|(?<![\w.'])e?printf(?=[ \t]+\")"
         ),
         "explicit_casts": re.compile(
             r"\b(?:int_of_\w+|float_of_\w+|string_of_\w+|bool_of_string|char_of_int|Int\.(?:of_string|to_string)"
             r"|Float\.(?:of_int|to_int|of_string)|Int64\.of_\w+|Int32\.of_\w+|Obj\.magic|truncate)\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\b(?:Bytes\.(?:unsafe_)?(?:of|to)_string|String\.(?:of|to)_bytes)\b"
         ),
         "panics_and_aborts": re.compile(
-            r"\b(?:failwith|invalid_arg|raise|raise_notrace|exit|Stdlib\.exit|Unix\._exit)\b|\bassert[ \t]+false\b"
+            # #12170: also a re-raise with its backtrace and a test's failure call.
+            r"\b(?:failwith|invalid_arg|raise|raise_notrace|raise_with_backtrace|exit|Stdlib\.exit|Unix\._exit|Alcotest\.(?:fail|failf)|assert_failure)\b|\bassert[ \t]+false\b"
         ),
         # #3641: possessive blanks around the optional `(`: linear, same matches
         "thread_sleeps": re.compile(
-            r"\b(?:Unix\.sleepf?|Thread\.delay|Lwt_unix\.sleep|Eio\.Time\.sleep)[ \t]++\(?[ \t]*+[0-9]"
+            # #12170: any argument, not only a digit; also `Unix.select` on no descriptor (the portable sub-second sleep) and the timers
+            # (ruling 2026-12-11).
+            r"\b(?:Unix\.(?:sleepf?|alarm|setitimer)|Thread\.delay|Lwt_unix\.(?:sleep|timeout|with_timeout)|Eio\.Time\.(?:sleep|sleep_until|with_timeout\w*)"
+            r"|Async\.after|Clock(?:_ns)?\.(?:after|at|every|run_after|run_at|with_timeout))\b(?=[ \t]++[^\s;)])|\bUnix\.select[ \t]++\[\][ \t]++\[\][ \t]++\[\]"
         ),
         "bitwise_ops": re.compile(r"\b(?:land|lor|lxor|lnot|lsl|lsr|asr)\b"),
         "sync_locks": re.compile(
-            r"\b(?:Mutex\.(?:lock|unlock|protect|try_lock)|Condition\.(?:wait|signal|broadcast)|Semaphore\.\w+"
-            r"|Lwt_mutex\.\w+|Eio\.Mutex\.\w+)\b"
+            # #12202: mutex, condition, semaphore and atomic operations of the stdlib, Lwt and Eio. `.create` / `.make` build one, no site.
+            r"\b(?:Mutex\.(?:lock|unlock|protect|try_lock|use_rw|use_ro)|Condition\.(?:wait|signal|broadcast|await(?:_no_mutex)?|loop_no_mutex)"
+            r"|Semaphore\.(?:(?:Counting|Binary)\.)?(?:acquire|release|try_acquire)"
+            r"|Atomic\.(?:get|set|exchange|compare_and_set|fetch_and_add|incr|decr)"
+            r"|Lwt_mutex\.(?:lock|unlock|with_lock)|Lwt_condition\.(?:wait|signal|broadcast(?:_exn)?))\b"
         ),
         "immutability_locks": None,  # #11125 C4: ocaml bindings, records and strings are immutable by default (`mutable` / `ref` / `Bytes` opt in); `private` restricts construction and `Bytes.to_string` is a copy. Stated absence.
         "cleanup": re.compile(
-            r"\b(?:close_in(?:_noerr)?|close_out(?:_noerr)?|Fun\.protect|Unix\.close|Lwt_io\.close|at_exit"
-            r"|In_channel\.close|Out_channel\.close|Gc\.finalise|with_open_\w+)\b|~finally\b"
+            # #12170: also directory handles and file removal. `Gc.finalise` registers a finalizer and releases nothing.
+            r"\b(?:close_in(?:_noerr)?|close_out(?:_noerr)?|Fun\.protect|Unix\.(?:close|closedir|unlink|rmdir)|Lwt_unix\.(?:close|unlink|rmdir)|Lwt_io\.close|at_exit"
+            r"|Sys\.(?:remove|rmdir)|In_channel\.close|Out_channel\.close|with_open_\w+)\b|~finally\b"
         ),
         "encapsulation": re.compile(r"\bsig\b|^[ \t]*module[ \t]+type\b|=[ \t]*private\b", re.M),
         "listeners": re.compile(
             r"\b(?:Unix\.(?:listen|accept)|Lwt_unix\.(?:listen|accept)|Eio\.Net\.(?:listen|accept\w*|run_server)"
             r"|Dream\.run|Lwt_io\.establish_server\w*|Cohttp_lwt_unix\.Server\.create)\b"
+            # #12201: signal, exit and exception hooks, subscriptions and toolkit / DOM connects.
+            r"|\bSys\.(?:set_signal|signal)\b(?![ \t]{1,8}[\w.]{1,40}[ \t]{1,8}(?:Sys\.)?Signal_(?:ignore|default)\b)"
+            r"|\b(?:Lwt_unix\.on_signal(?:_full)?|Printexc\.set_uncaught_exception_handler"
+            r"|Signal\.(?:Safe\.)?handle|Shutdown\.at_shutdown|[A-Z]\w{0,40}\.subscribe(?:_exn)?|addEventListener)\b"
+            r"|(?<!let )(?<!val )(?<!and )(?<![\w'])at_exit(?![\w'])(?=[ \t\n]{1,8}[\w(])"
+            r"|#connect#[a-z_]{1,40}|##\.on[a-z]{3,30}[ \t]{0,4}:=(?![ \t]{0,4}Dom(?:_html)?\.no_handler)"
         ),
         "test_skip": re.compile(r"\bAlcotest\.skip\b|\btest_case_skip\b|\bskip_if\b|\[@tags[ \t]+\"disabled\"\]"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (OCaml specifics) ---

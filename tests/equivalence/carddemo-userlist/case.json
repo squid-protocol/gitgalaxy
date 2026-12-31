@@ -559,6 +559,28 @@
    "why": "an action other than U / D on row 10: 'Invalid selection. Valid values are U and D'"
   },
   {
+   "name": "select-row-10-update",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CU00-USRID-FIRST": "ADMIN001",
+    "CDEMO-CU00-USRID-LAST": "USER0005",
+    "CDEMO-CU00-PAGE-NUM": 1,
+    "CDEMO-CU00-NEXT-PAGE-FLG": "Y"
+   },
+   "receive": {
+    "COUSR0A": {
+     "SEL0010I": "U",
+     "USRID10I": "USER0005"
+    }
+   },
+   "why": "#12394: row 10 selected with 'U' on a full page: the XCTL to COUSR02C is taken."
+  },
+  {
    "name": "pf7-with-no-first-id",
    "aid": "DFHPF7",
    "commarea": {

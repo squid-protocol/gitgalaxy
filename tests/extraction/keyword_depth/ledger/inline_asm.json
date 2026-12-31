@@ -2,6 +2,53 @@
  "family": "inline_asm",
  "child_issue": 12216,
  "taxonomy": null,
- "rounds": [],
+ "rounds": [
+  {
+   "id": "inline_asm-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 29,
+   "total": 30,
+   "old_found": 28,
+   "old_total": 30,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "c": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "cpp": [
+     7,
+     7,
+     0,
+     4
+    ],
+    "objective-c": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "rust": [
+     3,
+     4,
+     0,
+     4
+    ],
+    "zig": [
+     7,
+     7,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 20 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  }
+ ],
  "cells": {}
 }

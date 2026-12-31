@@ -139,7 +139,12 @@ _TXT2PDF_DECK = re.compile(
 _ASSUMED_NOTE = {
     "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
 }
+_IEBCOPY_NOTE = "IEBCOPY library copy not run (ASSUMED, X93): no member of {out} is written"
+# the utility control statements an assumed IEBCOPY step may hold (z/OS DFSMSdfp Utilities, IEBCOPY)
+_IEBCOPY_COPY = re.compile(r"\A\s*COPY\s+OUTDD=([A-Z0-9#@$]+),INDD=([A-Z0-9#@$]+)\s*\Z")
+_IEBCOPY_MEMBERS = re.compile(r"\A\s*(?:SELECT|EXCLUDE)\s+MEMBER=(?:\([A-Z0-9#@$,]+\)|[A-Z0-9#@$]+)\s*\Z")
 _SYSIN = "SYSIN"  # a DD name of the step, not a config key
+_SYMBOLIC_DECK = "has an in-stream deck that holds symbols (not substituted here)"
 _DSNTIAD_NOTE = "DSNTIAD SQL not run (ASSUMED, Q12): no Db2 storage groups, databases or table spaces here"
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
@@ -147,6 +152,7 @@ IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record
 SORTS = frozenset({"SORT", "DFSORT", "ICEMAN", "SYNCSORT", "ICETOOL"})
 # #10492: the utilities the forge models; a utility job whose every step runs one is generated
 MODELLED_UTILITIES = COPY | IDCAMS | SORTS | SDSF | {"IEFBR14"}
+IEB = frozenset({"IEBUPDTE", "IEBPTPCH", "IEBCOMPR"})  # #12139 (register X97)
 DFSORT = frozenset({"SORT", "DFSORT", "ICEMAN"})  # #4268: the programs whose SYSIN is DFSORT control statements
 
 
@@ -167,6 +173,7 @@ class Step:
     unresolved: str | None = None  # what the runner runs, when not a known program
     commands_only: bool = False  # a TSO runner running commands (DSN FREE / BIND, RACF), no program
     parm: str | None = None  # #3624: the text EXEC PARM= passes the program
+    ieb: str | None = None  # #12139: the JclSteps call arguments of a modelled IEB utility, after `dds`
     refused: str | None = None  # #4268: why a utility step the model cannot run is not lowered (named)
     lowered: str | None = None  # #4268: a DFSORT step lowered to COBOL (dfsort.cobol_program)
     sort_service: str = ""  # #4268: the class of its det translation (a service the step runs), "" until ported
@@ -188,7 +195,7 @@ class Step:
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
     # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
-    ice043a: str = ""
+    ice043a: str = ""  # IBM ends the DFSORT step (ICE043A, #8886; ICE222A, #12139): the message it is ended with
     lowered_path: str = ""  # its resource, set once the job's class is named
     copy_dds: tuple[str, str] | None = None  # #4268: the (input, output) DDs of an IDCAMS REPRO copy
     idcams_deck: str | None = (
@@ -202,6 +209,7 @@ class Step:
     txt2pdf: tuple[str, int] | None = None  # X88: the TXT2PDF command (one line) and its input's record length
     ftp: tuple[str, str, int] | None = None  # X89: an FTP step's host, subcommands and record length (0: not stated)
     assumed: str = ""  # #11320: the log line of a step modelled as "RC 0, moves nothing" (ASSUMED, register X87)
+    copies_to: list[str] = field(default_factory=list)  # #12139: the libraries an assumed IEBCOPY would have written
 
     @property
     def hole_kind(self) -> str:
@@ -301,6 +309,12 @@ _SYMBOL = re.compile(r"&&|(&[A-Z@#$][A-Z0-9@#$]*)", re.I)
 
 
 _ABSOLUTE_GENERATION = re.compile(r"\.G\d{4}V\d{2}$")
+
+
+def _assumed_copies(steps: list[Step]) -> set[str]:
+    """#12139: {"IEBCOPY"} when the job has IEBCOPY steps and every one is assumed, so it is no build tool here."""
+    copies = [st for st in steps if st.program == "IEBCOPY"]
+    return {"IEBCOPY"} if copies and all(st.assumed for st in copies) else set()
 
 
 def _symbol_in(value: object) -> str | None:
@@ -473,12 +487,13 @@ class BatchForge:
             if d.get("dsn") and not _symbol_in(d["dsn"]):
                 self.estate_dds.setdefault(d["dsn"], []).append(d)
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
-        self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
+        self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a deck holding unsubstituted &SYMBOLS
         self.sysin_symbolic_dds: set[tuple] = set()
         self.sysin_lines: dict[tuple[tuple, int, str | None], list[tuple[int, str, str | None]]] = {}  # #10086
         self.card_datasets: set[str] = set()  # #10492: data sets an IEBGENER step fills with in-stream cards
         for d in (sections.get("job_sysin") or {}).get("facts", []):
-            if d.get("symbolic"):
+            # #10086: a control deck is left out by job_flow only when it asks for symbol substitution
+            if d.get("symbolic") or (d.get("not_kept") and is_control_dd(d.get("dd"))):
                 self.sysin_symbolic.add((_unit(d), d["ordinal"], d.get("proc_step")))
                 self.sysin_symbolic_dds.add((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""))
             # #10086: a DD whose body is not carried is no deck: no utility reads it, and a program is handed None
@@ -627,9 +642,13 @@ class BatchForge:
                     st.refused = self._sort_refusal(unit, s["ordinal"], st)
                 elif prog in SDSF:
                     st.refused = self._sdsf_refusal(unit, s["ordinal"], st)
-                if not st.refused and (unit, s["ordinal"], st.proc_step) in self.sysin_symbolic:
-                    st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
+                elif prog in IEB:
+                    st.refused = self._ieb_refusal(unit, s["ordinal"], st)
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
+                # after the runner, whose own answer replaces `st.refused`; None: an unqualified override
+                decks_at = {(unit, s["ordinal"], st.proc_step), (unit, s["ordinal"], None)}
+                if not st.refused and decks_at & self.sysin_symbolic:
+                    st.refused = _SYMBOLIC_DECK
                 self._hand_decks(st, unit, s["ordinal"])
                 self._assume(unit, s["ordinal"], st)
                 st.concat_refused = self._concat_refusal(st)
@@ -643,6 +662,9 @@ class BatchForge:
         for at, st in enumerate(steps):  # #11321: a later program could need the plan or package freed here
             if st.frees and any(later.runner for later in steps[at + 1 :]):
                 st.assumed, st.refused = "", "frees a Db2 plan or package before a later step runs a program"
+        for at, st in enumerate(steps):  # #12139: an assumed IEBCOPY writes nothing a later step could read
+            if st.program == "IEBCOPY" and st.assumed:
+                self._iebcopy_read_later(st, steps[at + 1 :])
         self._dsntiad_run(steps)
         names = [st.jcl for st in steps]
         for st in steps:
@@ -721,6 +743,9 @@ class BatchForge:
         # A TSO runner running commands only (DSN FREE / BIND, RACF) is utility work, not an unknown program.
         progs: set[str] = {st.program for st in steps if st.program is not None and not st.commands_only}
         progs |= {f"{st.program} (TSO commands)" for st in steps if st.commands_only}
+        build = BUILD_PROGRAMS - _assumed_copies(steps)  # #12139
+        if all(st.ieb for st in steps if st.program == "IEBUPDTE"):
+            build -= {"IEBUPDTE"}  # #12139: modelled, it loads members of a data library
         if any(st.key for st in steps):
             run = sorted({st.program or "?" for st in steps if st.key})
             kind, reason = "application", f"runs {', '.join(run)}"
@@ -728,9 +753,9 @@ class BatchForge:
             open_ = sorted({f"{st.program} ({st.unresolved})" for st in steps if st.program in RUNNERS
                             and not st.commands_only})  # fmt: skip
             kind, reason = "runner", f"runs {', '.join(open_)}"
-        elif progs - SDSF and progs <= (BUILD_PROGRAMS | SDSF | {p for p in progs if p.startswith("&")}):
+        elif progs - SDSF and progs <= (build | SDSF | {p for p in progs if p.startswith("&")}):
             kind, reason = "build", f"builds / installs ({', '.join(sorted(progs))})"
-        elif progs and not (progs & BUILD_PROGRAMS):
+        elif progs and not (progs & build):
             kind, reason = "utility", f"data utilities only ({', '.join(sorted(progs))})"
         else:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
@@ -743,6 +768,7 @@ class BatchForge:
             or st.dsntiad is not None
             or st.txt2pdf is not None
             or st.ftp is not None
+            or st.ieb is not None
             or bool(st.assumed)
             for st in steps
         )
@@ -1112,6 +1138,9 @@ class BatchForge:
 
     def _assume(self, unit: tuple, ordinal: int, st: Step) -> None:
         """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload; clears the refusal the DL/I region model gave the unload. Any other shape keeps its refusal."""
+        if st.program == "IEBCOPY" and not st.key:
+            self._iebcopy_step(unit, ordinal, st)
+            return
         if st.program in RUNNERS:
             self._txt2pdf_step(unit, ordinal, st)
             return
@@ -1125,6 +1154,37 @@ class BatchForge:
         st.refused = None
         st.parm = None
         st.assumed = _ASSUMED_NOTE[st.program]
+
+    def _iebcopy_step(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#12139 (register X93, ASSUMED): an IEBCOPY step whose SYSIN is only COPY OUTDD=,INDD= and SELECT / EXCLUDE
+        MEMBER= statements ends RC 0 and writes no member. Any other deck, a PARM, or an output DD that names no data set
+        leaves the step unmodelled."""
+        decks = self._deck(unit, ordinal, st, _SYSIN)
+        if st.symbol_refused or st.parm or len(decks) != 1:
+            return
+        outputs: list[str] = []
+        for line in decks[0].splitlines():
+            card = line[:72]
+            if copy := _IEBCOPY_COPY.match(card):
+                outputs.append(copy.group(1))
+            elif card.strip() and not _IEBCOPY_MEMBERS.match(card):
+                return
+        dsns = [str(d["dsn"]) for d in st.dds if d.get("dd") in outputs and d.get("dsn")]
+        if outputs and len(dsns) == len(set(outputs)):
+            st.assumed = _IEBCOPY_NOTE.format(out=", ".join(dsns))
+            st.copies_to = dsns
+
+    def _iebcopy_read_later(self, st: Step, later: list[Step]) -> None:
+        """Withdraw the assumption when a later step of the job names a library the copy would have written."""
+        step = st.jcl.partition(".")[0]
+        for other in later:
+            for d in other.dds:
+                dsn = str(d.get("dsn") or "")
+                referback = dsn.startswith("*.") and step in dsn.split(".")
+                if referback or dsn.partition("(")[0] in st.copies_to:
+                    st.assumed = ""
+                    st.refused = f"copies a library that step {other.jcl} then reads ({dsn}), and no member is copied"
+                    return
 
     def _ftp_step(self, unit: tuple, ordinal: int, st: Step) -> None:
         """#10493 (register X89): a batch FTP step with no PARM whose in-stream SYSIN is the host, the user and password (on
@@ -1190,6 +1250,50 @@ class BatchForge:
         """The in-stream bodies of the step's `dd` (job_sysin), the procedure step's else the job step's."""
         return self.sysin.get((unit, ordinal, st.proc_step, dd)) or self.sysin.get((unit, ordinal, None, dd)) or []
 
+    def _ieb_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
+        """#12139 (register X97, ASSUMED): why an IEBUPDTE / IEBPTPCH / IEBCOMPR step is not run (None: it is, `st.ieb`
+        holds its call). `det.iebutil` reads the control statements and names what it does not."""
+        from gitgalaxy.tools.cobol_to_java.det import iebutil
+
+        decks = self._deck(unit, ordinal, st, _SYSIN)
+        by_dd = {str(d.get("dd")): d for d in st.dds}
+        parm = str(st.parm or "").upper()
+        if st.symbol_refused or len(decks) > 1 or parm != ("NEW" if st.program == "IEBUPDTE" else ""):
+            return "has a PARM, SYSIN or symbol the model does not read"
+        inputs = {"IEBUPDTE": (), "IEBPTPCH": ("SYSUT1",), "IEBCOMPR": ("SYSUT1", "SYSUT2")}[str(st.program)]
+        named = inputs or ("SYSUT2",)
+        dsns = [str((by_dd.get(n) or {}).get("dsn") or "") for n in named]
+        if any(not d or d.endswith(")") for d in dsns):
+            return f"needs {' and '.join(named)} to name a data set with no member"
+        deck = decks[0] if decks else ""
+        try:
+            if st.program == "IEBUPDTE":
+                out = by_dd.get(named[0]) or {}  # SYSUT2
+                if "SYSUT1" in by_dd or str(out.get("recfm") or "FB").upper() not in ("F", "FB"):
+                    return "updates an old master, or writes a SYSUT2 that is not RECFM=F / FB"
+                if out.get("lrecl") not in (None, 80):
+                    return "writes a SYSUT2 whose LRECL is not 80"
+                members = iebutil.updte_members(deck)
+                self.card_datasets |= {f"{dsns[0]}({name})" for name, _ in members}
+                pairs = ", ".join(f"java.util.Map.entry({_jstr(n)}, {_jstr(c, True)})" for n, c in members)
+                st.ieb = f"java.util.List.of({pairs})"
+            elif st.program == "IEBPTPCH":
+                sysut2 = "SYSUT2"
+                if (by_dd.get(sysut2) or {}).get("kind") != "SYSOUT":
+                    return "writes a SYSUT2 that is not SYSOUT"
+                names, length = iebutil.punch_print(deck)
+                st.ieb = f"java.util.List.of({', '.join(_jstr(n) for n in names)}), {length}"
+            else:
+                iebutil.compare_sequential(deck)
+                rows = [r for dsn in dsns for r in self.estate_dds.get(dsn, [])]
+                lengths = {int(r["lrecl"]) for r in rows if r.get("lrecl")}
+                if len(lengths) != 1 or any(str(r.get("recfm") or "F").upper()[:1] != "F" for r in rows):
+                    return "compares data sets for which the jobs state no one fixed LRECL"
+                st.ieb = str(lengths.pop())
+        except iebutil.Refused as why:
+            return f"uses {why}, which is not modelled"
+        return None
+
     def _sort_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
         """#4268: why a SORT step is not lowered (None: it is, `st.lowered` holds the COBOL SORT / MERGE program). The
         control statements (SYSIN with the SYMNAMES it names) go through `dfsort.parse`: what the model does not cover
@@ -1220,10 +1324,17 @@ class BatchForge:
                 decks.append(member)
             else:
                 decks.append("\n".join(self._deck(unit, ordinal, st, dd)))
+        stated = {d["dd"]: int(d["lrecl"]) for d in st.dds
+                  if d.get("dsn") and d.get("lrecl") and str(d.get("recfm") or "").upper().startswith("F")}  # fmt: skip
+        if stop := dfsort.outfil_stop(decks[0], decks[1], stated):  # #12139: IBM ends the step before it reads a record
+            st.ice043a = stop
+            return None
         try:
             ctl = dfsort.parse(*decks)
         except dfsort.Refused as e:
             return f"uses {e}, which the DFSORT model refuses"
+        if ctl.join:
+            return self._join_refusal(unit, st, ctl, ctl.join)
         merge = ctl.verb == "MERGE"
         n_in = sum(1 for d in st.dds if d.get("dd") == "SORTIN")
         # SORTIN followed by unnamed DDs is a concatenation (unless the job names a SORTIN2 itself): input k is `SORTIN<k>`
@@ -1242,13 +1353,44 @@ class BatchForge:
         reclen = self._sort_reclen(unit, st, ["SORTIN"] if st.concat or names == ["SORTIN"] else names, ctl.rebuilt)
         if isinstance(reclen, str):
             return f"is a DFSORT {ctl.verb} the model lowers, but {reclen}"
+        built, lrecl = ctl.built_len(reclen[0]), next((n for dd, n in stated.items() if dd == "SORTOUT"), None)
+        cut = lrecl if ctl.rebuilt and lrecl is not None and lrecl < built else None
         try:
-            st.lowered = dfsort.cobol_program(ctl, reclen[0], names, "SORTOUT")
+            st.lowered = dfsort.cobol_program(ctl, reclen[0], names, "SORTOUT", lrecl=cut)
         except dfsort.Refused as e:
             return f"is a DFSORT {ctl.verb} the model reads, but lowering refuses {e}"
         st.lowered_note = f"{reclen[0]}-byte fixed records, LRECL from {reclen[1]}"
-        st.ice043a = self._short_outrec(st, ctl)
+        if cut:
+            st.lowered_note += f"; SORTOUT's LRECL={cut} cuts the {built}-byte records (ASSUMED, register X96)"
+        st.ice043a = self._short_outrec(st, ctl, reclen[0])
         self._note_unchanged(unit, st, names, ctl, reclen)
+        return None
+
+    def _join_refusal(self, unit: tuple, st: Step, ctl: dfsort.Control, join: dfsort.Join) -> str | None:
+        """#12139: why a JOINKEYS step is not lowered (None: `st.lowered` holds `dfsort.join_program`). Its two input DDs
+        and every OUTFIL DD are one dataset each; an output that states fixed records states the REFORMAT length."""
+        for name in (*join.inputs, *(dd for dd, _ in join.outputs)):
+            rows = [d for d in st.dds if d.get("dd") == name]
+            if len(rows) != 1 or not rows[0].get("dsn"):
+                return f"is a DFSORT JOINKEYS the model lowers, but {name} is not one dataset"
+            fixed = str(rows[0].get("recfm") or "").upper().startswith("F") and rows[0].get("lrecl")
+            if name not in join.inputs and fixed and int(rows[0]["lrecl"]) != join.length:
+                return (
+                    f"is a DFSORT JOINKEYS the model lowers, but {name} states LRECL={rows[0]['lrecl']} and REFORMAT "
+                    f"builds {join.length} bytes (not padded or cut)"
+                )
+        found: list[tuple[int, str]] = []
+        for name in join.inputs:
+            reclen = self._sort_reclen(unit, st, [name], True, join.outputs[0][0])
+            if isinstance(reclen, str):
+                return f"is a DFSORT JOINKEYS the model lowers, but {name}: {reclen}"
+            found.append(reclen)
+        try:
+            st.lowered = dfsort.join_program(ctl, (found[0][0], found[1][0]))
+        except dfsort.Refused as e:
+            return f"is a DFSORT JOINKEYS the model reads, but lowering refuses {e}"
+        st.lowered_note = "; ".join(f"{n}: {size}-byte fixed records, LRECL from {where}"
+                                    for n, (size, where) in zip(join.inputs, found, strict=True))  # fmt: skip
         return None
 
     def _icetool_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
@@ -1259,6 +1401,8 @@ class BatchForge:
             return "has its ICETOOL statements in a dataset (not read)"
         if not toolin:
             return "is ICETOOL, not DFSORT control statements"
+        if dfsort.is_icetool_report("\n".join(toolin)):
+            return self._icetool_report_refusal(unit, st, "\n".join(toolin))
         cntl = {k[3]: "\n".join(self._deck(unit, ordinal, st, k[3])) for k in self.sysin
                 if k[:2] == (unit, ordinal) and str(k[3]).endswith("CNTL")}  # fmt: skip
         try:
@@ -1280,6 +1424,29 @@ class BatchForge:
         self._note_unchanged(unit, st, [source], ctl, reclen)
         return None
 
+    def _icetool_report_refusal(self, unit: tuple, st: Step, toolin: str) -> str | None:
+        """#12139: COUNT / SELECT / OCCUR / STATS over one input, lowered to one program (register X98). The input and
+        each SELECT's TO are one dataset each; an OCCUR's LIST may also be SYSOUT."""
+        try:
+            ops, source = dfsort.parse_icetool_report(toolin)
+        except dfsort.Refused as e:
+            return f"uses {e}, which the DFSORT model refuses"
+        for name, spool in [(source, False)] + [(o.to, o.verb == "OCCUR") for o in ops if o.to]:
+            rows = [d for d in st.dds if d.get("dd") == name]
+            if len(rows) != 1 or not (rows[0].get("dsn") or (spool and rows[0].get("sysout"))):
+                return f"is an ICETOOL report step the model lowers, but {name} is not one dataset"
+        target = next((o.to for o in ops if o.verb == "SELECT"), "")
+        reclen = self._sort_reclen(unit, st, [source], False, target)
+        if isinstance(reclen, str):
+            return f"is an ICETOOL report step the model lowers, but {reclen}"
+        try:
+            st.lowered = dfsort.icetool_report_program(ops, reclen[0], source)
+        except dfsort.Refused as e:
+            return f"is an ICETOOL report step the model reads, but lowering refuses {e}"
+        st.lowered_note = f"{reclen[0]}-byte fixed records, LRECL from {reclen[1]}"
+        self._note_unchanged(unit, st, [source], dfsort.parse(" SORT FIELDS=COPY\n"), reclen)
+        return None
+
     def _note_unchanged(
         self, unit: tuple, st: Step, inputs: list[str], ctl: dfsort.Control, reclen: tuple[int, str]
     ) -> None:
@@ -1295,13 +1462,13 @@ class BatchForge:
                     )
 
     @staticmethod
-    def _short_outrec(st: Step, ctl: dfsort.Control) -> str:
+    def _short_outrec(st: Step, ctl: dfsort.Control, reclen: int) -> str:
         """#8886: DFSORT ends a step with ICE043A (reason 9, SC23-6879) when its SORTOUT states fixed records (RECFM F*) of an
         LRECL larger than the length OUTREC builds: it never pads (register F4). The words of the stop, or "" when the DD
         states no such LRECL (then nothing is claimed)."""
         if not ctl.rebuilt:
             return ""
-        built = ctl.built_len(0)
+        built = ctl.built_len(reclen)
         for d in st.dds:
             fixed = d.get("dd") == "SORTOUT" and d.get("lrecl") and str(d.get("recfm") or "").upper().startswith("F")
             if fixed and built < int(d["lrecl"]):
@@ -1445,7 +1612,34 @@ class BatchForge:
         carried = [x for x in seen if x is not None]
         if not reasons and len(seen) == 1 and carried:
             return carried[0]  # #12139: the last resort, ASSUMED
+        if not reasons and (copied := self._genner_reclen(own)):
+            return copied
         return "; ".join(reasons) or "the job facts carry no record length (LRECL) to lower it"
+
+    def _genner_reclen(self, own: list[dict]) -> tuple[int, str] | None:
+        """#12139 (register X95, ASSUMED): the record length of a dataset no DCB, FD or cluster states, from the plain
+        IEBGENER copies of it in the estate (SYSIN DUMMY, SYSUT2 stating fixed records), when they all state one."""
+        dsns = {d.get("dsn") for d in own}
+        dsn = next(iter(dsns)) if len(dsns) == 1 else None
+        if not dsn or _symbol_in(dsn):
+            return None
+        found: set[int] = set()
+        for row in self.estate_dds.get(dsn, []):
+            at = (_unit(row), row["ordinal"], row.get("proc_step"))
+            if row.get("dd") != "SYSUT1" or self.step_programs.get(at) not in COPY:
+                continue
+            step = [d for d in self.file_dds.get(at[0], []) if (d["ordinal"], d.get("proc_step")) == at[1:]]
+            inputs, outputs, cards = ([d for d in step if d.get("dd") == n] for n in ("SYSUT1", "SYSUT2", "SYSIN"))
+            if len(inputs) != 1 or len(outputs) != 1:
+                continue
+            if any(d.get("kind") != "DUMMY" for d in cards) or self.sysin.get((*at, "SYSIN")):
+                continue
+            out = outputs[0]
+            if out.get("lrecl") and str(out.get("recfm") or "").upper().startswith("F"):
+                found.add(int(out["lrecl"]))
+        if len(found) != 1:
+            return None
+        return found.pop(), f"an IEBGENER copy of {dsn} elsewhere in the estate"
 
     def _other_jobs_dds(self, unit: tuple, own: list[dict]) -> list[dict]:
         """#4890: the DD rows of OTHER jobs that name the datasets of the DDs `own` (the generation ignored: any
@@ -1528,7 +1722,7 @@ class BatchForge:
         st.instream = sorted(x for x in self.sysin_lines.get(where, []) if x[1] not in skip)
         # a runner's own refusal overwrote the symbolic-deck one, so it is asked again of the decks handed over
         if st.runner and not st.refused and any((*where, x[1]) in self.sysin_symbolic_dds for x in st.instream):
-            st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
+            st.refused = _SYMBOLIC_DECK
 
     def _through_runner(self, st: Step, runs: list[dict], unit: tuple = ("", None), ordinal: int = 0) -> None:
         """#3710: a runner step runs the program its SYSTSIN / PARM names -- the estate program
@@ -1598,6 +1792,7 @@ class BatchForge:
         dsntiad_used = any(st.dsntiad is not None and not st.assumed for j in self.applications for st in j.steps)
         txt2pdf_used = any(st.txt2pdf is not None for j in self.applications for st in j.steps)
         ftp_used = any(st.ftp is not None for j in self.applications for st in j.steps)
+        ieb_used = any(st.ieb is not None for j in self.applications for st in j.steps)
         submit_used = any(
             st.program in COPY and not st.refused and self._reader(st, "SYSUT2")
             for j in self.applications
@@ -1610,6 +1805,7 @@ class BatchForge:
             "DSNTIAD": dsntiad_used,
             "TXT2PDF": txt2pdf_used,
             "FTP": ftp_used,
+            "IEB": ieb_used,
             "DB2": dsntiaul_used or dsntep2_used or dsntiad_used,
             "SUBMIT": bool(submit_used),
         }
@@ -1644,7 +1840,7 @@ class BatchForge:
         for j in self.applications:
             out[j.cls] = self._job_source(j)
         models = {"Idcams": idcams_used, "Dsntiaul": dsntiaul_used, "Dsntep2": dsntep2_used, "Dsntiad": dsntiad_used,
-                  "Txt2pdf": txt2pdf_used, "FtpSend": ftp_used}  # fmt: skip
+                  "Txt2pdf": txt2pdf_used, "FtpSend": ftp_used, "IebUtil": ieb_used}  # fmt: skip
         used = [n for n, on in models.items() if on]
         return {("base_pkg", SUBPACKAGE): out, **self._sort_sources(), **self._model_sources(used)}
 
@@ -1925,6 +2121,10 @@ class BatchForge:
             if st.refused:
                 return f"TODO: {st.jcl} runs SDSF, which {st.refused} -- not run: an SDSF operator command step"
             return None
+        if p in IEB:
+            if st.ieb is not None:
+                return None
+            return f"TODO: {st.jcl} runs {p}, which {st.refused} -- not run: a utility step to port"
         if p in IDCAMS and st.refused:
             return f"TODO: {st.jcl} runs {p}, which {st.refused} -- not run as a record copy: a utility step to port"
         if p in IDCAMS and (st.copy_dds or st.idcams_deck):
@@ -2015,7 +2215,9 @@ class BatchForge:
         if st.key:
             return f"steps.program({head}, () -> {self._var(st.key)}.runBatch({dds}, {_jstr(st.parm)}))"
         if st.ice043a:  # #8886: IBM's ICE043A termination, not a run of the sort
-            return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')})"
+            # #12139: the step ends normally (RC 16, no abend), ICE043A and ICE222A alike, so its DDs' normal
+            # dispositions apply: a NEW,CATLG SORTOUT is left catalogued and empty
+            return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')}, {dds})"
         if st.sort_service:  # #4268: the lowered SORT / MERGE, det-translated, on the step's DDs
             return f"steps.program({head}, () -> {self._sort_var(st)}.runBatch({dds}, null))"
         # #10493: no data effect, so RC 0 and a log of what was not done; a step refused after its deck was read is not
@@ -2030,6 +2232,8 @@ class BatchForge:
             host, commands, lrecl = st.ftp
             where = _jstr(f"gitgalaxy.ftp.{j.job}.{st.name}.")
             return f"steps.ftp({head}, {where}, {_jstr(host)}, {_jstr(commands, text=True)}, {lrecl})"
+        if st.ieb is not None:
+            return f"steps.{str(st.program).lower()}({head}, {consts}, {st.ieb})"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
         if st.dsntep2 is not None:  # #11321: PARMS is none or ALIGN; the model refused every other shape
@@ -3523,6 +3727,9 @@ import __BASE__.cobolrt.job.Dsntep2;
 //{DSNTIAD_IMPORT}
 import __BASE__.cobolrt.job.Dsntiad;
 //{/DSNTIAD_IMPORT}
+//{IEB_IMPORT}
+import __BASE__.cobolrt.job.IebUtil;
+//{/IEB_IMPORT}
 //{TXT2PDF_IMPORT}
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -3616,27 +3823,32 @@ public class JclSteps {
     public Tasklet iefbr14(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
             requireExisting(dds);
-            for (Dd dd : dds) {
-                if (dd.dsn() == null) {  // DUMMY / SYSOUT: nothing is created or deleted
-                    continue;
-                }
-                Path p = datasets.path(dd);
-                try {
-                    if ("DELETE".equals(dd.normalEnd())) {
-                        Files.deleteIfExists(p);
-                    } else if (("NEW".equals(dd.status()) || "MOD".equals(dd.status())) && !Files.exists(p)) {
-                        Files.createDirectories(p.getParent() == null ? Path.of(".") : p.getParent());
-                        Files.createFile(p);
-                    }
-                    if (newWithoutDisposition(dd)) {  // #4891: created, then deleted at the step's normal end
-                        Files.deleteIfExists(p);
-                    }
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                }
-            }
+            dispose(dds);
             return 0;
         });
+    }
+
+    /** What allocation and the normal-end dispositions do to the data sets of a step that writes nothing. */
+    private void dispose(List<Dd> dds) {
+        for (Dd dd : dds) {
+            if (dd.dsn() == null) {  // DUMMY / SYSOUT: nothing is created or deleted
+                continue;
+            }
+            Path p = datasets.path(dd);
+            try {
+                if ("DELETE".equals(dd.normalEnd())) {
+                    Files.deleteIfExists(p);
+                } else if (("NEW".equals(dd.status()) || "MOD".equals(dd.status())) && !Files.exists(p)) {
+                    Files.createDirectories(p.getParent() == null ? Path.of(".") : p.getParent());
+                    Files.createFile(p);
+                }
+                if (newWithoutDisposition(dd)) {  // #4891: created, then deleted at the step's normal end
+                    Files.deleteIfExists(p);
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
     }
 
     /** Allocation comes before the step runs: one absent OLD / SHR data set fails the whole step (#4891). */
@@ -3680,6 +3892,69 @@ public class JclSteps {
         return true;
     }
 
+//{IEB_METHOD}
+    /** IEBUPDTE PARM=NEW (ASSUMED, register X97): each member `./ ADD` names, as its 80-byte cards, in a file beside
+     *  the library's; the library itself is an empty file, so a later step finds it. RC 0. */
+    public Tasklet iebupdte(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            java.util.List<java.util.Map.Entry<String, String>> members) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            Path library = datasets.path(iebDd(dds, "SYSUT2"));
+            try {
+                Files.createDirectories(library.toAbsolutePath().getParent());
+                Files.write(library, new byte[0]);
+                for (java.util.Map.Entry<String, String> member : members) {
+                    Files.writeString(member(library, member.getKey()), member.getValue(), iebCharset());
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return 0;
+        });
+    }
+
+    /** IEBPTPCH PRINT TYPORG=PO of the named members to SYSUT2's SYSOUT (ASSUMED, register X97). RC 0. */
+    public Tasklet iebptpch(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            java.util.List<String> members, int length) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            requireExisting(dds);
+            Path library = datasets.path(iebDd(dds, "SYSUT1"));
+            try {
+                Files.write(datasets.path(iebDd(dds, "SYSUT2")), IebUtil.print(
+                        members.stream().map(m -> member(library, m)).toList(), length, iebCharset()));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return 0;
+        });
+    }
+
+    /** IEBCOMPR of two sequential data sets (ASSUMED, register X97): RC 0 equal, 8 unequal. */
+    public Tasklet iebcompr(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            int lrecl) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            requireExisting(dds);
+            try {
+                int at = IebUtil.firstDifference(datasets.path(iebDd(dds, "SYSUT1")),
+                        datasets.path(iebDd(dds, "SYSUT2")), lrecl, iebCharset());
+                return at == 0 ? 0 : 8;
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+    }
+
+    private static Dd iebDd(List<Dd> dds, String ddname) {
+        return dds.stream().filter(d -> d.name().equals(ddname)).findFirst().orElseThrow();
+    }
+
+    private static Path member(Path library, String member) {
+        return library.resolveSibling(library.getFileName() + "(" + member + ")");
+    }
+
+    private static java.nio.charset.Charset iebCharset() {
+        return java.nio.charset.Charset.forName(System.getProperty("gitgalaxy.data.charset", "{record_charset}"));
+    }
+//{/IEB_METHOD}
 //{SUBMIT_METHOD}
     /**
      * IEBGENER with SYSUT2 on the internal reader (#11323): SYSUT1, one member of a JCL library, is submitted as job
@@ -3873,8 +4148,10 @@ public class JclSteps {
                     recs.add(java.util.Arrays.copyOfRange(all, i, i + c.avg));
                 }
                 if (c.indexed) {
-                    recs.sort((a, b) -> java.util.Arrays.compareUnsigned(a, c.keyOff, c.keyOff + c.keyLen,
-                        b, c.keyOff, c.keyOff + c.keyLen));
+                    java.util.function.Function<byte[], byte[]> key =
+                        r -> java.util.Arrays.copyOfRange(r, c.keyOff, c.keyOff + c.keyLen);
+                    java.util.Comparator<byte[]> order = Idcams.keyOrder(recs.stream().map(key).toList());
+                    recs.sort((a, b) -> order.compare(key.apply(a), key.apply(b)));
                 }
                 c.records = recs;
             } catch (IOException ex) {
@@ -4269,7 +4546,14 @@ public class JclSteps {
     /** A step IBM ends before it does its work (a DFSORT ICE043A, #8886): its RC is the one IBM ends it with, the
      *  reason is logged, so COND / IF on it behave as in the chain. */
     public Tasklet ended(String name, String jcl, String jobCond, String cond, String ifCond, int rc, String why) {
+        return ended(name, jcl, jobCond, cond, ifCond, rc, why, List.of());
+    }
+
+    /** The same, for a step IBM ends after it allocated `dds` and before it wrote a record (ICE043A, ICE222A). */
+    public Tasklet ended(String name, String jcl, String jobCond, String cond, String ifCond, int rc, String why,
+            List<Dd> dds) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
+            dispose(dds);
             LOG.warn("{} ended RC={}: {}", jcl, rc, why);
             return rc;
         });

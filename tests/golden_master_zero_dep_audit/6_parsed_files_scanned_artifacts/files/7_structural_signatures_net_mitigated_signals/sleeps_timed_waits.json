@@ -1052,7 +1052,7 @@
       "cobol/cics-genapp/lgupdb01.cbl": 0,
       "cobol/cics-genapp/lgupol01.cbl": 0,
       "cobol/cics-genapp/lgupvs01.cbl": 0,
-      "cobol/cics-genapp/lgwebst5.cbl": 0,
+      "cobol/cics-genapp/lgwebst5.cbl": 1,
       "cobol/cics-genapp/polloo2.cpy": 0,
       "cobol/cics-genapp/pollook.cpy": 0,
       "cobol/cics-genapp/soaic01.cpy": 0,
@@ -1172,7 +1172,7 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
       "cobol/gnucobol_internals/codegen.c": 0,
-      "cobol/gnucobol_internals/fileio.c": 0,
+      "cobol/gnucobol_internals/fileio.c": 3,
       "cobol/gnucobol_internals/numeric.c": 0,
       "cobol/gnucobol_internals/parser.y": 0,
       "cobol/gnucobol_internals/scanner.l": 0,
@@ -1180,7 +1180,7 @@
     },
     "cobol/zECS": {
       "cobol/zECS/ECS001.cbl": 0,
-      "cobol/zECS/ZECS000.cbl": 1,
+      "cobol/zECS/ZECS000.cbl": 3,
       "cobol/zECS/ZECS003.cbl": 0,
       "cobol/zECS/ZECSPLT.cbl": 0,
       "cobol/zECS/ZECSZFC.cpy": 0,
@@ -1246,7 +1246,7 @@
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 0,
       "cpp/powertoys/logger.cpp": 0,
-      "cpp/powertoys/main.cpp": 1,
+      "cpp/powertoys/main.cpp": 2,
       "cpp/powertoys/powertoy_module.h": 0
     },
     "cpp/serenity_ak_siphash_cpu": {
@@ -1277,7 +1277,7 @@
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 0
     },
     "crystal/kemal_framework": {
-      "crystal/kemal_framework/kemal.cr": 0,
+      "crystal/kemal_framework/kemal.cr": 1,
       "crystal/kemal_framework/kemal_base_log_handler.cr": 0,
       "crystal/kemal_framework/kemal_cli.cr": 0,
       "crystal/kemal_framework/kemal_config.cr": 0,
@@ -1448,10 +1448,10 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 0
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 0,
+      "dart/flutter/editable_text.dart": 3,
       "dart/flutter/events.dart": 0,
       "dart/flutter/framework.dart": 0,
-      "dart/flutter/navigator.dart": 0,
+      "dart/flutter/navigator.dart": 1,
       "dart/flutter/object.dart": 0,
       "dart/flutter/semantics.dart": 0,
       "dart/flutter/theme_data.dart": 0
@@ -1622,9 +1622,9 @@
     "erlang/cowboy_http_server": {
       "erlang/cowboy_http_server/cowboy.erl": 1,
       "erlang/cowboy_http_server/cowboy_app.erl": 0,
-      "erlang/cowboy_http_server/cowboy_children.erl": 0,
+      "erlang/cowboy_http_server/cowboy_children.erl": 2,
       "erlang/cowboy_http_server/cowboy_clear.erl": 0,
-      "erlang/cowboy_http_server/cowboy_clock.erl": 0,
+      "erlang/cowboy_http_server/cowboy_clock.erl": 2,
       "erlang/cowboy_http_server/cowboy_compress_h.erl": 0,
       "erlang/cowboy_http_server/cowboy_constraints.erl": 0,
       "erlang/cowboy_http_server/cowboy_decompress_h.erl": 0,
@@ -1638,11 +1638,11 @@
       "erlang/cowboy_http_server/cowboy_router.erl": 0
     },
     "erlang/ranch_socket_pool": {
-      "erlang/ranch_socket_pool/ranch.erl": 0,
+      "erlang/ranch_socket_pool/ranch.erl": 1,
       "erlang/ranch_socket_pool/ranch_acceptor.erl": 0,
       "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 0,
       "erlang/ranch_socket_pool/ranch_app.erl": 0,
-      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 0,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 3,
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 0,
       "erlang/ranch_socket_pool/ranch_crc32c.erl": 0,
       "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 0,
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 0,
-      "go/core/server.go": 3,
+      "go/core/server.go": 4,
       "go/core/syscall_linux.go": 0,
       "go/core/value.go": 0
     },
@@ -2740,7 +2740,7 @@
       "livecode/livecode/automaticactivationactivationinputpassfieldbehavior.livecodescript": 0,
       "livecode/livecode/automaticactivationbackgroundgroupbehavior.livecodescript": 0,
       "livecode/livecode/automaticactivationcardbehavior.livecodescript": 0,
-      "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": 0,
+      "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": 1,
       "livecode/livecode/background-pattern-scroll.livecodescript": 0,
       "livecode/livecode/basic.livecodescript": 0,
       "livecode/livecode/binary.lcb": 0,
@@ -2767,13 +2767,13 @@
       "livecode/livecode/datetime.livecodescript": 0,
       "livecode/livecode/db_getters.livecodescript": 0,
       "livecode/livecode/default-values.lcb": 0,
-      "livecode/livecode/docs_builder.livecodescript": 1,
+      "livecode/livecode/docs_builder.livecodescript": 0,
       "livecode/livecode/docsparser.livecodescript": 0,
       "livecode/livecode/dynamic-call.lcb": 0,
       "livecode/livecode/edition_utilities.livecodescript": 0,
       "livecode/livecode/encoding.lcb": 0,
       "livecode/livecode/encrypt.livecodescript": 0,
-      "livecode/livecode/engine.livecodescript": 7,
+      "livecode/livecode/engine.livecodescript": 0,
       "livecode/livecode/engine_builder.livecodescript": 0,
       "livecode/livecode/ext-urls.livecodescript": 0,
       "livecode/livecode/file.lcb": 0,
@@ -2783,7 +2783,7 @@
       "livecode/livecode/foreign.lcb": 0,
       "livecode/livecode/getstartedgetstartedstatusgroupbehavior.livecodescript": 0,
       "livecode/livecode/infinity.livecodescript": 0,
-      "livecode/livecode/installer_utilities.livecodescript": 1,
+      "livecode/livecode/installer_utilities.livecodescript": 3,
       "livecode/livecode/installeruiconfirmcardbehavior.livecodescript": 0,
       "livecode/livecode/installeruicustomizecardbehavior.livecodescript": 0,
       "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": 0,
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,
@@ -2810,10 +2809,10 @@
       "livecode/livecode/repeat.livecodescript": 0,
       "livecode/livecode/revdeploylibraryandroid.livecodescript": 0,
       "livecode/livecode/revdeploylibraryemscripten.livecodescript": 0,
-      "livecode/livecode/revdeploylibraryios.livecodescript": 0,
-      "livecode/livecode/revdocsparser.livecodescript": 1,
+      "livecode/livecode/revdeploylibraryios.livecodescript": 3,
+      "livecode/livecode/revdocsparser.livecodescript": 0,
       "livecode/livecode/revhtml5urllibrary.livecodescript": 0,
-      "livecode/livecode/revliburl.livecodescript": 0,
+      "livecode/livecode/revliburl.livecodescript": 17,
       "livecode/livecode/revsaveasandroidstandalone.livecodescript": 0,
       "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": 0,
       "livecode/livecode/stdlib__arithmetic.lcb": 0,
@@ -3095,7 +3094,7 @@
       "nim/nim_stdlib/async.nim": 0,
       "nim/nim_stdlib/asyncfile.nim": 0,
       "nim/nim_stdlib/asyncfutures.nim": 0,
-      "nim/nim_stdlib/asynchttpserver.nim": 1,
+      "nim/nim_stdlib/asynchttpserver.nim": 2,
       "nim/nim_stdlib/asyncmacro.nim": 0,
       "nim/nim_stdlib/asyncnet.nim": 0,
       "nim/nim_stdlib/asyncstreams.nim": 0,
@@ -3158,7 +3157,7 @@
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 0,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 2,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 0,
@@ -3251,7 +3250,7 @@
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 0,
-      "perl/exiftool/exiftool": 0
+      "perl/exiftool/exiftool": 1
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 0,
@@ -3454,7 +3453,7 @@
       "powershell/core/Parse-MarkdownLink.ps1": 0,
       "powershell/core/PowerShell__build.psm1": 1,
       "powershell/core/RegisterManifest.ps1": 0,
-      "powershell/core/RegisterMicrosoftUpdate.ps1": 1,
+      "powershell/core/RegisterMicrosoftUpdate.ps1": 2,
       "powershell/core/Run-AttackSurfaceAnalyzer.ps1": 1,
       "powershell/core/Run.ps1": 0,
       "powershell/core/SSHRemoting.Basic.Tests.ps1": 0,
@@ -3480,7 +3479,7 @@
       "powershell/nvda/copying.txt": 0,
       "powershell/nvda/createUpdatableAddons.ps1": 0,
       "powershell/nvda/ensureuv.ps1": 0,
-      "powershell/nvda/installNVDA.ps1": 0,
+      "powershell/nvda/installNVDA.ps1": 1,
       "powershell/nvda/licenseCheck.ps1": 0,
       "powershell/nvda/setBuildVersionVars.ps1": 0,
       "powershell/nvda/setSconsArgs.ps1": 0,
@@ -4001,12 +4000,12 @@
       "rexx/ibm_z_zos/domchk.rexx": 0,
       "rexx/ibm_z_zos/ftpget.rexx": 0,
       "rexx/ibm_z_zos/i.rexx": 0,
-      "rexx/ibm_z_zos/jobwait.rexx": 0,
+      "rexx/ibm_z_zos/jobwait.rexx": 1,
       "rexx/ibm_z_zos/rangelks.rexx": 0,
       "rexx/ibm_z_zos/rangelks2.rexx": 0,
       "rexx/ibm_z_zos/which.rexx": 0,
       "rexx/ibm_z_zos/wjsacl.rexx": 0,
-      "rexx/ibm_z_zos/wjscrck.rexx": 0,
+      "rexx/ibm_z_zos/wjscrck.rexx": 1,
       "rexx/ibm_z_zos/wjsdvino.rexx": 0,
       "rexx/ibm_z_zos/wjssh.rexx": 0,
       "rexx/ibm_z_zos/wjssmfr.rexx": 0,
@@ -4119,7 +4118,7 @@
       "rust/tokio/lib.rs": 0,
       "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
-      "rust/tokio/tokio_mpsc_bounded.rs": 0,
+      "rust/tokio/tokio_mpsc_bounded.rs": 1,
       "rust/tokio/tokio_named_pipe.rs": 0,
       "rust/tokio/tokio_udp.rs": 0
     },
@@ -4166,10 +4165,10 @@
       "scala/kafka/Kafka.scala": 0,
       "scala/kafka/KafkaApis.scala": 0,
       "scala/kafka/KafkaRaftManager.scala": 0,
-      "scala/kafka/LogManager.scala": 0,
+      "scala/kafka/LogManager.scala": 6,
       "scala/kafka/Partition.scala": 0,
-      "scala/kafka/ReplicaManager.scala": 0,
-      "scala/kafka/SocketServer.scala": 0
+      "scala/kafka/ReplicaManager.scala": 4,
+      "scala/kafka/SocketServer.scala": 1
     },
     "scheme": {
       "scheme/SOURCES.md": 0
@@ -4790,8 +4789,8 @@
       "tcl/sqlite/README.md": 0,
       "tcl/sqlite/malloc_common.tcl": 0,
       "tcl/sqlite/speedtest.tcl": 0,
-      "tcl/sqlite/tester.tcl": 0,
-      "tcl/sqlite/testrunner.tcl": 1
+      "tcl/sqlite/tester.tcl": 2,
+      "tcl/sqlite/testrunner.tcl": 2
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0

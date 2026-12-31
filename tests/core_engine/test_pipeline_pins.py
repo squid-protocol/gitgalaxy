@@ -369,9 +369,11 @@ def test_our_own_pipelines_are_clean(path):
 
 
 OPEN_SYSTEM_PACKAGE_INSTALLS = {
-    ".github/workflows/doom-rosetta.yml": {(124, "apt")},
-    ".github/workflows/tri-comparison-audit.yml": {(144, "apt")},
-    ".github/workflows/tri-comparison-history.yml": {(147, "apt")},
+    ".github/workflows/doom-rosetta.yml": {(122, "apt")},
+    # the same ctags install as doom-rosetta.yml: the bless must use the oracle its check uses (#9119)
+    ".github/workflows/golden-group.yml": {(215, "apt")},
+    ".github/workflows/tri-comparison-audit.yml": {(146, "apt")},
+    ".github/workflows/tri-comparison-history.yml": {(149, "apt")},
 }
 
 

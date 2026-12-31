@@ -20,6 +20,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import CHARSET
 
 # --- #10128: regex and quote-like bodies are not code for the `calls_out` scan ------------------------------------
 # The shield after this pass pairs `'` and `"` only. One quote inside a regex (`/'/`, `tr/"//`) or a punctuation
@@ -263,6 +264,12 @@ def _perl_brace_pre_shield(text: str) -> str:
     return _PerlLiterals(text, braces=True).run()
 
 
+# #12170: what follows `print` when the output goes to a file handle: `{$fh}`, `$fh "..."`, `OUT "..."` -- not STDOUT / STDERR.
+_TO_FILE_HANDLE = (
+    r"[ \t]*+\(?[ \t]*+(?:\{(?![^{}\n]{0,20}STD(?:OUT|ERR)\b)[^{}\n]{1,60}\}(?=[ \t]*[\w$@\"'<])"
+    r"|\$\w{1,60}[ \t]+(?=[$@\"']|<<)|(?!STD(?:OUT|ERR)\b)[A-Z][A-Z0-9_]{0,40}[ \t]+(?=[$@\"']|<<))"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Perl 5.42.0 (Corinna Native OOP, Signatures, Try/Catch, Defer)",
@@ -372,9 +379,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: Decisions that split the flow. Includes modern try/catch/finally and defer.
-        "branch": re.compile(
-            r"\b(if|unless|elsif|else|while|until|for|foreach|given|when|next|last|redo|continue|default)\b|//|\?"
-        ),
+        "branch": re.compile(r"\b(if|unless|elsif|else|while|until|for|foreach|given|when|default)\b|//|\?"),
         # #8908: a ternary is one decision, counted at its `?` (as java/ruby, #2833); its `:` and a statement
         # label's `:` are not decisions (the label's loop keyword counts). Literal text never counts.
         "short_circuit": re.compile(r"&&|\|\|"),
@@ -451,7 +456,7 @@ DEFINITION: dict[str, Any] = {
         "_args_prototype_groups": {2},
         # 3. structural_boundaries (Structural Keywords). Structural boundaries. EXCLUDES access modifiers and immutability.
         "structural_boundaries": re.compile(
-            r"\b(my|our|state|local|field|class|role|package|sub|method|return|yield|use|require|undef|do|true|false|await|goto)\b"
+            r"\b(my|our|state|local|field|class|role|package|sub|method|return|yield|use|require|undef|do|true|false|await|goto|next|last|redo)\b"
         ),
         # 4. func_start (Executable Logic Anchors)
         # Anchors executable logic blocks. MUST HAVE EXACTLY ONE CAPTURE GROUP for the name.
@@ -508,6 +513,13 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(?:use\s+strict|use\s+warnings|use\s+v5\.\d+|croak|confess|try|catch|finally|defer|isa|DOES)\b"
             r"|\beval[ \t\n]*\{|->isa\b|->DOES\b"
+            # #12170: the test of `$@` after an eval, the defined-or fallback (`split //, $x` has no operand before it), a
+            # `defined` check, an installed __DIE__ handler, a watchdog alarm (`alarm 0` cancels it), named checks
+            r"|\b(?:if|unless)[ \t]*+\(?[ \t]*+(?:my[ \t]+\$\w{1,40}[ \t]*=[ \t]*)?\$@"
+            r"|(?:(?<=[\w)\]}])|(?<=[\w)\]}][ \t]))//=?(?=[ \t\n]*[\w$@%\"'\[{(\\-])(?<!split //)(?<!split//)"
+            r"|(?<![$@%&>\w:-])defined\b(?![ \t]*=>)|\$SIG\{[ \t]*['\"]?__DIE__['\"]?[ \t]*\}[ \t]*="
+            r"|(?<![$@%&>\w:-])alarm\b[ \t]*+\(?[ \t]*+(?:[1-9]|\$)|\blooks_like_number\b(?=[ \t]*[($])"
+            r"|\bCarp::Assert::\w{1,40}[ \t]*\(|(?<![$@%&>\w:-])assert[ \t]*\("
         ),
         # 7. safety_bypasses (Unsafe Constructs: safety (no strict, string eval))
         # BUG FIX: the whole alternation used to be wrapped in \b(...)\b.
@@ -529,19 +541,35 @@ DEFINITION: dict[str, Any] = {
         # itself, re-admitting the safe `eval q{1}` / `eval { ... }`
         # bareword and block forms this guard exists to exclude.
         "safety_bypasses": re.compile(
-            r'\b(?:no\s+strict|no\s+warnings)\b|\beval\s*["\']|\beval\s*\(|\beval\s+(?!['
+            r'\b(?:no\s+strict|no\s+warnings|no\s+autodie)\b|\beval\s*["\']|\beval\s*\(|\beval\s+(?!['
             + ID_CONTINUE
             + r"]|{)|\bgoto\s+&"
+            # #12170: a handler that throws the warning or the error away
+            r"|\$SIG\{[ \t]*['\"]?__WARN__['\"]?[ \t]*\}[ \t]*=[ \t]*sub[ \t]*\{\s{0,40}\}"
+            r"|\bcatch\b[ \t]*(?:\([^()\n]{0,80}\)[ \t]*)?\{\s{0,40}\}"
         ),
         # 8. danger: High-Risk Execution. Process killers and raw shell execution.
         # #2878 contract C2: `system` fires with its argument (9 crucible hits were config prose:
         # `the current login system allows`); a backtick command is one line and not `$\``.
         "high_risk_execution": re.compile(
             r"\b(?:system|exec)(?:\s*\(|\s+[\$@\"\'])|\b(?:exit|qx|CORE::dump)\b|(?<!\$)`[^`\n]+`"
+            # #12170, contract C1: string eval, `do FILE`, a command pipe, a signal sent (`kill 0` only probes), a library loaded
+            r"|(?<![$@%&>\w:-])(?:eval[ \t]*+\(?[ \t]*+(?:[$\"']|qq?\b)|do[ \t]+[$\"'])"
+            r"|\bopen\b[^\n;]{1,120},[ \t]*['\"](?:-\||\|-)"
+            r"|(?<![$@%&>\w:-])kill\b[ \t]*+\(?[ \t]*+['\"]?(?:-?[1-9]|-?[A-Z]{3}|\$)"
+            r"|\bPOSIX::(?:_exit|abort)\b|(?<![\w>:$&])_exit[ \t]*\(|\bDynaLoader::dl_load_file\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?:(?<![\w$@%&>:-])(?<!sub )|(?<=File::Path::))(?:rmtree|remove_tree)(?:[ \t]*\([ \t]*[^\s)]|[ \t]+[$@\"'\[])|->(?:remove_tree|rmtree)\b"
+            r"|(?<![\w$@%&>:-])(?<!sub )chmod[ \t]{0,8}\(?[ \t]{0,8}0o?[2-7][0-7]{3}\b"
         ),
         # 9. io: I/O & Network Boundaries. Disk, Network, DBI, and standard handles.
         "io": re.compile(
-            r"\b(open|sysopen|sysread|syswrite|opendir|DBI->connect|Mojo::UserAgent|HTTP::Tiny|LWP::UserAgent|socket|connect|bind)\b|<[A-Z_0-9]+>|<>"
+            r"\b(?:open|sysopen|sysread|syswrite|opendir|DBI->connect|socket|connect|bind)\b|<[A-Z_0-9]+>|<>"
+            # #12170: a module is a site where it is used, not where it is imported (contract C2)
+            r"|(?<!use )(?<!require )\b(?:Mojo::UserAgent|HTTP::Tiny|LWP::UserAgent)\b"
+            # #12170: a file move, a socket message, a DBI query
+            r"|(?<![$@%&>\w:-])(?:rename|send|recv)[ \t]*(?:\([ \t]*)?[$\"']"
+            r"|->(?:select(?:all|row|col)_\w{1,20}|fetchrow_\w{1,20}|fetchall_\w{1,20})\b|\$\w{0,20}dbh\w{0,20}->do\b"
         ),
         # 10. api (Public / Exported Surface). Exposed surface area (Exports and modern routing).
         # BUG FIX #2730 (api contract): every alternative above is a
@@ -594,6 +622,8 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\$@%>&\w])(?:chomp|chop)\b(?![ \t]*+(?:=>|[}:]))"
             r"|\b(?:push|unshift|splice)\s*+\(?[ \t]*+[@$]|\b(?:pop|shift)\s*+\(?[ \t]*+@|(?<!->)\bdelete\s*+\(?[ \t]*+\$"
             r"|(?:[" + ID_CONTINUE + r"]|[)\]}])[ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[\$@]|\bs/"
+            # #12170: four-argument `substr` writes into its first argument
+            r"|\bsubstr[ \t]*\((?:[^(),;\n]|\([^()\n]{0,80}\)){1,120}(?:,(?:[^(),;\n]|\([^()\n]{0,80}\)){1,120}){3}\)"
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural logic.
         # #7207: a statement's shape (`;{}`, `(...)`, an assignment, a sigil / quote argument, or a bare
@@ -621,11 +651,16 @@ DEFINITION: dict[str, Any] = {
         "test": re.compile(
             # #2852 contract C2: a module qualifier is not a separate hit from the call it qualifies (Test::More::ok( = 1)
             r"\b(?:(?:Test2::V0|Test::More)(?!::)|cmp_ok|is_deeply|subtest|done_testing|BAIL_OUT)\b|\b(?:ok|is|isnt|like|unlike|plan|diag|note)\s*\("
+            # #12170: the rest of Test::More, Test::Exception, a mock module, a Test::Class method attribute
+            r"|(?<![$@%&>\w:])(?:isa_ok|can_ok|new_ok|throws_ok|dies_ok|lives_ok|eq_or_diff)\b(?=[ \t]*[($\"'{])"
+            r"|(?<![$@%&>\w:])(?:pass|fail)[ \t]*\([ \t]*['\"]|\bTest::Mock(?:Module|Object)->new\b"
+            r"|\bsub[ \t]+\w{1,80}[ \t]*:[ \t]*Tests?\b"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. Async, forks, and threads.
         "concurrency": re.compile(
             r"\b(async|await|fork|waitpid|threads(?:->create)?|threads::shared|AnyEvent|Coro|Mojo::IOLoop|Mojo::Promise|Future|Parallel::ForkManager)\b"
+            r"|\$\w{0,40}(?:thr|thread|worker)\w{0,40}->(?:join|detach)\b"  # #12170: by the receiver's name; `join` is also a string's
         ),
         # 16. ui_framework: UI / View Components. GUI libraries and template engines.
         "ui_framework": re.compile(
@@ -666,7 +701,12 @@ DEFINITION: dict[str, Any] = {
         "comprehensions": re.compile(r"\b(?:map|grep|reduce|any|all|none|notall|first|List::Util)\b"),
         # 22. scientific: Numerical / Compute Libraries. PDL and Math::BigInt.
         "scientific": re.compile(
-            r"\b(Math::Trig|Math::BigInt|Math::BigFloat|Math::Complex|PDL|sin|cos|exp|log|sqrt|atan2|abs|int|rand|srand)\b"
+            # Ruling 2026-12-28 (#12170): `abs` and `int` are utilities, sites in no language. A function counts as a call, not
+            # as a variable, method, hash key or `sub` of that name.
+            r"\b(?:Math::Trig|Math::BigInt|Math::BigFloat|Math::Complex|PDL)\b"
+            r"|(?<![$@%&>\w:{-])(?<!sub )(?:sin|cos|exp|log|sqrt|atan2|s?rand)\b(?=[ \t]*[($@\d]|[ \t]*;)"
+            r"|\bPOSIX::(?:a?(?:sin|cos|tan)h?|pow|log1p|log2|log10|expm1|exp2|cbrt|hypot|[lt]gamma|erfc?)\b"
+            r"|\bStatistics::(?:Basic|Descriptive)(?:::\w{1,40})?(?:->new\b|(?=[ \t]*\())"
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Metaprogramming and Symbol table hacks.
         "reflection_metaprogramming": re.compile(
@@ -675,6 +715,11 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*[ \t]*=\s*(?:\\|&)|goto\s+&"
+            # #12170: code from text, a method looked up or called by name, a symbol table or glob reached by name, the call
+            # stack, and the B / Sub::Util / Moose introspection calls
+            r"|(?<![$@%&>\w:-])eval[ \t]*+\(?[ \t]*+(?:[$\"']|qq?\b)|->can[ \t]*\(|->\$\w{1,60}[ \t]*\("
+            r"|[%*@&]\{[ \t]*[\"']|(?<![$@%&>\w:-])caller\b(?![ \t]*=>)"
+            r"|\bB::svref_2object\b|\bSub::(?:Util|Name)::(?:set_)?subname\b|->meta->"
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(
@@ -758,7 +803,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 32. events: Pub/Sub Network. Event-driven architecture signatures and message brokers.
         "events": re.compile(
-            r'\b(?:emit|once|unsubscribe|catch|Mojo::EventEmitter|AnyEvent->condvar)\b|\b(?:on|subscribe)\s+[\'"]'
+            # #12170: `catch` handles an exception (safety's), so it left this list
+            r'\b(?:emit|once|unsubscribe|Mojo::EventEmitter|AnyEvent->condvar)\b|\b(?:on|subscribe)\s+[\'"]'
+            # #12170: a broker client, a publish by the broker's name, a D-Bus signal
+            r"|\b(?:Net::AMQP::RabbitMQ|AnyEvent::RabbitMQ|Net::RabbitFoot|Kafka::Producer|Net::MQTT::Simple)->new\b"
+            r"|\$\w{0,40}(?:redis|mqtt|mq|amqp|channel|kafka|nats|producer|pubsub)\w{0,40}->publish\b|->emit_signal\b"
         ),
         # 33. dependency_injection: Inversion of Control. Inversion of Control (IoC) injection markers.
         "dependency_injection": re.compile(r"\b(Bread::Board|Beam::Wire|IOC|container|resolve|inject|service)\b"),
@@ -783,33 +832,70 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: The Professional. Structured logging and observability frameworks.
         "telemetry": re.compile(
-            r"\b(?:Log::Log4perl|Log::Any|Mojo::Log|log_(?:info|debug|warn|error|fatal))\b|->(?:debug|info|warn|error|fatal|trace)\b",
+            # Ruling 2026-12-27 (#12194): only a call that records counts; naming Log4perl, Log::Any or Mojo::Log sets a logger up.
+            r"\b(?:log_(?:info|debug|warn|error|fatal))\b|->(?:debug|info|warn|error|fatal|trace)\b"
+            r"|(?<![$@%&>\w])(?:Sys::Syslog::)?syslog[ \t]*\(|->create_span\b",  # #12170
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): The Amateur / Space Debris. Ad-hoc debug statements.
         # #3340: no `sprintf` -- it formats a string and prints nothing (the C family's
         # rule excludes it too). spamassassin Makefile.PL's `macro_ref` returned a
         # sprintf and was recorded as a debug_prints wrapper.
-        "debug_prints": re.compile(r"\b(print|say|printf|warn)\b"),
+        # #12170: output addressed to a file handle is no site; Carp's warnings and the dumpers that print are.
+        "debug_prints": re.compile(
+            r"\b(?:(?:print|say|printf)\b(?!" + _TO_FILE_HANDLE + r")|warn\b)"
+            r"|(?<![$@%&>\w])(?:Carp::)?(?:carp|cluck)\b(?=[ \t]*[($\"'])"
+            r"|\bsyswrite[ \t]*+\(?[ \t]*+\*?STD(?:OUT|ERR)\b"
+            r"|\bDevel::Peek::Dump\b|\bData::Printer::p\b"
+        ),
         # 40. explicit_casts (Explicit Type Casting): The "Trust Me" Tax. Explicitly bypassing the type-checker or manual blessing.
         # UPDATED: Removed the pointer/reference overlap.
-        "explicit_casts": re.compile(r"\b(int|oct|hex|vec|ref|bless)\b"),
+        "explicit_casts": re.compile(
+            r"\b(int|oct|hex|vec|ref|bless)\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?:(?<![\w$@%&>:-])(?<!sub )|(?<=Encode::)|(?<=\$enc->)|(?<=\$encoding->))(?:en|de)code(?:[ \t]*\([ \t]*|[ \t]+)(?:"
+            + CHARSET
+            + r"|\$(?:enc|encoding|charset|cs)\b)"
+            r"|\$(?:enc|encoding)->(?:en|de)code[ \t]*\(|(?<![$@%&>-])\b(?:encode|decode)_utf8(?=[ \t]*\(|[ \t]+\$)|\butf8::(?:encode|decode|upgrade|downgrade)[ \t]*\("
+            r"|(?<![\w$@%&>-])(?:un)?pack[ \t]{0,8}\(?[ \t]{0,8}[\"'](?:[CcU]0?\*|U0C\*|C0U\*|A\*|a\*)[\"']"
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort): The Detonators. Forcefully destroying the current execution context.
-        "panics_and_aborts": re.compile(r"\b(die|confess|croak|exit|BAIL_OUT)\b"),
+        "panics_and_aborts": re.compile(
+            r"\b(die|confess|croak|exit|BAIL_OUT)\b|\bPOSIX::(?:_exit|abort)\b|(?<![\w>:$&])_exit[ \t]*\("  # #12170
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) Forcing a thread to sleep or blocking waits.
-        "thread_sleeps": re.compile(r"\bsleep\b"),
+        # #12170: Time::HiRes, `select` used as a sleep, a timed condition wait, an event loop's timer
+        "thread_sleeps": re.compile(
+            r"\bsleep\b|(?<![$@%&>\w])(?:Time::HiRes::)?(?:usleep|nanosleep)\b(?=[ \t]*[($\d])"
+            r"|\bselect[ \t]*\([ \t]*undef[ \t]*,[ \t]*undef[ \t]*,[ \t]*undef[ \t]*,|(?<![$@%&>\w])cond_timedwait\b"
+            r"|\b(?:AnyEvent|Mojo::IOLoop)->(?:timer|recurring)\b"
+        ),
         # 43. bitwise_ops (Bitwise Operations) Manipulating raw bytes and memory registers.
         # UPDATED: Added negative lookbehinds '(?<![=!])~' to ignore Perl regex operators.
         # #2899: binary `|` requires spacing so regex-literal alternation (m/a|b/) no
         # longer counts; perl bitwise-or is conventionally written spaced.
-        "bitwise_ops": re.compile(r"(?<!&)&(?!&)|(?<= )\|(?= )|<<|>>|\^|(?<![=!])~"),
+        # #12170: a compound `|=` is a site (ruling 2026-12-28); a heredoc opener `<<"END"` / `<<END` is not a shift.
+        "bitwise_ops": re.compile(
+            r"(?<!&)&(?!&)|(?<= )\|(?= )|(?<!\|)\|=(?![=~])|(?<=[\w)\]])<<|<<(?!~?[\"'A-Za-z_])|>>|\^|(?<![=!<])~"
+        ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(lock|threads::shared|Thread::Semaphore)\b"),
+        "sync_locks": re.compile(
+            # #12202: the `lock` builtin and method, condition variables, `flock`, mutex guard methods and a semaphore's up / down (by the receiver's
+            # name for the plain `up` / `down`). `use threads::shared` and `Thread::Semaphore->new` import or create, no site.
+            r"(?<![$@%&{\w:-])(?<!sub )lock(?!\w|[ \t]*(?:=>|\}))"
+            r"|(?<![$@%&>\w-])(?:cond_(?:wait|timedwait|signal|broadcast)|flock)(?=[ \t]*[($@\\])"
+            r"|->[ \t]*(?:down_nb|down_force|down_timed|synchronize|lock_exclusive|lock_shared|lock_ex|unlock)\b"
+            r"|\$\w{0,40}[Ss]em(?:aphore)?(?:s)?\w{0,40}(?:(?:->)?[\[{][^\]}\n]{0,60}[\]}])?->[ \t]*(?:down|up)\b"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final)) Explicitly locking data so it cannot be mutated.
         "immutability_locks": re.compile(r"\b(Readonly|Const::Fast|Internals::SvREADONLY)\b"),
         # 46. cleanup (Resource Cleanup / Teardown) Explicitly destroying state or releasing resources.
         "cleanup": re.compile(
-            r"(?<!sub )\bDESTROY\b|\b(?:close|closedir)\b|\bundef\b(?=[ \t]*\(|[ \t]+[\$@%*])|->[ \t]*finish\b|\bfinish[ \t]*\(|^[ \t]*END[ \t]*\{",
+            r"(?<!sub )\bDESTROY\b|\b(?:close|closedir)\b|\bundef\b(?=[ \t]*\(|[ \t]+[\$@%*])|->[ \t]*finish\b|\bfinish[ \t]*\(|^[ \t]*END[ \t]*\{"
+            # #12170: removed files and directories, a socket shut down, a tie or a connection released, a teardown block
+            r"|(?<![$@%&>\w:-])(?:unlink|rmdir|untie|shutdown)\b(?=[ \t]*[($@%\"'])"
+            r"|(?<![$@%&>\w])(?:File::Path::)?(?:remove_tree|rmtree)(?=[ \t]*[($@\"'])|->disconnect\b"
+            r"|(?<!sub )\b(?:finally|defer)[ \t]*\{",
             re.M,
         ),  # #2888 C3: `return undef` yields a value, only `undef $x` destroys one; C1/C3: `sub finish {` declares and `=head2 finish` documents; call or arrow form only
         # 47. encapsulation Explicitly hiding logic from the rest of the application.
@@ -818,12 +904,14 @@ DEFINITION: dict[str, Any] = {
         # non-public marker (package symbols are all reachable).
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers) Waiting to receive state from an external broadcast.
-        # BUG FIX: `on\s*\(` and `subscribe\s*\(` both end in a literal
-        # `(` (non-word), so the shared trailing \b could only fire when
-        # a word char immediately followed -- never true for the most
-        # common real call shape, `on('event', ...)`, where a quote
-        # follows the paren. Both never matched at all.
-        "listeners": re.compile(r"\bon\s*\(|\bsubscribe\s*\(|\badd_listener\b"),
+        # #12201: a subscription call, or a handler bound to a signal (`%SIG`, sigaction, AnyEvent / EV watchers).
+        # 'IGNORE', 'DEFAULT' and undef bind none; a declared `sub on` is no call.
+        "listeners": re.compile(
+            r"(?<!sub )\b(?:on|subscribe)[ \t]*\(|->once[ \t]*\(|\badd_listener\b"
+            r"|\$SIG[ \t]*\{[^}\n]{1,40}\}[ \t]*(?:\|\|)?=(?![=~>])(?![ \t]*(?:[\"'](?:IGNORE|DEFAULT)?[\"']|undef\b))"
+            r"|@SIG[ \t]*\{[^}\n]{1,80}\}[ \t]*=|\bsigaction[ \t]*\("
+            r"|\b(?:AnyEvent->(?:signal|child)|EV::(?:signal|child))\b"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs) Code that bypasses test verification.
         # #2899: `skip` anchored to Test::More's call shapes (skip(..., skip "why", n,
         # skip $why, n) so a hash key or POD item spelling the word no longer counts.

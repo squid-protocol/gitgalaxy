@@ -1,0 +1,87 @@
+{
+ "case": "estate-job-bdldut3",
+ "corpus": "estate-crucible",
+ "jcl_dir": "estate/apps/BDLD/jcl",
+ "proc_dir": "estate/apps/BDLD/proclib",
+ "jobs": {
+  "BDLDUT3": "BDLDUT3.jcl"
+ },
+ "forge_utility_jobs": [
+  "BDLDUT3"
+ ],
+ "datasets": {
+  "PROD.BDLD.XREFIN": {
+   "job": "BDLDUT3",
+   "lrecl": 40,
+   "recfm": "FB",
+   "seed": "tests/equivalence/jobs/bdld-ut3-xrefin.txt",
+   "source": "made-up records (the estate ships no data); LRECL from the job's cards"
+  }
+ },
+ "steps": [
+  {
+   "case": "est-bdld-icetool-bdldut3",
+   "job": "BDLDUT3",
+   "jcl_steps": [
+    "ICE010"
+   ]
+  },
+  {
+   "case": "est-bdld-sort-bdldut3",
+   "job": "BDLDUT3",
+   "jcl_steps": [
+    "SRT020"
+   ]
+  },
+  {
+   "case": "bdldut3-ieb",
+   "job": "BDLDUT3",
+   "jcl_steps": [
+    "SRT030",
+    "UPD040",
+    "PCH050",
+    "CMP060",
+    "ALC070",
+    "DEL080"
+   ]
+  }
+ ],
+ "final_outputs": [
+  {
+   "case": "est-bdld-icetool-bdldut3",
+   "dd": "OUT",
+   "job": "BDLDUT3",
+   "dataset": "PROD.BDLD.DUPS"
+  },
+  {
+   "case": "est-bdld-sort-bdldut3",
+   "dd": "SORTOUT",
+   "job": "BDLDUT3",
+   "dataset": "PROD.BDLD.XREFFLG"
+  },
+  {
+   "case": "bdldut3-ieb",
+   "dd": "PROD.BDLD.NOTES(BDLDNOTE)",
+   "job": "BDLDUT3",
+   "dataset": "PROD.BDLD.NOTES(BDLDNOTE)"
+  },
+  {
+   "case": "bdldut3-ieb",
+   "dd": "SYSOUT.SYSUT2.1",
+   "job": "BDLDUT3",
+   "dataset": "SYSOUT.SYSUT2.1"
+  },
+  {
+   "case": "bdldut3-ieb",
+   "dd": "PROD.BDLD.PARSED1",
+   "job": "BDLDUT3",
+   "dataset": "PROD.BDLD.PARSED1"
+  },
+  {
+   "case": "bdldut3-ieb",
+   "dd": "PROD.BDLD.PARSED2",
+   "job": "BDLDUT3",
+   "dataset": "PROD.BDLD.PARSED2"
+  }
+ ]
+}

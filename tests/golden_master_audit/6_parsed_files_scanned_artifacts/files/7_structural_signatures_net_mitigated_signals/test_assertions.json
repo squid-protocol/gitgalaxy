@@ -40,9 +40,9 @@
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": 0,
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": 12,
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": 0,
-      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": 44,
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": 46,
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": 0,
-      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": 71
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": 72
     },
     "abap/abapgit_ui_pages": {
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": 0,
@@ -62,18 +62,18 @@
     },
     "ada/alire": {
       "ada/alire/LICENSE.txt": 0,
-      "ada/alire/alire-conditional_trees.adb": 1,
+      "ada/alire/alire-conditional_trees.adb": 0,
       "ada/alire/alire-crate_configuration.adb": 0,
       "ada/alire/alire-dependencies-states.ads": 0,
       "ada/alire/alire-directories.adb": 0,
-      "ada/alire/alire-index_on_disk-loading.adb": 3,
+      "ada/alire/alire-index_on_disk-loading.adb": 2,
       "ada/alire/alire-origins.adb": 1,
       "ada/alire/alire-properties-configurations.adb": 0,
       "ada/alire/alire-publish.adb": 0,
       "ada/alire/alire-releases.adb": 2,
       "ada/alire/alire-releases.ads": 0,
       "ada/alire/alire-roots-editable.adb": 0,
-      "ada/alire/alire-roots.adb": 2,
+      "ada/alire/alire-roots.adb": 1,
       "ada/alire/alire-roots.ads": 0,
       "ada/alire/alire-solutions-diffs.adb": 0,
       "ada/alire/alire-solutions.adb": 0,
@@ -184,7 +184,7 @@
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 6,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 0,
-      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 17
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 20
     },
     "assembly": {
       "assembly/SOURCES.md": 0
@@ -531,11 +531,11 @@
       "c/cpython/Makefile.pre.in": 0,
       "c/cpython/ceval.c": 0,
       "c/cpython/compile.c": 0,
-      "c/cpython/dictobject.c": 60,
+      "c/cpython/dictobject.c": 0,
       "c/cpython/frameobject.c": 0,
       "c/cpython/gc.c": 0,
       "c/cpython/object.c": 0,
-      "c/cpython/typeobject.c": 32
+      "c/cpython/typeobject.c": 0
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
@@ -1578,7 +1578,7 @@
     "elixir/elixir_tests": {
       "elixir/elixir_tests/access_test.exs": 162,
       "elixir/elixir_tests/agent_test.exs": 33,
-      "elixir/elixir_tests/application_test.exs": 58,
+      "elixir/elixir_tests/application_test.exs": 73,
       "elixir/elixir_tests/atom_test.exs": 5
     },
     "elixir/phoenix_framework": {
@@ -2035,60 +2035,60 @@
     "groovy/spock_smoke_specs": {
       "groovy/spock_smoke_specs/AccessingOldValues.groovy": 26,
       "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": 4,
-      "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": 1,
+      "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": 2,
       "groovy/spock_smoke_specs/Blocks.groovy": 3,
       "groovy/spock_smoke_specs/BuiltInMembersOfClassSpecification.groovy": 8,
       "groovy/spock_smoke_specs/CleanupBlocks.groovy": 29,
       "groovy/spock_smoke_specs/CompileTimeErrorReporting.groovy": 15,
-      "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": 12,
+      "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": 14,
       "groovy/spock_smoke_specs/ExpectBlocks.groovy": 4,
       "groovy/spock_smoke_specs/FeatureFiltering.groovy": 6,
-      "groovy/spock_smoke_specs/FeatureMethods.groovy": 9,
-      "groovy/spock_smoke_specs/FinalFields.groovy": 17,
+      "groovy/spock_smoke_specs/FeatureMethods.groovy": 10,
+      "groovy/spock_smoke_specs/FinalFields.groovy": 18,
       "groovy/spock_smoke_specs/FixtureMethods.groovy": 12,
       "groovy/spock_smoke_specs/GroovyCallChain.groovy": 0,
-      "groovy/spock_smoke_specs/InteractionsAndExceptionConditions.groovy": 4,
-      "groovy/spock_smoke_specs/MethodAccessibility.groovy": 1,
-      "groovy/spock_smoke_specs/MethodExecutionOrder.groovy": 8,
+      "groovy/spock_smoke_specs/InteractionsAndExceptionConditions.groovy": 7,
+      "groovy/spock_smoke_specs/MethodAccessibility.groovy": 2,
+      "groovy/spock_smoke_specs/MethodExecutionOrder.groovy": 9,
       "groovy/spock_smoke_specs/MisspelledFixtureMethods.groovy": 10,
-      "groovy/spock_smoke_specs/MixingExpectAndWhenThenBlocks.groovy": 4,
-      "groovy/spock_smoke_specs/NameClashes.groovy": 41,
-      "groovy/spock_smoke_specs/RecorderScope.groovy": 11,
+      "groovy/spock_smoke_specs/MixingExpectAndWhenThenBlocks.groovy": 5,
+      "groovy/spock_smoke_specs/NameClashes.groovy": 42,
+      "groovy/spock_smoke_specs/RecorderScope.groovy": 12,
       "groovy/spock_smoke_specs/SetupBlocks.groovy": 13,
       "groovy/spock_smoke_specs/SharedFields.groovy": 6,
-      "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": 4
+      "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": 5
     },
     "groovy/spock_specs": {
-      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": 20,
-      "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": 21,
+      "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": 6,
       "groovy/spock_specs/org_spockframework_datapipes_DataPipesIteratorSpec.groovy": 12,
       "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": 59,
-      "groovy/spock_specs/org_spockframework_docs_datadriven_v1_MathSpec.groovy": 1,
-      "groovy/spock_specs/org_spockframework_docs_datadriven_v2_MathSpec.groovy": 2,
-      "groovy/spock_specs/org_spockframework_docs_datadriven_v3_MathSpec.groovy": 2,
-      "groovy/spock_specs/org_spockframework_docs_datadriven_v4_MathSpec.groovy": 2,
-      "groovy/spock_specs/org_spockframework_docs_datadriven_v5_MathSpec.groovy": 2,
-      "groovy/spock_specs/org_spockframework_docs_datadriven_v6_MathSpec.groovy": 2,
-      "groovy/spock_specs/org_spockframework_docs_datadriven_v7_MathSpec.groovy": 2,
-      "groovy/spock_specs/org_spockframework_docs_extension_ConfineMetaClassChangesDocSpec.groovy": 4,
-      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": 3,
-      "groovy/spock_specs/org_spockframework_docs_extension_FancyMockMakerDocSpec.groovy": 2,
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v1_MathSpec.groovy": 2,
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v2_MathSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v3_MathSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v4_MathSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v5_MathSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v6_MathSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v7_MathSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_docs_extension_ConfineMetaClassChangesDocSpec.groovy": 5,
+      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": 4,
+      "groovy/spock_specs/org_spockframework_docs_extension_FancyMockMakerDocSpec.groovy": 3,
       "groovy/spock_specs/org_spockframework_docs_extension_IgnoreIfDocSpec.groovy": 9,
-      "groovy/spock_specs/org_spockframework_docs_extension_InterceptorSpec.groovy": 1,
-      "groovy/spock_specs/org_spockframework_docs_extension_IssueDocSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_docs_extension_InterceptorSpec.groovy": 2,
+      "groovy/spock_specs/org_spockframework_docs_extension_IssueDocSpec.groovy": 4,
       "groovy/spock_specs/org_spockframework_docs_extension_MockMakerConfigurationDocSpec.groovy": 1,
-      "groovy/spock_specs/org_spockframework_docs_extension_ParameterInjectionSpec.groovy": 1,
-      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": 3,
-      "groovy/spock_specs/org_spockframework_docs_extension_RequiresDocSpec.groovy": 2,
-      "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": 15,
-      "groovy/spock_specs/org_spockframework_docs_extension_SeeDocSpec.groovy": 2,
-      "groovy/spock_specs/org_spockframework_docs_extension_SnapshotDocSpec.groovy": 10,
+      "groovy/spock_specs/org_spockframework_docs_extension_ParameterInjectionSpec.groovy": 2,
+      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": 4,
+      "groovy/spock_specs/org_spockframework_docs_extension_RequiresDocSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": 17,
+      "groovy/spock_specs/org_spockframework_docs_extension_SeeDocSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_docs_extension_SnapshotDocSpec.groovy": 11,
       "groovy/spock_specs/org_spockframework_docs_extension_StepwiseDocSpec.groovy": 4,
-      "groovy/spock_specs/org_spockframework_docs_extension_SubjectDocSpec.groovy": 0,
-      "groovy/spock_specs/org_spockframework_docs_extension_TagDocSpec.groovy": 2,
-      "groovy/spock_specs/org_spockframework_docs_extension_TempDirDocSpec.groovy": 1,
-      "groovy/spock_specs/org_spockframework_docs_extension_UseDocSpec.groovy": 1,
-      "groovy/spock_specs/org_spockframework_docs_interaction_BuilderExampleSpec.groovy": 3
+      "groovy/spock_specs/org_spockframework_docs_extension_SubjectDocSpec.groovy": 1,
+      "groovy/spock_specs/org_spockframework_docs_extension_TagDocSpec.groovy": 3,
+      "groovy/spock_specs/org_spockframework_docs_extension_TempDirDocSpec.groovy": 2,
+      "groovy/spock_specs/org_spockframework_docs_extension_UseDocSpec.groovy": 2,
+      "groovy/spock_specs/org_spockframework_docs_interaction_BuilderExampleSpec.groovy": 5
     },
     "groovy/spring_boot_gradle": {
       "groovy/spring_boot_gradle/LICENSE.txt": 0,
@@ -2134,8 +2134,8 @@
       "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": 0,
       "haskell/aeson_core/tests_DataFamilies_Instances.hs": 1,
       "haskell/aeson_core/tests_PropUtils.hs": 1,
-      "haskell/aeson_core/tests_Regression_Issue1198.hs": 8,
-      "haskell/aeson_core/tests_UnitTests_Hashable.hs": 6
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": 12,
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": 8
     },
     "haskell/pandoc": {
       "haskell/pandoc/AUTHORS.md": 0,
@@ -2700,7 +2700,7 @@
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 8,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 5,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 36,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 44,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 0,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 0
     },
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,
@@ -3460,7 +3459,7 @@
       "powershell/core/SSHRemoting.Basic.Tests.ps1": 41,
       "powershell/core/analyze-pr-test-failures.ps1": 0,
       "powershell/core/build.psm1": 0,
-      "powershell/core/ci.psm1": 0,
+      "powershell/core/ci.psm1": 2,
       "powershell/core/ciModule.Tests.ps1": 71,
       "powershell/core/install-powershell.ps1": 0,
       "powershell/core/nanoserver.tests.ps1": 4,
@@ -3578,7 +3577,7 @@
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": 0,
-      "python/airflow_opsgenie_tests/test_opsgenie.py": 16
+      "python/airflow_opsgenie_tests/test_opsgenie.py": 19
     },
     "python/cython": {
       "python/cython/COPYING.txt": 0,
@@ -3589,8 +3588,8 @@
       "python/cython/Nodes.py": 0
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 16,
-      "python/django_db_tests/test_utils.py": 24
+      "python/django_db_tests/test_iterator.py": 17,
+      "python/django_db_tests/test_utils.py": 25
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": 0,
@@ -3672,7 +3671,7 @@
       "python/fastapi/tests/test_depends_hashable.py": 1,
       "python/fastapi/tests/test_deprecated_openapi_prefix.py": 2,
       "python/fastapi/tests/test_deprecated_responses.py": 7,
-      "python/fastapi/tests/test_dump_json_fast_path.py": 5,
+      "python/fastapi/tests/test_dump_json_fast_path.py": 7,
       "python/fastapi/tests/test_duplicate_models_openapi.py": 2,
       "python/fastapi/tests/test_empty_router.py": 4,
       "python/fastapi/tests/test_enforce_once_required_parameter.py": 3,
@@ -3698,11 +3697,11 @@
       "python/fastapi/tests/test_invalid_sequence_param.py": 9,
       "python/fastapi/tests/test_json_type.py": 4,
       "python/fastapi/tests/test_jsonable_encoder.py": 28,
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 3,
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 4,
       "python/fastapi/tests/test_local_docs.py": 5,
       "python/fastapi/tests/test_multi_body_errors.py": 4,
       "python/fastapi/tests/test_multi_query_errors.py": 3,
-      "python/fastapi/tests/test_multipart_installation.py": 22,
+      "python/fastapi/tests/test_multipart_installation.py": 43,
       "python/fastapi/tests/test_no_schema_split.py": 2,
       "python/fastapi/tests/test_no_swagger_ui_redirect.py": 3,
       "python/fastapi/tests/test_openapi_cache_root_path.py": 4,
@@ -3797,7 +3796,7 @@
       "python/fastapi/tests/test_serialize_response_dataclass.py": 7,
       "python/fastapi/tests/test_serialize_response_model.py": 8,
       "python/fastapi/tests/test_skip_defaults.py": 5,
-      "python/fastapi/tests/test_sse.py": 26,
+      "python/fastapi/tests/test_sse.py": 28,
       "python/fastapi/tests/test_starlette_exception.py": 7,
       "python/fastapi/tests/test_starlette_urlconvertors.py": 5,
       "python/fastapi/tests/test_stream_bare_type.py": 2,
@@ -3892,7 +3891,7 @@
     },
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/LICENSE.md": 0,
-      "python/thealgorithms_machine_learning/logistic_regression.py": 0,
+      "python/thealgorithms_machine_learning/logistic_regression.py": 2,
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
@@ -4022,17 +4021,17 @@
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 239,
-      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 2,
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 243,
+      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 3,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 66,
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": 4,
+      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": 6,
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 0
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0,
-      "ruby/rails/Rakefile": 0,
+      "ruby/rails/Rakefile": 1,
       "ruby/rails/base.rb": 0,
       "ruby/rails/blob.rb": 0,
       "ruby/rails/generator.rb": 0,
@@ -4065,12 +4064,12 @@
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
       "rust/bevy/bevy_ecs_macros.rs": 0,
-      "rust/bevy/bevy_ecs_query.rs": 52,
-      "rust/bevy/bevy_ecs_table.rs": 3,
-      "rust/bevy/bevy_ecs_world.rs": 117,
-      "rust/bevy/bevy_reflect_path.rs": 4,
-      "rust/bevy/bevy_render_phase.rs": 4,
-      "rust/bevy/bevy_schedule_graph.rs": 7
+      "rust/bevy/bevy_ecs_query.rs": 18,
+      "rust/bevy/bevy_ecs_table.rs": 0,
+      "rust/bevy/bevy_ecs_world.rs": 19,
+      "rust/bevy/bevy_reflect_path.rs": 2,
+      "rust/bevy/bevy_render_phase.rs": 2,
+      "rust/bevy/bevy_schedule_graph.rs": 2
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
@@ -4093,7 +4092,7 @@
       "rust/serde/serde_core_de_impls.rs": 0,
       "rust/serde/serde_core_de_mod.rs": 0,
       "rust/serde/serde_core_macros.rs": 0,
-      "rust/serde/serde_derive_de.rs": 1,
+      "rust/serde/serde_derive_de.rs": 0,
       "rust/serde/serde_internals_ast.rs": 0,
       "rust/serde/serde_internals_attr.rs": 0,
       "rust/serde/test_annotations.rs": 62
@@ -4112,15 +4111,15 @@
       "rust/tokio/addr_of.rs": 0,
       "rust/tokio/block_on.rs": 0,
       "rust/tokio/blocking.rs": 0,
-      "rust/tokio/builder.rs": 7,
+      "rust/tokio/builder.rs": 0,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 2,
+      "rust/tokio/interval.rs": 0,
       "rust/tokio/lib.rs": 2,
-      "rust/tokio/maybe_done.rs": 4,
-      "rust/tokio/tests.rs": 88,
-      "rust/tokio/tokio_mpsc_bounded.rs": 1,
-      "rust/tokio/tokio_named_pipe.rs": 1,
+      "rust/tokio/maybe_done.rs": 2,
+      "rust/tokio/tests.rs": 29,
+      "rust/tokio/tokio_mpsc_bounded.rs": 0,
+      "rust/tokio/tokio_named_pipe.rs": 0,
       "rust/tokio/tokio_udp.rs": 0
     },
     "rust/tokio_util_rand": {
@@ -4128,10 +4127,10 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 0,
-      "rust/wasmtime/wasmtime_instance.rs": 7,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 79,
+      "rust/wasmtime/wasmtime_instance.rs": 0,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 8,
       "rust/wasmtime/wasmtime_isle_parser.rs": 0,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 15
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 1
     },
     "scala": {
       "scala/SOURCES.md": 0
@@ -4143,20 +4142,20 @@
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": 0,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_reader_parameters_VariableLengthParameters.scala": 0,
       "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_parser_decoders_BinaryNumbersSpec.scala": 80,
-      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_reader_FixedLenNestedReaderSpec.scala": 29,
+      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_reader_FixedLenNestedReaderSpec.scala": 31,
       "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": 0,
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": 0,
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_writer_WriterAst.scala": 0,
-      "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_ParametersParsingSpec.scala": 40,
-      "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_integration_Test18PathSpecialCharSpec.scala": 0
+      "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_ParametersParsingSpec.scala": 45,
+      "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_integration_Test18PathSpecialCharSpec.scala": 2
     },
     "scala/gradle_scala": {
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_compilerPlugin_groovy_src_main_scala_org_gradle_sample_Test.scala": 0,
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_customizedLayout_kotlin_src_scala_org_gradle_sample_Named.scala": 0,
-      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_force_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": 0,
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_force_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": 1,
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_mixedJavaAndScala_groovy_src_main_scala_org_gradle_sample_Person.scala": 0,
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_quickstart_kotlin_src_main_scala_org_gradle_sample_Named.scala": 0,
-      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_scala3_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": 0,
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_scala3_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": 2,
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_zincDependency_kotlin_src_main_scala_Hello.scala": 0,
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_zinc_kotlin_src_main_scala_org_gradle_sample_Person.scala": 0,
       "scala/gradle_scala/platforms_jvm_scala_src_integTest_resources_org_gradle_scala_compile_IncrementalScalaCompileIntegrationTest_recompilesSourceWhenPropertiesChange_src_main_scala_PersonImpl.scala": 0,
@@ -4915,7 +4914,7 @@
       "xml/apex/IterationRecipes_Tests.cls": 14,
       "xml/apex/IterationRecipes_Tests.cls-meta.xml": 0,
       "xml/apex/LICENSE.md": 0,
-      "xml/apex/ListSortingRecipes_Tests.cls": 16,
+      "xml/apex/ListSortingRecipes_Tests.cls": 17,
       "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": 0
     },
     "xml/jenkins": {
@@ -5041,7 +5040,7 @@
       "yaml/vscode_workflows/LICENSE.txt": 0,
       "yaml/vscode_workflows/api-proposal-version-check.yml": 0,
       "yaml/vscode_workflows/copilot-setup-steps.yml": 0,
-      "yaml/vscode_workflows/monaco-editor.yml": 0,
+      "yaml/vscode_workflows/monaco-editor.yml": 1,
       "yaml/vscode_workflows/no-engineering-system-changes.yml": 0,
       "yaml/vscode_workflows/pr-darwin-test.yml": 0,
       "yaml/vscode_workflows/pr-linux-cli-test.yml": 1,
@@ -5064,23 +5063,23 @@
       "zig/bun/napi.zig": 0
     },
     "zig/mach": {
-      "zig/mach/Core.zig": 0,
-      "zig/mach/StringTable.zig": 7,
+      "zig/mach/Core.zig": 13,
+      "zig/mach/StringTable.zig": 10,
       "zig/mach/collision.zig": 17,
-      "zig/mach/graph.zig": 10,
-      "zig/mach/main.zig": 0,
+      "zig/mach/graph.zig": 11,
+      "zig/mach/main.zig": 1,
       "zig/mach/module.zig": 3,
-      "zig/mach/testing.zig": 0,
+      "zig/mach/testing.zig": 2,
       "zig/mach/win32.zig": 0
     },
     "zig/tigerbeetle": {
-      "zig/tigerbeetle/aof.zig": 2,
+      "zig/tigerbeetle/aof.zig": 4,
       "zig/tigerbeetle/build.zig": 0,
       "zig/tigerbeetle/build_multiversion.zig": 0,
       "zig/tigerbeetle/cluster.zig": 0,
       "zig/tigerbeetle/config.zig": 0,
       "zig/tigerbeetle/constants.zig": 0,
-      "zig/tigerbeetle/copyhound.zig": 3,
+      "zig/tigerbeetle/copyhound.zig": 4,
       "zig/tigerbeetle/counting_allocator.zig": 0,
       "zig/tigerbeetle/direction.zig": 0,
       "zig/tigerbeetle/download.sh": 0,
@@ -5089,11 +5088,11 @@
     },
     "zig/zig": {
       "zig/zig/Compilation.zig": 11,
-      "zig/zig/InternPool.zig": 3,
+      "zig/zig/InternPool.zig": 4,
       "zig/zig/Sema.zig": 0,
       "zig/zig/Type.zig": 0,
       "zig/zig/Zcu.zig": 0,
-      "zig/zig/main.zig": 7
+      "zig/zig/main.zig": 19
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 0
@@ -5102,11 +5101,11 @@
       "zig/zls/DocumentScope.zig": 0,
       "zig/zls/DocumentStore.zig": 0,
       "zig/zls/Server.zig": 0,
-      "zig/zls/analysis.zig": 1,
-      "zig/zls/ast.zig": 9,
+      "zig/zls/analysis.zig": 4,
+      "zig/zls/ast.zig": 13,
       "zig/zls/config_gen.zig": 0,
       "zig/zls/langref.html.in": 0,
-      "zig/zls/print_ast.zig": 2
+      "zig/zls/print_ast.zig": 8
     }
   },
   "path": [

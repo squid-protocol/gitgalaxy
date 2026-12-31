@@ -341,6 +341,19 @@ def _rewrite_tcl_calls(text: str) -> str:
     return "".join(out)
 
 
+# #12170: command position: a line's start, or after `[`, `;` or `{`. A word elsewhere is an argument.
+_TCL_CMD = r"(?:^|(?<=[\[;{]))[ \t]*(?:::)?"
+# #12170: `puts ?-nonewline? channel string`: two words, the first a channel that is not the console.
+_TCL_PUTS_CHANNEL = (
+    r"[ \t]+(?:-nonewline[ \t]+)?(?!std(?:out|err)\b)(?:\$\{[^{}\n]{1,80}\}|\$?["
+    + ID_CONTINUE
+    + r":]{1,80}(?:\([^()\n]{0,80}\))?)"
+    r"[ \t]+(?=[^\s;\]}])"
+)
+_TCL_LOG_LEVELS = r"(?:debug|info|notice|warn|error|critical|alert|emergency)"
+# An operand of an expression operator: a variable, a number, a substitution or a group. `| sort` and `<<Event>>` are not.
+_TCL_OPERAND = r"(?=[ \t]*[$(\[0-9~])"
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Tcl 8.6 / SQLite Test Suite",
@@ -420,7 +433,10 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Tcl control flow keywords.
-        "branch": re.compile(r"\b(?:if|elseif|else|switch|while|for|foreach)\b"),
+        "branch": re.compile(
+            # #12170: and expr's `?:` choice.
+            r"\b(?:if|elseif|else|switch|while|for|foreach)\b|(?<=[\w)\]\"}][ \t])\?(?=[ \t][^\n?]{0,200}[ \t]:[ \t])"
+        ),
         # 2. args (Calls & Signatures With Arguments)
         # Safely captures the parameter list `{...}` immediately following a proc name.
         "args": re.compile(
@@ -464,24 +480,52 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         # Safe evaluation and error catching.
-        "safety": re.compile(r"\b(?:catch|try|trap|finally|info[ \t]+exists|assert)\b"),
+        "safety": re.compile(
+            r"\b(?:catch|try|trap|finally|info[ \t]+exists|assert)\b"
+            # #12170: a key's presence, as a variable's; a value validated; an installed error handler; a safe interpreter.
+            r"|\bdict[ \t]+exists\b|\bstring[ \t]+is[ \t]+\w{1,20}[ \t]+(?:-failindex[ \t]+\S{1,80}[ \t]+)?-strict\b"
+            r"|\binterp[ \t]+(?:bgerror\b|create[ \t]+-safe\b)"
+        ),
         # 7. safety_bypasses (Unsafe Constructs: eval, uplevel, upvar)
         # Unrestricted evaluation and context manipulation.
-        "safety_bypasses": re.compile(r"\b(?:eval|uplevel|upvar)\b"),
+        "safety_bypasses": re.compile(
+            r"\b(?:eval|uplevel|upvar)\b"
+            # #12170: a swallowed error: `catch {..}` as a whole statement, nobody reading its result, or an empty handler.
+            r"|(?:^|(?<=[;{]))[ \t]*catch[ \t]+\{[^{}\n]{0,200}\}[ \t]*(?=$|[;}])"
+            r"|\b(?:on[ \t]+error|trap[ \t]+(?:\{[^{}\n]{0,80}\}|\w{1,40}))[ \t]+\{[^{}\n]{0,80}\}[ \t]+\{\s{0,80}\}",
+            re.M,
+        ),
         # 8. danger (High-Risk Execution / System Calls)
         # OS command execution and process termination.
-        # #2878 contract C2: hyphen-guarded (`ports_deactivate_no-exec`); C4 `file delete -force`
-        # is a path deletion (cleanup's question, #2843).
-        "high_risk_execution": re.compile(r"(?<![-" + ID_CONTINUE + r"])(?:exec|exit)(?![-" + ID_CONTINUE + r"])"),
+        # #2878 contract C2: hyphen-guarded (`ports_deactivate_no-exec`); `file delete -force`
+        # deletes a tree (owner ruling 2026-12-29, #12170, over C4).
+        "high_risk_execution": re.compile(
+            r"(?<![-" + ID_CONTINUE + r"])(?:exec|exit)(?![-" + ID_CONTINUE + r"])"
+            # #12170: a command pipeline opened as a channel, and `subst`, which runs the commands in its text.
+            r"|\bopen[ \t]+(?:\"\||\{\||\||\[[ \t]*list[ \t]+\|)|"
+            + _TCL_CMD
+            + r"subst(?![\w:-])(?![^\n;\]]{0,60}-nocommands)"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![\w:-])file[ \t]+delete[ \t]+-force\b|(?<![\w:-])file[ \t]+attributes[ \t][^\n;\]]{1,120}?-permissions[ \t]+(?:0?o?[2-7][0-7]{3}\b|[ugoa]{0,4}[+=][rwxXt]{0,5}s)",
+            re.M,
+        ),
         # 9. io (I/O & Network Boundaries)
         # File system, sockets, and configuration. (Excludes puts which is mapped to print_hits).
         "io": re.compile(
             # #2841 contract: C2 -- `source` is import's hit, `close` is cleanup's;
             # C1 -- everyday words fire only in command position (line start or
             # after `[`), `file` only with a filesystem subcommand.
-            r"(?:^[ \t]*|\[)(?:open|read|gets|socket|fconfigure)\b"
+            # #12170: `file join`, `tail`, `dirname` and `normalize` are arithmetic on a name (owner ruling 2026-12-02, Q8).
+            # `puts` with a channel writes a file or socket (ruling 2026-12-27).
+            r"(?:^[ \t]*|\[)(?:open|read|gets|socket|fconfigure|glob|fcopy)\b"
+            r"|"
+            + _TCL_CMD
+            + r"(?:puts(?="
+            + _TCL_PUTS_CHANNEL
+            + r")|chan[ \t]+(?:pipe|read|gets|puts|copy|configure)\b"
+            r"|http::geturl\b)|(?:^|(?<=[\[;{]))[ \t]*\$?\w{0,30}db\w{0,10}[ \t]+(?:eval|onecolumn)\b"
             r"|\bvfs::"
-            r"|\bfile[ \t]+(?:exists|tail|mkdir|delete|rename|copy|size|isfile|isdirectory|dirname|join|normalize|stat|atime|mtime)\b",
+            r"|\bfile[ \t]+(?:exists|mkdir|delete|rename|copy|size|isfile|isdirectory|stat|atime|mtime)\b",
             re.M,
         ),
         # 10. api (Public / Exported Surface)
@@ -515,6 +559,12 @@ DEFINITION: dict[str, Any] = {
             r"\bset\b[ \t]+[" + ID_CONTINUE + r":][^\s;\[\](){}\"$]{0,200}(?:\([^)\n]{0,80}\))?[ \t]+(?=[^\s;\]}])"
             r"|\b(?:lappend|lset|dict[ \t]+(?:set|lappend|incr|append)|array[ \t]+set|incr|append)\b"
             r"[ \t]+[" + ID_CONTINUE + r":]+"
+            # #12170: an entry taken out of a dict or an array it leaves alive (cleanup contract C5b).
+            r"|\bdict[ \t]+unset[ \t]+["
+            + ID_CONTINUE
+            + r":]+|(?<!dict )(?<!array )\bunset[ \t]+(?:-nocomplain[ \t]+)?(?:--[ \t]+)?["
+            + ID_CONTINUE
+            + r":]{1,120}\("
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
         # Commented out structural code.
@@ -537,11 +587,17 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:do_test|do_execsql_test|do_catchsql_test|do_eqp_test|do_ioerr_test|do_faultsim_test|test\s+["
             + ID_CONTINUE
             + r"-]+|tcltest::|finish_test)\b"
+            r"|\bpackage[ \t]+require[ \t]+(?:-exact[ \t]+)?tcltest\b"  # #12170: the framework named
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         # Event loops, delays, and threads.
-        "concurrency": re.compile(r"\b(?:vwait|after|thread::|coroutine|yield)\b"),
+        "concurrency": re.compile(
+            # #12170: `after 1000` with no script only sleeps, and a mutex or condition is sync_locks'. tpool hands off work.
+            r"\b(?:vwait|after(?![ \t]+[$\w:{}]{1,60}[ \t]*(?:$|[;\]}]))|thread::(?!(?:mutex|rwmutex|cond)\b)|coroutine|yield)\b"
+            r"|\btpool::(?:post|wait)\b",
+            re.M,
+        ),
         # 16. ui_framework (UI / View Components)
         # Tkinter/Tk graphical elements.
         "ui_framework": re.compile(r"\b(?:button|pack|grid|place|canvas|frame|label|ttk::)\b"),
@@ -568,10 +624,20 @@ DEFINITION: dict[str, Any] = {
         "comprehensions": re.compile(r"\blmap\b"),
         # 22. scientific (Numerical / Compute Libraries)
         # Explicit math invocations via expr.
-        "scientific": re.compile(r"\b(?:expr|math::)\b|\b(?:sin|cos|tan|sqrt|exp|log|pow)\b"),
+        # #12170: judged by function (ruling 2026-12-28): the elementary functions, not `expr` itself, whose use is mostly plain
+        # arithmetic, nor abs, floor, round, min and max.
+        "scientific": re.compile(
+            r"(?<![\w$:])(?:sin|cos|tan|asin|acos|atan2?|sinh|cosh|tanh|sqrt|isqrt|exp|log|log10|pow|hypot|fmod|rand|srand)[ \t]*\("
+            r"|\bmathfunc::(?:sin|cos|tan|asin|acos|atan2?|sinh|cosh|tanh|sqrt|isqrt|exp|log|log10|pow|hypot|fmod|rand|srand)\b"
+            r"|\bmath::\w"
+        ),
         # reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # High Cognitive Load: Intercepting variables, tracking execution, and runtime aliasing.
-        "reflection_metaprogramming": re.compile(r"\b(?:trace[ \t]+add|rename|interp[ \t]+create|interp[ \t]+alias)\b"),
+        "reflection_metaprogramming": re.compile(
+            r"\b(?:trace[ \t]+add|rename|interp[ \t]+create|interp[ \t]+alias)\b"
+            # #12170: introspection of procedures, frames and objects; a class changed after its definition.
+            r"|\binfo[ \t]+(?:procs|commands|body|args|default|level|frame|vars|locals|globals|class|object)\b|\boo::(?:objdefine|define)\b"
+        ),
         # 24. import (Dependency Inclusions)
         # Package and module loading.
         "import": re.compile(r"^[ \t]*(?:package[ \t]+require|source|load)\b", re.M),
@@ -611,26 +677,56 @@ DEFINITION: dict[str, Any] = {
         "ssr_boundaries": None,
         # 32. events (Event Emitters / Pub-Sub)
         # Tcl event bindings and file event handlers.
-        "events": re.compile(r"\b(?:bind|fileevent|vwait|trace[ \t]+add)\b"),
+        "events": re.compile(
+            # #12170: Tk and tcllib events generated, a NATS client, `chan event` (fileevent's new name).
+            r"\b(?:fileevent|vwait)\b|\bevent[ \t]+generate\b|\buevent::generate\b|\bchan[ \t]+event\b"
+            r"|\bnats::connection[ \t]+new\b"
+        ),
         "macros": None,
         "pointers": None,
         "memory_alloc": None,
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(r"\b(?:log::log|logger::|syslog)\b"),
+        "telemetry": re.compile(
+            # #12170: only a call that records (ruling 2026-12-27, #12194), so `logger::init` is none; tcllib's logger writes
+            # through the service's own namespace (`${log}::info`).
+            r"\blog::(?:log|logMsg|logError|logArray|logHex|logsubst)\b|\blogger::"
+            + _TCL_LOG_LEVELS
+            + r"\b|\bsyslog\b|\$\{\w{1,60}\}::"
+            + _TCL_LOG_LEVELS
+            + r"\b"
+        ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\bputs\b"),
+        "debug_prints": re.compile(r"\bputs\b(?!" + _TCL_PUTS_CHANNEL + r")|\bparray\b"),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\bexpr[ \t]+(?:int|double|wide)\("),
+        "explicit_casts": re.compile(
+            r"\bexpr[ \t]+(?:int|double|wide)\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w:-])encoding[ \t]+convert(?:to|from)\b|(?<![\w:-])binary[ \t]+(?:scan[ \t]+\S{1,80}|format)[ \t]+[\"{]?[caA](?:u?\*)"
+        ),
         # 41. panics_and_aborts (Error Exits: error/exit)
-        "panics_and_aborts": re.compile(r"\b(?:error|exit)\b"),
+        "panics_and_aborts": re.compile(
+            # #12170: in command position, so `on error {..}` and `[list error ..]` are none; `throw`, `return -code error` and
+            # the rethrow `return -options $opts`.
+            _TCL_CMD + r"(?:error|exit|throw)(?![\w:-])|\breturn[ \t]+(?:-code[ \t]+(?:error|1)\b|-options\b)",
+            re.M,
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\bafter[ \t]+[0-9]+\b"),
+        "thread_sleeps": re.compile(
+            # #12170: a delay held in a variable, and a condition wait with its time limit.
+            r"\bafter[ \t]+(?:[0-9]+\b|\$\{?[\w:]+)|\bthread::cond[ \t]+wait[ \t]+\S{1,80}[ \t]+\S{1,80}[ \t]+[$\[0-9]"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\^|~|<<|>>"),
+        "bitwise_ops": re.compile(
+            # #12170: an operator has an operand after it, so a pipeline (`| sort`), `<<Event>>` and most patterns are none.
+            r"(?:(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\^|~|<<|>>)" + _TCL_OPERAND
+        ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(?:thread::mutex|thread::rwmutex|thread::cond)\b"),
+        "sync_locks": re.compile(
+            # #12170: creating a lock is no site (ruling 2026-12-26).
+            r"\bthread::(?:mutex|rwmutex|cond)\b(?![ \t]+(?:create|destroy)\b)"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # A write trace (the pre-9.0 idiom for freezing) and Tcl 9.0's `const name value`. The trace's operation list
         # counts when it holds `write`, bare, braced, quoted or built with `[list ..]`; `trace variable .. w` is the old
@@ -649,7 +745,14 @@ DEFINITION: dict[str, Any] = {
         ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?:close|unset)\b|\bfile[ \t]+delete\b|rename[ \t]+[" + ID_CONTINUE + r':]+[ \t]+""'
+            # #12170: `dict unset` and `unset a(k)` take an entry out of a live container: state_mutation's (contract C5b).
+            r"\bclose\b|(?<!dict )\bunset\b(?![ \t]+(?:-nocomplain[ \t]+)?(?:--[ \t]+)?["
+            + ID_CONTINUE
+            + r":]{1,120}\()"
+            r"|\bfile[ \t]+delete\b|rename[ \t]+[" + ID_CONTINUE + r':]+[ \t]+""'
+            # A token, an object, an interpreter, a namespace or a lock given up; the opener of a teardown region.
+            r"|\bhttp::cleanup\b|\$\{?[\w:]{1,80}\}?[ \t]+destroy\b|\binterp[ \t]+delete\b|\bnamespace[ \t]+delete\b"
+            r"|\bthread::(?:mutex|rwmutex|cond)[ \t]+destroy\b|\bfinally[ \t]*\{"
         ),  # #2888/#2843: file delete destroys external state
         # 47. encapsulation (Private Scope: private/static/_name)
         # Internal namespaces and private `_` prefixed procs.
@@ -659,7 +762,13 @@ DEFINITION: dict[str, Any] = {
         # reachable via qualified paths.
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(?:bind|fileevent)\b"),
+        # #12201: a binding with a script, a trace, a window-manager protocol, a signal trap, a server socket's accept
+        # handler. `fileevent` / `chan event` wait for readiness: `events` (ruling 2026-12-26).
+        "listeners": re.compile(
+            r"\bbind[ \t]+(?:tag[ \t]+)?[^\s\]]{1,80}[ \t]+(?:<[^>\n]{1,80}>|[^\s\]}]{1,80})[ \t]+(?!\{\}|\"\")(?=[^\s\]}])"
+            r"|\btrace[ \t]+(?:add|variable)\b|\bwm[ \t]+protocol[ \t]+\S{1,80}[ \t]+WM_\w{1,40}[ \t]+(?!\{\}|\"\")(?=[^\s\]}])"
+            r"|\bsignal[ \t]+(?:-restart[ \t]+)?trap\b|\bsocket[ \t]+-server\b"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # Using TclTest constraints to silently skip tests on certain OS environments.
         "test_skip": re.compile(

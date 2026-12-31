@@ -86,6 +86,8 @@ Per-language readings that differ from the shared sentence:
 |---|---|---|
 | C#, PHP | `??` and `??=` stay under `branch` (value-selection operators; the short_circuit contract does not name them) | open question (owner) |
 | Ruby | `\|\|=` and `&&=` count under `short_circuit`; `rescue` / `ensure` are handlers, not branches (corollary 1) | aligned |
+| Ruby | `bitwise_ops` (#12200): `&` / `\|` with an array literal on either side is a set operation, not a mask; `1 << n` is a shift wherever it stands. Not separable without types: `x << 3` as a statement (an append in rails' tests, a shift elsewhere) | aligned |
+| Java | `time_date_logic` (#12205): a name only java.time has (`plusDays`, `isBefore`, `atZone`) counts on any receiver; `plus`, `minus`, `until`, `format`, `parse`, `toMillis` and the like only on a value the file declares, or a call it can see returns, as a time type. fineract's `Money.plus` is not a site | aligned |
 | Kotlin, Swift | conjunction and disjunction nodes count under `short_circuit` | aligned |
 | Scala | a `case` clause under a `catch` is a handler, not a decision (corollary 1) | aligned |
 | C++ | `std::cout <<` / `std::cerr <<` / `clog <<` chains count as one `debug_prints` (and no `bitwise_ops`); `cin >>` as one `io`; a `<<` chain holding a string literal is a stream insertion, never `bitwise_ops`; `(Type)&x` (tree-sitter reads it as a binary `&`) is a cast, not `bitwise_ops`; member `.` / `->` calls, qualified socket verbs and `std::bind` are not `io` (#9335); an attribute on a local declaration (`[[maybe_unused]] auto x = ...;`) is a `decorators` hit, the contract's declaration the attribute precedes, while a standalone `[[fallthrough]];` statement is not (#9335); `catch` is a handler, not a branch (corollary 1); no `closures` oracle | aligned |
@@ -681,6 +683,65 @@ Still open in the rules:
 
 Reader limit: after a `{% if %}` macro the Crystal grammar can lose a method's `end` and read the next methods as
 its body. A method that holds another method or type is left unmatched.
+
+## `state_mutation`: F# and OCaml; `encapsulation`: F# (#11125)
+
+Numbers are functions on language-crucible v1.9.0.
+
+| Cell | Read as | Precision / recall |
+|---|---|---|
+| fsharp `state_mutation` | a `<-` store, a `:=` write, `incr` / `decr`, a .NET static write (`Array.Reverse`, `Buffer.BlockCopy`, `Interlocked.*`), or a collection method (`Add`, `Remove`, ...) whose result is thrown away | 1.0 / 1.0 |
+| fsharp `encapsulation` | a `private` or `internal` function or member | 1.0 / 1.0 |
+| ocaml `state_mutation` | a `<-` store, a `:=` write, `incr` / `decr`, or a standard library function that changes its argument | 1.0 / 1.0 |
+
+The first run had fsharp recall 0.62: the rule saw a write only at the start of a line. It now reads `<-` and `:=`
+wherever they stand.
+
+The F# reading once missed the static writes, so the two crucible functions that reverse a local array in place
+(`Array.Reverse arr`) read as false hits. Both are real writes; the reading now counts them.
+
+The fsharp rule reads a mutator method (`items.Add(x)`) only where the call stands as a statement, alone or piped to
+`ignore`. A mutator whose result is used (`let ok = d.TryAdd(k, v)`) is missed by both the rule and the reading.
+
+The ocaml rule and reading name the in-place functions of `Array`, `Bytes`, `Hashtbl`, `Buffer`, `Queue`, `Stack` and
+`Atomic`, and the `Labels` / `MoreLabels` twins of the first three. Still open in both: an opened or aliased module
+(`open Queue`, `module H = Hashtbl`), a functor's table (`Tbl.add`), and `Dynarray`, `Bigarray` and `Weak`.
+
+Ada and Fortran `private` are not measurable: the marker stands in a package or module section, outside the functions.
+On the crucible 1 of 952 Ada functions and none of 222 Fortran functions holds one.
+
+## `state_mutation`: Lua table fields and R re-bindings (#11125)
+
+Both cells were below the bar because one line cannot decide them (contract corollary 1), so each got a scope filter.
+
+| Cell | Before (precision / recall) | After |
+|---|---|---|
+| Lua `state_mutation` | 0.797 / 0.987 | 0.925 / 0.987 |
+| R `state_mutation` | 0.969 / 0.796 | 0.975 / 1.0 |
+
+- **Lua (`table_field`):** a `name =` directly inside `{ }` is a constructor field. A write inside a `function`, `if`, `do` or
+  `repeat` block opened within the braces is still a statement.
+- **R (`r_first_binding`):** a plain `x <- v`, `x = v` or `v -> x` counts when its function already bound `x` (a parameter, loop
+  variable or earlier assignment), not for a first binding, a top-level one, a named argument, or the other branch of one
+  `if`/`else`. A braceless `function` or branch body is read to the end of its line, which is approximate.
+- **Still missed in Lua:** a write after a call result (`getmetatable(x).f = v`) or after a `::label::`.
+
+## `state_mutation`: MATLAB and embedded_python; `encapsulation`: embedded_python (#11125)
+
+- **MATLAB** declares nothing, so every `assignment` node is a write (state_mutation contract, corollary 1), plus a
+  `set` / `setappdata` / `remove` call. A `name=value` argument and a `for` header are not assignments to the grammar.
+  `out = x` on an output variable that appears nowhere else is the return value (#2654); a multi-output statement is
+  never read that way, as in the detector's filter. The cell showed one rule gap, multi-output writes
+  (`[m, i] = max(x)`), now read (recall 0.976 -> 1.0).
+- **embedded_python** is Python's `ast` reading plus the hardware writes the rule names (`pin.value(1)`, `.on()`,
+  `.off()`, `.high()`, `.low()`, `.toggle()`). Only the two families with sites in the crucible firmware are read
+  (no `immutability_locks` or `pointers` site there). It shares `.py` with python, so only files the scan detected as
+  the dialect are scored.
+- **Not read by the rule, left open:** an augmented assignment after `with x:` / `try:` on one line, and `popleft` /
+  `sort` calls (both shared with python's rule); a second MATLAB statement on a line (a count, not a presence miss in
+  the corpus); `m.remove(k)` written as a method call.
+- **No cell possible:** MATLAB `immutability_locks`, `encapsulation` and `pointers` markers sit on `classdef` /
+  `properties` / `methods` blocks, outside any function.
 
 ## Open owner questions
 

@@ -417,6 +417,70 @@ def read_by_ground_truth(path: str, root: Path = REPO_ROOT) -> bool:
         return True
 
 
+# Pull requests about a language no mainframe estate is written in (a TypeScript rule, a Rust graph shape). They ran the
+# three mainframe gates (ground truth, CICS crucible, committed ports: ~62 runner-minutes) on 102 of 1,515 merges from
+# 2026-12-08 to 12-29. Of the 112 failed runs of those gates on pull requests in December, one was on such a pull request,
+# and that failure was main's own (#10612). Main's scheduled and dispatched runs still check everything.
+LANGUAGE_RULES = "gitgalaxy/standards/language_standards/languages/"
+# Every other rule file is another language's. A new file must be placed: the gates' `paths:` lists and this one are
+# compared by test_engine_reach_workflows.py. Data and script formats that sit inside mainframe estates count as mainframe.
+MAINFRAME_LANGUAGES = frozenset(
+    {
+        "__init__",
+        "assembly",
+        "batch",
+        "bms",
+        "clist",
+        "cobol",
+        "csd",
+        "db2_sql",
+        "easytrieve",
+        "hlasm",
+        "jcl",
+        "json",
+        "markdown",
+        "plaintext",
+        "pli",
+        "postgresql",
+        "rexx",
+        "shell",
+        "sqlite",
+        "xml",
+        "yaml",
+    }
+)
+# What travels with such a change and no test in tests/cobol_mainframe/ names (test_ground_truth_plan.py checks that).
+LANGUAGE_RECORDS = (
+    "docs/*_rule_contract.md",
+    "docs/domain_sensor_contracts.md",
+    "docs/keyword_depth/*",
+    "docs/self_scan/graph_comparison_ledger.json",
+    "tests/call_graph_*baseline.json",
+    "tests/doom_rosetta/*",
+    "tests/family_validity_baseline.json",
+    "tests/golden_doom_rosetta/*",
+    "tests/graph_shapes/*",
+    "tests/import_graph_accuracy_baseline.json",
+    "tests/span_anchor_baseline.json",
+    "tests/tools/family_oracle_specs_*.py",
+    "tests/tools/family_oracle_ts.py",
+    "tests/tools/tree_sitter_accuracy_audit.py",
+    "tests/tree_sitter_accuracy_baseline_*.json",
+    "tests/tri_comparison_baseline_*.json",
+)
+
+
+def other_language_rule(path: str) -> bool:
+    """A rule file of a language no mainframe estate is written in."""
+    name = path.removeprefix(LANGUAGE_RULES)
+    return name != path and name.endswith(".py") and "/" not in name and name[:-3] not in MAINFRAME_LANGUAGES
+
+
+def other_language_change(path: str) -> bool:
+    """That rule file, or a record that travels with it. Only for a pull request that has nothing else."""
+    return other_language_rule(path) or any(fnmatch.fnmatchcase(path, p) for p in LANGUAGE_RECORDS)
+
+
 # The Db2 area (#6278): what can move a Db2 equivalence proof. The det translator + runtime (det/, cobolrt), the forges
 # beside them, the Db2 harness / oracle / image files, the det tools that run the proofs, and a Db2 case's own directory.
 DB2_AREA = (

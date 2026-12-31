@@ -9,6 +9,7 @@ The method, the results so far and the reading rules are in docs/agents/keyword-
     python tests/tools/keyword_depth.py score holdout.json --base origin/main # the same cases on the old rules too
     python tests/tools/keyword_depth.py real listeners --base origin/main     # lines gained and lost in real code
     python tests/tools/keyword_depth.py add first.json --set first            # append to the committed cases
+    python tests/tools/keyword_depth.py unmark                                # after a rule change: drop stale xfail marks in batch/
     python tests/tools/keyword_depth.py ledger status                         # which cells are at which level (also init, render, audit)
     python tests/tools/keyword_depth.py ledger cells --level V4 --wave 1   # list the cells at a level (also --family, --lang, --at-least)
 
@@ -39,7 +40,8 @@ MAX_FILE_CHARS = 300_000
 EXTENSIONS = {
     "python": "py", "javascript": "js", "typescript": "ts", "java": "java", "kotlin": "kt", "go": "go", "rust": "rs",
     "csharp": "cs", "cpp": "cpp", "c": "c", "ruby": "rb", "php": "php", "swift": "swift", "dart": "dart",
-    "scala": "scala", "groovy": "groovy", "objective-c": "m",
+    "scala": "scala", "groovy": "groovy", "objective-c": "m", "shell": "sh", "powershell": "ps1", "lua": "lua",
+    "perl": "pl", "tcl": "tcl", "elixir": "ex", "erlang": "erl", "fsharp": "fs", "haskell": "hs", "ocaml": "ml",
 }  # fmt: skip
 
 BRIEF = """You are writing a blind test set for a tool that counts constructs in source code. You have not seen the tool and must not look for it.
@@ -80,11 +82,17 @@ def load_cases(paths: list[str]) -> list[dict[str, Any]]:
     return items
 
 
+def _wrap(lang: str) -> tuple[str, str, str]:
+    """The snippet wrapper of a language: the case tests' own, then the batch tests', else a C function."""
+    from tests.extraction.test_keyword_depth_batch import BRACES, WRAP
+
+    return WRAP.get(lang, BRACES)
+
+
 def count_hits(case: dict[str, Any]) -> int:
-    from tests.extraction.test_keyword_depth import WRAP
     from tests.tools.family_planted_runner import run_snippet
 
-    head, tail, indent = WRAP.get(case["lang"], ("void f(void) {\n", "\n}\n", "  "))
+    head, tail, indent = _wrap(case["lang"])
     body = "\n".join(indent + line for line in case["code"].strip("\n").split("\n"))
     return run_snippet(case["lang"], case["category"], head + body + tail)
 
@@ -125,15 +133,13 @@ def _in_tree(tree: str, code: str, stdin: str = "") -> Any:
 
 def base_hits(ref: str, cases: list[dict[str, Any]]) -> list[int]:
     """The same cases on the rules of `ref`, wrapped exactly as this checkout wraps them."""
-    from tests.extraction.test_keyword_depth import WRAP
-
     code = (
         "import json,sys\nfrom tests.tools.family_planted_runner import run_snippet\n"
         "print(json.dumps([run_snippet(*c) for c in json.load(sys.stdin)]))"
     )
     payload = []
     for case in cases:
-        head, tail, indent = WRAP.get(case["lang"], ("void f(void) {\n", "\n}\n", "  "))
+        head, tail, indent = _wrap(case["lang"])
         body = "\n".join(indent + line for line in case["code"].strip("\n").split("\n"))
         payload.append([case["lang"], case["category"], head + body + tail])
     with tempfile.TemporaryDirectory() as tree:
@@ -236,6 +242,25 @@ def cmd_add(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_unmark(_args: argparse.Namespace) -> int:
+    """Drop the `xfail` of each batch case the rules now meet. It never adds a mark, so it cannot hide a regression."""
+    from tests.extraction.test_keyword_depth_batch import holds
+    from tests.tools import keyword_depth_ledger as ledger
+
+    dropped = 0
+    for path in sorted(ledger.BATCH.glob("*.json")):
+        cases = json.loads(path.read_text(encoding="utf-8"))
+        met = [case for case in cases if case.get("xfail") and holds(case)]
+        for case in met:
+            del case["xfail"]
+        if met:
+            rows = ",\n".join(json.dumps(case, ensure_ascii=False) for case in cases)
+            path.write_text(f"[\n{rows}\n]\n", encoding="utf-8")
+        dropped += len(met)
+    print(f"{dropped} stale xfail mark(s) dropped" + ("; now run `ledger render`" if dropped else ""))
+    return 0
+
+
 def cmd_ledger(args: argparse.Namespace) -> int:
     from tests.tools import keyword_depth_ledger as ledger
 
@@ -256,6 +281,9 @@ def cmd_ledger(args: argparse.Namespace) -> int:
     if args.action == "cells":
         level = None if args.level is None else int(args.level.lstrip("Vv"))
         print(ledger.cells_text(ledger.all_cells(), level, args.family, args.lang, args.wave, args.at_least))
+        return 0
+    if args.action == "predictions":
+        print(ledger.predictions_text(ledger.load_predictions(), args.family, args.lang))
         return 0
     print(ledger.status_text(ledger.all_cells()))
     return 0
@@ -284,12 +312,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("files", nargs="+")
     p.add_argument("--set", choices=("first", "holdout"), required=True)
     p.set_defaults(run=cmd_add)
+    p = sub.add_parser("unmark", help="drop the xfail marks of batch cases the rules now meet (never adds one)")
+    p.set_defaults(run=cmd_unmark)
     p = sub.add_parser("ledger", help="the cell ledger: per family x language level, rounds and rendered pages")
-    p.add_argument("action", choices=("init", "status", "cells", "render", "audit"))
+    p.add_argument("action", choices=("init", "status", "cells", "predictions", "render", "audit"))
     p.add_argument("--level", help="cells: only this reached level, e.g. V4")
     p.add_argument("--at-least", action="store_true", help="cells: with --level, that level or higher")
-    p.add_argument("--family", help="cells: only this family")
-    p.add_argument("--lang", help="cells: only this language")
+    p.add_argument("--family", help="cells, predictions: only this family")
+    p.add_argument("--lang", help="cells, predictions: only this language")
     p.add_argument("--wave", type=int, choices=(1, 2, 3), help="cells: only this wave")
     p.set_defaults(run=cmd_ledger)
     args = parser.parse_args(argv)

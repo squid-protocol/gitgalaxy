@@ -140,8 +140,15 @@ def test_union_case_declarations_are_not_branches():
 
 def test_state_mutation_is_assignment_only():
     src = "counter <- counter + 1\nr := 2\nlet x = a <- b\nlet f = fun a -> a\nlet ok = x <> y\n"
-    assert _hits("state_mutation", src)[:2] == ["counter <-", "r :="]
+    assert _hits("state_mutation", src) == ["<-", ":=", "<-"]
     assert not _hits("state_mutation", "let f = fun a -> a\nlet ok = x <> y\n")
+
+
+def test_state_mutation_reads_a_write_that_does_not_start_its_line():
+    # #11125: a store after `->`, `then` or `;`, and through a space-separated indexer
+    src = "| Some v -> headers.CacheControl <- v\nif ok then total <- total + 1; ctx.Items.Item Key <- v\ncell.[0]<-1\n"
+    assert len(_hits("state_mutation", src)) == 4
+    assert not _hits("state_mutation", "let a <<- b\nx <-- y\nlet op = f <--> g\n")
 
 
 # --- ReDoS --------------------------------------------------------------------

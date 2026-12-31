@@ -4,6 +4,11 @@ description: "Guidelines and traps to avoid when updating golden masters"
 ---
 # Golden Master Generation Guidelines
 
+**A PR that moves output does not have to bless (#9119).** Label it `golden:owed` and commit no snapshots. Its golden checks
+stay red and ci-gate waits. Once it has `shepherd:merge` and every other check is green, `golden-group.yml` combines it with
+other owed PRs, blesses once on GitHub's runners and merges them together. `golden:needs-fix` means the bless disagreed with
+what the members showed: read the comment, fix the PR it names. A PR that edits a workflow cannot join: bless it as below.
+
 **CRITICAL INSTRUCTION: Bless only via `tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes`** (both legs, CI-matched venvs). Never run `update_golden_master.py` from a personal venv (py3.12 vs the CI pin gave ~2.9k phantom diffs, #4258).
 
 ### 1. Untracked File Poisoning
@@ -75,6 +80,8 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * That same venv can carry an old `tree-sitter-language-pack` (1.15.8 where CI had 1.29.0), and a DOOM-rosetta bless from
   it adds false `callgraph_precision` / `unscored` summary diffs: bless that one from a scratch venv built from
   `ci/requirements` (#12320).
+* A Kotlin extraction change (code shared with Scala included) also moves DOOM-rosetta, where `kocoa-doom` is Kotlin,
+  and `crucible_check.py` does not cover it: run `doom_rosetta_check.py --only kocoa-doom` from such a venv (#12500).
 * `git commit` / `fetch` can take minutes and print `task gc failed` (a stale `HEAD.lock` under the primary's
   `.git/worktrees` breaks auto-gc); the command still succeeds. Never remove another session's lock (#10457).
 * `git diff` shows the golden JSON parts as binary: use `git diff --text` to attribute a bless (#11275).
@@ -83,3 +90,22 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * A one-unit change of the repo z-score moves every row hash in the golden `graph_sqlite` snapshot (#11798).
 * `pr_gates` installs every checkout into one shared mypy venv (`~/.cache/gitgalaxy/mypy-*`): concurrent runs can break
   each other's install. Check `.editable-root` and rerun before suspecting your branch (#11804).
+* After a long gate run, fetch the PR branch again before pushing: another session may have pushed the same fix (#12052).
+* `pr_gates --fast` can crash in the shared `~/.cache/gitgalaxy/mypy-*` venv (`pip install -e` TypeError on a
+  distribution with no version): use a private venv with CI's ruff and mypy pins, first on PATH (#12098).
+* The keyword-rosetta path above did not exist on the owner's box on 2026-12-27; the checkout was at
+  `/home/joe/nyx_projects/keyword-rosetta` (#12269, #12451). Check which exists before setting `KEYWORD_ROSETTA_PATH`.
+* `pr_gates --ratchets` runs `port-surface` in the fixed `/tmp/gitgalaxy-port-surface`, which can fail with
+  `FileExistsError`: recheck with `port_surface.py equivalence --check --work <private dir>` (#12310).
+* `sync-pins.sh` and `crucible_check.py` do not show which call edges moved: scan the corpus folder with a `git archive`
+  of the base engine too and diff `fcall_data` (#12371).
+* `doom_rosetta_check.py` runs longer than 10 minutes: start it with `bg-job.sh` (#12456).
+* `engine_ship_check.py --bless` refuses uncommitted engine files. Run the pinned `ruff format` before it: a format-only
+  engine commit afterwards drops the pass and costs a second run (#12604).
+* It waits silently on the golden lock (empty log, no CPU): `lslocks | grep golden` shows who holds it (#12633).
+* Its `--bless` reports PASS even when a DOOM summary gets worse (`expected_fails_met` false, more engine-only edges): read
+  the summaries in the blessed `tests/golden_doom_rosetta/` files (#12613).
+* `rebless_batch.py` can wait on the golden lock for over an hour, and a source PR can merge meanwhile: recheck every
+  batched PR's state after it returns (#12577).
+* For a base-engine scan from your worktree use `env -C <base> python -m ...`: `python -m` puts the current directory
+  ahead of `PYTHONPATH` (#12634).

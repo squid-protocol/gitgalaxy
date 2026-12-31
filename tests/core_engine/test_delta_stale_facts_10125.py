@@ -133,9 +133,9 @@ def scans(tmp_path_factory):
 
 
 def test_stale_paths_are_the_files_of_a_language_saved_at_an_older_version(scans, tmp_path):
-    everything = {p for p in _FILES if p.endswith((".py", ".js", ".go"))}
+    everything = {p for p in _FILES if p.endswith((".py", ".js", ".go", ".c"))}
     assert _stale(scans["current"]) == []
-    assert set(_stale(scans["old"])) == everything, "C and go.mod carry no versioned fact"
+    assert set(_stale(scans["old"])) == everything, "go.mod carries no versioned fact"
 
     db = tmp_path / "partial.db"
     shutil.copy(scans["current"], db)

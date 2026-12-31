@@ -310,9 +310,8 @@ _RUST_TEST_FAMILY = (
     "def_test",
     "test",
     (
-        "a site that engages a testing framework: a test, bench, fixture or mock attribute, a std assertion macro (not"
-        " debug_assert, the runtime guard), a framework macro or call the file imports or names by its crate"
-        " (matchers add none)"
+        "a site that engages a testing framework: a test, bench, fixture or mock attribute, a framework macro or call"
+        " the file imports or names by its crate (matchers add none; std's assert macros are safety's, 2026-12-28)"
     ),
     "test",
 )
@@ -331,7 +330,11 @@ _RUST_TEST_ATTRIBUTES = frozenset(
         "automock",
     ]
 )
-_RUST_STD_ASSERTS = frozenset({"assert", "assert_eq", "assert_ne"})
+# owner ruling 2026-12-28 (#12170, overturning #11123): std's runtime assertion macros, `debug_assert*!` with them, are
+# `safety`'s sites (C1), not `test`'s
+_RUST_STD_ASSERTS = frozenset(
+    {"assert", "assert_eq", "assert_ne", "debug_assert", "debug_assert_eq", "debug_assert_ne"}
+)
 _RUST_TEST_CRATES = frozenset(
     [
         "tokio_test",
@@ -506,7 +509,8 @@ def _generic_site(node) -> str | None:
 # #11123: the `safety` contract (docs/safety_rule_contract.md): a site that handles or forestalls a runtime failure at the
 # value level. Read from the contract and its recorded rulings, not from the language rules. A plain test (`x == null`,
 # `typeof`) is no site; Go's error check is. Java leaves out `finally` and try-with-resources (cleanup's, #9783), and raising
-# is not handling (C2). Rust `assert!` and Kotlin `assert(` are the `test` signal's (C3, one owner). The C++ guard types and the C# `required` / `nameof` stay: #2870 closed leaving them in place.
+# is not handling (C2). Rust `assert!` (and `assert_eq!`, `assert_ne!`, `debug_assert*!`) and Kotlin `assert(` are sites:
+# owner ruling 2026-12-28 (#12170) gives the built-in runtime assertion to safety in every language, overturning #11123. The C++ guard types and the C# `required` / `nameof` stay: #2870 closed leaving them in place.
 _SAFETY_FAMILY = (
     "def_safety",
     "safety",
@@ -546,7 +550,7 @@ _TS_SAFETY_CALL = re.compile(
     r"|(?:\.|\?\.)catch$"
 )
 _KOTLIN_SAFETY_CALL = frozenset(
-    {"require", "requireNotNull", "check", "checkNotNull", "runCatching", "onSuccess", "onFailure"}
+    {"require", "requireNotNull", "check", "checkNotNull", "assert", "runCatching", "onSuccess", "onFailure"}
 )
 _RUST_FALLBACKS = ("unwrap_or", "unwrap_or_else", "unwrap_or_default", "ok_or", "ok_or_else", "map_or", "map_or_else")
 _RUST_FALLBACK_IN_MACRO = re.compile(r"\.\s*(" + "|".join(_RUST_FALLBACKS) + r")\b")
@@ -1374,8 +1378,12 @@ def _safety_sites(lang: str, node) -> list[str]:
             name = _callee(node).split("::<")[0].replace("::", ".").rsplit(".", 1)[-1]
             return [name] if name in _RUST_FALLBACKS or name in ("catch_unwind", "set_hook") else []
         if t == "macro_invocation":
+            path = _text(node.child_by_field_name("macro")).split("::")
             body = next((c for c in node.children if c.type == "token_tree"), None)
-            return _RUST_FALLBACK_IN_MACRO.findall(_text(body)) if body is not None else []
+            inner = _RUST_FALLBACK_IN_MACRO.findall(_text(body)) if body is not None else []
+            if path[-1] in _RUST_STD_ASSERTS and (len(path) == 1 or path[0] in ("std", "core")):
+                return [f"{path[-1]}!", *inner]
+            return inner
     elif lang == "go":
         if t == "binary_expression" and _text(node.child_by_field_name("operator")) in ("==", "!="):
             sides = [node.child_by_field_name("left"), node.child_by_field_name("right")]
@@ -1745,6 +1753,16 @@ SPECS: dict[str, Spec] = {
                 "Date",
                 "Calendar.",
                 "SimpleDateFormat",
+                "DateFormat.",
+                "GregorianCalendar",
+                "Timestamp",
+                "ZoneId.",
+                "ZoneOffset.",
+                "TimeZone.",
+                "OffsetTime.",
+                "YearMonth.",
+                "MonthDay.",
+                "Year.",
             ),
             "io": (
                 "Files.",
@@ -2348,6 +2366,87 @@ def _go_test_call(node, packages: dict[str, str], values: set[str]) -> str | Non
     return f"{name}." if name in packages else None
 
 
+# #12205: time_date_logic on a VALUE. The static callees are in the spec's `time` list; these are calls whose meaning is the receiver's.
+_JAVA_TIME_TYPES = frozenset(
+    """Instant Duration LocalDate LocalDateTime LocalTime ZonedDateTime OffsetDateTime OffsetTime YearMonth MonthDay Year Period Clock
+    ChronoUnit TimeUnit DateTimeFormatter SimpleDateFormat DateFormat Date Calendar GregorianCalendar Timestamp""".split()
+)
+_JAVA_TIME_ONLY_CALL = re.compile(
+    r"(?:plus|minus)(?:Nanos|Millis|Seconds|Minutes|Hours|Days|Weeks|Months|Years)|truncatedTo|isBefore|isAfter"
+    r"|at(?:Zone|Offset|StartOfDay)|with(?:(?:Zone|Offset)Same(?:Instant|Local)|DayOf(?:Month|Year)|Month|Year)"
+)
+_JAVA_TIME_VALUE_CALL = re.compile(
+    r"plus|minus|until|multipliedBy|dividedBy|isEqual|format|parse|between|convert|instant|millis|before|after"
+    r"|to(?:Nanos|Micros|Millis|Seconds|Minutes|Hours|Days)"
+)
+
+
+def _java_type_leaf(node) -> str:
+    return re.sub(r"<.*", "", _text(node), flags=re.S).rsplit(".", 1)[-1].strip()
+
+
+def _java_time_names(root) -> tuple[frozenset[str], frozenset[str]]:
+    """The variables and the methods the file under `root` declares with a clock, date or duration type."""
+    values: set[str] = set()
+    methods: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        stack.extend(node.children)
+        declared = node.child_by_field_name("type")
+        if declared is None:
+            continue
+        leaf = _java_type_leaf(declared)
+        if node.type == "method_declaration" and leaf in _JAVA_TIME_TYPES:
+            methods.add(_text(node.child_by_field_name("name")))
+        elif node.type in ("formal_parameter", "resource") and leaf in _JAVA_TIME_TYPES:
+            values.add(_text(node.child_by_field_name("name")))
+        elif node.type in ("local_variable_declaration", "field_declaration"):
+            for one in node.children_by_field_name("declarator"):
+                if leaf in _JAVA_TIME_TYPES or (
+                    leaf == "var" and _java_is_time_value(one.child_by_field_name("value"), frozenset(), frozenset())
+                ):
+                    values.add(_text(one.child_by_field_name("name")))
+    return frozenset(values), frozenset(methods)
+
+
+def _java_is_time_value(node, values: frozenset[str], methods: frozenset[str]) -> bool:
+    """Whether the expression `node` is a clock, date or duration value, as far as this file says."""
+    if node is None:
+        return False
+    if node.type == "identifier":
+        return _text(node) in values
+    if node.type == "field_access":  # `this.ttl`, `ChronoUnit.DAYS`
+        owner = _text(node.child_by_field_name("object"))
+        return owner in _JAVA_TIME_TYPES or (owner == "this" and _text(node.child_by_field_name("field")) in values)
+    if node.type == "parenthesized_expression":
+        return any(_java_is_time_value(c, values, methods) for c in node.named_children)
+    if node.type == "object_creation_expression":
+        return _java_type_leaf(node.child_by_field_name("type")) in _JAVA_TIME_TYPES
+    if node.type != "method_invocation":
+        return False
+    name, owner = _text(node.child_by_field_name("name")), node.child_by_field_name("object")
+    if owner is None or _text(owner) == "this":
+        return name in methods
+    if name == "now" or _JAVA_TIME_ONLY_CALL.fullmatch(name):
+        return not name.startswith("is")
+    if _text(owner).rsplit(".", 1)[-1] in _JAVA_TIME_TYPES:  # a factory: `Instant.now()`, `Duration.ofDays(1)`
+        return name != "between" or _text(owner).endswith(("Duration", "Period"))
+    return name in ("plus", "minus", "multipliedBy", "dividedBy", "instant") and _java_is_time_value(
+        owner, values, methods
+    )
+
+
+def _java_time_call(node, names: tuple[frozenset[str], frozenset[str]]) -> str | None:
+    """The method name when `node` (a `method_invocation`) computes with, formats or converts a time value; None otherwise."""
+    name, owner = _text(node.child_by_field_name("name")), node.child_by_field_name("object")
+    if owner is None:
+        return None
+    if _JAVA_TIME_ONLY_CALL.fullmatch(name):
+        return name
+    return name if _JAVA_TIME_VALUE_CALL.fullmatch(name) and _java_is_time_value(owner, *names) else None
+
+
 def _java_test_file(root) -> _JavaTestFile:
     """What the file under `root` imports and declares, as far as a `test` site depends on it."""
     bound: dict[str, bool] = {}
@@ -2527,9 +2626,8 @@ def _rust_test_name(path: list[str], file: _RustTestFile) -> str | None:
 
 
 def _rust_test_macro(path: list[str], file: _RustTestFile) -> str | None:
-    name = path[-1]
-    if name in _RUST_STD_ASSERTS and (len(path) == 1 or path[0] in ("std", "core")):
-        return f"{name}!"
+    if path[-1] in _RUST_STD_ASSERTS and (len(path) == 1 or path[0] in ("std", "core")):
+        return None  # safety's (owner ruling 2026-12-28)
     hit = _rust_test_name(path, file)
     return f"{hit}!" if hit else None
 
@@ -2815,7 +2913,11 @@ class TreeSitterOracle:
                 add("test", declared)
             for token in _go_unexported_func(fn):
                 add("encapsulation", token)
-        java_file = self._file_context(fn, _java_test_file) if spec.ts_name == "java" else None
+        java_file, java_time = (
+            self._file_context(fn, lambda root: (_java_test_file(root), _java_time_names(root)))
+            if spec.ts_name == "java"
+            else (None, None)
+        )
         rust_file = self._file_context(fn, _rust_test_file) if spec.ts_name == "rust" else None
         if rust_file is not None:
             for declared in _rust_test_declarations(fn, rust_file):
@@ -2911,6 +3013,10 @@ class TreeSitterOracle:
                         if key == "regex" and not _bare_regex_call_ok(spec, node, hit):
                             continue
                         add(key, hit)
+                if java_time is not None and t == "method_invocation" and not _matches(full, spec.calls["time"]):
+                    computed = _java_time_call(node, java_time)
+                    if computed:
+                        add("time", computed)
                 if t == "macro_invocation" and spec.ts_name == "rust":
                     # #9340: a macro's argument list is an opaque token tree to the grammar, but `assert_ok!(TcpListener::bind(..))`
                     # still opens the socket: read the type-path calls inside it for the I/O family (the contract names the operation)

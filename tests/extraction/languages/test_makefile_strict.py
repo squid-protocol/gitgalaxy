@@ -80,7 +80,9 @@ _MAKEFILE_SIMPLE_CASES = [
     ("spec_exposure", "# [SPEC-123] audit tag", "# just a note"),
     ("macros", "define BUILD_RULE", "BUILD_RULE := foo"),
     # --- PHASE 5 ---
-    ("telemetry", "$(info Building target)", "$(warning deprecated)"),
+    # #12170: `$(info ..)` is a console write, debug_prints' alone (rulings 2026-12-27); telemetry is a logging facility's.
+    ("telemetry", "\tlogger -t deploy 'released'", "$(info Building target)"),
+    ("debug_prints", "$(info Building target)", "INFO := building"),
     ("debug_prints", "\t@echo Building...", "\ttrue"),
     ("panics_and_aborts", "$(error Missing dependency)", "$(info ok)"),
     ("thread_sleeps", "\tsleep 5", "\tdate"),
@@ -412,7 +414,7 @@ def test_makefile_debug_prints_semicolon_recipe_regression():
 
 def test_makefile_nested_paren_capture_regression():
     """
-    Nested-delimiter regression (Rule 11): `telemetry`'s `$(info ...)`,
+    Nested-delimiter regression (Rule 11): `debug_prints`' `$(info ...)`,
     `debug_prints`' `$(warning ...)`, and `panics_and_aborts`' `$(error
     ...)` all used a flat `[^)\\n]*\\)` delimiter matcher, which cannot
     represent one level of nesting. A realistic nested call inside the
@@ -446,7 +448,7 @@ def test_makefile_nested_paren_capture_regression():
     nested_info = "$(info Building $(call get_target,foo))"
     old_i = old_info.search(nested_info)
     assert old_i and old_i.group() != nested_info, "sanity check: old pattern must reproduce the truncation bug"
-    info = MAKEFILE_RULES["telemetry"]
+    info = MAKEFILE_RULES["debug_prints"]  # #12170: a console write is debug_prints' alone (ruling 2026-12-27)
     m3 = info.search(nested_info)
     assert m3 and m3.group() == nested_info, f"nested $(info ...) call truncated: {m3.group() if m3 else None!r}"
 
@@ -469,7 +471,7 @@ def test_makefile_nested_paren_redos_immunity():
     """
     error = MAKEFILE_RULES["panics_and_aborts"]
     warning = MAKEFILE_RULES["debug_prints"]
-    info = MAKEFILE_RULES["telemetry"]
+    info = MAKEFILE_RULES["debug_prints"]  # #12170: a console write is debug_prints' alone (ruling 2026-12-27)
     assert_redos_immune(error, "$(error " + "(" * 20000, timeout_sec=3.0)
     assert_redos_immune(warning, "$(warning " + "(" * 20000, timeout_sec=3.0)
     assert_redos_immune(info, "$(info " + "(" * 20000, timeout_sec=3.0)
@@ -647,11 +649,9 @@ def test_makefile_func_start_and_macros_no_false_collision():
     `func_start` requires, so a `define` line never satisfies func_start.
     Also verified the reverse direction empirically: a realistic templated
     target line one might expect INSIDE a `define...endef` body (e.g.
-    `$(1): $(2)`) does not accidentally satisfy func_start either, since
-    `$` is not part of func_start's captured-name character class -- the
-    engine has no special-case for `define` bodies (per the line_exclusive
-    family's no-block-tracking behavior), it simply never happens to match
-    this particular templated-target shape.
+    `$(1): $(2)`) does not satisfy func_start either: a positional
+    parameter in the target is a placeholder, not a name. A target named
+    through a real variable (`$(TARGET): x`) does match.
     """
     func_start = MAKEFILE_RULES["func_start"]
     macros = MAKEFILE_RULES["macros"]
@@ -666,9 +666,9 @@ def test_makefile_func_start_and_macros_no_false_collision():
 
     templated_target = "$(1): $(2)"
     assert not func_start.search(templated_target), (
-        "templated target inside a define body should not satisfy func_start "
-        "('$' is outside func_start's name character class)"
+        "templated target inside a define body should not satisfy func_start (its name is a positional parameter)"
     )
+    assert func_start.search("$(TARGET): $(OBJ)")
 
 
 def test_makefile_test_and_regex_execution_no_false_collision():

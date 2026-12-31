@@ -376,6 +376,58 @@
     ]
    },
    "why": "a request sent as MQFMT_NONE: the reply is still marked MQSTR (MOVE MQFMT-STRING TO MQMD-FORMAT)"
+  },
+  {
+   "name": "short-trigger-data",
+   "start_data": [
+    {
+     "text": "TM"
+    }
+   ],
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "DATE",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.DATE",
+      "correlid": "REQ-0001"
+     }
+    ]
+   },
+   "why": "the task is started with trigger data that ends before MQTM-QNAME, so the queue name is the item's VALUE SPACES"
+  },
+  {
+   "name": "request-states-expiry",
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "DATE",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.DATE",
+      "correlid": "REQ-0001",
+      "expiry": 600
+     }
+    ]
+   },
+   "why": "a request with time left to live: CODATE01 puts the reply with the request's MQMD, Expiry included"
+  },
+  {
+   "name": "request-states-pass-ids",
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "DATE",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.DATE",
+      "correlid": "REQ-0001",
+      "report": 192
+     }
+    ]
+   },
+   "why": "a request asking for MQRO_PASS_MSG_ID and MQRO_PASS_CORREL_ID: the reply's MQMD keeps them (W20)"
   }
  ],
  "notes": "CardDemo's MQ date inquiry (transaction CDRD, program CODATE01, app-vsam-mq): each request on the trigger's queue is answered on CARD.DEMO.REPLY.DATE with the ASKTIME / FORMATTIME date and time (the case's pinned clock), a SYNCPOINT after each; errors go to CARD.DEMO.ERROR. The queue manager is a stated fact (\"mq\": its name CSQ1 and CCSID 37 are illustrative, CardDemo fixes neither; the request, reply and error queues the program names), given alike to both sides (register W3). The task is started by the CKTI trigger monitor in production; here its START data is stated: an MQTM (\"start_data\", CMQTML layout) naming the request queue (W8). The MQ copybooks are GitGalaxy-written stand-ins (W1); every MQI call is an event compared on both sides with its completion and reason code, and the queues the task leaves (its normal end commits it, W5) are compared. A wait on the empty request queue ends at once with MQRC_NO_MSG_AVAILABLE (W2). A failed MQCLOSE's WHEN OTHER PERFORMs 8000-TERMINATION while it is active (a recursive PERFORM, which IBM leaves unpredictable: register C20); the oracle is GnuCOBOL's, whose nested 8000 closes the queues still marked open and ends the task (close-input-fails). A failed close of the reply or error queue re-closes the input queue (its open flag is never reset after its close; 2019), takes WHEN OTHER again and recurses without end: the case runs the oracle with -fstack-check (\"perform_stack_check\"), and both sides stop at libcob's 255 nested PERFORMs, judged up to that stop (close-reply-fails, close-error-fails; register C20). Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",

@@ -6,25 +6,30 @@
     "abap/abap2xlsx": {
       "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap": {},
       "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": {
-        "Defensive Guards": 2,
+        "Defensive Guards": 4,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 5
+        "Many-Argument Workhorses": 3
       },
       "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": {
-        "Interface Declarations": 4,
+        "Compute Cores": 1,
+        "Interface Declarations": 3,
         "Many-Argument Workhorses": 1
       },
       "abap/abap2xlsx/src_zcl_excel.clas.abap": {
-        "Compute Cores": 2,
-        "Defensive Guards": 2,
-        "Interface Declarations": 29,
-        "Many-Argument Workhorses": 7
+        "Compute Cores": 1,
+        "Defensive Guards": 5,
+        "Interface Declarations": 27,
+        "Many-Argument Workhorses": 5,
+        "Type Conversions": 2
       },
       "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": {
-        "Interface Declarations": 7
+        "Compute Cores": 1,
+        "Interface Declarations": 6
       },
       "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": {
-        "Interface Declarations": 8
+        "Defensive Guards": 1,
+        "Interface Declarations": 6,
+        "Type Conversions": 1
       },
       "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap": {
         "Interface Declarations": 1
@@ -34,16 +39,17 @@
         "Many-Argument Workhorses": 1
       },
       "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": {
-        "Interface Declarations": 3,
-        "Many-Argument Workhorses": 2
+        "Defensive Guards": 2,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1
       },
       "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": {
         "Defensive Guards": 1
       },
       "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": {
-        "Defensive Guards": 2,
-        "Interface Declarations": 3,
-        "Many-Argument Workhorses": 5,
+        "Defensive Guards": 5,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 3,
         "Type Conversions": 1
       },
       "abap/abap2xlsx/src_zcl_excel_style.clas.abap": {
@@ -67,15 +73,15 @@
       "abap/abapGit/package.devc.xml": {},
       "abap/abapGit/zabapgit.prog.abap": {},
       "abap/abapGit/zcl_abapgit_ajson.clas.abap": {
-        "Defensive Guards": 11,
+        "Defensive Guards": 13,
         "Generic / Templated Code": 1,
         "Interface Declarations": 25,
-        "Many-Argument Workhorses": 10
+        "Many-Argument Workhorses": 8
       },
       "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": {
-        "Defensive Guards": 1,
-        "Interface Declarations": 7,
-        "Many-Argument Workhorses": 11
+        "Defensive Guards": 3,
+        "Interface Declarations": 6,
+        "Many-Argument Workhorses": 10
       },
       "abap/abapGit/zcl_abapgit_http_client.clas.abap": {
         "Defensive Guards": 1,
@@ -89,9 +95,8 @@
       },
       "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": {
         "Compute Cores": 1,
-        "Defensive Guards": 1,
-        "Interface Declarations": 9,
-        "Many-Argument Workhorses": 2
+        "Defensive Guards": 5,
+        "Interface Declarations": 7
       },
       "abap/abapGit/zcl_abapgit_xml_output.clas.abap": {
         "Interface Declarations": 3,
@@ -102,7 +107,7 @@
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": {},
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": {},
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": {
-        "Many-Argument Workhorses": 1
+        "Defensive Guards": 1
       },
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": {
         "Many-Argument Workhorses": 1
@@ -126,9 +131,9 @@
         "Test Methods": 9
       },
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": {
-        "Defensive Guards": 2,
+        "Defensive Guards": 3,
         "Interface Declarations": 6,
-        "Many-Argument Workhorses": 3
+        "Many-Argument Workhorses": 2
       },
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": {
         "Interface Declarations": 5,
@@ -137,19 +142,19 @@
     },
     "abap/abapgit_ui_pages": {
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": {
-        "Defensive Guards": 1,
+        "Defensive Guards": 2,
         "Interface Declarations": 7,
-        "Many-Argument Workhorses": 5
+        "Many-Argument Workhorses": 4
       },
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": {
-        "Compute Cores": 2,
+        "Compute Cores": 1,
         "Interface Declarations": 5,
-        "Many-Argument Workhorses": 10
+        "Many-Argument Workhorses": 11
       },
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": {
-        "Defensive Guards": 4,
+        "Defensive Guards": 3,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 2
+        "Many-Argument Workhorses": 3
       },
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": {
         "Compute Cores": 1,
@@ -162,9 +167,9 @@
         "Many-Argument Workhorses": 5
       },
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": {
-        "Defensive Guards": 1,
-        "Interface Declarations": 9,
-        "Many-Argument Workhorses": 8
+        "Defensive Guards": 3,
+        "Interface Declarations": 8,
+        "Many-Argument Workhorses": 7
       },
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": {
         "Compute Cores": 1,
@@ -182,9 +187,9 @@
       },
       "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": {
         "Compute Cores": 1,
-        "Defensive Guards": 7,
+        "Defensive Guards": 8,
         "Interface Declarations": 17,
-        "Many-Argument Workhorses": 16
+        "Many-Argument Workhorses": 15
       }
     },
     "ada": {
@@ -674,9 +679,10 @@
     "apex/fflib_apex_common": {
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": {
         "Compute Cores": 4,
-        "Generic / Templated Code": 14,
+        "Generic / Templated Code": 11,
         "State Mutators": 4,
-        "Test Methods": 7
+        "Test Methods": 7,
+        "Type Conversions": 3
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": {},
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": {},
@@ -690,12 +696,13 @@
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": {
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 6,
-        "Encapsulated Accessors": 2,
+        "Compute Cores": 5,
+        "Encapsulated Accessors": 1,
         "Generic / Templated Code": 9,
-        "Parameter Forwarders": 11,
+        "Parameter Forwarders": 9,
         "State Mutators": 1,
-        "Test Methods": 2
+        "Test Methods": 2,
+        "Type Conversions": 4
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": {
         "Compute Cores": 1,
@@ -746,8 +753,8 @@
         "Many-Argument Workhorses": 2
       },
       "assembly/blst_generated_asm/ct_inverse_mod_256-x86_64.s": {
-        "Compute Cores": 2,
-        "Many-Argument Workhorses": 5
+        "Compute Cores": 3,
+        "Many-Argument Workhorses": 4
       },
       "assembly/blst_generated_asm/ct_is_square_mod_384-x86_64.s": {
         "Compute Cores": 1,
@@ -807,7 +814,9 @@
     },
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": {
-        "Many-Argument Workhorses": 1
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 1,
+        "State Mutators": 19
       },
       "assembly/cosmopolitan/ape.S": {
         "Compute Cores": 12,
@@ -988,8 +997,8 @@
         "State Mutators": 1
       },
       "assembly/freebsd_kernel_arch/amd64_amd64_locore.S": {
-        "Compute Cores": 1,
         "Interface Declarations": 1,
+        "Parameter Forwarders": 1,
         "State Mutators": 1
       },
       "assembly/freebsd_kernel_arch/amd64_amd64_mpboot.S": {
@@ -1643,9 +1652,9 @@
     "c/cpython": {
       "c/cpython/Makefile.pre.in": {
         "Defensive Guards": 1,
-        "Interface Declarations": 24,
-        "Many-Argument Workhorses": 12,
-        "State Mutators": 207
+        "Interface Declarations": 26,
+        "Many-Argument Workhorses": 11,
+        "State Mutators": 234
       },
       "c/cpython/ceval.c": {
         "Branch-Dense Kernels": 1,
@@ -1671,8 +1680,7 @@
         "Defensive Guards": 50,
         "Encapsulated Accessors": 53,
         "Many-Argument Workhorses": 66,
-        "Parameter Forwarders": 24,
-        "Test Methods": 1,
+        "Parameter Forwarders": 25,
         "Type Conversions": 70
       },
       "c/cpython/frameobject.c": {
@@ -1907,10 +1915,10 @@
         "Interface Declarations": 1
       },
       "cobol/CICS-Cobol/CBL0503v01CondicionSigno.cbl": {
-        "Compute Cores": 1
+        "Many-Argument Workhorses": 1
       },
       "cobol/CICS-Cobol/CBL0504v01CondicionClass.cbl": {
-        "Interface Declarations": 1
+        "Defensive Guards": 1
       },
       "cobol/CICS-Cobol/CBL0505v01CondicionName.cbl": {
         "Interface Declarations": 1
@@ -1947,7 +1955,7 @@
         "Interface Declarations": 1
       },
       "cobol/CICS-Cobol/CBL0703v01StatementString.cbl": {
-        "Interface Declarations": 1
+        "Defensive Guards": 1
       },
       "cobol/CICS-Cobol/CBL0704v01StatementNotString.cbl": {
         "Interface Declarations": 1
@@ -1968,14 +1976,16 @@
       },
       "cobol/CICS-Cobol/CBL0805v01TableUseIndiceWithSet.cbl": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 1,
-        "Interface Declarations": 2
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1
       },
       "cobol/CICS-Cobol/CBL0806v01TableSearch.cbl": {
-        "Interface Declarations": 2
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "cobol/CICS-Cobol/CBL0807v01TableSearchAll.cbl": {
-        "Interface Declarations": 4
+        "Defensive Guards": 1,
+        "Interface Declarations": 3
       },
       "cobol/CICS-Cobol/CBL0901v01AccesoSecuencial.cbl": {
         "Interface Declarations": 3
@@ -2014,42 +2024,50 @@
     "cobol/aws-mainframe-modernization-carddemo": {
       "cobol/aws-mainframe-modernization-carddemo/CBACT01C.cbl": {
         "Compute Cores": 2,
-        "Interface Declarations": 3,
+        "Defensive Guards": 1,
+        "Interface Declarations": 2,
         "Many-Argument Workhorses": 2
       },
       "cobol/aws-mainframe-modernization-carddemo/CBACT02C.cbl": {
         "Compute Cores": 2,
-        "Interface Declarations": 2,
+        "Defensive Guards": 1,
+        "Interface Declarations": 1,
         "Many-Argument Workhorses": 2
       },
       "cobol/aws-mainframe-modernization-carddemo/CBACT03C.cbl": {
         "Compute Cores": 2,
-        "Interface Declarations": 2,
+        "Defensive Guards": 1,
+        "Interface Declarations": 1,
         "Many-Argument Workhorses": 2
       },
       "cobol/aws-mainframe-modernization-carddemo/CBACT04C.cbl": {
-        "Compute Cores": 13,
-        "Interface Declarations": 5,
+        "Compute Cores": 11,
+        "Defensive Guards": 3,
+        "Interface Declarations": 4,
         "Many-Argument Workhorses": 5
       },
       "cobol/aws-mainframe-modernization-carddemo/CBCUS01C.cbl": {
         "Compute Cores": 2,
-        "Interface Declarations": 2,
+        "Defensive Guards": 1,
+        "Interface Declarations": 1,
         "Many-Argument Workhorses": 2
       },
       "cobol/aws-mainframe-modernization-carddemo/CBTRN01C.cbl": {
         "Compute Cores": 12,
-        "Interface Declarations": 4,
+        "Defensive Guards": 3,
+        "Interface Declarations": 1,
         "Many-Argument Workhorses": 2
       },
       "cobol/aws-mainframe-modernization-carddemo/CBTRN02C.cbl": {
         "Compute Cores": 15,
-        "Interface Declarations": 6,
-        "Many-Argument Workhorses": 6
+        "Defensive Guards": 3,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 5
       },
       "cobol/aws-mainframe-modernization-carddemo/CBTRN03C.cbl": {
         "Compute Cores": 13,
-        "Interface Declarations": 11,
+        "Defensive Guards": 4,
+        "Interface Declarations": 7,
         "Many-Argument Workhorses": 3
       },
       "cobol/aws-mainframe-modernization-carddemo/COACTUP.CPY": {},
@@ -2279,7 +2297,7 @@
         "Many-Argument Workhorses": 1
       },
       "cobol/che-che4z_lsp_project_fixtures/TEST14.CBL": {
-        "Interface Declarations": 1
+        "Defensive Guards": 1
       },
       "cobol/che-che4z_lsp_project_fixtures/TEST15.CBL": {
         "Interface Declarations": 1
@@ -2344,15 +2362,15 @@
         "Interface Declarations": 1
       },
       "cobol/che-che4z_lsp_project_fixtures/XML1.cbl": {
-        "Compute Cores": 1,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 1
       },
       "cobol/che-che4z_lsp_project_fixtures/XML2.cbl": {
-        "Compute Cores": 1,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 1
       },
       "cobol/che-che4z_lsp_project_fixtures/XML3.cbl": {
-        "Compute Cores": 1,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 1
       },
       "cobol/che-che4z_lsp_project_fixtures/cobol-daco_DACOSMPL.cbl": {
@@ -2429,9 +2447,10 @@
       "cobol/che-che4z_nist_ccvs85/DB1044.2.cbl": {
         "Branch-Dense Kernels": 9,
         "Compute Cores": 11,
-        "Interface Declarations": 52,
+        "Defensive Guards": 2,
+        "Interface Declarations": 51,
         "Many-Argument Workhorses": 2,
-        "State Mutators": 29
+        "State Mutators": 28
       },
       "cobol/che-che4z_nist_ccvs85/DB3014.2.cbl": {
         "Interface Declarations": 3
@@ -2522,7 +2541,8 @@
       },
       "cobol/che-che4z_nist_ccvs85/IC2014.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 12,
+        "Compute Cores": 8,
+        "Defensive Guards": 4,
         "Interface Declarations": 46,
         "Many-Argument Workhorses": 2,
         "State Mutators": 28
@@ -2551,12 +2571,14 @@
       },
       "cobol/che-che4z_nist_ccvs85/IC2074.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 5,
+        "Compute Cores": 4,
+        "Defensive Guards": 1,
         "Interface Declarations": 47,
         "State Mutators": 11
       },
       "cobol/che-che4z_nist_ccvs85/IC2084.2.cbl": {
-        "Branch-Dense Kernels": 7,
+        "Branch-Dense Kernels": 3,
+        "Defensive Guards": 4,
         "Interface Declarations": 2,
         "State Mutators": 3
       },
@@ -2604,10 +2626,11 @@
       },
       "cobol/che-che4z_nist_ccvs85/IC2244.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 6,
+        "Compute Cores": 4,
+        "Defensive Guards": 4,
         "Interface Declarations": 26,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 9,
+        "Parameter Forwarders": 7,
         "State Mutators": 19
       },
       "cobol/che-che4z_nist_ccvs85/IC2264.2.cbl": {
@@ -2631,7 +2654,8 @@
       "cobol/che-che4z_nist_ccvs85/IC2344.2.cbl": {
         "Branch-Dense Kernels": 4,
         "Compute Cores": 5,
-        "Interface Declarations": 28,
+        "Defensive Guards": 1,
+        "Interface Declarations": 27,
         "State Mutators": 10
       },
       "cobol/che-che4z_nist_ccvs85/IC2374.2.cbl": {
@@ -2652,9 +2676,10 @@
       },
       "cobol/che-che4z_nist_ccvs85/IF1054.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 6,
-        "Interface Declarations": 37,
-        "State Mutators": 14
+        "Compute Cores": 5,
+        "Interface Declarations": 30,
+        "State Mutators": 14,
+        "Type Conversions": 8
       },
       "cobol/che-che4z_nist_ccvs85/IF1074.2.cbl": {
         "Branch-Dense Kernels": 3,
@@ -2748,10 +2773,11 @@
         "Type Conversions": 20
       },
       "cobol/che-che4z_nist_ccvs85/IF1274.2.cbl": {
-        "Branch-Dense Kernels": 5,
-        "Compute Cores": 6,
-        "Interface Declarations": 39,
-        "State Mutators": 15
+        "Branch-Dense Kernels": 4,
+        "Compute Cores": 5,
+        "Interface Declarations": 32,
+        "State Mutators": 15,
+        "Type Conversions": 9
       },
       "cobol/che-che4z_nist_ccvs85/IF1284.2.cbl": {
         "Branch-Dense Kernels": 4,
@@ -2821,12 +2847,13 @@
       },
       "cobol/che-che4z_nist_ccvs85/IF4014.2.cbl": {
         "Interface Declarations": 12,
-        "State Mutators": 3
+        "State Mutators": 2,
+        "Type Conversions": 1
       },
       "cobol/che-che4z_nist_ccvs85/IF4024.2.cbl": {
-        "Interface Declarations": 12,
+        "Interface Declarations": 11,
         "State Mutators": 2,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "cobol/che-che4z_nist_ccvs85/IF4034.2.cbl": {
         "Interface Declarations": 10,
@@ -2834,132 +2861,150 @@
       },
       "cobol/che-che4z_nist_ccvs85/IX1014.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 7,
+        "Compute Cores": 6,
+        "Defensive Guards": 4,
         "Interface Declarations": 19,
-        "State Mutators": 13
+        "State Mutators": 10
       },
       "cobol/che-che4z_nist_ccvs85/IX1024.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 6,
+        "Compute Cores": 5,
+        "Defensive Guards": 5,
         "Interface Declarations": 26,
-        "Many-Argument Workhorses": 3,
-        "State Mutators": 14
+        "State Mutators": 13
       },
       "cobol/che-che4z_nist_ccvs85/IX1034.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 6,
-        "Interface Declarations": 30,
-        "Many-Argument Workhorses": 3,
-        "State Mutators": 14
+        "Compute Cores": 5,
+        "Defensive Guards": 5,
+        "Interface Declarations": 29,
+        "Many-Argument Workhorses": 1,
+        "State Mutators": 13
       },
       "cobol/che-che4z_nist_ccvs85/IX1044.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 6,
+        "Compute Cores": 5,
+        "Defensive Guards": 2,
         "Interface Declarations": 30,
         "Many-Argument Workhorses": 1,
-        "State Mutators": 17
+        "State Mutators": 16
       },
       "cobol/che-che4z_nist_ccvs85/IX1114.2.cbl": {
         "Branch-Dense Kernels": 5,
         "Compute Cores": 6,
-        "Interface Declarations": 27,
+        "Defensive Guards": 1,
+        "Interface Declarations": 26,
         "State Mutators": 7
       },
       "cobol/che-che4z_nist_ccvs85/IX1134.2.cbl": {
         "Branch-Dense Kernels": 6,
-        "Compute Cores": 11,
-        "Interface Declarations": 41,
-        "State Mutators": 24
+        "Compute Cores": 10,
+        "Defensive Guards": 4,
+        "Interface Declarations": 40,
+        "State Mutators": 22
       },
       "cobol/che-che4z_nist_ccvs85/IX1144.2.cbl": {
         "Branch-Dense Kernels": 6,
-        "Compute Cores": 11,
-        "Interface Declarations": 38,
-        "State Mutators": 21
+        "Compute Cores": 10,
+        "Defensive Guards": 5,
+        "Interface Declarations": 37,
+        "State Mutators": 18
       },
       "cobol/che-che4z_nist_ccvs85/IX1154.2.cbl": {
         "Branch-Dense Kernels": 6,
-        "Compute Cores": 11,
-        "Interface Declarations": 38,
-        "State Mutators": 21
+        "Compute Cores": 10,
+        "Defensive Guards": 4,
+        "Interface Declarations": 37,
+        "State Mutators": 19
       },
       "cobol/che-che4z_nist_ccvs85/IX1164.2.cbl": {
         "Branch-Dense Kernels": 6,
-        "Compute Cores": 11,
-        "Interface Declarations": 38,
-        "State Mutators": 21
+        "Compute Cores": 10,
+        "Defensive Guards": 4,
+        "Interface Declarations": 37,
+        "State Mutators": 19
       },
       "cobol/che-che4z_nist_ccvs85/IX1174.2.cbl": {
         "Branch-Dense Kernels": 6,
-        "Compute Cores": 11,
-        "Interface Declarations": 38,
-        "State Mutators": 21
+        "Compute Cores": 10,
+        "Defensive Guards": 4,
+        "Interface Declarations": 37,
+        "State Mutators": 19
       },
       "cobol/che-che4z_nist_ccvs85/IX1184.2.cbl": {
         "Branch-Dense Kernels": 6,
-        "Compute Cores": 11,
-        "Interface Declarations": 38,
-        "State Mutators": 21
+        "Compute Cores": 10,
+        "Defensive Guards": 4,
+        "Interface Declarations": 37,
+        "State Mutators": 19
       },
       "cobol/che-che4z_nist_ccvs85/IX1194.2.cbl": {
         "Branch-Dense Kernels": 6,
-        "Compute Cores": 11,
-        "Interface Declarations": 38,
-        "State Mutators": 22
+        "Compute Cores": 10,
+        "Defensive Guards": 6,
+        "Interface Declarations": 37,
+        "State Mutators": 18
       },
       "cobol/che-che4z_nist_ccvs85/IX1204.2.cbl": {
         "Branch-Dense Kernels": 6,
-        "Compute Cores": 11,
-        "Interface Declarations": 35,
-        "State Mutators": 19
+        "Compute Cores": 10,
+        "Defensive Guards": 4,
+        "Interface Declarations": 34,
+        "State Mutators": 17
       },
       "cobol/che-che4z_nist_ccvs85/IX1214.2.cbl": {
         "Branch-Dense Kernels": 6,
-        "Compute Cores": 11,
-        "Interface Declarations": 39,
-        "Many-Argument Workhorses": 1,
-        "State Mutators": 23
+        "Compute Cores": 10,
+        "Defensive Guards": 5,
+        "Interface Declarations": 38,
+        "State Mutators": 21
       },
       "cobol/che-che4z_nist_ccvs85/IX2014.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 7,
-        "Interface Declarations": 19,
-        "State Mutators": 12
+        "Compute Cores": 6,
+        "Defensive Guards": 4,
+        "Interface Declarations": 18,
+        "State Mutators": 10
       },
       "cobol/che-che4z_nist_ccvs85/IX2034.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 6,
+        "Compute Cores": 5,
+        "Defensive Guards": 5,
         "Interface Declarations": 27,
-        "Many-Argument Workhorses": 3,
-        "State Mutators": 14
+        "Many-Argument Workhorses": 1,
+        "State Mutators": 12
       },
       "cobol/che-che4z_nist_ccvs85/IX2044.2.cbl": {
         "Branch-Dense Kernels": 4,
-        "Compute Cores": 6,
+        "Compute Cores": 5,
+        "Defensive Guards": 2,
         "Interface Declarations": 30,
         "Many-Argument Workhorses": 1,
-        "State Mutators": 17
+        "State Mutators": 16
       },
       "cobol/che-che4z_nist_ccvs85/IX2174.2.cbl": {
         "Branch-Dense Kernels": 4,
         "Compute Cores": 7,
+        "Defensive Guards": 4,
         "Interface Declarations": 28,
-        "Many-Argument Workhorses": 4,
         "State Mutators": 20
       },
       "cobol/che-che4z_nist_ccvs85/IX2184.2.cbl": {
-        "Branch-Dense Kernels": 7,
-        "Compute Cores": 6,
-        "Interface Declarations": 35,
-        "State Mutators": 21
+        "Branch-Dense Kernels": 4,
+        "Compute Cores": 5,
+        "Defensive Guards": 7,
+        "Interface Declarations": 33,
+        "State Mutators": 20
       },
       "cobol/che-che4z_nist_ccvs85/IX3014.2.cbl": {
-        "Branch-Dense Kernels": 4,
+        "Branch-Dense Kernels": 3,
+        "Defensive Guards": 1,
         "Interface Declarations": 1,
         "State Mutators": 2
       },
       "cobol/che-che4z_nist_ccvs85/IX4014.2.cbl": {
-        "Interface Declarations": 4,
+        "Defensive Guards": 3,
+        "Interface Declarations": 1,
         "State Mutators": 2
       },
       "cobol/che-che4z_nist_ccvs85/LICENSE.md": {},
@@ -3087,27 +3132,31 @@
         "State Mutators": 12
       },
       "cobol/che-che4z_nist_ccvs85/NC2354.2.cbl": {
-        "Branch-Dense Kernels": 8,
-        "Compute Cores": 13,
+        "Branch-Dense Kernels": 4,
+        "Compute Cores": 4,
+        "Defensive Guards": 13,
         "Interface Declarations": 56,
         "State Mutators": 22
       },
       "cobol/che-che4z_nist_ccvs85/NC2364.2.cbl": {
-        "Branch-Dense Kernels": 14,
+        "Branch-Dense Kernels": 4,
         "Compute Cores": 14,
+        "Defensive Guards": 10,
         "Interface Declarations": 36,
         "State Mutators": 17
       },
       "cobol/che-che4z_nist_ccvs85/NC2374.2.cbl": {
         "Branch-Dense Kernels": 5,
         "Compute Cores": 4,
-        "Interface Declarations": 69,
+        "Defensive Guards": 2,
+        "Interface Declarations": 67,
         "Many-Argument Workhorses": 1,
         "State Mutators": 20
       },
       "cobol/che-che4z_nist_ccvs85/NC2384.2.cbl": {
-        "Branch-Dense Kernels": 7,
-        "Compute Cores": 9,
+        "Branch-Dense Kernels": 4,
+        "Compute Cores": 5,
+        "Defensive Guards": 7,
         "Interface Declarations": 51,
         "State Mutators": 18
       },
@@ -3169,10 +3218,10 @@
         "State Mutators": 2
       },
       "cobol/che-che4z_nist_ccvs85/OBIC24.2.cbl": {
-        "Branch-Dense Kernels": 1,
         "Compute Cores": 2,
+        "Defensive Guards": 2,
         "Interface Declarations": 10,
-        "State Mutators": 10
+        "State Mutators": 9
       },
       "cobol/che-che4z_nist_ccvs85/OBIC34.2.cbl": {
         "Branch-Dense Kernels": 4,
@@ -3182,34 +3231,37 @@
       },
       "cobol/che-che4z_nist_ccvs85/OBSQ34.2.cbl": {
         "Branch-Dense Kernels": 5,
-        "Compute Cores": 7,
+        "Compute Cores": 5,
+        "Defensive Guards": 2,
         "Interface Declarations": 29,
         "State Mutators": 28
       },
       "cobol/che-che4z_nist_ccvs85/OBSQ44.2.cbl": {
         "Branch-Dense Kernels": 5,
-        "Compute Cores": 7,
+        "Compute Cores": 5,
+        "Defensive Guards": 6,
         "Interface Declarations": 25,
-        "Many-Argument Workhorses": 4,
         "State Mutators": 22
       },
       "cobol/che-che4z_nist_ccvs85/OBSQ54.2.cbl": {
         "Branch-Dense Kernels": 5,
-        "Compute Cores": 7,
+        "Compute Cores": 5,
+        "Defensive Guards": 7,
         "Interface Declarations": 28,
-        "Many-Argument Workhorses": 5,
         "State Mutators": 25
       },
       "cobol/che-che4z_nist_ccvs85/PDC0001.cbl": {
         "Interface Declarations": 1
       },
       "cobol/che-che4z_nist_ccvs85/RL3014.2.cbl": {
-        "Branch-Dense Kernels": 4,
+        "Branch-Dense Kernels": 3,
+        "Defensive Guards": 1,
         "Interface Declarations": 1,
         "State Mutators": 2
       },
       "cobol/che-che4z_nist_ccvs85/RL4014.2.cbl": {
-        "Interface Declarations": 3,
+        "Defensive Guards": 2,
+        "Interface Declarations": 1,
         "State Mutators": 2
       },
       "cobol/che-che4z_nist_ccvs85/SG3034.2.cbl": {
@@ -3229,19 +3281,22 @@
         "Interface Declarations": 1
       },
       "cobol/che-che4z_nist_ccvs85/ST1084.2.cbl": {
-        "Branch-Dense Kernels": 20,
+        "Branch-Dense Kernels": 4,
         "Compute Cores": 5,
-        "Interface Declarations": 61,
+        "Defensive Guards": 17,
+        "Interface Declarations": 60,
         "State Mutators": 8
       },
       "cobol/che-che4z_nist_ccvs85/ST1184.2.cbl": {
-        "Branch-Dense Kernels": 20,
+        "Branch-Dense Kernels": 4,
         "Compute Cores": 5,
-        "Interface Declarations": 61,
+        "Defensive Guards": 17,
+        "Interface Declarations": 60,
         "State Mutators": 8
       },
       "cobol/che-che4z_nist_ccvs85/ST3014.2.cbl": {
-        "Interface Declarations": 2,
+        "Defensive Guards": 1,
+        "Interface Declarations": 1,
         "State Mutators": 3
       }
     },
@@ -3266,9 +3321,10 @@
         "State Mutators": 1
       },
       "cobol/cics-banking-sample-application-cbsa/BNK1CCA.cbl": {
+        "Defensive Guards": 1,
         "Interface Declarations": 20,
         "Many-Argument Workhorses": 5,
-        "State Mutators": 2
+        "State Mutators": 1
       },
       "cobol/cics-banking-sample-application-cbsa/BNK1CCS.cbl": {
         "Defensive Guards": 1,
@@ -3299,9 +3355,10 @@
         "State Mutators": 1
       },
       "cobol/cics-banking-sample-application-cbsa/BNK1UAC.cbl": {
+        "Defensive Guards": 1,
         "Interface Declarations": 23,
         "Many-Argument Workhorses": 8,
-        "State Mutators": 2
+        "State Mutators": 1
       },
       "cobol/cics-banking-sample-application-cbsa/BNKMENU.cbl": {
         "Interface Declarations": 20,
@@ -3651,7 +3708,8 @@
         "State Mutators": 1
       },
       "cobol/cobol-check/src_main_cobol_MOCKTEST.CBL": {
-        "Compute Cores": 7,
+        "Compute Cores": 2,
+        "Defensive Guards": 5,
         "Interface Declarations": 4,
         "State Mutators": 5
       },
@@ -3701,12 +3759,14 @@
     },
     "cobol/cobol-programming-course": {
       "cobol/cobol-programming-course/CBL0106.cbl": {
+        "Defensive Guards": 1,
         "Interface Declarations": 2,
-        "State Mutators": 7
+        "State Mutators": 6
       },
       "cobol/cobol-programming-course/CBL0106C.cbl": {
+        "Defensive Guards": 1,
         "Interface Declarations": 3,
-        "State Mutators": 6
+        "State Mutators": 5
       },
       "cobol/cobol-programming-course/CBLDB21.cbl": {
         "Defensive Guards": 2,
@@ -3714,16 +3774,12 @@
         "State Mutators": 1
       },
       "cobol/cobol-programming-course/CBLDB22.cbl": {
-        "Branch-Dense Kernels": 1,
-        "Compute Cores": 1,
-        "Defensive Guards": 3,
+        "Defensive Guards": 5,
         "Interface Declarations": 3,
         "State Mutators": 1
       },
       "cobol/cobol-programming-course/CBLDB23.cbl": {
-        "Branch-Dense Kernels": 1,
-        "Compute Cores": 1,
-        "Defensive Guards": 3,
+        "Defensive Guards": 5,
         "Interface Declarations": 3,
         "State Mutators": 1
       },
@@ -3785,9 +3841,8 @@
       "cobol/gnucobol/sqlca.cpy": {},
       "cobol/gnucobol/sqlda.cpy": {},
       "cobol/gnucobol/tutorial.cob": {
-        "Compute Cores": 1,
         "Interface Declarations": 3,
-        "Many-Argument Workhorses": 2,
+        "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 1
       },
       "cobol/gnucobol/xfhfcd.cpy": {},
@@ -3805,9 +3860,9 @@
       },
       "cobol/gnucobol_internals/fileio.c": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 12,
+        "Compute Cores": 11,
         "Encapsulated Accessors": 13,
-        "Many-Argument Workhorses": 70,
+        "Many-Argument Workhorses": 71,
         "Parameter Forwarders": 5,
         "Type Conversions": 26
       },
@@ -3820,10 +3875,10 @@
       },
       "cobol/gnucobol_internals/parser.y": {
         "Branch-Dense Kernels": 170,
-        "Compute Cores": 14,
+        "Compute Cores": 7,
         "Defensive Guards": 4,
         "Many-Argument Workhorses": 109,
-        "State Mutators": 848,
+        "State Mutators": 855,
         "Type Conversions": 3
       },
       "cobol/gnucobol_internals/scanner.l": {
@@ -3862,13 +3917,15 @@
       "cobol/zopeneditor-sample/DATETIME.cpy": {},
       "cobol/zopeneditor-sample/REPTTOTL.cpy": {},
       "cobol/zopeneditor-sample/SAM1.cbl": {
-        "Compute Cores": 5,
+        "Compute Cores": 4,
+        "Defensive Guards": 2,
         "Interface Declarations": 3,
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 2,
         "State Mutators": 5
       },
       "cobol/zopeneditor-sample/SAM2.cbl": {
-        "Compute Cores": 2,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 2
       },
@@ -3952,15 +4009,15 @@
       "cpp/godot/DONORS.md": {},
       "cpp/godot/LICENSE.txt": {},
       "cpp/godot/editor_node.cpp": {
-        "Branch-Dense Kernels": 13,
-        "Compute Cores": 59,
+        "Branch-Dense Kernels": 8,
+        "Compute Cores": 66,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 48,
+        "Generic / Templated Code": 49,
         "Interface Declarations": 39,
-        "Many-Argument Workhorses": 85,
+        "Many-Argument Workhorses": 81,
         "Parameter Forwarders": 40,
         "State Mutators": 4,
-        "Type Conversions": 11
+        "Type Conversions": 12
       },
       "cpp/godot/editor_node.h": {
         "Branch-Dense Kernels": 1,
@@ -3989,18 +4046,18 @@
       "cpp/godot/node.cpp": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 8,
-        "Compute Cores": 48,
+        "Compute Cores": 49,
         "Encapsulated Accessors": 2,
         "Generic / Templated Code": 45,
         "Interface Declarations": 51,
-        "Many-Argument Workhorses": 47,
+        "Many-Argument Workhorses": 46,
         "Parameter Forwarders": 25,
         "State Mutators": 2,
         "Type Conversions": 7
       },
       "cpp/godot/node.h": {
-        "Branch-Dense Kernels": 5,
-        "Compute Cores": 1,
+        "Branch-Dense Kernels": 4,
+        "Compute Cores": 2,
         "Defensive Guards": 1,
         "Generic / Templated Code": 2,
         "Interface Declarations": 27,
@@ -4041,15 +4098,15 @@
         "Interface Declarations": 3
       },
       "cpp/godot/variant.cpp": {
-        "Branch-Dense Kernels": 14,
-        "Compute Cores": 4,
+        "Branch-Dense Kernels": 12,
+        "Compute Cores": 6,
         "Defensive Guards": 20,
         "Generic / Templated Code": 51,
         "Interface Declarations": 13,
-        "Many-Argument Workhorses": 11,
+        "Many-Argument Workhorses": 8,
         "Parameter Forwarders": 3,
         "State Mutators": 12,
-        "Type Conversions": 30
+        "Type Conversions": 33
       },
       "cpp/godot/variant.h": {
         "Annotated / Decorated Methods": 4,
@@ -4064,14 +4121,14 @@
     },
     "cpp/mlir": {
       "cpp/mlir/flatbuffer_export.cc": {
-        "Branch-Dense Kernels": 2,
+        "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 2,
         "Compute Cores": 2,
-        "Defensive Guards": 2,
+        "Defensive Guards": 6,
         "Encapsulated Accessors": 2,
-        "Generic / Templated Code": 36,
+        "Generic / Templated Code": 34,
         "Interface Declarations": 5,
-        "Many-Argument Workhorses": 23,
+        "Many-Argument Workhorses": 22,
         "Parameter Forwarders": 1,
         "State Mutators": 1,
         "Type Conversions": 5
@@ -4102,13 +4159,13 @@
     },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": {
-        "Branch-Dense Kernels": 2,
+        "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
         "Compute Cores": 3,
         "Defensive Guards": 11,
         "Generic / Templated Code": 1,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 7,
+        "Many-Argument Workhorses": 8,
         "State Mutators": 1,
         "Type Conversions": 2
       },
@@ -4133,10 +4190,10 @@
       },
       "cpp/powertoys/main.cpp": {
         "Compute Cores": 2,
+        "Defensive Guards": 1,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 4,
-        "Parameter Forwarders": 1,
-        "Type Conversions": 1
+        "Parameter Forwarders": 1
       },
       "cpp/powertoys/powertoy_module.h": {
         "Interface Declarations": 4
@@ -4178,12 +4235,12 @@
       "crystal/crystal_stdlib_http/common.cr": {
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 7,
-        "Compute Cores": 4,
+        "Compute Cores": 3,
         "Defensive Guards": 1,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 2,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "crystal/crystal_stdlib_http/content.cr": {
         "Branch-Dense Kernels": 1,
@@ -4232,12 +4289,13 @@
       },
       "crystal/crystal_stdlib_http/headers.cr": {
         "Branch-Dense Kernels": 3,
-        "Callbacks & Closures": 12,
+        "Callbacks & Closures": 11,
         "Compute Cores": 5,
-        "Encapsulated Accessors": 7,
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 5,
         "Generic / Templated Code": 6,
         "Interface Declarations": 5,
-        "Many-Argument Workhorses": 2,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 14
       },
       "crystal/crystal_stdlib_http/log.cr": {
@@ -4247,13 +4305,13 @@
       "crystal/crystal_stdlib_http/request.cr": {
         "Branch-Dense Kernels": 2,
         "Compute Cores": 1,
-        "Defensive Guards": 3,
+        "Defensive Guards": 4,
         "Encapsulated Accessors": 3,
         "Generic / Templated Code": 2,
         "Interface Declarations": 15,
-        "Many-Argument Workhorses": 6,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 2,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "crystal/crystal_stdlib_http/server.cr": {
         "Callbacks & Closures": 3,
@@ -4294,7 +4352,8 @@
         "Type Conversions": 1
       },
       "crystal/kemal_framework/kemal_config.cr": {
-        "Encapsulated Accessors": 7,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 6,
         "Generic / Templated Code": 1,
         "Interface Declarations": 15,
         "Many-Argument Workhorses": 1,
@@ -4473,12 +4532,12 @@
     "csharp/roslyn": {
       "csharp/roslyn/CSharpCompilation.cs": {
         "Annotated / Decorated Methods": 2,
-        "Branch-Dense Kernels": 3,
+        "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 4,
-        "Compute Cores": 3,
-        "Defensive Guards": 76,
-        "Encapsulated Accessors": 56,
-        "Generic / Templated Code": 45,
+        "Compute Cores": 4,
+        "Defensive Guards": 79,
+        "Encapsulated Accessors": 55,
+        "Generic / Templated Code": 43,
         "Many-Argument Workhorses": 14,
         "Parameter Forwarders": 4,
         "State Mutators": 9,
@@ -4503,9 +4562,9 @@
         "Type Conversions": 1
       },
       "csharp/roslyn/LanguageParser.cs": {
-        "Branch-Dense Kernels": 29,
+        "Branch-Dense Kernels": 28,
         "Callbacks & Closures": 35,
-        "Compute Cores": 12,
+        "Compute Cores": 13,
         "Defensive Guards": 95,
         "Encapsulated Accessors": 121,
         "Generic / Templated Code": 28,
@@ -4518,10 +4577,10 @@
       "csharp/roslyn/MethodCompiler.cs": {
         "Callbacks & Closures": 1,
         "Compute Cores": 3,
-        "Defensive Guards": 17,
+        "Defensive Guards": 18,
         "Encapsulated Accessors": 9,
         "Generic / Templated Code": 1,
-        "Many-Argument Workhorses": 11,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 6,
         "State Mutators": 6,
         "Type Conversions": 1
@@ -4529,10 +4588,10 @@
       "csharp/roslyn/Workspace.cs": {
         "Annotated / Decorated Methods": 1,
         "Callbacks & Closures": 24,
-        "Defensive Guards": 27,
+        "Defensive Guards": 29,
         "Encapsulated Accessors": 66,
         "Generic / Templated Code": 9,
-        "Many-Argument Workhorses": 12,
+        "Many-Argument Workhorses": 10,
         "State Mutators": 7
       }
     },
@@ -4563,9 +4622,9 @@
         "State Mutators": 6
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": {
-        "Defensive Guards": 5,
+        "Defensive Guards": 10,
         "Generic / Templated Code": 21,
-        "Many-Argument Workhorses": 8,
+        "Many-Argument Workhorses": 3,
         "State Mutators": 1,
         "Type Conversions": 1
       },
@@ -4710,19 +4769,22 @@
       },
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": {
         "Annotated / Decorated Methods": 5,
-        "Defensive Guards": 22,
-        "State Mutators": 2
+        "Defensive Guards": 13,
+        "Generic / Templated Code": 1,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 4,
+        "State Mutators": 2,
+        "Type Conversions": 1
       },
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": {
-        "Callbacks & Closures": 1,
-        "Defensive Guards": 6,
+        "Callbacks & Closures": 2,
+        "Defensive Guards": 5,
         "Encapsulated Accessors": 1
       },
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": {
-        "Compute Cores": 1,
         "Defensive Guards": 9,
-        "Parameter Forwarders": 1,
-        "State Mutators": 5
+        "State Mutators": 5,
+        "Type Conversions": 2
       },
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": {
         "Compute Cores": 1,
@@ -4731,15 +4793,15 @@
       },
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": {
         "Annotated / Decorated Methods": 5,
-        "Defensive Guards": 9,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 6,
-        "Interface Declarations": 1,
-        "Parameter Forwarders": 3,
-        "State Mutators": 11
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 4,
+        "State Mutators": 16
       },
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": {
-        "Defensive Guards": 2,
-        "Encapsulated Accessors": 1,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 2,
         "Many-Argument Workhorses": 1
       },
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": {
@@ -4749,8 +4811,8 @@
       },
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart": {
         "Annotated / Decorated Methods": 1,
-        "Defensive Guards": 2,
-        "Generic / Templated Code": 1,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 2,
         "Many-Argument Workhorses": 1,
         "State Mutators": 1
       }
@@ -4772,11 +4834,12 @@
       "dart/dart_sdk_language_tests/tests_language_identifier_built_in_identifier_test.dart": {
         "Compute Cores": 1,
         "Interface Declarations": 2,
-        "Parameter Forwarders": 10,
-        "State Mutators": 2
+        "Parameter Forwarders": 9,
+        "State Mutators": 2,
+        "Type Conversions": 1
       },
       "dart/dart_sdk_language_tests/tests_language_invalid_returns_sync_invalid_return_00_test.dart": {
-        "Defensive Guards": 1,
+        "Parameter Forwarders": 1,
         "State Mutators": 1
       },
       "dart/dart_sdk_language_tests/tests_language_mixin_legacy_illegal_constructor_test.dart": {
@@ -4808,91 +4871,95 @@
     },
     "dart/flutter": {
       "dart/flutter/editable_text.dart": {
-        "Annotated / Decorated Methods": 35,
-        "Branch-Dense Kernels": 18,
-        "Callbacks & Closures": 4,
-        "Compute Cores": 2,
-        "Defensive Guards": 91,
-        "Encapsulated Accessors": 39,
+        "Annotated / Decorated Methods": 38,
+        "Branch-Dense Kernels": 20,
+        "Callbacks & Closures": 7,
+        "Compute Cores": 5,
+        "Defensive Guards": 62,
+        "Encapsulated Accessors": 43,
         "Generic / Templated Code": 2,
         "Interface Declarations": 13,
-        "Many-Argument Workhorses": 19,
-        "State Mutators": 21
+        "Many-Argument Workhorses": 30,
+        "State Mutators": 21,
+        "Type Conversions": 3
       },
       "dart/flutter/events.dart": {
         "Annotated / Decorated Methods": 54,
         "Branch-Dense Kernels": 4,
-        "Defensive Guards": 35,
+        "Compute Cores": 1,
+        "Defensive Guards": 32,
         "Generic / Templated Code": 2,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 5,
-        "State Mutators": 42
+        "State Mutators": 44
       },
       "dart/flutter/framework.dart": {
-        "Annotated / Decorated Methods": 93,
-        "Callbacks & Closures": 6,
-        "Defensive Guards": 142,
-        "Encapsulated Accessors": 5,
-        "Generic / Templated Code": 31,
-        "Interface Declarations": 7,
-        "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 2,
-        "State Mutators": 36
+        "Annotated / Decorated Methods": 100,
+        "Callbacks & Closures": 7,
+        "Compute Cores": 1,
+        "Defensive Guards": 110,
+        "Encapsulated Accessors": 9,
+        "Generic / Templated Code": 38,
+        "Interface Declarations": 9,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 3,
+        "State Mutators": 42
       },
       "dart/flutter/navigator.dart": {
-        "Annotated / Decorated Methods": 41,
-        "Branch-Dense Kernels": 1,
+        "Annotated / Decorated Methods": 43,
+        "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 3,
-        "Compute Cores": 2,
-        "Defensive Guards": 115,
-        "Encapsulated Accessors": 13,
-        "Generic / Templated Code": 47,
-        "Interface Declarations": 14,
-        "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 7,
-        "State Mutators": 26,
-        "Type Conversions": 1
+        "Compute Cores": 3,
+        "Defensive Guards": 68,
+        "Encapsulated Accessors": 18,
+        "Generic / Templated Code": 61,
+        "Interface Declarations": 20,
+        "Many-Argument Workhorses": 7,
+        "Parameter Forwarders": 8,
+        "State Mutators": 33,
+        "Type Conversions": 7
       },
       "dart/flutter/object.dart": {
-        "Annotated / Decorated Methods": 33,
-        "Branch-Dense Kernels": 5,
-        "Callbacks & Closures": 4,
-        "Compute Cores": 6,
-        "Defensive Guards": 167,
-        "Encapsulated Accessors": 5,
-        "Generic / Templated Code": 11,
-        "Interface Declarations": 20,
-        "Many-Argument Workhorses": 10,
-        "Parameter Forwarders": 4,
-        "State Mutators": 32,
-        "Type Conversions": 2
+        "Annotated / Decorated Methods": 39,
+        "Branch-Dense Kernels": 9,
+        "Callbacks & Closures": 8,
+        "Compute Cores": 9,
+        "Defensive Guards": 124,
+        "Encapsulated Accessors": 6,
+        "Generic / Templated Code": 12,
+        "Interface Declarations": 32,
+        "Many-Argument Workhorses": 14,
+        "Parameter Forwarders": 6,
+        "State Mutators": 36,
+        "Type Conversions": 4
       },
       "dart/flutter/semantics.dart": {
-        "Annotated / Decorated Methods": 24,
-        "Branch-Dense Kernels": 14,
-        "Callbacks & Closures": 2,
-        "Compute Cores": 4,
-        "Defensive Guards": 220,
-        "Encapsulated Accessors": 9,
-        "Generic / Templated Code": 11,
-        "Interface Declarations": 71,
-        "Many-Argument Workhorses": 9,
-        "Parameter Forwarders": 2,
-        "State Mutators": 44
+        "Annotated / Decorated Methods": 26,
+        "Branch-Dense Kernels": 20,
+        "Callbacks & Closures": 5,
+        "Compute Cores": 20,
+        "Defensive Guards": 68,
+        "Encapsulated Accessors": 21,
+        "Generic / Templated Code": 12,
+        "Interface Declarations": 143,
+        "Many-Argument Workhorses": 18,
+        "Parameter Forwarders": 4,
+        "State Mutators": 72,
+        "Type Conversions": 1
       },
       "dart/flutter/theme_data.dart": {
         "Annotated / Decorated Methods": 6,
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 2,
         "Compute Cores": 2,
-        "Defensive Guards": 22,
+        "Defensive Guards": 17,
         "Encapsulated Accessors": 1,
         "Generic / Templated Code": 6,
         "Interface Declarations": 5,
-        "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 1,
-        "State Mutators": 3
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 4,
+        "State Mutators": 4
       }
     },
     "db2_sql": {
@@ -5201,9 +5268,9 @@
     },
     "elixir/elixir_stdlib": {
       "elixir/elixir_stdlib/access.ex": {
-        "Branch-Dense Kernels": 7,
+        "Branch-Dense Kernels": 8,
         "Callbacks & Closures": 12,
-        "Compute Cores": 2,
+        "Compute Cores": 1,
         "Defensive Guards": 22,
         "Encapsulated Accessors": 25,
         "Many-Argument Workhorses": 2,
@@ -5215,27 +5282,26 @@
       },
       "elixir/elixir_stdlib/agent_server.ex": {
         "Branch-Dense Kernels": 1,
-        "Defensive Guards": 2,
         "Encapsulated Accessors": 5,
-        "Parameter Forwarders": 3
+        "Parameter Forwarders": 5
       },
       "elixir/elixir_stdlib/application.ex": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 1,
         "Compute Cores": 2,
-        "Defensive Guards": 27,
-        "Encapsulated Accessors": 22,
+        "Defensive Guards": 26,
+        "Encapsulated Accessors": 23,
         "Interface Declarations": 1,
         "Parameter Forwarders": 3
       },
       "elixir/elixir_stdlib/atom.ex": {
-        "Parameter Forwarders": 2,
-        "Type Conversions": 1
+        "Parameter Forwarders": 1,
+        "Type Conversions": 2
       },
       "elixir/elixir_stdlib/base.ex": {
-        "Branch-Dense Kernels": 12,
+        "Branch-Dense Kernels": 8,
         "Compute Cores": 1,
-        "Defensive Guards": 15,
+        "Defensive Guards": 19,
         "Encapsulated Accessors": 43,
         "Many-Argument Workhorses": 2
       },
@@ -5255,65 +5321,64 @@
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 1,
         "Defensive Guards": 3,
-        "Encapsulated Accessors": 41,
+        "Encapsulated Accessors": 40,
         "Parameter Forwarders": 6,
-        "Type Conversions": 15
+        "Type Conversions": 16
       },
       "elixir/elixir_stdlib/calendar_date.ex": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 7,
-        "Defensive Guards": 13,
+        "Compute Cores": 9,
+        "Defensive Guards": 9,
         "Encapsulated Accessors": 9,
         "Interface Declarations": 1,
-        "Parameter Forwarders": 41,
+        "Parameter Forwarders": 43,
         "Type Conversions": 5
       },
       "elixir/elixir_stdlib/calendar_date_range.ex": {
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 1,
-        "Defensive Guards": 3,
+        "Compute Cores": 1,
         "Encapsulated Accessors": 12,
         "Interface Declarations": 3,
-        "Parameter Forwarders": 2
+        "Parameter Forwarders": 4
       },
       "elixir/elixir_stdlib/calendar_duration.ex": {
-        "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 1,
-        "Defensive Guards": 4,
+        "Defensive Guards": 5,
         "Encapsulated Accessors": 20,
         "Parameter Forwarders": 5,
-        "Type Conversions": 4
+        "Type Conversions": 5
       },
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": {
-        "Compute Cores": 1,
-        "Defensive Guards": 23,
+        "Compute Cores": 3,
+        "Defensive Guards": 16,
         "Encapsulated Accessors": 8,
         "Interface Declarations": 6,
-        "Parameter Forwarders": 23,
+        "Parameter Forwarders": 27,
         "State Mutators": 1,
-        "Type Conversions": 3
+        "Type Conversions": 4
       },
       "elixir/elixir_stdlib/calendar_time.ex": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 2,
-        "Defensive Guards": 15,
+        "Defensive Guards": 12,
         "Encapsulated Accessors": 8,
         "Interface Declarations": 2,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 18,
+        "Parameter Forwarders": 21,
         "Type Conversions": 3
       },
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": {
-        "Defensive Guards": 4
+        "Parameter Forwarders": 4
       },
       "elixir/elixir_stdlib/code_fragment.ex": {
-        "Branch-Dense Kernels": 18,
-        "Callbacks & Closures": 6,
+        "Branch-Dense Kernels": 16,
+        "Callbacks & Closures": 5,
         "Compute Cores": 2,
-        "Defensive Guards": 12,
-        "Encapsulated Accessors": 77,
+        "Defensive Guards": 14,
+        "Encapsulated Accessors": 74,
         "Many-Argument Workhorses": 4,
-        "Parameter Forwarders": 4
+        "Parameter Forwarders": 3,
+        "Type Conversions": 5
       }
     },
     "elixir/elixir_tests": {
@@ -5331,57 +5396,53 @@
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": {},
       "elixir/phoenix_framework/channel.ex": {
-        "Defensive Guards": 3,
+        "Defensive Guards": 4,
         "Encapsulated Accessors": 2,
         "Interface Declarations": 1,
-        "Parameter Forwarders": 14
+        "Parameter Forwarders": 13
       },
       "elixir/phoenix_framework/channel_server.ex": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 3,
+        "Compute Cores": 4,
         "Defensive Guards": 15,
-        "Encapsulated Accessors": 14,
+        "Encapsulated Accessors": 13,
         "Interface Declarations": 3,
         "Parameter Forwarders": 11
       },
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": {
         "Callbacks & Closures": 1,
         "Compute Cores": 1,
-        "Defensive Guards": 1,
         "Encapsulated Accessors": 1,
         "Interface Declarations": 1,
-        "Parameter Forwarders": 3
+        "Parameter Forwarders": 4
       },
       "elixir/phoenix_framework/code_reloader_proxy.ex": {
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
         "Compute Cores": 1,
-        "Defensive Guards": 1,
         "Encapsulated Accessors": 6,
-        "Parameter Forwarders": 4
+        "Parameter Forwarders": 5
       },
       "elixir/phoenix_framework/code_reloader_server.ex": {
         "Callbacks & Closures": 5,
-        "Compute Cores": 1,
-        "Defensive Guards": 13,
-        "Encapsulated Accessors": 20,
+        "Defensive Guards": 10,
+        "Encapsulated Accessors": 23,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 2,
+        "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 4
       },
       "elixir/phoenix_framework/config.ex": {
-        "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 3,
         "Compute Cores": 1,
         "Defensive Guards": 2,
-        "Parameter Forwarders": 7
+        "Parameter Forwarders": 8
       },
       "elixir/phoenix_framework/controller_pipeline.ex": {
         "Callbacks & Closures": 1,
-        "Defensive Guards": 3,
+        "Defensive Guards": 4,
         "Encapsulated Accessors": 10,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 2,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 11
       },
       "elixir/phoenix_framework/debug.ex": {
@@ -5389,13 +5450,15 @@
         "Defensive Guards": 6
       },
       "elixir/phoenix_framework/digester.ex": {
+        "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 12,
-        "Defensive Guards": 4,
-        "Encapsulated Accessors": 26
+        "Compute Cores": 1,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 25
       },
       "elixir/phoenix_framework/digester_compressor.ex": {},
       "elixir/phoenix_framework/digester_gzip.ex": {
-        "Defensive Guards": 1,
+        "Compute Cores": 1,
         "Interface Declarations": 1
       },
       "elixir/phoenix_framework/endpoint.ex": {
@@ -5411,8 +5474,7 @@
       },
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": {
         "Callbacks & Closures": 1,
-        "Compute Cores": 1,
-        "Defensive Guards": 4,
+        "Defensive Guards": 5,
         "Encapsulated Accessors": 2,
         "Type Conversions": 2
       }
@@ -5444,8 +5506,8 @@
         "Compute Cores": 1,
         "Defensive Guards": 10,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 8,
-        "Type Conversions": 1
+        "Parameter Forwarders": 7,
+        "Type Conversions": 2
       },
       "embedded_python/meow_turtle/diagnostics.py": {
         "Compute Cores": 2,
@@ -5460,9 +5522,10 @@
       },
       "embedded_python/meow_turtle/meowprotocol.py": {
         "Compute Cores": 3,
-        "Defensive Guards": 2,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 1
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
       },
       "embedded_python/meow_turtle/mpu6050.py": {
         "Compute Cores": 3,
@@ -5509,22 +5572,20 @@
       "erlang/cowboy_http_server/cowboy.erl": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 2,
-        "Defensive Guards": 2,
-        "Parameter Forwarders": 8
+        "Defensive Guards": 6,
+        "Parameter Forwarders": 4
       },
       "erlang/cowboy_http_server/cowboy_app.erl": {
         "Annotated / Decorated Methods": 2
       },
       "erlang/cowboy_http_server/cowboy_children.erl": {
-        "Annotated / Decorated Methods": 7,
-        "Branch-Dense Kernels": 2,
-        "Compute Cores": 2,
-        "Defensive Guards": 1
+        "Annotated / Decorated Methods": 8,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 3
       },
       "erlang/cowboy_http_server/cowboy_clear.erl": {
         "Annotated / Decorated Methods": 2,
-        "Branch-Dense Kernels": 1,
-        "Defensive Guards": 2
+        "Defensive Guards": 3
       },
       "erlang/cowboy_http_server/cowboy_clock.erl": {
         "Annotated / Decorated Methods": 9,
@@ -5534,24 +5595,25 @@
         "Defensive Guards": 1
       },
       "erlang/cowboy_http_server/cowboy_compress_h.erl": {
-        "Annotated / Decorated Methods": 5,
-        "Branch-Dense Kernels": 2,
-        "Compute Cores": 3,
-        "Defensive Guards": 4,
+        "Annotated / Decorated Methods": 4,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 4,
+        "Defensive Guards": 5,
         "Parameter Forwarders": 4
       },
       "erlang/cowboy_http_server/cowboy_constraints.erl": {
         "Annotated / Decorated Methods": 3,
-        "Callbacks & Closures": 1,
+        "Callbacks & Closures": 3,
         "Compute Cores": 1,
-        "Defensive Guards": 10,
-        "Test Methods": 2
+        "Defensive Guards": 4,
+        "Test Methods": 3,
+        "Type Conversions": 3
       },
       "erlang/cowboy_http_server/cowboy_decompress_h.erl": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 3,
-        "Defensive Guards": 3,
+        "Compute Cores": 1,
+        "Defensive Guards": 5,
         "Parameter Forwarders": 2,
         "Type Conversions": 3
       },
@@ -5562,21 +5624,22 @@
       "erlang/cowboy_http_server/cowboy_http3.erl": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 5,
-        "Compute Cores": 12,
-        "Defensive Guards": 17,
+        "Compute Cores": 14,
+        "Defensive Guards": 14,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 8,
-        "Parameter Forwarders": 9,
-        "Type Conversions": 1
+        "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 8,
+        "Type Conversions": 2
       },
       "erlang/cowboy_http_server/cowboy_loop.erl": {
         "Annotated / Decorated Methods": 5,
-        "Defensive Guards": 3,
-        "Parameter Forwarders": 1
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 2
       },
       "erlang/cowboy_http_server/cowboy_metrics_h.erl": {
         "Annotated / Decorated Methods": 2,
-        "Compute Cores": 3,
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 2
@@ -5588,33 +5651,35 @@
         "Parameter Forwarders": 10
       },
       "erlang/cowboy_http_server/cowboy_req.erl": {
-        "Annotated / Decorated Methods": 49,
-        "Branch-Dense Kernels": 13,
-        "Compute Cores": 7,
-        "Defensive Guards": 20,
+        "Annotated / Decorated Methods": 48,
+        "Branch-Dense Kernels": 12,
+        "Compute Cores": 6,
+        "Defensive Guards": 23,
         "Parameter Forwarders": 4,
         "Type Conversions": 3
       },
       "erlang/cowboy_http_server/cowboy_router.erl": {
         "Annotated / Decorated Methods": 3,
-        "Branch-Dense Kernels": 2,
+        "Branch-Dense Kernels": 3,
         "Callbacks & Closures": 3,
         "Compute Cores": 3,
-        "Defensive Guards": 11,
+        "Defensive Guards": 6,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 1,
-        "State Mutators": 1,
+        "State Mutators": 2,
+        "Test Methods": 2,
         "Type Conversions": 2
       }
     },
     "erlang/ranch_socket_pool": {
       "erlang/ranch_socket_pool/ranch.erl": {
-        "Annotated / Decorated Methods": 24,
-        "Branch-Dense Kernels": 7,
+        "Annotated / Decorated Methods": 25,
+        "Branch-Dense Kernels": 9,
         "Callbacks & Closures": 5,
         "Compute Cores": 12,
-        "Defensive Guards": 28,
-        "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 7
+        "Defensive Guards": 25,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 6
       },
       "erlang/ranch_socket_pool/ranch_acceptor.erl": {
         "Annotated / Decorated Methods": 2,
@@ -5633,10 +5698,10 @@
         "Annotated / Decorated Methods": 4,
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
-        "Compute Cores": 7,
-        "Defensive Guards": 6,
-        "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 6
+        "Compute Cores": 6,
+        "Defensive Guards": 7,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 5
       },
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": {
         "Annotated / Decorated Methods": 1,
@@ -5657,21 +5722,21 @@
       "erlang/ranch_socket_pool/ranch_protocol.erl": {},
       "erlang/ranch_socket_pool/ranch_proxy_header.erl": {
         "Annotated / Decorated Methods": 1,
-        "Branch-Dense Kernels": 12,
-        "Compute Cores": 11,
-        "Defensive Guards": 22,
-        "Many-Argument Workhorses": 3,
+        "Branch-Dense Kernels": 13,
+        "Compute Cores": 13,
+        "Defensive Guards": 6,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 6,
-        "State Mutators": 1,
-        "Test Methods": 7,
-        "Type Conversions": 1
+        "State Mutators": 3,
+        "Test Methods": 13,
+        "Type Conversions": 5
       },
       "erlang/ranch_socket_pool/ranch_server.erl": {
-        "Annotated / Decorated Methods": 27,
+        "Annotated / Decorated Methods": 26,
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
-        "Compute Cores": 5,
-        "Defensive Guards": 1,
+        "Compute Cores": 4,
+        "Defensive Guards": 3,
         "Parameter Forwarders": 2
       }
     },
@@ -5867,7 +5932,8 @@
       "fsharp/giraffe_web/Core.fs": {
         "Branch-Dense Kernels": 3,
         "Callbacks & Closures": 17,
-        "Generic / Templated Code": 9,
+        "Defensive Guards": 2,
+        "Generic / Templated Code": 7,
         "Parameter Forwarders": 2
       },
       "fsharp/giraffe_web/Csrf.fs": {
@@ -5895,7 +5961,8 @@
       },
       "fsharp/giraffe_web/Helpers.fs": {
         "Branch-Dense Kernels": 1,
-        "Parameter Forwarders": 7
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 6
       },
       "fsharp/giraffe_web/HttpContextExtensions.fs": {
         "Branch-Dense Kernels": 6,
@@ -5922,9 +5989,8 @@
       "fsharp/giraffe_web/ModelParser.fs": {
         "Branch-Dense Kernels": 3,
         "Callbacks & Closures": 2,
-        "Defensive Guards": 1,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 2,
-        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 3,
         "State Mutators": 2
       },
@@ -5933,7 +5999,7 @@
       },
       "fsharp/giraffe_web/Negotiation.fs": {
         "Callbacks & Closures": 2,
-        "Many-Argument Workhorses": 1,
+        "Defensive Guards": 1,
         "Parameter Forwarders": 1
       },
       "fsharp/giraffe_web/Preconditional.fs": {
@@ -5963,8 +6029,7 @@
       },
       "fsharp/giraffe_web/Streaming.fs": {
         "Callbacks & Closures": 2,
-        "Compute Cores": 1,
-        "Defensive Guards": 1,
+        "Defensive Guards": 2,
         "Encapsulated Accessors": 1,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 3
@@ -6010,8 +6075,8 @@
       },
       "go/core/server.go": {
         "Compute Cores": 37,
-        "Defensive Guards": 20,
-        "Many-Argument Workhorses": 18,
+        "Defensive Guards": 21,
+        "Many-Argument Workhorses": 17,
         "Parameter Forwarders": 40,
         "State Mutators": 33,
         "Type Conversions": 13
@@ -6132,20 +6197,18 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": {
         "Callbacks & Closures": 2,
         "Compute Cores": 1,
-        "Defensive Guards": 1,
-        "Many-Argument Workhorses": 1
+        "Many-Argument Workhorses": 1,
+        "Type Conversions": 1
       },
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": {
         "Annotated / Decorated Methods": 1,
-        "Defensive Guards": 1,
+        "Defensive Guards": 5,
         "Generic / Templated Code": 1,
-        "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 3,
         "State Mutators": 1
       },
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": {
-        "Annotated / Decorated Methods": 2,
-        "State Mutators": 3
+        "Annotated / Decorated Methods": 3,
+        "State Mutators": 2
       },
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": {
         "Defensive Guards": 2,
@@ -6235,11 +6298,10 @@
         "Encapsulated Accessors": 3
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": {
-        "Generic / Templated Code": 1
+        "Defensive Guards": 1
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": {
-        "Callbacks & Closures": 2,
-        "Generic / Templated Code": 1
+        "Callbacks & Closures": 3
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": {
         "Callbacks & Closures": 1
@@ -6249,7 +6311,7 @@
         "State Mutators": 1
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": {
-        "Generic / Templated Code": 1,
+        "Defensive Guards": 1,
         "Parameter Forwarders": 1
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": {
@@ -6272,9 +6334,9 @@
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 2,
+        "Callbacks & Closures": 5,
         "Defensive Guards": 2,
-        "Encapsulated Accessors": 9,
+        "Encapsulated Accessors": 6,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 1,
         "Type Conversions": 2
@@ -6291,8 +6353,8 @@
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 2,
-        "Encapsulated Accessors": 3,
+        "Callbacks & Closures": 4,
+        "Encapsulated Accessors": 1,
         "Generic / Templated Code": 3
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": {
@@ -6301,8 +6363,8 @@
         "Many-Argument Workhorses": 1
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": {
-        "Callbacks & Closures": 2,
-        "Encapsulated Accessors": 5,
+        "Callbacks & Closures": 4,
+        "Encapsulated Accessors": 3,
         "Generic / Templated Code": 3,
         "Many-Argument Workhorses": 1
       },
@@ -6425,9 +6487,10 @@
         "Test Methods": 2
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": {
-        "Encapsulated Accessors": 2,
+        "Encapsulated Accessors": 1,
         "State Mutators": 1,
-        "Test Methods": 2
+        "Test Methods": 2,
+        "Type Conversions": 1
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": {
         "State Mutators": 1,
@@ -6524,7 +6587,7 @@
         "State Mutators": 2
       },
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_JoinUtils.groovy": {
-        "Compute Cores": 1
+        "Type Conversions": 1
       },
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": {
         "Compute Cores": 1,
@@ -6706,7 +6769,7 @@
         "Generic / Templated Code": 1
       },
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": {
-        "Annotated / Decorated Methods": 1
+        "Callbacks & Closures": 1
       },
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": {
         "Callbacks & Closures": 2
@@ -6728,7 +6791,7 @@
       },
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": {
         "Annotated / Decorated Methods": 5,
-        "Defensive Guards": 1,
+        "Callbacks & Closures": 1,
         "Generic / Templated Code": 4,
         "Parameter Forwarders": 1,
         "State Mutators": 6,
@@ -6765,14 +6828,15 @@
     },
     "groovy/spock_smoke_specs": {
       "groovy/spock_smoke_specs/AccessingOldValues.groovy": {
-        "Test Methods": 11
+        "Callbacks & Closures": 1,
+        "Test Methods": 10
       },
       "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": {
         "Test Methods": 2
       },
       "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": {
         "Defensive Guards": 1,
-        "Test Methods": 1
+        "Type Conversions": 1
       },
       "groovy/spock_smoke_specs/Blocks.groovy": {
         "Interface Declarations": 1,
@@ -6839,8 +6903,8 @@
       },
       "groovy/spock_smoke_specs/NameClashes.groovy": {
         "Defensive Guards": 1,
-        "Test Methods": 32,
-        "Type Conversions": 1
+        "Test Methods": 31,
+        "Type Conversions": 2
       },
       "groovy/spock_smoke_specs/RecorderScope.groovy": {
         "Callbacks & Closures": 1,
@@ -7041,13 +7105,13 @@
         "Type Conversions": 1
       },
       "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": {
-        "Compute Cores": 1
+        "Defensive Guards": 1
       },
       "haskell/aeson_core/tests_DataFamilies_Instances.hs": {},
       "haskell/aeson_core/tests_PropUtils.hs": {
         "Branch-Dense Kernels": 1,
-        "Defensive Guards": 1,
-        "Generic / Templated Code": 10,
+        "Defensive Guards": 3,
+        "Generic / Templated Code": 8,
         "Parameter Forwarders": 4,
         "State Mutators": 12
       },
@@ -7137,16 +7201,16 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": {
         "Branch-Dense Kernels": 3,
         "Defensive Guards": 6,
-        "Generic / Templated Code": 1,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 1,
-        "State Mutators": 1
+        "State Mutators": 1,
+        "Type Conversions": 1
       },
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": {
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 5,
-        "Compute Cores": 7,
-        "Defensive Guards": 2,
+        "Compute Cores": 6,
+        "Defensive Guards": 3,
         "Generic / Templated Code": 4,
         "Interface Declarations": 3,
         "Parameter Forwarders": 2,
@@ -7205,21 +7269,22 @@
       },
       "haskell/xmonad_core/src_XMonad_Main.hs": {
         "Callbacks & Closures": 1,
-        "Compute Cores": 2,
-        "Defensive Guards": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 3,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 2,
-        "Parameter Forwarders": 2,
+        "Parameter Forwarders": 1,
         "State Mutators": 3,
         "Type Conversions": 1
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
         "Branch-Dense Kernels": 4,
-        "Callbacks & Closures": 28,
+        "Callbacks & Closures": 27,
         "Compute Cores": 3,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 4,
         "Interface Declarations": 3,
-        "Parameter Forwarders": 7,
+        "Parameter Forwarders": 6,
         "State Mutators": 9,
         "Type Conversions": 9
       },
@@ -7782,7 +7847,8 @@
         "Interface Declarations": 1
       },
       "jcl/cash-account-cobol/DB2DDL.jcl": {
-        "Interface Declarations": 4
+        "Defensive Guards": 2,
+        "Interface Declarations": 2
       },
       "jcl/cash-account-cobol/DEFKSDS.jcl": {
         "Interface Declarations": 1
@@ -8094,8 +8160,8 @@
     "jcl/cics-genapp": {
       "jcl/cics-genapp/README.md": {},
       "jcl/cics-genapp/adef121.jcl": {
-        "Defensive Guards": 2,
-        "Interface Declarations": 4
+        "Defensive Guards": 4,
+        "Interface Declarations": 2
       },
       "jcl/cics-genapp/asmmap.jcl": {
         "Defensive Guards": 1,
@@ -8129,8 +8195,8 @@
         "Many-Argument Workhorses": 1
       },
       "jcl/cics-genapp/db2cre.jcl": {
-        "Interface Declarations": 8,
-        "Many-Argument Workhorses": 2
+        "Interface Declarations": 7,
+        "Many-Argument Workhorses": 3
       },
       "jcl/cics-genapp/db2del.jcl": {
         "Interface Declarations": 1
@@ -8196,76 +8262,76 @@
     },
     "jcl/cobol-programming-course": {
       "jcl/cobol-programming-course/ADDAMT.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0001J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0002J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0003J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0004J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0005J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0006J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0007J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0008J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0009J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0010J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0011J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0012J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0013J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0014J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0033J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 2
+        "Defensive Guards": 2,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL006AJ.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBL0106J.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CBLDB21C.jcl": {
         "State Mutators": 1
@@ -8286,15 +8352,14 @@
         "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/COBRUN.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/CRETBL.jcl": {
         "State Mutators": 1
       },
       "jcl/cobol-programming-course/DB2CBL.jcl": {
-        "Compute Cores": 1,
-        "Defensive Guards": 1,
+        "Defensive Guards": 2,
         "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/DB2JCL.jcl": {
@@ -8314,8 +8379,8 @@
         "Parameter Forwarders": 1
       },
       "jcl/cobol-programming-course/EMPPAY.JCL": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/HELLO.jcl": {
         "State Mutators": 1
@@ -8327,7 +8392,8 @@
         "Interface Declarations": 2
       },
       "jcl/cobol-programming-course/IGYWCLG.jcl": {
-        "Interface Declarations": 3
+        "Defensive Guards": 1,
+        "Interface Declarations": 2
       },
       "jcl/cobol-programming-course/LOADTBL.jcl": {
         "Defensive Guards": 1,
@@ -8343,12 +8409,12 @@
         "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/SRCHBINJ.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       },
       "jcl/cobol-programming-course/SRCHSERJ.jcl": {
-        "Interface Declarations": 1,
-        "State Mutators": 1
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
       }
     },
     "jcl/zopeneditor-sample": {
@@ -8470,13 +8536,12 @@
         "State Mutators": 4
       },
       "julia/dataframes_jl/dataframe_dataframe.jl": {
-        "Annotated / Decorated Methods": 6,
+        "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 2,
         "Compute Cores": 16,
-        "Defensive Guards": 17,
-        "Generic / Templated Code": 1,
-        "Many-Argument Workhorses": 3,
+        "Defensive Guards": 23,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 10,
         "State Mutators": 35,
         "Type Conversions": 3
@@ -8491,8 +8556,8 @@
       },
       "julia/dataframes_jl/dataframerow_dataframerow.jl": {
         "Callbacks & Closures": 2,
-        "Compute Cores": 3,
-        "Defensive Guards": 5,
+        "Compute Cores": 2,
+        "Defensive Guards": 6,
         "Generic / Templated Code": 2,
         "Parameter Forwarders": 3,
         "State Mutators": 57,
@@ -8551,11 +8616,11 @@
       },
       "julia/dataframes_jl/groupeddataframe_utils.jl": {
         "Compute Cores": 2,
-        "Defensive Guards": 2,
-        "Generic / Templated Code": 5,
+        "Defensive Guards": 4,
+        "Generic / Templated Code": 4,
         "Many-Argument Workhorses": 3,
         "State Mutators": 9,
-        "Type Conversions": 3
+        "Type Conversions": 2
       },
       "julia/dataframes_jl/join_core.jl": {
         "Annotated / Decorated Methods": 7,
@@ -8585,8 +8650,8 @@
       "julia/dataframes_jl/other_index.jl": {
         "Annotated / Decorated Methods": 22,
         "Callbacks & Closures": 1,
-        "Compute Cores": 16,
-        "Defensive Guards": 3,
+        "Compute Cores": 14,
+        "Defensive Guards": 5,
         "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 2,
@@ -8657,15 +8722,15 @@
         "Test Methods": 3
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": {
-        "C Struct Operations": 1,
         "Callbacks & Closures": 1,
         "Generic / Templated Code": 2,
+        "Parameter Forwarders": 1,
         "Test Methods": 3
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": {
-        "C Struct Operations": 1,
         "Callbacks & Closures": 1,
         "Generic / Templated Code": 2,
+        "Parameter Forwarders": 1,
         "Test Methods": 3
       },
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": {
@@ -8677,9 +8742,8 @@
         "Test Methods": 6
       },
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": {
-        "Defensive Guards": 1,
-        "Parameter Forwarders": 2,
-        "Type Conversions": 1
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 2
       },
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": {
         "Test Methods": 3
@@ -8804,8 +8868,8 @@
         "Interface Declarations": 2
       },
       "livecode/livecode/automaticactivationactivationgroupbehavior.livecodescript": {
-        "Compute Cores": 2,
-        "Defensive Guards": 2,
+        "Compute Cores": 1,
+        "Defensive Guards": 3,
         "Interface Declarations": 4,
         "Parameter Forwarders": 2
       },
@@ -8839,14 +8903,14 @@
       },
       "livecode/livecode/builder_utilities.livecodescript": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 6,
-        "Defensive Guards": 2,
-        "Encapsulated Accessors": 5,
+        "Compute Cores": 4,
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 4,
         "Interface Declarations": 42,
-        "Many-Argument Workhorses": 5,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 14,
         "State Mutators": 3,
-        "Type Conversions": 3
+        "Type Conversions": 5
       },
       "livecode/livecode/button.livecodescript": {
         "Interface Declarations": 4
@@ -8907,9 +8971,9 @@
         "State Mutators": 9
       },
       "livecode/livecode/docs_builder.livecodescript": {
-        "Compute Cores": 2,
-        "Defensive Guards": 1,
-        "Encapsulated Accessors": 7,
+        "Compute Cores": 1,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 6,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 1,
         "State Mutators": 3,
@@ -8970,11 +9034,11 @@
       },
       "livecode/livecode/installer_utilities.livecodescript": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 9,
-        "Defensive Guards": 5,
-        "Encapsulated Accessors": 23,
+        "Compute Cores": 6,
+        "Defensive Guards": 21,
+        "Encapsulated Accessors": 17,
         "Interface Declarations": 3,
-        "Many-Argument Workhorses": 16,
+        "Many-Argument Workhorses": 9,
         "Parameter Forwarders": 2,
         "Type Conversions": 1
       },
@@ -8987,7 +9051,7 @@
         "Interface Declarations": 2
       },
       "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": {
-        "Branch-Dense Kernels": 1,
+        "Compute Cores": 1,
         "State Mutators": 1
       },
       "livecode/livecode/installeruifinishcardbehavior.livecodescript": {
@@ -9027,10 +9091,9 @@
         "State Mutators": 2
       },
       "livecode/livecode/log.livecodescript": {
-        "Many-Argument Workhorses": 1
+        "Defensive Guards": 1
       },
       "livecode/livecode/logic.lcb": {},
-      "livecode/livecode/map.lcb": {},
       "livecode/livecode/math-foundation.lcb": {},
       "livecode/livecode/math.lcb": {
         "Parameter Forwarders": 13
@@ -9052,17 +9115,17 @@
         "Many-Argument Workhorses": 1
       },
       "livecode/livecode/repeat.livecodescript": {
-        "Compute Cores": 2,
-        "Interface Declarations": 7,
+        "Compute Cores": 1,
+        "Interface Declarations": 8,
         "Many-Argument Workhorses": 2
       },
       "livecode/livecode/revdeploylibraryandroid.livecodescript": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 17,
-        "Defensive Guards": 2,
+        "Defensive Guards": 3,
         "Encapsulated Accessors": 3,
         "Interface Declarations": 10,
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 2,
         "Type Conversions": 2
       },
@@ -9084,26 +9147,27 @@
       },
       "livecode/livecode/revdocsparser.livecodescript": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 29,
-        "Defensive Guards": 1,
+        "Compute Cores": 30,
+        "Defensive Guards": 2,
         "Encapsulated Accessors": 15,
-        "Many-Argument Workhorses": 24,
-        "Parameter Forwarders": 17,
+        "Many-Argument Workhorses": 23,
+        "Parameter Forwarders": 16,
         "State Mutators": 1,
         "Type Conversions": 3
       },
       "livecode/livecode/revhtml5urllibrary.livecodescript": {
         "Compute Cores": 3,
+        "Defensive Guards": 1,
         "Encapsulated Accessors": 17,
-        "Interface Declarations": 5,
+        "Interface Declarations": 4,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 3,
         "State Mutators": 3
       },
       "livecode/livecode/revliburl.livecodescript": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 53,
-        "Defensive Guards": 7,
+        "Compute Cores": 41,
+        "Defensive Guards": 19,
         "Encapsulated Accessors": 10,
         "Interface Declarations": 12,
         "Many-Argument Workhorses": 51,
@@ -9112,18 +9176,18 @@
         "Type Conversions": 2
       },
       "livecode/livecode/revsaveasandroidstandalone.livecodescript": {
-        "Branch-Dense Kernels": 2,
+        "Branch-Dense Kernels": 1,
         "Compute Cores": 2,
-        "Defensive Guards": 2,
-        "Encapsulated Accessors": 30,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 29,
         "Many-Argument Workhorses": 13,
         "Parameter Forwarders": 2,
         "State Mutators": 1,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": {
-        "Defensive Guards": 6,
-        "Encapsulated Accessors": 12,
+        "Defensive Guards": 7,
+        "Encapsulated Accessors": 11,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 3,
         "Type Conversions": 1
@@ -9289,9 +9353,9 @@
         "Defensive Guards": 2
       },
       "lua/cosmopolitan/heavy.lua": {
-        "Callbacks & Closures": 3,
+        "Callbacks & Closures": 2,
         "Compute Cores": 4,
-        "Defensive Guards": 4,
+        "Defensive Guards": 5,
         "Parameter Forwarders": 1
       },
       "lua/cosmopolitan/hitcounter.lua": {},
@@ -9706,35 +9770,54 @@
       "makefile/SOURCES.md": {}
     },
     "makefile/cosmopolitan_build_mk": {
-      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": {},
-      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": {},
-      "makefile/cosmopolitan_build_mk/net_BUILD.mk": {},
-      "makefile/cosmopolitan_build_mk/test_BUILD.mk": {},
-      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": {},
-      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": {}
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": {
+        "Interface Declarations": 1,
+        "State Mutators": 3
+      },
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": {
+        "State Mutators": 9
+      },
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": {
+        "State Mutators": 1
+      },
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": {
+        "State Mutators": 1
+      },
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": {
+        "State Mutators": 1
+      },
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": {
+        "State Mutators": 1
+      }
     },
     "makefile/freebsd": {
       "makefile/freebsd/COPYRIGHT": {},
-      "makefile/freebsd/Makefile": {
-        "Interface Declarations": 1
-      }
+      "makefile/freebsd/Makefile": {}
     },
     "makefile/micropython_make": {
       "makefile/micropython_make/docs_Makefile": {},
-      "makefile/micropython_make/extmod_extmod.mk": {},
+      "makefile/micropython_make/extmod_extmod.mk": {
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1
+      },
       "makefile/micropython_make/py_dynruntime.mk": {
         "Interface Declarations": 1,
-        "State Mutators": 1
+        "State Mutators": 9
       },
       "makefile/micropython_make/py_mkenv.mk": {
         "Defensive Guards": 1
       },
       "makefile/micropython_make/py_mkrules.mk": {
-        "Interface Declarations": 3,
-        "State Mutators": 4
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1,
+        "State Mutators": 22
       },
       "makefile/micropython_make/py_py.mk": {
-        "Interface Declarations": 1
+        "Interface Declarations": 2,
+        "State Mutators": 4
       }
     },
     "markdown": {
@@ -9924,9 +10007,9 @@
         "Annotated / Decorated Methods": 5,
         "Callbacks & Closures": 1,
         "Compute Cores": 8,
-        "Defensive Guards": 9,
+        "Defensive Guards": 8,
         "Interface Declarations": 8,
-        "Many-Argument Workhorses": 7,
+        "Many-Argument Workhorses": 8,
         "Parameter Forwarders": 9,
         "Type Conversions": 3
       },
@@ -9940,19 +10023,19 @@
       "nim/nim_stdlib/base64.nim": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 3,
+        "Compute Cores": 2,
         "Defensive Guards": 1,
         "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 4,
+        "Parameter Forwarders": 5,
         "Type Conversions": 2
       },
       "nim/nim_stdlib/bitops.nim": {
         "Annotated / Decorated Methods": 34,
-        "Branch-Dense Kernels": 4,
+        "Branch-Dense Kernels": 3,
         "Compute Cores": 1,
         "Defensive Guards": 10,
-        "Generic / Templated Code": 6,
+        "Generic / Templated Code": 7,
         "Parameter Forwarders": 2,
         "Test Methods": 24,
         "Type Conversions": 3
@@ -9966,8 +10049,8 @@
       "nim/nim_stdlib/cgi.nim": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 7,
-        "Defensive Guards": 1,
+        "Compute Cores": 6,
+        "Defensive Guards": 2,
         "Interface Declarations": 2,
         "Parameter Forwarders": 36
       },
@@ -9994,7 +10077,8 @@
       },
       "nim/nim_stdlib/collections_hashcommon.nim": {
         "Annotated / Decorated Methods": 5,
-        "Compute Cores": 2,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 1,
         "Generic / Templated Code": 3,
         "Parameter Forwarders": 1
       },
@@ -10023,9 +10107,9 @@
         "Branch-Dense Kernels": 3,
         "Callbacks & Closures": 11,
         "Compute Cores": 4,
-        "Defensive Guards": 25,
+        "Defensive Guards": 24,
         "Generic / Templated Code": 5,
-        "Many-Argument Workhorses": 4,
+        "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 1
       },
       "nim/nim_stdlib/collections_setimpl.nim": {
@@ -10059,16 +10143,16 @@
       },
       "nim/nim_stdlib/collections_tableimpl.nim": {
         "Annotated / Decorated Methods": 9,
-        "Branch-Dense Kernels": 4,
+        "Branch-Dense Kernels": 3,
         "Compute Cores": 7,
+        "Defensive Guards": 1,
         "Generic / Templated Code": 2
       },
       "nim/nim_stdlib/colors.nim": {
         "Annotated / Decorated Methods": 3,
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 2,
         "Defensive Guards": 6,
-        "Parameter Forwarders": 3,
+        "Parameter Forwarders": 5,
         "Type Conversions": 2
       },
       "nim/nim_stdlib/complex.nim": {
@@ -10124,85 +10208,122 @@
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": {
-        "Generic / Templated Code": 2,
-        "Many-Argument Workhorses": 2,
-        "Type Conversions": 17
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 7,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 3
       },
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": {
         "Branch-Dense Kernels": 1,
+        "Compute Cores": 2,
+        "Interface Declarations": 8,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 1,
-        "State Mutators": 3,
-        "Type Conversions": 15
+        "State Mutators": 4,
+        "Type Conversions": 4
       },
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": {
-        "Compute Cores": 2,
-        "Many-Argument Workhorses": 3,
-        "Type Conversions": 13
+        "Compute Cores": 4,
+        "Generic / Templated Code": 1,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2,
+        "Type Conversions": 6
       },
       "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": {
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 2,
-        "Defensive Guards": 1,
-        "Interface Declarations": 4,
-        "Many-Argument Workhorses": 6,
-        "Parameter Forwarders": 4,
-        "State Mutators": 1,
-        "Type Conversions": 78
+        "Compute Cores": 7,
+        "Defensive Guards": 9,
+        "Interface Declarations": 14,
+        "Many-Argument Workhorses": 7,
+        "Parameter Forwarders": 16,
+        "State Mutators": 35,
+        "Type Conversions": 8
       },
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 2,
-        "Many-Argument Workhorses": 2,
-        "Type Conversions": 48
+        "Compute Cores": 4,
+        "Defensive Guards": 2,
+        "Generic / Templated Code": 1,
+        "Interface Declarations": 16,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 11,
+        "State Mutators": 7,
+        "Type Conversions": 7
       },
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": {
         "Branch-Dense Kernels": 1,
-        "Defensive Guards": 2,
-        "Interface Declarations": 2,
-        "Many-Argument Workhorses": 6,
-        "Parameter Forwarders": 1,
-        "State Mutators": 1,
-        "Type Conversions": 75
+        "Compute Cores": 3,
+        "Defensive Guards": 9,
+        "Generic / Templated Code": 2,
+        "Interface Declarations": 11,
+        "Many-Argument Workhorses": 10,
+        "Parameter Forwarders": 9,
+        "State Mutators": 43
       },
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": {
+        "Compute Cores": 2,
+        "Interface Declarations": 5,
         "Many-Argument Workhorses": 1,
-        "Type Conversions": 15
+        "Parameter Forwarders": 4,
+        "State Mutators": 2,
+        "Type Conversions": 2
       },
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": {
-        "Interface Declarations": 2,
+        "Callbacks & Closures": 2,
+        "Compute Cores": 5,
+        "Interface Declarations": 7,
         "Many-Argument Workhorses": 1,
-        "Type Conversions": 21
+        "Parameter Forwarders": 4,
+        "State Mutators": 4,
+        "Type Conversions": 1
       },
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": {
         "Compute Cores": 1,
-        "Interface Declarations": 1,
+        "Interface Declarations": 4,
         "Many-Argument Workhorses": 1,
-        "State Mutators": 3,
-        "Type Conversions": 16
+        "State Mutators": 15,
+        "Type Conversions": 1
       },
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": {
-        "State Mutators": 1,
-        "Type Conversions": 8
+        "Compute Cores": 1,
+        "Interface Declarations": 1,
+        "State Mutators": 7
       },
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": {
         "Branch-Dense Kernels": 2,
-        "Type Conversions": 16
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 2,
+        "State Mutators": 9,
+        "Type Conversions": 2
       },
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": {
-        "Type Conversions": 10
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 6,
+        "Type Conversions": 1
       },
       "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": {
+        "Compute Cores": 2,
         "Many-Argument Workhorses": 1,
-        "Type Conversions": 6
+        "State Mutators": 2,
+        "Type Conversions": 2
       },
       "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": {
-        "State Mutators": 1,
-        "Type Conversions": 8
+        "Compute Cores": 1,
+        "Interface Declarations": 1,
+        "State Mutators": 7
       },
       "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": {
+        "Defensive Guards": 2,
         "Generic / Templated Code": 2,
-        "Type Conversions": 6
+        "State Mutators": 2,
+        "Type Conversions": 2
       }
     },
     "objective-c/godot_ios": {
@@ -10212,8 +10333,7 @@
       },
       "objective-c/godot_ios/display_layer_ios.mm": {
         "Many-Argument Workhorses": 2,
-        "State Mutators": 2,
-        "Type Conversions": 7
+        "State Mutators": 9
       },
       "objective-c/godot_ios/display_server_ios.mm": {
         "Interface Declarations": 6,
@@ -10239,48 +10359,54 @@
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": {},
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": {
-        "Compute Cores": 1,
+        "Compute Cores": 2,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 3,
-        "State Mutators": 2,
-        "Type Conversions": 4
+        "Many-Argument Workhorses": 4,
+        "State Mutators": 3,
+        "Type Conversions": 1
       },
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": {
         "Parameter Forwarders": 1
       },
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 2
+        "Compute Cores": 1,
+        "Type Conversions": 1
       },
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": {
-        "Interface Declarations": 1,
-        "Many-Argument Workhorses": 1,
-        "Type Conversions": 2
+        "Compute Cores": 1,
+        "Interface Declarations": 2,
+        "Type Conversions": 1
       },
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": {},
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": {
-        "Type Conversions": 2
+        "State Mutators": 2
       },
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": {
-        "Many-Argument Workhorses": 2,
-        "Type Conversions": 16
+        "Compute Cores": 5,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 2,
+        "State Mutators": 1,
+        "Type Conversions": 7
       },
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": {
-        "Type Conversions": 1
+        "Interface Declarations": 1
       },
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": {
-        "Interface Declarations": 1,
-        "Many-Argument Workhorses": 1,
-        "Type Conversions": 2
+        "Compute Cores": 1,
+        "Interface Declarations": 2,
+        "State Mutators": 1
       }
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": {
-        "Compute Cores": 1,
-        "Interface Declarations": 14,
-        "Many-Argument Workhorses": 1,
+        "Branch-Dense Kernels": 2,
+        "Compute Cores": 4,
+        "Interface Declarations": 13,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 1,
-        "Type Conversions": 9
+        "State Mutators": 2,
+        "Type Conversions": 2
       },
       "objective-c/worldwideweb/HText.c": {
         "Compute Cores": 11,
@@ -10292,27 +10418,26 @@
         "Compute Cores": 3,
         "Interface Declarations": 4,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 16,
-        "Type Conversions": 7
+        "Parameter Forwarders": 20,
+        "Type Conversions": 3
       },
       "objective-c/worldwideweb/HyperText.h": {
-        "State Mutators": 13,
-        "Type Conversions": 26
+        "State Mutators": 39
       },
       "objective-c/worldwideweb/HyperText.m": {
-        "Branch-Dense Kernels": 2,
-        "Compute Cores": 1,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 9,
         "Generic / Templated Code": 1,
-        "Interface Declarations": 6,
-        "Many-Argument Workhorses": 12,
-        "Parameter Forwarders": 2,
-        "State Mutators": 2,
-        "Type Conversions": 27
+        "Interface Declarations": 10,
+        "Many-Argument Workhorses": 13,
+        "Parameter Forwarders": 7,
+        "State Mutators": 4,
+        "Type Conversions": 8
       },
       "objective-c/worldwideweb/TcpAccess.m": {
+        "Compute Cores": 1,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 1,
-        "Type Conversions": 1
+        "Many-Argument Workhorses": 1
       }
     },
     "ocaml": {
@@ -10329,10 +10454,10 @@
       "ocaml/janestreet_base/applicative_intf.ml": {},
       "ocaml/janestreet_base/array.ml": {
         "Annotated / Decorated Methods": 30,
-        "Branch-Dense Kernels": 22,
+        "Branch-Dense Kernels": 21,
         "Callbacks & Closures": 15,
         "Compute Cores": 18,
-        "Defensive Guards": 6,
+        "Defensive Guards": 7,
         "Interface Declarations": 14,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 18
@@ -10356,8 +10481,8 @@
       "ocaml/janestreet_base/array_permute.mli": {},
       "ocaml/janestreet_base/avltree.ml": {
         "Branch-Dense Kernels": 14,
-        "Callbacks & Closures": 2,
         "Compute Cores": 1,
+        "Defensive Guards": 2,
         "Interface Declarations": 17,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 1
@@ -10391,15 +10516,16 @@
         "Annotated / Decorated Methods": 1,
         "Defensive Guards": 2,
         "Interface Declarations": 10,
-        "Parameter Forwarders": 1
+        "Type Conversions": 1
       },
       "ocaml/janestreet_base/blit.mli": {},
       "ocaml/janestreet_base/blit_intf.ml": {},
       "ocaml/janestreet_base/bool.ml": {
         "Branch-Dense Kernels": 2,
         "Compute Cores": 1,
+        "Defensive Guards": 1,
         "Interface Declarations": 2,
-        "Parameter Forwarders": 4
+        "Parameter Forwarders": 3
       },
       "ocaml/janestreet_base/bool.mli": {},
       "ocaml/janestreet_base/bool0.ml": {
@@ -10408,8 +10534,9 @@
       },
       "ocaml/janestreet_base/bool0.mli": {},
       "ocaml/janestreet_base/buffer.ml": {
-        "Interface Declarations": 7,
-        "Parameter Forwarders": 9
+        "Interface Declarations": 5,
+        "Parameter Forwarders": 9,
+        "Type Conversions": 2
       },
       "ocaml/janestreet_base/buffer.mli": {},
       "ocaml/janestreet_base/buffer_intf.ml": {}
@@ -10435,24 +10562,26 @@
       "perl/bugzilla/Bug.pm": {
         "Branch-Dense Kernels": 5,
         "Callbacks & Closures": 2,
-        "Compute Cores": 62,
+        "Compute Cores": 50,
+        "Defensive Guards": 16,
         "Interface Declarations": 49,
-        "Many-Argument Workhorses": 42,
+        "Many-Argument Workhorses": 40,
         "Parameter Forwarders": 14,
-        "Type Conversions": 20
+        "Type Conversions": 18
       },
       "perl/bugzilla/CGI.pm": {
         "Annotated / Decorated Methods": 1,
-        "Compute Cores": 9,
-        "Many-Argument Workhorses": 7,
+        "Compute Cores": 6,
+        "Defensive Guards": 4,
+        "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 4,
         "Type Conversions": 2
       },
       "perl/bugzilla/DB.pm": {
-        "Compute Cores": 35,
-        "Defensive Guards": 8,
+        "Compute Cores": 31,
+        "Defensive Guards": 14,
         "Interface Declarations": 6,
-        "Many-Argument Workhorses": 9,
+        "Many-Argument Workhorses": 7,
         "Parameter Forwarders": 19,
         "Type Conversions": 1
       },
@@ -10465,40 +10594,41 @@
       "perl/exiftool/ExifTool.pm": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 5,
-        "Compute Cores": 49,
-        "Defensive Guards": 9,
+        "Compute Cores": 32,
+        "Defensive Guards": 35,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 38,
-        "Parameter Forwarders": 45,
+        "Many-Argument Workhorses": 30,
+        "Parameter Forwarders": 44,
         "Type Conversions": 12
       },
       "perl/exiftool/META.json": {},
       "perl/exiftool/Makefile.PL": {},
       "perl/exiftool/README": {},
       "perl/exiftool/RandomAccess.pm": {
-        "Compute Cores": 5,
+        "Compute Cores": 4,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 1,
         "Type Conversions": 1
       },
       "perl/exiftool/exiftool": {
-        "Branch-Dense Kernels": 3,
-        "Compute Cores": 25,
-        "Defensive Guards": 6,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 15,
+        "Defensive Guards": 19,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 12,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 4,
-        "Type Conversions": 4
+        "Type Conversions": 5
       }
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": {
-        "Branch-Dense Kernels": 9,
+        "Branch-Dense Kernels": 8,
         "Callbacks & Closures": 4,
-        "Compute Cores": 3,
-        "Defensive Guards": 2,
+        "Compute Cores": 1,
+        "Defensive Guards": 6,
         "Parameter Forwarders": 6,
-        "Type Conversions": 2
+        "Type Conversions": 1
       },
       "perl/mojo/Makefile.PL": {},
       "perl/mojo/Promise.pm": {
@@ -10511,79 +10641,85 @@
         "Type Conversions": 1
       },
       "perl/mojo/Template.pm": {
-        "Branch-Dense Kernels": 1,
-        "Compute Cores": 2,
+        "Compute Cores": 1,
         "Defensive Guards": 2,
-        "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 2
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 2,
+        "Type Conversions": 1
       },
       "perl/mojo/WebSocket.pm": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 4,
+        "Compute Cores": 1,
+        "Defensive Guards": 3,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 2,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 11,
-        "Type Conversions": 2
+        "Type Conversions": 3
       }
     },
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": {
         "Compute Cores": 3,
-        "Many-Argument Workhorses": 5,
+        "Defensive Guards": 3,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 4,
         "Type Conversions": 1
       },
       "perl/spamassassin/Bayes.pm": {
-        "Compute Cores": 6,
+        "Compute Cores": 4,
+        "Defensive Guards": 2,
         "Parameter Forwarders": 2,
         "Type Conversions": 1
       },
       "perl/spamassassin/HTML.pm": {
-        "Branch-Dense Kernels": 4,
-        "Compute Cores": 11,
-        "Many-Argument Workhorses": 12,
-        "Parameter Forwarders": 1
+        "Branch-Dense Kernels": 3,
+        "Compute Cores": 8,
+        "Defensive Guards": 4,
+        "Many-Argument Workhorses": 10,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 2
       },
       "perl/spamassassin/Makefile.PL": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 6,
-        "Defensive Guards": 1,
-        "Interface Declarations": 17,
+        "Compute Cores": 4,
+        "Defensive Guards": 5,
+        "Interface Declarations": 15,
         "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 1
       },
       "perl/spamassassin/Message.pm": {
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 14,
+        "Compute Cores": 9,
+        "Defensive Guards": 5,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 7,
         "Parameter Forwarders": 7
       },
       "perl/spamassassin/Parser.pm": {
-        "Branch-Dense Kernels": 1,
-        "Compute Cores": 28,
+        "Compute Cores": 16,
+        "Defensive Guards": 15,
         "Interface Declarations": 4,
-        "Many-Argument Workhorses": 10,
+        "Many-Argument Workhorses": 8,
         "Parameter Forwarders": 5,
         "Type Conversions": 1
       },
       "perl/spamassassin/PerMsgStatus.pm": {
-        "Branch-Dense Kernels": 6,
+        "Branch-Dense Kernels": 3,
         "Callbacks & Closures": 2,
-        "Compute Cores": 19,
+        "Compute Cores": 13,
+        "Defensive Guards": 13,
         "Interface Declarations": 6,
-        "Many-Argument Workhorses": 25,
+        "Many-Argument Workhorses": 23,
         "Parameter Forwarders": 17,
-        "Type Conversions": 5
+        "Type Conversions": 3
       },
       "perl/spamassassin/SpamAssassin.pm": {
-        "Branch-Dense Kernels": 4,
-        "Compute Cores": 24,
-        "Defensive Guards": 2,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 19,
+        "Defensive Guards": 15,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 13,
-        "Parameter Forwarders": 15,
-        "Type Conversions": 1
+        "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 15
       }
     },
     "php": {
@@ -10591,9 +10727,9 @@
     },
     "php/guzzle": {
       "php/guzzle/Client.php": {
-        "Defensive Guards": 6,
+        "Defensive Guards": 8,
         "Encapsulated Accessors": 1,
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 4
       },
       "php/guzzle/CurlFactory.php": {
@@ -10628,17 +10764,17 @@
       },
       "php/guzzle/StreamHandler.php": {
         "Callbacks & Closures": 2,
-        "Defensive Guards": 11,
-        "Encapsulated Accessors": 3,
-        "Many-Argument Workhorses": 3,
+        "Defensive Guards": 13,
+        "Encapsulated Accessors": 2,
+        "Many-Argument Workhorses": 2,
         "Type Conversions": 1
       }
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": {
-        "Callbacks & Closures": 8,
-        "Compute Cores": 15,
-        "Defensive Guards": 11,
+        "Callbacks & Closures": 7,
+        "Compute Cores": 13,
+        "Defensive Guards": 14,
         "Encapsulated Accessors": 5,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 57,
@@ -10647,28 +10783,28 @@
       },
       "php/laravel_core/BladeCompiler.php": {
         "Callbacks & Closures": 4,
-        "Compute Cores": 4,
-        "Defensive Guards": 8,
+        "Compute Cores": 3,
+        "Defensive Guards": 10,
         "Encapsulated Accessors": 12,
-        "Many-Argument Workhorses": 2,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 21,
         "Type Conversions": 1
       },
       "php/laravel_core/Collection.php": {
         "Annotated / Decorated Methods": 1,
-        "Callbacks & Closures": 5,
-        "Compute Cores": 22,
-        "Defensive Guards": 20,
+        "Callbacks & Closures": 6,
+        "Compute Cores": 21,
+        "Defensive Guards": 21,
         "Encapsulated Accessors": 1,
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 62,
         "Type Conversions": 1
       },
       "php/laravel_core/Container.php": {
         "Callbacks & Closures": 7,
-        "Compute Cores": 10,
-        "Defensive Guards": 31,
-        "Encapsulated Accessors": 14,
+        "Compute Cores": 9,
+        "Defensive Guards": 34,
+        "Encapsulated Accessors": 12,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 22
       },
@@ -10685,8 +10821,8 @@
       "php/laravel_core/Model.php": {
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 12,
-        "Compute Cores": 19,
-        "Defensive Guards": 27,
+        "Compute Cores": 12,
+        "Defensive Guards": 34,
         "Encapsulated Accessors": 17,
         "Many-Argument Workhorses": 7,
         "Parameter Forwarders": 78,
@@ -10694,11 +10830,11 @@
       },
       "php/laravel_core/Router.php": {
         "Callbacks & Closures": 4,
-        "Compute Cores": 18,
-        "Defensive Guards": 15,
+        "Compute Cores": 13,
+        "Defensive Guards": 22,
         "Encapsulated Accessors": 7,
-        "Many-Argument Workhorses": 2,
-        "Parameter Forwarders": 43,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 42,
         "Type Conversions": 1
       }
     },
@@ -10713,16 +10849,16 @@
       "php/magento2/AbstractBlock.php": {
         "Callbacks & Closures": 1,
         "Compute Cores": 13,
-        "Defensive Guards": 8,
+        "Defensive Guards": 9,
         "Encapsulated Accessors": 9,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 19,
-        "Type Conversions": 4
+        "Type Conversions": 3
       },
       "php/magento2/AbstractModel.php": {
-        "Branch-Dense Kernels": 2,
-        "Compute Cores": 5,
-        "Defensive Guards": 9,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 4,
+        "Defensive Guards": 11,
         "Encapsulated Accessors": 13,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 1,
@@ -10745,11 +10881,11 @@
       },
       "php/magento2/LICENSE.txt": {},
       "php/magento2/Mysql.php": {
-        "Branch-Dense Kernels": 3,
-        "Compute Cores": 26,
-        "Defensive Guards": 40,
+        "Branch-Dense Kernels": 2,
+        "Compute Cores": 23,
+        "Defensive Guards": 48,
         "Encapsulated Accessors": 12,
-        "Many-Argument Workhorses": 23,
+        "Many-Argument Workhorses": 19,
         "Parameter Forwarders": 32,
         "State Mutators": 1,
         "Type Conversions": 4
@@ -10769,23 +10905,21 @@
         "Parameter Forwarders": 22
       },
       "php/symfony/ContainerBuilder.php": {
-        "Compute Cores": 9,
-        "Defensive Guards": 36,
-        "Encapsulated Accessors": 1,
-        "Many-Argument Workhorses": 2,
+        "Compute Cores": 7,
+        "Defensive Guards": 40,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 28,
         "Type Conversions": 1
       },
       "php/symfony/EventDispatcher.php": {
-        "Branch-Dense Kernels": 3,
         "Compute Cores": 1,
-        "Defensive Guards": 7,
+        "Defensive Guards": 10,
         "Parameter Forwarders": 1
       },
       "php/symfony/HttpKernel.php": {
-        "Defensive Guards": 5,
+        "Defensive Guards": 6,
         "Encapsulated Accessors": 2,
-        "Many-Argument Workhorses": 2
+        "Many-Argument Workhorses": 1
       },
       "php/symfony/Parser.php": {
         "Compute Cores": 2,
@@ -10797,20 +10931,18 @@
       "php/symfony/Request.php": {
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
-        "Compute Cores": 14,
-        "Defensive Guards": 28,
-        "Encapsulated Accessors": 4,
-        "Many-Argument Workhorses": 13,
+        "Compute Cores": 12,
+        "Defensive Guards": 33,
+        "Encapsulated Accessors": 3,
+        "Many-Argument Workhorses": 11,
         "Parameter Forwarders": 31,
         "State Mutators": 1,
         "Type Conversions": 1
       },
       "php/symfony/Router.php": {
-        "Branch-Dense Kernels": 1,
-        "Compute Cores": 3,
-        "Defensive Guards": 5,
+        "Compute Cores": 1,
+        "Defensive Guards": 10,
         "Encapsulated Accessors": 3,
-        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 4
       }
     },
@@ -10822,17 +10954,17 @@
       "php/wordpress/class-wp-query.php": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 7,
-        "Defensive Guards": 7,
-        "Many-Argument Workhorses": 19,
+        "Defensive Guards": 9,
+        "Many-Argument Workhorses": 18,
         "Parameter Forwarders": 9,
         "State Mutators": 2,
-        "Type Conversions": 23
+        "Type Conversions": 22
       },
       "php/wordpress/formatting.php": {
         "Callbacks & Closures": 2,
-        "Compute Cores": 21,
-        "Defensive Guards": 6,
-        "Many-Argument Workhorses": 61,
+        "Compute Cores": 19,
+        "Defensive Guards": 10,
+        "Many-Argument Workhorses": 59,
         "Parameter Forwarders": 24,
         "Type Conversions": 6
       },
@@ -10840,17 +10972,17 @@
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
-        "Compute Cores": 36,
-        "Defensive Guards": 31,
-        "Many-Argument Workhorses": 104,
+        "Compute Cores": 27,
+        "Defensive Guards": 53,
+        "Many-Argument Workhorses": 96,
         "Parameter Forwarders": 27,
-        "Type Conversions": 12
+        "Type Conversions": 7
       },
       "php/wordpress/license.txt": {},
       "php/wordpress/plugin.php": {
         "Compute Cores": 2,
-        "Defensive Guards": 11,
-        "Many-Argument Workhorses": 4,
+        "Defensive Guards": 13,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 12
       },
       "php/wordpress/wp-login.php": {
@@ -11018,8 +11150,8 @@
       },
       "powershell/PowerToys/Check preview handler registration.ps1": {
         "Annotated / Decorated Methods": 1,
-        "Many-Argument Workhorses": 1,
-        "Type Conversions": 1
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1
       },
       "powershell/PowerToys/Check-ProcessIdentity.ps1": {},
       "powershell/PowerToys/CheckCmdNotFoundRequirements.ps1": {},
@@ -11030,8 +11162,7 @@
       "powershell/PowerToys/Get-GitHubRawFile.ps1": {},
       "powershell/PowerToys/InstallWinAppDriver.ps1": {},
       "powershell/PowerToys/Invoke-WinMdQuery.ps1": {
-        "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 6,
+        "Callbacks & Closures": 7,
         "Compute Cores": 1,
         "Many-Argument Workhorses": 4,
         "Type Conversions": 1
@@ -11070,7 +11201,7 @@
         "Type Conversions": 1
       },
       "powershell/core/Install-PowerShellRemoting.ps1": {
-        "Annotated / Decorated Methods": 1,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 2
       },
       "powershell/core/InstallPSCorePolicyDefinitions.ps1": {
@@ -11089,16 +11220,16 @@
         "Many-Argument Workhorses": 2
       },
       "powershell/core/PowerShell__build.psm1": {
-        "Annotated / Decorated Methods": 5,
+        "Annotated / Decorated Methods": 4,
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 18,
+        "Callbacks & Closures": 17,
         "Compute Cores": 3,
-        "Defensive Guards": 4,
+        "Defensive Guards": 9,
         "Generic / Templated Code": 3,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 34,
+        "Many-Argument Workhorses": 33,
         "Parameter Forwarders": 5,
-        "Type Conversions": 11
+        "Type Conversions": 9
       },
       "powershell/core/RegisterManifest.ps1": {
         "Annotated / Decorated Methods": 1,
@@ -11125,16 +11256,16 @@
         "Type Conversions": 1
       },
       "powershell/core/build.psm1": {
-        "Annotated / Decorated Methods": 5,
+        "Annotated / Decorated Methods": 4,
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 18,
+        "Callbacks & Closures": 17,
         "Compute Cores": 3,
-        "Defensive Guards": 4,
+        "Defensive Guards": 9,
         "Generic / Templated Code": 3,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 34,
+        "Many-Argument Workhorses": 33,
         "Parameter Forwarders": 5,
-        "Type Conversions": 11
+        "Type Conversions": 9
       },
       "powershell/core/ci.psm1": {
         "Compute Cores": 1,
@@ -11156,15 +11287,15 @@
         "Annotated / Decorated Methods": 6,
         "Callbacks & Closures": 1,
         "Compute Cores": 1,
-        "Defensive Guards": 2,
+        "Defensive Guards": 3,
         "Generic / Templated Code": 2,
         "Interface Declarations": 2,
         "Many-Argument Workhorses": 46,
-        "Type Conversions": 15
+        "Type Conversions": 14
       },
       "powershell/core/packaging.tests.ps1": {},
       "powershell/core/powershell-native__Install-PowerShellRemoting.ps1": {
-        "Annotated / Decorated Methods": 1,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 2
       },
       "powershell/core/process-pester-results.ps1": {},
@@ -11519,7 +11650,8 @@
       },
       "python/fastapi/fastapi/requests.py": {},
       "python/fastapi/fastapi/responses.py": {
-        "Defensive Guards": 2
+        "Defensive Guards": 1,
+        "Type Conversions": 1
       },
       "python/fastapi/fastapi/routing.py": {
         "Annotated / Decorated Methods": 1,
@@ -11528,9 +11660,10 @@
         "Defensive Guards": 8,
         "Encapsulated Accessors": 6,
         "Generic / Templated Code": 18,
-        "Many-Argument Workhorses": 18,
+        "Many-Argument Workhorses": 17,
         "Parameter Forwarders": 10,
-        "State Mutators": 1
+        "State Mutators": 1,
+        "Type Conversions": 1
       },
       "python/fastapi/fastapi/sse.py": {
         "Annotated / Decorated Methods": 1,
@@ -11801,7 +11934,7 @@
       },
       "python/fastapi/tests/test_dump_json_fast_path.py": {
         "Annotated / Decorated Methods": 2,
-        "Defensive Guards": 2
+        "Test Methods": 2
       },
       "python/fastapi/tests/test_duplicate_models_openapi.py": {
         "Annotated / Decorated Methods": 1,
@@ -11928,9 +12061,9 @@
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 1,
-        "Defensive Guards": 11,
+        "Defensive Guards": 12,
         "Parameter Forwarders": 4,
-        "Test Methods": 11,
+        "Test Methods": 10,
         "Type Conversions": 1
       },
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": {
@@ -11939,7 +12072,8 @@
         "Test Methods": 1
       },
       "python/fastapi/tests/test_local_docs.py": {
-        "Defensive Guards": 5
+        "Defensive Guards": 4,
+        "Type Conversions": 1
       },
       "python/fastapi/tests/test_multi_body_errors.py": {
         "Defensive Guards": 3,
@@ -12611,8 +12745,8 @@
       "python/numpy/_linalg.py": {
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 1,
-        "Defensive Guards": 4,
-        "Encapsulated Accessors": 42,
+        "Defensive Guards": 5,
+        "Encapsulated Accessors": 41,
         "Many-Argument Workhorses": 30,
         "Parameter Forwarders": 1
       },
@@ -12650,12 +12784,12 @@
       },
       "python/numpy/genapi.py": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 11,
+        "Compute Cores": 10,
         "Defensive Guards": 2,
         "Encapsulated Accessors": 4,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 22,
-        "Type Conversions": 4
+        "Type Conversions": 5
       },
       "python/numpy/generate_numpy_api.py": {
         "Interface Declarations": 1,
@@ -12676,7 +12810,8 @@
       },
       "python/numpy/generate_umath_doc.py": {
         "Compute Cores": 1,
-        "Parameter Forwarders": 2
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
       },
       "python/numpy/lapack_litemodule.c": {
         "Encapsulated Accessors": 1,
@@ -12772,13 +12907,13 @@
       "python/twisted/http.py": {
         "Annotated / Decorated Methods": 16,
         "Compute Cores": 18,
-        "Defensive Guards": 18,
+        "Defensive Guards": 17,
         "Encapsulated Accessors": 23,
         "Generic / Templated Code": 1,
-        "Many-Argument Workhorses": 24,
+        "Many-Argument Workhorses": 23,
         "Parameter Forwarders": 46,
         "State Mutators": 2,
-        "Type Conversions": 5
+        "Type Conversions": 7
       },
       "python/twisted/reflect.py": {
         "Compute Cores": 2,
@@ -12828,9 +12963,10 @@
       "r/dplyr_package/across.R": {
         "Callbacks & Closures": 1,
         "Compute Cores": 6,
-        "Many-Argument Workhorses": 9,
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 6,
-        "State Mutators": 3,
+        "State Mutators": 1,
         "Type Conversions": 1
       },
       "r/dplyr_package/all-equal.R": {
@@ -12851,8 +12987,7 @@
         "Parameter Forwarders": 1
       },
       "r/dplyr_package/by.R": {
-        "Compute Cores": 1,
-        "Many-Argument Workhorses": 2,
+        "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 5
       },
       "r/dplyr_package/case-match.R": {
@@ -12860,9 +12995,9 @@
         "State Mutators": 1
       },
       "r/dplyr_package/case-when.R": {
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 3,
-        "State Mutators": 3
+        "State Mutators": 2
       },
       "r/dplyr_package/coalesce.R": {
         "Compute Cores": 1,
@@ -12888,11 +13023,11 @@
         "Parameter Forwarders": 1
       },
       "r/dplyr_package/colwise-group-by.R": {
-        "Compute Cores": 2,
-        "Many-Argument Workhorses": 2
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 3
       },
       "r/dplyr_package/colwise-mutate.R": {
-        "Branch-Dense Kernels": 1,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 4,
         "State Mutators": 7
@@ -12909,7 +13044,8 @@
         "Parameter Forwarders": 3
       },
       "r/rlang_package/arg.R": {
-        "Compute Cores": 4,
+        "Compute Cores": 2,
+        "Defensive Guards": 2,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 5
       },
@@ -12933,25 +13069,28 @@
       },
       "r/rlang_package/call.R": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 12,
-        "Defensive Guards": 1,
+        "Compute Cores": 11,
+        "Defensive Guards": 2,
         "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 8,
         "Type Conversions": 1
       },
       "r/rlang_package/cnd-abort.R": {
-        "Branch-Dense Kernels": 1,
-        "Compute Cores": 9,
+        "Branch-Dense Kernels": 2,
+        "Compute Cores": 8,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 12,
-        "Parameter Forwarders": 7,
+        "Parameter Forwarders": 6,
         "State Mutators": 1,
         "Type Conversions": 1
       },
       "r/rlang_package/cnd-entrace.R": {
+        "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
-        "Compute Cores": 4,
+        "Compute Cores": 3,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 5
+        "Parameter Forwarders": 4
       },
       "r/rlang_package/cnd-handlers.R": {
         "Compute Cores": 4,
@@ -12959,35 +13098,36 @@
         "Parameter Forwarders": 3
       },
       "r/rlang_package/cnd-last.R": {
-        "Callbacks & Closures": 1,
-        "Compute Cores": 4,
-        "Defensive Guards": 3,
-        "Parameter Forwarders": 7
+        "Compute Cores": 3,
+        "Defensive Guards": 7,
+        "Parameter Forwarders": 5
       },
       "r/rlang_package/cnd-message.R": {
+        "Branch-Dense Kernels": 1,
         "Compute Cores": 7,
         "Defensive Guards": 1,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 14
+        "Parameter Forwarders": 13
       },
       "r/rlang_package/cnd-signal.R": {
         "Compute Cores": 4,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 6,
-        "Parameter Forwarders": 6
+        "Parameter Forwarders": 5
       },
       "r/rlang_package/cnd.R": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 5,
-        "Defensive Guards": 5,
-        "Many-Argument Workhorses": 8,
+        "Defensive Guards": 7,
+        "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 10
       },
       "r/rlang_package/deparse.R": {
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
         "Compute Cores": 11,
-        "Defensive Guards": 4,
-        "Many-Argument Workhorses": 16,
+        "Defensive Guards": 3,
+        "Many-Argument Workhorses": 17,
         "Parameter Forwarders": 26,
         "State Mutators": 3
       }
@@ -13058,7 +13198,8 @@
       },
       "rexx/hercules_hyperion/hbasic1.rexx": {},
       "rexx/hercules_hyperion/hcommand.rexx": {
-        "Interface Declarations": 5,
+        "Defensive Guards": 1,
+        "Interface Declarations": 4,
         "State Mutators": 8
       },
       "rexx/hercules_hyperion/hexecio.rexx": {},
@@ -13138,9 +13279,9 @@
         "Many-Argument Workhorses": 1
       },
       "rexx/ibm_z_zos/wjssmfr.rexx": {
-        "Compute Cores": 5,
+        "Compute Cores": 4,
         "Interface Declarations": 3,
-        "Many-Argument Workhorses": 5,
+        "Many-Argument Workhorses": 6,
         "State Mutators": 1,
         "Type Conversions": 4
       },
@@ -13215,7 +13356,8 @@
       },
       "ruby/rails/inbound_emails_controller.rb": {
         "Callbacks & Closures": 1,
-        "Interface Declarations": 8,
+        "Defensive Guards": 1,
+        "Interface Declarations": 7,
         "Type Conversions": 1
       },
       "ruby/rails/metal.rb": {
@@ -13248,10 +13390,9 @@
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 3,
+        "Callbacks & Closures": 4,
         "Compute Cores": 1,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 6
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": {},
@@ -13287,9 +13428,9 @@
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": {
         "Callbacks & Closures": 1,
         "Compute Cores": 1,
-        "Defensive Guards": 1,
         "Interface Declarations": 6,
-        "Many-Argument Workhorses": 1
+        "Many-Argument Workhorses": 1,
+        "Type Conversions": 1
       }
     },
     "rust": {
@@ -13301,47 +13442,47 @@
       "rust/bevy/bevy_ecs_macros.rs": {
         "Annotated / Decorated Methods": 9,
         "Callbacks & Closures": 4,
+        "Defensive Guards": 1,
         "Encapsulated Accessors": 1,
         "Generic / Templated Code": 12,
         "Parameter Forwarders": 2,
         "State Mutators": 2,
-        "Type Conversions": 4
+        "Type Conversions": 3
       },
       "rust/bevy/bevy_ecs_query.rs": {
-        "Callbacks & Closures": 2,
-        "Defensive Guards": 4,
-        "Generic / Templated Code": 11,
+        "Callbacks & Closures": 3,
+        "Defensive Guards": 8,
+        "Generic / Templated Code": 15,
         "State Mutators": 1,
-        "Test Methods": 14
+        "Test Methods": 5
       },
       "rust/bevy/bevy_ecs_table.rs": {
         "Annotated / Decorated Methods": 2,
-        "Callbacks & Closures": 11,
+        "Callbacks & Closures": 12,
         "Generic / Templated Code": 8,
-        "State Mutators": 1,
-        "Test Methods": 1
+        "State Mutators": 1
       },
       "rust/bevy/bevy_ecs_world.rs": {
         "Annotated / Decorated Methods": 34,
-        "Callbacks & Closures": 11,
+        "Callbacks & Closures": 14,
         "Compute Cores": 1,
-        "Defensive Guards": 3,
+        "Defensive Guards": 9,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 105,
+        "Generic / Templated Code": 109,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 10,
         "State Mutators": 1,
-        "Test Methods": 19,
+        "Test Methods": 6,
         "Type Conversions": 1
       },
       "rust/bevy/bevy_reflect_path.rs": {
         "Callbacks & Closures": 2,
         "Defensive Guards": 2,
-        "Encapsulated Accessors": 1,
         "Generic / Templated Code": 4,
         "State Mutators": 2,
-        "Test Methods": 1
+        "Test Methods": 1,
+        "Type Conversions": 1
       },
       "rust/bevy/bevy_render_phase.rs": {
         "Annotated / Decorated Methods": 1,
@@ -13349,11 +13490,10 @@
         "Type Conversions": 1
       },
       "rust/bevy/bevy_schedule_graph.rs": {
-        "Defensive Guards": 1,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 3,
         "Many-Argument Workhorses": 1,
-        "State Mutators": 1,
-        "Test Methods": 1
+        "State Mutators": 1
       }
     },
     "rust/bevy_asset_examples": {
@@ -13371,7 +13511,7 @@
     "rust/holylang": {
       "rust/holylang/ast.rs": {},
       "rust/holylang/compile.rs": {
-        "Many-Argument Workhorses": 1
+        "Type Conversions": 1
       },
       "rust/holylang/error.rs": {
         "Generic / Templated Code": 1
@@ -13404,7 +13544,8 @@
       "rust/serde/LICENSE-MIT": {},
       "rust/serde/serde_core_de_impls.rs": {
         "Callbacks & Closures": 1,
-        "Generic / Templated Code": 134,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 133,
         "Parameter Forwarders": 43,
         "State Mutators": 2
       },
@@ -13418,11 +13559,11 @@
       "rust/serde/serde_core_macros.rs": {},
       "rust/serde/serde_derive_de.rs": {
         "Annotated / Decorated Methods": 1,
-        "Callbacks & Closures": 5,
+        "Callbacks & Closures": 6,
         "Compute Cores": 1,
         "Defensive Guards": 8,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 10,
+        "Generic / Templated Code": 9,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 3,
         "State Mutators": 7
@@ -13464,7 +13605,8 @@
         "Compute Cores": 1,
         "Defensive Guards": 6,
         "Encapsulated Accessors": 5,
-        "Generic / Templated Code": 8,
+        "Generic / Templated Code": 7,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 1,
         "State Mutators": 5,
         "Type Conversions": 3
@@ -13509,25 +13651,23 @@
         "Generic / Templated Code": 5
       },
       "rust/tokio/builder.rs": {
-        "Annotated / Decorated Methods": 8,
+        "Annotated / Decorated Methods": 12,
         "Callbacks & Closures": 1,
         "Compute Cores": 1,
-        "Defensive Guards": 1,
-        "Generic / Templated Code": 14,
+        "Defensive Guards": 2,
+        "Generic / Templated Code": 15,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 10,
-        "State Mutators": 2,
-        "Test Methods": 6
+        "State Mutators": 2
       },
       "rust/tokio/config.rs": {},
       "rust/tokio/fuzz.rs": {},
       "rust/tokio/interval.rs": {
-        "Annotated / Decorated Methods": 1,
+        "Annotated / Decorated Methods": 3,
         "Callbacks & Closures": 1,
         "Defensive Guards": 1,
         "Parameter Forwarders": 5,
-        "State Mutators": 4,
-        "Test Methods": 2
+        "State Mutators": 4
       },
       "rust/tokio/lib.rs": {
         "Annotated / Decorated Methods": 1,
@@ -13539,31 +13679,33 @@
         "Test Methods": 1
       },
       "rust/tokio/tests.rs": {
-        "Callbacks & Closures": 2,
-        "Test Methods": 26
+        "Callbacks & Closures": 8,
+        "Defensive Guards": 8,
+        "Test Methods": 12
       },
       "rust/tokio/tokio_mpsc_bounded.rs": {
-        "Annotated / Decorated Methods": 4,
+        "Annotated / Decorated Methods": 3,
         "Callbacks & Closures": 5,
         "Compute Cores": 2,
-        "Defensive Guards": 1,
-        "Generic / Templated Code": 26,
+        "Defensive Guards": 8,
+        "Generic / Templated Code": 20,
         "Parameter Forwarders": 4,
         "State Mutators": 17
       },
       "rust/tokio/tokio_named_pipe.rs": {
+        "Annotated / Decorated Methods": 1,
         "Callbacks & Closures": 3,
         "Generic / Templated Code": 40,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 11,
         "State Mutators": 5,
-        "Test Methods": 1,
         "Type Conversions": 2
       },
       "rust/tokio/tokio_udp.rs": {
         "Annotated / Decorated Methods": 3,
-        "Callbacks & Closures": 15,
+        "Callbacks & Closures": 13,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 44,
         "State Mutators": 6,
         "Type Conversions": 4
@@ -13584,10 +13726,10 @@
       "rust/wasmtime/wasmtime_instance.rs": {
         "Callbacks & Closures": 3,
         "Compute Cores": 7,
-        "Defensive Guards": 3,
+        "Defensive Guards": 4,
         "Encapsulated Accessors": 4,
         "Generic / Templated Code": 25,
-        "Many-Argument Workhorses": 4,
+        "Many-Argument Workhorses": 3,
         "State Mutators": 3
       },
       "rust/wasmtime/wasmtime_ir_instructions.rs": {
@@ -13595,34 +13737,32 @@
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 3,
         "Compute Cores": 1,
-        "Defensive Guards": 1,
-        "Generic / Templated Code": 19,
+        "Defensive Guards": 10,
+        "Generic / Templated Code": 18,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 36,
-        "State Mutators": 12,
-        "Test Methods": 8,
-        "Type Conversions": 25
+        "State Mutators": 11,
+        "Test Methods": 3,
+        "Type Conversions": 23
       },
       "rust/wasmtime/wasmtime_isle_parser.rs": {
         "Branch-Dense Kernels": 13,
         "Callbacks & Closures": 12,
         "Compute Cores": 5,
-        "Defensive Guards": 5,
+        "Defensive Guards": 6,
         "Generic / Templated Code": 15,
         "Many-Argument Workhorses": 4,
-        "State Mutators": 3,
-        "Type Conversions": 1
+        "State Mutators": 3
       },
       "rust/wasmtime/wasmtime_pulley_interp.rs": {
         "Annotated / Decorated Methods": 1,
         "Callbacks & Closures": 62,
         "Compute Cores": 2,
-        "Defensive Guards": 1,
+        "Defensive Guards": 11,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 468,
+        "Generic / Templated Code": 459,
         "Parameter Forwarders": 67,
         "State Mutators": 10,
-        "Test Methods": 1,
         "Type Conversions": 36
       }
     },
@@ -13631,14 +13771,14 @@
     },
     "scala/cobrix_scala": {
       "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": {
-        "Generic / Templated Code": 2,
-        "Test Methods": 1
+        "Generic / Templated Code": 3
       },
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": {
         "Branch-Dense Kernels": 4,
-        "Generic / Templated Code": 5,
+        "Defensive Guards": 8,
+        "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 1,
-        "Type Conversions": 5
+        "Type Conversions": 1
       },
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala": {
         "Branch-Dense Kernels": 2,
@@ -13670,8 +13810,8 @@
       },
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_customizedLayout_kotlin_src_scala_org_gradle_sample_Named.scala": {},
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_force_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": {
-        "Annotated / Decorated Methods": 1,
-        "Interface Declarations": 1
+        "Interface Declarations": 1,
+        "Test Methods": 1
       },
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_mixedJavaAndScala_groovy_src_main_scala_org_gradle_sample_Person.scala": {
         "State Mutators": 1
@@ -13689,20 +13829,21 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": {
-        "Compute Cores": 1,
+        "Defensive Guards": 1,
         "Encapsulated Accessors": 1,
         "Many-Argument Workhorses": 1
       },
       "scala/kafka/KafkaApis.scala": {
-        "Branch-Dense Kernels": 5,
-        "Callbacks & Closures": 60,
+        "Branch-Dense Kernels": 4,
+        "Callbacks & Closures": 62,
         "Compute Cores": 7,
+        "Defensive Guards": 4,
         "Encapsulated Accessors": 5,
-        "Generic / Templated Code": 21,
-        "Many-Argument Workhorses": 16,
+        "Generic / Templated Code": 18,
+        "Many-Argument Workhorses": 14,
         "Parameter Forwarders": 4,
-        "State Mutators": 15,
-        "Type Conversions": 3
+        "State Mutators": 14,
+        "Type Conversions": 4
       },
       "scala/kafka/KafkaRaftManager.scala": {
         "Callbacks & Closures": 2,
@@ -13712,45 +13853,49 @@
         "Parameter Forwarders": 1
       },
       "scala/kafka/LogManager.scala": {
-        "Callbacks & Closures": 26,
-        "Compute Cores": 2,
-        "Encapsulated Accessors": 9,
-        "Generic / Templated Code": 17,
-        "Many-Argument Workhorses": 6,
-        "State Mutators": 15
+        "Callbacks & Closures": 27,
+        "Compute Cores": 1,
+        "Defensive Guards": 7,
+        "Encapsulated Accessors": 6,
+        "Generic / Templated Code": 14,
+        "Many-Argument Workhorses": 3,
+        "State Mutators": 13,
+        "Type Conversions": 4
       },
       "scala/kafka/Partition.scala": {
         "Branch-Dense Kernels": 8,
-        "Callbacks & Closures": 38,
-        "Compute Cores": 4,
-        "Encapsulated Accessors": 8,
-        "Generic / Templated Code": 9,
-        "Interface Declarations": 3,
-        "Many-Argument Workhorses": 11,
+        "Callbacks & Closures": 40,
+        "Compute Cores": 2,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 5,
+        "Generic / Templated Code": 8,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 1,
-        "State Mutators": 21
+        "State Mutators": 24,
+        "Type Conversions": 2
       },
       "scala/kafka/ReplicaManager.scala": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 34,
-        "Compute Cores": 5,
-        "Encapsulated Accessors": 11,
-        "Generic / Templated Code": 27,
+        "Callbacks & Closures": 38,
+        "Compute Cores": 4,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 10,
+        "Generic / Templated Code": 24,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 10,
+        "Many-Argument Workhorses": 9,
         "Parameter Forwarders": 2,
-        "State Mutators": 14
+        "State Mutators": 13
       },
       "scala/kafka/SocketServer.scala": {
         "Branch-Dense Kernels": 3,
-        "Callbacks & Closures": 25,
-        "Compute Cores": 5,
-        "Encapsulated Accessors": 29,
+        "Callbacks & Closures": 29,
+        "Defensive Guards": 16,
+        "Encapsulated Accessors": 22,
         "Generic / Templated Code": 11,
-        "Many-Argument Workhorses": 6,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 1,
-        "State Mutators": 22,
-        "Type Conversions": 4
+        "State Mutators": 17,
+        "Type Conversions": 3
       }
     },
     "scheme": {
@@ -13760,12 +13905,12 @@
       "scheme/racket/LICENSE.txt": {},
       "scheme/racket/cpnanopass.ss": {
         "Branch-Dense Kernels": 17,
-        "Callbacks & Closures": 280,
+        "Callbacks & Closures": 279,
         "Compute Cores": 2,
-        "Defensive Guards": 3,
+        "Defensive Guards": 2,
         "Interface Declarations": 3,
-        "Many-Argument Workhorses": 81,
-        "State Mutators": 33,
+        "Many-Argument Workhorses": 84,
+        "State Mutators": 32,
         "Type Conversions": 1
       },
       "scheme/racket/eval.c": {
@@ -13788,29 +13933,29 @@
         "Type Conversions": 39
       },
       "scheme/racket/io.ss": {
-        "Branch-Dense Kernels": 3,
-        "Callbacks & Closures": 73,
+        "Branch-Dense Kernels": 4,
+        "Callbacks & Closures": 71,
         "Compute Cores": 5,
         "Defensive Guards": 5,
-        "Interface Declarations": 7,
-        "Many-Argument Workhorses": 63,
+        "Interface Declarations": 6,
+        "Many-Argument Workhorses": 65,
         "State Mutators": 21
       },
       "scheme/racket/schemify.rkt": {
         "Branch-Dense Kernels": 4,
         "Callbacks & Closures": 1,
-        "Compute Cores": 1,
+        "Defensive Guards": 4,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 19,
-        "State Mutators": 5
+        "Many-Argument Workhorses": 18,
+        "State Mutators": 3
       },
       "scheme/racket/thread.rkt": {
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 6,
-        "Defensive Guards": 1,
+        "Defensive Guards": 2,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 21,
-        "State Mutators": 31
+        "Many-Argument Workhorses": 22,
+        "State Mutators": 29
       }
     },
     "scheme/racket_scheme": {
@@ -13882,8 +14027,8 @@
       },
       "shell/brew/brew.rb": {
         "Branch-Dense Kernels": 4,
-        "Callbacks & Closures": 7,
-        "Compute Cores": 8,
+        "Callbacks & Closures": 8,
+        "Compute Cores": 7,
         "Defensive Guards": 3,
         "Interface Declarations": 21,
         "Many-Argument Workhorses": 2,
@@ -14237,9 +14382,9 @@
       "shell/kubernetes/config-default.sh": {},
       "shell/kubernetes/configure-helper.sh": {
         "Compute Cores": 12,
-        "Defensive Guards": 56,
+        "Defensive Guards": 55,
         "Interface Declarations": 16,
-        "Many-Argument Workhorses": 5,
+        "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 8,
         "State Mutators": 4
       },
@@ -14451,8 +14596,7 @@
       },
       "shell/serenity/embedmap.sh": {},
       "shell/serenity/generate_manpages.sh": {
-        "Compute Cores": 1,
-        "Many-Argument Workhorses": 1
+        "Many-Argument Workhorses": 2
       },
       "shell/serenity/install.sh": {
         "Interface Declarations": 1
@@ -14487,40 +14631,40 @@
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": {
-        "Defensive Guards": 3,
-        "Encapsulated Accessors": 4,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 5,
         "Parameter Forwarders": 5
       },
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": {
-        "Defensive Guards": 1,
         "Encapsulated Accessors": 1,
         "Parameter Forwarders": 3,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "solidity/openzeppelin/ERC2771Forwarder.sol": {
         "Branch-Dense Kernels": 1,
-        "Defensive Guards": 3,
         "Encapsulated Accessors": 2,
-        "Many-Argument Workhorses": 1,
+        "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 1,
+        "State Mutators": 1,
         "Type Conversions": 1
       },
       "solidity/openzeppelin/Governor.sol": {
-        "Compute Cores": 1,
-        "Defensive Guards": 13,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 6,
+        "Defensive Guards": 2,
         "Encapsulated Accessors": 14,
-        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 21,
-        "Type Conversions": 6
+        "Type Conversions": 12
       },
       "solidity/openzeppelin/Proxy.sol": {
-        "Defensive Guards": 1,
         "Encapsulated Accessors": 2,
+        "Many-Argument Workhorses": 1,
         "State Mutators": 1
       },
       "solidity/openzeppelin/ReentrancyGuard.sol": {
-        "Defensive Guards": 3,
-        "Encapsulated Accessors": 4,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 5,
         "State Mutators": 1
       },
       "solidity/openzeppelin/StorageSlot.sol": {
@@ -14536,7 +14680,7 @@
         "Parameter Forwarders": 3
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": {
-        "Defensive Guards": 3,
+        "Compute Cores": 3,
         "Parameter Forwarders": 4
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": {
@@ -14547,7 +14691,7 @@
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": {
         "Compute Cores": 1,
-        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
         "Parameter Forwarders": 7,
         "Type Conversions": 6
       },
@@ -14561,38 +14705,35 @@
         "Parameter Forwarders": 3
       },
       "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": {
-        "Defensive Guards": 2,
         "Encapsulated Accessors": 3,
         "Parameter Forwarders": 1,
-        "Type Conversions": 1
+        "Type Conversions": 3
       }
     },
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": {},
       "solidity/solady_utils/src_Milady.sol": {},
       "solidity/solady_utils/src_accounts_LibEIP7702.sol": {
-        "Defensive Guards": 7,
-        "Encapsulated Accessors": 3,
-        "Type Conversions": 2
+        "Encapsulated Accessors": 9,
+        "Type Conversions": 3
       },
       "solidity/solady_utils/src_auth_OwnableRoles.sol": {
-        "Defensive Guards": 8,
-        "Encapsulated Accessors": 5,
+        "Defensive Guards": 5,
+        "Encapsulated Accessors": 8,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 4
       },
       "solidity/solady_utils/src_utils_Base58.sol": {
-        "Defensive Guards": 1,
-        "Many-Argument Workhorses": 3
+        "Many-Argument Workhorses": 3,
+        "Type Conversions": 1
       },
       "solidity/solady_utils/src_utils_ECDSA.sol": {
-        "Defensive Guards": 4,
-        "Encapsulated Accessors": 6,
-        "Many-Argument Workhorses": 5
+        "Encapsulated Accessors": 8,
+        "Many-Argument Workhorses": 7
       },
       "solidity/solady_utils/src_utils_Initializable.sol": {
-        "Defensive Guards": 5,
-        "Encapsulated Accessors": 3,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 5,
         "Type Conversions": 1
       },
       "solidity/solady_utils/src_utils_LibRLP.sol": {
@@ -14607,7 +14748,7 @@
         "Type Conversions": 2
       },
       "solidity/solady_utils/src_utils_SafeCastLib.sol": {
-        "Defensive Guards": 1,
+        "State Mutators": 1,
         "Type Conversions": 95
       },
       "solidity/solady_utils/src_utils_clz_LibRLP.sol": {
@@ -14616,7 +14757,7 @@
         "State Mutators": 3
       },
       "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": {
-        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1,
         "State Mutators": 1
       }
     },
@@ -14772,11 +14913,11 @@
       "swift/alamofire/Request.swift": {
         "Annotated / Decorated Methods": 8,
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 15,
-        "Defensive Guards": 12,
+        "Callbacks & Closures": 12,
+        "Defensive Guards": 24,
         "Generic / Templated Code": 1,
         "Interface Declarations": 1,
-        "Parameter Forwarders": 12
+        "Parameter Forwarders": 3
       },
       "swift/alamofire/Response.swift": {
         "Callbacks & Closures": 1,
@@ -14788,8 +14929,8 @@
       },
       "swift/alamofire/Session.swift": {
         "Annotated / Decorated Methods": 1,
-        "Callbacks & Closures": 4,
-        "Compute Cores": 8,
+        "Callbacks & Closures": 5,
+        "Compute Cores": 7,
         "Defensive Guards": 9,
         "Generic / Templated Code": 26,
         "Parameter Forwarders": 8,
@@ -14804,10 +14945,9 @@
         "Defensive Guards": 1
       },
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": {
-        "Callbacks & Closures": 2,
+        "Callbacks & Closures": 3,
         "Compute Cores": 1,
         "Defensive Guards": 4,
-        "Encapsulated Accessors": 1,
         "Parameter Forwarders": 3
       },
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": {
@@ -14859,8 +14999,8 @@
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": {
         "Branch-Dense Kernels": 3,
-        "Callbacks & Closures": 2,
-        "Defensive Guards": 1,
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 2,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 3,
         "Type Conversions": 1
@@ -14870,8 +15010,7 @@
         "Many-Argument Workhorses": 1
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": {
-        "Defensive Guards": 1,
-        "Type Conversions": 1
+        "Defensive Guards": 2
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": {
         "Callbacks & Closures": 1,
@@ -14907,9 +15046,9 @@
       },
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 5,
+        "Callbacks & Closures": 4,
         "Compute Cores": 3,
-        "Defensive Guards": 3,
+        "Defensive Guards": 4,
         "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 3
@@ -14939,17 +15078,17 @@
       },
       "swift/swift_nio_core/Sources_NIO_Exports.swift": {},
       "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": {
-        "Encapsulated Accessors": 1,
+        "Defensive Guards": 1,
         "Interface Declarations": 3,
         "Parameter Forwarders": 7
       }
     },
     "swift/vapor_sources": {
       "swift/vapor_sources/Sources_Vapor_Application.swift": {
-        "Annotated / Decorated Methods": 3,
+        "Annotated / Decorated Methods": 2,
         "Callbacks & Closures": 4,
         "Compute Cores": 1,
-        "Defensive Guards": 3,
+        "Defensive Guards": 4,
         "Generic / Templated Code": 1,
         "Parameter Forwarders": 5
       },
@@ -14968,9 +15107,9 @@
       },
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": {},
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": {
-        "Callbacks & Closures": 2,
+        "Callbacks & Closures": 1,
         "Compute Cores": 1,
-        "Defensive Guards": 1
+        "Defensive Guards": 2
       },
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": {
         "Callbacks & Closures": 2,
@@ -15021,8 +15160,8 @@
     "tcl/macports_port_api": {
       "tcl/macports_port_api/fetch_common.tcl": {
         "Compute Cores": 3,
-        "Defensive Guards": 2,
-        "Many-Argument Workhorses": 3
+        "Defensive Guards": 3,
+        "Many-Argument Workhorses": 2
       },
       "tcl/macports_port_api/library.tcl": {
         "Many-Argument Workhorses": 1,
@@ -15033,7 +15172,8 @@
         "Defensive Guards": 2
       },
       "tcl/macports_port_api/portbuild.tcl": {
-        "Compute Cores": 5,
+        "Compute Cores": 4,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 2
       },
       "tcl/macports_port_api/portbump.tcl": {
@@ -15071,8 +15211,8 @@
         "Parameter Forwarders": 1
       },
       "tcl/macports_port_api/portextract.tcl": {
-        "Compute Cores": 6,
-        "Defensive Guards": 2,
+        "Compute Cores": 5,
+        "Defensive Guards": 3,
         "Many-Argument Workhorses": 1
       },
       "tcl/macports_port_api/portfetch.tcl": {
@@ -15101,8 +15241,8 @@
       },
       "tcl/macports_port_api/portmain.tcl": {
         "Compute Cores": 2,
-        "Defensive Guards": 2,
-        "Parameter Forwarders": 2
+        "Defensive Guards": 3,
+        "Parameter Forwarders": 1
       }
     },
     "tcl/macports_registry": {
@@ -15117,7 +15257,8 @@
       },
       "tcl/macports_registry/portimage.tcl": {
         "Compute Cores": 3,
-        "Many-Argument Workhorses": 12
+        "Defensive Guards": 2,
+        "Many-Argument Workhorses": 10
       },
       "tcl/macports_registry/portuninstall.tcl": {
         "Compute Cores": 2,
@@ -15216,7 +15357,8 @@
     },
     "typescript/angular_zonejs_mocha": {
       "typescript/angular_zonejs_mocha/mocha.ts": {
-        "Callbacks & Closures": 23
+        "Callbacks & Closures": 22,
+        "Type Conversions": 1
       }
     },
     "typescript/assemblyscript": {
@@ -15233,22 +15375,23 @@
       },
       "typescript/assemblyscript/builtins.ts": {
         "Branch-Dense Kernels": 12,
-        "Compute Cores": 98,
+        "Compute Cores": 56,
         "Defensive Guards": 8,
         "Generic / Templated Code": 1,
-        "Many-Argument Workhorses": 55,
+        "Many-Argument Workhorses": 70,
         "Parameter Forwarders": 441,
-        "State Mutators": 1
+        "State Mutators": 1,
+        "Type Conversions": 27
       },
       "typescript/assemblyscript/compiler.ts": {
-        "Branch-Dense Kernels": 20,
+        "Branch-Dense Kernels": 19,
         "Compute Cores": 9,
         "Defensive Guards": 24,
         "Encapsulated Accessors": 16,
         "Many-Argument Workhorses": 75,
         "Parameter Forwarders": 10,
         "State Mutators": 1,
-        "Type Conversions": 1
+        "Type Conversions": 2
       },
       "typescript/assemblyscript/package.json": {},
       "typescript/assemblyscript/parser.ts": {
@@ -15305,8 +15448,8 @@
       },
       "typescript/fp-ts/package.json": {},
       "typescript/fp-ts/pipeable.ts": {
-        "Callbacks & Closures": 10,
-        "Generic / Templated Code": 214
+        "Callbacks & Closures": 11,
+        "Generic / Templated Code": 213
       }
     },
     "typescript/nx_util_ai": {
@@ -15338,14 +15481,15 @@
         "State Mutators": 6
       },
       "typescript/playwright/connection.ts": {
-        "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 2,
         "Compute Cores": 2,
+        "Defensive Guards": 1,
         "Encapsulated Accessors": 1,
         "Generic / Templated Code": 2,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 5,
-        "State Mutators": 4
+        "State Mutators": 4,
+        "Type Conversions": 1
       },
       "typescript/playwright/crConnection.ts": {
         "Branch-Dense Kernels": 1,
@@ -15358,21 +15502,20 @@
         "State Mutators": 4
       },
       "typescript/playwright/dispatcher.ts": {
-        "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 5,
         "Compute Cores": 2,
         "Defensive Guards": 7,
-        "Encapsulated Accessors": 4,
+        "Encapsulated Accessors": 3,
         "Generic / Templated Code": 3,
         "Parameter Forwarders": 2,
         "State Mutators": 6,
-        "Type Conversions": 2
+        "Type Conversions": 4
       },
       "typescript/playwright/frames.ts": {
-        "Branch-Dense Kernels": 15,
-        "Callbacks & Closures": 48,
+        "Branch-Dense Kernels": 14,
+        "Callbacks & Closures": 50,
         "Compute Cores": 16,
-        "Defensive Guards": 16,
+        "Defensive Guards": 15,
         "Encapsulated Accessors": 8,
         "Generic / Templated Code": 22,
         "Many-Argument Workhorses": 1,
@@ -15385,10 +15528,10 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": {},
       "typescript/typescript_compiler/binder.ts": {
-        "Branch-Dense Kernels": 25,
+        "Branch-Dense Kernels": 23,
         "Callbacks & Closures": 3,
         "Compute Cores": 28,
-        "Defensive Guards": 2,
+        "Defensive Guards": 4,
         "Generic / Templated Code": 4,
         "Many-Argument Workhorses": 32,
         "Parameter Forwarders": 13,
@@ -15396,22 +15539,22 @@
         "Type Conversions": 22
       },
       "typescript/typescript_compiler/checker.ts": {
-        "Branch-Dense Kernels": 606,
-        "Callbacks & Closures": 209,
+        "Branch-Dense Kernels": 584,
+        "Callbacks & Closures": 213,
         "Compute Cores": 605,
-        "Defensive Guards": 147,
+        "Defensive Guards": 161,
         "Encapsulated Accessors": 1,
         "Generic / Templated Code": 32,
-        "Many-Argument Workhorses": 360,
+        "Many-Argument Workhorses": 362,
         "Parameter Forwarders": 280,
         "State Mutators": 113,
-        "Type Conversions": 277
+        "Type Conversions": 279
       },
       "typescript/typescript_compiler/emitter.ts": {
-        "Branch-Dense Kernels": 37,
-        "Callbacks & Closures": 7,
+        "Branch-Dense Kernels": 34,
+        "Callbacks & Closures": 9,
         "Compute Cores": 61,
-        "Defensive Guards": 15,
+        "Defensive Guards": 16,
         "Generic / Templated Code": 22,
         "Many-Argument Workhorses": 36,
         "Parameter Forwarders": 45,
@@ -15442,35 +15585,35 @@
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": {},
       "typescript/vscode/async.ts": {
-        "Branch-Dense Kernels": 6,
-        "Callbacks & Closures": 57,
+        "Branch-Dense Kernels": 3,
+        "Callbacks & Closures": 58,
         "Compute Cores": 17,
-        "Defensive Guards": 24,
-        "Encapsulated Accessors": 18,
-        "Generic / Templated Code": 69,
+        "Defensive Guards": 22,
+        "Encapsulated Accessors": 21,
+        "Generic / Templated Code": 70,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 53,
         "State Mutators": 11,
         "Type Conversions": 1
       },
       "typescript/vscode/codeEditorWidget.ts": {
-        "Branch-Dense Kernels": 7,
-        "Callbacks & Closures": 27,
+        "Branch-Dense Kernels": 6,
+        "Callbacks & Closures": 28,
         "Compute Cores": 70,
-        "Defensive Guards": 17,
-        "Encapsulated Accessors": 26,
+        "Defensive Guards": 16,
+        "Encapsulated Accessors": 27,
         "Generic / Templated Code": 8,
         "Many-Argument Workhorses": 7,
-        "Parameter Forwarders": 51,
+        "Parameter Forwarders": 49,
         "State Mutators": 3,
-        "Type Conversions": 2
+        "Type Conversions": 4
       },
       "typescript/vscode/eslint.config.js": {},
       "typescript/vscode/extHost.api.impl.ts": {
-        "Branch-Dense Kernels": 82,
+        "Branch-Dense Kernels": 81,
         "Callbacks & Closures": 9,
         "Compute Cores": 22,
-        "Defensive Guards": 8,
+        "Defensive Guards": 9,
         "Generic / Templated Code": 35,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 199,
@@ -15489,13 +15632,14 @@
         "Compute Cores": 3,
         "Defensive Guards": 5,
         "Encapsulated Accessors": 3,
-        "Generic / Templated Code": 8,
+        "Generic / Templated Code": 7,
         "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 4,
-        "State Mutators": 2
+        "State Mutators": 2,
+        "Type Conversions": 1
       },
       "typescript/vscode/ipc.ts": {
-        "Branch-Dense Kernels": 14,
+        "Branch-Dense Kernels": 13,
         "Callbacks & Closures": 19,
         "Compute Cores": 10,
         "Defensive Guards": 13,
@@ -15504,15 +15648,15 @@
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 8,
         "State Mutators": 2,
-        "Type Conversions": 4
+        "Type Conversions": 5
       },
       "typescript/vscode/lifecycle.ts": {
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 8,
         "Compute Cores": 14,
-        "Defensive Guards": 16,
+        "Defensive Guards": 14,
         "Encapsulated Accessors": 5,
-        "Generic / Templated Code": 16,
+        "Generic / Templated Code": 18,
         "Parameter Forwarders": 29,
         "State Mutators": 8,
         "Type Conversions": 3
@@ -15752,7 +15896,8 @@
       },
       "yaml/serenity_composite_actions/setup_action.yml": {
         "Branch-Dense Kernels": 1,
-        "State Mutators": 6
+        "Defensive Guards": 2,
+        "State Mutators": 4
       }
     },
     "yaml/sqlmap_openapi": {
@@ -15766,13 +15911,14 @@
         "State Mutators": 2
       },
       "yaml/vscode_workflows/copilot-setup-steps.yml": {
+        "Defensive Guards": 4,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 3,
-        "State Mutators": 6
+        "State Mutators": 5
       },
       "yaml/vscode_workflows/monaco-editor.yml": {
         "Interface Declarations": 1,
-        "State Mutators": 12
+        "State Mutators": 11,
+        "Test Methods": 1
       },
       "yaml/vscode_workflows/no-engineering-system-changes.yml": {
         "Branch-Dense Kernels": 3,
@@ -15781,25 +15927,28 @@
       },
       "yaml/vscode_workflows/pr-darwin-test.yml": {
         "Branch-Dense Kernels": 1,
+        "Defensive Guards": 2,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 2,
-        "State Mutators": 18
+        "Many-Argument Workhorses": 1,
+        "State Mutators": 17
       },
       "yaml/vscode_workflows/pr-linux-cli-test.yml": {
-        "State Mutators": 4,
+        "Defensive Guards": 3,
+        "State Mutators": 1,
         "Test Methods": 1
       },
       "yaml/vscode_workflows/pr-linux-test.yml": {
         "Branch-Dense Kernels": 1,
+        "Defensive Guards": 6,
         "Interface Declarations": 7,
-        "Many-Argument Workhorses": 3,
-        "State Mutators": 14
+        "State Mutators": 11
       },
       "yaml/vscode_workflows/pr-node-modules.yml": {
         "Branch-Dense Kernels": 1,
+        "Defensive Guards": 7,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 5,
-        "State Mutators": 10
+        "Many-Argument Workhorses": 2,
+        "State Mutators": 6
       },
       "yaml/vscode_workflows/pr-win32-test.yml": {
         "Interface Declarations": 3,
@@ -15808,9 +15957,9 @@
       },
       "yaml/vscode_workflows/pr.yml": {
         "Branch-Dense Kernels": 1,
+        "Defensive Guards": 2,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 1,
-        "State Mutators": 5
+        "State Mutators": 4
       },
       "yaml/vscode_workflows/screenshot-test.yml": {
         "Interface Declarations": 1,
@@ -15855,13 +16004,13 @@
         "Test Methods": 2
       },
       "zig/bun/napi.zig": {
-        "Compute Cores": 13,
-        "Defensive Guards": 53,
+        "Compute Cores": 9,
+        "Defensive Guards": 52,
         "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 22,
-        "State Mutators": 17,
-        "Type Conversions": 3
+        "Parameter Forwarders": 16,
+        "State Mutators": 15,
+        "Type Conversions": 16
       }
     },
     "zig/mach": {
@@ -15870,8 +16019,9 @@
         "Defensive Guards": 7,
         "Generic / Templated Code": 2,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 11,
-        "State Mutators": 4
+        "Parameter Forwarders": 9,
+        "State Mutators": 4,
+        "Type Conversions": 2
       },
       "zig/mach/StringTable.zig": {
         "Defensive Guards": 2,
@@ -15894,12 +16044,12 @@
       },
       "zig/mach/main.zig": {},
       "zig/mach/module.zig": {
-        "Defensive Guards": 14,
-        "Generic / Templated Code": 13,
-        "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 11,
-        "State Mutators": 9,
-        "Type Conversions": 5
+        "Defensive Guards": 10,
+        "Generic / Templated Code": 11,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 10,
+        "State Mutators": 7,
+        "Type Conversions": 15
       },
       "zig/mach/testing.zig": {
         "Compute Cores": 3,
@@ -15925,10 +16075,11 @@
       },
       "zig/tigerbeetle/build.zig": {
         "Compute Cores": 4,
-        "Defensive Guards": 14,
+        "Defensive Guards": 12,
         "Many-Argument Workhorses": 20,
-        "Parameter Forwarders": 5,
-        "State Mutators": 10
+        "Parameter Forwarders": 4,
+        "State Mutators": 10,
+        "Type Conversions": 3
       },
       "zig/tigerbeetle/build_multiversion.zig": {
         "Defensive Guards": 10,
@@ -15943,9 +16094,8 @@
         "Type Conversions": 5
       },
       "zig/tigerbeetle/config.zig": {
-        "Generic / Templated Code": 1,
         "Parameter Forwarders": 2,
-        "Type Conversions": 1
+        "Type Conversions": 2
       },
       "zig/tigerbeetle/constants.zig": {
         "Compute Cores": 1
@@ -15975,45 +16125,45 @@
       "zig/tigerbeetle/state_machine.zig": {
         "Branch-Dense Kernels": 3,
         "Compute Cores": 9,
-        "Defensive Guards": 9,
-        "Generic / Templated Code": 6,
+        "Defensive Guards": 10,
+        "Generic / Templated Code": 5,
         "Many-Argument Workhorses": 47,
-        "Parameter Forwarders": 5,
+        "Parameter Forwarders": 3,
         "State Mutators": 34,
         "Test Methods": 1,
-        "Type Conversions": 14
+        "Type Conversions": 16
       }
     },
     "zig/zig": {
       "zig/zig/Compilation.zig": {
         "Branch-Dense Kernels": 5,
-        "Compute Cores": 18,
-        "Defensive Guards": 102,
+        "Compute Cores": 17,
+        "Defensive Guards": 96,
         "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 10,
-        "Parameter Forwarders": 22,
-        "State Mutators": 23,
-        "Type Conversions": 2
+        "Parameter Forwarders": 21,
+        "State Mutators": 22,
+        "Type Conversions": 11
       },
       "zig/zig/InternPool.zig": {
-        "Branch-Dense Kernels": 5,
-        "Compute Cores": 70,
-        "Defensive Guards": 69,
-        "Generic / Templated Code": 9,
-        "Many-Argument Workhorses": 37,
-        "Parameter Forwarders": 142,
-        "State Mutators": 21,
-        "Type Conversions": 84
+        "Branch-Dense Kernels": 4,
+        "Compute Cores": 48,
+        "Defensive Guards": 63,
+        "Generic / Templated Code": 8,
+        "Many-Argument Workhorses": 34,
+        "Parameter Forwarders": 105,
+        "State Mutators": 14,
+        "Type Conversions": 161
       },
       "zig/zig/Sema.zig": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 33,
-        "Defensive Guards": 538,
-        "Generic / Templated Code": 7,
-        "Many-Argument Workhorses": 55,
-        "Parameter Forwarders": 42,
-        "State Mutators": 10,
-        "Type Conversions": 11
+        "Compute Cores": 28,
+        "Defensive Guards": 507,
+        "Generic / Templated Code": 6,
+        "Many-Argument Workhorses": 52,
+        "Parameter Forwarders": 31,
+        "State Mutators": 8,
+        "Type Conversions": 64
       },
       "zig/zig/Type.zig": {
         "Branch-Dense Kernels": 1,
@@ -16027,70 +16177,74 @@
       },
       "zig/zig/Zcu.zig": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 9,
-        "Defensive Guards": 51,
+        "Compute Cores": 6,
+        "Defensive Guards": 47,
         "Generic / Templated Code": 2,
-        "Many-Argument Workhorses": 7,
-        "Parameter Forwarders": 40,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 30,
         "State Mutators": 10,
-        "Type Conversions": 6
+        "Type Conversions": 22
       },
       "zig/zig/main.zig": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 1,
-        "Defensive Guards": 40,
-        "Many-Argument Workhorses": 12,
+        "Defensive Guards": 37,
+        "Many-Argument Workhorses": 11,
         "Parameter Forwarders": 2,
         "State Mutators": 7,
-        "Type Conversions": 2
+        "Type Conversions": 6
       }
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": {
-        "Parameter Forwarders": 7,
-        "State Mutators": 6
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 3,
+        "State Mutators": 2,
+        "Type Conversions": 7
       }
     },
     "zig/zls": {
       "zig/zls/DocumentScope.zig": {
-        "Compute Cores": 5,
-        "Defensive Guards": 24,
+        "Compute Cores": 2,
+        "Defensive Guards": 21,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 9,
+        "Parameter Forwarders": 3,
         "State Mutators": 2,
-        "Type Conversions": 4
+        "Type Conversions": 16
       },
       "zig/zls/DocumentStore.zig": {
         "Compute Cores": 2,
-        "Defensive Guards": 49,
-        "Generic / Templated Code": 1,
+        "Defensive Guards": 48,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 4,
         "State Mutators": 3
       },
       "zig/zls/Server.zig": {
         "Compute Cores": 5,
-        "Defensive Guards": 57,
+        "Defensive Guards": 56,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 4,
-        "State Mutators": 3
+        "State Mutators": 3,
+        "Type Conversions": 1
       },
       "zig/zls/analysis.zig": {
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 13,
+        "Compute Cores": 12,
         "Defensive Guards": 137,
         "Generic / Templated Code": 6,
         "Many-Argument Workhorses": 4,
-        "Parameter Forwarders": 31,
-        "State Mutators": 4
+        "Parameter Forwarders": 28,
+        "State Mutators": 4,
+        "Type Conversions": 4
       },
       "zig/zls/ast.zig": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 12,
-        "Defensive Guards": 22,
+        "Compute Cores": 11,
+        "Defensive Guards": 20,
         "Many-Argument Workhorses": 8,
-        "Parameter Forwarders": 10,
+        "Parameter Forwarders": 9,
         "State Mutators": 2,
-        "Type Conversions": 1
+        "Type Conversions": 5
       },
       "zig/zls/config_gen.zig": {
         "Branch-Dense Kernels": 1,

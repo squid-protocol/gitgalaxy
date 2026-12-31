@@ -35,6 +35,7 @@ from typing import Any, cast
 
 from gitgalaxy.core.aperture import DENIED_EXTENSION, ApertureFilter, InaccessibleArtifactError
 from gitgalaxy.core.call_resolver import class_alias_tables_full, confident_file_pairs, resolve_calls
+from gitgalaxy.core.clock_card import compute_clock_card
 from gitgalaxy.core.copy_libraries import load_copy_libraries
 from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
 from gitgalaxy.core.dead_code import attach_dead_code_metrics
@@ -44,6 +45,7 @@ from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.dispatch_role import classify_repo_dispatch_role, extract_dispatch_role_sites
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
+from gitgalaxy.core.git_limits import GIT_CALL_TIMEOUT_S
 from gitgalaxy.core.guidestar_lens import GuideStarLens
 from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions, unit_call_sites
 from gitgalaxy.core.mainframe_boundary import extract_boundary
@@ -51,6 +53,7 @@ from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
+    INTRINSIC_PREFIX,
     JS_EXPORT_FROM_PREFIX,
     JS_EXPORT_LOCAL_PREFIX,
     JS_IMPORT_NAME_PREFIX,
@@ -60,12 +63,15 @@ from gitgalaxy.core.network_risk_sensor import (
     PACKAGE_HEADER_PREFIX,
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
+    RUST_IMPL_PREFIX,
     STAR_EXPORT_PREFIX,
     SWIFT_CONFORMANCE_PREFIX,
+    SWIFT_TYPE_PREFIX,
     NetworkRiskSensor,
 )
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
+from gitgalaxy.core.reachability_facts import ENTRY_UNIT
 from gitgalaxy.core.ruby_autoload import ruby_autoload_tokens
 from gitgalaxy.core.rust_modules import enclosing_modules, inline_module_spans, rescope_to_file
 from gitgalaxy.core.scarcity_bounds import extract_scarcity_bounds
@@ -97,16 +103,16 @@ from gitgalaxy.security.ai_appsec_sensor import AIAppSecSensor
 from gitgalaxy.security.dev_agent_firewall import DevAgentFirewall
 from gitgalaxy.security.pipeline_pins import KEY as UNPINNED_INSTALL
 from gitgalaxy.security.pipeline_pins import scan_pipeline
+from gitgalaxy.security.secret_text import has_url_password
 from gitgalaxy.security.security_auditor import SecurityAuditor
 from gitgalaxy.security.security_lens import SecurityLens, detect_disguised_executable
 from gitgalaxy.standards.analysis_lens import (
     ASSET_MASKS,
     PATH_MODIFIERS,
 )
-from gitgalaxy.standards.config_resolver import resolve_config
+from gitgalaxy.standards.config_resolver import path_allowlisted, resolve_config, vendor_included
 from gitgalaxy.standards.gitgalaxy_config import (
     LEXICAL_FAMILY_HEURISTICS,
-    VENDOR_IGNORED_DIRECTORIES,
 )
 from gitgalaxy.standards.language_lens import LanguageDetector
 from gitgalaxy.standards.language_standards import (
@@ -163,7 +169,11 @@ def _untracked_files(root: "Path | str") -> list[str]:
             cwd=root,
             text=True,
             stderr=subprocess.DEVNULL,
+            timeout=GIT_CALL_TIMEOUT_S,
         )
+    except subprocess.TimeoutExpired as e:
+        logger.warning(f"GIT_TIMEOUT: git did not answer within {e.timeout:.0f}s; untracked files are not reported.")
+        return []
     except (subprocess.CalledProcessError, OSError):
         return []
     # .gitgalaxy/ is the engine's own cache dir, created by every run: never the user's uncommitted work.
@@ -1650,15 +1660,41 @@ def _zig_namespace_imports(code: str) -> dict[str, str]:
     return found
 
 
-def _swift_conformances(code: str) -> dict[str, str]:
-    """#11127: each `extension X: P` of a file, empty ones included, carried (and persisted) with the aliases."""
-    from gitgalaxy.core.detector import swift_extensions
+def _rust_impl_facts(code: str) -> dict[str, str]:
+    """#11127: each `impl Tr for X` of a file (empty ones included), carried (and persisted) with the aliases."""
+    from gitgalaxy.core.detector import rust_trait_impls
 
-    return {
+    return {f"{RUST_IMPL_PREFIX}{ty} {trait}": trait for ty, trait in rust_trait_impls(code)}
+
+
+def _swift_type_facts(code: str) -> dict[str, str]:
+    """#11127: each `extension X: P` of a file (empty ones included), `typealias` and type parameter, carried (and
+    persisted) with the aliases."""
+    from gitgalaxy.core.detector import swift_extensions
+    from gitgalaxy.core.receiver_types import swift_type_names
+
+    names = {f"{SWIFT_TYPE_PREFIX}{scope or '-'} {name}": to for (scope, name), to in swift_type_names(code).items()}
+    return names | {
         f"{SWIFT_CONFORMANCE_PREFIX}{extended} {parent}": parent
         for *_, extended, conforms in swift_extensions(code)
         for parent in conforms
     }
+
+
+_FORTRAN_USE = re.compile(r"^[ \t]*use\b([^:\r\n!'\"]{0,80}::)?[ \t]*([a-z]\w*)", re.I | re.M)
+
+
+def _fortran_intrinsic_modules(code: str) -> dict[str, str]:
+    """#10715: the modules a Fortran file takes only with `use, intrinsic ::`."""
+    found: dict[str, str] = {}
+    plain: set[str] = set()
+    for m in _FORTRAN_USE.finditer(code):
+        nature = (m.group(1) or "").replace(" ", "").replace("\t", "").casefold()
+        if nature == ",intrinsic::":
+            found[INTRINSIC_PREFIX + m.group(2).casefold()] = m.group(2)
+        else:
+            plain.add(INTRINSIC_PREFIX + m.group(2).casefold())
+    return {k: v for k, v in found.items() if k not in plain}
 
 
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
@@ -1670,6 +1706,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     it means); the same module twice is kept. #4253: each `export * from "spec"` is carried in
     the same map as `{STAR_EXPORT_PREFIX + spec: spec}` (persisted with the aliases).
     """
+    if lang_id == "fortran":
+        return _fortran_intrinsic_modules(code)
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
     if lang_id == "zig":
@@ -1680,8 +1718,12 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         return _groovy_loaded_scripts(code) if "load" in code else {}
     if lang_id in PY_IMPORT_LANGS:
         return _python_namespace_imports(code) if "import" in code else {}
+    if lang_id == "rust":
+        return _rust_impl_facts(code) if "impl" in code else {}
     if lang_id == "swift":
-        return _swift_conformances(code) if "extension" in code else {}
+        return (
+            _swift_type_facts(code) if any(w in code for w in ("extension", "typealias", "<", "associatedtype")) else {}
+        )
     if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
     code = blank_import_text(code)  # #10124: an alias spelled in a string binds nothing
@@ -2124,6 +2166,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                                 "calls_only": False,
                                 "calls_out_to": [],
                                 "calls_out_qualifiers": {},
+                                "reached_by": ENTRY_UNIT,  # #12569: run by its file name
                             }
                         ]
                 if is_file_profiling:
@@ -2209,6 +2252,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 logic_data["threat_snippets"] = sec_results["snippets"]
                 # (line, column) of each snippet, aligned with it -- SARIF's region (#4548)
                 logic_data["threat_sites"] = sec_results.get("sites", {})
+                # How many matches there are; the snippets above are only some of them (#12623)
+                logic_data["threat_counts"] = sec_results["counts"]
 
                 # Fold security_lens.py's own line positions into the same shared,
                 # persisted ledger detector.py's rules already populate (#348).
@@ -2348,7 +2393,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             web_services: list = []  # #3496: web-services assistant steps (jcl)
             special_names: list = []  # #3820: SPECIAL-NAMES CURRENCY / DECIMAL-POINT (cobol)
             compiler_options: list = []  # #3828: CBL / PROCESS card options (cobol)
-            scarcity_bounds: list = []  # #11519: scarcity bounds (go, java, python, js/ts)
+            scarcity_bounds: list = []  # #11519: scarcity bounds (by `scarcity_bounds_dialect`)
             temporal_verbs: list = []  # #11521: language-neutral temporal verbs (cics, jcl, go)
             dispatch_role_sites: list = []  # #11520: guest/host/delegated evidence sites
 
@@ -2905,6 +2950,7 @@ class Orchestrator:
         self.fcall_sites: list[dict[str, Any]] = []
         self.fcall_stats: dict[str, Any] = {}
         self.unparsable_files: list[dict[str, Any]] = []
+        self.skipped_folders: list[str] = []  # not read at all, so none of their files is in the list above (#12622)
         self.gate_manifests: set[str] = set()  # manifests the Import Policy Gate reads, scanned or not
         self.anomalies: list[dict[str, str]] = []
         self.popularity_scores: dict[str, int] = {}
@@ -2979,6 +3025,17 @@ class Orchestrator:
             [(rel, str(self.root / self.disk_paths.get(rel, rel))) for rel in self.gate_manifests],
             ManifestParser(parent_logger=logger),
         )
+        # Paths of the manifests that hold an address with a written-out password, for --fail-on-secrets (#12621). Read as text, as
+        # `check secrets` does: the parser keeps only some of the places an address can stand.
+        self.leaky_manifests = []
+        for rel in sorted(self.gate_manifests):
+            try:
+                text = read_source(self.root / self.disk_paths.get(rel, rel)).text
+            except OSError as e:
+                logger.warning(f"Could not read {rel} to look for a password in an address: {e}")
+                continue
+            if has_url_password([text]):
+                self.leaky_manifests.append(rel)
 
         audits = {
             "api_mapper": run_api_audit(self.root),
@@ -3011,8 +3068,8 @@ class Orchestrator:
         # paths (e.g. gitgalaxy/standards/'s regex-dense rule files) from build-breaking
         # false positives, not just from the exported SARIF JSON. Zeroing risk_vector
         # here, ahead of the gate, is what makes that exclusion
-        # list actually protect --fail-on-secrets/--max-risk-exposure/
-        # --max-systemic-threat -- it used to only sanitize post-gate SARIF output, so an
+        # list actually protect --fail-on-secrets and --max-systemic-threat
+        # -- it used to only sanitize post-gate SARIF output, so an
         # excluded path could still fail the build with no way to suppress it.
         logger.info("🧹 Sanitizing telemetry to prevent export of mitigated and ignored threats...")
 
@@ -3100,13 +3157,19 @@ class Orchestrator:
         # PHASE 10.6: CI/CD POLICY ENFORCEMENT GATE
         # ==========================================================
         self.policy_failed = False
-        max_risk_allowed = self.config.get("MAX_RISK_EXPOSURE", 0.0)
         max_systemic_threat = self.config.get("MAX_SYSTEMIC_THREAT", 0.0)
 
-        if self.config.get("FAIL_ON_SECRETS") or max_risk_allowed > 0.0 or max_systemic_threat > 0.0:
+        if self.config.get("FAIL_ON_SECRETS") or max_systemic_threat > 0.0:
             logger.info("🛡️ Evaluating CI/CD Threat Thresholds...")
 
             from gitgalaxy.metrics.signal_processor import SignalProcessor
+
+            if self.config.get("FAIL_ON_SECRETS"):
+                for rel in getattr(self, "leaky_manifests", ()):
+                    if path_allowlisted(rel, self.config.get("ALLOWLIST_PATHS", [])):
+                        continue
+                    logger.critical(f"BUILD FAILED: Password in a dependency address in {rel}")
+                    self.policy_failed = True
 
             for file_data in repository_graph or []:
                 # 1. Absolute Security Floor (Secrets)
@@ -3147,17 +3210,7 @@ class Orchestrator:
                         )
                         self.policy_failed = True
 
-                # 3. Maximum Risk Exposure Ratchet (per-file)
-                if max_risk_allowed > 0.0:
-                    risk_vec = file_data.get("risk_vector", [])
-                    highest_risk = max(risk_vec) if isinstance(risk_vec, list) and risk_vec else 0.0
-                    if highest_risk >= max_risk_allowed:
-                        logger.critical(
-                            f"BUILD FAILED: {file_data.get('path', 'unknown')} exceeded maximum risk threshold ({highest_risk}% >= {max_risk_allowed}%)"
-                        )
-                        self.policy_failed = True
-
-                # 4. Systemic Threat Ceiling (Structural Magnitude * Blast Radius)
+                # 3. Systemic Threat Ceiling (Structural Magnitude * Blast Radius)
                 #
                 # #3112 BREAKING CHANGE: this gate used to multiply blast
                 # radius by the Cumulative Risk composite -- a unitless
@@ -3345,6 +3398,14 @@ class Orchestrator:
                 summary["time_blindness"] = self.time_blindness_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
+            # #11525: the clock card — per-repo temporal profile (rung, stance, shape mixture, budget, preference ordering).
+            summary["clock_card"] = compute_clock_card(
+                repository_graph or [],
+                dispatch_role=summary["dispatch_role"],
+                yield_topology=summary.get("yield_topology"),
+                deadline_propagation=summary.get("deadline_propagation"),
+                time_blindness_grade=(summary.get("time_blindness") or {}).get("grade"),
+            )
 
             # #371/#1159: the repo baseline is repo-wide (only knowable once summary
             # is computed), but record_keeper.py/llm_recorder.py read it per-file
@@ -3506,7 +3567,13 @@ class Orchestrator:
 
                     self.audit_recorder.generate_report(
                         parsed_files=repository_graph,
-                        unparsable_files=total_unparsable,
+                        unparsable_files=[
+                            *total_unparsable,
+                            *(
+                                {"path": f"{folder}/", "reason": "Folder not read (ignored directory)"}
+                                for folder in self.skipped_folders
+                            ),
+                        ],
                         summary=summary,
                         forensic_report=report,
                         session_meta=session_meta,
@@ -3690,7 +3757,11 @@ class Orchestrator:
                 # surrounding `"` leaks all the way into the extracted extension
                 # (`.txt"`) and the exclusion reason string.
                 raw_output = subprocess.check_output(  # noqa: S603 -- _GIT_BIN resolved absolute, args are fixed strings
-                    [_GIT_BIN, "ls-files", "-z"], cwd=self.root, text=True, stderr=subprocess.DEVNULL
+                    [_GIT_BIN, "ls-files", "-z"],
+                    cwd=self.root,
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                    timeout=GIT_CALL_TIMEOUT_S,
                 )
                 git_paths = [p for p in raw_output.split("\0") if p]
                 self.git_tracked_files = set(git_paths)
@@ -3765,6 +3836,12 @@ class Orchestrator:
                 if self.untracked_files:
                     logger.warning("UNTRACKED_FILES: " + _untracked_warning(self.untracked_files))
 
+        except subprocess.TimeoutExpired as e:
+            self.git_tracked_files = set()
+            logger.warning(
+                f"GIT_TIMEOUT: git ls-files gave no answer in {e.timeout:.0f}s. Reverting to filesystem walk."
+            )
+            self._fallback_filesystem_walk()
         except (subprocess.CalledProcessError, FileNotFoundError):
             self.git_tracked_files = set()
             logger.warning("GIT_NOT_FOUND: Reverting to standard filesystem walk.")
@@ -3781,7 +3858,13 @@ class Orchestrator:
         for root, dirs, files in os.walk(self.root):
             # #8074: directories are pruned by path rules only; a dotted dataset-name directory
             # (`APP.PROD.COPYLIB`) is not a file with an extension.
-            dirs[:] = [d for d in dirs if self.filter.evaluate_dir_integrity(Path(root) / d)]
+            kept = [d for d in dirs if self.filter.evaluate_dir_integrity(Path(root) / d)]
+            # Say what was left out, as the Git census does file by file (#12622). A hidden folder is not worth a line.
+            for d in sorted(set(dirs) - set(kept)):
+                if not d.startswith("."):
+                    rel_dir = (Path(root) / d).relative_to(self.root).as_posix()
+                    self.skipped_folders.append(rel_dir)
+            dirs[:] = kept
             for file in files:
                 full_p = Path(root) / file
                 is_valid, size_bytes, reason = self.filter.evaluate_path_integrity(full_p)
@@ -5112,6 +5195,7 @@ class Orchestrator:
             telemetry_payload["identity_source_proof"] = meta.get("source_proof", "Discovery")
             telemetry_payload["threat_snippets"] = meta.get("threat_snippets", {})
             telemetry_payload["threat_sites"] = meta.get("threat_sites", {})
+            telemetry_payload["threat_counts"] = meta.get("threat_counts", {})
 
             self.parsed_files.append(
                 {
@@ -5456,6 +5540,7 @@ class Orchestrator:
                 cwd=self.root,
                 text=True,
                 stderr=subprocess.DEVNULL,
+                timeout=GIT_CALL_TIMEOUT_S,
             ).strip()
 
             # 2. Branch Name
@@ -5464,6 +5549,7 @@ class Orchestrator:
                 cwd=self.root,
                 text=True,
                 stderr=subprocess.DEVNULL,
+                timeout=GIT_CALL_TIMEOUT_S,
             ).strip()
 
             # 3. Remote URL (The true identity of the repo)
@@ -5473,6 +5559,7 @@ class Orchestrator:
                     cwd=self.root,
                     text=True,
                     stderr=subprocess.DEVNULL,
+                    timeout=GIT_CALL_TIMEOUT_S,
                 ).strip()
             except subprocess.CalledProcessError:
                 audit["remote_url"] = "Local Only (No Remote)"
@@ -5483,8 +5570,12 @@ class Orchestrator:
                 cwd=self.root,
                 text=True,
                 stderr=subprocess.DEVNULL,
+                timeout=GIT_CALL_TIMEOUT_S,
             ).strip()
 
+        except subprocess.TimeoutExpired as e:
+            # Keep what git did say; the rest stays "Unknown".
+            logger.warning(f"GIT_TIMEOUT: git did not answer within {e.timeout:.0f}s; the git audit is incomplete.")
         except (subprocess.CalledProcessError, FileNotFoundError):
             return {"status": "Not a Git repository (or Git not installed)"}
 
@@ -5608,6 +5699,14 @@ class Orchestrator:
                 summary["time_blindness"] = self.time_blindness_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
+            # #11525: the clock card — per-repo temporal profile (rung, stance, shape mixture, budget, preference ordering).
+            summary["clock_card"] = compute_clock_card(
+                repository_graph or [],
+                dispatch_role=summary["dispatch_role"],
+                yield_topology=summary.get("yield_topology"),
+                deadline_propagation=summary.get("deadline_propagation"),
+                time_blindness_grade=(summary.get("time_blindness") or {}).get("grade"),
+            )
 
             # #371/#1159: see the identical backfill in the main pipeline above.
             repo_macro = summary.get("repo_macro_species", {})
@@ -5686,8 +5785,8 @@ def main():
     # `galaxyscope:` section defaults to None here, not a real "off" value
     # (False / 0.0 / a real int). argparse can't tell "flag not passed"
     # apart from "flag explicitly passed with a value that happens to look
-    # like a default" -- an explicit `--max-risk-exposure 0.0` and simply
-    # never passing the flag both used to produce args.max_risk_exposure ==
+    # like a default" -- an explicit `--max-systemic-threat 0.0` and simply
+    # never passing the flag both used to produce args.max_systemic_threat ==
     # 0.0, so a YAML file setting the same key would silently clobber an
     # explicit CLI opt-out. None is a value none of these flags can ever
     # legitimately have from real parsing, so it's a safe "unset" sentinel.
@@ -5752,12 +5851,6 @@ def main():
         action="store_true",
         default=None,
         help="CI/CD Gate: Fail build if hardcoded secrets are detected",
-    )
-    parser.add_argument(
-        "--max-risk-exposure",
-        type=float,
-        default=None,
-        help="CI/CD Gate: Fail build if any file exceeds this risk percentage (0.0 to disable)",
     )
     parser.add_argument(
         "--max-systemic-threat",
@@ -5883,7 +5976,6 @@ def main():
         "sbom_only": False,
         "ai_guardrails": False,
         "fail_on_secrets": False,
-        "max_risk_exposure": 0.0,
         "max_systemic_threat": 0.0,
         "spec_alignment": False,
         "no_dependency_cache": False,
@@ -6046,12 +6138,7 @@ def main():
         # -------------------------------
 
         if args.include_vendor:
-            merged_aperture["INCLUDE_VENDOR"] = True
-            merged_aperture["IGNORED_DIRECTORIES"] = {
-                d
-                for d in merged_aperture.get("IGNORED_DIRECTORIES", set())
-                if d.lower() not in VENDOR_IGNORED_DIRECTORIES
-            }
+            merged_aperture.update(vendor_included(merged_aperture))
             merged_aperture["VENDOR_MINIFICATION_PATHS"] = [
                 p for p in merged_aperture.get("VENDOR_MINIFICATION_PATHS", []) if p != "/vendor/"
             ]
@@ -6093,7 +6180,6 @@ def main():
             "SBOM_ONLY": args.sbom_only,
             "AI_GUARDRAILS": args.ai_guardrails,
             "FAIL_ON_SECRETS": args.fail_on_secrets,
-            "MAX_RISK_EXPOSURE": args.max_risk_exposure,
             "MAX_SYSTEMIC_THREAT": args.max_systemic_threat,
             "SPEC_ALIGNMENT": args.spec_alignment,
             "SPLICING_SPEED": args.splicing_speed,
@@ -6158,6 +6244,7 @@ def main():
                         cwd=target_path,
                         text=True,
                         stderr=subprocess.DEVNULL,
+                        timeout=GIT_CALL_TIMEOUT_S,
                     )
 
                     added, modified, deleted = [], [], []
@@ -6210,7 +6297,7 @@ def main():
                         baseline_excluded=baseline_state.get("excluded_artifacts"),
                     )
 
-                except subprocess.CalledProcessError:
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
                     logging.warning(f"⚠️ Git diff failed against {baseline_commit}. Falling back to full scan.")
                     scope.execute_pipeline(final_output)
             else:

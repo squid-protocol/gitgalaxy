@@ -164,6 +164,8 @@ _SCHEME_SPECIAL_FORMS = frozenset(
     }
 )
 _SCHEME_QUOTED_FORMS = frozenset({"quote", "quasiquote", "syntax-rules"})
+# `(import (only (scheme base) car))` holds library names, never a call (#12170)
+_SCHEME_DEPENDENCY_FORMS = frozenset({"import", "use-modules", "require"})
 
 CALL_NODE_TYPES = frozenset(
     {
@@ -213,6 +215,8 @@ _LINE_SLACK = 3  # decorators/annotations/doc comments can move a start line
 CONTRACT_NON_CALLS: dict[str, frozenset[str]] = {
     "php": frozenset({"isset", "empty", "unset", "die", "exit", "array", "list"}),
     "csharp": frozenset({"nameof"}),
+    # #12170 (owner 2026-12-28): the named casts are keywords, in cpp.py's `_calls_out_ignore`
+    "cpp": frozenset({"static_cast", "dynamic_cast", "const_cast", "reinterpret_cast"}),
     "matlab": frozenset({"error", "elseif", "parfor", "case", "spmd", "arguments"}),
     # #10128: Kernel#raise is an error exit, in ruby.py's and crystal.py's `_calls_out_ignore`
     "ruby": frozenset({"raise"}),
@@ -456,6 +460,28 @@ def _ps_tcl_callee(node: Any) -> str | None:
     return None
 
 
+def _ps_constructed(node: Any) -> str | None:
+    """The class powershell's `[Box]::new(1)` or `New-Object [-TypeName] Box` constructs (#10710).
+
+    A dotted name (`[System.Text.StringBuilder]`) is a library type and names nothing here, as in the engine.
+    """
+    if node.type == "invokation_expression":
+        if _ps_tcl_callee(node) != "new" or node.named_children[0].type != "type_literal":
+            return None
+        name = node.named_children[0].text.decode("utf-8", "replace").strip("[] \t")
+    else:
+        if (_ps_tcl_callee(node) or "").lower() != "new-object":
+            return None
+        elements = next((c for c in node.named_children if c.type == "command_elements"), None)
+        args = [c for c in elements.named_children if c.type != "command_argument_sep"] if elements is not None else []
+        if args and args[0].type == "command_parameter" and args[0].text.lower().rstrip(b":") == b"-typename":
+            args = args[1:]
+        if not args or args[0].type != "generic_token":
+            return None
+        name = args[0].text.decode("utf-8", "replace")
+    return name if re.fullmatch(r"[^\W\d]\w*", name) else None
+
+
 def _fs_name(node: Any) -> str | None:
     """The name an F# applied expression ends in: `f`, `List.map`, `obj.M<int>`, `a.B().C`.
 
@@ -492,6 +518,16 @@ def _callee(node: Any) -> str | None:
         return head.text.decode("utf-8", "replace").lstrip(".") if head.type == "identifier" else None
     if node.type in ("command", "invokation_expression"):
         return _ps_tcl_callee(node)
+    if (
+        node.type == "subroutine_call" and node.named_children[:1]
+    ):  # fortran `call err%handle(x)` calls `handle` (#10711)
+        chain = node.named_children[0]
+        if chain.type == "derived_type_member_expression":
+            return re.sub(r"\(.*", "", chain.text.decode("utf-8", "replace").rpartition("%")[2], flags=re.S).strip()
+    kids = node.named_children if node.type == "infix_expression" else []
+    if len(kids) == 3 and kids[1].type == "simple_identifier":  # kotlin `a to b` calls `to` (#12187)
+        name = kids[1].text.decode("utf-8", "replace")
+        return None if name in ("and", "or", "xor", "shl", "shr", "ushr") else name
     if node.type in ("application_expression", "infix_expression"):  # f# (see ts_functions)
         return _fs_callee(node)
     if node.type in ("apply", "infix"):
@@ -513,11 +549,12 @@ def _callee(node: Any) -> str | None:
         return None
     for field in _CALLEE_FIELDS:
         child = node.child_by_field_name(field)
-        if child is not None:
-            return _leaf_name(child)
+        if child is not None:  # js/ts `super(x)` is a call (owner ruling 2026-12-28, #12170)
+            return "super" if node.type == "call_expression" and child.type == "super" else _leaf_name(child)
     if node.type == "func" and node.named_children and node.named_children[0].type == "identifier":  # groovy
         nm = node.named_children[0].text.decode("utf-8", "replace")
-        return None if nm in _GROOVY_CONTROL_KEYWORDS else nm
+        # `super(x)` / `this(x)` chain to a constructor: a call (owner ruling 2026-12-28, #12170)
+        return None if nm in _GROOVY_CONTROL_KEYWORDS - {"super", "this"} else nm
     if node.type in ("call_expression", "instance_expression", "constructor_expression") and node.named_children:
         # kotlin, swift `f(x)` / `Foo<T>(x)` and scala `new Foo(x)` carry no callee field: the callee comes first
         return _leaf_name(node.named_children[0])
@@ -663,7 +700,7 @@ def _ts_functions_scheme(root: Any) -> list[tuple[str, int, set[str], Any]]:
                         owners = [*owners, (fname, calls)]
                         stack.extend((child, owners) for child in reversed(node.named_children[2:]))
                         continue
-                if sym in _SCHEME_QUOTED_FORMS:
+                if sym in _SCHEME_QUOTED_FORMS | _SCHEME_DEPENDENCY_FORMS:
                     continue
                 if sym in ("lambda", "named-lambda") and len(node.named_children) >= 3:
                     # Skip parameter list (`named_children[1]`); walk only body expressions.
@@ -735,6 +772,8 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                 if lang == "groovy":
                     stack.extend((child, owners) for child in reversed(node.named_children[1:]))
                     continue
+        elif lang == "ruby" and node.type == "super" and owners:
+            owners[-1][1].add("super")  # `super`, `super(x)`: a call (owner 2026-12-28, #12170)
         elif (_is_call_node(node, lang) or (lang == "tcl" and node.type in _TCL_BUILTIN_NODE_TYPES)) and owners:
             if lang == "fortran" and node.type != "subroutine_call":
                 pass
@@ -752,6 +791,8 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                         calls.update(n for n in _ruby_write_names(node, name) if n != owner)
                     else:
                         calls.add(name)
+                if lang == "powershell" and (built := _ps_constructed(node)):
+                    calls.add(built)
         stack.extend((child, owners) for child in reversed(node.children))
     return out
 
@@ -813,6 +854,21 @@ def engine_functions(crucible: Path) -> dict[tuple[str, str], list[tuple[str, in
 # ----------------------------------------------------------------------------- comparison
 
 
+def _unscored_chaining(node: Any) -> set[str]:
+    """#12187: the names a C# `: base(..)` constructor could chain to (its class's base list).
+
+    The engine lists the parent class there only when the repository declares it; one parsed file cannot
+    say whether it does. So neither side scores those names in that constructor.
+    """
+    if getattr(node, "type", None) != "constructor_declaration" or not any(
+        c.type == "constructor_initializer" and any(t.type == "base" for t in c.children) for c in node.children
+    ):
+        return set()
+    owner = node.parent.parent if node.parent is not None else None
+    bases = [c for c in (owner.named_children if owner is not None else []) if c.type == "base_list"]
+    return {name for base in bases for c in base.named_children if (name := _leaf_name(c))}
+
+
 def _pair(
     gg: list[tuple[str, int, list[str]]], ts: list[tuple[str, int, set[str], Any]]
 ) -> list[tuple[str, set[str], set[str], Any]]:
@@ -829,7 +885,8 @@ def _pair(
         if abs(cands[i][0] - line) > _LINE_SLACK:
             continue
         _, ts_calls, node = cands.pop(i)
-        pairs.append((name, set(calls) - {name}, set(ts_calls) - {name}, node))
+        unscored = {name} | _unscored_chaining(node)
+        pairs.append((name, set(calls) - unscored, set(ts_calls) - unscored, node))
     return pairs
 
 
@@ -893,10 +950,11 @@ def _crystal_split(kind: str, callee: str, fn: Any, bodies: list[Any]) -> str | 
 
 
 def _is_call_node(node: Any, lang: str) -> bool:
-    """A node the callee reader is asked about. F# pipes are infix nodes; other grammars' infix is no call."""
+    """A node the callee reader is asked about. F# pipes and Kotlin named infix calls are infix nodes; other grammars'
+    infix is no call."""
     if node.type == "implicit_object_call":  # crystal's `&.name` block shorthand only, not `when .name?`
         return node.parent is not None and node.parent.type == "block_argument"
-    return node.type in CALL_NODE_TYPES or (lang == "fsharp" and node.type == "infix_expression")
+    return node.type in CALL_NODE_TYPES or (lang in ("fsharp", "kotlin") and node.type == "infix_expression")
 
 
 def _base_cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:

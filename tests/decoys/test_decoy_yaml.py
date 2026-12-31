@@ -51,7 +51,7 @@ YAML_FAMILIES: dict[str, str] = {
     "import": "uses: actions/checkout@v4",
     "io": "run: pip install pytest",
     "listeners": "webhook: https://example.com/hook",
-    "panics_and_aborts": "run: exit 1",
+    "panics_and_aborts": "run: kill -9 $PID",
     "reflection_metaprogramming": "cfg: ${{ fromJson(vars.CFG) }}",
     "safety": "continue-on-error: false",
     "safety_bypasses": "continue-on-error: true",
@@ -122,8 +122,8 @@ def test_yaml_all_branch_word_and_call_prefix_boundaries():
         ("safety", "continue-on-error: true\n"),
         # Plain scalar mapping is not a branch
         ("branch", "name: nightly-build\n"),
-        # Plain rm -rf build_dir is cleanup, not high_risk_execution (rm -rf /)
-        ("high_risk_execution", "run: rm -rf build_dir\n"),
+        # A delete of one file is no tree delete (`rm -rf build_dir` is a site since the owner ruling of 2026-12-29, #12170)
+        ("high_risk_execution", "run: rm -f build.log\n"),
     ],
 )
 def test_yaml_cross_family_negative_controls(family: str, negative_src: str):

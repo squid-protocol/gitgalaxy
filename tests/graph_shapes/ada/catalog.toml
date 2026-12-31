@@ -262,10 +262,8 @@ id = "CALL-ADA-002"
 kind = "call"
 title = "procedure call qualified by the package"
 shape = "call:qualified+no-parens+statement"
-status = "gap"
-issue = 10713
+status = "supported"
 expect = ["app.adb:App -> util.adb:Helper"]
-observed = []
 [case.files]
 "app.adb" = '''
 with Util;
@@ -298,10 +296,8 @@ id = "CALL-ADA-003"
 kind = "call"
 title = "function call in an expression"
 shape = "call:qualified"
-status = "gap"
-issue = 10713
+status = "supported"
 expect = ["app.adb:App -> util.adb:Twice"]
-observed = []
 [case.files]
 "app.adb" = '''
 with Util;
@@ -553,10 +549,8 @@ id = "CALL-ADA-011"
 kind = "call"
 title = "qualified procedure call with arguments as a statement"
 shape = "call:qualified+statement"
-status = "gap"
-issue = 10713
+status = "supported"
 expect = ["app.adb:App -> util.adb:Helper"]
-observed = []
 [case.files]
 "app.adb" = '''
 with Util;
@@ -589,10 +583,8 @@ id = "CALL-ADA-012"
 kind = "call"
 title = "qualified procedure call with its arguments over lines"
 shape = "call:qualified+multiline+statement"
-status = "gap"
-issue = 10713
+status = "supported"
 expect = ["app.adb:App -> util.adb:Helper"]
-observed = []
 [case.files]
 "app.adb" = '''
 with Util;
@@ -627,10 +619,8 @@ id = "CALL-ADA-013"
 kind = "call"
 title = "qualified function call over lines in a declaration"
 shape = "call:qualified+multiline"
-status = "gap"
-issue = 10713
+status = "supported"
 expect = ["app.adb:App -> util.adb:Twice"]
-observed = []
 [case.files]
 "app.adb" = '''
 with Util;
@@ -658,4 +648,414 @@ package body Util is
       null;
    end Helper;
 end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-014"
+kind = "call"
+title = "function call over lines in an expression"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app.adb:App -> util.adb:Twice"]
+[case.files]
+"app.adb" = '''
+with Util; use Util;
+procedure App is
+   N : Integer;
+begin
+   N := Twice
+     (2);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper (X : Integer);
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper (X : Integer) is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-015"
+kind = "call"
+title = "call through a package renaming"
+shape = "call:qualified"
+status = "supported"
+expect = ["app.adb:App -> util.adb:Twice"]
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+   package U renames Util;
+   N : Integer;
+begin
+   N := U.Twice (2);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper (X : Integer);
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper (X : Integer) is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-016"
+kind = "call"
+title = "call of an instance of a generic package"
+shape = "call:qualified+statement"
+status = "supported"
+expect = ["app.adb:App -> lists.adb:Clear"]
+[case.files]
+"app.adb" = '''
+with Lists;
+procedure App is
+   package Ints is new Lists (Integer);
+begin
+   Ints.Clear (1);
+end App;
+'''
+"lists.ads" = '''
+generic
+   type T is private;
+package Lists is
+   procedure Clear (N : Integer);
+end Lists;
+'''
+"lists.adb" = '''
+package body Lists is
+   procedure Clear (N : Integer) is
+   begin
+      null;
+   end Clear;
+end Lists;
+'''
+
+[[case]]
+id = "CALL-ADA-017"
+kind = "call"
+title = "a with clause of the package specification serves its body"
+shape = "call:qualified+statement"
+status = "supported"
+expect = ["app.adb:Run -> util.adb:Helper"]
+[case.files]
+"app.ads" = '''
+with Util;
+package App is
+   procedure Run;
+end App;
+'''
+"app.adb" = '''
+package body App is
+   procedure Run is
+   begin
+      Util.Helper (1);
+   end Run;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper (X : Integer);
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper (X : Integer) is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-018"
+kind = "call"
+title = "an element of a local array named like a function of another package"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+   type Table is array (1 .. 4) of Integer;
+   Twice : Table;
+   N : Integer;
+begin
+   N := Twice (1);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper (X : Integer);
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper (X : Integer) is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-019"
+kind = "call"
+title = "an element of another package's array named like a function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.adb" = '''
+with Data;
+with Util;
+procedure App is
+   N : Integer;
+begin
+   N := Data.Twice (1);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper (X : Integer);
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper (X : Integer) is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+"data.ads" = '''
+package Data is
+   type Table is array (1 .. 4) of Integer;
+   Twice : Table;
+end Data;
+'''
+
+[[case]]
+id = "CALL-ADA-020"
+kind = "call"
+title = "an element of a used package's array named like a function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.adb" = '''
+with Data; use Data;
+with Util;
+procedure App is
+   N : Integer;
+begin
+   N := Twice (1);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper (X : Integer);
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper (X : Integer) is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+"data.ads" = '''
+package Data is
+   type Table is array (1 .. 4) of Integer;
+   Twice : Table;
+end Data;
+'''
+
+[[case]]
+id = "CALL-ADA-021"
+kind = "call"
+title = "a conversion to a local type named like a function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+   type Twice is new Integer;
+   N : Twice;
+begin
+   N := Twice (1);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper (X : Integer);
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper (X : Integer) is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-022"
+kind = "call"
+title = "qualified procedure call without arguments over lines"
+shape = "call:qualified+multiline+no-parens+statement"
+status = "supported"
+expect = ["app.adb:App -> ops-deep.adb:Reset"]
+[case.files]
+"app.adb" = '''
+with Ops.Deep;
+procedure App is
+begin
+   Ops.Deep
+     .Reset;
+end App;
+'''
+"ops.ads" = '''
+package Ops is
+end Ops;
+'''
+"ops-deep.ads" = '''
+package Ops.Deep is
+   procedure Reset;
+end Ops.Deep;
+'''
+"ops-deep.adb" = '''
+package body Ops.Deep is
+   procedure Reset is
+   begin
+      null;
+   end Reset;
+end Ops.Deep;
+'''
+
+[[case]]
+id = "IMP-ADA-011"
+kind = "import"
+title = "private with of a child package"
+shape = "import:with+dotted+private"
+status = "supported"
+expect = ["app.ads -> ops-deep.ads"]
+[case.files]
+"app.ads" = '''
+private with Ops.Deep;
+package App is
+end App;
+'''
+"ops.ads" = '''
+package Ops is
+end Ops;
+'''
+"ops-deep.ads" = '''
+package Ops.Deep is
+end Ops.Deep;
+'''
+
+[[case]]
+id = "IMP-ADA-012"
+kind = "import"
+title = "limited with of a child package"
+shape = "import:with+dotted+limited"
+status = "supported"
+expect = ["app.ads -> ops-deep.ads"]
+[case.files]
+"app.ads" = '''
+limited with Ops.Deep;
+package App is
+end App;
+'''
+"ops.ads" = '''
+package Ops is
+end Ops;
+'''
+"ops-deep.ads" = '''
+package Ops.Deep is
+end Ops.Deep;
+'''
+
+[[case]]
+id = "CALL-ADA-023"
+kind = "call"
+title = "a function whose name a nested package gives a constant"
+shape = "call:name"
+status = "supported"
+expect = ["app.adb:Run -> app.adb:Twice"]
+[case.files]
+"app.adb" = '''
+package body App is
+   package Keys is
+      Twice : constant String := "twice";
+   end Keys;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+   procedure Run is
+      N : Integer;
+   begin
+      N := Twice (2);
+   end Run;
+end App;
+'''
+"app.ads" = '''
+package App is
+   procedure Run;
+end App;
 '''

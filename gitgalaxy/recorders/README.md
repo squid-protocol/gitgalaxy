@@ -121,9 +121,15 @@ One row per DFHLS2WS / DFHLS2JS (provider) or DFHWS2LS / DFHJS2LS (requester) st
 
 One row per extracted dispatch-role evidence site on a code file (`role`: `host` | `delegated` | `guest`; `kind`: `event_demux_loop` | `custom_queue_drain` | `tick_step_loop` | `defined_yield_point` | `runtime_delegation` | `handler_registration` | `runtime_async`; `construct`, optional `runtime` name for delegated sites, and `line_number`). Per-file, cascade-deleted with `file_data`, restored on delta scans. Repo-level classification (`guest` / `host` / `mixed`, naming host components, delegated runtimes, and the delegation caveat) is stored in `repo_data.dispatch_role` and `repo_data.dispatch_role_summary`.
 
+### Clock Card columns on `repo_data` (#11525)
+
+> **Unvalidated.** The clock card and the time-blindness grade are stored here but hidden from the audit JSON and the AI brief until each passes the separation test (#11526). Do not draw conclusions from them.
+
+Repo-level temporal profile synthesized by `core/clock_card.py` and persisted onto `repo_data`: `clock_card_rung` (`time-blind` | `time-aware` | `time-arbitrating`), `clock_card_stance` (`owns_executive` | `mixed_executive_and_delegated` | `mixed_executive` | `delegates_to_runtime` | `neither`), `clock_card_dominant_shape` (`linear` | `reactive` | `queued` | `clockwork` | `preemptive` | `none`), and `clock_card_summary` (full JSON payload including normalized `shape_mixture`, `budget`, and unscored `preference_ordering`). Also rendered in Section 4.7 of the architecture brief (`llm_recorder.py`) and emitted under `2. Global Ecosystem Summary -> Clock Card` in the Audit JSON (`audit_recorder.py`).
+
 ### Time-blindness grade columns (`#11524`)
 
-Per-file grades (`unexposed` / `blind` / `blind (runtime defaults unread)` / `edge-aware` / `partial` / `bounded`) are persisted on `file_data.time_blindness_grade`; repo-level grade and auditable JSON summary (naming unbounded files, unbounded entry points, recognized default-deadline runtimes, and caveats) are persisted on `repo_data.time_blindness_grade` and `repo_data.time_blindness_summary`.
+Per-file grades (`unexposed` / `blind` / `blind (runtime defaults unread)` / `edge-aware` / `partial` / `bounded`) are persisted on `file_data.time_blindness_grade`; repo-level grade and auditable JSON summary (naming unbounded files, unbounded entry points, recognized default-deadline runtimes, exposed languages whose channels did not run, and caveats) are persisted on `repo_data.time_blindness_grade` and `repo_data.time_blindness_summary`.
 
 ### `job_submit_data` — internal-reader job submission (#3448)
 

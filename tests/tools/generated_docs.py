@@ -84,7 +84,8 @@ def _family_chart(name: str) -> Callable[[], str]:
         families, languages, defined = fvc.engine_grid()
         cells, decoys = fvc.load_baseline(fvc.BASELINE), fvc.load_decoys(fvc.BASELINE)
         draw = fvc.render_summary_svg if name == "summary" else fvc.render_matrix_svg
-        return draw(families, languages, defined, cells, decoys)
+        planted, model = fvc.load_planted(fvc.BASELINE), fvc.load_model(fvc.BASELINE)
+        return draw(families, languages, defined, cells, decoys, planted, model, fvc.load_predicted(), fvc.load_blind())
 
     return render
 

@@ -39,7 +39,39 @@
    "pr": 12314,
    "rules_sha": "97c4dd1b9a",
    "set_sha256": "92af654c1fd157a82c83df24f9f5553ddb4551c6f1acaead72eb47616d2f759e",
-   "note": "V4 slice 1: swift, c, cpp, csharp rules, plus javascript with no rule change. 0 of 20 lookalikes counted. One look, after the freeze commit; old is the same set on main."
+   "note": "V4 slice 1: swift, c, cpp, csharp rules, plus javascript with no rule change. 0 of 20 lookalikes counted. One look, after the freeze commit; old is the same set on main.",
+   "cells": {
+    "c": [
+     3,
+     7,
+     0,
+     4
+    ],
+    "cpp": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "csharp": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "javascript": [
+     3,
+     5,
+     0,
+     4
+    ],
+    "swift": [
+     10,
+     10,
+     0,
+     4
+    ]
+   }
   },
   {
    "id": "safety_bypasses-hidden-2026-12-28",
@@ -53,7 +85,33 @@
    "pr": 12347,
    "rules_sha": "e7849aaeeb",
    "set_sha256": "ee25bba5304028ea8e56043f893b3f3bf5f50a7c27e4ad1629c27b4c6fcbe7ae",
-   "note": "V4 slice 2: python, ruby, php, kotlin rules (embedded_python twin). 0 of 16 lookalikes counted. One look, after the freeze commit; old is the same set on main. The 3 misses were fixed after the look."
+   "note": "V4 slice 2: python, ruby, php, kotlin rules (embedded_python twin). 0 of 16 lookalikes counted. One look, after the freeze commit; old is the same set on main. The 3 misses were fixed after the look.",
+   "cells": {
+    "kotlin": [
+     6,
+     8,
+     0,
+     4
+    ],
+    "php": [
+     6,
+     7,
+     0,
+     4
+    ],
+    "python": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "ruby": [
+     4,
+     4,
+     0,
+     4
+    ]
+   }
   },
   {
    "id": "safety_bypasses-hidden-2026-12-28-slice3",
@@ -67,7 +125,27 @@
    "pr": 12387,
    "rules_sha": "040dae199c",
    "set_sha256": "c5808c0ac2ee7a88345d680d6bf42eb68950ae8c205b2ac99da37dac9308afe6",
-   "note": "V4 slice 3: go, java, rust rules. 0 of 12 lookalikes counted. One look, after the freeze commit; old is the same set on main. After the look the Go reflect UnsafePointer form was fixed and the `recover()` arm narrowed to a deferred function that drops the value (keyword-rosetta control); Java raw types (no ruling) and Rust `as *const T` stay open."
+   "note": "V4 slice 3: go, java, rust rules. 0 of 12 lookalikes counted. One look, after the freeze commit; old is the same set on main. After the look the Go reflect UnsafePointer form was fixed and the `recover()` arm narrowed to a deferred function that drops the value (keyword-rosetta control); Java raw types (no ruling) and Rust `as *const T` stay open.",
+   "cells": {
+    "go": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "java": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "rust": [
+     9,
+     10,
+     0,
+     4
+    ]
+   }
   },
   {
    "id": "safety_bypasses-first-2026-12-28-slice4",
@@ -93,7 +171,321 @@
    "pr": 12412,
    "rules_sha": "ebe615b2d7",
    "set_sha256": "f5411c3354f88fe38e26065b967a0272a2a571102a9bd2d8395a141249461e22",
-   "note": "V4 slice 4: groovy, scala. 0 of 8 lookalikes counted (main: 1). One look, after the freeze commit; old is the same set on main. After the look the two misses (IOUtils.closeQuietly, Scala's Exception.ignoring) were added."
+   "note": "V4 slice 4: groovy, scala. 0 of 8 lookalikes counted (main: 1). One look, after the freeze commit; old is the same set on main. After the look the two misses (IOUtils.closeQuietly, Scala's Exception.ignoring) were added.",
+   "cells": {
+    "groovy": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "scala": [
+     9,
+     10,
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "id": "safety_bypasses-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 9,
+   "total": 13,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "jcl": [
+     5,
+     9,
+     0,
+     4
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 8 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "safety_bypasses-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 171,
+   "total": 219,
+   "old_found": 71,
+   "old_total": 219,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "abap": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "ada": [
+     6,
+     9,
+     0,
+     4
+    ],
+    "apex": [
+     5,
+     5,
+     1,
+     4
+    ],
+    "clist": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "cobol": [
+     4,
+     6,
+     0,
+     3
+    ],
+    "crystal": [
+     5,
+     8,
+     0,
+     4
+    ],
+    "css": [
+     1,
+     1,
+     0,
+     4
+    ],
+    "dart": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "db2_sql": [
+     2,
+     3,
+     0,
+     4
+    ],
+    "dockerfile": [
+     2,
+     2,
+     0,
+     3
+    ],
+    "elixir": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "erlang": [
+     2,
+     4,
+     0,
+     4
+    ],
+    "fortran": [
+     5,
+     7,
+     0,
+     4
+    ],
+    "fsharp": [
+     6,
+     9,
+     0,
+     4
+    ],
+    "groovy": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "haskell": [
+     5,
+     8,
+     0,
+     4
+    ],
+    "hcl": [
+     3,
+     3,
+     0,
+     4
+    ],
+    "hlasm": [
+     0,
+     2,
+     0,
+     3
+    ],
+    "html": [
+     4,
+     5,
+     0,
+     4
+    ],
+    "jcl": [
+     3,
+     5,
+     0,
+     4
+    ],
+    "julia": [
+     5,
+     8,
+     0,
+     4
+    ],
+    "livecode": [
+     1,
+     2,
+     0,
+     2
+    ],
+    "lua": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "makefile": [
+     2,
+     3,
+     0,
+     3
+    ],
+    "matlab": [
+     3,
+     4,
+     0,
+     4
+    ],
+    "nim": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "objective-c": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "ocaml": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "perl": [
+     1,
+     2,
+     0,
+     3
+    ],
+    "pli": [
+     6,
+     9,
+     0,
+     4
+    ],
+    "postgresql": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "powershell": [
+     5,
+     6,
+     0,
+     3
+    ],
+    "r": [
+     4,
+     5,
+     0,
+     3
+    ],
+    "rexx": [
+     0,
+     3,
+     0,
+     4
+    ],
+    "scala": [
+     7,
+     7,
+     0,
+     4
+    ],
+    "scheme": [
+     7,
+     9,
+     0,
+     3
+    ],
+    "shell": [
+     1,
+     2,
+     0,
+     3
+    ],
+    "solidity": [
+     2,
+     2,
+     0,
+     3
+    ],
+    "sqlite": [
+     0,
+     2,
+     0,
+     2
+    ],
+    "tcl": [
+     2,
+     2,
+     0,
+     3
+    ],
+    "typescript": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "yaml": [
+     6,
+     7,
+     0,
+     4
+    ],
+    "zig": [
+     8,
+     8,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 1 of 157 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
  "cells": {

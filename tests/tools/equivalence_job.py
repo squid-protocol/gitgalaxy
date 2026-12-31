@@ -32,7 +32,7 @@ datasets; not modelled in the job). A step that abended feeds nothing (the job s
 `@corpus/` names a file in the step's corpus (CardDemo's shipped data) instead of one beside the job case.
 A job may declare `"ibm_stops": {"step": case, "reason": "ICE043A"}` (#8884, CREASTMT): that lowered DFSORT step writes
 fewer bytes than a later step's DD LRECL, so IBM ends the step (ICE043A reason 9, SC23-6879) and COND=(0,NE) bypasses the
-rest. Its `"cond_jcl": {"deck": "@corpus/..", "step": NAME}` (#11323, S3 batch 3) has the harness read that JCL and refuse the
+rest. The step ends normally, so the DDs it made NEW stay, empty (`ibm_stop_leaves`, #12139). Its `"cond_jcl": {"deck": "@corpus/..", "step": NAME}` (#11323, S3 batch 3) has the harness read that JCL and refuse the
 stop unless every later step carries `COND=(0,NE)` (any other COND, a missing one or a JCL `IF` is refused by name).
 The harness proves the steps up to it, reports the later ones as not reached, and refuses the declaration when no
 later step reads such a short DFSORT output. The job is proven for the steps IBM runs, nothing more. The stop ends the JCL
@@ -118,6 +118,9 @@ A job that builds a Db2 schema with DSNTIAD (GenApp GENADB2; `assumed` too) is o
 `equivalence_dsntiad.py`): the tables, keys, privileges and rows the generated Spring job leaves, against Db2's own.
 A job that sends a data set with the batch FTP client (CardDemo FTPJCLS; `assumed` too) is one `"ftp"` step (#10493,
 `equivalence_ftp.py`): the file the generated Spring job leaves on a test FTP server, byte for byte.
+IEBUPDTE, IEBPTPCH and IEBCOMPR steps of one JCL job (BDLDUT3; `assumed` too) are one `"ieb"` step (#12139,
+`equivalence_iebutil.py`), with the job's IEFBR14 steps and a SORT that IBM ends with ICE222A (register X97, F4): the
+model's members, print, data sets and return codes against the generated Spring job's.
 """
 
 from __future__ import annotations
@@ -322,6 +325,11 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
         if "dsntiad" in step:  # it leaves Db2 tables, no dataset
             out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"),
                          "makes": step["dsntiad"].get("leaves", []), "datasets": {}}  # fmt: skip
+            continue
+        if "ieb" in step:  # the data sets it reads, by name
+            held = spec.get("datasets") if isinstance(spec := step["ieb"], dict) else None
+            out[name] = {"kind": "ieb", "program": "IEB utilities", "corpus": job.get("corpus"), "datasets": {
+                dsn: {"organization": "sequential", "reclen": n} for dsn, n in (held or {}).items()}}  # fmt: skip
             continue
         if "ftp" in step:  # it leaves a file on a server, no dataset
             out[name] = {"kind": "ftp", "program": "FTP", "corpus": job.get("corpus"), "datasets": {}}
@@ -1100,7 +1108,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     # a one-step program job whose case is that JCL job's own step (READXREF: STEP05 is its only program step, #10497)
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
     one_unload = len(steps) == 1 and bool(
-        {"dsntiaul", "dsntep2", "dsntiad", "txt2pdf", "ftp"} & set(steps[0])
+        {"dsntiaul", "dsntep2", "dsntiad", "txt2pdf", "ftp", "ieb"} & set(steps[0])
     )  # a whole JCL job in one step
     if len(steps) < 2 and not (program_less or one_sort or one_read or one_unload):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
@@ -1179,6 +1187,11 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             import equivalence_dsntiad as build  # (it imports this module)
 
             build.check(job, step)
+            what = "batch"
+        elif "ieb" in step:
+            import equivalence_iebutil as ieb  # (it imports this module)
+
+            ieb.check(job, step)
             what = "batch"
         elif "ftp" in step:
             import equivalence_ftp as ftp  # (it imports this module)
@@ -1260,6 +1273,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "txt2pdf",
         "ftp",
         "dsntiad",
+        "ieb",
         "forged_job",
         "parm",
         "made_up",
@@ -1347,10 +1361,14 @@ def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
                 f"step {name}: idcams assume needs a deck file beside the case, no generations or gdg_out"
             )
     for dd, rel in step.get("inputs", {}).items():  # #10497: a shipped fixed-block file, read byte for byte
+        # #12139: a cluster takes starting records only when its DD says it is "preloaded" before the step
         d = spec["dds"].get(dd)
         if (
             d is None
-            or "cluster" in d
+            or (
+                "cluster" in d
+                and (d.get("preloaded") is not True or "organization" in d or dd in step.get("feeds", {}))
+            )
             or "path" in d
             or dd in step.get("gdg_in", {})
             or not isinstance(rel, str)
@@ -1537,12 +1555,21 @@ def _digest(data: bytes) -> dict[str, Any]:
 
 def forged_stop_run(case: dict[str, Any], java: dict[str, bytes]) -> dict[str, Any]:
     """#8886: the generated job's answer at the step IBM ends (ICE043A), held against IBM and not against the COBOL
-    stand-in, which runs the sort IBM refuses: RETURN-CODE 16, no abend, and none of the step's compared outputs."""
+    stand-in, which runs the sort IBM refuses: RETURN-CODE 16, no abend, and each of the step's compared outputs
+    catalogued and empty (`ibm_stop_leaves`)."""
     rc = java.get("RETURN-CODE", b"").decode()
     abend = java.get("ABEND", b"").decode() or None
-    written = sorted(dd for dd, spec in case["datasets"].items() if spec.get("compare") and dd in java)
-    return {"ok": rc == "16" and abend is None and not written, "abend": {"ibm": None, "java": abend},
-            "return_code": {"ibm": "16", "java": rc}, "outputs": {}, "written": written}  # fmt: skip
+    left = ibm_stop_leaves(case)
+    written = sorted(dd for dd in left if java.get(dd))
+    absent = sorted(dd for dd in left if dd not in java)
+    return {"ok": rc == "16" and abend is None and not written and not absent, "abend": {"ibm": None, "java": abend},
+            "return_code": {"ibm": "16", "java": rc}, "outputs": {}, "written": written, "absent": absent}  # fmt: skip
+
+
+def ibm_stop_leaves(case: dict[str, Any]) -> dict[str, bytes]:
+    """#12139: what the step IBM ends leaves in each output it makes. It ends normally (RC 16, no abend) before it
+    writes a record, so the normal dispositions apply (MVS JCL Reference, DISP): a NEW,CATLG data set stays, empty."""
+    return {dd: b"" for dd, spec in case["datasets"].items() if spec.get("compare")}
 
 
 def _prepare_db2(case: dict[str, Any], corpus: Path) -> None:
@@ -1714,6 +1741,11 @@ def run_case(
                 job, step, report, utility_corpus, work, cobol_only, outputs, **({"chain": chain} if chain else {})
             )
             continue
+        if "ieb" in step:
+            import equivalence_iebutil as ieb  # (it imports this module)
+
+            ok &= ieb.run(api, job, step, case, outputs, report, utility_corpus, work, cobol_only)
+            continue
         if "ftp" in step:
             import equivalence_ftp as ftp  # (it imports this module)
 
@@ -1880,7 +1912,7 @@ def run_case(
                                     "outputs": run["outputs"],
                                     **({"coverage": step_cov} if step_cov is not None else {}),
                                     **({"held_against": "IBM ICE043A, not the COBOL stand-in",
-                                        "written": run["written"]} if held_to_ibm else {}),
+                                        "written": run["written"], "absent": run["absent"]} if held_to_ibm else {}),
                                     **({"gdg_created": gdg_created} if gdg_created else {}),
                                     **({"job_steps": whole} if whole else {}),
                                     **({"java_gdg": ported} if ported else {}),
@@ -1889,6 +1921,7 @@ def run_case(
             ok &= run["ok"]
             if i == stop:  # IBM ends the job here (ICE043A, COND=(0,NE) bypasses the rest): the later steps are not run
                 stopped_job = jobs[i]
+                outputs[name] = ibm_stop_leaves(case)  # the stand-in's records are compared above, never catalogued
                 report["ibm_stop"] = {"step": name, "reason": "ICE043A", "job": stopped_job, "not_reached": not_reached}
                 continue
             if "ABEND" in cobol and i + 1 < len(job["steps"]):
@@ -1943,7 +1976,7 @@ def run_case(
                   f"({what}, {r['return_code']})")  # fmt: skip
         if s.get("held_against"):
             print(f"{job['name']} step {s['case']}: {'as' if s['ok'] else 'NOT as'} IBM ends it -- forged job RC "
-                  f"{s['return_code']['java']}, outputs written {s['written']} ({s['held_against']})")  # fmt: skip
+                  f"{s['return_code']['java']}, outputs written {s['written']}, absent {s['absent']} ({s['held_against']})")  # fmt: skip
             continue
         print(f"{job['name']} step {s['case']}: {'equal' if s['ok'] else 'DIFFERS'}"
               + (f" ({outs})" if outs else "") + (f" -- {s['stopped']}" if s.get("stopped") else ""))  # fmt: skip
@@ -2386,8 +2419,18 @@ def _in_key_order(data: bytes, f: dict[str, Any]) -> bytes:
     """A task's file as whole records, a KSDS in key order."""
     records = [data[at : at + f["reclen"]] for at in range(0, len(data), f["reclen"])]
     if f.get("keys"):
-        records.sort(key=lambda r: b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in f["keys"]))
+        records = _in_vsam_order(records, f["keys"])
     return b"".join(records)
+
+
+def _in_vsam_order(records: list[bytes], keys: list[dict[str, int]]) -> list[bytes]:
+    """A KSDS's records in VSAM's key order (`idcams_model.key_order`)."""
+
+    def of(r: bytes) -> bytes:
+        return b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in keys)
+
+    order = idc.key_order(map(of, records))
+    return sorted(records, key=lambda r: order(of(r)))
 
 
 def _idcams_on_java(step: dict[str, Any], job_name: str, outputs: dict[str, dict[str, bytes]], entry: dict[str, Any],
@@ -2500,9 +2543,17 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     n = d["reclen"]
                     if len(data) % n:
                         raise Unsupported(f"an output of {len(data)} bytes is not whole records of {n}")
-                    seed = sorted((data[k : k + n] for k in range(0, len(data), n)),
-                                  key=lambda r: r[key["offset"] : key["offset"] + key["length"]])  # fmt: skip
+                    seed = _in_vsam_order([data[k : k + n] for k in range(0, len(data), n)], [key])
                     fed[dd] = f"{feed['step']}.{feed['dd']} ({len(seed)} records)"
+                elif dd in step.get("inputs", {}):  # #12139: records the cluster holds before the job (BDLDUT2)
+                    rel, n = step["inputs"][dd], d["reclen"]
+                    data = (
+                        corpus / rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else JOBS / rel
+                    ).read_bytes()
+                    if len(data) % n:
+                        raise Unsupported(f"an input of {len(data)} bytes is not whole records of {n}")
+                    seed = _in_vsam_order([data[k : k + n] for k in range(0, len(data), n)], [key])
+                    fed[dd] = f"{rel} ({len(seed)} records)"
                 catalog[d["cluster"]] = idc.Cluster(
                     d["cluster"], True, key["length"], key["offset"], d["reclen"], d["reclen"], seed
                 )
@@ -2583,7 +2634,9 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
         if _dd_name(k) in r.datasets
     }
     entry.update(fed=fed, rc=res.rc, log=[line for r in results for line in r.log])
-    held = {dd: res.catalog.get(d["cluster"]) for dd, d in spec["dds"].items() if "cluster" in d}
+    # #12139: `renamed_to` is the name the step's ALTER NEWNAME leaves the DD's cluster under (BDLDUT2)
+    named = {dd: d.get("renamed_to", d["cluster"]) for dd, d in spec["dds"].items() if "cluster" in d}
+    held = {dd: res.catalog.get(entry_name) for dd, entry_name in named.items()}
     if clusters := {dd: c for dd, c in held.items() if isinstance(c, idc.Cluster)}:
         import equivalence_java as ej
 
@@ -2613,10 +2666,13 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                 entry["stopped"] = f"the IDCAMS model refuses: {e}"
                 return False
         else:
-            if "organization" in d and (wrong := _check_organization(d, res.catalog.get(d["cluster"]))):
+            if "organization" in d and (wrong := _check_organization(d, held.get(dd))):
                 entry["stopped"] = wrong
                 return False
-            recs = res.catalog[d["cluster"]].records if "cluster" in d else datasets[dd].records
+            if "renamed_to" in d and (held[dd] is None or d["cluster"] in res.catalog):
+                entry["stopped"] = f"DD {dd}: {d['cluster']} was not renamed to {d['renamed_to']}"
+                return False
+            recs = res.catalog[named[dd]].records if "cluster" in d else datasets[dd].records
         outputs[name][dd] = b"".join(recs)
         entry.setdefault("records", {})[dd] = len(recs)
     if res.rc and not _rc_is_assumed(res):  # COND=(0,NE) on the next step: it is bypassed, the job's chain stops

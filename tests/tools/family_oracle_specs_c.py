@@ -1625,6 +1625,112 @@ def _ocaml_name(node):
     return pattern if opens and pattern is not None and pattern.type == "value_name" else None
 
 
+# the in-place container functions of the standard library, as module and name
+_OCAML_ARRAY = _fs(
+    "set", "unsafe_set", "fill", "blit", "sort", "stable_sort", "fast_sort", "map_inplace", "mapi_inplace", "shuffle"
+)
+_OCAML_BYTES = _fs(
+    "set", "unsafe_set", "fill", "unsafe_fill", "blit", "unsafe_blit", "blit_string", "unsafe_blit_string",
+    "set_int8", "set_uint8",
+    *(f"set_{sign}int16_{end}" for sign in ("", "u") for end in ("le", "be", "ne")),
+    *(f"set_int{width}_{end}" for width in (32, 64) for end in ("le", "be", "ne")),
+    *(f"set_utf_{kind}_uchar" for kind in ("8", "16le", "16be")),
+)  # fmt: skip
+_OCAML_MUTATORS = {
+    "Array": _OCAML_ARRAY,
+    "ArrayLabels": _OCAML_ARRAY,
+    "Bytes": _OCAML_BYTES,
+    "BytesLabels": _OCAML_BYTES,
+    "Hashtbl": _fs("add", "add_seq", "replace", "replace_seq", "remove", "reset", "clear", "filter_map_inplace"),
+    "Buffer": _fs(
+        "add_string",
+        "add_char",
+        "add_bytes",
+        "add_buffer",
+        "add_substring",
+        "add_subbytes",
+        "add_channel",
+        "add_seq",
+        "add_substitute",
+        "add_int8",
+        "add_uint8",
+        "blit",
+        "clear",
+        "reset",
+        "truncate",
+        *(f"add_{sign}int16_{end}" for sign in ("", "u") for end in ("le", "be", "ne")),
+        *(f"add_int{width}_{end}" for width in (32, 64) for end in ("le", "be", "ne")),
+        *(f"add_utf_{kind}_uchar" for kind in ("8", "16le", "16be")),
+    ),
+    "Queue": _fs("add", "add_seq", "push", "pop", "take", "take_opt", "drop", "clear", "transfer"),
+    "Stack": _fs("push", "add_seq", "pop", "pop_opt", "drop", "clear"),
+    "Atomic": _fs("set", "exchange", "compare_and_set", "fetch_and_add", "incr", "decr"),
+}
+
+
+def _ocaml_mutation(node):
+    """A `<-` store, a `:=` cell write, `incr` / `decr`, or a standard library function that changes its argument."""
+    if node.type == "set_expression":
+        return "<-"
+    if node.type == "assign_operator":
+        return ":="
+    if node.type != "application_expression" or not node.named_children:
+        return None
+    path = node.named_children[0]
+    if path.type != "value_path":
+        return None
+    head, _, name = _text(path).rpartition(".")
+    if not head:
+        return name if name in ("incr", "decr") else None
+    # `Stdlib.Array.set`, `MoreLabels.Hashtbl.add`: the module is the last part of the path
+    return _text(path) if name in _OCAML_MUTATORS.get(head.rpartition(".")[2], ()) else None
+
+
+# a handle's property or application data set in place, and a `containers.Map` entry removed (cleanup contract C5b)
+_MATLAB_MUTATORS = frozenset({"set", "setappdata", "remove"})
+
+
+def _matlab_return_channel(assignment) -> bool:
+    """True for `out = x` on an output variable the function mentions nowhere but in such bindings: MATLAB's
+    `return value` (#2654). A multi-output statement is never one, as in the detector's scope filter."""
+    target = assignment.named_children[0]
+    if target.type != "identifier":
+        return False
+    fn = assignment.parent
+    while fn is not None and fn.type != "function_definition":
+        fn = fn.parent
+    output = _child(fn, "function_output") if fn is not None else None
+    if output is None:
+        return False
+    declared = output.named_children[0]
+    outputs = {_text(n) for n in (declared.named_children if declared.type == "multioutput_variable" else [declared])}
+    name = _text(target)
+    if name not in outputs:
+        return False
+    stack = [_child(fn, "block")]
+    while stack:
+        node = stack.pop()
+        if node is None:
+            continue
+        stack.extend(node.named_children)
+        if node.type != "identifier" or _text(node) != name:
+            continue
+        if node.parent.type != "assignment" or node.parent.named_children[0] != node:
+            return False
+    return True
+
+
+def _matlab_mutation(node):
+    """An assignment (MATLAB declares nothing: state_mutation contract, corollary 1), except the return channel, or a
+    call that changes its argument. A `name=value` argument and a `for` header are not assignments to the grammar."""
+    if node.type == "assignment":
+        return None if _matlab_return_channel(node) else "="
+    if node.type == "function_call" and node.named_children:
+        name = _text(node.named_children[0])
+        return name if name in _MATLAB_MUTATORS and _child(node, "arguments") is not None else None
+    return None
+
+
 def _haskell_name(node):
     """The name of the first equation of a function; a `let` / `where` value and a later equation give none."""
     from family_oracle_declarations import _haskell_is_function
@@ -1657,7 +1763,7 @@ _FREEZE_ONLY = {
     "haskell": _FreezeReading(
         "haskell", (".hs",), ("function", "bind"), _haskell_name, mutation=_haskell_mutation, pointers=True
     ),
-    "ocaml": _FreezeReading("ocaml", (".ml",), ("let_binding",), _ocaml_name, pointers=True),
+    "ocaml": _FreezeReading("ocaml", (".ml",), ("let_binding",), _ocaml_name, mutation=_ocaml_mutation, pointers=True),
     "ada": _FreezeReading(
         "ada",
         (".adb", ".ads", ".ada"),
@@ -1738,6 +1844,13 @@ _FREEZE_ONLY = {
         _apex_mutation,
     ),
     "r": _FreezeReading("r", (".r", ".R"), ("binary_operator",), _r_name, _r_freeze, _r_mutation, pointers=True),
+    "matlab": _FreezeReading(
+        "matlab",
+        (".m",),
+        ("function_definition",),
+        lambda node: node.child_by_field_name("name"),
+        mutation=_matlab_mutation,
+    ),
     "tcl": _FreezeReading(
         "tcl", (".tcl",), ("procedure",), lambda node: _child(node, "simple_word"), _tcl_freeze, _tcl_mutation
     ),

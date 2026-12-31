@@ -17,6 +17,7 @@
 import bisect
 import collections
 import functools
+import heapq
 import logging
 import math
 import re
@@ -53,7 +54,7 @@ from gitgalaxy.core.decl_module_text import module_text as decl_module_text
 from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inline_definitions
 from gitgalaxy.core.det_dispatch_calls import dispatch_table as det_dispatch_table
 from gitgalaxy.core.det_dispatch_calls import expand_perform as det_expand_perform
-from gitgalaxy.core.fortran_calls import fortran_call_names
+from gitgalaxy.core.fortran_calls import fortran_call_names, fortran_type_facts
 from gitgalaxy.core.import_renames import RENAME_LANGS, import_renames
 from gitgalaxy.core.java_arg_types import declared_value_types as java_value_types
 from gitgalaxy.core.java_arg_types import mask_literals as java_mask_literals
@@ -63,6 +64,9 @@ from gitgalaxy.core.java_arg_types import site_arg_types as java_site_arg_types
 from gitgalaxy.core.java_module_text import JAVA_MODULE_LANGS
 from gitgalaxy.core.java_module_text import module_text as java_module_text
 from gitgalaxy.core.network_risk_sensor import CASE_INSENSITIVE_IMPORT_LANGS
+from gitgalaxy.core.perl_calls import indirect_class as perl_indirect_class
+from gitgalaxy.core.perl_calls import known_subs as perl_known_subs
+from gitgalaxy.core.perl_calls import unwritten_calls as perl_unwritten_calls
 from gitgalaxy.core.perl_module_text import PERL_MODULE_LANGS
 from gitgalaxy.core.perl_module_text import module_text as perl_module_text
 from gitgalaxy.core.php_module_text import PHP_MODULE_LANGS
@@ -81,6 +85,7 @@ from gitgalaxy.core.python_outside_receivers import (
     multi_target_names,
     tuple_bindings,
 )
+from gitgalaxy.core.reachability_facts import stamp_reachability
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     DartIndex,
@@ -110,6 +115,8 @@ from gitgalaxy.core.receiver_types import (
     member_field_types,
     objc_receiver_types,
     php_class_field_types,
+    php_doc_return,
+    php_docblock,
     php_new_receiver,
     php_receiver_types,
     rust_receiver,
@@ -117,6 +124,7 @@ from gitgalaxy.core.receiver_types import (
     scala_receiver_types,
     swift_member_field_types,
     swift_receiver_types,
+    swift_type_parameters,
     ts_fields_and_namespaces,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
@@ -143,6 +151,7 @@ from gitgalaxy.core.spatial_correlation import (
     correlate_signals as _correlate_signals_impl,
 )
 from gitgalaxy.core.ts_call_spellings import read_typed_calls
+from gitgalaxy.security.secret_text import redact_secrets
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import (
     COMPILED_HANDSHAKE_REGISTRY,
@@ -153,6 +162,9 @@ from gitgalaxy.standards.language_standards._shared_patterns import (
     C_MACRO_FUNC_START_GUARD,
     QUALIFIED_CALLS_OUT_PATTERNS,
     RUST_RAW_STRING_PATTERN,
+    go_blank_type_args,
+    go_file_generics,
+    kotlin_infix_calls,
 )
 from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
 from gitgalaxy.standards.language_standards.agc_syntax import unowned_code as agc_unowned_code
@@ -331,6 +343,8 @@ class FunctionNode(TypedDict, total=False):
     # `doc`-rule match -- NOT the `docstring` field (D3).
     is_public: bool
     is_documented: bool
+    # #12569: how the unit is reached when no call names it (core/reachability_facts.py), unset when nothing says so.
+    reached_by: str
     # Any explanatory comment block directly above the unit (Doxygen or plain);
     # not a score input -- see _has_header_comment.
     has_header_comment: bool
@@ -1696,6 +1710,8 @@ def _call_qualifier(
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
             root = "::" if segments else ""
             break
+        if root_scope and sep == "." and k > 1 and text[k - 1] == "&" and text[k - 2] not in " \t\r\n(,":
+            k -= 1  # #11127: ruby's and crystal's `a&.f` is `a`'s, as `a.f`
         if sep == "." and text.startswith("...", k - 2):
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
             # member access: there is no receiver before it, so the walk ends here.
@@ -3566,6 +3582,11 @@ _GO_RECEIVER_TYPE = re.compile(
 # `self.repo.save()` in `save`, `Base::Put(k)` in `Put`) names another unit and stays a call. The
 # resolver prunes one that still lands on the unit itself.
 _OWN_RECEIVER_QUALIFIERS = frozenset({"", "this", "self", "Self", "cls", "static", "Me", "me"})
+# #12187: (language, unit name) -> the receivers through which the unit's own name reaches ANOTHER constructor
+_CHAINING_QUALIFIERS: dict[tuple[str, str], frozenset[str]] = {
+    ("swift", "init"): frozenset({"self"}),
+    ("kotlin", "constructor"): frozenset({"this"}),
+}
 _UNIT_NAME_SEPARATORS = re.compile(r"::|\.|->")
 
 
@@ -4489,6 +4510,8 @@ _TS_ASI_NO_END_WORDS = frozenset(
         "do",
     }
 )
+# #11125: a line that starts this way carries the previous kotlin / scala expression on
+_EXPRESSION_BODY_CONTINUES = re.compile(r"\.|\?\.|\?:|&&|\|\||[{)\]}]|(?:else|catch|finally|match|with)\b")
 _TS_ASI_CONT_WORDS = frozenset({"in", "of", "as", "instanceof", "satisfies"})
 
 # #8161: where a Java body opens: after a parameter list (`) {`, `) throws X {`), a lambda arrow, or `static {`
@@ -4570,21 +4593,49 @@ def _receiver_declared_as(code: str, recv: str, types: tuple[str, ...], cache: d
     hit = cache.get(key)
     if hit is not None:
         return bool(hit)
+    # the file's own subclasses of `types` depend on the file and the types only: one scan, whatever the number of receivers (#12205)
+    alt_key = f"typed_receiver_names:{'|'.join(types)}"
+    alt = cache.get(alt_key)
+    if alt is None:
+        base = "|".join(re.escape(t) for t in types)
+        subs = re.findall(
+            rf"\b(?:class|interface|record|enum)[ \t\n]+(\w+)[^{{;]{{0,200}}?\b(?:extends|implements)\b[^{{;]{{0,200}}?\b(?:{base})\b",
+            code,
+        )
+        alt = cache[alt_key] = "|".join(re.escape(n) for n in dict.fromkeys([*types, *subs]))
+    r = re.escape(recv)
+    pat = re.compile(
+        rf"(?<![\w$])(?:{alt})(?:[ \t]*<[^;(){{}}]{{0,200}}>)?(?:[ \t]*\[[ \t]*\])*[ \t\n]+(?:final[ \t]+)?{r}\b(?![ \t]*\()"
+        rf"|\b{r}[ \t]*=[ \t\n]*new[ \t]+(?:[a-z]\w*\.)*(?:{alt})\b"
+        rf"|\bvar[ \t]+{r}[ \t]*=[ \t\n]*(?:[a-z]\w*\.)*(?:{alt})\.\w+[ \t]*\("
+    )
+    out = pat.search(code) is not None
+    cache[key] = out
+    return out
+
+
+def _python_receiver_bound_to(code: str, recv: str, types: tuple[str, ...], cache: dict[str, Any]) -> bool:
+    """`_receiver_declared_as` for Python (#12189): `recv` (or `self.recv`) is assigned `T(..)`, bound by `T(..) as recv`,
+    or annotated `T`, where `T` is one of `types` (module-qualified or not) or a class in this file built on one."""
+    key = f"py_receiver:{recv}:{'|'.join(types)}"
+    hit = cache.get(key)
+    if hit is not None:
+        return bool(hit)
     names = list(types)
     for t in types:
         names.extend(
             sub.group(1)
             for sub in re.finditer(
-                rf"\b(?:class|interface|record|enum)[ \t\n]+(\w+)[^{{;]{{0,200}}?\b(?:extends|implements)\b[^{{;]{{0,200}}?\b{re.escape(t)}\b",
-                code,
+                rf"\bclass[ \t]+(\w+)[ \t]*\([^()\n]{{0,200}}?\b{re.escape(t)}\b[^()\n]{{0,200}}\)", code
             )
         )
     alt = "|".join(re.escape(n) for n in dict.fromkeys(names))
-    r = re.escape(recv)
+    qualified = rf"(?:[A-Za-z_]\w{{0,40}}\.){{0,4}}(?:{alt})"
+    target = rf"(?<![\w.])(?:self\.)?{re.escape(recv)}"
     pat = re.compile(
-        rf"(?<![\w$])(?:[a-z]\w*\.)*(?:{alt})(?:[ \t]*<[^;(){{}}]{{0,200}}>)?(?:[ \t]*\[[ \t]*\])*[ \t\n]+(?:final[ \t]+)?{r}\b(?![ \t]*\()"
-        rf"|\b{r}[ \t]*=[ \t\n]*new[ \t]+(?:[a-z]\w*\.)*(?:{alt})\b"
-        rf"|\bvar[ \t]+{r}[ \t]*=[ \t\n]*(?:[a-z]\w*\.)*(?:{alt})\.\w+[ \t]*\("
+        rf"{target}[ \t]*:?=[ \t]*(?:await[ \t]+)?{qualified}[ \t]*\("
+        rf"|{target}[ \t]*:[ \t]*(?:(?:typing\.)?Optional\[[ \t]*)?{qualified}\b(?![ \t]*[.(])"
+        rf"|\b(?:{alt})[ \t]*\((?:[^()]|\([^()]{{0,100}}\)){{0,200}}\)\)?[ \t]+as[ \t]+{re.escape(recv)}\b"
     )
     out = pat.search(code) is not None
     cache[key] = out
@@ -4959,6 +5010,36 @@ _NON_NEWLINE = re.compile(r"[^\n]")
 _BLANK_LINE_RUNS_RE = re.compile(r"\n(?:[ \t]*+\n){2,}")
 # `HANDSHAKE_LOOKAHEAD_LIMIT`: a scope with no close in reach is cut here.
 _BODY_CUT_SPAN = 50000
+
+# A `define_method(name) do` block with a computed name, which no slicer takes as a unit: its calls are not the class's.
+_RUBY_DEFINE_BODY = re.compile(r"\A(?:(?:private|protected|public)[ \t]+)?define(?:_singleton)?_method\b")
+
+
+def _ruby_module_text(text: str) -> str:
+    """`text` with each method body no slicer took blanked (C8: a call is dropped, never given a wrong caller).
+
+    A `do` / brace block ends at the first `end` or `}` at its head's indentation; an unclosed one blanks the rest.
+    One pass. (Every `def` is already a unit's span.)
+    """
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        body = lines[i].lstrip(" \t")
+        if not _RUBY_DEFINE_BODY.match(body):
+            i += 1
+            continue
+        j = i
+        if lines[i].rstrip().endswith(("do", "|", "{")):
+            indent = lines[i][: len(lines[i]) - len(body)]
+            closers = (indent + "end", indent + "}")
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith(closers):
+                j += 1
+        for k in range(i, min(j + 1, len(lines))):
+            lines[k] = ""
+        i = j + 1
+    return "\n".join(lines)
+
 
 # #10124: the JS/TS module unit (`StructuralExtractor._js_module_text`).
 _JS_MODULE_LANGS = ("javascript", "typescript")
@@ -5490,6 +5571,20 @@ def _is_metaclass_type(text: str, dot: int, pos: int) -> bool:
     return text[start : start + 1].isupper()
 
 
+def _is_kotlin_delegation(text: str, pos: int) -> bool:
+    """Whether the `this(` at `pos` follows a constructor's parameter list: `...) : this(` (#12187).
+
+    Not the elvis `?: this()`, which invokes the instance.
+    """
+    for mark in (":", ")"):
+        pos -= 1
+        while pos >= 0 and text[pos] in " \t\r\n":
+            pos -= 1
+        if pos < 0 or text[pos] != mark:
+            return False
+    return True
+
+
 def _is_member_only_name(callee: str, own_ignore: frozenset[str], lang: str, fold: bool) -> bool:
     """Whether `callee` is an ignored name that is still a call when written as a member (#3641).
 
@@ -5783,6 +5878,26 @@ def _rust_impl_owner(header: str) -> tuple[str, str | None] | None:
     if ty is None or ty in params:
         ty = trait
     return (ty, trait) if ty else None
+
+
+def rust_trait_impls(stream: str) -> Iterator[tuple[str, str]]:
+    """#11127: (type, trait) of each `impl Tr for X`, empty bodies included: `X` has `Tr`'s default methods.
+    A blanket impl (`impl<T: Bound> Tr for T`) names no type, since the bound is not checked; std's own traits are no
+    repo trait."""
+    for m in _RUST_IMPL_HEADER.finditer(stream):
+        found = _rust_header_end(stream, m.end(), min(m.end() + 2000, len(stream)))
+        if found is None or found[1] != "{":
+            continue
+        params, rest = _split_rust_generics(stream[m.end() : found[0]])
+        sep = _rust_top_level_word(rest, "for")
+        if sep < 0 or rest.lstrip().startswith(("std::", "core::", "::std::", "::core::")):
+            continue
+        trait = _rust_type_leaf(rest[:sep])
+        target = rest[sep + 3 :]
+        where = _rust_top_level_word(target, "where")
+        ty = _rust_type_leaf(target[:where] if where >= 0 else target)
+        if trait and ty and ty not in params:
+            yield ty, trait
 
 
 # TS/JS's own real modifier keywords -- when func_start's modifier-prefixed branch
@@ -6918,6 +7033,7 @@ _INDEXABLE_NAME_RE = re.compile(r"[\w-]+")
 # Haskell `pattern` keyword) costs nothing while an under-wide one would move
 # the offset and stop discounting the export.
 _EXPORT_LIST_NAME = re.compile(r"[^\s,()\[\]{}]+")
+_EXPORT_ARITY = re.compile(r"(?<=[^/])/[0-9]{1,3}$")
 
 
 # #2692: a colon with whitespace on either side marks a type annotation
@@ -7513,15 +7629,218 @@ def _java_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match
 
 _KOTLIN_IMPORT_LINE = re.compile(r"(?m)^[ \t]*import\b")
 
+# #12198: the name a `test` call or brace form starts with
+_KOTLIN_CALL_WORD = re.compile(r"[A-Za-z_]\w{0,100}")
 # #11121: a Kotlin declaration `fun [<T>] [Receiver.]name(`; Kotlin has no `;`, so only the `fun` keyword proves a declaration
 _KOTLIN_FUN_DECL = re.compile(r"\bfun\s+(?:<[^>\n]{0,100}>\s*)?(?:[\w.<>?, ]{0,100}\.)?([A-Za-z_]\w{0,100})\s*\(")
+
+
+_BRACKET = re.compile(r"[()\[\]{}]")
+
+
+def _bracket_contexts(safe: str, lang: str) -> tuple[list[int], list[str]]:
+    """Each bracket's offset in the literal-shielded `safe`, and the innermost open bracket after it ("" is none).
+
+    Only a `(` or `[` that closes inside its block counts: a shield that loses half of a nested interpolation string
+    leaves unclosed ones behind, and they must not turn the writes below into arguments. A scala `{` that follows
+    `for` is marked "for".
+    """
+    found = list(_BRACKET.finditer(safe))
+    stack: list[tuple[str, int]] = []
+    paired: set[int] = set()
+    for i, m in enumerate(found):
+        ch = m.group()
+        if ch in "([{":
+            stack.append((ch, i))
+            continue
+        opener = {")": "(", "]": "[", "}": "{"}[ch]
+        if ch == "}" and any(c == "{" for c, _ in stack):
+            while stack[-1][0] != "{":
+                stack.pop()
+        if stack and stack[-1][0] == opener:
+            paired.update((stack.pop()[1], i))
+
+    offsets: list[int] = []
+    inner: list[str] = []
+    open_now: list[str] = []
+    for i, m in enumerate(found):
+        ch, at = m.group(), m.start()
+        if ch == "{":
+            head = safe[max(0, at - 40) : at].rstrip()
+            is_for = lang == "scala" and head[-3:] == "for" and not head[-4:-3].isidentifier()
+            open_now.append("for" if is_for else ch)
+        elif i in paired:
+            if ch in "([":
+                open_now.append(ch)
+            else:
+                open_now.pop()
+        offsets.append(at)
+        inner.append(open_now[-1] if open_now else "")
+    return offsets, inner
+
+
+_LUA_BLOCK_TOKEN = re.compile(r"[{}]|(?<![\w.:])(?:function|if|do|repeat|end|until)(?!\w)")
+
+
+def _lua_constructor_states(safe: str) -> tuple[list[int], list[bool]]:
+    """Offsets in the literal-shielded `safe` where the context changes, and whether it is directly a table constructor
+    after each: inside a `{` with no `function` / `if` / `do` / `repeat` block opened since (#11125)."""
+    found = list(_LUA_BLOCK_TOKEN.finditer(safe))
+    open_braces: list[int] = []
+    paired: set[int] = set()
+    for i, m in enumerate(found):
+        if m.group() == "{":
+            open_braces.append(i)
+        elif m.group() == "}" and open_braces:
+            paired.update((open_braces.pop(), i))
+    offsets: list[int] = []
+    inside: list[bool] = []
+    stack: list[str] = []
+    for i, m in enumerate(found):
+        word = m.group()
+        if word in ("{", "}"):
+            if i in paired:
+                if word == "{":
+                    stack.append(word)
+                else:
+                    while stack and stack.pop() != "{":
+                        pass
+        elif word in ("end", "until"):
+            if stack and stack[-1] != "{":
+                stack.pop()
+        else:
+            stack.append(word)
+        offsets.append(m.start())
+        inside.append(bool(stack) and stack[-1] == "{")
+    return offsets, inside
+
+
+_R_FUNCTION = re.compile(r"(?<![\w.$@])(?:function|\\)[ \t\n]{0,80}\(")
+_R_IF = re.compile(r"(?<![\w.$@])if[ \t\n]{0,80}\(")
+_R_ELSE = re.compile(r"[ \t\n]{0,400}else(?![\w.])")
+_R_BINDING = re.compile(r"(?<![\w.$@])([A-Za-z.][\w.]{0,60})[ \t]{0,40}(<-(?!-)|=(?!=))")
+_R_RIGHT_BINDING = re.compile(r"(?<![-<])->[ \t]{0,40}([A-Za-z.][\w.]{0,60})(?![\w.(\[$@])")
+_R_LOOP_VARIABLE = re.compile(r"(?<![\w.$@])for[ \t]{0,40}\([ \t]{0,40}([A-Za-z.][\w.]{0,60})[ \t]{1,40}in(?![\w.])")
+_R_PARAMETER = re.compile(r"[ \t\n]{0,400}([A-Za-z.][\w.]{0,60})")
+
+
+class _RScopes:
+    """#11125: which assignments in a literal-shielded R segment write a name its function already bound. R declares
+    nothing, so a first binding is not a write (contract corollary 1). A braceless body ends at its line."""
+
+    def __init__(self, safe: str):
+        self.safe = safe
+        self.offsets, self.inner = _bracket_contexts(safe, "r")
+        self.pairs: dict[int, int] = {}
+        stack: list[tuple[str, int]] = []
+        for m in _BRACKET.finditer(safe):
+            if m.group() in "([{":
+                stack.append((m.group(), m.start()))
+            elif stack and stack[-1][0] == {")": "(", "]": "[", "}": "{"}[m.group()]:
+                self.pairs[stack.pop()[1]] = m.start()
+
+        spans: list[tuple[int, int]] = []
+        self.parameters: list[set[str]] = []
+        for m in _R_FUNCTION.finditer(safe):
+            close = self.pairs.get(m.end() - 1)
+            if close is None:
+                continue
+            spans.append((m.start(), self._body_end(close + 1)))
+            names, at = set(), m.end()
+            while at < close:
+                name = _R_PARAMETER.match(safe, at, close)
+                if name:
+                    names.add(name.group(1))
+                # the next parameter follows a comma outside any default value's brackets
+                while at < close and safe[at] != ",":
+                    at = self.pairs.get(at, at) + 1
+                at += 1
+            self.parameters.append(names)
+
+        # the innermost function after each boundary (-1: top level)
+        self.bounds: list[int] = [0]
+        self.owner: list[int] = [-1]
+        open_spans: list[int] = []
+        for index, (start, _end) in enumerate([*spans, (len(safe) + 1, 0)]):
+            while open_spans and spans[open_spans[-1]][1] <= start:
+                done = open_spans.pop()
+                self.bounds.append(spans[done][1])
+                self.owner.append(open_spans[-1] if open_spans else -1)
+            if index < len(spans):
+                open_spans.append(index)
+                self.bounds.append(start)
+                self.owner.append(index)
+
+        self.branches: list[tuple[int, int, int, int]] = []
+        for m in _R_IF.finditer(safe):
+            close = self.pairs.get(m.end() - 1)
+            if close is None:
+                continue
+            end = self._body_end(close + 1)
+            other = _R_ELSE.match(safe, end)
+            if other:
+                self.branches.append((close + 1, end, other.end(), self._body_end(other.end())))
+
+        self.bindings: dict[tuple[int, str], list[int]] = {}
+        for pattern in (_R_BINDING, _R_RIGHT_BINDING, _R_LOOP_VARIABLE):
+            for m in pattern.finditer(safe):
+                at = m.start(1)
+                if pattern is _R_BINDING and m.group(2) == "=" and self._is_argument(at):
+                    continue
+                self.bindings.setdefault((self._function_at(at), m.group(1)), []).append(at)
+
+    def _body_end(self, at: int, depth: int = 0) -> int:
+        """Where the body that starts at `at` ends: its block, its `if` chain, or its line."""
+        safe = self.safe
+        while True:
+            while at < len(safe) and safe[at] in " \t\n":
+                at += 1
+            chain = _R_IF.match(safe, at)
+            if not chain or depth > 50:  # hostile nesting: read it to the end of its line
+                break
+            close = self.pairs.get(chain.end() - 1)
+            if close is None:
+                break
+            end = self._body_end(close + 1, depth + 1)
+            other = _R_ELSE.match(safe, end)
+            if not other:
+                return end
+            at = other.end()
+        if at in self.pairs and safe[at] == "{":
+            return self.pairs[at] + 1
+        line_end = safe.find("\n", at)
+        line_end = len(safe) if line_end < 0 else line_end
+        brace = safe.find("{", at, line_end)
+        if brace >= 0 and brace in self.pairs:  # `for (..) {`, `function(x) {`
+            return self.pairs[brace] + 1
+        inline_else = safe.find(" else ", at, line_end)
+        return inline_else if inline_else >= 0 else line_end
+
+    def _function_at(self, at: int) -> int:
+        return self.owner[bisect.bisect_right(self.bounds, at) - 1]
+
+    def _is_argument(self, at: int) -> bool:
+        i = bisect.bisect_right(self.offsets, at) - 1
+        return i >= 0 and self.inner[i] in ("(", "[")
+
+    def rebinds(self, at: int, name: str, equals: bool) -> bool:
+        function = self._function_at(at)
+        if function < 0 or (equals and self._is_argument(at)):
+            return False
+        if name in self.parameters[function]:
+            return True
+        return any(
+            earlier < at and not any(a <= earlier < b and c <= at < d for a, b, c, d in self.branches)
+            for earlier in self.bindings.get((function, name), ())
+        )
 
 
 def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
     """Drop the Kotlin `test` calls of a name the file declares with `fun` (the file's own helper).
 
     The declaration, extension forms (`fun Foo.assertX(`) and generic forms (`fun <T> verify(`) included, and every
-    bare call of the name are dropped; a qualified call (`mock.verify(`), a brace form and `@Test` are untouched.
+    bare call of the name are dropped, with a type argument or a trailing lambda (`assertIs<T>(`, `verify {`, #12198);
+    a qualified call (`mock.verify(`) and `@Test` are untouched.
     """
     decls = list(_KOTLIN_FUN_DECL.finditer(code))
     if not decls:
@@ -7533,10 +7852,62 @@ def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Mat
     kept: list[re.Match[str]] = []
     for m in matches:
         text = m.group(0)
-        if text.endswith("("):
-            name = text[:-1].rstrip()
+        # #12198: a type argument or a trailing lambda follows the name too (`assertIs<T>(`, `assertSoftly {`)
+        word = _KOTLIN_CALL_WORD.match(text) if text.endswith(("(", "{")) else None
+        if word:
+            name = word.group(0)
             if name in declared and (m.start() in decl_starts or code[max(0, m.start() - 1) : m.start()] != "."):
                 continue
+        kept.append(m)
+    return kept
+
+
+# #12198 (owner ruling 2026-12-28): a call of an assertion helper the file itself declares is the file's own helper, not a
+# test site, in every language (Java and Kotlin above). Python: `def assertValid(` makes `self.assertValid(` the file's own;
+# Ruby: `def assert_valid(` makes its declaration and its calls the file's own; C / C++: a `#define` of an assertion-shaped
+# macro (`ASSERT_OK`, `EXPECT_SOME`, `CHECK`) makes its uses the file's own. A helper inherited from another file still counts.
+_PY_ASSERT_DECL = re.compile(r"\bdef[ \t]+(assert[A-Z_]\w{0,100})[ \t]*\(")
+_PY_ASSERT_CALL = re.compile(r"(?:self|cls)\.(assert\w{0,100})")
+_RUBY_ASSERT_DECL = re.compile(r"\bdef[ \t]+(?:self\.)?((?:assert|refute)_\w{1,100}[?!]?)")
+_RUBY_ASSERT_WORD = re.compile(r"(?:assert|refute)_\w{1,100}[?!]?")
+_C_ASSERT_DEFINE = re.compile(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w{1,100})")
+_C_ASSERT_SHAPED = re.compile(r"ASSERT|EXPECT|CHECK|REQUIRE|VERIFY", re.I)
+_C_LEADING_WORD = re.compile(r"\w{1,100}")
+
+
+def _own_helper_test_matches(lang: str, code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop the `test` matches that call (or declare) an assertion helper the file declares itself (#12198)."""
+    if lang == "python":
+        declared = set(_PY_ASSERT_DECL.findall(code))
+        if not declared:
+            return matches
+        kept = []
+        for m in matches:
+            call = _PY_ASSERT_CALL.match(m.group(0))
+            if call and call.group(1) in declared:
+                continue
+            kept.append(m)
+        return kept
+    if lang == "ruby":
+        declared = set(_RUBY_ASSERT_DECL.findall(code))
+        if not declared:
+            return matches
+        kept = []
+        for m in matches:
+            word = _RUBY_ASSERT_WORD.match(m.group(0))
+            if word and word.group(0) in declared and code[max(0, m.start() - 1) : m.start()] != ".":
+                continue
+            kept.append(m)
+        return kept
+    # c / cpp
+    declared = {name for name in _C_ASSERT_DEFINE.findall(code) if _C_ASSERT_SHAPED.search(name)}
+    if not declared:
+        return matches
+    kept = []
+    for m in matches:
+        word = _C_LEADING_WORD.match(m.group(0))
+        if word and word.group(0) in declared:
+            continue
         kept.append(m)
     return kept
 
@@ -7617,6 +7988,9 @@ class StructuralExtractor:
         # Java receiver typing (#3772): the current file's declared variable types
         self._file_declared_types: dict[str, str | None] | None = None
         self._js_field_namespaces: dict[str, str] = {}
+        self._perl_subs: dict[str, int] = {}  # #11127, see perl_calls.known_subs
+        # #12187: the current Go file's declared types and generic funcs
+        self._go_generics: tuple[frozenset[str], frozenset[str]] = (frozenset(), frozenset())
         self._js_factories: Callable[[str], frozenset[str]] | None = None
         self._js_field_heads: dict[str, str] = {}
         self._js_module_values: dict[str, str] = {}
@@ -7778,6 +8152,10 @@ class StructuralExtractor:
                 default = default_scope_filter(seg_lang, rule_name, mapped_key)
                 if default:
                     filters[rule_name] = default
+        if seg_lang in ("c", "cpp") and filters.get("test") == "outside_literals":
+            # #12198: a `#define`d assertion macro is the file's own helper. Added to the default rather than declared in
+            # the language's `_scope_filters`, which would switch the rule to the stream that blanks `#define` bodies.
+            filters["test"] += "+own_test_helper"
         if seg_lang in ("python", "embedded_python") and "state_mutation" in filters:
             # #11125: python's first binding is a declaration, not a write; both dialects share the syntax
             filters["state_mutation"] += "+python_first_binding"
@@ -7866,6 +8244,11 @@ class StructuralExtractor:
         self.raw_content_lines = raw_content.splitlines() if raw_content else []
         self._shielded_segments = {}
         self._shield_memo = {}
+        # keyed (unit name, start line), so one file's entries would give a same-named unit of the next file a self-call
+        self._bare_self_units = set()
+        self._receiver_units = set()
+        self._overload_self_calls = {}
+        self._overload_self_arg_types = {}
         # The positional comment passes call re/str methods on this stream directly
         # (outside the doc pass's try). A caller with a stubbed Prism hands in a
         # non-str; read that as "no positional surface", as "" already is.
@@ -7996,6 +8379,9 @@ class StructuralExtractor:
             export_declared_names = {
                 (n.casefold() if _fold_names else n) for n in self._export_declared_names(code_stream)
             }
+            # #11125: a file-wide switch that exports every function (erlang `-compile(export_all)`).
+            _export_all_rule = self.primary_rules.get("_visibility_export_all")
+            export_all = _export_all_rule is not None and _export_all_rule.search(code_stream) is not None
 
             # #2908 Phase 2, D3: the positional `doc`-rule pass. Built from
             # `positional_comment_stream` (prism.py's line-number-aligned
@@ -8099,7 +8485,7 @@ class StructuralExtractor:
             for _d_key, _d_class in (("planned_debt", "planned"), ("fragile_debt", "fragile")):
                 for _d_line in sorted(set(comment_positional_lines.get(_d_key, ()))):
                     _d_text = _header_pos_lines[_d_line - 1].strip() if 0 < _d_line <= len(_header_pos_lines) else ""
-                    debt_markers.append({"line": _d_line, "class": _d_class, "text": _d_text[:200]})
+                    debt_markers.append({"line": _d_line, "class": _d_class, "text": redact_secrets(_d_text)[:200]})
             debt_markers.sort(key=lambda m: (m["line"], m["class"]))
 
             # #2806: does this language reach its callable units BY NAME? The
@@ -8664,6 +9050,9 @@ class StructuralExtractor:
                 struct_fields = dart_class_field_types(self._dart_index)
             elif self.primary_lang_id == "php" and self._php_index is not None:
                 struct_fields = php_class_field_types(self._php_index)
+            elif self.primary_lang_id == "fortran" and classes:
+                ftn_facts = fortran_type_facts(code_stream)  # #10711: components, bindings and module arrays
+                struct_fields = {cls["name"]: ftn_facts.get(cls["name"].casefold(), {}) for cls in classes}
             for cls in classes:
                 if known := struct_fields.get(cls["name"]):
                     cls["field_types"] = known
@@ -8682,8 +9071,15 @@ class StructuralExtractor:
                         cls["field_types"] = known
                 if self.primary_lang_id == "swift" and id(cls) in class_body_spans:
                     span = class_body_spans[id(cls)]  # #11127: `h.inst()` reads `h`'s declared type
-                    if known := swift_member_field_types(class_safe_stream[span[0] : span[1]]):
+                    body = class_safe_stream[span[0] : span[1]]
+                    if known := swift_member_field_types(body):
                         cls["field_types"] = known
+                    if generics := swift_type_parameters(body):
+                        for func in class_methods:  # a `<Decoder: P>` receiver is not a library type
+                            if written := func.get("calls_out_receiver_types"):
+                                func["calls_out_receiver_types"] = {
+                                    k: "" if v in generics else v for k, v in written.items()
+                                }
                 if self.primary_lang_id == "cpp" and id(cls) in class_body_spans:
                     # #8161 (P5): member declarations with defaults / variadics, for out-of-line definitions
                     span = class_body_spans[id(cls)]
@@ -8848,6 +9244,16 @@ class StructuralExtractor:
                 else set()
             )
 
+            # #12569: what reaches a unit without a call, for the repo-wide dead-code pass.
+            stamp_reachability(
+                self.primary_lang_id,
+                code_stream,
+                functions,
+                lambda: self._build_brace_safe_stream(code_stream, self.primary_lang_id),
+                cobol_entry_starts,
+                _COBOL_UNIT_END_RE,
+            )
+
             for func in functions:
                 func_name = func.get("name", "")
                 usage_status = 0  # 0 = Normal
@@ -8899,6 +9305,9 @@ class StructuralExtractor:
                     elif (
                         names_its_callees
                         and not (self.primary_lang_id == "ada" and func_name.startswith('"'))
+                        # Make reaches `$(B)/%.o` by matching a file name, and a variable-built name can be spelled
+                        # another way where it is used, so a search for the name says nothing about its use.
+                        and not (self.primary_lang_id == "makefile" and re.search(r"[%$]", func_name))
                         and self._is_orphan(
                             code_stream,
                             func,
@@ -8954,7 +9363,7 @@ class StructuralExtractor:
                     (func_name.casefold() if _fold_names else func_name) in export_declared_names
                 )
 
-                func["is_public"] = is_public_a or is_public_b
+                func["is_public"] = is_public_a or is_public_b or (export_all and bool(func_name))
 
                 # --- #2908 Phase 2, D3: is_documented ---
                 # A `doc`-rule match whose END line lands in the unit's
@@ -9050,8 +9459,17 @@ class StructuralExtractor:
                     for line_no in set(threat_locations["api"])
                     if 0 < line_no <= len(code_lines)
                 )
+                # #12614: a plain word name matches exactly the `\w+` tokens equal to it, so one pass over the text
+                # answers all of them; one search per name took minutes on a 72k-line file. Other names keep the search.
+                api_words = set(_WORD_NAME_RE.findall(api_blob))
                 api_declared_orphans = sum(
-                    1 for name in orphan_names if re.search(_name_boundary_pattern(name), api_blob)
+                    1
+                    for name in orphan_names
+                    if (
+                        name in api_words
+                        if _WORD_NAME_RE.fullmatch(name)
+                        else re.search(_name_boundary_pattern(name), api_blob)
+                    )
                 )
 
             if orphan_count > 0:
@@ -9379,7 +9797,8 @@ class StructuralExtractor:
                     if nxt.endswith('"""') or nxt.endswith("'''") or nxt == "=end":
                         break
 
-        return "\n".join(doc_buffer)[:2000]  # Cap at 2000 chars to prevent DB bloat
+        # This text goes into the brief and the databases, so a secret in it is replaced first (#12620).
+        return redact_secrets("\n".join(doc_buffer))[:2000]  # Cap at 2000 chars to prevent DB bloat
 
     # Markers a below-header line can open that are genuinely invisible to
     # the positional `doc`-rule pass: a string-literal docstring
@@ -10186,10 +10605,7 @@ class StructuralExtractor:
             # so it kept running flat/unscoped after everything else had moved
             # to same-function scoping.
 
-            # 0b. The RCE Funnel Amplifier
-            if "rce_funnel" in spatial_map:
-                # RCE funnels inside JS/TS/Python are fatal structural anomalies. Multiply the mass.
-                counts["rce_funnel"] += len(spatial_map["rce_funnel"]) * 50
+            # 0b. The RCE Funnel Amplifier (50 extra a hit) is gone: each site counts once (ruling 2026-12-29, #12170).
             # ==============================================================================
 
             # galaxyscope:ignore sec_high_risk_execution
@@ -10899,6 +11315,8 @@ class StructuralExtractor:
             if integration_mode == "mode_d":
                 mode_name = "Mode_D_Keywords"
                 sats, impact = self._slice_by_keywords(code, lang_id, rules, offset, spatial_map)
+                if lang_id == "ruby" and self.languages.get(lang_id, {}).get("module_level_unit"):
+                    self._add_ruby_module_calls(code, sats, rules, offset)
             elif integration_mode == "mode_e":
                 mode_name = "Mode_E_Terminator"
                 sats, impact = self._slice_by_terminator(code, lang_id, rules, offset, spatial_map)
@@ -11660,6 +12078,10 @@ class StructuralExtractor:
                     if asm_matches:
                         args_count_override = self._count_assembly_register_args(asm_matches)
 
+            elif self.primary_lang_id == "makefile":
+                # A rule takes no parameters. The `args` rule reads uses (`$(call fn,...)`) in the recipe, not a signature.
+                args_count_override = 0
+
             # #1973/#2483: for the 4 Mode A languages that never get a dedicated
             # args_count_override at all (cobol, fortran, dockerfile, jcl), the
             # generic args-count derivation in _calculate_block_metrics
@@ -12285,6 +12707,83 @@ class StructuralExtractor:
         return limit
 
     @staticmethod
+    def _scala_body_eq(safe_code: str, start_idx: int, limit: int) -> int:
+        """Index of a scala def's body `=`: the first one outside brackets, so never a parameter default. -1 if none."""
+        depth = 0
+        for pos in range(start_idx, min(limit, len(safe_code))):
+            ch = safe_code[pos]
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth -= 1
+            elif (
+                ch == "="
+                and depth == 0
+                and safe_code[pos - 1] not in "=!<>"
+                and safe_code[pos + 1 : pos + 2] not in ("=", ">")
+            ):
+                return pos
+        return -1
+
+    def _expression_body_end(self, code: str, safe_code: str, start_idx: int, eq_idx: int, limit: int) -> int:
+        """#11125: where the `= <expression>` body of a kotlin / scala definition ends.
+
+        It ends at a closing bracket it did not open, at a `;` outside brackets, or before the first later line
+        outside brackets that is indented no further than the definition and does not carry the expression on.
+        The body used to run to the next definition and take in every declaration between them.
+        `limit` (the next definition) only cuts outside brackets: reached inside them, that definition is nested in
+        this body and no longer bounds it.
+        """
+        limit = min(limit, len(safe_code))
+        hard = min(len(safe_code), max(limit, start_idx + self.BODY_LOOKAHEAD_LIMIT))
+        cut = limit  # where an unbalanced source is cut, as before
+        first = start_idx
+        while first < eq_idx and safe_code[first] in " \t\r\n":
+            first += 1
+        def_indent = first - (safe_code.rfind("\n", 0, first) + 1)
+        depth = 0
+        last_end = None  # end of the last line holding body code (a blanked literal counts, a comment does not)
+        line_start = eq_idx + 1
+        while line_start < hard:
+            if line_start >= limit:
+                if depth == 0:
+                    return limit
+                limit = hard
+            newline = safe_code.find("\n", line_start, hard)
+            line_end = hard if newline == -1 else newline
+            line = safe_code[line_start:line_end]
+            stripped = line.lstrip()
+            if (
+                stripped
+                and depth == 0
+                and last_end is not None
+                and line_start > eq_idx + 1
+                and len(line) - len(stripped) <= def_indent
+                and not _EXPRESSION_BODY_CONTINUES.match(stripped)
+            ):
+                return last_end
+            for pos, ch in enumerate(line, line_start):
+                if pos >= limit:
+                    if depth == 0:
+                        return limit
+                    limit = hard
+                if ch in "([{":
+                    depth += 1
+                elif ch in ")]}":
+                    if depth == 0:
+                        opens_line = not safe_code[line_start:pos].strip()
+                        return last_end if opens_line and last_end is not None else pos
+                    depth -= 1
+                elif ch == ";" and depth == 0:
+                    return pos + 1
+            raw = code[line_start:line_end].rstrip()
+            if raw and not raw.lstrip().startswith(("//", "/*", "*")):
+                last_end = line_start + len(raw)
+            line_start = line_end + 1
+        # still open at the end of the scan: the source is unbalanced, so keep the old cut
+        return cut if depth else (last_end or cut)
+
+    @staticmethod
     def _ts_asi_newline_ends(safe_code: str, nl: int, body_idx: int, limit: int) -> bool:
         """#10128: does the newline at `nl` end a depth-0 expression body (automatic semicolon insertion)?"""
         k = nl - 1
@@ -12376,6 +12875,11 @@ class StructuralExtractor:
             c_local_stmt_macro_body_calls(code) if lang_id == "c" and "#" in code and "define" in code else {}
         )
         self._det_dispatch = det_dispatch_table(code) if lang_id == "java" else {}
+        self._go_generics = (
+            go_file_generics(self._apply_literal_shield(code, lang_id))
+            if lang_id == "go"
+            else (frozenset(), frozenset())
+        )
         js_decorators: dict[int, tuple[int, str, str]] | None = None  # #10124: built on the first JS/TS unit
         self._kt_file_index = None
         self._scala_index = None
@@ -12399,6 +12903,12 @@ class StructuralExtractor:
             )
             if lang_id == "kotlin":
                 self._kt_file_index = overload_types.index_kotlin_file(masked_file)
+        # #11127: the subs a Perl file can call by a bare name, declared or imported
+        self._perl_subs = {}
+        if lang_id == "perl":
+            pre = self.languages.get(lang_id, {}).get("rules", {}).get("_calls_out_pre_shield")
+            shielded = self._apply_literal_shield(pre(code) if callable(pre) else code, lang_id)
+            self._perl_subs = perl_known_subs(shielded, code)
         self._js_field_namespaces, self._js_factories = {}, None
         self._js_field_heads, self._js_module_values = {}, {}
         if lang_id in ("javascript", "typescript"):
@@ -12786,26 +13296,21 @@ class StructuralExtractor:
                     end_idx = semi_after_arrow + 1
             # #1266: Scala's idiomatic parenthesis-less/single-expression method
             # body (`def foo(x: Int): Int = x + 1`, no `{` at all -- extremely
-            # common, not a rare style) was invisible here: the generic brace-only
-            # path below drops any match whose window never finds a `{`, even
-            # though `func_start` matched a completely real `def`. Mirrors #789's
-            # csharp expression-bodied-member fix (same underlying shape, `=>`
-            # there vs. bare `=` here), but Scala has no reliable terminator
-            # (`;` is optional/rare) to bound the expression's end the way
-            # csharp's trailing `;` does -- so a brace-less match's body is
-            # bounded by the next `def`/`class`/etc. match instead. This
-            # under-captures the odd case where a `{` inside the SAME
-            # single-expression body belongs to a trailing block-argument lambda
-            # (`xs.map { y => y + 1 }.sum`) rather than the def's own block --
-            # that still gets recorded (just with a truncated body/line-range),
-            # which is strictly better than the previous silent drop.
+            # common, not a rare style) was invisible to the generic brace-only
+            # path below, which drops any match whose window never finds a `{`.
+            # `;` is optional in Scala, so the body's end is read from brackets and
+            # indentation (#11125, `_expression_body_end`).
             elif lang_id == "scala":
                 brace_idx = safe_code.find(opener, start_idx, search_limit)
-                if brace_idx != -1:
+                body_eq = self._scala_body_eq(safe_code, start_idx, search_limit)
+                if body_eq != -1 and (brace_idx == -1 or safe_code[body_eq + 1 : max(brace_idx, 0)].strip()):
+                    # #11125: code between the `=` and the first brace is an expression body, braces in it included
+                    # (`= { ... }` is a block, read by its braces below)
+                    end_idx = self._expression_body_end(code, safe_code, start_idx, body_eq, next_match_start)
+                elif brace_idx != -1:
                     end_idx = self._find_balanced_end(safe_code, brace_idx, opener, closer)
                 else:
-                    eq_match = re.search(r"(?<![=!<>])=(?!=|>)", safe_code[start_idx:search_limit])
-                    if not eq_match:
+                    if not re.search(r"(?<![=!<>])=(?!=|>)", safe_code[start_idx:search_limit]):
                         continue
                     end_idx = next_match_start
             # #1319: rust's func_start regex (like csharp's above -- #789 --
@@ -12926,7 +13431,7 @@ class StructuralExtractor:
                     if term_kind == "brace":
                         end_idx = self._find_balanced_end(safe_code, term_idx, opener, closer)
                     elif term_kind == "eq":
-                        end_idx = next_match_start
+                        end_idx = self._expression_body_end(code, safe_code, start_idx, term_idx, next_match_start)
                     elif term_kind == "none":
                         end_idx = term_idx
                         decl = code[code.rfind("\n", 0, start_idx) + 1 : match.end()]
@@ -14599,6 +15104,23 @@ class StructuralExtractor:
             sat["references_to"] = refs_to
             sat["references_qualifiers"] = ref_quals
 
+    def _add_ruby_module_calls(self, code: str, sats: list[FunctionNode], rules: dict[str, Any], offset: int) -> None:
+        """#11127: a `class` / `module` body runs at load, and Mode D's loose-code bucket holds only depth 0.
+
+        The module pass reads all code outside the units, a superset of that bucket, so its calls replace the
+        bucket's; with no bucket its calls-only unit is added.
+        """
+        bucket = next((s for s in sats if s["name"] == "__global_context__"), None)
+        module_sat = self._module_level_unit(code, [s for s in sats if s is not bucket], rules, offset)
+        if module_sat is None or not module_sat["calls_out_to"]:
+            return
+        if bucket is None:
+            sats.append(module_sat)
+            return
+        for key, value in module_sat.items():
+            if key.startswith("calls_out"):
+                bucket[key] = value  # type: ignore[literal-required]
+
     def _module_level_unit(
         self,
         code: str,
@@ -14627,6 +15149,8 @@ class StructuralExtractor:
             text = java_module_text(text, self._build_brace_safe_stream(text, self.primary_lang_id))
         elif self._call_lang() in PERL_MODULE_LANGS:
             text = perl_module_text(text)
+        elif self._call_lang() == "ruby":
+            text = _ruby_module_text(text)  # #11127
         elif self._call_lang() in PHP_MODULE_LANGS:
             text = php_module_text(text)
         elif self._call_lang() in C_MODULE_LANGS:
@@ -16143,6 +16667,46 @@ class StructuralExtractor:
             spans.append((start, offset))
         return spans
 
+    # Owner ruling 2026-12-29 (#12170): a utility's control statement counts, but only where that utility reads it:
+    # {program: (DD names it reads commands from, its verbs)}. `DELETE FROM` under an IKJEFT01 step's SYSIN is SQL.
+    _JCL_UTILITY_COMMANDS: ClassVar[dict[str, tuple[frozenset[str], frozenset[str]]]] = {
+        "IDCAMS": (
+            frozenset({"SYSIN"}),
+            frozenset({"DELETE", "ALTER", "REPRO", "EXPORT", "IMPORT", "VERIFY", "EXAMINE", "IF", "ELSE", "SET"}),
+        ),
+        "IEHPROGM": (frozenset({"SYSIN"}), frozenset({"SCRATCH", "UNCATLG"})),
+        "ICKDSF": (frozenset({"SYSIN"}), frozenset({"INIT"})),
+        "FTP": (frozenset({"INPUT", "SYSIN"}), frozenset({"GET", "PUT", "MGET", "MPUT", "DELETE", "CLOSE"})),
+        "DSNUTILB": (frozenset({"SYSIN"}), frozenset({"LOAD", "UNLOAD", "CHECK"})),
+        "CSQUTIL": (frozenset({"SYSIN", "CMDINP"}), frozenset({"DEFINE", "ALTER"})),
+        **dict.fromkeys(
+            ("IKJEFT01", "IKJEFT1A", "IKJEFT1B"),
+            (frozenset({"SYSTSIN"}), frozenset({"DELETE", "FREE", "SETROPTS"})),
+        ),
+    }
+    _JCL_EXEC: ClassVar[re.Pattern[str]] = re.compile(
+        r"^//[^ \t\n*]{0,20}[ \t]+EXEC[ \t]+(?:PGM=([\w$#@]{1,8}))?", re.I | re.M
+    )
+    _JCL_DDNAME: ClassVar[re.Pattern[str]] = re.compile(r"^[ \t]*//(?:[\w$#@]{1,8}\.)?([\w$#@]{1,8})[ \t]", re.I)
+
+    def _jcl_command_is_the_steps(
+        self, m: re.Match[str], code: str, spans: list[tuple[int, int]], starts: list[int], execs: list[re.Match[str]]
+    ) -> bool:
+        """True when the command `m` names in its `verb` group belongs to the utility its step runs (#12170)."""
+        at = m.start("verb")
+        idx = bisect.bisect_right(starts, at) - 1
+        if idx < 0 or at >= spans[idx][1]:
+            return False
+        opener = code[code.rfind("\n", 0, max(starts[idx] - 1, 0)) + 1 : starts[idx]]
+        step = bisect.bisect_right([e.start() for e in execs], starts[idx]) - 1
+        dd = self._JCL_DDNAME.match(opener)
+        if step < 0 or dd is None:
+            return False
+        ddnames, verbs = self._JCL_UTILITY_COMMANDS.get(
+            (execs[step].group(1) or "").upper(), (frozenset(), frozenset())
+        )
+        return dd.group(1).upper() in ddnames and m.group("verb").upper() in verbs
+
     def _apply_scope_filter(
         self,
         filter_name: str,
@@ -16268,6 +16832,18 @@ class StructuralExtractor:
                 if idx >= 0 and m.start() < spans[idx][1]:
                     kept.append(m)
             return kept
+        if filter_name == "jcl_utility_command":
+            # #12170: only a match that names a `verb` is a candidate; a rule's JCL-statement arms pass untouched.
+            if not any(m.groupdict().get("verb") for m in matches):
+                return matches
+            spans = self._jcl_instream_payload_spans(code)
+            starts = [s for s, _ in spans]
+            execs = list(self._JCL_EXEC.finditer(code))
+            return [
+                m
+                for m in matches
+                if not m.groupdict().get("verb") or self._jcl_command_is_the_steps(m, code, spans, starts, execs)
+            ]
         if filter_name == "batch_call_target":
             # #3338: keep a batch `:label` only when the same file reaches it
             # with `call :label` -- the only invoke-by-name form; a label that
@@ -16294,6 +16870,8 @@ class StructuralExtractor:
             return [m for m in matches if not _KOTLIN_IMPORT_LINE.match(code, code.rfind("\n", 0, m.start()) + 1)]
         if filter_name == "kotlin_test_declared":
             return _kotlin_test_matches(code, matches)
+        if filter_name == "own_test_helper":
+            return _own_helper_test_matches(seg_lang, code, matches)
         if filter_name == "shell_test_framework":
             return _shell_test_matches(code, matches)
         if filter_name == "perl_literals":
@@ -16305,6 +16883,46 @@ class StructuralExtractor:
             for part in filter_name.split("+"):
                 matches = self._apply_scope_filter(part, seg_lang, rule_name, code, matches, cache)
             return matches
+        if filter_name == "named_argument":
+            # #11125: kotlin and scala. A plain `=` directly inside `(` names an argument, and one directly inside a
+            # scala `for {` defines a value; neither writes state. A lambda or block inside the `(` is innermost, so
+            # its writes are kept, and so is a compound `+=`.
+            if filter_name not in cache:
+                safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+                cache[filter_name] = _bracket_contexts(safe, seg_lang)
+            offsets, inner = cache[filter_name]
+            kept = []
+            for m in matches:
+                text = m.group()
+                if text.endswith("=") and text[-2:-1] not in tuple("+-*/%&|^<>"):
+                    i = bisect.bisect_right(offsets, m.end() - 1) - 1
+                    if i >= 0 and inner[i] in ("(", "for"):
+                        continue
+                kept.append(m)
+            return kept
+        if filter_name in ("table_field", "r_first_binding"):
+            if filter_name not in cache:
+                safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+                cache[filter_name] = _lua_constructor_states(safe) if filter_name == "table_field" else _RScopes(safe)
+            if filter_name == "table_field":
+                # #11125: a `name =` directly inside `{ }` is a constructor field, not a statement
+                offsets, inside = cache[filter_name]
+                kept = []
+                for m in matches:
+                    i = bisect.bisect_right(offsets, m.end() - 1) - 1
+                    if not (m.group().endswith("=") and i >= 0 and inside[i]):
+                        kept.append(m)
+                return kept
+            # only the rule's plain-assignment arm, which names what it assigns, is judged
+            scopes = cache[filter_name]
+            kept = []
+            for m in matches:
+                group = m.lastgroup
+                if group not in ("rebind", "rebind_right") or scopes.rebinds(
+                    m.start(group), m.group(group), m.group().endswith("=")
+                ):
+                    kept.append(m)
+            return kept
         if filter_name == "python_first_binding":
             declarations = cache.get("python_first_binding")
             if declarations is None:
@@ -16341,12 +16959,15 @@ class StructuralExtractor:
             # (or as a class that extends / implements one); a match with no such group is kept as it is.
             spec = (self._rules_of(self.languages.get(seg_lang, {})).get("_typed_receivers") or {}).get(rule_name) or {}
 
+            python = seg_lang in ("python", "embedded_python")
+            declares = _python_receiver_bound_to if python else _receiver_declared_as
+
             def _typed(m: re.Match[str]) -> bool:
                 gd = m.groupdict()
                 for group, types in spec.items():
                     recv = gd.get(group)
                     if recv:
-                        return _receiver_declared_as(code, recv, tuple(types), cache)
+                        return declares(code, recv, tuple(types), cache)
                 return True
 
             return [m for m in matches if _typed(m)]
@@ -17378,6 +17999,11 @@ class StructuralExtractor:
             text = pre(text)
         return self._apply_literal_shield(text, self.primary_lang_id)
 
+    def _rewrite_calls(self, rules: dict[str, Any], text: str) -> str:
+        """The language's same-length rewrite, plus #12187's Go type arguments (which need file facts)."""
+        text = _rewrite_for_calls(rules, text)
+        return go_blank_type_args(text, *self._go_generics) if self._call_lang() == "go" else text
+
     def _drop_nested_unit_calls(
         self, sats: list[FunctionNode], code: str, scans: list[tuple[FunctionNode, str, dict[str, Any]]]
     ) -> None:
@@ -17401,7 +18027,7 @@ class StructuralExtractor:
             masked = rules.get("_calls_out_masked_blocks")
             if isinstance(masked, re.Pattern):
                 safe = masked.sub(_blank_masked_match, safe)
-            safe = _rewrite_for_calls(rules, safe)
+            safe = self._rewrite_calls(rules, safe)
             has_qualifiers = bool(sat.get("calls_out_qualifiers"))
             own_ignore = rules.get("_calls_out_ignore") or frozenset()
             fold = self.languages.get(self._call_lang(), {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE
@@ -17430,8 +18056,14 @@ class StructuralExtractor:
                         conversion = _CONVERSION_OPERATOR_RE.search(safe, max(0, m.start(1) - 64), m.start(1))
                         if conversion and _is_conversion_call(safe, conversion.start(), m.end(1)):
                             qualifier = CONVERSION_CALL_QUALIFIER
+                    if self.primary_lang_id == "perl" and callee == "new" and not qualifier:
+                        qualifier = perl_indirect_class(safe, m.end(1))
                     if qualifier not in seen:
                         seen.append(qualifier)
+            if self.primary_lang_id == "perl":
+                for c, q in perl_unwritten_calls(safe, self._perl_subs, None):
+                    kept.setdefault(c, []).append(q)
+                    kept[c] = list(dict.fromkeys(kept[c]))
             if self.primary_lang_id == "cpp":
                 for c in _cpp_udl_callees(safe):
                     kept.setdefault(c, [""])
@@ -17820,7 +18452,7 @@ class StructuralExtractor:
         if args_count_override is not None:
             args_count = args_count_override
 
-        texture_str = self._classify_function(name, block, rules)
+        texture_str = self._classify_function(name, block, rules, hit_vector.get("high_risk_execution", 0))
 
         # ---> THE FIX 1: SIGNAL-ANCHORED LOC <---
         # Cap the 'weight-bearing' lines to 10x the number of actual logic signals.
@@ -17879,6 +18511,8 @@ class StructuralExtractor:
         own_qualifiers: set[str] = set()
         bare_self_hits = 0
         kept_super = False
+        # #12187: the word a constructor names its parent's constructor by
+        parent_ctor_word = "base" if self._call_lang() == "csharp" else "super"
         # #3641: the ignored names that are still calls when written as members (`p.catch(`)
         member_ignore = rules.get("_calls_out_ignore") or frozenset()
         member_fold = self.languages.get(self._call_lang(), {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE
@@ -17902,7 +18536,7 @@ class StructuralExtractor:
                 # #8161 (X3): typing reads the declarations, which the rewrite below blanks for Rust
                 typing_text = safe_block
                 # #6454: a same-length rewrite (rust `let` / `for` binding patterns) applies here too
-                safe_block = _rewrite_for_calls(rules, safe_block)
+                safe_block = self._rewrite_calls(rules, safe_block)
                 receiver_text = safe_block
                 # #3360 (C5): note which callees were captured only on a nested
                 # func_start header (`def inner(`). _function_slice drops them
@@ -17940,7 +18574,12 @@ class StructuralExtractor:
                 base_spans: list[tuple[int, int]] | None = None
                 kt_apply_spans = _kotlin_apply_spans(safe_block) if self.primary_lang_id == "kotlin" else []
                 default_spans: list[tuple[int, int]] | None = None
-                for m in invocation_pattern.finditer(safe_block):
+                matches = invocation_pattern.finditer(safe_block)
+                if self.primary_lang_id == "kotlin":
+                    # #12187: `a to b` calls `to`; merged by position, so calls keep their written order
+                    matches = heapq.merge(matches, kotlin_infix_calls(safe_block), key=lambda hit: hit.start(1))
+                for m in matches:
+                    infix_end = getattr(m, "operand_end", None)
                     # #5639: a message send's groups are (receiver, selector); a C call's is group 1
                     # group 4 is a keyword send to a call receiver (`[f(x) a:1]`)
                     send_group = next((g for g in (3, 4) if g <= m.re.groups and m.group(g) is not None), None)
@@ -18004,7 +18643,16 @@ class StructuralExtractor:
                             member_kept.add(callee)
                         elif callee != "super":  # a bare `super(` is kept below (#3772)
                             continue  # the bare keyword adds no qualifier or arity
-                    if is_send:
+                    if infix_end is not None:
+                        # #12187: `x foo y` is `x.foo(y)`, so the left operand is the receiver
+                        operand = safe_block[max(0, infix_end - 200) : infix_end] + "."
+                        qualifier = (
+                            _call_qualifier(
+                                operand, len(operand), _qualifier_separators(self._call_lang()), False, False
+                            )
+                            or "<expr>"
+                        )
+                    elif is_send:
                         qualifier = _message_receiver(m.group(2))
                     else:
                         qualifier = _call_qualifier(
@@ -18017,6 +18665,8 @@ class StructuralExtractor:
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier
                     )
+                    if self.primary_lang_id == "perl" and callee == "new" and not qualifier:
+                        qualifier = perl_indirect_class(safe_block, callee_pos + len(callee))  # #11127: `new Helper`
                     if self.primary_lang_id == "zig" and qualifier:
                         qualifier = _zig_inline_import_qualifier(block, safe_block, name_start) or qualifier
                     # #5628: a bare `leaf(` may reach a different unit of that name, in this file
@@ -18063,9 +18713,19 @@ class StructuralExtractor:
                     if track_arities and callee == "this" and not qualifier and name[:1].isupper():
                         # #3772: `this(...)` chains to a sibling constructor, which is named like the unit
                         callee = name
-                    if track_arities and callee == "super" and not qualifier:
-                        # #3772: `super(...)` chains to the superclass constructor; the resolver names the parent
+                    if track_arities and callee == parent_ctor_word and not qualifier:
+                        # #3772/#12187: `super(...)`, C# `: base(...)`, chains to the parent's constructor;
+                        # the resolver names the parent
                         kept_super = True
+                    if (
+                        callee == "this"
+                        and name == "constructor"
+                        and self._call_lang() == "kotlin"
+                        and _is_kotlin_delegation(safe_block, callee_pos)
+                    ):
+                        # #12187: `constructor() : this(1)` chains to a sibling constructor (or the primary,
+                        # which has no unit of its own)
+                        callee, qualifier = name, "this"
                     is_decl = callee_pos == m.start(1) and _is_declaration_header(decl_headers, m)
                     own_header_call = callee == name and not qualifier and not own_header_seen
                     if callee == name and not qualifier:
@@ -18112,6 +18772,8 @@ class StructuralExtractor:
                         and _on_string_literal(safe_block, callee_pos)
                     ):
                         marked = "String"  # #11127: `"abc".length()` is java.lang.String's, never a repo method
+                    if marked in ("true", "false") and self.primary_lang_id == "rust":
+                        marked = "bool"  # #11127: `true.f()` is bool's
                     if marked == "<expr>" and self.primary_lang_id == "rust":
                         # #11127: `(*p).f()`, `xs[0].f()`, `"s".f()` are expressions with a known name or type
                         marked = (
@@ -18127,7 +18789,7 @@ class StructuralExtractor:
                             bare_invoked.add(callee)
                         elif marked in ("self", "cls"):
                             self_invoked.add(callee)
-                    if marked == "<expr>" and not is_send:
+                    if marked == "<expr>" and not is_send and infix_end is None:
                         chain = extract_expr_chain(
                             safe_block,
                             name_start,
@@ -18153,9 +18815,14 @@ class StructuralExtractor:
                         arity_open = callee_pos + call_len if arity_at is None else arity_at
                         if self.primary_lang_id == "kotlin" and _KOTLIN_NOT_NULL_CALL.match(safe_block, arity_open):
                             arity_open += 2  # #10124: `f!!(a)` passes its arguments after the `!!`
-                        arity = _call_arity(safe_block, arity_open)
-                        if self.primary_lang_id == "kotlin":
-                            # #8161 (PR 5): a trailing lambda is one more argument (`f(a) { .. }`, `f { .. }`)
+                        arity = 1 if infix_end is not None else _call_arity(safe_block, arity_open)
+                        if (
+                            infix_end is None
+                            and self.primary_lang_id == "kotlin"
+                            and not _is_kotlin_delegation(safe_block, callee_pos)
+                        ):
+                            # #8161 (PR 5): a trailing lambda is one more argument (`f(a) { .. }`, `f { .. }`).
+                            # #12187: the `{` after `: this(a)` / `: super(a)` is the constructor's body
                             arity = _kotlin_trailing_lambda_arity(safe_block, arity_open, arity)
                         if arity is not None and arity not in arities_seen.setdefault(callee, []):
                             arities_seen[callee].append(arity)
@@ -18313,6 +18980,15 @@ class StructuralExtractor:
                                 if ak not in arg0_kinds_seen.setdefault(c, []):
                                     arg0_kinds_seen[c].append(ak)
 
+        if invocation_pattern and self.primary_lang_id == "perl":
+            # #11127: `helper;`, `= helper;`, `sort helper @l`
+            first_line = None if name == "__global_context__" else start_line
+            for c, q in perl_unwritten_calls(safe_block, self._perl_subs, first_line):
+                raw_calls.append(c)
+                seen = qualifiers_seen.setdefault(c, [])
+                if q not in seen:
+                    seen.append(q)
+
         if invocation_pattern and self.primary_lang_id == "cpp":
             for c in _cpp_udl_callees(safe_block):
                 raw_calls.append(c)
@@ -18350,6 +19026,8 @@ class StructuralExtractor:
         # Objective-C sends carry their receiver, but the resolver cannot narrow by it (no method owners).
         if self_name is not None and self.primary_lang_id != "objective-c" and qualifiers_seen.get(self_name):
             own = _OWN_RECEIVER_QUALIFIERS
+            # #12187: `self.init(` inside `init` is another initializer, as Kotlin's `: this(` is above
+            own = own - _CHAINING_QUALIFIERS.get((self._call_lang(), self_name), frozenset())
             if self.primary_lang_id == "go":
                 recv = _GO_RECEIVER_VAR.match(block)
                 if recv:
@@ -18372,7 +19050,10 @@ class StructuralExtractor:
                     c in member_kept
                     or (
                         (c not in _CALLS_OUT_GLOBAL_IGNORE or c in global_exempt)
-                        and ((c.casefold() if _fold_ignore else c) not in lang_ignore or (kept_super and c == "super"))
+                        and (
+                            (c.casefold() if _fold_ignore else c) not in lang_ignore
+                            or (kept_super and c == parent_ctor_word)
+                        )
                     )
                 )
                 and (c != self_name or bool(foreign_self))
@@ -18451,6 +19132,13 @@ class StructuralExtractor:
             ):
                 # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] not in ("this.", "self.")}
+            php_doc = ""
+            if self._php_index is not None and name != "__global_context__":
+                # #11127: PHP writes `@param` / `@return` types in the docblock above the unit
+                above = "\n".join(self.raw_content_lines[max(0, start_line - 80) : max(0, start_line - 2)])
+                around = self.raw_content_lines[max(0, start_line - 80) : start_line + block.count("\n")]
+                # from the line before the unit: a same-named method further up is not this one
+                php_doc = php_docblock("\n".join(around), name.rsplit("::", 1)[-1], len(above))
             if receivers and self.primary_lang_id == "java":
                 receiver_types = _java_receiver_types(receiver_text, receivers, self._file_declared_types)
             elif receivers and self.primary_lang_id in TYPED_LANGS:
@@ -18482,6 +19170,7 @@ class StructuralExtractor:
                     self._php_index,
                     start_idx,
                     "\n".join(self.raw_content_lines[start_line - 1 : start_line + block.count("\n")]),
+                    php_doc,
                 )
             elif receivers and self._dart_index is not None:
                 receiver_types = dart_receiver_types(
@@ -18693,6 +19382,9 @@ class StructuralExtractor:
                 None
                 if name == "__global_context__"
                 else extract_return_type(self.primary_lang_id, typing_text or receiver_text)
+            )
+            ret_type = ret_type or php_doc_return(
+                php_doc, self._php_index.templates if self._php_index else frozenset()
             )
             if ret_type:
                 sat["return_type"] = ret_type
@@ -18908,7 +19600,8 @@ class StructuralExtractor:
                     region = m.group(group)
                     if not region:
                         continue
-                    names.update(t.group(0) for t in _EXPORT_LIST_NAME.finditer(region))
+                    # #11125: erlang lists `name/arity`; a unit is named without it.
+                    names.update(_EXPORT_ARITY.sub("", t.group(0)) for t in _EXPORT_LIST_NAME.finditer(region))
 
         return names
 
@@ -19087,6 +19780,11 @@ class StructuralExtractor:
         if self.primary_lang_id == "scheme":
             return match_strip
 
+        # A make target is the whole captured token: `$(addprefix $(B)/, $(SRC:.c=.o))` holds brackets, commas and
+        # colons, and the tokenizer below cut it at the first `:`.
+        if self.primary_lang_id == "makefile":
+            return match_strip.rstrip(": \t")
+
         # #9965: an AGC label is the whole column-1 token. The tokenizer below strips the Objective-C
         # method sigil, turning `-1CHK` into `1CHK` and `-XTRANS` into a second `XTRANS`.
         if self.primary_lang_id == "agc_assembly":
@@ -19248,7 +19946,7 @@ class StructuralExtractor:
         name = words[-1].replace("__SPACE__", " ").replace("__DQUOTE__", '"').replace("__SQUOTE__", "'")
         return name
 
-    def _classify_function(self, name: str, block: str, rules: dict[str, Any]) -> str:
+    def _classify_function(self, name: str, block: str, rules: dict[str, Any], danger_hits: int = 0) -> str:
         tag_match = re.search(r"[\@](?:type|gal_type)[:\s]+(\w+)", block, re.IGNORECASE)
         if tag_match:
             return tag_match.group(1).lower()
@@ -19284,7 +19982,11 @@ class StructuralExtractor:
         io_pattern = rules.get("io")
 
         if danger_pattern and hasattr(danger_pattern, "search") and danger_pattern.search(block):
-            return "high_risk_execution"
+            # #12189: a `_typed_receivers` arm is proven by the file's declarations, which this block-level search cannot
+            # see: a match on such an arm counts only when the unit kept a hit after the scope filters (`danger_hits`).
+            typed = (rules.get("_typed_receivers") or {}).get("high_risk_execution")
+            if danger_hits or not typed or any(not any(map(m.group, typed)) for m in danger_pattern.finditer(block)):
+                return "high_risk_execution"
         if io_pattern and hasattr(io_pattern, "search") and io_pattern.search(block):
             return "io"
 

@@ -1,5 +1,85 @@
 {
   "groups": {
+    "abap/abap2xlsx": {
+      "abap/abap2xlsx/src_zcl_excel.clas.abap": [
+        "fcall:abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap",
+        "fcall:abap/abap2xlsx/src_zcl_excel_style.clas.abap"
+      ],
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": [
+        "fcall:abap/abap2xlsx/src_zcl_excel_style.clas.abap"
+      ],
+      "abap/abap2xlsx/src_zcl_excel_style.clas.abap": [
+        "fcall:abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap"
+      ],
+      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": [
+        "fcall:abap/abap2xlsx/src_zcl_excel.clas.abap",
+        "fcall:abap/abap2xlsx/src_zcl_excel_style.clas.abap",
+        "fcall:abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap"
+      ],
+      "abap/abap2xlsx/test_cl_excel_test.clas.abap": [
+        "fcall:abap/abap2xlsx/src_zcl_excel.clas.abap"
+      ]
+    },
+    "abap/abapGit": {
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": [
+        "fcall:abap/abapGit/zcl_abapgit_ajson.clas.abap",
+        "fcall:abap/abapGit/zcl_abapgit_persistence_db.clas.abap",
+        "fcall:abap/abapGit/zcl_abapgit_xml_output.clas.abap",
+        "fcall:abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap",
+        "fcall:abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap"
+      ]
+    },
+    "abap/abapgit_objects_core": {
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": [
+        "fcall:abap/abapGit/zcl_abapgit_ajson.clas.abap",
+        "fcall:abap/abapGit/zcl_abapgit_objects.clas.abap"
+      ],
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": [
+        "fcall:abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap"
+      ],
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": [
+        "fcall:abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap"
+      ],
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": [
+        "fcall:abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap"
+      ],
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": [
+        "fcall:abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap"
+      ]
+    },
+    "abap/abapgit_ui_pages": {
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": [
+        "fcall:abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap"
+      ],
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": [
+        "fcall:abap/abapGit/zcl_abapgit_persistence_db.clas.abap",
+        "fcall:abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap"
+      ],
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": [
+        "fcall:abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap"
+      ],
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": [
+        "fcall:abap/abapGit/zcl_abapgit_ajson.clas.abap",
+        "fcall:abap/abapGit/zcl_abapgit_objects.clas.abap",
+        "fcall:abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap"
+      ],
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": [
+        "fcall:abap/abapGit/zcl_abapgit_persistence_db.clas.abap",
+        "fcall:abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap"
+      ],
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": [
+        "fcall:abap/abapGit/zcl_abapgit_persistence_db.clas.abap",
+        "fcall:abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap"
+      ],
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": [
+        "fcall:abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap"
+      ],
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": [
+        "fcall:abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap",
+        "fcall:abap/abapGit/zcl_abapgit_objects.clas.abap",
+        "fcall:abap/abapGit/zcl_abapgit_persistence_db.clas.abap"
+      ]
+    },
     "ada/alire": {
       "ada/alire/alire-crate_configuration.adb": [
         "fcall:ada/alire/alire-properties-configurations.adb",
@@ -23,6 +103,7 @@
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
       "ada/alire/alire-publish.adb": [
+        "fcall:ada/alire/alire-releases.adb",
         "import:ada/alire/alire-index_on_disk-loading.adb",
         "import:ada/alire/alire-releases.ads",
         "import:ada/alire/alire-toml_index.adb",
@@ -30,7 +111,6 @@
       ],
       "ada/alire/alire-releases.adb": [
         "fcall:ada/alire/alire-conditional_trees.adb",
-        "fcall:ada/alire/alire-origins.adb",
         "fcall:ada/alire/alire-releases.ads",
         "fcall:ada/alire/alire-solutions.adb",
         "fcall:ada/functional/functional-option.adb",
@@ -42,11 +122,15 @@
       ],
       "ada/alire/alire-roots-editable.adb": [
         "fcall:ada/alire/alire-roots.adb",
+        "fcall:ada/alire/alire-solver.adb",
         "import:ada/alire/alire-directories.adb",
         "import:ada/alire/alire-user_pins.adb",
         "import:ada/alire/alire-vcss-git.adb"
       ],
       "ada/alire/alire-roots.adb": [
+        "fcall:ada/alire/alire-crate_configuration.adb",
+        "fcall:ada/alire/alire-directories.adb",
+        "fcall:ada/alire/alire-solver.adb",
         "fcall:ada/functional/test_try_map_to_result.adb",
         "import:ada/alire/alire-origins.adb",
         "import:ada/alire/alire-solutions-diffs.adb"
@@ -140,6 +224,8 @@
         "import:ada/functional/functional-result.ads"
       ],
       "ada/functional/test_try_map_to_result.adb": [
+        "fcall:ada/functional/functional-try-map_to_result.adb",
+        "fcall:ada/functional/test_framework.adb",
         "import:ada/functional/functional-try-map_to_result.ads",
         "import:ada/functional/test_framework.ads"
       ]
@@ -2876,11 +2962,13 @@
       "julia/dataframes_jl/join_core.jl": [
         "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
         "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
-        "fcall:julia/dataframes_jl/dataframe_dataframe.jl"
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
       ],
       "julia/dataframes_jl/join_inplace.jl": [
         "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
         "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
         "fcall:julia/dataframes_jl/join_core.jl",
         "fcall:julia/dataframes_jl/other_metadata.jl"
       ],
@@ -2901,6 +2989,7 @@
       ],
       "julia/dataframes_jl/other_metadata.jl": [
         "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
         "fcall:julia/dataframes_jl/other_index.jl"
       ],
       "julia/dataframes_jl/other_precompile.jl": [
@@ -3833,6 +3922,9 @@
     "powershell/PowerToys": {
       "powershell/PowerToys/BuildSparsePackage.ps1": [
         "import:powershell/core/Microsoft.PowerShell.Security.psd1"
+      ],
+      "powershell/PowerToys/Capture-MonitorLayout.ps1": [
+        "fcall:powershell/runtime/build.ps1"
       ]
     },
     "powershell/core": {

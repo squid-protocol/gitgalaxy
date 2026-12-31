@@ -21,27 +21,47 @@ from .._shared_patterns import (
     COMMENTED_STATEMENT_C_FAMILY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    bare_math_call,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS
 from .c import (
+    _C_ALLOC_CALLS,
+    _C_CALL_SITE,
     _C_CHECK_OFF,
     _C_CONCURRENCY_CALLS,
+    _C_CONSOLE_FD,
     _C_CONVERSION_GUARD,
     _C_CONVERSIONS,
     _C_DEBUG_PRINTS,
+    _C_ENCODING_CALLS,
     _C_FATAL_CALLS,
+    _C_IO_CALLS,
     _C_LISTENER_CALLS,
+    _C_MATH_FUNCS,
     _C_NOT_CONSOLE,
     _C_POINTER_CAST,
     _C_RAW_SUPPRESSIONS,
     _C_REFLECTION_CALLS,
+    _C_REGEX_CALLS,
     _C_RELEASE_CALLS,
     _C_RISK_CALLS,
+    _C_SAFETY_CALLS,
     _C_SERIALIZATION,
     _C_STATE_MUTATION,
     _C_SYNC_CALLS,
     _C_TELEMETRY,
     _C_TEST_SKIPS,
+    _WIN32_UI_CALLS,
+)
+
+# scientific (#12195): the `<cmath>` functions that are power, root, exponential, logarithm, trigonometric, hyperbolic or
+# special functions, the `<complex>` ones and `std::rand`, as `std::` members.
+_CPP_STD_MATH = (
+    r"(?:sqrt|cbrt|pow|exp|exp2|expm1|log|log2|log10|log1p|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh"
+    r"|hypot|erf|erfc|tgamma|lgamma|fmod|remainder|fma)[fl]?|isnan|isinf|isfinite|norm|arg|polar|conj|real|imag|s?rand|beta"
+    r"|expint|riemann_zeta|cyl_bessel_[ijk]|cyl_neumann|sph_bessel|sph_neumann|sph_legendre|(?:assoc_)?(?:legendre|laguerre)"
+    r"|hermite|(?:comp_)?ellint_[123]"
 )
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
@@ -101,6 +121,15 @@ _ANNOT_MACRO = (
 # (`std::map<int, int>`, `join_view<decltype(a), decltype(b)>`). Excludes `{};` to stay bounded.
 _RET_TPL = r"(?:<(?:[^<>{};]|<(?:[^<>{};]|<[^<>{};]*>)*>)*>)?"
 _RET_TOKEN = r"[a-zA-Z_:" + ID_CONTINUE + r"*]+" + _RET_TPL
+
+# #12170 ui_framework: the Qt widget and layout classes.
+_QT_WIDGETS = (
+    r"Q(?:Application|MainWindow|Dialog|DialogButtonBox|MessageBox|PushButton|ToolButton|RadioButton|CheckBox|ComboBox"
+    r"|Label|LineEdit|TextEdit|PlainTextEdit|SpinBox|DoubleSpinBox|Slider|ProgressBar|ProgressDialog|TabWidget"
+    r"|TableWidget|TableView|TreeWidget|TreeView|ListWidget|ListView|GroupBox|Frame|ScrollArea|Splitter|StackedWidget"
+    r"|StackedLayout|VBoxLayout|HBoxLayout|GridLayout|FormLayout|Menu|MenuBar|ToolBar|StatusBar|DockWidget"
+    r"|SystemTrayIcon|GraphicsView|GraphicsScene|SplashScreen)"
+)
 
 # #12193: C's console calls plus the stream objects, `std::print` / `fmt::print` (not addressed to another stream) and Qt.
 _CPP_DEBUG_PRINTS = (
@@ -208,6 +237,8 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
+        # #12198: `test` also drops a `#define`d assertion macro's uses (the file's own helper); detector.py adds that filter
+        # to the default `outside_literals`, so a test macro in a `#define` body keeps counting
         "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
@@ -217,6 +248,11 @@ DEFINITION: dict[str, Any] = {
         "_calls_out_ignore": frozenset(
             {
                 "throw",  # #3645: a keyword here; a real function in go/matlab/haskell
+                # #12170 (owner 2026-12-28): the named casts are keywords; `std::bit_cast` is a function and stays
+                "static_cast",
+                "dynamic_cast",
+                "const_cast",
+                "reinterpret_cast",
                 "asm",  # #10128: an inline assembly block and its qualifiers call nothing
                 "__asm__",
                 "__asm",
@@ -240,8 +276,14 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # Control flow jumps. Includes modern coroutine jumps (co_yield, co_await).
         # EXCLUDES exceptions (Error Exits).
-        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do|break|continue|co_yield|co_await)\b|\?"),
-        "short_circuit": re.compile(r"&&|\|\|"),
+        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do|co_yield|co_await)\b|\?"),
+        # #12170: `and` / `or` are the same operators spelled as words (the contract names them). An `&&` that ends a type
+        # (`auto&& x`, `T&& x,`, `(T&&)`, `vector<T> &&x`) declares a reference and joins no operands.
+        "short_circuit": re.compile(
+            r"(?<!\bauto)(?<!\bauto )(?<!>)&&(?!(?<=> &&)\w)(?![ \t]*(?:[),>;{=\]]|\.\.\.))"
+            r"(?!(?<=[\w:]&&)[ \t]{1,4}\w{1,60}[ \t]*(?:[,={:]|\)[ \t]*(?:[{:;]|const\b|noexcept\b|override\b|->)))"
+            r"|\|\||(?<=[\w)\]\"'][ \t])(?:and|or)(?=[ \t]*\n|[ \t]+[\w(!*&~\"'-])"
+        ),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks of functions and lambdas. Bounded to prevent ReDoS on massive signatures.
         # OUT-OF-LINE OPERATOR + RULE 11 FIX (epic #813/#821): same gaps as func_start -- no
@@ -295,7 +337,7 @@ DEFINITION: dict[str, Any] = {
         # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (Immutability).
         "structural_boundaries": re.compile(
-            r"\b(namespace|using|class|struct|enum|union|template|typename|concept|requires|auto|return|void|inline|virtual|explicit|friend|module|export|import|typedef|goto)\b"
+            r"\b(namespace|using|class|struct|enum|union|template|typename|concept|requires|auto|return|void|inline|virtual|explicit|friend|module|export|import|typedef|goto|break|continue)\b"
         ),
         "func_start": re.compile(
             # #5630: a line that follows a line ending in `,` is a base-class-list entry
@@ -607,6 +649,14 @@ DEFINITION: dict[str, Any] = {
             r"\b(try|catch|finally|std::unique_ptr|std::shared_ptr|std::weak_ptr|override|final|noexcept|static_assert|assert|std::optional|std::expected|std::span|std::variant|std::lock_guard|std::atomic)\b"
             # #11123: the handled-absence member call `.value_or(` / `->value_or<T>(`
             r"|(?:\.|->)[ \t]{0,20}value_or(?=[ \t]{0,20}(?:<(?:[^<>()\n]|<[^<>()\n]{0,40}>){0,60}>)?[ \t]{0,20}\()"
+            # #12186 (keyword depth V4): C's vocabulary, then checked access, range and alternative checks, checked
+            # downcasts, parsing, failure handlers and library assertion macros. Bare `CHECK(` is a test framework's.
+            r"|" + _C_SAFETY_CALLS + r"|\bstd::(?:ranges::)?(?:clamp|in_range|get_if|holds_alternative|from_chars)"
+            r"(?=[ \t]{0,20}[(<])"
+            r"|\bdynamic_(?:pointer_)?cast(?=[ \t]{0,20}<)"
+            r"|(?:\.|->)[ \t]{0,20}(?:at(?=[ \t]{0,20}\((?![ \t]{0,20}\)))|has_value(?=[ \t]{0,20}\())"
+            r"|" + _C_CALL_SITE + r"(?:set_terminate|set_new_handler|Expects|Ensures|BOOST_(?:STATIC_)?ASSERT(?:_MSG)?"
+            r"|(?:ABSL_(?:RAW_|INTERNAL_)?)?D?CHECK_(?:EQ|NE|LE|LT|GE|GT|NOTNULL|OK|STREQ|STRNE|STRCASEEQ|STRCASENE|NEAR|DOUBLE_EQ|FLOAT_EQ|INDEX|BOUNDS)|ABSL_(?:RAW_|INTERNAL_)?D?CHECK|DCHECK)(?=[ \t]*\()"
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowing errors or bypassing types. EXCLUDES standard casting (Phase 5).
@@ -632,8 +682,14 @@ DEFINITION: dict[str, Any] = {
         # #12170: the C calls plus the C++ and Qt forms.
         "high_risk_execution": re.compile(
             _C_RISK_CALLS
-            + r"|\bstd::terminate[ \t]*\(|\b(?:boost::process|bp)::(?:system|child|spawn)\b|(?:\.|->)(?:flushdb|flushall)[ \t]*\(|\bQProcess::(?:start|startDetached|execute)[ \t]*\("
+            # #12189: Qt's fatal log, Boost.DLL, a script engine's evaluate, a whole-database drop.
+            + r"|\bqFatal[ \t]*\(|\bboost::dll::(?:import(?:_symbol|_alias)?|shared_library)\b[ \t]*(?=[<({\w])"
+            r"|(?<!\w)(?:m_)?(?:\w{0,20}Engine|engine)(?:\.|->)evaluate[ \t]*\(|(?:\.|->)(?:dropDatabase|DropDatabase)[ \t]*\("
+            r"|\bstd::terminate[ \t]*\(|\b(?:boost::process|bp)::(?:system|child|spawn)\b|(?:\.|->)(?:flushdb|flushall)[ \t]*\(|\bQProcess::(?:start|startDetached|execute)[ \t]*\("
             r"|(?<!\w)(?:[pP]roc|[pP]rocess|m_process)(?:\.|->)(?:start|startDetached|startCommand|kill|terminate)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![\w.>])(?:\w{1,30}::){0,3}remove_all[ \t]*\((?![ \t]*(?:const\b|\)))|(?:\.|->)removeRecursively[ \t]*\("
+            r"|\bpermissions[ \t]*\(" + ARGS + r"\bperms::set_[ug]id\b"
         ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
@@ -644,6 +700,12 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.>\w])"
             + _C_NOT_CONSOLE
             + r"(?:fgets|fputs|fgetc|fputc|mmap|pread|pwrite|recvfrom|sendto|recvmsg|sendmsg)[ \t]{0,4}\("
+            # #12184: C's vocabulary, the global-namespace POSIX call, and the iostream forms whose arguments name them.
+            r"|" + _C_IO_CALLS + r"|(?<![\w>])::(?!write" + _C_CONSOLE_FD + r")(?:read|write|open)[ \t]{0,4}\("
+            r"|\.open[ \t]{0,4}\([^;\n]{0,160}?\bstd::ios(?:_base)?::(?:in|out|app|ate|trunc|binary)\b"
+            r"|\.(?:read|write)[ \t]{0,4}\([ \t]{0,4}reinterpret_cast[ \t]{0,4}<[ \t]{0,4}(?:const[ \t]{1,4})?"
+            r"(?:(?:unsigned|signed)[ \t]{1,4})?char[ \t]{0,4}\*"
+            r"|\.(?:read|write)[ \t]{0,4}\([^;\n]{0,160}?\bstd::streamsize\b"
             # #9335 a capitalised class's static open (`FileAccess::open(`, `DirAccess::open(`): a file or directory handle.
             r"|\b[A-Z]\w{2,40}::open[ \t]{0,4}\("
         ),
@@ -748,7 +810,22 @@ DEFINITION: dict[str, Any] = {
         # a word character). `ImGui::` also ends in non-word (`::`) but
         # verified self-healing: real usage is always immediately
         # followed by an identifier (`ImGui::Begin(...)`), so left as-is.
-        "ui_framework": re.compile(r"\b(?:Q_OBJECT|QWidget|wxFrame|ImGui::|Fl_Window)\b|\bslots:|\bsignals:"),
+        "ui_framework": re.compile(
+            r"\b(?:Q_OBJECT|QWidget|wxFrame|ImGui::|Fl_Window)\b|\bslots:|\bsignals:"
+            # #12170: Qt widgets and layouts -- built on the heap, in a smart pointer or as a value, or subclassed --
+            # their static dialogs, and the setters only a widget has.
+            r"|\bnew[ \t]+" + _QT_WIDGETS + r"\b|\bmake_(?:unique|shared)<[ \t]*" + _QT_WIDGETS + r"[ \t]*>"
+            r"|\b(?:public|protected|private)[ \t]+" + _QT_WIDGETS + r"\b"
+            r"|(?<!class )(?<!new )\b" + _QT_WIDGETS + r"[ \t]+\w{1,60}[ \t]*[({;]"
+            r"|\b(?:QMessageBox|QFileDialog|QInputDialog|QColorDialog|QFontDialog)::\w{1,40}[ \t]*\("
+            r"|(?<!uilder)(?:\.|->)(?:addWidget|addLayout|setLayout|setText|setStyleSheet|setWindowTitle|setCentralWidget|setPixmap"
+            r"|setPlaceholderText|setToolTip)[ \t]*\(|(?:\.|->)findChild(?:ren)?[ \t]*<"
+            # #12170: wxWidgets controls and sizers, and Win32.
+            r"|\b(?:new|public)[ \t]+wx(?:Panel|Dialog|Button|BitmapButton|StaticText|TextCtrl|CheckBox|RadioButton|Choice"
+            r"|ComboBox|ListBox|ListCtrl|TreeCtrl|Notebook|Slider|Gauge|SpinCtrl|Menu|MenuBar|ToolBar|StatusBar|App"
+            r"|BoxSizer|StaticBoxSizer|GridSizer|FlexGridSizer|GridBagSizer)\b|\bwxMessageBox[ \t]*\("
+            r"|" + _WIN32_UI_CALLS + r"[ \t]*\("
+        ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(
             # #9441: a lambda introducer `[` never directly follows an identifier character or `]`; an array
@@ -788,10 +865,22 @@ DEFINITION: dict[str, Any] = {
         # Range pipelines acting as functional mappers.
         "comprehensions": re.compile(
             r"\b(std::ranges::|std::views::|views::|std::transform|std::accumulate|std::reduce|std::for_each|std::filter)\b|\|\s*std::views::"
+            # #12170: the filtering, folding and testing algorithms beside them
+            r"|\bstd::(?:copy_if|remove_copy_if|remove_if|erase_if|partition_copy|transform_reduce|inner_product|for_each_n"
+            r"|any_of|all_of|none_of|count_if|find_if(?:_not)?)\b"
         ),
         # 22. scientific (Numerical / Compute Libraries)
+        # #12195 (owner rulings 2026-12-28): a `<cmath>` / special function in its call form, qualified (`std::sqrt(`) or
+        # bare (c's `_C_MATH_FUNCS`, not `obj.log(` or a declaration), never the utilities (abs, floor, ceil, round, trunc,
+        # min, max); the library numeric, array, SIMD and random-engine types; Eigen, Blaze and GLM; CUDA runtime and OpenGL
+        # calls; and the include of a numeric header.
         "scientific": re.compile(
-            r"\b(std::cmath|std::complex|std::linalg|std::mdspan|Eigen::|blaze::|std::simd|__m128|__m256|__m512|std::numbers::)\b"
+            r"\b(?:Eigen|blaze|glm)::|\b(?:cblas|LAPACKE|gsl)_|\bdgemm\b|\b__m(?:64|128|256|512)\b"
+            r"|\bstd::(?:complex|valarray|mdspan|simd|linalg|numbers|mt19937(?:_64)?|random_device|default_random_engine"
+            r"|minstd_rand0?|ranlux(?:24|48)(?:_base)?|knuth_b|\w{1,30}_distribution)\b"
+            r"|\bstd::(?:" + _CPP_STD_MATH + r")[ \t]*[(<]|\b(?:cuda|gl)[A-Z][A-Za-z0-9]{1,40}[ \t]*\("
+            r"|#[ \t]*include[ \t]*<(?:cmath|complex|random|valarray|numbers|linalg|math\.h|Eigen/\w{1,30}|glm/[\w/.]{1,60})>"
+            r"|" + bare_math_call(_C_MATH_FUNCS)
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # SFINAE, compile-time reflection, and macros.
@@ -847,7 +936,12 @@ DEFINITION: dict[str, Any] = {
         # quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
-        "ssr_boundaries": re.compile(r"\b(FCGI_Accept|render_template|Inja::|ctemplate::)\b"),
+        # #12170: inja's namespace is lower case and its render is the site; Drogon's view response and Crow's mustache page.
+        "ssr_boundaries": re.compile(
+            r"\b(?:FCGI_Accept|render_template|ctemplate::|inja::render(?:_to|_file)?[ \t]*\()"
+            r"|(?:\.|->)render_file[ \t]*\(|\bnewHttpViewResponse[ \t]*\(|\bmustache::load(?:_text)?[ \t]*\([^()\n]{0,120}\)\.render(?:_string)?[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
+        ),
         # 32. events (Event Emitters / Pub-Sub)
         # #2899: `signal` anchored to its call form so the word inside prose strings
         # no longer counts.
@@ -856,12 +950,11 @@ DEFINITION: dict[str, Any] = {
         # is not one, nor is `signal(` (handler binding: listeners).
         "events": re.compile(
             r"(?<![\w.>])(?:emit|Q_EMIT)[ \t]+(?=[A-Za-z_])|(?:\.|->)emit[ \t]*\(|\bboost::signals2\b"
-            r"|(?:\.|->)(?:publish|Publish|subscribe|Subscribe|notify|notifyObservers|notifyListeners|notifySubscribers"
+            r"|(?:\.|->)(?:publish|Publish|notify|notifyObservers|notifyListeners|notifySubscribers"
             r"|postEvent|sendEvent|dispatchEvent|publishEvent)[ \t]*\("
             r"|\b(?:QCoreApplication|QApplication|QGuiApplication)::(?:postEvent|sendEvent)[ \t]*\("
-            r"|\bconnect[ \t]{0,20}\((?:(?!connect\b)[^;{}]){0,200}?(?:\bSIGNAL[ \t]{0,20}\(|\bSLOT[ \t]{0,20}\(|&[ \t]{0,5}[A-Za-z_]\w{0,60}::)"
-            r"|\.connect[ \t]{0,20}\([ \t]{0,20}(?:\[|(?:boost|std)::bind\b)"
-            r"|\b(?:create_publisher|create_subscription|advertise)[ \t]{0,4}<"
+            # ruling 2026-12-29 (#12170): a signal connected to its handler and a subscription are listeners' alone
+            r"|\b(?:create_publisher|advertise)[ \t]{0,4}<"
             r"|\b(?:rd_kafka_new|rd_kafka_produce|mosquitto_new|mosquitto_connect|mosquitto_publish)[ \t]*\("
             r"|\bRdKafka::(?:Producer|KafkaConsumer)::create[ \t]*\(|\bzmq::socket_t\b"
             r"|\b(?:epoll_wait|epoll_pwait|epoll_ctl|kevent|WSAPoll|zmq_poll)[ \t]*\("
@@ -906,13 +999,17 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(
             r"\b(new|malloc|calloc|realloc|reallocarray|posix_memalign|memalign|aligned_alloc|mmap|alloca"
             r"|make_unique|make_shared|make_unique_for_overwrite|allocate_shared)\b"
-            r"|\.[ \t]*(?:reserve|resize)[ \t]*\([ \t]*[^)\s]|(?:::|\.|->)allocate(?:_at_least)?[ \t]*\("
+            r"|\.[ \t]*(?:reserve|resize)[ \t]*\([ \t]*[^)\s]|(?:::|\.|->)allocate(?:_at_least)?[ \t]*\(|"
+            # #12208: the C requests under their call form (`strdup(`, `HeapAlloc(`, the kernel's), the same list as C.
+            + _C_ALLOC_CALLS
         ),
         # 37. inline_asm (The Bare Metal)
         # GCC stacks its qualifiers (`asm volatile goto (`, `asm inline (`, `__asm__ __volatile__ (`).
         "inline_asm": re.compile(
             r"\b(?:__asm__|asm|__asm)\b(?:\s+(?:volatile|__volatile__|__volatile|inline|__inline__|__inline|goto)){0,4}"
             r"\s*\(|\b(?:__asm__|asm|__asm)\b[ \t]*\{"
+            # #12170: MSVC's one-line statement, `__asm int 3`.
+            r"|\b__asm[ \t]+(?!(?:_{0,2}(?:volatile|inline)_{0,2}|goto)\b)[a-zA-Z]\w{1,10}\b(?![ \t]*\()"
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
@@ -1005,6 +1102,11 @@ DEFINITION: dict[str, Any] = {
             # #11123: a conversion call is a cast too: C's (`std::atoi`, `strtol`) and `std::stoi` / `to_string` / `from_chars`.
             # `Parser::atoi(s)` is that class's own.
             r"(?=[:abcmsw])" + _C_CONVERSION_GUARD + r"(?<!\w::)" + _CPP_CONVERSIONS + r"[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|"
+            + _C_ENCODING_CALLS
+            + r"|(?:\.|->)to(?:Utf8|Latin1|Local8Bit)[ \t]*\([ \t]*\)|\bQString::from(?:Utf8|Latin1|Local8Bit|Utf16)[ \t]*\("
+            r"|(?:\.|->)(?:to|from)_bytes[ \t]*\([ \t]*[^\s)]"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9335: process-exit names count in call form (`exit(1)`, `std::abort()`), never as a bare identifier or a
@@ -1023,19 +1125,32 @@ DEFINITION: dict[str, Any] = {
         # Admission of race conditions or lazy polling.
         # #9335: call form, so `"--frame-delay"` and a `delay` variable are not sleeps; `Sleep` / `SleepEx` (Win32) and
         # `thrd_sleep` are the same call under another spelling.
+        # #12170: the timed waits and locks (C's and the standard library's `*_for` / `*_until`) and the Boost.Asio and Qt timers.
         "thread_sleeps": re.compile(
-            r"(?<![.>\w])(?:sleep|usleep|nanosleep|Sleep|SleepEx|thrd_sleep|delay)[ \t]*\("
+            r"(?<![.>\w])(?:sleep|usleep|nanosleep|clock_nanosleep|msleep|Sleep|SleepEx|thrd_sleep|delay)[ \t]*\("
             r"|\bsleep_(?:for|until)[ \t]*\("
+            r"|(?:\.|->)(?:wait|try_lock|try_acquire)_(?:for|until)[ \t]*\(|(?:\.|->)expires_(?:after|from_now)[ \t]*\([ \t]*[^ \t)]"
+            r"|\bQTimer::singleShot[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:pthread_(?:cond_timedwait|mutex_timedlock|rwlock_timed(?:rd|wr)lock|timedjoin_np)|cnd_timedwait|mtx_timedlock"
+            r"|sem_timedwait|sigtimedwait|mq_timed(?:send|receive)|timer_settime|timerfd_settime|setitimer|u?alarm|uv_timer_start"
+            r")[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )WaitFor(?:Single|Multiple)Objects?(?:Ex)?[ \t]*\((?![^;\n]{0,120}\bINFINITE\b)"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation. A bare `<<` / `>>` is a stream insertion or a template close far more often than a
         # shift, so (#9335) a shift counts only beside a numeric or ALL_CAPS operand with no string literal against the
-        # operator; `&` / `|` count only against a numeric mask or an ALL_CAPS flag (a bare `T &x` is a reference, `a | b`
-        # between lowercase names is not told from a lambda or a stream). `~` is a complement only after an operator, never a
-        # destructor name. `^` and the compound assignments are unambiguous.
+        # operator; `&` / `|` count against a numeric mask or an ALL_CAPS flag, and (#12200) spaced between any names in a
+        # value: after `=` or `return`, with no `<`, `[`, quote or call paren between (`const T & x` is a reference). A
+        # chain counts once on that arm, and `| views::f` or `| f(x)` is a range pipe. `~` is a complement only after an
+        # operator, never a destructor name. `^` and the compound assignments are unambiguous.
         "bitwise_ops": re.compile(
             r"\^"
+            r"|(?:(?<!operator)(?<![=!<>+\-*/&|^%])=(?!=)|\breturn\b)[ \t]{0,8}\(?[ \t]{0,8}"
+            r"(?:[\w.: \t*+/\-]|->|\(\)|\[\w{1,40}\]){0,80}?(?:\w|\(\)|\[\w{1,40}\])[ \t]{1,8}"
+            r"(?:&(?![&=])|\|(?![|=])(?![ \t]{0,8}(?:\w{1,40}::){0,4}(?:(?:views?|ranges)\b|\w{1,40}[ \t]{0,4}\()))"
+            r"(?=[ \t]{1,8}[\w(~!])"
             r"|(?:(?<![-:])[=(,&|^+*/%<>?!]|\breturn\b)[ \t]*~"
+            r"|(?<=[\w)\]] [&|] )~"  # #12200: `a & ~b`, where the arm above took the `&`
             r"|<<=|>>=|&=|\|="
             r"|\b\d[\w']{0,20}[ \t]*<<(?![=<])"
             r"|<<(?![=<])[ \t]*(?:\d|[A-Z][A-Z0-9_]{2,}\b)"
@@ -1094,7 +1209,7 @@ DEFINITION: dict[str, Any] = {
         # #2899: `on` and `callback` anchored to their call form -- bare, they matched
         # prose in strings and ordinary identifiers.
         "listeners": re.compile(  # #12170: a registration call. A bare `handler` / `callback` / `connect` is a name, and `connect(fd, addr, len)` opens a socket.
-            r"(?:\.|->)(?:on|once|addEventListener|[sS]ubscribe|installEventFilter|async_wait)\s{0,20}\("
+            r"(?:\.|->)(?:on|once|addEventListener|[sS]ubscribe|installEventFilter|async_wait)\s{0,20}\(|\bcreate_subscription\s{0,4}<"
             r"|\bconnect\s{0,20}\((?:(?!connect\b)[^;{}]){0,200}?(?:\bSIGNAL\s{0,20}\(|\bSLOT\s{0,20}\(|&\s{0,5}[A-Za-z_]\w{0,60}::)"
             r"|\.connect\s{0,20}\(\s{0,20}(?:\[|&|(?:boost|std)::bind)|" + _C_LISTENER_CALLS
         ),
@@ -1113,12 +1228,18 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C++ Specifics) ---
         # auth_middleware (#3004): c's PAM/POSIX/Win32 vocabulary verbatim plus
         # the jwt-cpp verification calls.
+        # #12170: the other POSIX privilege calls, a permission query with `access` (its `F_OK` form only asks whether the file exists), the
+        # password-hash verification of libsodium and argon2, Kerberos and GSS-API credential checks, and a GRANT / REVOKE statement run through libpq.
+        # A web framework's auth filter registration.
         "auth_middleware": re.compile(
-            r"\b(?:pam_authenticate|pam_acct_mgmt"
-            r"|set(?:e|res)?uid|set(?:e|res)?gid"
-            r"|LogonUser[AW]?|CheckTokenMembership)[ \t]*\("
+            r"\b(?:pam_authenticate|pam_acct_mgmt|pam_open_session|set(?:e|res)?uid|set(?:e|res)?gid|setgroups|initgroups|geteuid"
+            r"|LogonUser[AW]?|CheckTokenMembership|crypto_pwhash(?:_\w{1,40})?_str_verify|krb5_verify_init_creds|gss_accept_sec_context)[ \t]*\("
+            r"|\b(?:access|faccessat2?|eaccess|euidaccess)[ \t]*\([^;\n]{0,120}?\b[RWX]_OK\b"
+            r"|\bPQexec(?:Params)?[ \t]*\([^,;\n]{1,60},[ \t]*\"[ \t]*(?:GRANT|REVOKE)[ \t]"
             r"|\bjwt::(?:verify|decode)\("
-            r"|\b(?:bcrypt|argon2)::(?:verify|validate)[" + ID_CONTINUE + r"]*\("
+            r"|\b(?:bcrypt|argon2)::(?:verify|validate)[" + ID_CONTINUE + r"]*\(|\bargon2(?:id|i|d)?_verify\("
+            r"|\bregisterFilter\([^;\n]{0,80}?Auth"
+            r"|\b(?:exec|exec0|execute|query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: the C libraries, nlohmann/json (`json::parse`, `.dump()`), rapidjson, jsoncpp, yaml-cpp, pugixml, tinyxml2,
         # Boost property_tree and archives, cereal, and the protobuf message methods (library ruling 2026-12-27).
@@ -1132,11 +1253,56 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:pugi::xml_document|property_tree::(?:read|write)_(?:json|xml|ini|info))\b"
             r"|\bXMLDocument(?:::|[ \t]*\.)?(?:Parse|LoadFile|SaveFile)\b|\.[ \t]*(?:load_string|load_file)[ \t]*\("
         ),
-        "regex_execution": re.compile(r"\b(std::regex|std::regex_match|std::regex_search|std::regex_replace)\b"),
-        "time_date_logic": re.compile(
-            r"\b(std::chrono::(?:system_clock|steady_clock|duration)|std::time_t|std::localtime)\b"
+        "regex_execution": re.compile(
+            r"\b(std::regex|std::regex_match|std::regex_search|std::regex_replace)\b"
+            # #12170: the wide regex and the iterators, where one is built (`std::sregex_iterator()` is only the end mark),
+            # RE2's and Boost's calls, and C's libraries.
+            r"|\bstd::(?:wregex|[csw]s?regex_(?:token_)?iterator)[ \t]*(?:\w{1,60}[ \t]*)?[({](?=[ \t\n]*[^\s)}])"
+            r"|(?<!bool )(?<!int )\bRE2::(?:FullMatch|PartialMatch|Consume|FindAndConsume|Replace|GlobalReplace|Extract)N?[ \t]*\("
+            r"|(?<!class )(?<!struct )\bRE2[ \t]+\w{1,60}[ \t]*[({]"
+            r"|\bboost::(?:u32)?regex_(?:match|search|replace|split)\b|\b(?:regcomp|regexec)[ \t]*\(|" + _C_REGEX_CALLS
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(boost::interprocess|mmap|shm_open|pipe|fork|grpc::ServerBuilder)\b"),
+        # #12205: the call, not the type name. The C library's time calls (a C++ file uses them too), std::chrono's clock reads,
+        # constructors, casts, parsing and zones, the stream manipulators, Boost.Date_Time and Hinnant's date. A bare
+        # `time()` / `clock()` is often a member of the class at hand, so it needs std:: / :: or the C argument form.
+        "time_date_logic": re.compile(
+            r"(?<![.>\w:])(?:std::|::)?(?:clock_gettime|gettimeofday|timespec_get|(?:local|gm)time(?:_r|_s)?|strftime|strptime"
+            r"|difftime|mktime|timegm|ctime(?:_r|_s)?|asctime(?:_r|_s)?)[ \t]*\("
+            r"|(?<![\w>:])(?:std::|::)(?:time|clock)[ \t]*\("
+            r"|(?<![.>\w:])time[ \t]*\([ \t]*(?:NULL|nullptr|0[ \t]*\)|&)"
+            r"|(?<=[=(,+\-/])[ \t]*clock[ \t]*\([ \t]*\)"
+            r"|\b(?:system_clock|steady_clock|high_resolution_clock|utc_clock|file_clock)::(?:now|from_time_t)[ \t]*\("
+            r"|\bchrono::(?:(?:nano|micro|milli)?seconds|minutes|hours|days|weeks|months|years|year_month_day|sys_days"
+            r"|sys_seconds|local_days|duration(?:<[^;(){}\n]{0,60}>)?|time_point(?:<[^;(){}\n]{0,60}>)?)[ \t]*[({]"
+            r"|\b(?:duration_cast|time_point_cast|clock_cast)[ \t]*<"
+            r"|\bchrono::(?:floor|ceil|round)[ \t]*<"
+            r"|\bchrono::(?:parse|from_stream|make_zoned)[ \t]*\("
+            r"|\b(?:locate_zone|current_zone)[ \t]*\(|\bzoned_time(?:<[^;(){}\n]{0,60}>)?[ \t]*[({]"
+            r"|\bstd::(?:get_time|put_time)[ \t]*\("
+            r"|\bboost::(?:posix_time|gregorian|local_time)::(?:\w{1,40}::)?\w{1,40}[ \t]*[({]"
+            r"|(?<![\w:])date::(?:make_zoned|make_time|parse|format|floor|year_month_day|sys_days|zoned_time)\b(?=[ \t]*[({<])"
+            r"|\bformat[ \t]*\([ \t]*\"[^\"\n]{0,60}\{[^}\"\n]{0,10}:%[YmdHMSFTRjbBaAzZ]"
+        ),
+        # #12170: call form, C's sockets, pipes, queues and shared memory, gRPC's channel, an Asio datagram send, Qt's local sockets and D-Bus, JNI calls.
+        "ipc_rpc_bridges": re.compile(
+            r"\bboost::interprocess\b|\bgrpc::(?:ServerBuilder\b|Create(?:Custom)?Channel[ \t]*\()"
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:fork|vfork|pipe2?|popen|mkfifo|socketpair|sendto|sendmsg|sendmmsg"
+            r"|shmget|shmat|shm_open|mmap|msgget|msgsnd|mq_open|mq_(?:timed)?send|CreateNamedPipe[AW]?|CreatePipe)[ \t]*\("
+            # `std::bind(f)`, a visitor's `accept(v)` and an actor's `send(m)` are other calls: the socket forms are told by their arguments.
+            r"|(?<![.>\w])(?<!\w::)(?:socket|bind|accept4?)[ \t]*\((?:[^,;(){}]{1,80},){2}|(?<![.>\w])(?<!\w::)send[ \t]*\((?:[^,;{}]{1,80},){3}[ \t\n]{0,40}(?:0|MSG_|\w{0,20}[fF]lags)"
+            r"|\b(?:dbus_connection_send(?:_with_reply(?:_and_block)?)?|dbus_bus_get(?:_private)?)[ \t]*\("
+            r"|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
+            r"|(?:\.|->)(?:async_)?send_to[ \t]*\(|\bnew[ \t]+Q(?:Local(?:Server|Socket)|Tcp(?:Server|Socket)|UdpSocket)\b|\bQ(?:Local(?:Server|Socket)|Tcp(?:Server|Socket)|UdpSocket)[ \t]+\w{1,60}[ \t]*[;({]"
+            r"|\bQDBus(?:Interface[ \t]+\w{1,60}[ \t]*[({]|Connection::(?:session|system)Bus[ \t]*\()|\benv->Call(?:Static|Nonvirtual)?[A-Z][a-z]{2,7}Method[AV]?[ \t]*\("
+            # RPC clients, a foreign call or library load, a spawned process, message-library sockets. A `*` or return type before the name is a prototype.
+            r"|(?<![.>\w*])(?<!int )(?<!void )(?:clnt_create(?:_timed)?|clnt_call|svc_create|svc_register|ffi_call|dlm?open|dlsym|LoadLibrary(?:Ex)?[AW]?"
+            r"|GetProcAddress|posix_spawnp?|zmq_socket|zmq_(?:msg_)?send|nn_socket|nn_send|ConnectNamedPipe)[ \t]*\("
+            # Cap'n Proto, gRPC's server start and stub, an Asio or ZeroMQ socket constructed, and C linkage (not a header's `#ifdef __cplusplus` wrapper).
+            r"|\bcapnp::EzRpc(?:Client|Server)(?:[ \t]+\w{1,60})?[ \t]*>?[ \t]*[({]|(?:\.|->)BuildAndStart[ \t]*\("
+            r"|(?:=|[(,{]|\breturn\b)[ \t]*(?:\w{1,60}::){1,5}NewStub[ \t]*\("
+            r"|\b(?:asio::(?:ip::(?:tcp|udp)|local::(?:stream|datagram)_protocol)::(?:socket|acceptor)|zmq::socket_t)[ \t]+\w{1,60}[ \t]*[({]"
+            r"|\bextern[ \t]+\"C\"(?![ \t\r\n]{0,10}(?:\{[ \t\r\n]{0,10})?#)"
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- same file-I/O reasoning as c.
         "system_config_mutation": None,

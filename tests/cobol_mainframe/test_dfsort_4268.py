@@ -144,9 +144,10 @@ def _days(rng: random.Random) -> str:
     return rng.choice(["2021-12-31", "2022-01-01", "2022-03-15", "2022-07-06", "2022-07-07", "2022-07-18"])
 
 
-def _java_step(src: str, work: Path, inputs: dict[str, bytes], output: str) -> bytes:
+def _java_step(src: str, work: Path, inputs: dict[str, bytes], output: str | tuple[str, ...]):
     """The det port of the lowered step on the batch runtime: each input DD a SHR dataset of its name, the output a
-    new one; returns the output dataset's bytes."""
+    new one; returns the output dataset's bytes (a list of them for a tuple of output DDs). Skips without a JDK 17."""
+    _need_java()
     from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
@@ -168,7 +169,8 @@ def _java_step(src: str, work: Path, inputs: dict[str, bytes], output: str) -> b
         (data / dd).write_bytes(body)
     b = f"{PKG}.batch"
     dds = [f'new {b}.Dd("{d}", "{d}", "SHR", null, null)' for d in inputs]
-    dds.append(f'new {b}.Dd("{output}", "{output}", "NEW", "CATLG", null)')
+    outputs = (output,) if isinstance(output, str) else output
+    dds += [f'new {b}.Dd("{o}", "{o}", "NEW", "CATLG", null)' for o in outputs]
     main_java = srcdir / "Main.java"
     main_java.write_text(
         f"public class Main {{ public static void main(String[] a) {{ new {PKG}.service.{r.service}("
@@ -182,7 +184,8 @@ def _java_step(src: str, work: Path, inputs: dict[str, bytes], output: str) -> b
     cp = os.pathsep.join([str(classes), str(rt_classes)])
     subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", cp, "Main"],
                    capture_output=True, encoding="utf-8", check=True)  # fmt: skip
-    return (data / output).read_bytes()
+    found = [(data / o).read_bytes() for o in outputs]
+    return found[0] if isinstance(output, str) else found
 
 
 def _steps() -> dict[str, tuple[str, dict[str, bytes]]]:

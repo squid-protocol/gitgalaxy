@@ -1011,18 +1011,43 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # safety (Defensive Checks: assert/try/guards): Functional safety (Maybe/Either) and exception brackets.
         # C1: type/data constructors invisible; the handled-absence ARM (Nothing ->) is the form. C2: pure/return are plumbing. C3: bracket/finally/onException are cleanup's (verified owner). Resolves haskell-finally-dual-cleanup-safety.
-        "safety": re.compile(r"\b(try|catch|mask|fromMaybe)\b|Nothing\s*->"),
+        "safety": re.compile(
+            # #12170: also `assert` (C1 in every language, ruling 2026-12-28), the handled-failure arm `Left e ->`, the default forms
+            # `fromRight` / `fromLeft`, `mask_`, the typed catch variants and an installed uncaught-exception handler.
+            r"\b(?:try|catch|mask_?|uninterruptibleMask_?|fromMaybe|fromRight|fromLeft|catches|catchJust|handleJust|tryJust|catchAny|handleAny|tryAny|catchIO|setUncaughtExceptionHandler)\b(?!')"
+            r"|\bNothing\s*->|(?<![\w'])Left[ \t]+(?:[a-z_][\w']{0,60}|\([^()\n]{0,120}\))[ \t]*->|(?<![\w'])assert(?=[ \t]+[(\w])"
+        ),
         # safety_bypasses (Unsafe Constructs: unsafePerformIO and partial functions)
         "safety_bypasses": re.compile(
-            r"\b(unsafePerformIO|unsafeCoerce|error|undefined|fromJust|head|tail|init|last|throw|unsafeFixIO)\b"
+            # #12170: `error`, `throw` and `undefined` raise, so they are panics_and_aborts' (ruling 2026-12-27). Also unchecked indexing
+            # and freezing, a pointer reinterpretation (2026-12-28), and an exception dropped unread.
+            r"\b(?:unsafe(?:PerformIO|DupablePerformIO|InterleaveIO|Coerce#?|FixIO|Index|IndexM|Read|Write|Modify|Head|Last|Init|Tail|At|Freeze|Thaw|Slice|Take|Drop)"
+            r"|fromJust|head|tail|init|last|cast(?:Ptr|FunPtr|ForeignPtr|FunPtrToPtr|PtrToFunPtr))\b"
+            r"|(?<![\w'])_[ \t]*<-[ \t]*try\b"
+            r"|\\[ \t]*\([ \t]*_\w*[ \t]*::[ \t]*\w*Exception[ \t]*\)[ \t]*->[ \t]*(?:pure|return)[ \t]*\(\)"
+            r"|\\[ \t]*_\w*[ \t]*->[ \t]*(?:pure|return)[ \t]*\(\)[ \t]*\)[ \t]*::[ \t]*\w*Exception\b"
         ),
         # danger: High-Risk Execution. Forceful aborts and Debug-trace leaks in production.
         # #2878 contract C5: the trace family is debug output, not danger; `error "..."` is the
         # abort form (C1a).
-        "high_risk_execution": re.compile(r"\b(?:die|exitWith|exitFailure|exitSuccess)\b|\berror\s+\""),
+        "high_risk_execution": re.compile(
+            # #12170: also programs run, a process image replaced, a signal sent, and native or Haskell code loaded: applied, not named (C2).
+            r"\b(?:die|exitWith|exitFailure|exitSuccess|exitImmediately)\b|\berror\s+\""
+            r"|(?<![\w'])(?:callProcess|callCommand|readProcess(?:WithExitCode)?|readCreateProcess(?:WithExitCode)?|spawnProcess|spawnCommand|createProcess_?"
+            r"|withCreateProcess|rawSystem|executeFile|signalProcess|dlopen|runInterpreter)(?=[ \t]+[\"\w(\[$=]|[ \t]*\n[ \t]+[\"(\[])|(?<![\w.'])system(?=[ \t]+[\"($])"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![\w'])(?:removeDirectoryRecursive|removePathForcibly|removeDirRecur|rmtree)(?=[ \t]+(?:[\"\w(\[$]|=<<)|[ \t]*\n[ \t]+[\"(\[])"
+            r"|\bsetFileMode\b[^\n]{0,120}?\bset(?:User|Group)IDMode\b"
+        ),
         # io: I/O & Network Boundaries. IO Monad and hardware interactions.
         "io": re.compile(
-            r"\b(readFile|writeFile|appendFile|hGetContents|hGetLine|hGetChar|hPutStr|hPutStrLn|putStrLn|putStr|getContents|interact|openFile|withFile|getLine|getChar|Socket|Connection|runDB)\b"
+            # #12170: a console write (`putStrLn`, `hPutStrLn stderr`) is debug_prints' alone (ruling 2026-12-27); a write to another handle stays.
+            # Also directory and file-system calls, sockets, HTTP and SQL client calls.
+            r"\b(?:readFile'?|writeFile|appendFile|hGetContents'?|hGetLine|hGetChar|hGet|hGetBuf|hPutBuf|getContents|interact|openFile|openBinaryFile"
+            r"|withFile|withBinaryFile|getLine|getChar|Socket|Connection|runDB)\b|\bhPut(?:Str|StrLn|Char|Builder)?\b(?![ \t]+(?:stderr|stdout)\b)"
+            r"|(?<![\w'])(?:createDirectory(?:IfMissing)?|listDirectory|getDirectoryContents|doesFileExist|doesDirectoryExist|doesPathExist|getFileSize"
+            r"|copyFile|renameFile|renameDirectory|renamePath|sendAll|sendMany|httpLbs|httpLBS|httpBS|httpJSON|httpNoBody)(?![\w']|[ \t]*[),:])"
+            r"|(?<![\w'])(?:query|execute|executeMany|returning)_?(?=[ \t]+[a-z][\w']{0,60}[ \t]+[\"\[])"
         ),
         # api (Public / Exported Surface). Captured via module headers. Captures both explicit lists and implicit "all" exports.
         "api": re.compile(
@@ -1069,6 +1094,9 @@ DEFINITION: dict[str, Any] = {
             # `<-` binds a name (corollary 3); the write is the operation on the cell.
             r"\b(?:modifyIORef'?|writeIORef|atomicModifyIORef'?|atomicWriteIORef|modifySTRef'?|writeSTRef"
             r"|writeTVar|modifyTVar'?|putMVar|modifyMVar_?|swapMVar|writeArray|writeSTArray|unsafeWrite|modify'?|put)\b"
+            # #12170: a mutable vector's qualified write, and a write through a pointer
+            r"|\b(?:MV|VM|MVector|MVU|UM|VUM|SM|VSM|UMV|SMV|MU|MS)\.(?:write|modify'?|modifyM|swap|set|copy|move|exchange)(?![\w'])"
+            r"|(?<![\w.'])poke(?:ByteOff|ElemOff|Array0?)?(?=[ \t]+[\w(])|\b(?:copyBytes|moveBytes|fillBytes|copyArray|moveArray)(?=[ \t]+[\w(])"
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
         # #7207: a statement's shape (`(...)`, a `=` binding, `... where`, an `import Mod`, a `putStrLn "..."`),
@@ -1088,13 +1116,23 @@ DEFINITION: dict[str, Any] = {
         "doc": re.compile(r"--\s*\||--\s*\^|\{-\||--\s*@(?:param|return)"),
         # test: Testing & Assertions. Verification framework keywords (QuickCheck/Hspec).
         "test": re.compile(
+            # #12170: also the framework's import line, HUnit and Hspec's remaining expectations, and Hspec's fixtures (`before x $`).
             r"\b(?:hspec|QuickCheck|prop_["
             + ID_CONTINUE
-            + r'\']+|assertEqual|shouldBe|testGroup|testCase)\b|\b(?:describe|it|property)\s+"'
+            + r"\']+|assertEqual|assertBool|assertFailure|assertString|expectationFailure|testGroup|testCase|testProperty"
+            r"|should(?:Be|NotBe|Satisfy|NotSatisfy|Return|NotReturn|Throw|Contain|NotContain|MatchList|StartWith|EndWith))\b"
+            r"|\b(?:describe|it|property)\s+\"|\bTest\.(?:Hspec|Tasty|HUnit)\b(?!\.QuickCheck)"
+            r"|^[ \t]+(?:before|after|around)(?:_|All_?|With)?[ \t]+[\w(][^\n$]{0,120}\$(?=[ \t]|$)",
+            re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # concurrency: Temporal Static. STM, async, and thread forking.
-        "concurrency": re.compile(r"\b(forkIO|forkOS|async|wait|cancel|MVar|TVar|STM|atomically|threadDelay)\b"),
+        "concurrency": re.compile(
+            # #12170: the calls that start, schedule or await work, not a cell's type name (count contract corollary 1). `threadDelay` blocks its
+            # own thread (thread_sleeps'); `registerDelay` / `registerTimeout` are timers, a deliberate dual (ruling 2026-12-11).
+            r"\b(?:fork(?:IO|OS|On|Finally|IOWithUnmask|OSWithUnmask|OnWithUnmask|Process)|async(?:Bound|On|WithUnmask)?|withAsync(?:Bound|On)?|wait(?:Any|Either|Both|Catch)?|cancel|atomically"
+            r"|(?:map|for|replicate)?[cC]oncurrently_?|race_?|registerDelay|registerTimeout)\b(?!')"
+        ),
         # ui_framework: UI / View Components. Functional reactive GUI and web components.
         "ui_framework": re.compile(r"\b(Threepenny|Brick|Reflex|Miso|Gtk|widget|vBox|hBox|Lucid|Blaze|Monomer)\b"),
         # closures: Closures / Anonymous Functions. Anonymous lambda depth.
@@ -1133,13 +1171,17 @@ DEFINITION: dict[str, Any] = {
         "comprehensions": re.compile(r"\[[^|\]]++\|[^\]]++\]|<\$>|<\*>|>>="),
         # scientific: Numerical / Compute Libraries. Advanced Math and Linear Algebra.
         "scientific": re.compile(
-            r"\b(Complex|RealFloat|Floating|Numeric\.LinearAlgebra|Matrix|Vector|ad|grad|jacobian|sin|cos|tan|exp|log|pi)\b"
+            # #12170: also `sqrt`, `logBase` and the inverse and hyperbolic functions (ruling 2026-12-28), `approxRational` and System.Random.
+            r"\b(?:Complex|RealFloat|Floating|Numeric\.LinearAlgebra|Matrix|Vector|ad|grad|jacobian|a?sinh?|a?cosh?|a?tanh?|atan2|exp|log|logBase|sqrt|pi"
+            r"|approxRational|randomR|randomRs|randomRIO|randomIO|uniformR|uniformRM)\b(?!')|\bSystem\.Random\b(?!\.)"
         ),
         # reflection_metaprogramming (Metaprogramming: macros, reflection, goto). QuasiQuotes and Template Haskell.
         "reflection_metaprogramming": re.compile(
-            r"\b(TemplateHaskell|QuasiQuotes|TypeFamilies|GHC\.Generics|Generic)\b|\[[a-z_]+\||\$\(["
+            # #12170: also Typeable, Dynamic and Data queries, the plain `[| .. |]` quote and `reify`, each applied to an argument.
+            r"\b(TemplateHaskell|QuasiQuotes|TypeFamilies|GHC\.Generics|Generic)\b|\[[a-z_]+\||\[\|\|?(?=[ \t])|\$\(["
             + ID_CONTINUE
-            + r"\']+\)"
+            + r"\']+\)|(?<![\w'])(?:typeOf|typeRep|typeRepTyCon|eqT|gcast|fromDynamic|toDyn|dynTypeRep|toConstr|dataTypeOf|gmap[TQM]|reify|reifyInstances)(?![\w']|[ \t]*[),:])"
+            r"|(?<![\w.'])(?:(?:Data\.)?Typeable\.)?cast(?=[ \t]+[a-z(])"
         ),
         # import: Dependency Inclusions. Module resolution.
         "import": re.compile(
@@ -1167,7 +1209,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(Yesod|Servant|ScottyM|ActionM|lucid|blaze-html|ToJSON|FromJSON|Handler|respond)\b"
         ),
         "events": re.compile(
+            # #12170: also the AMQP, Kafka and Redis client calls.
             r"\b(Event|Behavior|Dynamic|reactive-banana|reflex|frp|stepper|accumE|conduit|Pipes|Stream)\b"
+            r"|(?<![\w'])(?:openConnection'{0,2}|openChannel|publishMsg|newProducer|produceMessage(?:Batch)?)(?![\w']|[ \t]*[),:])|\bRedis\.publish\b"
         ),
         "dependency_injection": re.compile(
             r"\b(ReaderT|MonadReader|Has[A-Z][" + ID_CONTINUE + r"\']+|ask|asks|local)\b"
@@ -1188,29 +1232,80 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,  # #12095: `foreign import` binds a foreign function; it embeds no machine code. Stated absence.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # telemetry: Professional structured logging.
-        "telemetry": re.compile(r"\b(?:logDebug|logInfo|logWarn|logError|logOther|katip|MonadLogger|LoggerT)\b"),
+        "telemetry": re.compile(
+            # #12170: only a call that records (ruling 2026-12-27), not the `MonadLogger` class or a name in an import list. Also monad-logger's
+            # suffixed forms, katip, prometheus-client and OpenTelemetry.
+            r"(?<![\w'])(?:log(?:Debug|Info|Warn|Error|Other|Warning)(?:N|S|NS|SH|CS)?|logWithoutLoc|logFM|logTM|logMsg"
+            r"|incCounter|addCounter|setGauge|incGauge|decGauge|addGauge|subGauge|inSpan'{0,2}|recordException)(?![\w']|[ \t]*[),:]|[ \t]+where\b)"
+            r"|(?<=\$\()log(?:Debug|Info|Warn|Error|Other|TM)(?:S|SH)?(?=\))|\b(?:Prometheus|Prom|P)\.observe\b|\bTrace\.(?:Core\.)?(?:addAttributes?|addEvent|setStatus)\b"
+        ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
-        "debug_prints": re.compile(r"\b(putStr|putStrLn|print|putChar)\b"),
+        "debug_prints": re.compile(
+            # #12170: a handle write to `stderr` / `stdout` and the Debug.Trace family, a developer's diagnostics by name.
+            r"\b(?:putStr|putStrLn|print|putChar)\b|\bh(?:PutStr|PutStrLn|Print|PutChar|Printf)[ \t]+(?:stderr|stdout)\b"
+            r"|(?<![\w'])trace(?:Show|ShowId|ShowM|ShowWith|IO|M|Id|Stack|With|Event|EventIO|Marker|MarkerIO)(?![\w']|[ \t]*[),:])|\bDebug\.Trace\.trace\b|(?<![\w.'])trace(?=[ \t]+[\"($])"
+        ),
         # # # 40. explicit_casts (Explicit Type Casting) "Trust Me" Tax.
-        "explicit_casts": re.compile(r"\b(unsafeCoerce|coerce|fromIntegral|realToFrac|floor|ceiling|truncate|round)\b"),
+        "explicit_casts": re.compile(
+            # #12170: also a pointer reinterpretation, a site of both families (ruling 2026-12-28).
+            r"\b(unsafeCoerce|coerce|fromIntegral|realToFrac|floor|ceiling|truncate|round|castPtr|castFunPtr|castForeignPtr|castFunPtrToPtr|castPtrToFunPtr)\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w'])(?:encodeUtf8(?:Lenient)?|encodeUtf(?:16|32)[LB]E|decodeUtf8(?:With|Lenient)?|decodeUtf(?:16|32)[LB]E|decodeLatin1|decodeASCII)'?(?=[ \t]+(?:[\"\w(\[$.&]|<\$>|<>)|[ \t]*\n[ \t]+[\"(\[])"
+            r"|(?:(?<=\. )|(?<=\$ )|(?<=map )|(?<=\())(?:[A-Z]\w{0,20}\.)?(?:encodeUtf8|decodeUtf8)'?(?=[ \t]*(?:\)|$|\n))"
+            r"|\b(?:BC|BSC|BS8|C8|B8|BC8|Char8|LBC|LC8|BLC|BL8|L8|LB8)\.(?:pack|unpack)\b"
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        "panics_and_aborts": re.compile(r"\b(throw|throwIO|panic|error)\b"),
+        "panics_and_aborts": re.compile(
+            # #12170: also `undefined`, `ioError`, the process exits and a test's `assertFailure` / `expectationFailure`; a name in an import list is
+            # not a site.
+            r"\b(?:throw|throwIO|throwSTM|panic|error)\b(?!')|(?<![\w'])(?:ioError|exitWith|die|assertFailure|expectationFailure|exitImmediately)(?![\w']|[ \t]*[),:])"
+            r"|(?<![\w'])(?<![(,])(?<!, )(?:exitFailure|exitSuccess)\b(?!'|[ \t]*[,:])|(?<![\w'])undefined\b(?!'|[ \t]*::)"
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(threadDelay)\b"),
+        "thread_sleeps": re.compile(
+            # #12170: also the timed wait `timeout n act`, `sleep n` and the delay timers (ruling 2026-12-11).
+            r"\b(?:threadDelay|registerDelay|registerTimeout)\b|\bSystem\.Timeout\.timeout\b|(?<![\w.'])timeout(?=[ \t]+(?:\d|\([^()\n]{1,80}\)[ \t]*[$(a-z]))"
+            r"|\bUnistd\.(?:u|nano)?sleep\b|(?<![\w.'])(?:u|nano)?sleep(?=[ \t]+[\d(])"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(
-            r"\b(?:shift[LR]?|rotate[LR]?|xor|complement|testBit|setBit|clearBit|complementBit)\b|\.&\.|\.\|\."
+            # #12170: also the operators `.<<.`, `.>>.`, `.^.` and their unchecked `!` forms. A rotate is a library call, no site (ruling 2026-12-28).
+            r"\b(?:(?:unsafe)?[sS]hift[LR]?|xor|complement|testBit|setBit|clearBit|complementBit)\b|\.&\.|\.\|\.|\.\^\.|\.<<\.|\.>>\.|!<<\.|!>>\."
         ),
         # sync_locks: Barricades preventing races.
-        "sync_locks": re.compile(r"\b(takeMVar|putMVar|readMVar|swapMVar|atomically|STM|Mutex|lock|unlock)\b"),
+        "sync_locks": re.compile(
+            # #12202: the calls that take, release or update a shared cell under mutual exclusion or atomically: MVar, STM's `atomically`, the atomic
+            # IORef family, quantity semaphores, handle locks. A type (`STM a`, `Mutex`) and `newMVar` create or name, no site.
+            r"\b(?:takeMVar|putMVar|readMVar|swapMVar|tryTakeMVar|tryPutMVar|tryReadMVar|withMVar(?:Masked)?|modifyMVar(?:Masked)?_?"
+            r"|atomically|readTVarIO|atomicModifyIORef(?:'_|'|_)?|atomicWriteIORef|casIORef|waitQSemN?|signalQSemN?|hLock|hTryLock|hUnlock"
+            r"|withLock|withFileLock)(?![\w'])"
+            # `lock` / `unlock` only where they are applied to an argument: the bare word is as often a variable
+            r"|(?:^[ \t]*|<-[ \t]*|\$[ \t]*|>>[ \t]*|\bdo[ \t]+)(?:\w{1,40}\.)?(?:lock|unlock)(?=[ \t]+[\w(])",
+            re.M,
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": None,  # #2772: haskell bindings are immutable by default -- the guarantee is ambient, not site-shaped (the old rule counted monadic `return`). Stated absence, the io/solidity precedent.
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(hClose|close|free|bracket|finally|onException)\b"),
+        "cleanup": re.compile(
+            # #12170: also file and directory removal, an explicit finalizer run, and the bracketed opens (`withFile` closes its handle).
+            r"\b(?:hClose|close|free|bracket_?|bracketOnError|finally|onException|removeFile|removeDirectory(?:Recursive|Link)?|removePathForcibly"
+            r"|finalizeForeignPtr|withFile|withBinaryFile|withSystemTemp(?:File|Directory))\b(?!')"
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"^[ \t]*module\s+[A-Z][" + ID_CONTINUE + r".]*\s*\([^)]*\)\s*where", re.M),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(subscribe|onEvent|addEventListener|watch)\b"),
+        # #12201: a CALL, with an argument after it: not an import list, a signature or a top-level definition.
+        "listeners": re.compile(
+            r"(?<![\w'])(?!^[a-z][\w']{0,60}[^\n=]{0,120}[ \t]=(?!=))"
+            r"(?:subscribe|pSubscribe|psubscribe|onEvent|addEventListener|installHandler|setUncaughtExceptionHandler"
+            r"|watchDir|watchTree|watchDirChan|watchTreeChan|consumeMsgs"
+            r"|on(?:Widget|Button|Entry|Window|Application|Switch|ToggleButton|MenuItem|Adjustment|TextBuffer|ComboBox)[A-Z]\w{0,40})"
+            r"(?![\w'])(?=[ \t]{1,8}(?!::|=|<-|->)[\w\"($\[\\])"
+            # Setting a signal back to `Ignore` / `Default` hooks nothing up (as assigning null to a handler).
+            r"(?![ \t]{1,8}\w{1,30}[ \t]{1,8}(?:Ignore|Default)\b)"
+            r"|(?<![\w'])on[ \t]{1,4}[a-z][\w']{0,40}[ \t]{1,4}(?:#[a-z]\w{0,40}|[a-z]\w{0,40}(?:Activated|Clicked|Changed|Event))\b",
+            re.M,
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs) Safety Theater.
         "test_skip": re.compile(r"\b(ignore|pending|skip|xit|xdescribe)\b"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Haskell Specifics) ---
@@ -1232,7 +1327,10 @@ DEFINITION: dict[str, Any] = {
         # like "text =~ pattern" (space on both sides means no boundary
         # exists at either edge). Split out unguarded.
         "regex_execution": re.compile(r"\b(Text\.Regex|makeRegex|matchRegex)\b|=~"),
-        "time_date_logic": re.compile(r"\b(getCurrentTime|diffUTCTime|addUTCTime|System\.Time|threadDelay)\b"),
+        "time_date_logic": re.compile(
+            # #12170: a sleep is thread_sleeps', not a clock value.
+            r"\b(getCurrentTime|diffUTCTime|addUTCTime|System\.Time)\b"
+        ),
         "ipc_rpc_bridges": re.compile(
             r"\b(System\.Process|createProcess|callProcess|callCommand|forkIO|Control\.Concurrent)\b"
             # #12131: the declaration that binds a foreign function (its calls read as ordinary application)

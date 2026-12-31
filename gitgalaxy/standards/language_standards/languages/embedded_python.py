@@ -19,7 +19,17 @@ from .._shared_patterns import (
     PY_CRYPTOGRAPHY,
     commented_keyword_statement,
 )
-from .python import _PY_CONCURRENCY, _PY_OPT_OUTS, _PY_RAW_SUPPRESSIONS, _PY_TEST_SKIPS
+from .python import (
+    _PY_BYTES_TEXT,
+    _PY_CONCURRENCY,
+    _PY_EXC_HANDLER,
+    _PY_NONFINITE,
+    _PY_OPT_OUTS,
+    _PY_PROCESS_TYPES,
+    _PY_RAW_SUPPRESSIONS,
+    _PY_RISK,
+    _PY_TEST_SKIPS,
+)
 
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
 # One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
@@ -169,6 +179,11 @@ DEFINITION: dict[str, Any] = {
         # #9625: `finally` is owned by `cleanup` (python twin); `try` counts once.
         "safety": re.compile(
             r"\b(try|assert|machine\.WDT|isinstance|issubclass|hasattr|alloc_emergency_exception_buf)\b|\bexcept\s+(?!(?:Base)?Exception\b)[A-Za-z_]\w*"
+            # #12186: the python twin's non-finite checks and asyncio loop handler.
+            + "|"
+            + _PY_NONFINITE
+            + "|"
+            + _PY_EXC_HANDLER
         ),
         # 7. safety_bypasses (Unsafe Constructs: swallowed errors, wildcard imports, blocking sleeps)
         # Bare excepts and blocking the event loop (detrimental in embedded async).
@@ -181,9 +196,12 @@ DEFINITION: dict[str, Any] = {
         # 8. danger (High-Risk Execution / System Calls)
         # Hardware resets and raw memory pokes. EXCLUDES TODO (debt) and print (print_hits).
         # #2878 contract C1a: the os-level exits join (python twin parity).
+        # #12189: python's vocabulary (`_PY_RISK`) plus the `machine` calls.
         "high_risk_execution": re.compile(
-            r"\b(machine\.reset|machine\.deepsleep|machine\.bootloader|machine\.disable_irq|eval|exec|sys\.exit|os\._exit|os\.abort)\b"
+            r"\b(machine\.reset|machine\.deepsleep|machine\.bootloader|machine\.disable_irq)\b|" + _PY_RISK
         ),
+        "_scope_filters": {"high_risk_execution": "outside_literals+typed_receiver"},
+        "_typed_receivers": {"high_risk_execution": {"r_proc": _PY_PROCESS_TYPES}},
         # 9. io (I/O & Network Boundaries)
         # Hardware Peripherals (I2C, SPI, UART, Pin) and Networking.
         "io": re.compile(
@@ -311,9 +329,10 @@ DEFINITION: dict[str, Any] = {
             r"\[[^\]]{0,500}\bfor\b[^\]]{0,500}\]|\{[^}]{0,500}\bfor\b[^}]{0,500}\}|\([^)]{0,500}\bfor\b[^)]{0,500}\)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
-        # Math, complex arrays, and ulab (MicroPython's NumPy).
+        # Math, complex arrays, and ulab (MicroPython's NumPy). #12195: `abs` is a utility, a site in no language (owner
+        # ruling 2026-12-28).
         "scientific": re.compile(
-            r"\b(math|cmath|ulab|numpy|ndarray|struct\.pack|struct\.unpack|bin|hex|oct|abs|sin|cos|tan)\b"
+            r"\b(math|cmath|ulab|numpy|ndarray|struct\.pack|struct\.unpack|bin|hex|oct|sin|cos|tan)\b"
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto).
         # High Cognitive Load: Dunder methods and Viper/Native emitters.
@@ -398,7 +417,11 @@ DEFINITION: dict[str, Any] = {
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(r"\b(print|input)\s*\("),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("),
+        "explicit_casts": re.compile(
+            r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _PY_BYTES_TEXT
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(raise|quit|exit|sys\.exit|abort)\b"),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)

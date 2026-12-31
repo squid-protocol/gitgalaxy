@@ -21,6 +21,7 @@ from .._shared_patterns import (
     ruby_blank_lambda_params,
     ruby_blank_loop_do,
 )
+from .._tree_and_bytes import CHARSET_NAME, SETID_CALL
 
 _NAME = r"[^\W\d][" + ID_CONTINUE + r"]*"
 _PATH = _NAME + r"(?:::" + _NAME + r")*"
@@ -43,9 +44,25 @@ _GENERIC_RECEIVER = re.compile(
 )
 
 
+_TYPED_VARIABLE = re.compile(
+    r"^([ \t]*[a-z_]["
+    + ID_CONTINUE
+    + r"]{0,80})(?:([ \t]+:[ \t]+[A-Z][^=\n]{0,120})(?==(?![=~>]))|(?=[ \t]+:[ \t]+[A-Z]))",
+    re.M,
+)
+
+
+def _blank_type(m) -> str:
+    """The declaration's name and blanks for its type when a value follows, blanks alone when none does."""
+    return m.group(1) + " " * len(m.group(2)) if m.group(2) else " " * len(m.group(0))
+
+
 def crystal_blank_generic_args(text: str) -> str:
     """Crystal's `_calls_out_rewrite` (#10123): same-length blanking of a generic receiver's `(...)` type arguments, the
     name moved to the end so it still touches the `.` or `::` after it."""
+    # #12170: `limit : Int32 = 3` declares a typed variable; its name is no paren-less call. With a value only the type is
+    # blanked, so `g : Greeter = Greeter.new` still reads as the binding `g = Greeter.new`.
+    text = _TYPED_VARIABLE.sub(_blank_type, text)
     text = _GENERIC_RECEIVER.sub(lambda m: " " * (len(m.group(0)) - len(m.group(1))) + m.group(1), text)
     # #10123: `while a && b do`, the header's own `do`; `-> a, b {`, a lambda's parameter
     return ruby_blank_lambda_params(ruby_blank_loop_do(text))
@@ -171,17 +188,34 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        "safety": re.compile(r"&\.|\b(?:rescue|ensure|try|is_a\?|responds_to\?|as\?)\b|\.as\?"),
+        "safety": re.compile(  # #12170: a `?` ends no word, so `is_a?` and `responds_to?` never matched before a `(`; `fetch(key, default)`
+            # and `fetch(key) { .. }` name the value to use when the key is absent, as ruby's.
+            r"&\.|\b(?:rescue|ensure|try)\b|\b(?:is_a|responds_to)\?|\.as\?"
+            r"|\.fetch[ \t]*\((?:[^()\n]|\([^()\n]*\)){1,120}(?:,|\)[ \t]*(?:\{|do\b))"
+        ),
         # safety_bypasses (Unsafe Constructs: nil assertions, unsafe_* escapes): a nilable asserted away, and the `unsafe_*` / `uninitialized` escapes.
         "safety_bypasses": re.compile(
             r"\bnot_nil!|\b(?:unsafe_as|unsafe_fetch|unsafe_chr|unsafe_shl|unsafe_shr|uninitialized)\b"
+            # #12170: a pointer read as another type (ruling 2026-12-28), and a swallowed error, as ruby's (#12190).
+            r"|\.as\([ \t]*(?:Pointer\(|[A-Z][\w:]{0,80}\*)|\brescue[ \t]+nil\b"
+            r"|(?<![^\n])[ \t]*+rescue\b[^\n]{0,120}\n(?:[ \t]*\n){0,4}(?:[ \t]*nil[ \t]*\n)?[ \t]*end\b"
         ),
         "high_risk_execution": re.compile(
             r"\b(?:abort|exit|system|Process\.(?:run|exec|fork|kill|new))\b|(?<!\$)`[^`\n]+`|%x[\[({]"
+            # #12170: the string mask drops a match that starts at the backtick, so this one starts before it.
+            r"|(?:[=(,]|\b(?:return|if|unless|puts))[ \t]*`[^`\n]+`"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?:(?<=FileUtils\.)|(?<![\w.:@]))(?<!def )(?:rm_rf|rm_r)\b(?=[ \t]*\(|[ \t]+[\w\"@\[])|" + SETID_CALL
         ),
         "io": re.compile(
-            r"\b(?:File|Dir|IO|FileUtils|Socket|TCPSocket|TCPServer|UDPSocket|UNIXSocket|HTTP::(?:Client|Server)"
-            r"|STDIN|STDOUT|STDERR|DB)\b"
+            # #12170: path arithmetic on a name, an in-memory buffer and an error class move no data, and a console write is
+            # debug_prints' (ruling 2026-12-27).
+            r"\b(?:File(?!\.(?:join|basename|dirname|extname|expand_path|match\?)|::\w{0,40}Error)|Dir|IO(?!::(?:Memory|\w{0,40}Error))"
+            r"|FileUtils|Socket|TCPSocket|TCPServer|UDPSocket|UNIXSocket|HTTP::(?:Client|Server)|STDIN|DB)\b"
+            # Reads and writes on an open file, a datagram sent, a query run.
+            r"|\.(?:read|write|read_fully|read_line|gets_to_end|write_bytes|read_bytes)[ \t]*\("
+            r"|\b\w{0,40}(?:sock|socket)\.(?:send|receive)\b|\b(?:db|conn|connection|tx|database)\.(?:query|query_all|query_one\??"
+            r"|query_each|exec|scalar)\b"
         ),
         # api: a column-0 `fun` (a C-callable export) and the web frameworks' route macros.
         "api": re.compile(r"^fun[ \t]+[a-z_]|^[ \t]*(?:get|post|put|patch|delete)[ \t]+[\"']", re.M),
@@ -230,9 +264,17 @@ DEFINITION: dict[str, Any] = {
             r"|\bexpect_raises\b"
             r"|\b(?:before|after)_(?:each|all)\b"
             r"|\brequire[ \t]+\"spec\""
+            # #12170: a stubbed request (test doubles, ruling 2026-12-28).
+            r"|\bWebMock\.stub\b"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
-        "concurrency": re.compile(r"\b(?:spawn|Fiber|Channel|Mutex|WaitGroup|Atomic|Future|Thread)\b"),
+        "concurrency": re.compile(  # #12170: starting, scheduling or awaiting work. A channel's construction, send and receive are no site (ruling
+            # 2026-12-26), `Mutex` and `Atomic` are sync_locks'; `select` is one, as is waiting with no limit (ruling 2026-12-11).
+            r"(?<!def )(?<!self\.)(?<!Process\.)\bspawn\b(?![ \t]*[=:,.)])|\b(?:Fiber|Thread)\.(?:new|yield)\b|\bFiber::ExecutionContext\b"
+            r"|\bfuture[ \t]*(?:\{|do\b)|\blazy[ \t]*(?:\{|do\b)|^[ \t]*(?:\w{1,40}[ \t]*=[ \t]*)?select[ \t]*$"
+            r"|(?:[tT]hread|[wW]orker)\w{0,20}\.join\b|(?:\bwg|[wW]ait_?[gG]roup)\w{0,20}\.wait\b|\bTasker\.(?:in|at|every|cron)\b",
+            re.M,
+        ),
         "ui_framework": re.compile(r"\b(?:Gtk|Gdk|Glimmer|Crystal::UI|ECR\.embed|embed_ecr)\b"),
         "closures": re.compile(r"\bdo\b|\{[ \t]*\|[^|\n]*\||->[ \t]*(?:\([^)\n]*\)[ \t]*)?\{|&\.[a-z_]"),
         "globals": re.compile(r"\b(?:ENV|ARGV|ARGF|PROGRAM_NAME|STDIN|STDOUT|STDERR)\b|\$[~?]"),
@@ -247,12 +289,18 @@ DEFINITION: dict[str, Any] = {
             r"\.(?:map|select|reject|reduce|inject|flat_map|each_with_object|partition|group_by|sum|compact_map)\b"
             r"(?:[ \t]*\{|\s*do|\()"
         ),
-        "scientific": re.compile(r"\b(?:Math|Complex|BigDecimal|BigInt|BigFloat|BigRational|Random)\b"),
+        # #12170: min and max are utilities (ruling 2026-12-28); num.cr is the array library.
+        "scientific": re.compile(
+            r"\bMath\b(?!\.(?:min|max)\b)|\b(?:Complex|BigDecimal|BigInt|BigFloat|BigRational|Random)\b"
+            r"|\bTensor(?:\(|\.)|\brequire[ \t]+\"(?:complex|big|num)\""
+        ),
         # reflection_metaprogramming (Metaprogramming: macros, reflection, goto): macro expansion
         # (`{% %}` / `{{ }}`), the hook macros and `@type` introspection.
         "reflection_metaprogramming": re.compile(
-            r"\{%|\{\{|\b(?:method_missing|macro_missing|inherited|included|extended|finished|forward_missing_to|typeof)\b"
+            r"\{%|\{\{|\b(?:method_missing|macro_missing|inherited|included|extended|finished|forward_missing_to)\b"
+            # #12170: `x.class` asks an object for its class at run time; `typeof` is a type the compiler reads.
             r"|@type\b|\.(?:instance_vars|annotation|methods)\b|responds_to\?"
+            r"|(?<![\w.:@])@?[a-z_]\w{0,60}(?:\.[a-z_]\w{0,60}){0,4}\.class\b"
         ),
         "import": re.compile(r"^[ \t]*require[ \t]+\"", re.M),
         # Group 1: a `require` path. Group 2: a mixed-in module. One leading anchor serves both.
@@ -270,7 +318,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Kemal|Amber::Controller|Lucky::Action|ATH::Controller|ART::Controller|Grip::Controllers"
             r"|HTTP::Server::Context)\b"
         ),
-        "events": re.compile(r"\b(?:subscribe|publish|broadcast|EventHandler|EventEmitter)\b|\bSignal::[A-Z]+\.trap\b"),
+        "events": re.compile(
+            r"\b(?:publish|broadcast|EventHandler|EventEmitter)\b"
+            # #12170: broker clients, an AMQP publish, an event dispatcher's dispatch.
+            r"|\b(?:AMQP|NATS|MQTT)::Client\.(?:new|start)\b|\bbasic_publish\b|[dD]ispatcher\.dispatch\b"
+        ),
         "dependency_injection": re.compile(r"\bADI::Register\b|@\[ADI::|\bAthena::DependencyInjection\b|\binject\b"),
         # macros: a `macro` definition and the stdlib's declaration macros (`getter`, `record`, `delegate`).
         "macros": re.compile(
@@ -290,20 +342,58 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": re.compile(r"\basm[ \t]*\("),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         "telemetry": re.compile(
-            r"\b(?:Log|logger|log)\.(?:trace|debug|info|notice|warn|error|fatal)\b|\bLog\.(?:for|setup|builder)\b"
+            r"\b(?:Log|logger|log)\.(?:trace|debug|info|notice|warn|error|fatal)\b"
+            # #12170: getting or configuring a logger records nothing (ruling 2026-12-27, #12194). OpenTelemetry's spans.
+            r"|\bLog\.for\([^()\n]{0,80}\)\.(?:trace|debug|info|notice|warn|error|fatal)\b"
+            r"|\.(?:in_span|start_span|add_event)\b|\bspan\.set_attribute\b"
         ),
-        "debug_prints": re.compile(r"\b(?:puts|print|printf|pp|p)\b|\bp!|\bpp!"),
+        "debug_prints": re.compile(
+            # #12170: ruby's form: `file.puts` writes a file, `p` is often a name, `STDERR.puts` is the console.
+            r"(?<![\w.:@$|&])(?<!def )(?:puts|print|printf|pp|p)(?!\w)"
+            r"(?=\(|[ \t]*$|[ \t]+(?![=.,;)\]}|&?+*/<>%-]|:[ \t]|(?:if|unless|and|or|then|do|end|rescue|while|until)\b)\S)"
+            r"|\bSTD(?:OUT|ERR)\.(?:puts|print|printf|write|<<)|\bSTD(?:OUT|ERR)[ \t]+<<|\bp!|\bpp!",
+            re.M,
+        ),
         "explicit_casts": re.compile(
             r"\.as\??\(|\.unsafe_as\(|\.to_(?:i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|[ifusc])\b[!?]?"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\bString\.new[ \t]*\([ \t]*(?![ \t)])|(?<=\")\.to_slice\b|(?<![\d.)])(?<=\w)\.bytes\b(?![ \t]*(?:\(|=))|\.encode[ \t]{0,8}\(?[ \t]{0,8}"
+            + CHARSET_NAME
         ),
-        "panics_and_aborts": re.compile(r"\b(?:raise|abort|exit)\b|\bunreachable!"),
-        "thread_sleeps": re.compile(r"\bsleep\b[ \t(]*[0-9.]+"),
-        "bitwise_ops": re.compile(r"\^|(?<![=!])~|>>|&<<|[ \t]&[ \t]"),
-        "sync_locks": re.compile(r"\b(?:Mutex|Atomic|WaitGroup|Semaphore)\b|\.(?:synchronize|lock|unlock)\b"),
+        "panics_and_aborts": re.compile(
+            r"\b(?:raise|abort|exit)\b|\bunreachable!"
+            # #12170: Spec's `fail`, which raises.
+            r"|(?<![\w.:])(?<!def )fail(?=\(|[ \t]+\")"
+        ),
+        "thread_sleeps": re.compile(
+            # #12170: any argument, not only a digit; a timeout arm of a `select`; the Tasker shard's timers.
+            r"(?<![\w.@$:])(?<!def[ \t])sleep(?:\(|[ \t]+(?![=:]|do\b)[\w(@$:.\[-])|\bwhen[ \t]+timeout\b"
+            r"|\bLibC\.(?:nano|u)?sleep\b|\bTasker\.(?:in|at|every|cron)\b"
+        ),
+        "bitwise_ops": re.compile(
+            r"\^|(?<![=!])~|>>|&<<|[ \t]&[ \t]"
+            # #12170: `|` between values, not a type union (`String | Nil`) or a block's parameters; `<<` with an integer
+            # literal beside it, not an append; the compound assignments (ruling 2026-12-28).
+            r"|(?<=[\w)\]])[ \t]+\|[ \t]+(?=[a-z_@(0-9])|(?<![\w.])\d\w*[ \t]*<<(?![<=~-])|(?<=[\w)\]])[ \t]+<<[ \t]+\d"
+            r"|(?<=[ \t])(?:&|\||<<)=(?=[ \t])"
+        ),
+        "sync_locks": re.compile(
+            # #12170: the lock calls; a lock's type or its construction is no site (rulings 2026-12-26).
+            r"\.(?:synchronize|lock|unlock|try_lock|compare_and_set|lock_shared|unlock_shared)\b|\bAtomic(?:\.fence\b|::Ops\b)"
+            r"|(?:[aA]tomic|[sS]em(?:aphore)?)\w{0,30}\.(?:add|sub|and|or|xor|swap|set|get|lazy_set|lazy_get|acquire|release)\b"
+        ),
         "immutability_locks": None,  # #11125: crystal has no `freeze`, `const` or `final`; `record` declares a type (C2, as java's `record`), and a capitalised constant is a name (C3). Stated absence.
-        "cleanup": re.compile(r"\bdef[ \t]+finalize\b|\bat_exit\b|\.(?:close|shutdown|dispose|cleanup)\b"),
+        "cleanup": re.compile(
+            r"\bat_exit\b|\.(?:close|shutdown|dispose|cleanup)\b(?![ \t]*=[^=])"
+            # #12170: declaring `finalize` releases nothing (contract C1). An `ensure` region, a block that closes what it opened,
+            # files and directories removed, memory freed: ruby's forms.
+            r"|^[ \t]*ensure[ \t]*(?:;|$)|\.(?:close_read|close_write|unlink)\b"
+            r"|\bFile\.delete\??|\bFileUtils\.rm\w*|\bDir\.delete\b|\b(?:LibC|GC)\.free\b"
+            r"|\b[A-Z][\w:]{0,60}\.open\b[^\n{|]{0,200}?(?:\bdo|\{)[ \t]*\|",
+            re.M,
+        ),
         "encapsulation": re.compile(r"\b(?:private|protected)\b"),
-        "listeners": re.compile(r"\.(?:subscribe|on)\(|\bSignal::[A-Z]+\.trap\b"),
+        "listeners": re.compile(r"\.(?:subscribe|on)\(|\bSignal::[A-Z]+\.trap\b|\bat_exit\b"),
         "test_skip": re.compile(r"\bpending(?:!|[ \t(]+[\"'])"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Crystal specifics) ---
         "auth_middleware": re.compile(
@@ -316,7 +406,7 @@ DEFINITION: dict[str, Any] = {
         ),
         "regex_execution": re.compile(r"\bRegex\b|\.(?:match|match!|scan|gsub|sub|matches\?)\b|=~|!~"),
         "time_date_logic": re.compile(
-            r"\b(?:Time\.(?:utc|local|now|monotonic|measure|instant)|Time::(?:Span|Format|Location)|sleep)\b"
+            r"\b(?:Time\.(?:utc|local|now|monotonic|measure|instant)|Time::(?:Span|Format|Location))\b"
             r"|\.(?:milliseconds|seconds|minutes|hours|days)\b"
         ),
         # ipc_rpc_bridges: child processes, sockets and the C FFI (`@[Link]`).

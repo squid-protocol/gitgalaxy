@@ -55,8 +55,13 @@ _TCL_SIMPLE_CASES = [
     ("planned_debt", "# TODO: refactor this", "# done"),
     ("fragile_debt", "# HACK: workaround", "# clean"),
     ("spec_exposure", "# [SPEC-123] compliance tag", "# just a note"),
-    ("events", "bind .b <Button-1> callback", "set x 5"),
-    ("telemetry", "logger::init myapp", "puts hello"),
+    (
+        "events",
+        "event generate .b <<Save>>",
+        "bind .b <Button-1> callback",
+    ),  # ruling 2026-12-29 (#12170): a hookup is listeners'
+    # Setup records nothing (ruling 2026-12-27, #12194), so `logger::init` left (#12170).
+    ("telemetry", "log::log info started", "logger::init myapp"),
     ("debug_prints", "puts hello", "logger::init myapp"),
     ("explicit_casts", "expr int($x)", "set x 5"),
     ("panics_and_aborts", 'error "bad state"', "return"),
@@ -66,7 +71,7 @@ _TCL_SIMPLE_CASES = [
     ("immutability_locks", "trace add variable x write lockCb", "set x 5"),
     ("cleanup", "close $f", "set x 5"),
     # encapsulation is None since #2766 -- namespace eval is structure, not a per-name marker.
-    ("listeners", "fileevent $sock readable cb", "set x 5"),
+    ("listeners", "bind .btn <Button-1> {save_all}", "fileevent $sock readable cb"),
     ("test_skip", "-constraints unix", "set x 5"),
     # --- ADVERSARIAL & DEEP CASES ---
     # branch
@@ -209,7 +214,8 @@ def test_tcl_namespace_double_colon_self_delimiting_confirmed_no_bug():
     assert io.search("vfs::mount $path")
     assert test_.search("tcltest::configure -verbose 1")
     assert ui_framework.search("ttk::button .b -text Hi")
-    assert telemetry.search("logger::init myapp")
+    assert telemetry.search("logger::warn text")
+    assert not telemetry.search("logger::init myapp")  # setup is no site (ruling 2026-12-27, #12194; #12170)
 
 
 def test_tcl_bitwise_ops_and_closures_do_not_collide():

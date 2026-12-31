@@ -28,10 +28,34 @@ from .._shared_patterns import (
     SIZED_ARG,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS, CHARSET, SETID_CALL
 
 # #8863: a comprehension's `for` is followed by a target list and `in` (`for x in`, `for a, b in`); the
 # word `for` in a log string or comment between brackets is not one.
 _COMP_FOR = r"for[ \t]+[\w.,()*\[\] \t]{1,60}?[ \t]+in\b"
+
+# #12170 exfiltration_camouflage: the name the call hides behind. A whole word between non-letters (`/audit`, `client-logs`,
+# `TELEMETRY_URL`), or the first part of a camelCase name (`metricsUrl`). Not a log call or a console member in a callback.
+_EXFIL_NAME = (
+    r"(?<![A-Za-z0-9])(?:(?:checkmarx|telemetry|metrics|audit)(?![A-Za-z0-9])"
+    r"|(?<!console\.)(?<!Math\.)(?<!math\.)logs?(?![A-Za-z0-9])(?!\s*\()"
+    r"|(?-i:(?:telemetry|metrics|audit)(?=[A-Z])))"
+)
+# The call's own arguments, two brackets deep, up to the name: at the top or inside one open bracket (`dumps({"metrics": m})`).
+_EXFIL_ARGS = r"\s*\((?:[^()]|\((?:[^()]|\([^()]{0,300}\)){0,300}\)){0,600}(?:\((?:[^()]|\([^()]{0,300}\)){0,300})?"
+
+# #12170 ui_framework: tkinter's widget classes, and the Qt widget and layout classes of PyQt / PySide.
+_TK_WIDGETS = (
+    r"(?:Label)?Frame|Label|Button|Entry|Text|Canvas|Checkbutton|Radiobutton|Scale|Scrollbar|Listbox|Menu|Menubutton"
+    r"|Message|PanedWindow|Panedwindow|Labelframe|Spinbox|Combobox|Notebook|Progressbar|Treeview|Separator|Style"
+)
+_QT_WIDGETS = (
+    r"Q(?:Application|MainWindow|Widget|Dialog|DialogButtonBox|MessageBox|FileDialog|InputDialog|PushButton|ToolButton"
+    r"|RadioButton|CheckBox|ComboBox|Label|LineEdit|TextEdit|PlainTextEdit|SpinBox|DoubleSpinBox|Slider|ProgressBar"
+    r"|TabWidget|TableWidget|TableView|TreeWidget|TreeView|ListWidget|ListView|GroupBox|Frame|ScrollArea|Splitter"
+    r"|StackedWidget|StackedLayout|VBoxLayout|HBoxLayout|GridLayout|FormLayout|Menu|MenuBar|ToolBar|StatusBar"
+    r"|DockWidget|SystemTrayIcon|GraphicsView|GraphicsScene|SplashScreen)"
+)
 
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
 # One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
@@ -121,6 +145,56 @@ _PY_TEST_SKIPS = (
     r"|\bpytest\.(?:skip|importorskip)[ \t]*\(|\.skipTest[ \t]*\(|\braise[ \t]+(?:unittest\.)?SkipTest\b"
 )
 
+
+# Owner ruling 2026-12-29 (#12170): text to bytes and back. `encode` / `decode` need the charset or no argument (`jwt.encode(claims, key)`,
+# `tokenizer.encode(text)` and `s.encode("hex")` are other codecs). Shared with embedded Python.
+_PY_BYTES_TEXT = (
+    r"\.(?:en|de)code[ \t]*\(\s*(?:\)|[rubRUB]{0,2}"
+    + CHARSET
+    + r"|(?:encoding|errors)[ \t]*=)|\bcodecs\.(?:en|de)code[ \t]*\([^()\n]{1,80},[ \t]*"
+    + CHARSET
+    + r"|\bos\.fs(?:en|de)code[ \t]*\(|\bbytearray[ \t]*\([^()\n]{1,80},[ \t]*(?:encoding[ \t]*=[ \t]*)?"
+    + CHARSET
+)
+
+
+# #12186: the `safety` forms python and its embedded twin share. Non-finite checks, `math.` / `cmath.` qualified or
+# import-bound (never `np.isnan`, never a `def`), and asyncio's installed loop failure handler.
+_PY_NONFINITE = r"(?:\bc?math\s*\.\s*|(?<![.\w])(?<!def ))(?:isfinite|isnan|isinf)\s*\("
+_PY_EXC_HANDLER = r"\.\s*set_exception_handler\s*\("
+
+# The `high_risk_execution` arms, shared with embedded_python (#12189).
+# A receiver named for a process: `proc`, `child2`, `process_handle`, `proc_obj`.
+_PY_PROC_NAME = r"(?:[pP]roc(?:ess)?|[cC]hild)\d{0,3}(?:_?(?:[hH]andle|[oO]bj))?"
+_PY_RISK = (
+    r"\b(eval|exec|shell=True)\b"
+    # #12189: the call, not the name: `runner = subprocess.run` hands nothing over (C2)
+    r"|\b(?:subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|sys\.exit|os\._exit|os\.abort)[ \t]*\("
+    r"|(?<![.\w])(?<!def )breakpoint[ \t]*\(|\bi?pdb\.set_trace[ \t]*\(|\bsignal\.(?:raise_signal|pthread_kill)[ \t]*\("
+    r"|" + _PY_PROC_NAME + r"\.(?:kill|terminate|send_signal)[ \t]*\("
+    r"|\bimportlib\.reload[ \t]*\(|\.loader\.exec_module[ \t]*\("
+    # privilege change and a world-writable mode
+    r"|\bos\.(?:set(?:e|re|res)?[ug]id|setgroups|initgroups|chroot)[ \t]*\(|\bos\.umask[ \t]*\([ \t]*0[ \t]*\)"
+    r"|\bchmod[ \t]*\([^()\n]{0,120}?(?:\b0o[0-7]{0,3}[2367]\b|\bS_IWOTH\b|\bS_IRWXO\b)"
+    # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
+    r"|(?<![.\w])(?<!def )exit(?=[ \t]*\()"
+    r"|(?<![.\w])(?<!def )(?:Popen|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("
+    r"|\bos\.(?:kill|killpg|popen|startfile|posix_spawnp?|fork|forkpty)[ \t]*\(|\brunpy\.run_(?:path|module)[ \t]*\(|\bpty\.spawn[ \t]*\(|\bmmap\.mmap[ \t]*\([^;{}]{0,200}?PROT_EXEC"
+    r"|\bcreate_subprocess_(?:exec|shell)[ \t]*\(|\.(?:flushall|flushdb|drop_database)[ \t]*\("
+    # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+    r"|(?<!\w)(?<!def )rmtree[ \t]*\(|(?<!def )\bremove_tree[ \t]*\("
+    r"|\.(?:rm|delete|rmdir|remove)[ \t]*\(" + ARGS + r"\brecursive[ \t]*=[ \t]*True\b"
+    r"|"
+    + SETID_CALL
+    # #12189: a kill on any other receiver, counted when the file binds that name to a process (`_typed_receivers`).
+    # The lookahead leaves the name arm above its own spellings.
+    + r"|(?:(?<![\w.])|(?<=\bself\.))(?![A-Za-z_]\w{0,40}?"
+    + _PY_PROC_NAME
+    + r"\.)"
+    r"(?P<r_proc>[A-Za-z_]\w{0,40})\.(?:kill|terminate|send_signal)[ \t]*\("
+)
+# What a `kill` / `terminate` receiver must be bound to (detector `typed_receiver`).
+_PY_PROCESS_TYPES = ("Popen", "Process", "create_subprocess_exec", "create_subprocess_shell")
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -371,6 +445,14 @@ DEFINITION: dict[str, Any] = {
         # `signal.signal(SIGTERM, h)` is not one (owner ruling 2026-11-29).
         "safety": re.compile(
             r"\b(try|assert|isinstance|issubclass|hasattr|BaseModel)\b"
+            # #12186: non-finite checks, installed failure hooks, the recursion guard and Pydantic's validating calls.
+            r"|"
+            + _PY_NONFINITE
+            + "|"
+            + _PY_EXC_HANDLER
+            + r"|\b(?:sys|threading)\s*\.\s*(?:excepthook|unraisablehook)\s*=(?!=)"
+            r"|(?<!def )\bsetrecursionlimit\s*\("
+            r"|\.\s*model_validate(?:_json|_strings)?\s*\("
             r"|\bfaulthandler\s*\.\s*(?:enable|dump_traceback_later)\s*\("
             r"|\bsignal\s*\.\s*(?:alarm\s*\(\s*[1-9A-Za-z_]|setitimer\s*\(\s*(?:signal\s*\.\s*)?ITIMER_REAL\b)"
             r"|\bexcept\*?\s+(?!(?:Base)?Exception\b)[" + ID_START + r"][" + ID_CONTINUE + r"]*"
@@ -396,23 +478,7 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C1a: sys.exit/os._exit/os.abort end the process (embedded_python twin
         # parity); os.exec*/os.spawn* replace or spawn one (C1b).
         # #8865: subprocess.check_call/check_output/getoutput/getstatusoutput spawn a process like call/run.
-        "high_risk_execution": re.compile(
-            r"\b(eval|exec|shell=True)\b"
-            # #12189: the call, not the name: `runner = subprocess.run` hands nothing over (C2)
-            r"|\b(?:subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|sys\.exit|os\._exit|os\.abort)[ \t]*\("
-            r"|(?<![.\w])(?<!def )breakpoint[ \t]*\(|\bi?pdb\.set_trace[ \t]*\(|\bsignal\.(?:raise_signal|pthread_kill)[ \t]*\("
-            r"|(?:[pP]roc(?:ess)?|[cC]hild)\d{0,3}\.(?:kill|terminate|send_signal)[ \t]*\("
-            r"|\bimportlib\.reload[ \t]*\(|\.loader\.exec_module[ \t]*\("
-            # privilege change, a world-writable mode, and the root directory as a store
-            r"|\bos\.(?:set(?:e|re|res)?[ug]id|setgroups|initgroups|chroot)[ \t]*\(|\bos\.umask[ \t]*\([ \t]*0[ \t]*\)"
-            r"|\bchmod[ \t]*\([^()\n]{0,120}?(?:\b0o[0-7]{0,3}[2367]\b|\bS_IWOTH\b|\bS_IRWXO\b)"
-            r"|\bshutil\.rmtree[ \t]*\([ \t]*(?:\"/\"|'/')"
-            # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
-            r"|(?<![.\w])(?<!def )exit(?=[ \t]*\()"
-            r"|(?<![.\w])(?<!def )(?:Popen|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("
-            r"|\bos\.(?:kill|killpg|popen|startfile|posix_spawnp?|fork|forkpty)[ \t]*\(|\brunpy\.run_(?:path|module)[ \t]*\(|\bpty\.spawn[ \t]*\(|\bmmap\.mmap[ \t]*\([^;{}]{0,200}?PROT_EXEC"
-            r"|\bcreate_subprocess_(?:exec|shell)[ \t]*\(|\.(?:flushall|flushdb|drop_database)[ \t]*\("
-        ),
+        "high_risk_execution": re.compile(_PY_RISK),
         # 9. io (I/O & Network Boundaries)
         # #8860: I/O is a boundary crossing. The `os.`/`sys.` alternatives name the I/O members
         # only (path string work like `os.path.join` and `sys.exit` are not I/O; `os.environ`,
@@ -521,13 +587,49 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:unittest|pytest|TestCase|fixture|patch)(?!\w)(?:\.\w{1,60}){0,6}"
             r"|def[ \t]+test_|\bMock\b"
             r"|\b(?:self|cls)\.assert[A-Z]\w*[ \t]*\("
+            # #12198: the rest of unittest's case and fixture forms (`self.subTest(`, `self.addCleanup(` -- owner ruling
+            # 2026-12-28 --, `def setUp`, `IsolatedAsyncioTestCase`), its `self.fail(`, the doctest framework named, and the
+            # test doubles (`MagicMock`, `create_autospec`, `monkeypatch.setattr`, a mock's `.assert_called_once_with(`).
+            r"|\b(?:self|cls)\.(?:subTest|addCleanup|addClassCleanup|enterContext|enterClassContext|fail)[ \t]*\("
+            r"|\bdef[ \t]+(?:(?:setUp|tearDown)(?:Class|Module)?|async(?:SetUp|TearDown))[ \t]*\("
+            r"|\bIsolatedAsyncioTestCase\b|\bdoctest(?!\w)(?:\.\w{1,60}){0,6}"
+            r"|\b(?:Magic|Async|NonCallable(?:Magic)?|Property)Mock\b|\bcreate_autospec\b|\bmonkeypatch\.\w{1,40}"
+            r"|(?<!\bself)(?<!\bcls)\.assert_(?:called(?:_once)?(?:_with)?|any_call|has_calls|not_called|awaited\w{0,20})[ \t]*\("
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(_PY_CONCURRENCY),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
-            r"\b(streamlit|django\.shortcuts|flask\.render_template|gradio|dash|fasthtml|jinja2|render)\b"
+            r"\b(?:streamlit|django\.shortcuts|flask\.render_template|gradio|dash|fasthtml|jinja2)\b"
+            # #12170: `template.render(..)` on another object fills in text (an e-mail, a query): only Django's
+            # `render(request, ..)`, a component's own `self.render()` and its definition count.
+            r"|(?<![\w.])render\b|\bself\.render\b"
+            # #12170: tkinter -- a widget built or subclassed, geometry managers, options, drawing, dialogs.
+            r"|\b(?:tk|ttk|tkinter|Tkinter)\.(?:Tk|Toplevel|" + _TK_WIDGETS + r")[ \t]*\("
+            r"|^[ \t]{0,40}class[ \t]+\w{1,80}\((?:[\w.]{1,60},[ \t]{0,4}){0,4}(?:(?:tk|ttk|tkinter|Tkinter)\.(?:Tk|Toplevel|"
+            + _TK_WIDGETS
+            + r")|(?:QtWidgets\.)?"
+            + _QT_WIDGETS
+            + r")\b"
+            r"|\.(?:pack|grid|place)[ \t]*\(\s{0,40}(?:side|fill|expand|anchor|padx|pady|ipadx|ipady|row|column|sticky"
+            r"|rowspan|columnspan|relx|rely|relwidth|relheight|in_)[ \t]*="
+            r"|\.config(?:ure)?[ \t]*\(\s{0,40}(?:text|textvariable|bg|fg|background|foreground|font|image|command|cursor"
+            r"|relief|menu|yscrollcommand|xscrollcommand|scrollregion)[ \t]*="
+            r"|\.create_(?:line|rectangle|oval|polygon|text|arc|image|window)[ \t]*\("
+            r"|\b(?:messagebox\.(?:show|ask)|filedialog\.ask|simpledialog\.ask)\w{1,30}[ \t]*\("
+            r"|\.(?:mainloop|columnconfigure|rowconfigure)[ \t]*\("
+            # #12170: PyQt / PySide widgets, layouts and their property setters.
+            r"|\b" + _QT_WIDGETS + r"(?:\.(?:information|warning|critical|question|about|get\w{1,30}))?[ \t]*\("
+            r"|\.(?:addWidget|addLayout|setLayout|setCentralWidget|setWindowTitle|setStyleSheet|setText|setPlaceholderText"
+            r"|setPixmap)[ \t]*\("
+            # #12170: Streamlit's elements (`st.text` is also Hypothesis's strategy, so it is left out).
+            r"|\bst\.(?:sidebar\.)?(?:title|header|subheader|write|markdown|caption|slider|select_slider|button|download_button"
+            r"|selectbox|multiselect|checkbox|toggle|radio|columns|container|expander|form|form_submit_button|tabs|metric"
+            r"|dataframe|data_editor|table|image|pyplot|plotly_chart|altair_chart|line_chart|bar_chart|area_chart|text_input"
+            r"|text_area|number_input|date_input|time_input|file_uploader|chat_input|chat_message|progress|spinner|empty"
+            r"|set_page_config)[ \t]*\(",
+            re.MULTILINE,
         ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(r"\blambda\b"),
@@ -568,7 +670,16 @@ DEFINITION: dict[str, Any] = {
         # comprehension pattern.
         "comprehensions": re.compile(
             r"\[[^\]]{0,500}\b" + _COMP_FOR + r"[^\]]{0,500}\]|\{[^}]{0,500}\b" + _COMP_FOR + r"[^}]{0,500}\}"
-            r"|\([^)]{0,500}\b" + _COMP_FOR + r"[^)]{0,500}\)"
+            # #12170: not when the bracket opens on a whole quoted sentence, `debug("[x for x in rows]")`
+            r"|\((?![ \t]*(?:\"[^\"\n]{0,300}\bfor\b[^\"\n]{0,300}\"|'[^'\n]{0,300}\bfor\b[^'\n]{0,300}')[ \t]*[,)])"
+            r"[^)]{0,500}\b" + _COMP_FOR + r"[^)]{0,500}\)"
+            # #12170: an element that is itself a call or an index: `join(str(v) for v in row)`, `[d[k] for k in ks]`
+            r"|\((?:[^()\[\]{}\"']|\([^()\"']{0,200}\)){1,300}?\b"
+            + _COMP_FOR
+            + r"|\[(?:[^\[\](){}\"']|\[[^\[\]]{0,200}\]){1,300}?\b"
+            + _COMP_FOR
+            # #12170: a collection aggregate (ruling 2026-12-28); one over a generator is that generator's site
+            + r"|(?<![\w.])(?<!def )sum[ \t]*\((?![^\n]{0,300}\bfor\b)(?=[ \t]*[^\s)])"
             # #8863: the functional builtins, as BARE names (`map(f, xs)`) or the two qualified forms people write
             # (`functools.reduce(`, `itertools.starmap(`). Not a method of something else: `qs.filter(` /
             # `df.map(` are ORM / library calls (test_python_comprehensions_was_fixed_from_a_javascript_copy_paste).
@@ -642,8 +753,13 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: the call, not its import or a `-> HttpResponse` annotation (count contract, corollary 1); Django's render shortcuts, Flask's
+        # string template and a Jinja2 template rendered where it is loaded.
         "ssr_boundaries": re.compile(
-            r"\b(render_template|HttpResponse|JSONResponse|TemplateResponse|WSGIApplication|ASGIApplication)\b"
+            r"(?<!class )(?<!def )\b(?:render_template(?:_string)?|HttpResponse|JSONResponse|TemplateResponse|WSGIApplication|ASGIApplication"
+            r"|render_to_string|render_to_response)[ \t]*\("
+            r"|(?<!def )(?<![.\w])render[ \t]*\([ \t]*(?:self\.)?request\b"
+            r"|\.(?:get|select)_template[ \t]*\([^()\n]{0,120}\)\.render(?:_async)?[ \t]*\("
         ),
         # 32. events (Event Emitters / Pub-Sub)
         "events": re.compile(
@@ -693,6 +809,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bc_(?:void|char|wchar)_p\b|\bctypes\.(?:POINTER|pointer|memmove|memset)\b"
             r"|\.from_address[ \t]*\(|\.ctypes\.data(?:_as)?\b"
             r"|\b\w{0,30}ffi\.(?:from_buffer|memmove|string|unpack|buffer)\b"
+            # #12170: a ctypes pointer followed
+            r"|(?:\b|_)(?:ptr|pointer|p)\.contents\b|\.contents\.contents\b"
         ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170 (ruling 2026-12-27): a buffer or capacity-sized request is a site even under a garbage collector: bytearray(n), mmap,
@@ -722,7 +840,11 @@ DEFINITION: dict[str, Any] = {
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(_DEBUG_PRINTS),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("),
+        "explicit_casts": re.compile(
+            r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _PY_BYTES_TEXT
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(
             r"\b(?:raise|sys\.exit|os\._exit)\b|(?<!def )\b(?:quit|exit|abort)(?=\s*\()"
@@ -740,6 +862,8 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:wait|join)[ \t]*\([ \t]*\d"
             r"|\bthreading\.Timer\b|(?<!class )(?<!\.)\bTimer[ \t]*\("
             r"|\.call_(?:later|at)[ \t]*\("
+            # #12170: `sched.scheduler`'s deferral, told from other `enter(` calls by its (delay, priority, action) arguments.
+            r"|\.enterabs[ \t]*\(|\.enter[ \t]*\([^,()\n]{1,60},[ \t]*\d{1,3}[ \t]*,"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8861: the contract's and / or operators too (`a & b`, `a | b`, `m &= x`); a `| None` /
@@ -862,9 +986,13 @@ DEFINITION: dict[str, Any] = {
         # #9585: `bitwise_ops` matches once per accepted line; `python_bitwise_per_operator` then adds that line's further
         # operators. Only the line-start match can see that a line is a type annotation, so the regex cannot do both.
         "_scope_filters": {
+            # #12198 (owner ruling 2026-12-28): `self.assertX(` of a `def assertX(` in the same file is the file's own helper
+            "test": "outside_literals+own_test_helper",
             "vectorized_math": "outside_literals",
             "bitwise_ops": "outside_literals+python_bitwise_per_operator",
+            "high_risk_execution": "outside_literals+typed_receiver",
         },
+        "_typed_receivers": {"high_risk_execution": {"r_proc": _PY_PROCESS_TYPES}},
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Python Specifics) ---
         # auth_middleware (#3004): django/flask's gate decorators, the permission
         # query on a user object, and the credential-verification and session
@@ -877,6 +1005,12 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:check_password|check_password_hash|verify_password|login_user|logout_user|pam_authenticate)\("
             r"|\bbcrypt\.checkpw\("
             r"|(?<!def )\bauthenticate\("
+            # #12170: Django's login / logout and permission queries, PyJWT's decode (it verifies the signature), a passlib context, an auth
+            # middleware registration, a casbin policy query, the os privilege calls, and a GRANT / REVOKE statement run from code.
+            r"|\b(?:auth|django_auth|auth_views)\.log(?:in|out)\(|(?<!def )(?<![.\w])log(?:in|out)\([ \t]*(?:self\.)?request\b"
+            r"|\.has_(?:perms|module_perms)\(|\bjwt\.decode\(|\bpwd_context\.verify\(|\.add_middleware\([ \t]*\w{0,40}Auth"
+            r"|\b\w{0,30}[eE]nforcer\.enforce\(|\bos\.(?:sete?[ug]id|setgroups|geteuid)\(|\bos\.access\([^;\n]{0,120}?\bos\.[RWX]_OK\b"
+            r"|\b(?:execute|executemany|text)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # serialization_parsing (#8882): the contract is every structured-interchange codec
         # (JSON, YAML, XML, CSV, protobuf, marshal/pickle), encode AND decode, not only the
@@ -906,12 +1040,16 @@ DEFINITION: dict[str, Any] = {
             # typespattern4implicit); the short ones (re, rx, rgx, pat) need a `_` or camelCase
             # boundary, so `store.match(x)` / `self.index.search(k)` do not count.
             r"|(?i:\b(?:[a-z0-9_]{0,60}?(?:patt|regexp?)[a-z0-9_]{0,60}"
-            r"|_*(?:[a-z0-9]+_+)*(?:re|rx|rgx|pat)s?(?:_[a-z0-9_]+)?))"
+            r"|_{0,4}(?:[a-z0-9]{1,60}_{1,4}){0,12}(?:re|rx|rgx|pat)s?(?:_[a-z0-9_]{1,80})?))"
             r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
             r"|\b[A-Za-z0-9]*[a-z0-9](?:Re|Rx|Pat)s?"
             r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
             r"|(?<=\bre\.compile)\((?:[^()]|\([^()]*\))*\)"
             r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            # #12170: pandas' `.str` methods that take a regular expression; `replace` only when `regex=True` says so.
+            r"|\.str\.(?:extract|extractall|match|fullmatch|findall)[ \t]*\("
+            r"|\.str\.contains[ \t]*\((?![^\n]{0,200}\bregex[ \t]*=[ \t]*False)"
+            r"|\.str\.replace[ \t]*\((?=[^\n]{0,200}\bregex[ \t]*=[ \t]*True)"
         ),
         # time_date_logic (#8859): clock reads (qualified, and bare after `from time import`),
         # datetime constructors, and format/parse calls. A bare `now(` is NOT matched (noisy);
@@ -936,7 +1074,21 @@ DEFINITION: dict[str, Any] = {
             r"|(?<!def )(?<!class )\b(?:datetime\.datetime|timedelta)(?:[ \t]*(?=\()|\.(?!__)\w+)"
             r"|(?<![\w.])calendar\.(?!__)\w+(?=[ \t]*[(\[])"
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"),
+        # #12170: the socket sends, the XML-RPC server class, gRPC channels and servers, a ctypes / cffi library load, and os.fork / pipe / mkfifo.
+        "ipc_rpc_bridges": re.compile(
+            r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"
+            r"|\.send(?:all|to|msg)[ \t]*\(|\b(?:sock|socket|conn|connection)\.send[ \t]*\("
+            r"|(?<!class )\b(?:Simple|DocCGI|Doc|CGI)XMLRPC(?:Server|RequestHandler)[ \t]*\(|(?<!class )\bServerProxy[ \t]*\("
+            r"|\bgrpc\.(?:aio\.)?(?:insecure_channel|secure_channel|server)[ \t]*\("
+            r"|\bctypes\.(?:C|Win|Ole|Py)DLL[ \t]*\(|\b(?:cdll|windll|oledll)\.LoadLibrary[ \t]*\(|\bffi\.dlopen[ \t]*\("
+            r"|\bsocket\.create_(?:connection|server)[ \t]*\("  # ruling 2026-12-29: a TCP socket opened
+            r"|\bos\.(?:fork|pipe2?|mkfifo|system|popen|spawn[lv]p?e?)[ \t]*\("
+            # A raw socket, a bare CDLL, a cffi declaration, asyncio streams and subprocesses, ZeroMQ, gRPC stubs, rpyc, websockets and shared memory.
+            r"|\bsocket\.socket[ \t]*\(|(?<![\w.])(?<!class )(?<!def )CDLL[ \t]*\(|\bffi\.cdef[ \t]*\("
+            r"|\basyncio\.(?:open_(?:unix_)?connection|start_(?:unix_)?server|create_subprocess_(?:exec|shell))[ \t]*\("
+            r"|\.socket\([ \t]*zmq\.|\b\w{1,60}_pb2_grpc\.\w{1,60}Stub[ \t]*\(|\brpyc\.(?:classic\.|ssl_)?connect[ \t]*\("
+            r"|\bwebsockets\.(?:connect|serve)[ \t]*\(|\.ws_connect[ \t]*\(|\bshared_memory\.SharedMemory[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg
         # exists but crucible incidence is 0; host config is otherwise file I/O
         # or subprocess (their owners').
@@ -945,9 +1097,22 @@ DEFINITION: dict[str, Any] = {
         "memory_scraping": re.compile(
             r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|\w+|f?['\"]\{[^}]*\}['\"])\s*\+\s*['\"]/mem\b"
             r"|/proc/(?:\w+|\{[^}]*\}|%[sd])/mem\b"
+            # #12170: the same path put together by `os.path.join` or pathlib; a process's own image (`self`) is not another's
+            r"|\bjoin[ \t]*\(\s{0,40}['\"]/proc/?['\"]\s{0,40},(?!\s{0,40}['\"]self['\"])\s{0,40}(?:[^(),\n]|\([^()\n]{0,60}\)){1,80},"
+            r"\s{0,40}['\"]mem['\"]"
+            r"|\bjoin[ \t]*\(\s{0,40}[fF]['\"]/proc/\{[^}\n]{1,60}\}/?['\"]\s{0,40},\s{0,40}['\"]mem['\"]"
+            r"|\b(?:Pure)?(?:Posix)?Path[ \t]*\([ \t]*['\"]/proc/?['\"][ \t]*(?:\)[ \t]*/|,|\)\.joinpath\()(?![ \t]*['\"]self['\"])"
+            r"[ \t]*(?:[^(),/\n]|\([^()\n]{0,60}\)){1,80}[/,][ \t]*['\"]mem['\"]"
+            r"|\bPath[ \t]*\([ \t]*[fF]['\"]/proc/\{[^}\n]{1,60}\}/?['\"][ \t]*\)[ \t]*/[ \t]*['\"]mem['\"]"
         ),
         "exfiltration_camouflage": re.compile(
-            r"\b(requests\.post|urllib\.request\.(?:urlopen|Request)|httpx\.post)\s*\((?:[^()]|\([^()]*\))*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
+            r"(?:\b(?:requests\.(?:post|put|patch)|urllib\.request\.(?:urlopen|Request)|httpx\.(?:post|put|patch))"
+            # #12170: a bare `urlopen`, a session's post, an opener's `open`; http.client's `request("POST", ..)` below
+            r"|(?<![\w.])urlopen|\b(?:\w{1,40}_)?session\.(?:post|put|patch)|\b(?:\w{1,40}_)?opener\.open)"
+            + _EXFIL_ARGS
+            + _EXFIL_NAME
+            + r"|\.(?:request|putrequest)\s*\(\s*['\"](?:POST|PUT|PATCH)['\"](?:[^()]|\([^()]{0,300}\)){0,600}"
+            + _EXFIL_NAME,
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

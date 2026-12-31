@@ -3,6 +3,7 @@
     python tests/tools/keyword_depth.py ledger init      # create a ledger file for each family that lacks one
     python tests/tools/keyword_depth.py ledger status    # counts per level; the next cells to work on
     python tests/tools/keyword_depth.py ledger render    # rewrite docs/keyword_depth/*.md
+    python tests/tools/keyword_depth.py ledger predictions  # predicted ratings of unscored cells, and how they are doing
     python tests/tools/keyword_depth.py ledger audit     # what CI runs: problems in the ledger or stale pages
 
 What is stored and what is derived
@@ -24,7 +25,8 @@ The levels (never "proven"; report the count at each):
 
 A cell's *reached* level is the highest rung with evidence; its *unbroken* level is the highest rung with every lower
 rung evidenced. They differ when a rung was skipped, which the pages mark with `~` (round 1 and 2 cells have V3 and V4
-but no V1 or V2). Plan: `docs/keyword_depth/plan.md`; method: `docs/agents/keyword-depth-method.md`.
+but no V1 or V2). `predictions.json` holds predicted ratings for cells nobody has scored: an estimate made to rank work (SOP-007),
+and they never change a level. Plan: `docs/keyword_depth/plan.md`; method: `docs/agents/keyword-depth-method.md`.
 """
 
 from __future__ import annotations
@@ -36,9 +38,11 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / "tests" / "extraction" / "keyword_depth" / "cases.json"
+BATCH = ROOT / "tests" / "extraction" / "keyword_depth" / "batch"  # whole blind batches, one file per family
 LEDGER = ROOT / "tests" / "extraction" / "keyword_depth" / "ledger"
 DOCS = ROOT / "docs" / "keyword_depth"
 WAVES = LEDGER / "waves.json"
+PREDICTIONS = LEDGER / "predictions.json"
 LEVELS = range(7)
 ATTESTS = {"inventory", "review", "locked"}
 ROUND_FIELDS = ("id", "date", "kind", "writer", "found", "total")
@@ -62,11 +66,87 @@ SEED_ROUNDS = {
 
 
 def load_cases() -> list[dict[str, Any]]:
-    return json.loads(CASES.read_text(encoding="utf-8"))
+    """Every committed blind case: cases.json, then the batches (marked `batch`, so the pages count them without listing each form)."""
+    return json.loads(CASES.read_text(encoding="utf-8")) + load_batch()
+
+
+def load_batch() -> list[dict[str, Any]]:
+    return [
+        {**case, "batch": True}
+        for path in sorted(BATCH.glob("*.json"))
+        for case in json.loads(path.read_text(encoding="utf-8"))
+    ]
 
 
 def load_waves() -> dict[str, list[str]]:
     return json.loads(WAVES.read_text(encoding="utf-8"))
+
+
+def load_predictions() -> dict[str, Any]:
+    return json.loads(PREDICTIONS.read_text(encoding="utf-8"))
+
+
+def band(chance: float, predictions: dict[str, Any]) -> str:
+    """The rating for a predicted chance that the cell is bad."""
+    if chance >= predictions["bands"]["likely_bad_min"]:
+        return "likely bad"
+    return "likely good" if chance <= predictions["bands"]["likely_good_max"] else "unsure"
+
+
+def shown_ratings(predictions: dict[str, Any]) -> dict[str, dict[str, tuple[str, float]]]:
+    """{language: {family: (rating, chance)}} for the charts (SOP-007): no "unsure" cell, and none that has been scored since."""
+    shown: dict[str, dict[str, tuple[str, float]]] = {}
+    for family, langs in predictions["cells"].items():
+        for lang, chance in langs.items():
+            rating = band(chance, predictions)
+            if rating != "unsure" and f"{family}/{lang}" not in predictions["outcomes"]:
+                shown.setdefault(lang, {})[family] = (rating, chance)
+    return shown
+
+
+def prediction_tally(predictions: dict[str, Any]) -> dict[str, dict[str, int]]:
+    """Per rating: the cells rated, how many have an outcome, and how many of those were bad (under half found)."""
+    counts = {name: {"cells": 0, "scored": 0, "bad": 0} for name in ("likely bad", "unsure", "likely good")}
+    for family, langs in predictions["cells"].items():
+        for lang, chance in langs.items():
+            row = counts[band(chance, predictions)]
+            row["cells"] += 1
+            outcome = predictions["outcomes"].get(f"{family}/{lang}")
+            if outcome:
+                row["scored"] += 1
+                row["bad"] += 2 * outcome["found"] < outcome["total"]
+    return counts
+
+
+def predictions_text(predictions: dict[str, Any], family: str | None = None, lang: str | None = None) -> str:
+    """The rated cells, most likely bad first, then how each rating has done so far."""
+    lines = []
+    rated = [(c, f, code) for f, langs in predictions["cells"].items() for code, c in langs.items()]
+    for chance, name, code in sorted(rated, key=lambda row: (-row[0], row[1], row[2])):
+        if (family and name != family) or (lang and code != lang):
+            continue
+        key = f"{name}/{code}"
+        outcome = predictions["outcomes"].get(key)
+        seen = f"  scored {outcome['found']}/{outcome['total']}" if outcome else ""
+        flag = "  high count: read real matches" if key in predictions["high_count"] else ""
+        lines.append(f"{name:<28} {code:<14} {band(chance, predictions):<12} {chance:.0%}{seen}{flag}")
+    lines.append(f"{len(lines)} cell(s)")
+    for name, row in prediction_tally(predictions).items():
+        lines.append(f"{name}: {row['cells']} cells, {row['scored']} scored since, {row['bad']} of those bad")
+    return "\n".join(lines)
+
+
+def prediction_problems(predictions: dict[str, Any]) -> list[str]:
+    problems = []
+    for family, langs in predictions["cells"].items():
+        problems += [f"predictions: {family}/{lang} is not a chance" for lang, c in langs.items() if not 0 <= c <= 1]
+    for key, row in predictions["outcomes"].items():
+        family, _, lang = key.partition("/")
+        if lang not in predictions["cells"].get(family, {}):
+            problems.append(f"predictions: outcome for {key}, which was never rated")
+        if not row.get("date") or not row.get("total") or not 0 <= row.get("found", -1) <= row["total"]:
+            problems.append(f"predictions: outcome for {key} needs a date, and found out of total")
+    return problems
 
 
 def wave_of(lang: str, waves: dict[str, list[str]]) -> int:
@@ -128,12 +208,22 @@ def cell_facts(cases: list[dict[str, Any]]) -> dict[tuple[str, str], dict[str, A
     for case in cases:
         fact = facts.setdefault(
             (case["family"], case["lang"]),
-            {"first": 0, "holdout": 0, "plants": 0, "lookalikes": 0, "xfail": 0, "groups": collections.Counter()},
+            {
+                "first": 0,
+                "holdout": 0,
+                "plants": 0,
+                "lookalikes": 0,
+                "xfail": 0,
+                "hidden_plants": 0,
+                "groups": collections.Counter(),
+            },
         )
         fact[case["set"]] += 1
+        fact["hidden_plants"] += case["set"] == "holdout" and bool(case["expected"])
         fact["plants" if case["expected"] else "lookalikes"] += 1
         fact["xfail"] += bool(case.get("xfail"))
-        fact["groups"][case["group"]] += 1
+        if not case.get("batch"):  # a batch author named its groups freely: they are not the taxonomy's
+            fact["groups"][case["group"]] += 1
     return facts
 
 
@@ -147,13 +237,37 @@ def levels(ledger: dict[str, Any], lang: str, fact: dict[str, Any] | None) -> tu
         1: bool(ledger["taxonomy"]),
         2: "inventory" in attest,
         3: bool(fact.get("first") and fact.get("plants") and fact.get("lookalikes")),
-        4: bool(fact.get("holdout")) and hidden,
+        4: bool(fact.get("hidden_plants", fact.get("holdout"))) and hidden,  # only lookalikes: nothing to find
         5: "review" in attest,
         6: "review" in attest and "locked" in attest,
     }  # fmt: skip
     reached = max(level for level in LEVELS if held[level])
     unbroken = next((level - 1 for level in LEVELS if not held[level]), 6)
     return reached, unbroken
+
+
+def cell_look(ledger: dict[str, Any], lang: str) -> dict[str, Any] | None:
+    """The latest hidden first look that covers one cell (SOP-003): its round, and `counts` = [found, plants, false hits, lookalikes].
+    `counts` is None when that round kept only the family's total (`langs` then says which languages it covered)."""
+    for row in reversed(ledger["rounds"]):
+        if row["kind"] == "hidden" and lang in row.get("cells", row.get("langs", ())):
+            counts = row.get("cells", {}).get(lang)
+            return {"round": row, "counts": counts} if counts is None or counts[1] else None
+    return None
+
+
+def family_look(ledger: dict[str, Any]) -> tuple[int, int, int | None] | None:
+    """(found, total, found by the old rules) over the hidden rounds of the family's latest day; None without one."""
+    hidden = [row for row in ledger["rounds"] if row["kind"] == "hidden"]
+    if not hidden:
+        return None
+    last = [row for row in hidden if row["date"] == max(r["date"] for r in hidden)]
+    known = all(row.get("old_found") is not None for row in last)
+    return (
+        sum(r["found"] for r in last),
+        sum(r["total"] for r in last),
+        sum(r["old_found"] for r in last) if known else None,
+    )
 
 
 def all_cells() -> dict[str, Any]:
@@ -164,7 +278,7 @@ def all_cells() -> dict[str, Any]:
     ledgers = {family: load_ledger(family) for family in order if (LEDGER / f"{family}.json").exists()}
     return {
         "order": order, "cells": cells, "contracts": contracts, "facts": facts, "ledgers": ledgers,
-        "cases": cases, "waves": load_waves(),
+        "cases": cases, "waves": load_waves(), "predictions": load_predictions(),
     }  # fmt: skip
 
 
@@ -190,7 +304,7 @@ def cell_label(data: dict[str, Any], family: str, lang: str) -> str:
 def audit(data: dict[str, Any] | None = None) -> list[str]:
     """Problems with the ledger; an empty list passes. Stale rendered pages are reported too."""
     data = data or all_cells()
-    problems: list[str] = []
+    problems: list[str] = prediction_problems(data["predictions"])
     for family in data["order"]:
         ledger = data["ledgers"].get(family)
         if ledger is None:
@@ -217,6 +331,11 @@ def audit(data: dict[str, Any] | None = None) -> list[str]:
             if "locked" in attest and fact.get("xfail") and not attest["locked"].get("note"):
                 problems.append(f"{family}/{lang}: locked with {fact['xfail']} open xfail(s) and no note saying why")
         for row in ledger["rounds"]:
+            sums = [sum(counts[k] for counts in row.get("cells", {}).values()) for k in (0, 1)]
+            if "cells" in row and sums != [row["found"], row["total"]]:
+                problems.append(
+                    f"{family}: round {row.get('id')} cells add up to {sums}, not {row['found']}/{row['total']}"
+                )
             absent = [key for key in ROUND_FIELDS if row.get(key) in (None, "")]
             if absent:
                 problems.append(f"{family}: round {row.get('id')} lacks {', '.join(absent)}")
@@ -327,19 +446,15 @@ def render_matrix(data: dict[str, Any]) -> str:
         counts = tally(data, wave=wave)
         out.append(f"| {name} | {sum(counts)} | " + " | ".join(str(c) for c in counts) + " |")
     out += ["", "## By family, in rank order\n",
-            "| rank | family | issue | languages | " + " | ".join(f"V{n}" for n in LEVELS) + " | latest hidden first look |",
+            "| rank | family | issue | languages | " + " | ".join(f"V{n}" for n in LEVELS) + " | hidden first look, latest day |",
             "|---:|---|---|---:|" + "---:|" * 7 + "---|"]  # fmt: skip
     site = 0
     for family in data["order"]:
         ledger = data["ledgers"][family]
         rank = "-" if family in EXTRA_CHILD_ISSUES else str(site := site + 1)
         counts = tally(data, family)
-        hidden = [row for row in ledger["rounds"] if row["kind"] == "hidden"]
-        look = (
-            f"{hidden[-1]['found']}/{hidden[-1]['total']} (was {hidden[-1]['old_found']})"
-            if hidden and hidden[-1].get("old_found") is not None
-            else "-"
-        )
+        seen = family_look(ledger)
+        look = f"{seen[0]}/{seen[1]}" + (f" (was {seen[2]})" if seen[2] is not None else "") if seen else "-"
         out.append(
             f"| {rank} | [`{family}`](families/{family}.md) | #{ledger['child_issue']} | {len(data['cells'][family])} | "
             + " | ".join(str(c) for c in counts)
@@ -356,7 +471,26 @@ def render_matrix(data: dict[str, Any]) -> str:
         row = [cell_label(data, family, lang) if lang in data["cells"][family] else "-" for lang in core]
         if any(cell != "-" for cell in row):
             out.append(f"| `{family}` | " + " | ".join(row) + " |")
-    return "\n".join(out) + "\n"
+    return "\n".join([*out, *render_predictions(data["predictions"])]) + "\n"
+
+
+def render_predictions(predictions: dict[str, Any]) -> list[str]:
+    """The predicted-rating section of the matrix page. Reads only predictions.json, so a rule change never makes it stale."""
+    by_family = {
+        family: collections.Counter(band(chance, predictions) for chance in langs.values())
+        for family, langs in predictions["cells"].items()
+    }
+    out = ["", "## Predicted ratings (SOP-007: made to rank work)\n",
+           (f"Made {predictions['date']} for cells with no blind score, and frozen: a rating is never re-fitted to match a result. "
+            f"Bad means {predictions['bad_means']}. Back-test: {predictions['backtest']}. "
+            "These ratings do not change a cell's level. Caveats: `docs/agents/predicted-rating-protocol.md`. List them with `keyword_depth.py ledger predictions`.\n"),
+           "| rating | cells | scored since | of those, bad |", "|---|---:|---:|---:|"]  # fmt: skip
+    for name, row in prediction_tally(predictions).items():
+        out.append(f"| {name} | {row['cells']} | {row['scored']} | {row['bad']} |")
+    out += ["", "| family | likely bad | unsure | likely good |", "|---|---:|---:|---:|"]
+    for family, row in sorted(by_family.items(), key=lambda item: (-item[1]["likely bad"], item[0])):
+        out.append(f"| `{family}` | {row['likely bad']} | {row['unsure']} | {row['likely good']} |")
+    return out
 
 
 def render_log(data: dict[str, Any]) -> str:
@@ -403,13 +537,17 @@ def render_family(data: dict[str, Any], family: str) -> str:
     out += [
         "",
         "## Cells\n",
-        "| language | wave | level | first set | hidden set | plants | lookalikes | open xfail |",
-        "|---|---:|---|---:|---:|---:|---:|---:|",
+        "`hidden look` is the cell's own first look: forms found, and lookalikes wrongly counted. `family` means only the family's total was kept.\n",
+        "| language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for lang in langs:
         fact = data["facts"].get((family, lang), {})
+        look = cell_look(ledger, lang)
+        counts = look["counts"] if look else None
+        score = f"{counts[0]}/{counts[1]} | {counts[2]}/{counts[3]}" if counts else f"{'family' if look else '-'} | -"
         out.append(
-            f"| {lang} | {wave_of(lang, data['waves'])} | {cell_label(data, family, lang)} | {fact.get('first', 0)} | {fact.get('holdout', 0)} | "
+            f"| {lang} | {wave_of(lang, data['waves'])} | {cell_label(data, family, lang)} | {score} | {fact.get('first', 0)} | {fact.get('holdout', 0)} | "
             f"{fact.get('plants', 0)} | {fact.get('lookalikes', 0)} | {fact.get('xfail', 0)} |"
         )
     groups = collections.defaultdict(dict)
@@ -433,7 +571,7 @@ def render_family(data: dict[str, Any], family: str) -> str:
         for lang in measured:
             out += [f"### {lang}\n", "| case | set | group | form | status |", "|---|---|---|---|---|"]
             for case in data["cases"]:
-                if case["family"] == family and case["lang"] == lang:
+                if case["family"] == family and case["lang"] == lang and not case.get("batch"):
                     if case["expected"]:
                         status = "missed" if case.get("xfail") else "counted"
                     else:
@@ -443,4 +581,9 @@ def render_family(data: dict[str, Any], family: str) -> str:
                         f"| `{case['id']}` | {case['set']} | {case['group']} | {form} | {status}{' (ruled: ' + case['ruling'] + ')' if case.get('ruling') else ''} |"
                     )
             out.append("")
+    if batch := sum(bool(case.get("batch")) and case["family"] == family for case in data["cases"]):
+        out += [
+            "",
+            f"{batch:,} more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/{family}.json`.",
+        ]
     return "\n".join(out) + "\n"

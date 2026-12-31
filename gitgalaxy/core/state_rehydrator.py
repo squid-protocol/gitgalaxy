@@ -30,18 +30,22 @@ from gitgalaxy.core.unicode_paths import nfc
 # receiver facts); add a language the first time that happens to it. Nothing detects a missed bump.
 FACT_VERSIONS: dict[str, int] = {
     "agc_assembly": 1,
-    "cobol": 1,
-    "csharp": 1,
-    "embedded_python": 2,
-    "go": 2,
-    "hlasm": 1,
-    "java": 1,
-    "javascript": 4,
-    "kotlin": 1,
-    "pli": 1,
-    "python": 2,
-    "rust": 1,
-    "typescript": 4,
+    "c": 2,
+    "cobol": 2,
+    "cpp": 2,
+    "csharp": 3,
+    "embedded_python": 4,
+    "go": 4,
+    "groovy": 1,
+    "hlasm": 2,
+    "java": 3,
+    "javascript": 6,
+    "kotlin": 3,
+    "pli": 2,
+    "python": 4,
+    "rust": 3,
+    "scala": 1,
+    "typescript": 6,
 }
 
 
@@ -453,11 +457,17 @@ class StateRehydrator:
                         "is_documented": bool(r["is_documented"]) if "is_documented" in rk else False,
                         "has_header_comment": bool(r["has_header_comment"]) if "has_header_comment" in rk else False,
                         "is_unreferenced": bool(r["is_unreferenced"]) if "is_unreferenced" in rk else False,
+                        "reached_by": r["reached_by"] if "reached_by" in rk else None,
                         "is_interruptible": bool(r["is_interruptible"]) if "is_interruptible" in rk else False,
                         "in_critical_section": bool(r["in_critical_section"]) if "in_critical_section" in rk else False,
                         "lock_scope_info": (
                             _json_dict(r["lock_scope_info"])
                             if "lock_scope_info" in rk and r["lock_scope_info"] is not None
+                            else None
+                        ),
+                        "has_blocking_sleep": (
+                            bool(r["has_blocking_sleep"])
+                            if "has_blocking_sleep" in rk and r["has_blocking_sleep"] is not None
                             else None
                         ),
                         "deadline_status": r["deadline_status"] if "deadline_status" in rk else None,

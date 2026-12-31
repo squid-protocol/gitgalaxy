@@ -12,6 +12,7 @@ from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
+from .. import _embedded_shell as sh
 from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
 # #5640: a prefix word that runs the command after it (`time foo`, `exec foo`, `nohup foo`), with up to
@@ -21,7 +22,7 @@ from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, comment
 # or a backtick is a substitution, not a word of its own). `trap handler SIG` runs the handler by name (`trap EXIT` resets the trap).
 # `*+`: no word given back can be the command (`=` or a redirect sign is never one), so possessive is exact and
 # linear (#3641).
-_PREFIX = r"(?:(?:[A-Za-z_][A-Za-z0-9_]*\+?=[^\s;&|()`]*|[0-9]*[<>]{1,2}&?[^\s;&|()`]*)[ \t]+)*+"
+_PREFIX = r"(?:(?:[A-Za-z_][A-Za-z0-9_]{0,100}\+?=[^\s;&|()`]{0,500}|[0-9]*[<>]{1,2}&?[^\s;&|()`]{0,500})[ \t]+)*+"
 _WRAPPER = (
     _PREFIX + r"(?:(?:time|exec|nohup|nice|sudo)[ \t]+(?:-[^\s]*[ \t]+){0,4}|trap[ \t]+(?=[^\s]+[ \t]+[A-Z0-9]))?"
 )
@@ -413,7 +414,11 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # Decisions and logic jumps. Includes test constructs [[ ]] and [ ].
         # CRITICAL: Excluded bare '((' and '))' to prevent ReDoS on massive subshell nesting.
-        "branch": re.compile(r"\b(if|else|elif|case|for|while|until|select)\b"),
+        "branch": re.compile(
+            r"\b(if|else|elif|case|for|while|until|select)\b"
+            # #12170: the arithmetic ternary `$(( x ? 1 : 0 ))`, not `$?`
+            r"|\(\((?:[^()\n?]|\$\?|\([^()\n]{0,80}\)){1,200}(?<!\$)\?(?=[^\n:]{1,200}:)"
+        ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
         # Positional parameters and expansion markers.
@@ -492,18 +497,31 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             # `(?=[a-zA-Z]*e)[a-zA-Z]*+`: the flag word holds an `e`, read once, not split at every `e` (#3641)
             r"\b(set\s+-(?:(?=[a-zA-Z]*e)[a-zA-Z]*+|u|o\s+(?:pipefail|errexit|nounset))|trap\s+[^\n]{0,300}(?:ERR|EXIT|INT|TERM))\b|\bcommand\s+-v\b|\$\{[a-zA-Z0-9_]+:[-=?](?:[^{}]|\{[^{}]*\})*\}"
+            # #12170: a hardening option, and a watchdog on the command it runs
+            r"|\bshopt[ \t]+-s[ \t]+(?:failglob|inherit_errexit)\b"
+            r"|(?m:" + _CMDPOS + r")g?timeout[ \t]+(?:-[^\s]{1,40}[ \t]+){0,4}[\"']?[$\d]"
         ),
         # 7. safety_bypasses (Unsafe Constructs: unquoted variables, eval, network-to-shell piping)
         # Unquoted variables, dynamic evaluation, and blind network-to-shell piping.
         "safety_bypasses": re.compile(
-            r'\b(eval)\b(?!\s*\()|(?<!")\$(?![\(?])\w+(?!")|\|\|\s*true\b|>\s*/dev/null(?:\s*2>&1)?|\bcurl\s+[^|\n]{1,200}\|[ \t]*(?:bash|sh|zsh)\b'
+            r'\b(eval)\b(?!\s*\()|(?<!")\$(?![\(?])\w+(?!")|\|\|\s*(?:true\b|:(?=[\s;)}]|$))|>\s*/dev/null(?:\s*2>&1)?|\bcurl\s+[^|\n]{1,200}\|[ \t]*(?:bash|sh|zsh)\b'
+            # #12170: switching a strict mode off
+            + r"|\bset[ \t]+\+(?:(?=[a-zA-Z]*[eu])[a-zA-Z]*+\b|o[ \t]+(?:pipefail|errexit|nounset)\b)"
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Destructive commands and privilege elevation. EXCLUDES echo (Phase 5).
-        # #2878 contract C4: `rm -rf` counts on the root only (makefile/dockerfile/yaml agree; a
-        # path target is cleanup's question, #2843); C1a `kill -0` probes and `kill -l` lists.
+        # Owner ruling 2026-12-29 (#12170), over #2878 C4: a recursive delete counts whatever its target (makefile/dockerfile/yaml
+        # agree; on a path it is cleanup's too); C1a `kill -0` probes and `kill -l` lists.
         "high_risk_execution": re.compile(
-            r"\brm[ \t]+(?:-[rR][fF]|-[fF][rR])[ \t]+[\"']?/(?![A-Za-z])|(?<![-\w])sudo(?![-\w])|\b(?:chmod\s+(?:-R[ \t]+)?777|chown\s+(?:-R[ \t]+)?root|mkfs(?:\.\w+)?|dd)\b|\bkill(?:all)?\b(?![ \t]+-[0l]\b)"
+            r"(?<![-\w])sudo(?![-\w])|\b(?:chmod\s+(?:-R[ \t]+)?777|chown\s+(?:-R[ \t]+)?root|mkfs(?:\.\w+)?|dd)\b|\bkill(?:all)?\b(?![ \t]+-[0l]\b)"
+            # #12170, contract C1b: `exec cmd` replaces the process with a program (`exec >log`, `exec 3<f` only redirect),
+            # `bash -c "$text"` runs text as code
+            r"|(?m:^|[;&|({])[ \t]*exec[ \t]+(?:-[acl]+[ \t]+){0,3}(?![0-9]*[<>]|\{\w+\}[<>]|-)[^\s;&|]"
+            r"|(?<![\w.-])(?:ba|z|k|da)?sh[ \t]+(?:-[a-zA-Z]{1,8}[ \t]+){0,3}-[a-zA-Z]{0,6}c[ \t]"
+            # ruling 2026-12-29: `exit` ends the script, as STOP RUN does
+            r"|(?m:" + _CMDPOS + r"exit" + _ENDW + r")"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|" + sh.TREE_DELETE + r"|" + sh.SETID
         ),
         # 9. io (I/O & Network Boundaries)
         # Redirections, pipes, and network clients.
@@ -513,7 +531,8 @@ DEFINITION: dict[str, Any] = {
             r"(?<![<>&2])(?:>>?|<)(?![<>&(=])[ \t]*(?!/dev/(?:null|std|fd|tty)|\s)[^\s;&|)<>]"
             + r"|"
             + _CMDPOS
-            + r"(?:cat|cp|mv|mkdir|touch|ln|tee|dd|curl|wget|scp|rsync|nc|ncat|read|mapfile|readarray|mktemp)"
+            + r"(?:cat|cp|mv|mkdir|touch|ln|tee|dd|curl|wget|scp|rsync|nc|ncat|read|mapfile|readarray|mktemp"
+            + r"|sqlite3|psql|mysql)"  # #12170: a database client
             + _ENDW,
             re.M,
         ),
@@ -575,7 +594,9 @@ DEFINITION: dict[str, Any] = {
             r"(?:\+\+|--|(?<![=!<>])=(?!=)|<<=|>>=)(?:[^()]|\([^()]{0,80}\)|\)(?!\))){0,200}\)\)"
             r"|\blet[ \t]+(?:(?:\+\+|--)[a-zA-Z_]|[a-zA-Z_]\w*(?:\+\+|--|(?:[-+*/%&|^]|<<|>>)?=(?!=)))"
             r"|\$\{[a-zA-Z_]\w*(?:\[[^\]\n]{0,100}\])?:?="  # `${x:=default}` assigns it
-            r"|(?<![\w-])printf[ \t]+-v(?![\w-])",
+            r"|(?<![\w-])printf[ \t]+-v(?![\w-])"
+            # #12170: one entry out of a live array (cleanup contract C5b)
+            r"|\bunset[ \t]+(?:-v[ \t]+)?['\"]?[A-Za-z_]\w{0,63}\[",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -610,7 +631,9 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?P<word>assert(?:Not)?(?:Equals|Same|Contains|Null)|assertTrue|assertFalse|failNot(?:Equals|Same|Found)"
             r"|fail(?:Same|Found)|assert_?eq|assert_?match|bats|shunit2)\b"
             # bats' declaration
-            r"|^[ \t]*@test[ \t]",
+            r"|^[ \t]*@test[ \t]"
+            # #12170: ShellSpec's block words take a quoted title, `Mock name` stands alone on its line
+            r"|^[ \t]*(?:Describe|Context|ExampleGroup|It|Specify|Example)[ \t]+['\"]|^[ \t]*Mock[ \t]+[\w.-]{1,60}[ \t]*$",
             re.M,
         ),
         "_scope_filters": {
@@ -677,6 +700,11 @@ DEFINITION: dict[str, Any] = {
             # a nameref in any flag cluster (`-n`, `-nx`, `-rn`: #9475); the flag word is read once (#3641)
             r"|\b(?:declare|typeset|local)[ \t]+-(?=[a-zA-Z]*n)[a-zA-Z]*+\b"
             r"|(?:^|[ \t;|&])(?:source\b|\.(?=[ \t]))[ \t]+[\"']?\$"
+            # #12170: introspection of functions, variables and the call stack
+            r"|\b(?:declare|typeset)[ \t]+-[a-zA-Z]{0,4}[fFp]\b|\bcompgen[ \t]+-[Aabckv]\b|\btype[ \t]+-t\b"
+            + r"|"
+            + _CMDPOS
+            + r"caller(?=[ \t]*(?:\d|\$|[;)\n]|\Z))"
             r"|\b(?:awk|sed|perl|python[23]?|ruby)\s+['\"][^'\"]{0,500}",
             re.M,
         ),
@@ -741,6 +769,12 @@ DEFINITION: dict[str, Any] = {
         # Named pipes and OS signal handlers.
         "events": re.compile(
             r"\b(mkfifo|mknod|inotifywait|inotifywatch|fswatch|tail\s+-f|kill\s+-(?:SIG)?(?:USR1|USR2|HUP|TERM))\b"
+            # #12170: publishing to a bus or broker through its command-line client
+            r"|(?m:"
+            + _CMDPOS
+            + r")(?:mosquitto_pub|dbus-send|nats[ \t]+pub|amqp-publish|kafka-console-producer(?:\.sh)?|gdbus[ \t]+emit"
+            r"|aws[ \t]+(?:sns[ \t]+publish|events[ \t]+put-events|sqs[ \t]+send-message)|rabbitmqadmin[ \t]+publish"
+            r"|gcloud[ \t]+pubsub[ \t]+topics[ \t]+publish|redis-cli\b[^\n;|]{0,200}[ \t](?:PUBLISH|publish))" + _ENDW
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         # #12132: `command -v git` looks a program up on PATH and `${1:-x}` defaults an argument; nothing registers or injects
@@ -757,18 +791,31 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
-            r"\b(?:logger|syslog|log_info|log_err|log_warn|log_debug)\b|>\s*/dev/(?:stderr|console)"
+            r"\b(?:logger|syslog|log_info|log_err|log_warn|log_debug|systemd-cat)\b|>\s*/dev/(?:stderr|console)"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9338: `read` is input, not a print; an echo piped on, redirected to a file or captured in `$(...)` is data flow.
-        "debug_prints": re.compile(_CMDPOS_NO_CAPTURE + r"(?:echo|printf|print)" + _ENDW + _NOT_DATA_FLOW, re.M),
+        # #12170: `printf -v` writes a variable; `cat <<EOF >&2` prints its here-document on the diagnostic stream.
+        "debug_prints": re.compile(
+            _CMDPOS_NO_CAPTURE
+            + r"(?:(?:echo|printf|print)"
+            + _ENDW
+            + r"(?![ \t]+-v[ \t])"
+            + _NOT_DATA_FLOW
+            + r"|cat[ \t]+(?:>&2[ \t]*<<(?!<)|<<-?[ \t]*['\"\\]?\w{1,64}['\"]?[ \t]*(?:1)?>&2))",
+            re.M,
+        ),
         # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": None,
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9338: a process exit only -- `return N` is an error return, `kill` signals another process (high_risk_execution's).
-        "panics_and_aborts": re.compile(_CMDPOS + r"exit" + _ENDW, re.M),
+        # #12170: `kill ... $$` signals this shell itself.
+        "panics_and_aborts": re.compile(
+            _CMDPOS + r"kill[ \t]+(?:-[^\s]{1,12}[ \t]+){0,2}\"?\$(?:\$|\{?BASHPID\b)", re.M
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(sleep|read\s+-t)\b"),
+        # #12170: `sleep() {` declares a function
+        "thread_sleeps": re.compile(r"\b(?:u?sleep\b(?![ \t]*\([ \t]*\))|read\s+-[a-zA-Z]{0,6}t\b)"),
         # 43. bitwise_ops (Bitwise Operations)
         # #9338: shift, and, or, xor, complement in arithmetic only -- `$(( ))`, `(( ))` and `let`; not `&&`, `||`, a pipe, a heredoc or `&`.
         "bitwise_ops": re.compile(
@@ -794,7 +841,10 @@ DEFINITION: dict[str, Any] = {
         # Bounded to {0,300}, matching the fix already applied to `safety`.
         "cleanup": re.compile(
             # `(?=[a-zA-Z]*f)[a-zA-Z]*+`: the flag word holds an `f`, read once (#3641)
-            r"\brm[ \t]+-(?=[a-zA-Z]*f)[a-zA-Z]*+[ \t]+(?!/(?:[^A-Za-z]|$))\S|\btrap[ \t]+[^\n]{0,300}\bEXIT\b|\bunset\b"
+            r"\brm[ \t]+-(?=[a-zA-Z]*f)[a-zA-Z]*+[ \t]+(?!/(?:[^A-Za-z]|$))\S|\btrap[ \t]+[^\n]{0,300}\bEXIT\b|\bunset\b(?![ \t]+(?:-v[ \t]+)?['\"]?\w{1,64}\[)"
+            # #12170: other removals and releases: a directory, a file, a mount, an IPC object, a descriptor
+            r"|(?m:" + _CMDPOS + r")(?:rmdir|unlink|umount|ipcrm)(?=[ \t])"
+            r"|(?<=[ \t}\d])[<>]&-"
         ),  # #2888 C2: exit terminates (panics_and_aborts owns it); rm flags-with-f on a non-root target destroys external state (#2843; rm -rf / stays high_risk\'s)
         # 47. encapsulation (Private Scope: private/static/_name)
         # Physical Reality: local variables represent internal state scope.
@@ -803,7 +853,20 @@ DEFINITION: dict[str, Any] = {
         # non-public marker.
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(read|inotifywait|nc\s+-l|while\s+read)\b"),
+        # #12201: a registration to receive -- a trap with a handler, a zsh hook, a key bound to a command, a watcher or
+        # subscriber command. `read` takes input. `trap - SIG`, `trap '' SIG` and `trap -p` register nothing.
+        "listeners": re.compile(
+            r"(?m:" + _CMDPOS + r")(?:trap[ \t]+(?:--[ \t]+)?"
+            r"(?:'[^']{1,600}'|\"(?:[^\"\\]|\\.){1,600}\"|\$'[^'\n]{1,200}'|[A-Za-z_$\\][\w${}:./-]{0,80})"
+            r"[ \t]+(?:(?:SIG)?[A-Z][A-Z0-9]{1,11}\b|[0-9]{1,2}\b|[\"']?\$)"
+            r"|add-zsh-hook(?![ \t]+-)"
+            r"|bind[ \t]+(?:-m[ \t]+[\w-]{1,30}[ \t]+)?-x(?=[ \t]))"
+            r"|\b(?:zshexit|precmd|preexec|chpwd|periodic)_functions\+=\("
+            # a watcher, a bus monitor, a broker subscriber, a listening socket
+            r"|(?<!command -v )(?<![\w./=-])(?:inotifywait|fswatch|mosquitto_sub|dbus-monitor|kafka-console-consumer(?:\.sh)?"
+            r"|nats[ \t]+sub(?:scribe)?|(?:gdbus|busctl|udevadm)[ \t]+monitor|n(?:c|cat)[ \t]+-[a-zA-Z]{0,8}l[a-zA-Z]{0,8}"
+            r"|redis-cli\b[^\n;|]{0,200}[ \t](?:P?SUBSCRIBE|p?subscribe))" + _ENDW
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BOUNDARY FIX: `#\s*SKIP` starts with `#` (non-word), so it could
         # never satisfy the shared leading `\b` -- real comment markers are

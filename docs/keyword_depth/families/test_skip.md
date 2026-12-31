@@ -18,59 +18,62 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12231.
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-26 | hidden | gemini-4-neon-high | 63/65 (96%) | 27/65 (41%) | #12178 |
+| 2026-12-29 | hidden | gemini-4-neon-high | 46/49 (93%) | 21/49 (42%) | 12484 |
 
 ## Cells
 
-| language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
-|---|---:|---|---:|---:|---:|---:|---:|
-| abap | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| ada | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| apex | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V4 | 7 | 8 | 9 | 6 | 2 |
-| cobol | 2 | V2 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
-| crystal | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
-| css | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| dart | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| dockerfile | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| elixir | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| embedded_python | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4 | 8 | 8 | 10 | 6 | 0 |
-| groovy | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| haskell | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| html | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
-| javascript | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
-| julia | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
-| livecode | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| lua | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| m4 | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| makefile | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| matlab | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| nim | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| objective-c | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| ocaml | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| perl | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V4 | 8 | 8 | 10 | 6 | 0 |
-| powershell | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
-| r | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V4 | 8 | 9 | 11 | 6 | 0 |
-| rust | 1 | V4 | 6 | 5 | 5 | 6 | 0 |
-| scala | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| scheme | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| shell | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
-| tcl | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| typescript | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| yaml | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| zig | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
+`hidden look` is the cell's own first look: forms found, and lookalikes wrongly counted. `family` means only the family's total was kept.
+
+| language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| abap | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| ada | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| c | 1 | V4 | family | - | 7 | 8 | 9 | 6 | 2 |
+| cobol | 2 | V2 | - | - | 8 | 7 | 0 | 15 | 0 |
+| cpp | 1 | V4 | family | - | 9 | 9 | 12 | 6 | 0 |
+| crystal | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| csharp | 1 | V4 | family | - | 9 | 9 | 12 | 6 | 0 |
+| css | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| dart | 3 | V4 | 9/9 | 0/4 | 13 | 13 | 18 | 8 | 0 |
+| dockerfile | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| elixir | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| embedded_python | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| fsharp | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| go | 1 | V4 | family | - | 8 | 8 | 10 | 6 | 0 |
+| groovy | 3 | V4 | 9/9 | 1/4 | 14 | 13 | 19 | 8 | 1 |
+| haskell | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| hcl | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| html | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| java | 1 | V4 | family | - | 9 | 9 | 12 | 6 | 0 |
+| javascript | 1 | V4 | family | - | 9 | 9 | 12 | 6 | 0 |
+| julia | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| kotlin | 1 | V4 | family | - | 9 | 9 | 12 | 6 | 0 |
+| livecode | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| lua | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| m4 | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| makefile | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| matlab | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| nim | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| objective-c | 3 | V4 | 7/7 | 0/4 | 12 | 11 | 15 | 8 | 0 |
+| ocaml | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| perl | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| php | 1 | V4 | family | - | 8 | 8 | 10 | 6 | 0 |
+| powershell | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| python | 1 | V4 | family | - | 9 | 9 | 12 | 6 | 0 |
+| r | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| ruby | 1 | V4 | family | - | 8 | 9 | 11 | 6 | 0 |
+| rust | 1 | V4 | family | - | 6 | 5 | 5 | 6 | 0 |
+| scala | 3 | V4 | 7/10 | 0/4 | 14 | 14 | 20 | 8 | 4 |
+| scheme | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| shell | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| sqlite | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| swift | 1 | V4 | family | - | 9 | 9 | 12 | 6 | 0 |
+| tcl | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| typescript | 3 | V4 | 9/9 | 0/4 | 13 | 13 | 18 | 8 | 0 |
+| yaml | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| zig | 3 | V4 | 5/5 | 0/4 | 9 | 9 | 10 | 8 | 0 |
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
@@ -346,3 +349,5 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-test_skip-holdout-08` | holdout | call_form | Quick fit focus filter | left alone |
 | `swift-test_skip-holdout-09` | holdout | other | Collection.dropFirst skip | left alone |
 
+
+163 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/test_skip.json`.

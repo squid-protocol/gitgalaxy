@@ -922,7 +922,16 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (PUT(2, "x", P_DEFAULT | P_NOCONTEXT), "2/2046"),
         ],
     ),
-    ("put-report-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", m=md(report=1)), REFUSED)]),
+    # W20: MQRO_PASS_MSG_ID (128) and MQRO_PASS_CORREL_ID (64) act on a generated reply or report only, so a put keeps them
+    *(
+        (f"put-report-pass-{r}", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", m=md(report=r)), "0/0")])
+        for r in (64, 128, 192)
+    ),
+    # every other bit stays refused: PAN, COA, COD, exception, expiration, discard, and one beside a pass option
+    *(
+        (f"put-report-{r}-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", m=md(report=r)), REFUSED)])
+        for r in (1, 0x100, 0x800, 0x01000000, 0x00200000, 0x08000000, 192 | 0x100)
+    ),
     (
         "pmo-v2-and-distlist-refused",  # W13: MQPMO v2 with RecsPresent=0 ok; RecsPresent!=0 refused
         state(q("A")),
@@ -2704,6 +2713,20 @@ def test_a_stated_message_has_ibms_initial_mqmd_with_the_queue_defaults():
     assert len(image) == EQ.MDLEN
 
 
+def test_a_stated_message_may_state_its_report_and_the_expiry_mqget_returns():
+    def image(**stated):
+        st = state(("A", {"messages": [{"data": "x", **stated}]}))
+        return bytes.fromhex(EQ.cfg(st, "latin-1").splitlines()[-1].split()[2])
+
+    assert image()[8:12] == _l(0) and image()[16:20] == _l(-1)  # MQRO_NONE, MQEI_UNLIMITED
+    stated = image(report=192, expiry=600)
+    assert stated[8:12] == _l(192) and stated[16:20] == _l(600)
+    assert image(expiry=999999999)[16:20] == _l(999999999)
+    for bad in (0, -2, 1000000000):  # IBM: never what a successful MQGET returns
+        with pytest.raises(ValueError, match="expiry is -1"):
+            image(expiry=bad)
+
+
 def test_a_scenario_states_its_own_messages_or_queues():
     case = {"mq": state(q("A", "x"), q("B"))}
     assert EQ.state(case, {"mq_messages": {"B": [{"data": "y"}]}})["queues"]["B"]["messages"] == [{"data": "y"}]
@@ -3343,3 +3366,65 @@ def test_a_gets_wait_interval_is_recorded_only_under_mqgmo_wait(c_driver, tmp_pa
     assert EQ.compare(asked, EQ.cobol_event("MQGET", {**base, "wait": "0"}, b"")) == [
         {"field": "wait", "cobol": 5000, "java": 0}
     ]
+
+
+# ---- the option words MQPUT, MQPUT1 and MQCLOSE pass are part of the event (#11193) ----------------------------------
+_PUT_OPTS = 2 | 32 | 8192  # SYNCPOINT + DEFAULT_CONTEXT + FAIL_IF_QUIESCING, as CardDemo COACCT01 builds them
+_RECORDED = [
+    _CONN,
+    (OPEN("A", OUTPUT), "0/0"),
+    (PUT(1, "x", _PUT_OPTS), "0/0"),
+    (PUT(1, "x"), "0/0"),
+    (PUT1("A", "x", _PUT_OPTS), "0/0"),
+    (PUT(9, "x", _PUT_OPTS), "2/2019"),  # not a handle: the failed call still passed them
+    (PUT(1, "x", _PUT_OPTS), "2/2162"),  # the planned faults
+    (PUT1("A", "x", _PUT_OPTS), "2/2162"),
+    (CLOSE(1, 8), "2/2162"),
+    (CLOSE(9), "2/2019"),
+    (CLOSE(1), "0/0"),
+    (("END",), None),
+]
+_RECORDED_FAULTS = [
+    {"call": call, "nth": nth, "reason": 2162} for call, nth in (("MQPUT", 4), ("MQPUT1", 2), ("MQCLOSE", 1))
+]
+SCRIPTS = [*SCRIPTS, ("put-and-close-options", {**state(q("A"), mode="batch"), "faults": _RECORDED_FAULTS}, _RECORDED)]
+_SUB_CLOSE = [_CONN, (SUB("ORDERS/NEW"), "0/0"), (CLOSE(2), "0/0"), (("END",), None)]
+PUBSUB = [*PUBSUB, ("subscription-close-options", _topics(), _SUB_CLOSE)]
+
+
+def _event_options(out: list[str]) -> list[tuple[str, int]]:
+    return [
+        (x.split()[1], int(re.search(r" options=(\d+)", x).group(1)))
+        for x in out
+        if x.startswith(("EV MQPUT", "EV MQCLOSE"))
+    ]
+
+
+def test_put_and_close_events_carry_the_option_words(c_driver, tmp_path):
+    """The Java twin's lines are held to these by the byte-for-byte test (both scripts are in its lists)."""
+    name, st, steps = SCRIPTS[-1]
+    test_the_oracle_model_gives_ibms_answers(c_driver, tmp_path, name, st, steps)
+    out = _run_c(c_driver, name, st, steps, tmp_path)
+    assert _event_options(out) == [
+        ("MQPUT", _PUT_OPTS),
+        ("MQPUT", 0),
+        ("MQPUT1", _PUT_OPTS),
+        ("MQPUT", _PUT_OPTS),
+        ("MQPUT", _PUT_OPTS),
+        ("MQPUT1", _PUT_OPTS),
+        ("MQCLOSE", 8),
+        ("MQCLOSE", 0),
+        ("MQCLOSE", 0),
+    ]
+    name, st, steps = PUBSUB[-1]
+    test_the_oracle_model_gives_ibms_answers(c_driver, tmp_path, name, st, steps)
+    out = _run_c(c_driver, name, st, steps, tmp_path)
+    assert _event_options(out) == [("MQCLOSE", 0)]
+
+
+def test_a_put_that_passes_other_options_differs():
+    """carddemo-coacct01 fec4c968e4: the COMPUTE of MQPMO-OPTIONS deleted leaves the put with none."""
+    base = {"queue": "A", "cc": "0", "rc": "0"}
+    cobol = EQ.cobol_event("MQPUT", {**base, "options": str(_PUT_OPTS)}, b"")
+    java = EQ.cobol_event("MQPUT", {**base, "options": "0"}, b"")
+    assert EQ.compare(cobol, java) == [{"field": "options", "cobol": _PUT_OPTS, "java": 0}]

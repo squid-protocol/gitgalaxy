@@ -4,6 +4,8 @@ Real file lists: the PRs that ran Db2 for nothing (a skill / register / agent-co
 harness-core change keeps the full non-Db2 sweep but drops the Db2 half; every Db2-area file keeps it.
 """
 
+import ast
+import re
 import sys
 from pathlib import Path
 
@@ -235,9 +237,73 @@ def test_the_only_demand_for_a_durations_entry_is_the_stopped_feed_bound():
     sp = dsp._shard_plan()
     grace = [f"unlisted-{i}" for i in range(sp.GRACE_CASES)]
     assert dsp.shards_for(_narrow([*names, *grace]), durations)  # the grace allowance alone never fails
-    warn = [f"unlisted-{i}" for i in range(len(names) // 2 + sp.GRACE_CASES)]  # over MAX_UNMEASURED: warns, plans at the median
+    warn = [
+        f"unlisted-{i}" for i in range(len(names) // 2 + sp.GRACE_CASES)
+    ]  # over MAX_UNMEASURED: warns, plans at the median
     assert dsp.shards_for(_narrow([*names, *warn]), durations)
     over = [f"unlisted-{i}" for i in range(len(names) + sp.GRACE_CASES)]  # over half of all cases: the feed has stopped
     with pytest.raises(sp.PlanError):
         dsp.shards_for(_narrow([*names, *over]), durations)
     assert dsp.shards_for({**_narrow([*names, *over]), "new_cases": over}, durations)  # a PR's own cases are exempt
+
+
+# #12618: a change only the job runner reads planned a full sweep (PR #12608: ~70 min of Db2 shards alone)
+
+JOB_FILES = [f"tests/equivalence/jobs/carddemo-job{s}" for s in (".json", ".forged.json", ".idc", ".txt", ".dat")]
+
+
+@pytest.mark.parametrize("path", [*JOB_FILES, *dsp.JOB_ONLY])
+def test_a_job_runner_file_plans_no_sweep(path):
+    p = dsp.plan([path], "pull_request", CASES)
+    assert p["mode"] == "none" and p["cases"] == [] and p["db2_cases"] == []
+
+
+@pytest.mark.parametrize(
+    "other,mode",
+    [
+        ("gitgalaxy/tools/cobol_to_java/det/idcams_model.py", "ports"),
+        ("tests/equivalence/alpha/case.json", "narrow"),
+        ("tests/tools/equivalence.py", "full"),
+        ("tests/equivalence/new_shared_file.json", "full"),
+    ],
+)
+def test_job_runner_files_do_not_hide_what_else_a_change_moves(other, mode):
+    assert dsp.plan([JOB_FILES[0], "tests/tools/equivalence_job.py", other], "pull_request", CASES)["mode"] == mode
+
+
+def _sweep_modules() -> set[str]:
+    """Every tests/tools module the Det Sweep workflow's scripts import or name, function-level imports included."""
+    workflow = (TOOLS.parents[1] / ".github/workflows/det-sweep.yml").read_text(encoding="utf-8")
+    mods = {p.stem: p for p in TOOLS.glob("*.py")}
+    todo = [m for m in re.findall(r"tests/tools/(\w+)\.py", workflow) if m in mods] + ["proof_sweep", "det_port"]
+    seen: set[str] = set()
+    while todo:
+        name = todo.pop()
+        if name in seen or name == "det_sweep_plan":  # the planner names the job modules to ignore them
+            seen.add(name)
+            continue
+        seen.add(name)
+        source = mods[name].read_text(encoding="utf-8")
+        used = re.findall(r"[\"'/](equivalence\w*)\.py[\"']", source)
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.Import):
+                used += [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                used.append(node.module)
+        # equivalence.py imports the job runner for `kind: job` only, which the sweep never passes (pinned below)
+        todo += [u for u in used if u in mods and (name, u) != ("equivalence", "equivalence_job")]
+    return seen
+
+
+def test_the_sweep_uses_no_ignored_job_module():
+    import evidence
+
+    used = _sweep_modules()
+    assert {"proof_sweep", "equivalence", "equivalence_java", "equivalence_forged_spring"} <= used  # the walk works
+    assert not [p for p in dsp.JOB_ONLY if Path(p).stem in used]
+    assert not [p for p in dsp.JOB_ONLY if p in (*evidence.HARNESS, *evidence.ORACLE)]
+    assert all((TOOLS.parents[1] / p).is_file() for p in dsp.JOB_ONLY)
+
+
+def test_no_case_the_sweep_proves_is_a_job():
+    assert not [n for n, c in dsp.case_dirs().items() if c.get("kind") == "job"]

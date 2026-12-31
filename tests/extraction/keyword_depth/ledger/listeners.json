@@ -15,7 +15,203 @@
    "pr": "#12178",
    "rules_sha": null,
    "set_sha256": null,
-   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept.",
+   "langs": [
+    "python",
+    "javascript",
+    "java",
+    "go",
+    "rust",
+    "csharp",
+    "cpp",
+    "ruby",
+    "php",
+    "kotlin",
+    "swift",
+    "c"
+   ]
+  },
+  {
+   "id": "listeners-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 3,
+   "total": 7,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     3,
+     7,
+     0,
+     4
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 4 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "listeners-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 55,
+   "total": 66,
+   "old_found": 17,
+   "old_total": 66,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "cobol": [
+     3,
+     5,
+     0,
+     3
+    ],
+    "dart": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "db2_sql": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "groovy": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "hlasm": [
+     4,
+     8,
+     0,
+     4
+    ],
+    "objective-c": [
+     9,
+     9,
+     1,
+     4
+    ],
+    "pli": [
+     2,
+     7,
+     0,
+     4
+    ],
+    "scala": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "typescript": [
+     8,
+     8,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 1 of 34 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "listeners-hidden-2026-12-30",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 27,
+   "total": 30,
+   "old_found": 10,
+   "old_total": 30,
+   "pr": 12558,
+   "rules_sha": "d57d7d2da7",
+   "set_sha256": "ceaa22b203b994d0f56dd5270dd79e0def4851cda799544a9c81c073a53d83b1",
+   "cells": {
+    "shell": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "powershell": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "lua": [
+     2,
+     3,
+     0,
+     4
+    ],
+    "perl": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "tcl": [
+     6,
+     7,
+     0,
+     4
+    ]
+   },
+   "note": "Wave 3, scripting five. One totals-only look after the freeze; old rules = origin/main; 0 lookalikes counted."
+  },
+  {
+   "id": "listeners-hidden-2026-12-30-r2",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 32,
+   "total": 36,
+   "old_found": 3,
+   "old_total": 36,
+   "pr": 12576,
+   "rules_sha": "f441a5c666",
+   "set_sha256": "051be2faac0c8b727540773cdc7c9cecacb7ca5ed9cb43986437c8f0a4890bcc",
+   "cells": {
+    "elixir": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "erlang": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "fsharp": [
+     7,
+     9,
+     0,
+     4
+    ],
+    "haskell": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "ocaml": [
+     5,
+     5,
+     0,
+     4
+    ]
+   },
+   "note": "Wave 3: Elixir, Erlang, F#, Haskell, OCaml. One look after the rules were frozen; 0 of 20 lookalikes counted. First set: 4/35 before, 35/35 after. Bare socket listen/accept left out of both sets (no ruling)."
   }
  ],
  "cells": {}

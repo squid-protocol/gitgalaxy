@@ -27,6 +27,404 @@
    "rules_sha": "7f6d2c3016",
    "set_sha256": "cae1a99df160fddf2c57698b9ad13784aa48a4dea5ada0086c71629713409349",
    "note": "Scored once on main's rules; 45 of 48 lookalikes left alone. No rule edited, no hidden set opened."
+  },
+  {
+   "id": "safety-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 13,
+   "total": 18,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     7,
+     9,
+     0,
+     4
+    ],
+    "jcl": [
+     6,
+     9,
+     0,
+     3
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 7 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "safety-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 261,
+   "total": 343,
+   "old_found": 144,
+   "old_total": 343,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "abap": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "ada": [
+     5,
+     7,
+     0,
+     4
+    ],
+    "apex": [
+     7,
+     10,
+     0,
+     4
+    ],
+    "clist": [
+     3,
+     4,
+     0,
+     3
+    ],
+    "cobol": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "crystal": [
+     7,
+     9,
+     0,
+     4
+    ],
+    "css": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "dart": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "db2_sql": [
+     2,
+     8,
+     0,
+     4
+    ],
+    "dockerfile": [
+     6,
+     8,
+     0,
+     3
+    ],
+    "elixir": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "erlang": [
+     6,
+     8,
+     0,
+     4
+    ],
+    "fortran": [
+     5,
+     8,
+     2,
+     4
+    ],
+    "fsharp": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "groovy": [
+     6,
+     9,
+     0,
+     4
+    ],
+    "haskell": [
+     4,
+     9,
+     0,
+     4
+    ],
+    "hcl": [
+     6,
+     7,
+     0,
+     4
+    ],
+    "hlasm": [
+     7,
+     10,
+     0,
+     3
+    ],
+    "html": [
+     5,
+     6,
+     0,
+     3
+    ],
+    "jcl": [
+     4,
+     8,
+     0,
+     4
+    ],
+    "julia": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "livecode": [
+     4,
+     6,
+     0,
+     4
+    ],
+    "lua": [
+     3,
+     7,
+     0,
+     3
+    ],
+    "makefile": [
+     4,
+     7,
+     0,
+     4
+    ],
+    "matlab": [
+     6,
+     7,
+     0,
+     3
+    ],
+    "nim": [
+     9,
+     9,
+     0,
+     3
+    ],
+    "objective-c": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "ocaml": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "perl": [
+     8,
+     9,
+     0,
+     3
+    ],
+    "pli": [
+     9,
+     10,
+     0,
+     3
+    ],
+    "postgresql": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "powershell": [
+     5,
+     9,
+     0,
+     4
+    ],
+    "r": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "rexx": [
+     4,
+     8,
+     0,
+     2
+    ],
+    "scala": [
+     8,
+     9,
+     0,
+     3
+    ],
+    "scheme": [
+     4,
+     9,
+     0,
+     4
+    ],
+    "shell": [
+     3,
+     6,
+     0,
+     3
+    ],
+    "solidity": [
+     4,
+     5,
+     0,
+     3
+    ],
+    "sqlite": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "tcl": [
+     8,
+     10,
+     0,
+     4
+    ],
+    "typescript": [
+     9,
+     10,
+     0,
+     3
+    ],
+    "yaml": [
+     5,
+     7,
+     0,
+     4
+    ],
+    "zig": [
+     7,
+     8,
+     0,
+     3
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 2 of 155 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "safety-hidden-2026-12-30-v4a",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 42,
+   "total": 50,
+   "old_found": 30,
+   "old_total": 50,
+   "pr": 12611,
+   "rules_sha": "56a7bcc37e",
+   "set_sha256": "d644479735b5986cd0a3fc468ddf3fef298b7c566faa5ff1cdd14a7c9cd44bcd",
+   "cells": {
+    "python": [
+     7,
+     10,
+     1,
+     4
+    ],
+    "java": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "go": [
+     7,
+     10,
+     0,
+     4
+    ],
+    "rust": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "csharp": [
+     9,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "V4 slice 1. Old rules = origin/main at the freeze. One look, totals only; the brief states that built-in assertions count. 1 of 20 lookalikes counted, the same before and after."
+  },
+  {
+   "id": "safety-hidden-2026-12-30-v4b",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 47,
+   "total": 57,
+   "old_found": 27,
+   "old_total": 57,
+   "pr": 12640,
+   "rules_sha": "390cc57371",
+   "set_sha256": "d3a2526f09021645f11b7ee95bfc59cc26e04fb4c1c8a895013f732dc33e5f69",
+   "cells": {
+    "cpp": [
+     9,
+     10,
+     1,
+     4
+    ],
+    "c": [
+     6,
+     9,
+     0,
+     4
+    ],
+    "ruby": [
+     6,
+     9,
+     1,
+     4
+    ],
+    "php": [
+     7,
+     9,
+     1,
+     4
+    ],
+    "kotlin": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "swift": [
+     9,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "V4 slice 2. Old rules = origin/main at the freeze. One look, totals only; the brief states that built-in assertions count. 3 of 24 lookalikes counted, 3 before. The frozen rules (8bbfaac248) found 48; after the look, the Swift bare-guard arm was removed because keyword-rosetta counts a plain guard as a branch (one swift form lost), and the figures here are the shipped rules'."
   }
  ],
  "cells": {

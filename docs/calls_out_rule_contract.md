@@ -75,7 +75,11 @@ word the language reserves even after the dot is not (`_NEVER_MEMBER_WORDS`), no
 **C3 · Constructors, conversions and macros are calls to the name written.** `new Foo(a)`,
 Python `Foo(a)`, rust `Some(x)`, go `uint32(x)`, C `Py_DECREF(o)` and m4 `AC_DEFUN(...)` are all
 calls to `Foo` / `Some` / `uint32` / `Py_DECREF` / `AC_DEFUN`. A go conversion to a parenthesized type,
-`(*T)(x)` or `(*unsafe.Pointer)(p)`, is a call to `T` / `Pointer` (#3645). The resolver matches the name to a
+`(*T)(x)` or `(*unsafe.Pointer)(p)`, is a call to `T` / `Pointer` (#3645). A go generic call is a call to the function, `f[T](x)` to `f` (#5634, #12187): the bracket is read as type
+arguments when its spelling is a type (`f[int]`, `f[*T]`, `f[pkg.T]`, `f[[]byte]`, `f[struct{}]`, `f[<-chan int]`,
+`f[[4]byte]`, `f[List[int]]`), or, for a bare name, on evidence from the same file (a type parameter in scope, a type the
+file declares, or a generic function the file declares). Otherwise `handlers[key](x)` is an indexed call and lists
+nothing. Not read: a bare type declared only in another file, and type arguments split over lines. The resolver matches the name to a
 class, type, variant or macro definition, or labels it `external`. A language whose indexing is
 spelled exactly like a call (matlab `x(1)`) cannot tell the two apart without types. That is an
 inherent limit, recorded per language, not something a rule fix can reach.
@@ -225,6 +229,34 @@ empty list, never a heuristic.
   is never a unit of its own, and its body is part of the body it is written in.
 - Comparisons follow the same rule: `call_graph_accuracy.py` gives an anonymous function's
   calls to its enclosing named function, never drops them.
+
+## Constructor chaining and casts (#12170, owner ruling 2026-12-28)
+
+Constructor chaining is a call wherever it reaches a real constructor. The entry name follows #3772.
+
+| form | `calls_out_to` | edge |
+|---|---|---|
+| Java `super(..)` / `this(..)` | the in-repo parent class / the class name | the constructor the argument count picks |
+| C# `: base(..)` / `: this(..)` (#12187) | the same; an `I`-prefixed base-list name is read as an interface | the same |
+| Kotlin `: this(..)` (#12187) | `constructor`, qualifier `this` | a secondary constructor the arguments fit; none when only the primary one can (it is no unit) |
+| Kotlin `: super(..)` | `super` | none yet: the resolver does not expand it |
+| Swift `self.init` / `super.init` (#12187) | `init`, qualifier `self` / `super` | a sibling `init` for `self` |
+
+A parent outside the repository leaves no entry. The same ruling makes `super(..)` in JavaScript / TypeScript a call
+and the C++ named casts (`static_cast<T>(x)` and its siblings) keywords, not calls: `T` is no callee.
+
+## Kotlin named infix calls (#12170, owner ruling 2026-12-28; #12187)
+
+A named infix call (`key to value`, `0 until n`, `n downTo 0`, `x shouldBe y`) is a call of that name. Its receiver is
+the left operand, as in `x.foo(y)`, and it passes one argument. Kotlin's bitwise operator functions written infix
+(`shl`, `shr`, `ushr`, `and`, `or`, `xor`) are operators, `bitwise_ops`' alone.
+
+It is read as `operand name operand` on one line: the left operand ends in a name, a literal, `)`, `]`, `}` or `!!`, the
+right one starts with a name, a literal, `-1` or `!`, and the word after an infix name is its operand
+(`0 until n step 2` calls `until` and `step`). A keyword, soft keyword or modifier is never such a name. Not read: an
+operator name broken onto its own line, a backtick name, a right operand that starts with `::`, a left operand ending in
+a generic `>`, and a soft-keyword name (`x set y`). `name (..)` and `name { .. }` are read as before. Scala's operand
+form (`0 until n`) is not read; its block form is (#10126).
 
 ## Rulings on call forms (#3799, owner decision 2026-12-04)
 

@@ -10,6 +10,7 @@
 
 from typing import Any
 
+from gitgalaxy.core.cobol_sections import cobol_section_pass
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import NATIONAL, WIDE_DIGITS, WIDE_HYPHENS
 
@@ -502,7 +503,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards): defensive scope terminators and declarative blocks.
-        # C2: END-* closers are structure. C4: hyphen guards (#2622 shape). ON ERROR/AT END/INVALID KEY stay branch's (verified owner, #2822 disposition).
+        # C2: END-* closers are structure. C4: hyphen guards (#2622 shape). ON SIZE ERROR / AT END / INVALID KEY are branch's (#2822) and, since the owner's ruling of 2026-12-29, safety's too.
         # #2990: the stated #2869 sentence names "an installed failure handler" and "a
         # value-level failure check". CICS installs handlers with HANDLE CONDITION / HANDLE
         # ABEND (PUSH/POP HANDLE stack them) -- HANDLE CONDITION moved here from `events`,
@@ -519,7 +520,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bEXEC\s+SQL\s+(?:COMMIT|ROLLBACK|WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+GO\s*TO)\b"
             r"|\bEXEC\s+DLI\s+(?:CHKP|SYMCHKP|ROLB|ROLL|ROLS)\b"
             r"|\bDFHRESP\("
-            r"|\b(?:IF|EVALUATE)\s+(?:SQLCODE|SQLSTATE)\b",
+            r"|\b(?:IF|EVALUATE)\s+(?:SQLCODE|SQLSTATE)\b"
+            # #12170: the class test checks a value before use; CEEHDLR installs an LE failure handler.
+            r"|(?<![-\w])(?:IS\s+(?:NOT\s+)?|NOT\s+)NUMERIC(?![-\w])|\bCALL\s+['\"]CEEHDLR['\"]"
+            # Owner ruling 2026-12-29 (#12170), over #2822: a statement's failure phrase handles that failure, so it is
+            # safety's as well as branch's. The NOT forms are the success arm and stay branch's alone.
+            r"|(?<!NOT\s)(?<!NOT\sON\s)(?<![-\w])(?:(?:ON\s+)?SIZE\s+ERROR|(?:ON\s+)?(?:OVERFLOW|EXCEPTION)|INVALID\s+KEY|AT\s+END)(?![-\w])",
             re.I,
         ),
         # 7. safety_bypasses (Unsafe Constructs: GO TO, NEXT SENTENCE, ignored conditions)
@@ -537,8 +543,14 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:NEXT\s+SENTENCE|(?<!SQLERROR\s)(?<!SQLWARNING\s)(?<!FOUND\s)GO\s+TO|CORRESPONDING"
             r"|ANY\s+LENGTH|OMITTED|EXEC\s+CICS\s+IGNORE\s+CONDITION)\b"
             r"|(?<![-\w])NOHANDLE(?![-\w])"
-            r"|\bEXEC\s+SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b",
-            re.I,
+            r"|\bEXEC\s+SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b"
+            # #12170: a failure phrase whose only action is CONTINUE swallows the error (AT END CONTINUE is a normal loop end).
+            r"|(?<!NOT\s)(?<!NOT\sON\s)(?<![-\w])(?:SIZE\s+ERROR|OVERFLOW|EXCEPTION|INVALID\s+KEY)\s+CONTINUE(?![-\w])"
+            # ruling 2026-12-29: a read past other tasks' locks
+            r"|(?<![-\w])(?:WITH\s+UR|SKIP\s+LOCKED\s+DATA)(?![-\w])"
+            # #12170: a CBL / PROCESS card that turns a run-time check or the compiler's diagnostics off.
+            r"|^[ \t0-9]{0,12}(?:CBL|PROCESS)[ \t][^\n]{0,60}?(?<![\w-])(?:NOSSRANGE|NOSSR|NONUMCHECK|NONC|NOPARMCHECK|NOPC|NOINITCHECK|NOIC|NOFLAG)(?![\w-])",
+            re.I | re.M,
         ),
         # 8. danger: High-Risk Execution. Process-stopping commands and self-modifying code (ALTER).
         # #2878 contract C2: hyphen-guarded -- `ALTER-TEST-INIT.` is a paragraph name, not the
@@ -557,7 +569,13 @@ DEFINITION: dict[str, Any] = {
             + NATIONAL
             + WIDE_DIGITS
             + r"0-9]))(?![-\w])"
-            r"|\bEXEC\s+SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b",
+            r"|\bEXEC\s+SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b"
+            # #12170: LOAD brings an executable module into storage at run time (contract family c).
+            r"|\bEXEC\s+CICS\s+LOAD\s+PROGRAM\b"
+            # #12170: PERFORM SHUTDOWN ends the region and SET TASK PURGE ends another task.
+            # Owner ruling 2026-12-29, over #2485: an abend ends the task or process, so it is high-risk as well as an abort.
+            r"|\bEXEC\s+CICS\s+ABEND\b|\bCALL\s+['\"](?:CEE3ABD|CEE3AB2|ILBOABN0)['\"]"
+            r"|\bEXEC\s+CICS\s+PERFORM\s+SHUTDOWN\b|\bEXEC\s+CICS\s+SET\s+TASK\s*\([^()\n]{1,40}\)\s*(?:FORCE)?PURGE\b",
             re.I,
         ),
         # 9. io: I/O & Network Boundaries. Disk, Database (SQL), and CICS communication.
@@ -586,12 +604,24 @@ DEFINITION: dict[str, Any] = {
             # (cics-genapp's lgwebst5.cbl has two), so a lookahead on the CICS-only operand
             # words (TRANSID/BREXIT/CHANNEL/AFTER, never a file-control START's next token)
             # backs it up regardless of spacing.
-            r"\b(READ|WRITE|REWRITE|OPEN|(?<!CICS\s)START(?!\s+(?:TRANSID|BREXIT|CHANNEL|AFTER)\b)|DELETE|EXEC\s+(?:SQL|DLI)"
-            r"|EXEC\s+CICS\s+(?:READQ|WRITEQ|DELETEQ)\s+(?:TS|TD)"
+            r"\b(READ|WRITE|REWRITE|OPEN|(?<!CICS\s)START(?!\s+(?:TRANSID|BREXIT|CHANNEL|AFTER)\b)|DELETE|EXEC\s+(?:SQL(?!\s+(?:INCLUDE|DECLARE)\b)|DLI)"
+            r"|EXEC\s+CICS\s+WEB\s+(?:CONVERSE|SEND|RECEIVE)|EXEC\s+CICS\s+(?:READQ|WRITEQ|DELETEQ)\s+(?:TS|TD)"
             r"|EXEC\s+CICS\s+(?:READ|WRITE|REWRITE|DELETE|UNLOCK|STARTBR|READNEXT|READPREV|ENDBR|RESETBR"
-            r"|SPOOL(?:OPEN|READ|WRITE|CLOSE)|(?:DEFINE|GET|QUERY|UPDATE|REWIND|DELETE)\s+D?COUNTER))\b"
-            r"|CALL\s+'(?:CBLTDLI|AIBTDLI)'",
-            re.I,
+            r"|SPOOL(?:OPEN|READ|WRITE|CLOSE)|(?:DEFINE|GET|QUERY|UPDATE|REWIND|DELETE)\s+D?COUNTER"
+            r"|JOURNAL(?=\s+JFILEID\b)))\b"
+            # #12184: a SORT / MERGE that reads USING or writes GIVING files (not SQL's MERGE INTO, not a table SORT).
+            r"|(?<![-\w])(?:SORT|MERGE)\s++(?!INTO\b|FIELDS\b)[\w-]++"
+            # The clause must be the sort's own: stop at a period or the next statement that takes USING / GIVING.
+            r"(?:(?!\.|(?<![-\w])(?:CALL|EXEC|INVOKE|ADD|SUBTRACT|MULTIPLY|DIVIDE|SORT|MERGE)(?![-\w]))[\s\S]){0,400}?"
+            r"(?<![-\w])(?:USING|GIVING)(?![-\w])"
+            # The sort procedures' record transfers: RELEASE writes the sort file, RETURN reads it.
+            r"|(?<![-\w])RELEASE\s++(?!(?:PROGRAM|SAVEPOINT|CONNECTION|TO|ALL|CURRENT)\b)(?=[\d-]*+[^\W\d])[\w-]++(?=\s++FROM\b|[ \t]*+(?:\.|(?![^\n])))"
+            r"|(?<![-\w])RETURN\s++[\w-]++(?:\s++RECORD)?\s++(?:INTO|(?:AT\s++)?END)(?![-\w])"
+            r"|CALL\s+'(?:CBLTDLI|AIBTDLI|CEETDLI)'"
+            # #12170: MQ queues and TCP sockets are outside systems; ACCEPT reads standard input unless it names a clock or environment source.
+            r"|\bCALL\s+['\"](?:MQOPEN|MQPUT1?|MQGET|EZASOKET|BPX[14](?:OPN|RED|WRT|RDV|WRV))['\"]"
+            r"|(?<![-\w])ACCEPT\s++(?!(?:AND|FROM)\b)[^\W\d_][\w$#@-]{0,30}+(?!\s+FROM\s+(?:DATE|DAY|DAY-OF-WEEK|TIME|ENVIRONMENT|ARGUMENT|COMMAND)\b)",
+            re.I | re.M,
         ),
         # 10. api (Public / Exported Surface). Exposed linkage points and external entries.
         # BUG FIX #2730 (api contract): `CALL`/`INVOKE` are call SITES -- a
@@ -617,7 +647,8 @@ DEFINITION: dict[str, Any] = {
             # quote or period between, so the word in a literal is not a statement.
             r"(?<![-\w])(?:MOVE|COMPUTE|ADD|SUBTRACT|MULTIPLY|DIVIDE|SET|INITIALIZE|STRING|UNSTRING"
             r"|INSPECT(?=\s++(?:[^.\"']|\.(?!\s)){1,200}?\b(?:TALLYING|REPLACING|CONVERTING)\b)"
-            r"|EXEC\s+CICS\s+PUT\s+CONTAINER)\b",
+            r"|EXEC\s+CICS\s+PUT\s+CONTAINER"
+            r")\b",
             re.I,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural logic (Column 7 indicator).
@@ -661,7 +692,11 @@ DEFINITION: dict[str, Any] = {
         # reads the name must start its match at CALL (code), or the default `outside_literals` filter drops it; the same
         # name inside a DISPLAY / MOVE message is still dropped.
         "test": re.compile(
-            r"\bCALL\s+['\"](?:ZUNIT|CBLUNIT)['\"]|(?<!-)\b(ZUNIT|CBLUNIT|ASSERT|TEST-CASE|READY\s+TRACE)\b(?!-)", re.I
+            r"\bCALL\s+['\"](?:ZUNIT|CBLUNIT|AZU\w{3,5})['\"]|(?<!-)\b(ZUNIT|CBLUNIT|ASSERT|TEST-CASE|READY\s+TRACE)\b(?!-)"
+            # #12170: COBOL Check, the unit-test framework for COBOL.
+            r"|(?<![-\w])(?:TEST(?:SUITE|CASE)\s+['\"]|EXPECT\s+[\w-]{1,30}[^.\n]{0,60}?\s(?:NOT\s+)?TO\s+(?:BE|EQUAL)(?![-\w])"
+            r"|(?:MOCK\s+(?:PARAGRAPH|SECTION|CALL|FILE)|VERIFY\s+(?:PARAGRAPH|SECTION|CALL))(?![-\w])|(?:BEFORE|AFTER)[ \t]+EACH(?![-\w]))",
+            re.I,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. CICS Task and resource coordination.
@@ -671,8 +706,10 @@ DEFINITION: dict[str, Any] = {
         # this a modern async CICS app read arch_concurrency = 0. RUN TRANSID also counts in
         # ipc_rpc_bridges (the dual START already carries); SUSPEND also in thread_sleeps.
         "concurrency": re.compile(
-            r"\bEXEC\s+CICS\s+(?:ENQ|DEQ|WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
-            r"|RUN\s+(?:TRANSID|ACTIVITY|ACQPROCESS)|FETCH\s+(?:CHILD|ANY)|FREE\s+CHILD)\b",
+            r"\bEXEC\s+CICS\s+(?:WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
+            r"|RUN\s+(?:TRANSID|ACTIVITY|ACQPROCESS)|FETCH\s+(?:CHILD|ANY)|FREE\s+CHILD)\b"
+            # #12170 (ruling 2026-12-29): ENQ / DEQ are sync_locks' alone. BPX1PTC creates and BPX1PTJ joins a z/OS UNIX thread.
+            r"|\bCALL\s+['\"]BPX[14]PT[CJ]['\"]",
             re.I,
         ),
         # 16. ui_framework: UI / View Components. Screen sections and CICS maps.
@@ -683,7 +720,9 @@ DEFINITION: dict[str, Any] = {
         # adjacent) -- it stays ssr_boundaries'. CONVERSE is also a listener (send+receive).
         "ui_framework": re.compile(
             r"\b(?:SCREEN\s+SECTION|EXEC\s+CICS\s+(?:SEND|CONVERSE|ROUTE|PURGE\s+MESSAGE|ISSUE\s+ERASEAUP)"
-            r"|DFHMDF|DFHMDI|DFHMSD)\b",
+            r"|DFHMDF|DFHMDI|DFHMSD)\b"
+            # #12170: ISPF dialog calls that show a panel, popup or message (the other ISPLINK services draw nothing).
+            r"|\bCALL\s+['\"]ISP(?:LINK|EXEC)['\"][^.]{0,80}?\b(?:TB)?(?:DISPLAY|DISPL|ADDPOP|SETMSG|SELECT\s+PANEL)\b",
             re.I,
         ),
         # 17. closures: Closures / Anonymous Functions. (COBOL lacks native lambdas).
@@ -733,16 +772,28 @@ DEFINITION: dict[str, Any] = {
         # ANNUITY ...). The hyphen guard keeps INTEGER off INTEGER-OF-DATE (time's) and
         # E off EXP; NUMVAL* are conversions (explicit_casts'), not math.
         "scientific": re.compile(
-            r"\bFUNCTION\s+(?:ACOS|ASIN|ATAN|COS|SIN|TAN|EXP|EXP10|LOG|LOG10|SQRT|FACTORIAL|ABS|PI|E|MOD|REM"
-            r"|INTEGER|INTEGER-PART|RANDOM|SUM|MEAN|MEDIAN|MIDRANGE|RANGE|VARIANCE|STANDARD-DEVIATION"
-            r"|MIN|MAX|ORD-MIN|ORD-MAX|ANNUITY|PRESENT-VALUE)(?![-\w])",
+            r"\bFUNCTION\s+(?:ACOS|ASIN|ATAN|COS|SIN|TAN|EXP|EXP10|LOG|LOG10|SQRT|FACTORIAL|PI|E|MOD|REM"
+            r"|RANDOM|SUM|MEAN|MEDIAN|MIDRANGE|RANGE|VARIANCE|STANDARD-DEVIATION"
+            r"|ORD-MIN|ORD-MAX|ANNUITY|PRESENT-VALUE)(?![-\w])"
+            # #12170 (ruling 2026-12-28): ABS, MIN, MAX, INTEGER (floor) and INTEGER-PART (trunc) are utilities, not sites. The LE math
+            # services are: CEES + type letter + function, and CEERAN0.
+            r"|\bCALL\s+['\"]CEE(?:RAN0|S[SDQTER](?:ACS|ASN|ATH|ATN|AT2|COS|CSH|CTN|ERC|ERF|EXP|GMA|LGM|LG1|LG2|LOG|SIN|SNH|SQT|TAN|TNH|XP[DEIQRS]))['\"]",
             re.I,
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Metaprogramming and memory aliasing.
         "reflection_metaprogramming": re.compile(
             # #2990: the EXEC blanket also covers EXEC DLI (IMS); docs/cobol_semantic_coverage.md
             # records which verbs this blanket is the semantic owner of (ASSIGN, INQUIRE ...).
-            r"\b(REDEFINES|RENAMES|OCCURS\s+DEPENDING\s+ON|EVALUATE\s+TRUE|EXEC\s+(?:CICS|SQL|DLI))\b",
+            r"\b(REDEFINES|RENAMES|OCCURS\s+DEPENDING\s+ON|EVALUATE\s+TRUE|EXEC\s+(?:CICS|SQL|DLI))\b"
+            # #12192: run-time introspection. The functions that report this program's own module, source and
+            # position, the LE traceback service, and an INVOKE whose method name is in a data item.
+            r"|\bFUNCTION\s{1,40}(?:MODULE-(?:CALLER-ID|DATE|FORMATTED-DATE|ID|NAME|PATH|SOURCE|TIME)"
+            r"|EXCEPTION-(?:LOCATION|STATEMENT))(?![-\w])"
+            r"|\bCALL\s{1,40}['\"]CEETBCK['\"]"
+            r"|(?<![-\w])INVOKE\s{1,40}[A-Z" + NATIONAL + WIDE_DIGITS + r"0-9]"
+            r"[A-Z" + NATIONAL + WIDE_DIGITS + WIDE_HYPHENS + r"0-9-]{0,62}\s{1,40}"
+            r"(?!(?:NEW|USING|RETURNING)(?![-\w]))[A-Z" + NATIONAL + r"]"
+            r"[A-Z" + NATIONAL + WIDE_DIGITS + WIDE_HYPHENS + r"0-9-]{0,62}",
             re.I,
         ),
         # 24. import (Dependency Inclusions)
@@ -827,7 +878,7 @@ DEFINITION: dict[str, Any] = {
         # stated #2869 contract's; the declared events row excludes the receiving side).
         # SIGNAL EVENT is the CICS event-processing emit and stays.
         "events": re.compile(
-            r"\bEXEC\s+CICS\s+SIGNAL\s+EVENT\b|CALL\s+['\"](?:MQPUT|MQGET)['\"]",
+            r"\bEXEC\s+CICS\s+SIGNAL\s+EVENT\b|CALL\s+['\"](?:MQPUT1?|MQGET|MQCONNX?)['\"]|\bDB2MQ\.MQ(?:SEND|PUBLISH)",
             re.I,
         ),
         # 33. dependency_injection: Inversion of Control.
@@ -863,7 +914,10 @@ DEFINITION: dict[str, Any] = {
         # #2990: FREE CHILD discards an async child's token (cleanup's), not storage;
         # GETMAIN64 / FREEMAIN64 are the 64-bit forms.
         "memory_alloc": re.compile(
-            r"\b(?:ALLOCATE|FREE(?!\s+CHILD\b)|EXEC\s+CICS\s+(?:GETMAIN|FREEMAIN)(?:64)?)\b", re.I
+            # #12170 (ruling 2026-12-29): FREE / FREEMAIN are cleanup's alone. EXEC CICS ALLOCATE gets a session, not storage; the CALLs are LE's and C's heap requests.
+            r"\b(?:(?<!CICS\s)ALLOCATE|EXEC\s+CICS\s+GETMAIN(?:64)?)\b"
+            r"|\bCALL\s+['\"](?:CEEGTST|CEECZST|CEECRHP|malloc|calloc|realloc)['\"]",
+            re.I,
         ),
         # 37. inline_asm: Bare Metal.
         "inline_asm": None,
@@ -874,7 +928,7 @@ DEFINITION: dict[str, Any] = {
         # WRITEQ TD dual); EXEC DLI LOG writes the IMS log; DSNTIAR formats a Db2
         # diagnostic message (the CEEMOUT class).
         "telemetry": re.compile(
-            r"\b(?:EXEC\s+CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM)"
+            r"\b(?:EXEC\s+CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM|MONITOR\s+POINT)"
             r"|EXEC\s+DLI\s+LOG|CEE3DMP|CEEMOUT|CEEDUMP)\b|CALL\s+['\"](?:DSNTIAR|CEE3DMP|CEEMOUT|CEEDUMP)['\"]",
             re.I,
         ),
@@ -892,8 +946,9 @@ DEFINITION: dict[str, Any] = {
         # declared explicit_casts sentence's "conversion call" form.
         "explicit_casts": re.compile(
             r"\b(?:REDEFINES)\b"
-            r"|\bFUNCTION\s+(?:NUMVAL|NUMVAL-C|NUMVAL-F|DISPLAY-OF|NATIONAL-OF|HEX-OF|HEX-TO-CHAR)(?![-\w])"
-            r"|\bEXEC\s+CICS\s+BIF\s+DEEDIT\b",
+            r"|\bFUNCTION\s+(?:NUMVAL|NUMVAL-C|NUMVAL-F|DISPLAY-OF|NATIONAL-OF|HEX-OF|HEX-TO-CHAR|ORD|CHAR"
+            r"|INTEGER-OF-FORMATTED-DATE)(?![-\w])"
+            r"|\bEXEC\s+CICS\s+BIF\s+DEEDIT\b|\bCAST\s*\((?=[^()]{1,60}(?:\([^()]*\))?[^()]{0,20}\sAS\s)",
             re.I,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution.
@@ -908,15 +963,37 @@ DEFINITION: dict[str, Any] = {
         # #2990: CALL 'CEE3ABD' is the Language Environment abend service -- the batch
         # sibling of EXEC CICS ABEND (8 crucible calls, ipc-only before this).
         "panics_and_aborts": re.compile(
-            r"\b(?:STOP\s+RUN|EXIT\s+PROGRAM|GOBACK|EXEC\s+CICS\s+ABEND)\b|CALL\s+['\"]CEE3ABD['\"]", re.I
+            # Owner ruling 2026-12-25: GOBACK and STOP RUN are normal ends, not aborts. ILBOABN0 is the pre-LE CEE3ABD.
+            r"\b(?:EXIT\s+PROGRAM|EXEC\s+CICS\s+ABEND)\b|CALL\s+['\"](?:CEE3ABD|CEE3AB2|CEESGL|ILBOABN0)['\"]",
+            re.I,
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay).
         # #2990: SUSPEND yields the task to CICS (a forced pause); also concurrency's.
-        "thread_sleeps": re.compile(r"\bEXEC\s+CICS\s+(?:DELAY|SUSPEND)\b", re.I),
-        # 43. bitwise_ops (Bitwise Operations) (Modern intrinsic bitwise).
-        "bitwise_ops": re.compile(r"\bFUNCTION\s+(?:BIT-AND|BIT-OR|BIT-XOR|BIT-NOT)\b", re.I),
+        "thread_sleeps": re.compile(
+            r"\bEXEC\s+CICS\s+(?:DELAY|SUSPEND)\b"
+            # #12170: a START or POST that names an interval is a timer (also concurrency's, as setTimeout is); LE and z/OS UNIX sleeps.
+            r"|\bEXEC\s+CICS\s+(?:START|POST)\b(?:(?!END-EXEC)[^.]){0,200}?\b(?:AFTER|INTERVAL)\b"
+            r"|\bCALL\s+['\"](?:CEE3DLY|CEEDLYM|ILBOWAT0|BPX[14](?:SLP|CTW))['\"]",
+            re.I,
+        ),
+        # 43. bitwise_ops (Bitwise Operations). COBOL has no bitwise symbols, so the forms are the boolean operators
+        # (ISO / Micro Focus B-AND, B-OR, B-XOR, B-NOT, B-SHIFT-*) and the BIT-* intrinsic functions. A B- operator
+        # needs an operand after it, so a data item of that name followed by PIC, TO, a period or `(` is not one.
+        # A CALL to a bit library routine (CEESI*, CBL_AND) is no site: operator position only (2026-12-28, #12170).
+        "bitwise_ops": re.compile(
+            r"\bFUNCTION\s+(?:BIT-AND|BIT-OR|BIT-XOR|BIT-NOT)\b"
+            r"|(?<![\w-])B-(?:AND|OR|XOR|NOT|SHIFT-(?:LC|RC|L|R))"
+            r"(?=\s{1,80}(?!(?:TO|FROM|BY|GIVING|INTO|OF|IN|PIC|PICTURE|VALUE|REDEFINES|OCCURS|UPON|WITH|THEN)(?![\w-]))"
+            r"[\w(\"'])",
+            re.I,
+        ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\bEXEC\s+CICS\s+ENQ\b", re.I),
+        # #12170: the release side (DEQ), z/OS latches and UNIX semaphores, pthread mutexes, and SQL LOCK TABLE.
+        "sync_locks": re.compile(
+            r"\bEXEC\s+CICS\s+(?:ENQ|DEQ|UNLOCK)\b|\bEXEC\s+DLI\s+DEQ\b|\bEXEC\s+SQL\s+LOCK\s+TABLE\b"
+            r"|\bCALL\s+['\"](?:ISGLOBT|ISGLREL|BPX[14]SOP|pthread_mutex_(?:lock|trylock|unlock))['\"]",
+            re.I,
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         "immutability_locks": re.compile(
             r"(?<![\w'-])(CONSTANT)(?![\w-])", re.I
@@ -926,7 +1003,9 @@ DEFINITION: dict[str, Any] = {
         # `EXEC SQL CLOSE` (cursor) shape, cleanup + io. FREE CHILD / DELETE COUNTER / DELETE
         # CONTAINER reach the bare verbs already and are contract-correct releases of state.
         "cleanup": re.compile(
-            r"(?<![\w\'-])(CLOSE|FREE|DELETE)(?![\w-])|\bEXEC\s+CICS\s+(?:ENDBR|SPOOLCLOSE)\b", re.I
+            r"(?<![\w\'-])(CLOSE|FREE|DELETE)(?![\w-])|\bEXEC\s+CICS\s+(?:ENDBR|SPOOLCLOSE|FREEMAIN(?:64)?|DELETEQ|RELEASE)\b"
+            r"|\bCALL\s+['\"](?:CEEFRST|CEEDSHP|free|MQCLOSE|MQDISC)['\"]",
+            re.I,
         ),  # #2888 C3: \\b fired inside 9000-DALYTRAN-CLOSE and \'CLOSE...\' literals; END-DECLARATIVES is a structural closer (#2869\'s END-* family); DELETE removes a record (#2843)
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: LOCAL-STORAGE SECTION dropped -- it is per-invocation memory
@@ -940,10 +1019,12 @@ DEFINITION: dict[str, Any] = {
         # reads the name must start its match at CALL (code), or the default `outside_literals` filter drops it; the same
         # name inside a DISPLAY / MOVE message is still dropped.
         "listeners": re.compile(
-            r"\bCALL\s+['\"]MQGET['\"]|\b(?:MQGET|EXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID))\b", re.I
+            r"\bCALL\s+['\"](?:MQGET|MQSUB|MQCB|BPX[14]SIA)['\"]|\b(?:MQGET|EXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID))\b",
+            re.I,
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(IGNORE)\b", re.I),
+        # #12170: EXEC CICS IGNORE CONDITION is safety_bypasses', not a skipped test.
+        "test_skip": re.compile(r"\b(IGNORE)\b(?!\s+CONDITION\b)", re.I),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (COBOL Specifics) ---
         # #3004: the CICS/SQL auth surface, unowned since the #2990 census. SIGNON/SIGNOFF
         # start and end an authenticated terminal session; VERIFY/CHANGE PASSWORD|PHRASE
@@ -955,12 +1036,13 @@ DEFINITION: dict[str, Any] = {
         # word never counts. The EXEC SQL/CICS block dual with ipc_rpc_bridges is the
         # existing deliberate one.
         "auth_middleware": re.compile(
-            r"(?i)\bEXEC\s+CICS\s+(?:SIGNON|SIGNOFF|(?:VERIFY|CHANGE)\s+(?:PASSWORD|PHRASE)|QUERY\s+SECURITY)\b"
+            r"(?i)\bEXEC\s+CICS\s+(?:SIGNON|SIGNOFF|(?:VERIFY|CHANGE)\s+(?:PASSWORD|PHRASE)|VERIFY\s+TOKEN|QUERY\s+SECURITY)\b"
             r"|\bEXEC\s+SQL\s+(?:GRANT|REVOKE)\b"
         ),
         "serialization_parsing": re.compile(
             # #2990: EXEC CICS TRANSFORM DATATOXML / XMLTODATA / DATATOJSON / JSONTODATA.
-            r"(?i)\b(UNSTRING|STRING|JSON\s+PARSE|JSON\s+GENERATE|XML\s+PARSE|XML\s+GENERATE|EXEC\s+CICS\s+TRANSFORM)\b"
+            # #12170 (ruling 2026-12-29): STRING / UNSTRING join and split plain text, no interchange format. HWTJ* is the z/OS JSON API.
+            r"(?i)\bCALL\s+['\"]HWTJ(?:PARS|SERI)['\"]|\b(JSON\s+PARSE|JSON\s+GENERATE|XML\s+PARSE|XML\s+GENERATE|EXEC\s+CICS\s+TRANSFORM|XMLPARSE|XMLSERIALIZE)\b"
         ),
         "regex_execution": None,  # #12095: `INSPECT` / `TALLYING` / `REPLACING` do literal substring work, which the contract excludes; cobol has no regex. Stated absence.
         # BUG FIX (severe ReDoS): `\s+.*\s+FROM` has three adjacent
@@ -986,7 +1068,10 @@ DEFINITION: dict[str, Any] = {
             r"|DAY-TO-YYYYDDD|YEAR-TO-YYYY|SECONDS-PAST-MIDNIGHT|SECONDS-FROM-FORMATTED-TIME"
             r"|FORMATTED-(?:DATE|TIME|DATETIME|CURRENT-DATE)|INTEGER-OF-FORMATTED-DATE|COMBINED-DATETIME"
             r"|TEST-(?:DATE-YYYYMMDD|DAY-YYYYDDD|FORMATTED-DATETIME))(?![-\w])"
-            r"|CALL\s+'CEE(?:GMT|DATM|DATE|LOCT|SECS|DAYS|UTC)'"
+            r"|CALL\s+'CEE(?:GMT|DATM|DATE|LOCT|SECS|DAYS|UTC|GMTO)'"
+            # #12170: Db2's clock registers and labelled durations inside EXEC SQL.
+            r"|[=,(]\s*CURRENT[ \t_]+(?:DATE|TIMESTAMP|TIME)\b"
+            r"|\bEXEC\s+SQL\b(?:(?!END-EXEC)[^;]){0,300}?\s[+-]\s*:?[\w-]{1,30}\s+(?:YEAR|MONTH|DAY|HOUR|MINUTE|SECOND)S?\b(?![-\w])"
         ),
         # BUG FIX: `CALL\s+` shared a trailing `\b` with word-ending
         # siblings, but ends in whitespace (non-word) -- broke on the
@@ -1000,13 +1085,18 @@ DEFINITION: dict[str, Any] = {
         # before this. MOVE CONTAINER is included for completeness; the
         # crucible carries none today.
         "ipc_rpc_bridges": re.compile(
-            r"(?i)\bCALL\s+"
+            # Owner ruling 2026-12-29 (#12170): a local CALL and ordinary embedded SQL / DL/I cross no process boundary. The
+            # CALLs that do are the MQ, socket and z/OS HTTP services; so do SQL CONNECT and a stored-procedure CALL.
+            r"(?i)\bCALL\s+['\"](?:MQ(?:CONNX?|OPEN|PUT1?|GET|CB|CTL|SUB)|EZASOKET|EZACICSO|HWTH(?:INIT|SET|RQST)"
+            r"|BPX[14](?:SOC|CON|SND|RCV|STO|RFM|QSN|QRC|PIP))['\"]"
+            r"|\bEXEC\s+SQL\s+(?:CONNECT|CALL)\b"
             # #2990: RUN TRANSID hands work to another transaction (START's shape: also
             # concurrency); INVOKE APPLICATION / SERVICE / WEBSERVICE cross to another
-            # application context; EXEC DLI is the IMS database bridge beside EXEC SQL.
+            # application context.
             r"|\bEXEC\s+CICS\s+(?:LINK|XCTL|START|RETURN|RUN\s+TRANSID|INVOKE\s+(?:APPLICATION|SERVICE|WEBSERVICE))\b"
             r"|\bEXEC\s+CICS\s+(?:PUT|GET|MOVE)\s+CONTAINER\b"
-            r"|\bEXEC\s+(?:SQL|DLI)\b"
+            # #12170: ALLOCATE opens a session to a remote system and CONVERSE CONVID talks over one.
+            r"|\bEXEC\s+CICS\s+ALLOCATE\s+(?:SYSID|SESSION|PARTNER)\b|\bEXEC\s+CICS\s+(?:CONVERSE|SEND)\s+(?:CONVID|SESSION)\b|\bEXEC\s+CICS\s+CONNECT\s+PROCESS\b"
         ),
         # system_config_mutation (#3084): contract-level absence. deferred, see
         # 3084: EXEC CICS SET mutates running-CICS resource state (same intent
@@ -1028,7 +1118,8 @@ DEFINITION: dict[str, Any] = {
         # name followed by TIMES is the count, while `PERFORM PARA-X 3 TIMES` keeps PARA-X. The name
         # must end at a word end, so backtracking can never shorten `WS-N` to `WS-` to dodge TIMES.
         "calls_out": re.compile(
-            r"(?i)(?<![\w-])(?:EXIT\s+PERFORM(?:\s+CYCLE)?(?![\w-])|(?:PERFORM|CALL"
+            # Owner ruling 2026-12-29 (#12170): INVOKE runs a method; the entry is its quoted bare name (contract C6).
+            r"(?i)(?<![\w-])(?:EXIT\s+PERFORM(?:\s+CYCLE)?(?![\w-])|(?:PERFORM|CALL|INVOKE\s+[\w-]{1,30}(?=\s+['\"])"
             r"|(?:INPUT|OUTPUT)\s+PROCEDURE(?:\s+IS(?![\w-]))?)\s+['\"]?([A-Z"
             + NATIONAL
             + WIDE_DIGITS
@@ -1052,7 +1143,7 @@ DEFINITION: dict[str, Any] = {
         # is), but the literal shield blanked it before calls_out ran, so only
         # `CALL WS-PGM` and PERFORM reached calls_out_to. A literal right after
         # this verb is kept (detector._blank_literals_except_callee).
-        "_calls_out_literal_callee": re.compile(r"(?i)(?<![\w-])CALL\s+$"),
+        "_calls_out_literal_callee": re.compile(r"(?i)(?<![\w-])(?:CALL|INVOKE\s+[\w-]{1,30})\s+$"),
         # #4304: an `EXEC SQL CALL MYSCHEMA.GETCUST (...)` / `EXEC SQL CALL UPDPROC END-EXEC` is a DB2
         # stored-procedure call, not a COBOL CALL -- read as one, the schema qualifier became a callee.
         # Every EXEC ... END-EXEC block (SQL, CICS, DLI, ...) is blanked before calls_out scans the unit.
@@ -1076,6 +1167,7 @@ DEFINITION: dict[str, Any] = {
         # #3362: GO TO <paragraph|section> -- an unconditional transfer of control. A scanner, not a
         # regex: TO is optional and DEPENDING ON names a list of targets (#10731).
         "_transfers_out": _scan_transfers,
+        "_calls_out_file_pass": cobol_section_pass,
         # #3197: a paragraph/section header begins a SENTENCE. `func_start`
         # alone cannot see that -- the deciding context is the PREVIOUS line,
         # and a lookbehind cannot span one -- so the last line of a multi-line

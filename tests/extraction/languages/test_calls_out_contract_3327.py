@@ -98,22 +98,63 @@ def test_assert_keyword_is_not_a_call(lang, code, fn):
 @pytest.mark.parametrize(
     "lang, code, fn",
     [
+        (
+            "typescript",
+            "class B extends A {\n  constructor(x: number) {\n    super(x);\n    go(x);\n  }\n}\n",
+            "constructor",
+        ),
         ("javascript", "class B extends A {\n  constructor(x) {\n    super(x);\n    go(x);\n  }\n}\n", "constructor"),
-        # typescript/groovy: #3361's `super` merged into #3359's keyword sets.
-        ("typescript", "function run(x: number) {\n  super(x);\n  go(x);\n}\n", "run"),
         ("groovy", "class B extends A {\n  B(int x) {\n    super(x)\n    go(x)\n  }\n}\n", "B"),
     ],
 )
-def test_super_keyword_is_not_a_call(lang, code, fn):
-    # C2 (#3361): constructor chaining through the `super` keyword, like java's `this(`.
+def test_constructor_chaining_is_a_call(lang, code, fn):
+    # Owner ruling 2026-12-28 (#12170, PR #12413) overturns #3361: constructor chaining is a call, named as in #3772.
     calls = _calls(lang, code)[fn]
-    assert "super" not in calls and "go" in calls
+    assert "super" in calls and "go" in calls
 
 
 def test_java_super_ctor_is_a_call():
     # #3772: java's `super(...)` is a call to the superclass constructor (the resolver edge needs it).
     calls = _calls("java", "class B extends A {\n  B(int x) {\n    super(x);\n    go(x);\n  }\n}\n")["B"]
     assert "super" in calls and "go" in calls
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "super(x)\n    go",
+        "super\n    go()",
+        "super x, 1\n    go()",
+        "y = super if go?",
+        "[1].each { super }",
+        "[1].each do\n      super\n    end",
+    ],
+)
+def test_ruby_super_is_a_call(body):
+    # Owner ruling 2026-12-28 (#12170): Ruby `super` calls the superclass's method, with or without parentheses.
+    assert "super" in _calls("ruby", f"class B < A\n  def run(x)\n    {body}\n  end\nend\n")["run"]
+
+
+def test_ruby_super_lookalikes_are_not_calls():
+    code = 'def run(o)\n  f(super: 1, k: :super)\n  @super = o.superb\n  s = "super" # super\nend\n'
+    assert "super" not in _calls("ruby", code)["run"]
+
+
+def test_crystal_super_is_unchanged():
+    # Crystal shares ruby's pattern; no ruling covers it, so its ignore set still drops `super`.
+    calls = _calls("crystal", "class B < A\n  def run\n    super\n    super(1)\n    go()\n  end\nend\n")["run"]
+    assert "super" not in calls and "go" in calls
+
+
+@pytest.mark.parametrize("cast", ["static_cast", "dynamic_cast", "const_cast", "reinterpret_cast"])
+def test_cpp_named_cast_is_not_a_call(cast):
+    # Owner ruling 2026-12-28 (#12170): a named cast is a keyword; a call in its argument still counts.
+    calls = _calls("cpp", f"void run() {{\n  auto a = {cast}<T*>(go());\n}}\n")["run"]
+    assert cast not in calls and "go" in calls
+
+
+def test_cpp_bit_cast_is_a_call():
+    assert "bit_cast" in _calls("cpp", "void run(float f) {\n  auto a = std::bit_cast<int>(f);\n}\n")["run"]
 
 
 def test_python_super_builtin_is_a_call():

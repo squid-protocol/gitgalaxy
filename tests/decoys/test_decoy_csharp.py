@@ -250,7 +250,6 @@ def test_csharp_cast_of_a_conversion_call_counts_both():
         ("auth_middleware", "if (user.IsInRole(r)) go();"),
         ("comprehensions", "var a = xs.Select(x => x);"),
         ("comprehensions", "var a = xs.ToList();"),
-        ("comprehensions", "var a = xs.OrderBy(x => x);"),
         ("comprehensions", "var a = xs.GroupBy(x => x);"),
         ("comprehensions", "var a = xs.SelectMany(x => x);"),
         ("explicit_casts", "var n = (int)x;"),

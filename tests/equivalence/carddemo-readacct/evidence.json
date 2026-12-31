@@ -22,7 +22,7 @@
     "tests/equivalence/carddemo-readacct/**"
    ],
    "files": 2,
-   "sha256": "134250b563eeae244235bf692a996ca1b2526718b54b0723fd9be31480f906d6"
+   "sha256": "f12d5ff7457726491418392580f64b4a2b4d1807f2aec5228ecaef617b13cc90"
   },
   "harness": {
    "paths": [
@@ -55,9 +55,9 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "a5f8284d5e27edd37175b63250b3b8aee556a67040fb7f22378d7d9120f2d5c2",
+   "sha256": "d64212d3b581f3e1f221659c77c0aeba6813e38d2d10e702d1186225315f1db3",
    "components": {
-    "harness:core": "53c4745887f18279a4a8857ddf24f5cad7e851306b7659ae2b502b3bf3591397"
+    "harness:core": "abaa61b0901411838774cafe37c52fcc76daa7e6fdd88b35d569d3d2f327efbc"
    }
   },
   "oracle": {
@@ -74,7 +74,7 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 62,
-   "sha256": "97330eceea3c99b3c2b78ddd523c63542baf11b2af2640de1166f534f7dff189",
+   "sha256": "7438203521bbfc129fd7cea2bb1b744d42ee272e0b2721f334610c1750de8a74",
    "components": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:file-io": "0ecd446034a89fc019cfe1c19c84014766059179c1628f2b3a5f6a98c85a332e",
@@ -85,14 +85,14 @@
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 195,
-   "sha256": "4b6b2c1b9d783c720210bc42e249c93db09bd1fd5f6b89411647d186087bddc5",
+   "files": 204,
+   "sha256": "95f6bd40931998209a1545fa51f6ac736658e3a82583beb3e8f33430a9be6d7f",
    "components": {
-    "generator:core": "262c35340a7a671bf388e265bb453e307faf549163635c6d2240b786fe6d8be2",
+    "generator:core": "406ba863b2a6c8f21117c21c72a79bdfe11f801290f618eed866d18921f2ae4c",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
+    "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
-    "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
+    "generator:det/source": "8bd9972c5974993497e5ef946c0982233e3b4e6d97d9830625ec7e6512a3f1e5"
    }
   },
   "corpus": {
@@ -180,31 +180,28 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "aa3fc8fc3d28a60ace9578b7882e79d42536f52d25e3a4e73e02a9e3445d441a"
+   "sha256": "eeda8ea30d0d6021347774a1fa3994848f769675ef7dea2ec5902000cac25ff7"
   },
-  "digest": "ec4f6368055adcc1bf67b7f29be220e06bf2837da21276bf257b8d149b270c40"
+  "digest": "dc02b78bdd4b4cf1de9bdd742ecbe1018759f8f41ce5f4975d22665e05bd9390"
  },
  "proof": {
-  "at": "2026-12-23T19:20:12Z",
+  "at": "2026-12-30T11:02:49Z",
   "verdict": "proven",
   "source": "det-sweep",
-  "runs": 16,
+  "runs": 17,
   "fault_runs": null,
   "environments": null,
   "outputs": {},
   "java_failed": false,
   "det_sweep": {
    "ledger": "tests/equivalence/det_sweep_coverage/carddemo-readacct.json",
-   "ledger_sha256": "3164252c2ae80b1edd26a4179c8e6b13aff5f5b114b0f885dde2b0022faa02b0",
-   "measured_at": "36e79c81294c8e71a0c5f43fb9022e63bdc4093b",
-   "stale_inputs": [
-    "harness",
-    "oracle"
-   ],
-   "scenarios": 16
+   "ledger_sha256": "dcbb2b6077a39c6db58c2dc1262b316b3c81d50c948e17b303d61cc7cbe55865",
+   "measured_at": "29ea6f01bb985ecd05732a8b1355752b36fa81b6",
+   "stale_inputs": [],
+   "scenarios": 17
   },
-  "harness_commit": "5de5110d80daf7467f4975db4dcd71d1509a2de2",
-  "inputs_digest": "ec4f6368055adcc1bf67b7f29be220e06bf2837da21276bf257b8d149b270c40"
+  "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
+  "inputs_digest": "dc02b78bdd4b4cf1de9bdd742ecbe1018759f8f41ce5f4975d22665e05bd9390"
  },
  "coverage": {
   "paragraphs": {
@@ -220,8 +217,8 @@
    "covered": null,
    "total": null
   },
-  "source": "det sweep at 36e79c81294c8e71a0c5f43fb9022e63bdc4093b (det_coverage_ledger.py)",
-  "inputs_digest": "ec4f6368055adcc1bf67b7f29be220e06bf2837da21276bf257b8d149b270c40"
+  "source": "det sweep at 29ea6f01bb985ecd05732a8b1355752b36fa81b6 (det_coverage_ledger.py)",
+  "inputs_digest": "dc02b78bdd4b4cf1de9bdd742ecbe1018759f8f41ce5f4975d22665e05bd9390"
  },
  "reach": null,
  "mutation": null,

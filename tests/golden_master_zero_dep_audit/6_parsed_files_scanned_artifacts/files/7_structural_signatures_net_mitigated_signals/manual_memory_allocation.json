@@ -5,31 +5,31 @@
     },
     "abap/abap2xlsx": {
       "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap": 0,
-      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": 5,
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": 1,
       "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": 1,
-      "abap/abap2xlsx/src_zcl_excel.clas.abap": 17,
-      "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": 4,
-      "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": 5,
+      "abap/abap2xlsx/src_zcl_excel.clas.abap": 0,
+      "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": 0,
+      "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": 0,
       "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap": 0,
       "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": 0,
       "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": 0,
       "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": 0,
-      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": 1,
-      "abap/abap2xlsx/src_zcl_excel_style.clas.abap": 6,
-      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": 9,
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": 0,
+      "abap/abap2xlsx/src_zcl_excel_style.clas.abap": 0,
+      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": 0,
       "abap/abap2xlsx/src_zif_excel_book_protection.intf.abap": 0,
       "abap/abap2xlsx/src_zif_excel_sheet_printsettings.intf.abap": 0,
-      "abap/abap2xlsx/test_cl_excel_test.clas.abap": 2,
+      "abap/abap2xlsx/test_cl_excel_test.clas.abap": 0,
       "abap/abap2xlsx/test_cl_excel_test.clas.testclasses.abap": 0
     },
     "abap/abapGit": {
       "abap/abapGit/package.devc.xml": 0,
       "abap/abapGit/zabapgit.prog.abap": 0,
-      "abap/abapGit/zcl_abapgit_ajson.clas.abap": 19,
-      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": 8,
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": 0,
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": 0,
       "abap/abapGit/zcl_abapgit_http_client.clas.abap": 0,
-      "abap/abapGit/zcl_abapgit_objects.clas.abap": 14,
-      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": 1,
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": 0,
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": 0,
       "abap/abapGit/zcl_abapgit_xml_output.clas.abap": 0
     },
     "abap/abapgit_objects_core": {
@@ -37,24 +37,24 @@
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": 0,
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": 0,
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": 0,
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": 2,
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": 1,
-      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": 2,
-      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": 3,
-      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": 3,
-      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": 2
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": 0,
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": 0,
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": 0,
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": 0,
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": 0,
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": 0
     },
     "abap/abapgit_ui_pages": {
-      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": 2,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": 0,
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": 0,
-      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": 7,
-      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": 2,
-      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": 2,
-      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": 5,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": 1,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": 0,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": 0,
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": 0,
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": 0,
-      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": 3,
-      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": 1,
-      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 19
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": 0,
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": 0,
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 0
     },
     "ada": {
       "ada/PROVENANCE.md": 0,
@@ -163,28 +163,28 @@
       "apex/SOURCES.md": 0
     },
     "apex/apex-recipes": {
-      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": 3,
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": 0,
       "apex/apex-recipes/LICENSE.md": 0,
       "apex/apex-recipes/QueueableRecipes.cls": 0,
-      "apex/apex-recipes/SOQLRecipes.cls": 2,
+      "apex/apex-recipes/SOQLRecipes.cls": 0,
       "apex/apex-recipes/SOQLRecipes.cls-meta.xml": 0,
-      "apex/apex-recipes/SOQLRecipes_Tests.cls": 15,
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": 0,
       "apex/apex-recipes/project-scratch-def.json": 0,
       "apex/apex-recipes/sfdx-project.json": 0
     },
     "apex/fflib_apex_common": {
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 18,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": 0,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": 3,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 9,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 5,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 17,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 1,
-      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 20
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": 0,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 0,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 0,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 0,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 0,
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 0
     },
     "assembly": {
       "assembly/SOURCES.md": 0
@@ -1450,10 +1450,10 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 0,
       "dart/flutter/events.dart": 0,
-      "dart/flutter/framework.dart": 0,
+      "dart/flutter/framework.dart": 2,
       "dart/flutter/navigator.dart": 0,
       "dart/flutter/object.dart": 0,
-      "dart/flutter/semantics.dart": 0,
+      "dart/flutter/semantics.dart": 6,
       "dart/flutter/theme_data.dart": 0
     },
     "db2_sql": {
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,
@@ -3152,9 +3151,9 @@
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 2,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 5,
-      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 8,
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 12,
       "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 46,
-      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 43,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 44,
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 39,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 8,
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 24,
@@ -3183,7 +3182,7 @@
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 6,
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": 0,
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": 0,
-      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 8,
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 9,
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": 2,
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 6
     },
@@ -4070,7 +4069,7 @@
       "rust/bevy/bevy_ecs_world.rs": 2,
       "rust/bevy/bevy_reflect_path.rs": 0,
       "rust/bevy/bevy_render_phase.rs": 0,
-      "rust/bevy/bevy_schedule_graph.rs": 0
+      "rust/bevy/bevy_schedule_graph.rs": 1
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
@@ -4090,7 +4089,7 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 4,
+      "rust/serde/serde_core_de_impls.rs": 8,
       "rust/serde/serde_core_de_mod.rs": 0,
       "rust/serde/serde_core_macros.rs": 0,
       "rust/serde/serde_derive_de.rs": 0,
@@ -4115,7 +4114,7 @@
       "rust/tokio/builder.rs": 11,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 0,
+      "rust/tokio/interval.rs": 2,
       "rust/tokio/lib.rs": 0,
       "rust/tokio/maybe_done.rs": 1,
       "rust/tokio/tests.rs": 3,
@@ -4138,13 +4137,13 @@
     },
     "scala/cobrix_scala": {
       "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": 0,
-      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": 0,
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": 3,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala": 0,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": 0,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_reader_parameters_VariableLengthParameters.scala": 0,
-      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_parser_decoders_BinaryNumbersSpec.scala": 0,
+      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_parser_decoders_BinaryNumbersSpec.scala": 12,
       "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_reader_FixedLenNestedReaderSpec.scala": 0,
-      "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": 0,
+      "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": 1,
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": 0,
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_writer_WriterAst.scala": 0,
       "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_ParametersParsingSpec.scala": 0,
@@ -4164,7 +4163,7 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 0,
-      "scala/kafka/KafkaApis.scala": 0,
+      "scala/kafka/KafkaApis.scala": 3,
       "scala/kafka/KafkaRaftManager.scala": 0,
       "scala/kafka/LogManager.scala": 0,
       "scala/kafka/Partition.scala": 0,
@@ -4837,8 +4836,8 @@
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
       "typescript/assemblyscript/ast.ts": 0,
-      "typescript/assemblyscript/builtins.ts": 10,
-      "typescript/assemblyscript/compiler.ts": 0,
+      "typescript/assemblyscript/builtins.ts": 19,
+      "typescript/assemblyscript/compiler.ts": 18,
       "typescript/assemblyscript/package.json": 0,
       "typescript/assemblyscript/parser.ts": 0
     },
@@ -4883,7 +4882,7 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 0,
-      "typescript/typescript_compiler/checker.ts": 0,
+      "typescript/typescript_compiler/checker.ts": 4,
       "typescript/typescript_compiler/emitter.ts": 0,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 0,
@@ -4892,7 +4891,7 @@
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 0,
-      "typescript/vscode/codeEditorWidget.ts": 0,
+      "typescript/vscode/codeEditorWidget.ts": 1,
       "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 0,
       "typescript/vscode/gulpfile.vscode.ts": 0,
@@ -4910,12 +4909,12 @@
       "xml/SOURCES.md": 0
     },
     "xml/apex": {
-      "xml/apex/CanTheUser_Tests.cls": 12,
+      "xml/apex/CanTheUser_Tests.cls": 0,
       "xml/apex/CanTheUser_Tests.cls-meta.xml": 0,
-      "xml/apex/IterationRecipes_Tests.cls": 10,
+      "xml/apex/IterationRecipes_Tests.cls": 0,
       "xml/apex/IterationRecipes_Tests.cls-meta.xml": 0,
       "xml/apex/LICENSE.md": 0,
-      "xml/apex/ListSortingRecipes_Tests.cls": 16,
+      "xml/apex/ListSortingRecipes_Tests.cls": 0,
       "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": 0
     },
     "xml/jenkins": {
@@ -5059,25 +5058,25 @@
     "zig/bun": {
       "zig/bun/LICENSE.md": 0,
       "zig/bun/MimallocArena.zig": 8,
-      "zig/bun/Parser.zig": 17,
+      "zig/bun/Parser.zig": 34,
       "zig/bun/comptime_string_map.zig": 0,
-      "zig/bun/napi.zig": 1
+      "zig/bun/napi.zig": 3
     },
     "zig/mach": {
       "zig/mach/Core.zig": 4,
       "zig/mach/StringTable.zig": 2,
       "zig/mach/collision.zig": 0,
-      "zig/mach/graph.zig": 14,
+      "zig/mach/graph.zig": 19,
       "zig/mach/main.zig": 0,
-      "zig/mach/module.zig": 11,
+      "zig/mach/module.zig": 14,
       "zig/mach/testing.zig": 0,
       "zig/mach/win32.zig": 0
     },
     "zig/tigerbeetle": {
-      "zig/tigerbeetle/aof.zig": 12,
-      "zig/tigerbeetle/build.zig": 7,
+      "zig/tigerbeetle/aof.zig": 11,
+      "zig/tigerbeetle/build.zig": 3,
       "zig/tigerbeetle/build_multiversion.zig": 0,
-      "zig/tigerbeetle/cluster.zig": 54,
+      "zig/tigerbeetle/cluster.zig": 21,
       "zig/tigerbeetle/config.zig": 0,
       "zig/tigerbeetle/constants.zig": 0,
       "zig/tigerbeetle/copyhound.zig": 3,
@@ -5088,25 +5087,25 @@
       "zig/tigerbeetle/state_machine.zig": 2
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 9,
-      "zig/zig/InternPool.zig": 6,
-      "zig/zig/Sema.zig": 5,
-      "zig/zig/Type.zig": 3,
-      "zig/zig/Zcu.zig": 1,
-      "zig/zig/main.zig": 11
+      "zig/zig/Compilation.zig": 64,
+      "zig/zig/InternPool.zig": 68,
+      "zig/zig/Sema.zig": 188,
+      "zig/zig/Type.zig": 6,
+      "zig/zig/Zcu.zig": 28,
+      "zig/zig/main.zig": 40
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 0
     },
     "zig/zls": {
-      "zig/zls/DocumentScope.zig": 3,
-      "zig/zls/DocumentStore.zig": 56,
-      "zig/zls/Server.zig": 66,
-      "zig/zls/analysis.zig": 24,
-      "zig/zls/ast.zig": 9,
-      "zig/zls/config_gen.zig": 23,
+      "zig/zls/DocumentScope.zig": 5,
+      "zig/zls/DocumentStore.zig": 46,
+      "zig/zls/Server.zig": 56,
+      "zig/zls/analysis.zig": 46,
+      "zig/zls/ast.zig": 11,
+      "zig/zls/config_gen.zig": 12,
       "zig/zls/langref.html.in": 0,
-      "zig/zls/print_ast.zig": 2
+      "zig/zls/print_ast.zig": 1
     }
   },
   "path": [

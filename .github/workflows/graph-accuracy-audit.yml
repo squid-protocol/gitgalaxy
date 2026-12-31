@@ -117,6 +117,7 @@ jobs:
 
       - name: Plan the gates
         id: plan
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           tests/tools/ci_retry.sh 3 5 -- git fetch --no-tags origin main:refs/remotes/origin/main 2>/dev/null || true
           python3 tests/tools/graph_accuracy_plan.py --event "$GITHUB_EVENT_NAME" --base origin/main \
@@ -134,6 +135,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           python3 tests/tools/job_cap_plan.py --workflow graph-accuracy-audit.yml --job graph-accuracy-audit --floor 20 --ceiling 45 \
             --fallback 25 --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"

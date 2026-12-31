@@ -68,6 +68,13 @@ NEEDS, WAITING, RETRYING = "shepherd:needs-fix", "shepherd:waiting-on-main", "sh
 REAPPROVE = "shepherd:reapprove"
 OWNER = "shepherd:needs-owner"  # #6061: auto-merge refused for good (token permission); only a person can merge
 REQUESTS = (MERGE, HOLD, MATRIX, FULL)
+# #9119: the PR moves scan output and carries no snapshots. Its golden checks stay red, so nothing can merge it alone;
+# golden_group.py merges it with others under one bless. Not a request: it only ever holds a merge back.
+OWED = "golden:owed"
+GROUP_FIX = "golden:needs-fix"  # golden_group.py: the group's bless moved something no member showed
+# the checks that compare with a committed snapshot: both crucible legs, and the DOOM-rosetta shards
+GOLDEN_CHECK = re.compile(r"crucible-audit \((full-precision|zero-dependency)\)|shard \d+ \(\d+ LOC\)")
+OWED_TEXT = "golden owed: merges with its group"
 STATUS = (NEEDS, WAITING, RETRYING, REAPPROVE, OWNER)
 # GitHub's wording when the token may not touch a PR that edits workflow files, or lacks a permission: retrying cannot help
 PERMANENT_REFUSAL = re.compile(
@@ -124,6 +131,8 @@ LABELS: dict[str, tuple[str, str]] = {
     WAITING: ("fbca04", f"Bot: the failing check fails on main too (main's to fix). Guide: {DOCS}"),
     RETRYING: ("c2e0c6", f"Bot: an infra/flake rerun is pending on this head. Guide: {DOCS}"),
     OWNER: ("b60205", f"Bot: auto-merge was refused (token permission); a maintainer merges by hand. Guide: {DOCS}"),
+    OWED: ("bfd4f2", f"Moves golden output, carries no snapshots: blessed and merged with a group. Guide: {DOCS}"),
+    GROUP_FIX: ("d93f0b", f"Bot: a golden group moved something no member showed. Guide: {DOCS}"),
     REAPPROVE: ("e99695", f"Bot: new commits dropped shepherd:merge; re-add it to merge this head. Guide: {DOCS}"),
 }
 
@@ -196,7 +205,35 @@ def gate_status(
     waits += s.get("required_missing", [])  # created right after a push; until then other runs may not exist yet
     if waits:
         return "pending", "waiting on: " + _names(waits)
+    if OWED in s["labels"]:
+        return "pending", OWED_TEXT
     return "success", GATE_OK
+
+
+def owed(s: dict[str, Any], f: dict[str, Any]) -> bool:
+    """A golden check that is red because the PR owes its snapshots (an outage is still an outage, and is rerun)."""
+    return OWED in s["labels"] and f["triage"] in ("real", "main") and bool(GOLDEN_CHECK.fullmatch(f["check"]))
+
+
+def group_ready(s: dict[str, Any]) -> str:
+    """Why an owed PR may not join a golden group yet; empty when it may. Reads gather()'s snapshot, approval included."""
+    labels = set(s["labels"])
+    other = [f["check"] for f in s["failed"] if not owed(s, f)]
+    for bad, why in (
+        (s["state"] != "open" or s["draft"], "not open and ready for review"),
+        (OWED not in labels, f"no `{OWED}`"),
+        (MERGE not in labels or not s.get("approved"), f"no approved `{MERGE}` on this head"),
+        (HOLD in labels, f"`{HOLD}` is set"),
+        (s["head_fork"], "a fork"),
+        # a conflict with main is not asked here: golden_group.build tries the change on main and says what clashes
+        (bool(s.get("depends_open")), "depends on an open PR"),
+        ((MATRIX in labels or bool(s.get("matrix_implied"))) and s["matrix"] != "green", "waits for the matrix"),
+        (bool(other), "failing: " + _names([_base_name(c) for c in other])),
+        (bool(s["gate_pending"] or s["required_missing"]), "checks still running"),
+    ):
+        if bad:
+            return why
+    return ""
 
 
 # --- pure decision ---------------------------------------------------------------------------------------------------
@@ -284,6 +321,8 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
         if t == "real" and stale and _base_name(f["check"]) in green:
             t = "main"
             stale_hit = True
+        if owed(s, f):
+            continue  # #9119: red until the group's bless; the gate and `blocked` below hold the merge
         if t == "main":
             waiting.append(f)
         elif t in ("infra", "flake") and f.get("run_id") is not None and f.get("attempts", 0) < INFRA_RERUNS:
@@ -337,6 +376,8 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
     blocked = []
     if HOLD in labels:
         blocked.append(f"{HOLD} is set")
+    if OWED in labels:
+        blocked.append(OWED_TEXT)
     # #6919: a real failure of any check that gates, not only a required one, turns auto-merge off until the head is
     # green again; with the required checks alone a red path-filtered check merged (#6881, #6894, #6895)
     blocking = [_base_name(f["check"]) for f in needs if _gates(f["check"])]
@@ -364,7 +405,7 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
     if OWNER in labels and MERGE in labels:
         blocked.append(f"{OWNER} is set (auto-merge was refused for good)")  # #6061: no retry every pass
     want = MERGE in labels and not blocked
-    if want and s["draft"]:
+    if s["draft"] and MERGE in labels and not set(blocked) - {OWED_TEXT}:
         # #5104: a draft head's heavy checks were skipped, and a skip reads as green. Auto-merge waits for the next pass,
         # after ready_for_review has started the real runs (shepherd-reconcile fires when they finish).
         acts.append({"op": "ready"})

@@ -1774,7 +1774,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 714,
       "last_seen_examples": [
         {
@@ -1836,7 +1836,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 180,
       "last_seen_examples": [
         {
@@ -1900,7 +1900,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 149,
       "last_seen_examples": [
         {
@@ -1964,7 +1964,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 635,
       "last_seen_examples": [
         {
@@ -2026,7 +2026,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 554,
       "last_seen_examples": [
         {
@@ -3510,7 +3510,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-10T09:49:36Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5632,7 +5632,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T09:49:36Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -6302,7 +6302,7 @@
       "investigated_at": "2026-12-05",
       "investigated_by": "claude (churn worker, #10123)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -6334,7 +6334,7 @@
       "investigated_at": "2026-12-05",
       "investigated_by": "claude (churn worker, #10123)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -6726,7 +6726,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -6788,7 +6788,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "antigravity",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -6836,7 +6836,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -6898,7 +6898,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "antigravity",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 115,
       "last_seen_examples": [
         {
@@ -6962,7 +6962,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "css",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 468,
       "last_seen_examples": [
         {
@@ -8202,7 +8202,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 35,
       "last_seen_examples": [
         {
@@ -8264,7 +8264,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -8318,7 +8318,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -8350,7 +8350,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -8390,7 +8390,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -8420,7 +8420,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -8474,7 +8474,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -8658,7 +8658,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:31Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -8720,7 +8720,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:31Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -8784,7 +8784,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "erlang",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -10484,7 +10484,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -10522,7 +10522,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 20,
       "last_seen_examples": [
         {
@@ -10568,7 +10568,7 @@
       ],
       "metric": "target-not-imported",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "use, intrinsic :: iso_fortran_env names the compiler's intrinsic module and creates no file dependency; the engine linked it to example_packages/nonintrinsic/src/iso_fortran_env.f90 by stem. The engine edge is false."
     },
@@ -10586,7 +10586,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -10618,7 +10618,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -10682,7 +10682,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -10728,7 +10728,7 @@
       ],
       "metric": "truth-sees-no-import-in-file",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "submodule(parent_unused) child_unused is a real dependency on the parent module's file; the harness reads only use statements. The engine edge is right."
     },
@@ -11358,7 +11358,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11390,7 +11390,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11420,7 +11420,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -12044,7 +12044,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "go",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -12074,7 +12074,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "go",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -12872,44 +12872,44 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
-      "last_seen_count": 44,
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
+      "last_seen_count": 6,
       "last_seen_examples": [
         {
-          "file_path": "spock/build-logic/base/src/test/groovy/org/spockframework/gradle/AsciiDocLinkVerifierTest.groovy",
-          "name": "spock/build-logic/base/src/test/groovy/org/spockframework/gradle/AsciiDocLinkVerifierTest.groovy -> build-logic/base/src/main/groovy/org/spockframework/gradle/AsciiDocLinkVerifier.groovy",
+          "file_path": "spock/spock-specs/src/test/groovy/org/spockframework/smoke/ast/AstSpec.groovy",
+          "name": "spock/spock-specs/src/test/groovy/org/spockframework/smoke/ast/AstSpec.groovy -> spock-core/src/main/groovy/spock/util/SourceToAstNodeAndSourceTranspiler.groovy",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
           }
         },
         {
-          "file_path": "spock/build-logic/base/src/test/groovy/org/spockframework/gradle/AsciiDocLinkVerifierTest.groovy",
-          "name": "spock/build-logic/base/src/test/groovy/org/spockframework/gradle/AsciiDocLinkVerifierTest.groovy -> build-logic/base/src/main/groovy/org/spockframework/gradle/AsciiDocLinkVerifier.groovy",
+          "file_path": "spock/spock-specs/src/test/groovy/org/spockframework/smoke/ast/CleanupBlocksAstSpec.groovy",
+          "name": "spock/spock-specs/src/test/groovy/org/spockframework/smoke/ast/CleanupBlocksAstSpec.groovy -> spock-core/src/main/groovy/spock/util/SourceToAstNodeAndSourceTranspiler.groovy",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
           }
         },
         {
-          "file_path": "spock/build.gradle",
-          "name": "spock/build.gradle -> build-logic/base/src/main/groovy/org/spockframework/gradle/AsciiDocLinkVerifier.groovy",
+          "file_path": "spock/spock-specs/src/test/groovy/org/spockframework/smoke/ast/DataAstSpec.groovy",
+          "name": "spock/spock-specs/src/test/groovy/org/spockframework/smoke/ast/DataAstSpec.groovy -> spock-core/src/main/groovy/spock/util/SourceToAstNodeAndSourceTranspiler.groovy",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
           }
         },
         {
-          "file_path": "spock/build.gradle",
-          "name": "spock/build.gradle -> build-logic/base/src/main/groovy/org/spockframework/gradle/AsciiDocLinkVerifier.groovy",
+          "file_path": "spock/spock-specs/src/test/groovy/org/spockframework/smoke/ast/DataTablesAstSpec.groovy",
+          "name": "spock/spock-specs/src/test/groovy/org/spockframework/smoke/ast/DataTablesAstSpec.groovy -> spock-core/src/main/groovy/spock/util/SourceToAstNodeAndSourceTranspiler.groovy",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
           }
         },
         {
-          "file_path": "spock/spock-specs/src/test/groovy/org/spockframework/docs/extension/ExtensionStoreSpec.groovy",
-          "name": "spock/spock-specs/src/test/groovy/org/spockframework/docs/extension/ExtensionStoreSpec.groovy -> spock-core/src/main/java/org/spockframework/runtime/extension/IStore.java",
+          "file_path": "spock/spock-specs/src/test/groovy/org/spockframework/smoke/ast/condition/ExceptionConditionsAstSpec.groovy",
+          "name": "spock/spock-specs/src/test/groovy/org/spockframework/smoke/ast/condition/ExceptionConditionsAstSpec.groovy -> spock-core/src/main/groovy/spock/util/SourceToAstNodeAndSourceTranspiler.groovy",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -12934,7 +12934,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -12980,7 +12980,7 @@
       ],
       "metric": "target-not-imported",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "The file imports java.lang.annotation.Target (JDK); the engine linked it to the project's spock Target.java by stem. The engine edge is false."
     },
@@ -12996,7 +12996,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -13026,7 +13026,7 @@
       ],
       "metric": "truth-sees-no-import-in-file",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "Fast/Slow.groovy import java.lang.annotation.Target and EmbeddedSpecRunner explicitly imports org.junit.platform.engine.Filter (an explicit import beats the org.spockframework.util.* wildcard), so no edge to the project's Target.java/Filter.java exists. The engine edge is false."
     },
@@ -14806,7 +14806,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "hcl",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 30,
       "last_seen_examples": [
         {
@@ -14868,7 +14868,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14900,7 +14900,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -16014,7 +16014,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16046,7 +16046,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -16068,7 +16068,7 @@
       ],
       "metric": "capture-missed",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. Both are the second name of a `using A, B` list (benchmark/benchmarks.jl:1 Graphs; test/experimental/shortestpaths.jl:1 Graphs.Experimental.ShortestPaths)."
     },
@@ -16084,7 +16084,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16116,7 +16116,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16460,7 +16460,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -16500,7 +16500,7 @@
       "investigated_at": "2026-10-02T15:31:51Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 JVM sweep)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16886,7 +16886,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -16932,7 +16932,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -16980,7 +16980,7 @@
       "investigated_at": "2026-11-29",
       "investigated_by": "antigravity",
       "language": "matlab",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -17044,7 +17044,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -17106,7 +17106,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -17168,7 +17168,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17198,7 +17198,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -18736,7 +18736,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-10T09:49:37Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -18784,7 +18784,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "ocaml",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 46,
       "last_seen_examples": [
         {
@@ -20348,6 +20348,36 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. The callee `x` is the repetition operator, `\"\\xff\" x ($n - 1)`, `'a' x ($w - length($a))`, `('0' x $dig)`: an operator, not a call. The engine read `x (` as `name(`. Fixed in this PR: the name-then-paren alternative of CALLS_OUT_PERL now refuses `m s tr y x` (a `->x` method still counts). No credit."
     },
+    "perl/call/not-a-call-in-ts:binary_expression<binary_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/IOLoop.pm",
+          "name": "_id -> steady_time",
+          "readings": {
+            "gitgalaxy": 161,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:binary_expression<binary_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
     "perl/call/not-a-call-in-ts:binary_expression<conditional_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
@@ -20446,6 +20476,180 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. The callee `x` is the repetition operator, `\"\\xff\" x ($n - 1)`, `'a' x ($w - length($a))`, `('0' x $dig)`: an operator, not a call. The engine read `x (` as `name(`. Fixed in this PR: the name-then-paren alternative of CALLS_OUT_PERL now refuses `m s tr y x` (a `->x` method still counts). No credit."
     },
+    "perl/call/not-a-call-in-ts:equality_expression<binary_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "get_and_create_userstate_dir -> ENOENT",
+          "readings": {
+            "gitgalaxy": 2029,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:equality_expression<binary_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:equality_expression<conditional_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "parse_message -> WS_TEXT",
+          "readings": {
+            "gitgalaxy": 103,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:equality_expression<conditional_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:equality_expression<conditional_statement/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 3,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "parse_message -> WS_CLOSE",
+          "readings": {
+            "gitgalaxy": 77,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "_read_cf_pre -> ENOENT",
+          "readings": {
+            "gitgalaxy": 1947,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "first_existing_path -> ENOENT",
+          "readings": {
+            "gitgalaxy": 2270,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:equality_expression<conditional_statement",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:equality_expression<elsif/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 2,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "init -> ENOENT",
+          "readings": {
+            "gitgalaxy": 1829,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "create_default_prefs -> ENOENT",
+          "readings": {
+            "gitgalaxy": 2151,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:equality_expression<elsif",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:equality_expression<postfix_conditional_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "parse_message -> WS_PING",
+          "readings": {
+            "gitgalaxy": 73,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:equality_expression<postfix_conditional_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
     "perl/call/not-a-call-in-ts:eval_expression<assignment_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
@@ -20509,6 +20713,68 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy right. `eval` here is `eval(\"require $pkg_module\")` / `eval $count`: string eval compiles and runs code, an invocation of the built-in by name (C3). Tree-sitter models it as eval_expression."
+    },
+    "perl/call/not-a-call-in-ts:expression_statement<block_statement/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 6,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/spamassassin/Makefile.PL",
+          "name": "MY::constants -> _set_macro_PERL_TAINT",
+          "readings": {
+            "gitgalaxy": 914,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/Makefile.PL",
+          "name": "MY::constants -> _set_macro_PREPROCESS",
+          "readings": {
+            "gitgalaxy": 926,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/Makefile.PL",
+          "name": "MY::constants -> _set_macro_PERL_WARN",
+          "readings": {
+            "gitgalaxy": 913,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/Makefile.PL",
+          "name": "MY::constants -> _set_macro_PERL_BIN",
+          "readings": {
+            "gitgalaxy": 912,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/Makefile.PL",
+          "name": "MY::constants -> _set_macro_CONFIGURE",
+          "readings": {
+            "gitgalaxy": 927,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:expression_statement<block_statement",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
     },
     "perl/call/not-a-call-in-ts:func0op_call_expression<assignment_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -20820,7 +21086,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -20833,17 +21099,17 @@
         },
         {
           "file_path": "perl/exiftool/ExifTool.pm",
-          "name": "GroupMatches -> wantarray",
+          "name": "ReadValue -> wantarray",
           "readings": {
-            "gitgalaxy": 5233,
+            "gitgalaxy": 6306,
             "tree_sitter": null
           }
         },
         {
           "file_path": "perl/exiftool/ExifTool.pm",
-          "name": "ReadValue -> wantarray",
+          "name": "GroupMatches -> wantarray",
           "readings": {
-            "gitgalaxy": 6306,
+            "gitgalaxy": 5233,
             "tree_sitter": null
           }
         },
@@ -20947,6 +21213,128 @@
       "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong, and fixed. All recorded examples are hash keys: `delete $params->{alias}`, `$_->{package}` inside `map(length($_->{package}), @missing)`, `defined $test_logs->{$rule}->{msg}`. The key word was read as a callee. A hash key is not a call (C1). It no longer reproduces in the 2026-10-24 run. No credit."
+    },
+    "perl/call/not-a-call-in-ts:list_expression<anonymous_array_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 4,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "parse_message -> WS_PONG",
+          "readings": {
+            "gitgalaxy": 73,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "build_message -> WS_BINARY",
+          "readings": {
+            "gitgalaxy": 24,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "build_message -> WS_TEXT",
+          "readings": {
+            "gitgalaxy": 23,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "finish -> WS_CLOSE",
+          "readings": {
+            "gitgalaxy": 55,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:list_expression<anonymous_array_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:list_expression<function_call_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 2,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/bugzilla/Requirements.pm",
+          "name": "check_requirements -> OPTIONAL_MODULES",
+          "readings": {
+            "gitgalaxy": 500,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/bugzilla/Requirements.pm",
+          "name": "check_requirements -> REQUIRED_MODULES",
+          "readings": {
+            "gitgalaxy": 489,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:list_expression<function_call_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:list_expression<method_call_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "build_message -> Z_SYNC_FLUSH",
+          "readings": {
+            "gitgalaxy": 31,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:list_expression<method_call_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
     },
     "perl/call/not-a-call-in-ts:map_grep_expression<anonymous_array_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -21417,6 +21805,36 @@
       "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. The callee `m` is the match operator with a paren delimiter, `$path =~ m([:./\\\\]$)`. Not a call. Engine false positive, fixed in this PR (same lookahead). No credit."
+    },
+    "perl/call/not-a-call-in-ts:postfix_conditional_expression<expression_statement/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/exiftool/ExifTool.pm",
+          "name": "HandleTag -> ToggleByteOrder",
+          "readings": {
+            "gitgalaxy": 9396,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:postfix_conditional_expression<expression_statement",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
     },
     "perl/call/not-a-call-in-ts:scalar<for_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -22442,7 +22860,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-11T13:19:06Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -22506,7 +22924,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-11T13:19:06Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -22552,7 +22970,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-11T13:19:06Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -23388,7 +23806,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -24704,7 +25122,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25258,7 +25676,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25290,7 +25708,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25322,7 +25740,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "r",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -25362,7 +25780,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "r",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -25598,7 +26016,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25628,7 +26046,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -27028,7 +27446,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -27090,7 +27508,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -27870,7 +28288,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -27934,7 +28352,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -27998,7 +28416,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28036,7 +28454,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28074,7 +28492,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28106,7 +28524,7 @@
       "investigated_at": "2026-09-25T18:40:28Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -28170,7 +28588,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29070,7 +29488,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1358,
       "last_seen_examples": [
         {
@@ -29134,7 +29552,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 162,
       "last_seen_examples": [
         {
@@ -29198,7 +29616,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29230,7 +29648,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -30662,7 +31080,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -30684,7 +31102,7 @@
       ],
       "metric": "token-unresolved",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. scripts/upgradeable/alias/*.sol import `@openzeppelin/contracts/proxy/utils/...`, the repo's own package (contracts/package.json), so the files are contracts/proxy/utils/."
     },
@@ -30700,7 +31118,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -31134,7 +31552,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -31196,7 +31614,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 22,
       "last_seen_examples": [
         {
@@ -32528,8 +32946,8 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
-      "last_seen_count": 26,
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
+      "last_seen_count": 25,
       "last_seen_examples": [
         {
           "file_path": "tcllib/examples/irc/irc_example.tcl",
@@ -32590,7 +33008,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -32612,52 +33030,22 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": "2026-12-04",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-30",
+      "investigated_by": "claude (headed session, hub agreement)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
-      "last_seen_count": 26,
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
-          "file_path": "tcllib/modules/dns/spf.tcl",
-          "name": "tcllib/modules/dns/spf.tcl -> modules/struct/list.tcl",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "tcllib/modules/dns/spf.tcl",
-          "name": "tcllib/modules/dns/spf.tcl -> modules/uri/urn-scheme.tcl",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "tcllib/modules/doctools2idx/export_docidx.tcl",
-          "name": "tcllib/modules/doctools2idx/export_docidx.tcl -> modules/doctools2idx/export.tcl",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "tcllib/modules/doctools2idx/export_html.tcl",
-          "name": "tcllib/modules/doctools2idx/export_html.tcl -> modules/doctools2idx/export.tcl",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "tcllib/modules/doctools2idx/export_json.tcl",
-          "name": "tcllib/modules/doctools2idx/export_json.tcl -> modules/doctools2idx/export.tcl",
+          "file_path": "tcllib/modules/math/calculus.tcl",
+          "name": "tcllib/modules/math/calculus.tcl -> modules/math/rootfind.tcl",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -32666,9 +33054,9 @@
       ],
       "metric": "target-not-imported",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
+      "verdict": "GitGalaxy right. tcllib/modules/math/calculus.tcl:1652 `source [file join [file dirname [info script]] rootfind.tcl]` loads that file. tree-sitter-tcl puts lines 200-1652 in one ERROR node, so the reference never sees the command."
     },
     "tcl/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -32684,7 +33072,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 437,
       "last_seen_examples": [
         {
@@ -32748,7 +33136,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -32802,20 +33190,22 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": "2026-12-04",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-30",
+      "investigated_by": "claude (headed session, hub agreement)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
-          "file_path": "tcllib/modules/simulation/random.tcl",
-          "name": "tcllib/modules/simulation/random.tcl -> modules/math/statistics.tcl",
+          "file_path": "tcllib/modules/math/numtheory.tcl",
+          "name": "tcllib/modules/math/numtheory.tcl -> modules/math/primes.tcl",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -32824,9 +33214,9 @@
       ],
       "metric": "truth-sees-no-import-in-file",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
+      "verdict": "GitGalaxy right. tcllib/modules/math/numtheory.tcl:79 `source [file join [file dirname [info script]] primes.tcl]` loads that file. tree-sitter-tcl misparses the file and yields no `source` command there, so the reference sees no import."
     },
     "typescript/call/call_expression/call_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -33912,7 +34302,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-10T00:39:57Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -33950,7 +34340,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-10T00:39:57Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33980,7 +34370,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-10T00:39:57Z",
+      "last_reconciled_at": "2026-12-30T13:20:30Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -34781,7 +35171,9 @@
     "call": {
       "ada": {
         "fn:attribute-prefix-read-as-call": 11,
+        "fn:bare-name-call": 20,
         "fn:engine-attributes-loop-element-indexed": 1,
+        "fn:engine-attributes-to-another-function": 2,
         "fn:own-bounds-indexing": 8,
         "fn:receiver-qualified-call": 2,
         "fp:not-a-call-in-ts": 53
@@ -34846,16 +35238,14 @@
       "fortran": {
         "fn:bare-name-call": 7,
         "fn:engine-attributes-past-unit-end": 107,
-        "fn:engine-attributes-to-another-function": 2,
         "fp:array-the-file-sizes": 7,
         "fp:empty-argument-call": 2,
         "fp:function-of-this-file": 25,
-        "fp:indexed-assignment-target": 8,
+        "fp:indexed-assignment-target": 6,
         "fp:intrinsic-function": 10,
         "fp:keyword-argument-call": 3,
         "fp:non-integer-argument-call": 4,
-        "fp:not-a-call-in-ts": 93,
-        "fp:outside-ts-function": 2,
+        "fp:not-a-call-in-ts": 84,
         "fp:use-only-imported-name": 2
       },
       "fsharp": {
@@ -34914,7 +35304,7 @@
       },
       "perl": {
         "fn:bare-name-call": 3,
-        "fp:not-a-call-in-ts": 208,
+        "fp:not-a-call-in-ts": 231,
         "fp:outside-ts-function": 22
       },
       "php": {
@@ -35178,17 +35568,12 @@
       "fortran": {
         "fn:capture-missed/no-token": 2,
         "fn:token-unresolved/bare-name": 1,
-        "fn:truth-names-several-files/bare-name": 5,
-        "fp:target-not-imported/bare-name": 20,
-        "fp:truth-sees-no-import-in-file/bare-name": 10,
-        "fp:truth-sees-no-import-in-file/no-token": 2
+        "fn:truth-names-several-files/bare-name": 5
       },
       "fsharp": {},
       "go": {},
       "groovy": {
-        "fn:declaration-unresolved/no-token": 44,
-        "fp:target-not-imported/dotted-module": 8,
-        "fp:truth-sees-no-import-in-file/dotted-module": 3
+        "fn:declaration-unresolved/no-token": 6
       },
       "haskell": {},
       "hcl": {},
@@ -35231,18 +35616,18 @@
       },
       "scheme": {},
       "shell": {},
-      "solidity": {
-        "fn:token-unresolved/path-with-dirs": 2
-      },
+      "solidity": {},
       "sqlite": {},
       "swift": {
         "fn:capture-missed/no-token": 6
       },
       "tcl": {
-        "fn:capture-missed/no-token": 26,
+        "fn:capture-missed/no-token": 25,
         "fn:truth-names-several-files/bare-name": 23,
         "fn:truth-names-several-files/no-token": 8,
-        "fn:truth-names-several-files/scoped-name": 27
+        "fn:truth-names-several-files/scoped-name": 27,
+        "fp:target-not-imported/no-token": 1,
+        "fp:truth-sees-no-import-in-file/no-token": 1
       },
       "typescript": {},
       "zig": {}

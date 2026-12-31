@@ -16,6 +16,8 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
 * DELETE entryname [CLUSTER | ALTERNATEINDEX (absent entry only)] [PURGE | NOPURGE] [ERASE | NOERASE]: removes the cluster and its records (code 0); an
   entry not in the catalog is code 8 (entry not found). The model has no retention period, so PURGE / NOPURGE change
   nothing, and ERASE overwrites data nothing can read afterwards.
+* ALTER name NEWNAME(new) renames a cluster; LISTCAT ENTRIES(name) and PRINT INDATASET(name) test only that the entry
+  is cataloged (no listing is written). Their not-found condition codes are ASSUMED (register X94, `Result.assumed`).
 * DEFINE CLUSTER (NAME(n) RECORDSIZE(avg max) [KEYS(length offset)] [INDEXED | NONINDEXED | NUMBERED] ...): INDEXED
   (the default) is a KSDS, NONINDEXED an ESDS, NUMBERED a fixed-length relative record data set (RRDS; no KEYS, and
   average = maximum), which the log line says (`DEFINE CLUSTER n NUMBERED`). A name already in the catalog is code 12 (duplicate data set name) and the
@@ -33,7 +35,8 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
   (refused when stated on both).
 * REPRO INFILE(dd) | INDATASET(cluster)  OUTFILE(dd) | OUTDATASET(cluster): copies every record, fixed length. A KSDS
   is read, and a sequential or ESDS source is loaded into an EMPTY KSDS, in ascending key order (a source out of order
-  or holding a duplicate key is refused: IBM reports an error the model does not state); an ESDS is read in arrival
+  or holding a duplicate key is refused: IBM reports an error the model does not state). Key order is VSAM's, the
+  EBCDIC collating sequence (`key_order`); an ESDS is read in arrival
   order and appended to; a sequential or VSAM source is loaded into an EMPTY RRDS, which holds the records as relative
   records 1..n in input order (ASSUMED, register F6), and an RRDS is read in that order; a sequential output dataset is
   rewritten from its start. An output DD that is DUMMY (or
@@ -48,7 +51,8 @@ Everything else is refused by name (Refused): NOUPGRADE, an alternate index whos
 catalog, a path over anything but an alternate index, BLDINDEX by DD / of an empty base / of a built index / of UNIQUEKEY
 over duplicate keys / whose busiest key's record overflows RECORDSIZE, reading a path whose index is not built, REPRO
 onto a path or a base cluster that has an alternate index, DELETE of an alternate index, a path or a base that has an
-index; every other command (ALTER, LISTCAT, PRINT, ...), DEFINE of anything but
+index; every other command (VERIFY, EXPORT, ...), ALTER other than NEWNAME of a cluster, LISTCAT other than
+ENTRIES(name), PRINT other than INDATASET of a cluster that holds records, DEFINE of anything but
 a CLUSTER, ALTERNATEINDEX, PATH or generation data group, every other generation data group operand (EXTENDED, FIFO,
 LIFO, PURGE, FOR / TO, OWNER, a component, allocation), DELETE or REPRO of a generation data group base, a component other than DATA / INDEX with NAME(...) (and CISZ), a LINEAR /
 SPANNED cluster, NUMBERED with KEYS or with average != maximum (a variable-length RRDS), REPRO onto a non-empty RRDS,
@@ -77,8 +81,8 @@ from __future__ import annotations
 import copy
 import itertools
 import re
-from collections.abc import Iterable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field, replace
 from typing import cast
 
 from .dfsort import Refused
@@ -92,7 +96,10 @@ _COMPARE = {"=": "=", "EQ": "=", "^=": "!", "NE": "!", ">": ">", "GT": ">", ">="
             "<=": "L", "LE": "L"}  # fmt: skip
 _COMPARE[chr(0xAC) + "="] = "!"
 _MAX_SET = 16
-_HANDLED = ("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX")
+_HANDLED = ("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX", "ALTER", "LISTCAT", "PRINT")
+# LISTCAT and PRINT write only SYSPRINT, whose text is not modelled; these words choose what it shows
+_LIST_WORDS = ("ALL", "NAME", "HISTORY", "VOLUME", "ALLOCATION")
+_PRINT_FORMS = ("CHARACTER", "CHAR", "HEX", "DUMP")
 _KIND = {"AIX": "ALTERNATEINDEX", "GDG": "GENERATIONDATAGROUP"}
 # DEFINE operands by entry kind: the ones that carry a value, and the flag groups (flag -> (group, canonical flag))
 _VALUED = {"CLUSTER": ("NAME", "KEYS", "RECORDSIZE", "LOG"), "ALTERNATEINDEX": ("NAME", "RELATE", "KEYS", "RECORDSIZE"),
@@ -407,9 +414,15 @@ class _Step:
                        "<": have < s.num, "L": have <= s.num}[s.cmp]  # fmt: skip
                 self.run(s.then if hit else s.els)
             elif isinstance(s, _Cmd):
-                {"DELETE": self.delete, "DEFINE": self.define, "REPRO": self.repro, "BLDINDEX": self.bldindex}[s.verb](
-                    s.ops
-                )
+                {
+                    "DELETE": self.delete,
+                    "DEFINE": self.define,
+                    "REPRO": self.repro,
+                    "BLDINDEX": self.bldindex,
+                    "ALTER": self.alter,
+                    "LISTCAT": self.listcat,
+                    "PRINT": self.print_data,
+                }[s.verb](s.ops)
 
     # -- DELETE ------------------------------------------------------------------------------------------------
     def delete(self, ops: list[_Op]) -> None:
@@ -440,6 +453,49 @@ class _Step:
             self.end(8, f"DELETE {name}: entry not found")
         else:
             self.end(0, f"DELETE {name}")
+
+    # -- ALTER NEWNAME / LISTCAT / PRINT (#12139) ---------------------------------------------------------------
+    def _not_found(self, cc: int, note: str) -> None:
+        """A command that does not find its entry: the condition code is ASSUMED (register X94), never proven."""
+        self.assumed.append(f"{note}: entry not found, condition code {cc} (ASSUMED)")
+        self.end(cc, f"{note}: entry not found")
+
+    def alter(self, ops: list[_Op]) -> None:
+        name, new = _alter_names(ops)
+        ent = self.catalog.get(name)
+        if ent is None:
+            self._not_found(8, f"ALTER {name}")
+            return
+        if not isinstance(ent, Cluster):
+            raise Refused(f"the IDCAMS ALTER of {name}, not a cluster")
+        if any(isinstance(e, Aix) and e.relate == name for e in self.catalog.values()):
+            raise Refused(f"the IDCAMS ALTER of {name}, a cluster with an alternate index related to it")
+        if new in self.catalog:
+            self.assumed.append(f"ALTER {name}: {new} is already cataloged, condition code 8 (ASSUMED)")
+            self.end(8, f"ALTER {name}: {new} already in the catalog")
+            return
+        del self.catalog[name]
+        self.catalog[new] = replace(ent, name=new)
+        self.end(0, f"ALTER {name} NEWNAME {new}")
+
+    def listcat(self, ops: list[_Op]) -> None:
+        name = _listcat_name(ops)
+        if name not in self.catalog:
+            self._not_found(4, f"LISTCAT {name}")
+        else:
+            self.end(0, f"LISTCAT {name} (the listing is not written)")
+
+    def print_data(self, ops: list[_Op]) -> None:
+        name = _print_name(ops)
+        ent = self.catalog.get(name)
+        if ent is None:
+            self._not_found(12, f"PRINT {name}")
+            return
+        if not isinstance(ent, Cluster):
+            raise Refused(f"the IDCAMS PRINT of {name}, not a cluster")
+        if not ent.records:  # like REPRO of zero records: an OPEN of a never-loaded cluster has its own code
+            raise Refused(f"the IDCAMS PRINT of {name}, an empty cluster (its condition code is not modelled)")
+        self.end(0, f"PRINT {name} (the listing is not written)")
 
     # -- DEFINE CLUSTER / ALTERNATEINDEX / PATH ----------------------------------------------------------------
     def _components(self, ops: list[_Op], kind: str) -> tuple[list[str], dict[str, list[_Op]]]:
@@ -782,7 +838,8 @@ class _Step:
             if dst.records:
                 raise Refused("the IDCAMS REPRO onto a non-empty KSDS (insert mode and its duplicate-key codes)")
             keys = [dst.key(r) for r in recs]
-            if any(a >= b for a, b in itertools.pairwise(keys)):
+            order = key_order(keys)
+            if any(order(a) >= order(b) for a, b in itertools.pairwise(keys)):
                 raise Refused("the IDCAMS REPRO into a KSDS from a source out of key order or with a duplicate key")
             dst.records = recs
         elif dst.numbered:
@@ -823,6 +880,68 @@ def _pair(args: list[_Op], what: str) -> tuple[int, int]:
     return _num(args[0].name, what), _num(args[1].name, what)
 
 
+def _alter_names(ops: list[_Op]) -> tuple[str, str]:
+    if len(ops) != 2 or ops[0].args is not None or ops[1].name not in ("NEWNAME", "NEWNM"):
+        raise Refused("an IDCAMS ALTER other than 'ALTER name NEWNAME(name)'")
+    args = ops[1].args
+    if args is None or len(args) != 1 or args[0].args is not None:
+        raise Refused("an IDCAMS ALTER NEWNAME without one name")
+    return _entry(ops[0].name, "ALTER"), _entry(args[0].name, "ALTER NEWNAME")
+
+
+def _listcat_name(ops: list[_Op]) -> str:
+    names = [op for op in ops if op.name in ("ENTRIES", "ENT")]
+    rest = [op for op in ops if op.name not in ("ENTRIES", "ENT")]
+    if len(names) != 1 or any(op.name not in _LIST_WORDS or op.args is not None for op in rest):
+        raise Refused("an IDCAMS LISTCAT other than 'LISTCAT ENTRIES(name) [ALL]'")
+    args = names[0].args
+    if args is None or len(args) != 1 or args[0].args is not None:
+        raise Refused("an IDCAMS LISTCAT ENTRIES without one name")
+    return _entry(args[0].name, "LISTCAT")
+
+
+def _print_name(ops: list[_Op]) -> str:
+    name = None
+    for op in ops:
+        one = op.args is not None and len(op.args) == 1 and op.args[0].args is None
+        if op.name in ("INDATASET", "IDS") and one and name is None:
+            name = _entry(cast(list[_Op], op.args)[0].name, "PRINT INDATASET")
+        elif op.name in ("COUNT", "SKIP") and one:
+            _num(cast(list[_Op], op.args)[0].name, f"the IDCAMS PRINT {op.name}")
+        elif op.name not in _PRINT_FORMS or op.args is not None:
+            raise Refused(f"the IDCAMS PRINT {op.name} parameter")
+    if name is None:
+        raise Refused("an IDCAMS PRINT without INDATASET (a PRINT INFILE is not modelled)")
+    return name
+
+
+_FORMS = {"ALTER": _alter_names, "LISTCAT": _listcat_name, "PRINT": _print_name}
+
+
+def _check_forms(stmts: list[object]) -> None:
+    for s in stmts:
+        if isinstance(s, _If):
+            _check_forms(s.then)
+            _check_forms(s.els)
+        elif isinstance(s, _Cmd) and s.verb in _FORMS:
+            _FORMS[s.verb](s.ops)
+
+
+def key_order(keys: Iterable[bytes]) -> Callable[[bytes], bytes]:
+    """The sort key that puts `keys` in VSAM's order: the collating sequence of their EBCDIC bytes (z/OS DFSMS "Using
+    Data Sets", "Key-sequenced data sets"), so lowercase sorts before uppercase and uppercase before digits. When every
+    key is printable ASCII, or all LOW-VALUES or HIGH-VALUES, the data is held in an ASCII-family page and each text key
+    is translated (cp037). Any other set is compared as held: EBCDIC letters and digits are all above X'7F', so an
+    EBCDIC set is already in order, and packed or binary keys have no translation (register F6)."""
+
+    def filler(k: bytes) -> bool:
+        return k.count(0) == len(k) or k.count(0xFF) == len(k)
+
+    if all(filler(k) or all(0x20 <= b <= 0x7E for b in k) for k in keys):
+        return lambda k: k if filler(k) else k.decode("ascii").encode("cp037")
+    return lambda k: k
+
+
 def path_records(catalog: dict[str, Entry], path_name: str) -> list[bytes]:
     """The records read through a path: the base cluster's records in alternate-key order, records sharing a key in the
     order the base holds them (key order for a KSDS, arrival order for an ESDS), as BLDINDEX orders them. An alternate
@@ -843,14 +962,16 @@ def path_records(catalog: dict[str, Entry], path_name: str) -> list[bytes]:
     def alternate(r: bytes) -> bytes:
         return r[aix.key_off : aix.key_off + aix.key_len]
 
-    ordered = sorted(base.records, key=alternate)
+    order = key_order(map(alternate, base.records))
+    ordered = sorted(base.records, key=lambda r: order(alternate(r)))
     return [r for _, same in itertools.groupby(ordered, alternate) for r in itertools.islice(same, aix.keep or None)]
 
 
 def parse_check(sysin: str) -> None:
-    """Raise `Refused` (by name) when the model cannot parse the deck; a deck that parses may still be refused when it
-    runs (a DD or catalog entry it needs is missing). The batch forge asks this before lowering a step (#8886)."""
-    _parse(sysin)
+    """Raise `Refused` (by name) when the model cannot parse the deck, or an ALTER / LISTCAT / PRINT has a form it does
+    not model; a deck that passes may still be refused when it runs (a DD or catalog entry it needs is missing). The
+    batch forge asks this before lowering a step (#8886)."""
+    _check_forms(_parse(sysin))
 
 
 def run(

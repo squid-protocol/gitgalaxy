@@ -4,11 +4,12 @@
 
 Child issue #12196 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
 
-> A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction, a signal connect -- in call form
+> A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction -- in call form
 
 Owner rulings:
 
 - 2026-12-27 (#12170): Ruby ActiveSupport::Notifications.instrument is an events site (in-process publish/subscribe), not telemetry.
+- 2026-12-29 (#12170): hooking up a handler (C# `button.Click += OnClick`, Qt connect, g_signal_connect, `.on(..)`, addObserver) is listeners' alone; events keeps the publish or raise and the channel or client construction.
 
 Group taxonomy: fixed 2026-12-28 by churn worker for #12196.
 
@@ -20,67 +21,72 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12196.
 | 2026-12-28 | hidden | gemini-4-neon-high | 29/29 (100%) | 13/29 (44%) | #12445 |
 | 2026-12-29 | first | gemini-4-neon-high | 34/34 (100%) | 8/34 (23%) | #12452 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 33/37 (89%) | 6/37 (16%) | #12452 |
+| 2026-12-29 | hidden | claude-opus | 4/4 (100%) | - | 12484 |
+| 2026-12-29 | hidden | claude-opus | 15/16 (93%) | 8/16 (50%) | 12484 |
+| 2026-12-29 | hidden | gemini-4-neon-high | 127/152 (83%) | 35/152 (23%) | 12484 |
 
 ## Cells
 
-| language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
-|---|---:|---|---:|---:|---:|---:|---:|
-| abap | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| acs | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ada | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V4~ | 11 | 11 | 14 | 8 | 0 |
-| crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4~ | 9 | 9 | 10 | 8 | 1 |
-| css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| elixir | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| embedded_python | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4~ | 10 | 10 | 12 | 8 | 0 |
-| groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V4~ | 13 | 14 | 19 | 8 | 2 |
-| javascript | 1 | V4~ | 14 | 13 | 19 | 8 | 0 |
-| julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V4~ | 12 | 13 | 17 | 8 | 1 |
-| livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| matlab | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| nim | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V4~ | 9 | 10 | 11 | 8 | 1 |
-| pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V4~ | 10 | 11 | 13 | 8 | 0 |
-| r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V4~ | 9 | 9 | 10 | 8 | 0 |
-| rust | 1 | V4~ | 6 | 6 | 4 | 8 | 0 |
-| scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V1 | 0 | 0 | 0 | 0 | 0 |
-| tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| yaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| zig | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| zscript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+`hidden look` is the cell's own first look: forms found, and lookalikes wrongly counted. `family` means only the family's total was kept.
+
+| language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| abap | 3 | V4~ | 6/6 | 0/4 | 12 | 10 | 14 | 8 | 0 |
+| acs | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| ada | 3 | V4~ | 3/3 | 0/4 | 9 | 7 | 8 | 8 | 2 |
+| agc_assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V4~ | 1/2 | 0/4 | 5 | 6 | 3 | 8 | 1 |
+| assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| c | 1 | V4~ | 9/9 | 0/4 | 12 | 13 | 17 | 8 | 0 |
+| cobol | 2 | V4~ | 5/6 | 0/4 | 16 | 18 | 18 | 16 | 1 |
+| cpp | 1 | V4~ | 7/7 | 0/4 | 11 | 11 | 12 | 10 | 0 |
+| crystal | 3 | V4~ | 6/6 | 0/3 | 9 | 9 | 11 | 7 | 0 |
+| csharp | 1 | V4~ | 5/5 | 1/4 | 9 | 9 | 10 | 8 | 1 |
+| css | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
+| dart | 3 | V4~ | 3/7 | 0/4 | 9 | 11 | 12 | 8 | 4 |
+| db2_sql | 2 | V4~ | 2/2 | 0/4 | 6 | 6 | 4 | 8 | 0 |
+| dockerfile | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
+| elixir | 3 | V4~ | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 0 |
+| embedded_python | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V4~ | 5/5 | 0/4 | 9 | 9 | 10 | 8 | 0 |
+| fortran | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
+| fsharp | 3 | V4~ | 5/6 | 0/4 | 9 | 10 | 11 | 8 | 1 |
+| go | 1 | V4~ | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 0 |
+| groovy | 3 | V4~ | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 0 |
+| haskell | 3 | V4~ | 5/6 | 0/4 | 10 | 10 | 12 | 8 | 1 |
+| hcl | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
+| hlasm | 2 | V4~ | 4/4 | 0/4 | 8 | 8 | 8 | 8 | 0 |
+| html | 3 | V4~ | 3/4 | 0/4 | 8 | 8 | 8 | 8 | 2 |
+| java | 1 | V4~ | 8/10 | 0/4 | 13 | 14 | 19 | 8 | 2 |
+| javascript | 1 | V4~ | 9/9 | 0/4 | 14 | 13 | 19 | 8 | 0 |
+| julia | 3 | V4~ | 6/6 | 1/4 | 9 | 10 | 11 | 8 | 2 |
+| kotlin | 1 | V4~ | 8/9 | 0/4 | 12 | 13 | 17 | 8 | 1 |
+| livecode | 3 | V4~ | 2/2 | 0/4 | 6 | 6 | 4 | 8 | 0 |
+| lua | 3 | V4~ | 3/5 | 0/4 | 10 | 9 | 11 | 8 | 2 |
+| matlab | 3 | V4~ | 3/3 | 0/4 | 7 | 7 | 6 | 8 | 0 |
+| nim | 3 | V4~ | 2/3 | 0/4 | 8 | 7 | 7 | 8 | 1 |
+| objective-c | 3 | V4~ | 6/6 | 1/4 | 11 | 10 | 13 | 8 | 1 |
+| ocaml | 3 | V4~ | 6/7 | 0/4 | 10 | 11 | 13 | 8 | 2 |
+| perl | 3 | V4~ | 5/6 | 1/3 | 12 | 9 | 14 | 7 | 3 |
+| php | 1 | V4~ | 5/6 | 0/4 | 9 | 10 | 11 | 8 | 1 |
+| pli | 2 | V4~ | 5/6 | 0/3 | 9 | 9 | 11 | 7 | 1 |
+| postgresql | 3 | V4~ | 3/3 | 0/4 | 7 | 7 | 6 | 8 | 0 |
+| powershell | 3 | V4~ | 2/3 | 0/4 | 8 | 7 | 7 | 8 | 1 |
+| python | 1 | V4~ | 7/7 | 0/4 | 10 | 11 | 13 | 8 | 0 |
+| r | 3 | V4~ | 2/3 | 0/3 | 8 | 6 | 7 | 7 | 1 |
+| ruby | 1 | V4~ | 5/5 | 0/4 | 9 | 9 | 10 | 8 | 0 |
+| rust | 1 | V4~ | 2/2 | 0/4 | 6 | 6 | 4 | 8 | 0 |
+| scala | 3 | V4~ | 5/5 | 0/4 | 9 | 9 | 10 | 8 | 0 |
+| scheme | 3 | V4~ | 0/2 | 0/4 | 4 | 6 | 2 | 8 | 2 |
+| shell | 3 | V4~ | 6/6 | 0/3 | 11 | 9 | 13 | 7 | 0 |
+| solidity | 3 | V3~ | - | - | 6 | 4 | 2 | 8 | 0 |
+| sqlite | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
+| swift | 1 | V4~ | 6/7 | 0/4 | 14 | 11 | 16 | 9 | 2 |
+| tcl | 3 | V4~ | 2/3 | 0/4 | 7 | 7 | 6 | 8 | 1 |
+| typescript | 3 | V4~ | 9/9 | 0/3 | 11 | 12 | 16 | 7 | 0 |
+| yaml | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
+| zig | 3 | V4~ | 0/5 | 0/4 | 4 | 9 | 5 | 8 | 5 |
+| zscript | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
@@ -130,7 +136,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-events-first-03` | first | poll | Linux epoll_wait | counted |
 | `cpp-events-first-04` | first | poll | Linux epoll_ctl registration | counted |
 | `cpp-events-first-05` | first | poll | BSD kevent poll | counted |
-| `cpp-events-first-06` | first | signal | Qt QObject::connect | counted |
+| `cpp-events-first-06` | first | signal | Qt QObject::connect | left alone (ruled: owner ruling 2026-12-29: hooking up a handler is listeners' alone) |
 | `cpp-events-first-07` | first | dispatch | Qt QCoreApplication::postEvent | counted |
 | `cpp-events-first-08` | first | notify | condition_variable notify_one | left alone |
 | `cpp-events-first-09` | first | io | POSIX socket send | left alone |
@@ -141,7 +147,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-events-holdout-03` | holdout | epoll | Linux epoll_ctl registration | counted |
 | `cpp-events-holdout-04` | holdout | epoll | Linux epoll_wait readiness wait | counted |
 | `cpp-events-holdout-05` | holdout | kqueue | BSD kevent readiness wait | counted |
-| `cpp-events-holdout-06` | holdout | signal | Qt QObject::connect signal wiring | counted |
+| `cpp-events-holdout-06` | holdout | signal | Qt QObject::connect signal wiring | left alone (ruled: owner ruling 2026-12-29: hooking up a handler is listeners' alone) |
 | `cpp-events-holdout-07` | holdout | dispatch | Qt QCoreApplication::postEvent dispatch | counted |
 | `cpp-events-holdout-08` | holdout | notify | std::condition_variable notify_one | left alone |
 | `cpp-events-holdout-09` | holdout | handler | std::signal handler registration | left alone |
@@ -380,3 +386,5 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-events-holdout-05` | holdout | publish_call | function declaration named emit | left alone |
 | `rust-events-holdout-06` | holdout | publish_call | format string with event words | left alone |
 
+
+671 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/events.json`.

@@ -44,8 +44,8 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from gitgalaxy.core.deadline_propagation import IO_WAIT_SIGNALS
-from gitgalaxy.core.dispatch_role import is_non_production_path
+from gitgalaxy.core.deadline_propagation import IO_WAIT_SIGNALS, SUPPORTED_LANG_MAP
+from gitgalaxy.core.path_roles import is_non_production_path
 
 # ------------------------------------------------------------------------------
 # Grade constants
@@ -85,6 +85,14 @@ STATIC_BOUNDS_CAVEAT = (
     "cancellation/guard verbs; it does not read runtime timeout magnitudes or "
     "dynamic forwarding (**kwargs, reflection, struct-field smuggling)."
 )
+
+CHANNELS_NOT_RUN_CAVEAT = (
+    "The languages in 'channels_not_run' have exposed files here, but the channels named for them cannot read those "
+    "languages. A file graded 'blind' there may have a bound, a cancellation or a deadline that nothing looked for."
+)
+
+# The CICS and JCL facts already carry these languages' temporal verbs, so they need no dialect of their own.
+_VERBS_FROM_MAINFRAME_FACTS: frozenset[str] = frozenset({"cobol", "csd", "hlasm", "jcl", "pli"})
 
 # Non-code / declarative / documentation languages skipped from exposure grading
 # (note: JCL is intentionally NOT skipped because batch job flows are valid
@@ -391,6 +399,7 @@ def grade_file_time_blindness(
                 "deadline_carried": 0,
                 "deadline_dropped": 0,
                 "deadline_dropped_depth_1": 0,
+                "deadline_partial": 0,
                 "deadline_recreated": 0,
                 "deadline_accepting_helpers": 0,
             },
@@ -446,6 +455,7 @@ def grade_file_time_blindness(
     ep_carried = 0
     ep_dropped = 0
     ep_dropped_d1 = 0
+    ep_partial = 0
     ep_recreated = 0
     ep_absent_exposed = 0
     deadline_accepting_helpers = 0
@@ -478,6 +488,9 @@ def grade_file_time_blindness(
             if d_depth == 1:
                 ep_dropped_d1 += 1
             unbounded_functions.append(fname)
+        elif d_status == "partial":
+            ep_partial += 1
+            unbounded_functions.append(fname)
         elif d_status == "re-created":
             ep_recreated += 1
         elif d_status == "absent":
@@ -489,7 +502,7 @@ def grade_file_time_blindness(
 
         if func_has_io or ep_io_exposed:
             exposed_funcs_total += 1
-            if d_status in ("carried", "re-created") or accepts:
+            if d_status in ("carried", "partial", "re-created") or accepts:
                 exposed_funcs_with_deadline += 1
 
     recognized_runtimes = detect_file_recognized_runtimes(file_data)
@@ -502,6 +515,7 @@ def grade_file_time_blindness(
         "deadline_carried": ep_carried,
         "deadline_dropped": ep_dropped,
         "deadline_dropped_depth_1": ep_dropped_d1,
+        "deadline_partial": ep_partial,
         "deadline_recreated": ep_recreated,
         "deadline_accepting_helpers": deadline_accepting_helpers,
     }
@@ -513,6 +527,7 @@ def grade_file_time_blindness(
         has_local_bounds_or_cancel
         or ep_carried > 0
         or ep_dropped > 0
+        or ep_partial > 0
         or ep_recreated > 0
         or deadline_accepting_helpers > 0
     )
@@ -525,6 +540,7 @@ def grade_file_time_blindness(
     elif (
         ep_dropped_d1 > 0
         and ep_carried == 0
+        and ep_partial == 0
         and ep_recreated == 0
         and not has_local_bounds_or_cancel
         and deadline_accepting_helpers == 0
@@ -533,6 +549,7 @@ def grade_file_time_blindness(
     elif (
         ep_absent_exposed > 0
         or ep_dropped > 0
+        or ep_partial > 0
         or (not has_local_bounds_or_cancel and exposed_funcs_total > exposed_funcs_with_deadline > 0)
     ):
         grade = GRADE_PARTIAL
@@ -546,6 +563,21 @@ def grade_file_time_blindness(
         "recognized_runtimes": recognized_runtimes,
         "unbounded_functions": sorted(set(unbounded_functions))[:20],
     }
+
+
+def channels_not_run(lang: str) -> list[str]:
+    """The control channels this grade joins that cannot read *lang* (#12436)."""
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    definition = LANGUAGE_DEFINITIONS.get(lang) or {}
+    missing: list[str] = []
+    if lang not in SUPPORTED_LANG_MAP:
+        missing.append("deadline_propagation")
+    if not definition.get("scarcity_bounds_dialect"):
+        missing.append("scarcity_bounds")
+    if not definition.get("temporal_verbs_dialect") and lang not in _VERBS_FROM_MAINFRAME_FACTS:
+        missing.append("temporal_verbs")
+    return missing
 
 
 def compute_time_blindness(
@@ -571,7 +603,7 @@ def compute_time_blindness(
             ep_io = bool(ep.get("io_exposed", False))
             ep_exposed_by_key[(ep_path, ep_name, ep_line)] = ep_io
             ep_status = str(ep.get("status") or "")
-            if ep_io and ep_status in ("absent", "dropped"):
+            if ep_io and ep_status in ("absent", "dropped", "partial"):
                 unbounded_entry_points.append(
                     {
                         "path": ep_path,
@@ -606,6 +638,7 @@ def compute_time_blindness(
     control_totals: Counter[str] = Counter()
     unbounded_files: list[dict[str, Any]] = []
 
+    exposed_by_lang: Counter[str] = Counter()
     exposed_count = 0
     has_any_repo_control = False
     has_non_edge_control = False
@@ -625,6 +658,7 @@ def compute_time_blindness(
 
         if g != GRADE_UNEXPOSED:
             exposed_count += 1
+            exposed_by_lang[str(f.get("lang_id") or "unknown").lower()] += 1
 
         file_has_control = any(int(v or 0) > 0 for v in cc.values())
         if file_has_control:
@@ -653,6 +687,7 @@ def compute_time_blindness(
     dp_absent_io = int(dp_counts.get("absent_io_exposed", 0) or 0)
     dp_dropped = int(dp_counts.get("dropped", 0) or 0)
     dp_dropped_d1 = int(dp_counts.get("dropped_at_depth_1", 0) or 0)
+    dp_partial = int(dp_counts.get("partial", 0) or 0)
     dp_carried = int(dp_counts.get("carried", 0) or 0)
 
     # --- Repo-level grade ---
@@ -660,7 +695,9 @@ def compute_time_blindness(
         repo_grade = GRADE_UNEXPOSED
     elif not has_any_repo_control:
         repo_grade = GRADE_BLIND_RUNTIME_DEFAULTS if sorted_runtimes else GRADE_BLIND
-    elif not has_non_edge_control and (has_edge_aware_file or (dp_dropped_d1 > 0 and dp_carried == 0)):
+    elif not has_non_edge_control and (
+        has_edge_aware_file or (dp_dropped_d1 > 0 and dp_carried == 0 and dp_partial == 0)
+    ):
         repo_grade = GRADE_EDGE_AWARE
     elif (
         grade_counts[GRADE_BLIND] == 0
@@ -669,6 +706,7 @@ def compute_time_blindness(
         and grade_counts[GRADE_PARTIAL] == 0
         and dp_absent_io == 0
         and dp_dropped == 0
+        and dp_partial == 0
     ):
         repo_grade = GRADE_BOUNDED
     else:
@@ -686,6 +724,15 @@ def compute_time_blindness(
 
     bounded_ratio = round(grade_counts[GRADE_BOUNDED] / exposed_count, 4) if exposed_count > 0 else 1.0
 
+    not_run = {
+        lang: {"exposed_files": n, "channels": missing}
+        for lang, n in sorted(exposed_by_lang.items())
+        if (missing := channels_not_run(lang))
+    }
+    caveats = [NOT_A_RISK_SCORE_CAVEAT, RUNTIME_DEFAULTS_CAVEAT, STATIC_BOUNDS_CAVEAT]
+    if not_run:
+        caveats.append(CHANNELS_NOT_RUN_CAVEAT)
+
     repo_summary: dict[str, Any] = {
         "grade": repo_grade,
         "exposed_files_count": exposed_count,
@@ -699,7 +746,8 @@ def compute_time_blindness(
         "control_totals": {k: int(v) for k, v in sorted(control_totals.items())},
         "unbounded_files": unbounded_files[:TOP_K],
         "unbounded_entry_points": unbounded_entry_points[:TOP_K],
-        "caveats": [NOT_A_RISK_SCORE_CAVEAT, RUNTIME_DEFAULTS_CAVEAT, STATIC_BOUNDS_CAVEAT],
+        "channels_not_run": not_run,
+        "caveats": caveats,
     }
     return per_file, repo_summary
 

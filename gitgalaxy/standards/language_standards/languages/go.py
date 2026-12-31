@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 from .._shared_patterns import CALLS_OUT_GO, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._tree_and_bytes import ARGS, SETID_BITS, SETID_OCTAL
 
 # an assignment target: `x`, `*p`, `a.b`, `m[k]`, `a.b[i].c` (a blank `_` is an identifier too; callers exclude it)
 _LVALUE = (
@@ -221,7 +222,10 @@ DEFINITION: dict[str, Any] = {
             r"(?:\[(?:[^\[\]:\n]|\[[^\[\]\n]{0,40}\]){1,80}\]"
             r"|\.\((?!type\))(?:[^()\n]|\([^()\n]{0,60}\)){1,80}\)))"
             r"(?=[ \t\r]{0,20}(?:$|;|\{|//))"
-            r"|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)",
+            r"|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)"
+            # #12186: non-finite checks, the input-size caps and the first-non-zero fallback.
+            r"|\bmath\.(?:IsNaN|IsInf)\(|\bhttp\.MaxBytes(?:Reader|Handler)\(|\bio\.LimitReader\("
+            r"|\bcmp\.Or(?:\[[^\[\]\n]{0,40}\])?\(",
             re.M,
         ),
         # 7. safety_bypasses (Unsafe Constructs: the blank-identifier error discard and dot imports)
@@ -269,9 +273,13 @@ DEFINITION: dict[str, Any] = {
             # the name, shared with panics_and_aborts / ipc_rpc_bridges (#8010)
             r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.(?:Goexit|Breakpoint))(?=[ \t]*\()|(?<!func )\bpanic\s*\("
             r"|\b(?:syscall|unix)\.(?:Set(?:e|re|res)?[ug]id|Setgroups|Chroot)[ \t]*\(|\b(?:syscall|unix)\.Umask[ \t]*\([ \t]*0[ \t]*\)"
-            r"|\.(?:F|L)?[cC]hmod[ \t]*\([^()\n]{0,120}?(?:\b0o?[0-7]{0,3}[2367]\b|\bModePerm\b)|\bos\.RemoveAll[ \t]*\([ \t]*\"/\""
+            r"|\.(?:F|L)?[cC]hmod[ \t]*\([^()\n]{0,120}?(?:\b0o?[0-7]{0,3}[2367]\b|\bModePerm\b)"
             r"|\b(?:syscall|unix|windows)\.(?:Kill|RawSyscall\w{0,10}|Syscall\w{0,4}|Exec|ForkExec|StartProcess|Reboot|LoadLibrary|LoadDLL|NewLazyDLL|TerminateProcess)[ \t]*\("
             r"|\b(?:syscall|unix)\.(?:Mprotect|Mmap)[ \t]*\([^;{}\n]{0,120}PROT_EXEC|\.Process\.(?:Kill|Signal)[ \t]*\(|\.Flush(?:All|DB)(?:Async)?[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<=\w)\.RemoveAll[ \t]*\((?![ \t]*\))"
+            r"|\b(?:syscall|unix)\.F?[cC]hmod(?:at)?[ \t]*\(" + ARGS + r"(?:" + SETID_OCTAL + r"|" + SETID_BITS + r")"
+            r"|\.[cC]hmod[ \t]*\(" + ARGS + r"(?:os|fs)\.ModeSet[ug]id\b"
         ),
         # 9. io (I/O & Network Boundaries)
         # #8868: the filesystem calls the io contract names (os.OpenFile, WriteFile, ReadDir, the
@@ -418,7 +426,17 @@ DEFINITION: dict[str, Any] = {
             # #9927 / #9928: the calls on a testing.T / B / F / TB / M value (`t.Errorf`, `t.Fatal`, `t.Run`, `f.Fuzz`, a
             # fixture such as `t.Cleanup`) are read by core/go_bound_calls.py from the receiver's declared type, so
             # `contest.Run()` (any name ending in `t`) is not a test site; a testify call is `assert.X(` / `require.X(` / `mock.X(`
-            r"|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\(",
+            r"|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\("
+            # #12198: a function literal taking a testing value (a table's `check := func(t *testing.T) {`), as a named helper
+            # does (#9829); testify's suite runner and mock verifiers; gomock named (an import path is a string, which the
+            # engine blanks before the rules run). A subtest `t.Run("x", func(t *testing.T) {` is one site (C2): the `.Run`
+            # arm takes the literal with the call, and go_bound_calls' own `t.Run` hit overlaps it. Runner controls
+            # (`t.Parallel`, `t.Helper`, `t.Log`, `b.ResetTimer`) are not sites (owner ruling 2026-12-28): go_bound_calls'
+            # testing vocabulary leaves them out.
+            r"|\.Run[ \t]*\([^\n]{0,300}?\bfunc\([^()\n]{0,200}?\btesting\.(?:TB|T|B|F)\b"
+            r"|\bfunc\((?=[^()\n]{0,200}?\btesting\.(?:TB|T|B|F)\b)"
+            r"|\bsuite\.Run[ \t]*\(|\.(?:AssertExpectations|AssertCalled|AssertNotCalled|AssertNumberOfCalls)[ \t]*\("
+            r"|\bgomock\.[" + ID_CONTINUE + r"]+",
             re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
@@ -444,6 +462,14 @@ DEFINITION: dict[str, Any] = {
         # Go is primarily backend; targets templates and web handlers.
         "ui_framework": re.compile(
             r"\b(html/template|text/template|http\.HandleFunc|ServeHTTP|gin\.|echo\.|fiber\.)\b"
+            # #12170: the document tree through syscall/js, and Fyne's widgets, containers and dialogs.
+            r"|\.Call\([ \t]*\"(?:getElementById|getElementsBy\w{1,20}|querySelector(?:All)?|createElement(?:NS)?|createTextNode"
+            r"|appendChild|removeChild|replaceChild(?:ren)?|insertBefore|insertAdjacentHTML|setAttribute|removeAttribute)\""
+            r"|\.Set\([ \t]*\"(?:innerHTML|outerHTML|innerText|textContent|className)\""
+            r"|\bwidget\.New[A-Z]\w{0,60}\(|\bcontainer\.New(?:VBox|HBox|Border|GridWith\w{1,20}|GridWrap|AdaptiveGrid|Stack|Max"
+            r"|Center|Padded|AppTabs|DocTabs|TabItem\w{0,20}|(?:[VH])?Scroll|[VH]Split|WithoutLayout)\("
+            r"|\bcanvas\.New(?:Text|Rectangle|Circle|Line|Image\w{1,30}|Raster\w{0,30})\("
+            r"|\bdialog\.(?:Show|New)(?:Information|Error|Confirm|Custom\w{0,20}|Form|File\w{1,20}|Folder\w{1,20})\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # BUG FIX (ReDoS): confirmed genuine O(n^2) scaling (0.32s/
@@ -577,9 +603,33 @@ DEFINITION: dict[str, Any] = {
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Functional iteration helpers from the slices/maps packages.
-        "comprehensions": re.compile(r"\b(slices\.(?:Delete|Filter|Sort|Compact)|maps\.(?:Keys|Values))\b"),
+        "comprehensions": re.compile(
+            r"\b(slices\.(?:Delete|Filter|Sort|Compact)|maps\.(?:Keys|Values))\b"
+            # #12170: the calls that take the function to apply, `sync.Map`'s and `ring.Ring`'s for-each, and samber/lo
+            r"|\b(?:slices\.(?:DeleteFunc|CompactFunc|SortFunc|SortStableFunc|ContainsFunc|IndexFunc)|maps\.DeleteFunc"
+            r"|(?:strings|bytes)\.Map)\("
+            r"|\.Range\(func\(|\.Do\(func\(\w{0,30}[ \t]*(?:any|interface[ \t]*\{\})\)"
+            r"|\blo\.(?:Map|Filter|FilterMap|FlatMap|Reduce|ForEach|GroupBy|KeyBy|Uniq|UniqBy|Reject|Times|MapValues|MapKeys"
+            r"|MapToSlice|Associate|PartitionBy|SumBy)(?:\[[^\[\]\n]{1,60}\])?\("
+        ),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"(?<![\w/.])(math\.|cmplx\.|rand\.|gonum\.)\b"),
+        # #12195 (owner rulings 2026-12-28): a `math` member but the utilities (Abs, Floor, Ceil, Round, RoundToEven, Trunc,
+        # Max, Min: sites in no language; `math.MaxInt64` stays), `cmplx`, `rand`, the `math/big` types and gonum (mat,
+        # stat, floats, blas / lapack, plot); and the import of `math`, `math/cmplx`, `math/big`, `math/rand` or gonum
+        # (not `math/bits`: bit manipulation is not scientific). `stat` and `big` are common variable names, so only
+        # their own functions count.
+        "scientific": re.compile(
+            r"(?<![\w/.])(?:(?:math\.(?!(?:Abs|Floor|Ceil|Round|RoundToEven|Trunc|Max|Min)\b)|cmplx\.|rand\.|gonum\.|floats\."
+            r"|blas(?:32|64)?\.|lapack(?:64)?\.|plotter\.)[A-Za-z_]|plot\.(?:New|Align)\b"
+            r"|big\.(?:NewInt|NewFloat|NewRat|ParseFloat|Int|Float|Rat|Jacobi)\b"
+            r"|mat\.(?:New[A-Z]|(?:[A-Z]\w{0,12})?Dense\b|Matrix\b|Vector\b|LU\b|QR\b|SVD\b|Cholesky\b|Eigen(?:Sym)?\b"
+            r"|Formatted\b|Det\b|Inverse\b|Dot\b|Norm\b|Trace\b|Sum\b)"
+            r"|stat\.(?:Mean|StdDev|StdErr|Variance|MeanVariance|MeanStdDev|LinearRegression|Correlation|Covariance|Quantile"
+            r"|Mode|Entropy|Histogram|CDF|ChiSquare|GeometricMean|HarmonicMean|Moment|Skew|ExKurtosis|RSquared)\b)"
+            r"|^[ \t]*(?:import[ \t]+)?(?:[\w.]{1,30}[ \t]+)?\"(?:math(?:/(?:cmplx|big|rand(?:/v2)?))?"
+            r"|gonum\.org/v1/(?:gonum|plot)(?:/[\w.-]{1,40}){0,4})\"",
+            re.M,
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection, CGO, and Unsafe triggers.
         # #9820: a reflect.* CALL (`reflect.TypeOf(x)`, `reflect.MakeSlice(..)`, `reflect.TypeFor[T]()`) is the site; the type
@@ -678,12 +728,18 @@ DEFINITION: dict[str, Any] = {
             r"\[(?:\s*SPEC\s*-\s*\d{1,10}|(?:spec|audit)(?!\w)(?![ \t]*[,=]))[^\]]{0,300}\]", re.I
         ),
         # 31. ssr_boundaries (Server-Side Rendering)
-        "ssr_boundaries": re.compile(r"\b(html/template|ExecuteTemplate|http\.ResponseWriter|Render|gin\.Context)\b"),
+        # #12170: a template's Execute with its writer and data (cobra's `cmd.Execute()` takes neither) and Gin's `c.HTML`.
+        "ssr_boundaries": re.compile(
+            r"\b(?:ExecuteTemplate|Render)[ \t]*\("
+            r"|\b(?:\w{0,40}(?:[tT]mpl|[tT]pl|[tT]emplate)|t)\.Execute[ \t]*\([^,\n]{1,80},"
+            r"|\btemplate\.Must[ \t]*\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)){0,200}\)\.Execute[ \t]*\("
+            r"|\.HTML[ \t]*\([ \t]*(?:http\.Status\w{1,40}|\d{3})[ \t]*,"
+        ),
         # 32. events (Event Emitters / Pub-Sub)
         "events": re.compile(
             # #10698: `Publish`/`Emit` only called on a bus or broker receiver (`expvar.Publish`, `enc.Emit` are not events);
             # kafka./rabbitmq. only as a client constructor or type, not any identifier of the package.
-            r"\b(?:EventBus|Subscribe|OnEvent)\b"
+            r"\b(?:EventBus|OnEvent)\b"
             # #12196: waiting or registering for descriptor readiness is `events` (#12170).
             r"|\b(?:syscall|unix)\.(?:EpollCtl|EpollWait|EpollPwait|Select|Pselect|Poll|Ppoll|Kevent)\s*\("
             # #12196: broker clients and publish calls of the AMQP, NATS, Kafka and MQTT libraries.
@@ -721,6 +777,9 @@ DEFINITION: dict[str, Any] = {
             r"\bmake[ \t]*\([ \t]*(?:\[\][^,()\n]{1,80}|chan[ \t]+[^,()\n]{1,60}|map\[[^\]\n]{1,60}\][^,()\n]{1,60}),"
             r"|\bsync\.Pool\b|\.[ \t]*Grow[ \t]*\(|\bslices\.Grow\b|\breflect\.MakeSlice\b|\bbufio\.New(?:Reader|Writer)Size\b"
             r"|\b(?:syscall|unix)\.Mmap\b"
+            # #12208: cgo's C heap requests, and reflective sized maps and buffered channels.
+            r"|\bC\.(?:malloc|calloc|realloc|CString|CBytes)[ \t]*\(|\breflect\.MakeMapWithSize\b"
+            r"|\breflect\.MakeChan[ \t]*\([^,\n]{1,80},(?![ \t]*0[ \t]*\))"
         ),
         # 37. inline_asm
         "inline_asm": None,  # Go handles ASM in separate .s files.
@@ -754,7 +813,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9811: `func println(...)` declares a function named like the builtin; it prints nothing
-        "debug_prints": re.compile(r"(?<!func )\b(fmt\.Print|fmt\.Println|fmt\.Printf|println|print)\b"),
+        "debug_prints": re.compile(
+            r"(?<!func )\b(fmt\.Print|fmt\.Println|fmt\.Printf|println|print)\b"
+            # #12170 (ruling 2026-12-27): a writer that names the console, a stack dump, and go-spew
+            r"|\bfmt\.Fprint(?:ln|f)?\([ \t]*os\.Std(?:out|err)\b|\bio\.WriteString\([ \t]*os\.Std(?:out|err)\b"
+            r"|\bos\.Std(?:out|err)\.Write(?:String)?\(|\bdebug\.PrintStack\(|\bspew\.(?:Dump|Print(?:ln|f)?)\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         # Type assertions and conversions.
         "explicit_casts": re.compile(
@@ -769,6 +833,8 @@ DEFINITION: dict[str, Any] = {
             r"|\((?:\*|\[\d*\]|<-chan\b|chan\b|map\[)[^()\n]{0,80}\)[ \t]*\("
             r"|\b(?:time\.(?:Duration|Month|Weekday)|net\.(?:IP|IPMask|HardwareAddr)|unsafe\.Pointer|os\.FileMode|fs\.FileMode"
             r"|reflect\.Kind|json\.RawMessage|sort\.(?:IntSlice|StringSlice|Float64Slice)|http\.HandlerFunc|template\.(?:HTML|JS|URL))\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\bunsafe\.String[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: panic/os.Exit/log.Fatal)
         # #9812: the formatted and line forms of log.Fatal, and log.Panic*, which logs and then panics
@@ -784,6 +850,8 @@ DEFINITION: dict[str, Any] = {
         # #8868: the timer constructors are timed waits too (thread_sleeps: "a sleep, a timed wait, a timeout-driven deferral")
         "thread_sleeps": re.compile(
             r"\b(time\.Sleep|time\.After|time\.AfterFunc|time\.Tick|time\.NewTimer|time\.NewTicker)\b"
+            # #12170: re-arming a timer schedules the delay again; `buf.Reset()` is not one.
+            r"|[tT](?:imer|icker)\.Reset[ \t]*\("
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8863: `&` / `|` (and `&=` / `|=`) in operator position: an operand on both sides, spaced (`a & b`) or tight (`a&b`).
@@ -911,6 +979,12 @@ DEFINITION: dict[str, Any] = {
         "auth_middleware": re.compile(
             r"\b(?:bcrypt\.CompareHashAndPassword|jwt\.Parse(?:WithClaims)?)\("
             r"|\.BasicAuth\("
+            # #12170: an ID token's verification, a casbin policy query, the jwtauth middleware, an OAuth2 code exchange, an LDAP bind, the
+            # privilege switches, and a GRANT / REVOKE statement run from code.
+            r"|\b\w{0,30}[vV]erifier\.Verify\(|\b\w{0,30}[eE]nforcer\.Enforce\(|\bjwtauth\.(?:Authenticator|Verifier)\("
+            r"|\b\w{0,30}(?:[cC]onfig|[cC]onf|[oO]auth2?)\.Exchange\(|\b\w{0,30}(?:[lL]dap|LDAP)\w{0,20}\.(?:Simple)?Bind\("
+            r"|\b(?:syscall|unix)\.Set(?:e|res|re)?[ug]id\(|\bos\.Geteuid\("
+            r"|\b(?:Exec|ExecContext|MustExec)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: calls that read or write a structured format, at the invocation. Out (owner ruling): base64 / hex /
         # URL encoding, fixed binary packing, and building a decoder or encoder without calling it. A decoder's,
@@ -959,8 +1033,28 @@ DEFINITION: dict[str, Any] = {
             # `d.UTC()`, `e.Created.Format(..)`) are read by core/go_bound_calls.py from the receiver's declared type
             r"\b(?:time\.(?:Parse(?:InLocation|Duration)?|Since|Until|Date|Unix(?:Milli|Micro)?|LoadLocation|FixedZone))\b"
             r"|time\.Now\(\)|time\.Duration\("
+            # #12205: where the receiver's type is not declared, the call that only a time or duration value takes
+            r"|\.(?:AddDate|AppendFormat)[ \t]*\("
+            r"|\.(?:Format[ \t]*\([ \t]*|Add[ \t]*\([^()\n]{0,40}?\b)time\.(?:RFC\w{1,12}|ANSIC|UnixDate|Kitchen|Stamp\w{0,5}"
+            r"|DateTime|DateOnly|TimeOnly|Layout|Nanosecond|Microsecond|Millisecond|Second|Minute|Hour)\b"
+            r"|\.Format[ \t]*\([ \t]*\"[^\"\n]{0,40}(?:2006|15:04)"
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(net/rpc|grpc\.Dial|grpc\.NewServer|exec\.Command|syscall)\b"),
+        # #12170: net/rpc and its JSON codec, an RPC client's `Call("Service.Method", ...)`, the net package's sockets, a datagram send, gRPC's
+        # `NewClient`, and a cgo call (`C.int(x)` converts and `C.CString` / `C.free` manage memory: none of them is the call).
+        "ipc_rpc_bridges": re.compile(
+            r"\b(net/rpc|grpc\.Dial|grpc\.DialContext|grpc\.NewClient|grpc\.NewServer|exec\.Command|syscall)\b"
+            r"|\b(?:jsonrpc|rpc)\.(?:Dial(?:HTTP(?:Path)?)?|NewServer|NewClient(?:WithCodec)?|ServeConn|Register(?:Name)?)[ \t]*\("
+            r"|\.Call\([ \t]*\"\w{1,60}\.\w{1,60}\"[ \t]*,"
+            r"|\bnet\.(?:Dial(?:TCP|UDP|Unix|IP|Timeout)?|Listen(?:TCP|UDP|Unix|IP|Packet|Unixgram|MulticastUDP)?)[ \t]*\("
+            r"|\.WriteTo(?:UDP|UDPAddrPort|Unix|IP)[ \t]*\(|\.WriteMsg(?:UDP|Unix|IP)[ \t]*\("
+            r"|(?<![\w.])C\.(?!(?:u?(?:int|char|short|long|longlong)|schar|float|double|size_t|ssize_t|\w{1,40}_t|bool|_Bool|free|malloc|calloc)\()"
+            r"(?:[a-z_]\w{0,60}|[A-Z]\w{0,60}(?<!CString)(?<!CBytes)(?<!GoString)(?<!GoStringN)(?<!GoBytes))\("
+            # A pipe or process, a context-bound command, TLS and dialer sockets, a plugin or library load, a generated gRPC client or server.
+            r"|\bos\.(?:Pipe|StartProcess)[ \t]*\(|\bexec\.CommandContext[ \t]*\(|\btls\.(?:Dial(?:WithDialer)?|Listen)[ \t]*\("
+            r"|\.DialContext[ \t]*\(|\b(?:lc|listenCfg|listenConfig)\.Listen(?:Packet)?[ \t]*\(|\bplugin\.Open[ \t]*\("
+            r"|\b\w{0,30}pb\.(?:New\w{1,60}Client|Register\w{1,60}Server)[ \t]*\("
+            r"|\bwindows\.NewLazy(?:System)?DLL[ \t]*\(|\bpurego\.(?:Dlopen|RegisterLibFunc)[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive -- config writes are ordinary file I/O or
         # exec of external tools (io's / high_risk_execution's).

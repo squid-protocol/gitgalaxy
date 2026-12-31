@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The keyword families | GitGalaxy docs</title>
+<meta name="description" content="The groups of words and symbols GitGalaxy counts, arranged by the question each one answers about a piece of code.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/keyword-families/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="The keyword families | GitGalaxy docs">
+<meta property="og:description" content="The groups of words and symbols GitGalaxy counts, arranged by the question each one answers about a piece of code.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/keyword-families/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/how-it-works/">How it works</a></nav>
+<article>
+<h1>The keyword families</h1>
+<p class="lede">The groups of words and symbols GitGalaxy counts, arranged by the question each one answers about a piece of code.</p>
+<p>A keyword family is a group of words and symbols that do the same job. <code>if</code> in Python, <code>switch</code> in Java and <code>EVALUATE</code> in COBOL are all ways to make a decision, so all three belong to the <strong>branches</strong> family.</p>
+<p>This is what lets one tool describe many languages. Each language has its own list of words, but the families mean the same thing everywhere.</p>
+<p>There are 72 families, listed here by the question they answer about a piece of code. To see the words behind a family in each language, <a href="/docs/languages/">look it up on the languages page</a>.</p>
+<details><summary>What is it made of? (5)</summary>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#func_start">Functions</a></td><td>Named blocks of code that can be run</td></tr>
+<tr><td><a href="/docs/languages/#class_start">Classes and types</a></td><td>Named types, such as a class, struct or interface</td></tr>
+<tr><td><a href="/docs/languages/#args">Parameters</a></td><td>The inputs a function declares</td></tr>
+<tr><td><a href="/docs/languages/#calls_out">Calls</a></td><td>The other functions a function uses</td></tr>
+<tr><td><a href="/docs/languages/#structural_boundaries">Structural words</a></td><td>Everyday words such as return, used as a rough measure of length</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>How does it decide? (2)</summary>
+<p>Many branches in one function mean many paths to understand and test.</p>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#branch">Branches</a></td><td>Places where the code chooses between paths</td></tr>
+<tr><td><a href="/docs/languages/#short_circuit">Short-circuit logic</a></td><td>&quot;And&quot; and &quot;or&quot; operators that can skip their second half</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>What does it change? (7)</summary>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#state_mutation">State changes</a></td><td>Giving a new value to something that already exists</td></tr>
+<tr><td><a href="/docs/languages/#globals">Globals</a></td><td>Values that live as long as the program, and use of its environment settings</td></tr>
+<tr><td><a href="/docs/languages/#immutability_locks">Immutability</a></td><td>Markers that stop a value from being changed</td></tr>
+<tr><td><a href="/docs/languages/#memory_alloc">Memory requests</a></td><td>Asking for memory directly</td></tr>
+<tr><td><a href="/docs/languages/#pointers">Pointers</a></td><td>Working with raw memory addresses</td></tr>
+<tr><td><a href="/docs/languages/#cleanup">Cleanup</a></td><td>Closing files, freeing memory and releasing resources</td></tr>
+<tr><td><a href="/docs/languages/#system_config_mutation">System settings</a></td><td>Permanent changes to shared system configuration</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>What does it reach outside itself? (7)</summary>
+<p>These mark the edges of a system. They are often the first place to look when you review security or plan a migration.</p>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#io">Input and output</a></td><td>Moving data to or from files, networks and other systems</td></tr>
+<tr><td><a href="/docs/languages/#ipc_rpc_bridges">Remote calls</a></td><td>Talking to another process or machine</td></tr>
+<tr><td><a href="/docs/languages/#events">Events sent</a></td><td>Publishing a message or event</td></tr>
+<tr><td><a href="/docs/languages/#listeners">Events received</a></td><td>Signing up to be told when something happens</td></tr>
+<tr><td><a href="/docs/languages/#serialization_parsing">Data formats</a></td><td>Reading or writing JSON, XML, CSV and similar</td></tr>
+<tr><td><a href="/docs/languages/#auth_middleware">Access control</a></td><td>Signing in, checking permissions and granting rights</td></tr>
+<tr><td><a href="/docs/languages/#hardware_bridge">Hardware</a></td><td>Libraries for serial ports, USB, Bluetooth and printers</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>What happens when something goes wrong? (4)</summary>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#safety">Safety</a></td><td>Error handlers, checks and fallbacks</td></tr>
+<tr><td><a href="/docs/languages/#safety_bypasses">Safety bypasses</a></td><td>Places that switch a check off or hide an error</td></tr>
+<tr><td><a href="/docs/languages/#panics_and_aborts">Stops</a></td><td>Raising an error or ending the program</td></tr>
+<tr><td><a href="/docs/languages/#high_risk_execution">High-risk actions</a></td><td>Running text as code, starting another program, or destroying a whole data store</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>What happens at the same time? (3)</summary>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#concurrency">Concurrency</a></td><td>Starting or waiting for work that runs alongside other work</td></tr>
+<tr><td><a href="/docs/languages/#sync_locks">Locks</a></td><td>Keeping two threads from changing the same thing at once</td></tr>
+<tr><td><a href="/docs/languages/#thread_sleeps">Delays</a></td><td>Sleeps and timed waits</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>How does it connect to the rest of the code? (5)</summary>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#api">Public surface</a></td><td>Functions and types that other files can use</td></tr>
+<tr><td><a href="/docs/languages/#encapsulation">Encapsulation</a></td><td>Markers that keep something private</td></tr>
+<tr><td><a href="/docs/languages/#import">Imports</a></td><td>Other files and libraries it depends on</td></tr>
+<tr><td><a href="/docs/languages/#dependency_injection">Dependency injection</a></td><td>Parts supplied by a framework instead of created in place</td></tr>
+<tr><td><a href="/docs/languages/#decorators">Decorators</a></td><td>Labels attached to a function or class that add behavior or information</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>What did its authors leave behind? (10)</summary>
+<p>A compiler discards comments. GitGalaxy keeps these because they record what the authors knew.</p>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#doc">Documentation</a></td><td>Structured comments that explain the code</td></tr>
+<tr><td><a href="/docs/languages/#ownership">Ownership</a></td><td>Notes naming an author or maintainer</td></tr>
+<tr><td><a href="/docs/languages/#planned_debt">Planned work</a></td><td>Notes such as TODO</td></tr>
+<tr><td><a href="/docs/languages/#fragile_debt">Known weak spots</a></td><td>Notes such as FIXME and HACK</td></tr>
+<tr><td><a href="/docs/languages/#dead_code">Disabled code</a></td><td>Code left inside comments</td></tr>
+<tr><td><a href="/docs/languages/#spec_exposure">Requirement tags</a></td><td>Comments that tie code to a numbered requirement</td></tr>
+<tr><td><a href="/docs/languages/#test">Tests</a></td><td>Test cases and the checks inside them</td></tr>
+<tr><td><a href="/docs/languages/#test_skip">Skipped tests</a></td><td>Tests that have been switched off</td></tr>
+<tr><td><a href="/docs/languages/#telemetry">Logging</a></td><td>Messages and measurements recorded through a logging library</td></tr>
+<tr><td><a href="/docs/languages/#debug_prints">Debug prints</a></td><td>Text printed for a developer to read</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>Which language features does it use? (11)</summary>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#closures">Unnamed functions</a></td><td>Small functions written where they are used</td></tr>
+<tr><td><a href="/docs/languages/#comprehensions">Collection transforms</a></td><td>Building one list from another in a single expression</td></tr>
+<tr><td><a href="/docs/languages/#generics">Generics</a></td><td>Code written to work with more than one type</td></tr>
+<tr><td><a href="/docs/languages/#lazy_evaluation">Deferred work</a></td><td>Values produced only when they are asked for</td></tr>
+<tr><td><a href="/docs/languages/#explicit_casts">Type conversions</a></td><td>Changing a value from one type to another</td></tr>
+<tr><td><a href="/docs/languages/#bitwise_ops">Bitwise operations</a></td><td>Arithmetic on individual bits</td></tr>
+<tr><td><a href="/docs/languages/#regex_execution">Text patterns</a></td><td>Matching text with regular expressions</td></tr>
+<tr><td><a href="/docs/languages/#time_date_logic">Dates and times</a></td><td>Reading the clock or calculating with dates</td></tr>
+<tr><td><a href="/docs/languages/#macros">Macros</a></td><td>Instructions that generate or select code before it is compiled</td></tr>
+<tr><td><a href="/docs/languages/#reflection_metaprogramming">Self-inspection</a></td><td>Code that examines or changes its own structure while running</td></tr>
+<tr><td><a href="/docs/languages/#inline_asm">Embedded assembly</a></td><td>Machine-level code inside another language</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>What specialist work does it do? (10)</summary>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#scientific">Scientific computing</a></td><td>Mathematics, statistics and plotting libraries</td></tr>
+<tr><td><a href="/docs/languages/#vectorized_math">Matrix math</a></td><td>Operations on whole arrays or matrices</td></tr>
+<tr><td><a href="/docs/languages/#cryptography">Cryptography</a></td><td>Encryption, hashing and secure-connection libraries</td></tr>
+<tr><td><a href="/docs/languages/#ui_framework">User interface</a></td><td>Building or changing what is shown on screen</td></tr>
+<tr><td><a href="/docs/languages/#ssr_boundaries">Server-side pages</a></td><td>Web pages produced on the server</td></tr>
+<tr><td><a href="/docs/languages/#ml_traditional">Machine learning</a></td><td>Classical machine-learning libraries</td></tr>
+<tr><td><a href="/docs/languages/#dl_frameworks">Deep learning</a></td><td>Neural-network libraries</td></tr>
+<tr><td><a href="/docs/languages/#llm_api">AI model services</a></td><td>Libraries that connect to a hosted language model</td></tr>
+<tr><td><a href="/docs/languages/#llm_orchestrator">AI agent frameworks</a></td><td>Libraries that coordinate language models and tools</td></tr>
+<tr><td><a href="/docs/languages/#llm_vector_store">Vector databases</a></td><td>Stores used to search text by similarity</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>Does anything need a security review? (4)</summary>
+<p>A match is a reason to look, not proof of a problem.</p>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#hardcoded_secrets">Hardcoded secrets</a></td><td>A password or key written into the code</td></tr>
+<tr><td><a href="/docs/languages/#rce_funnel">Shell launches</a></td><td>Starting a command shell from application code</td></tr>
+<tr><td><a href="/docs/languages/#exfiltration_camouflage">Disguised uploads</a></td><td>Sending data out under a name that looks like routine logging</td></tr>
+<tr><td><a href="/docs/languages/#memory_scraping">Memory reading</a></td><td>Reading another program&#x27;s memory</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>What is in a Markdown document? (4)</summary>
+<table>
+<thead><tr><th>Family</th><th>What it counts</th></tr></thead>
+<tbody>
+<tr><td><a href="/docs/languages/#lit_headers">Headings</a></td><td>Section headings</td></tr>
+<tr><td><a href="/docs/languages/#lit_links">Links</a></td><td>Links and images</td></tr>
+<tr><td><a href="/docs/languages/#lit_code_blocks">Code blocks</a></td><td>Fenced blocks of code</td></tr>
+<tr><td><a href="/docs/languages/#lit_diagrams">Diagrams</a></td><td>Diagrams written as text</td></tr>
+</tbody>
+</table>
+</details>
+
+<h2 id="some-languages-say-more-than-others">Some languages say more than others</h2>
+<p>Rust has a keyword that marks unsafe code. C has no such word, so the same risk is present but never announced. GitGalaxy counts words, so it sees more unsafe code in Rust than in C even where the risk is the same.</p>
+<p>For this reason, compare a file with others in the same language first. A low safety count in C and a low safety count in Rust do not mean the same thing.</p>
+<h2 id="how-well-are-they-tested">How well are they tested?</h2>
+<p>Each family needs its own rule in each language. So far, 1,340 of 2,967 rules have a measured score, and the scores vary widely. The <a href="/docs/languages/">languages page</a> shows every one, including the poor ones. <a href="/docs/accuracy/how-we-test/">How we test accuracy</a> explains where they come from.</p>
+<p class="all-posts">Next: <a href="/docs/how-it-works/from-functions-to-repositories/">How functions join into a map</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

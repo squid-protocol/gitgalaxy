@@ -43,7 +43,8 @@ jobs:
   # step fails the job on its own (no continue-on-error), and `if: !cancelled()` makes a later step run after an earlier
   # failure so one push reports every failing gate. None is a required check.
   pre-gate:
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name == 'pull_request') }}  # #5104: draft PRs skip heavy CI
+    # The daily run on main checks the whole repository; a pull request, the files it changes (audit_skip_plan.py).
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}  # #5104: draft PRs skip heavy CI
     name: Pre-gate (Vault Sentinel, X-Ray, Supply Chain)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -66,19 +67,20 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then printf 'mode=full\ntarget=.\n' >> "$GITHUB_OUTPUT"; exit 0; fi
           labels=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/issues/$PR/labels" --jq '[.[].name] | join(",")' || echo "shepherd:full")
           mapfile -t files < <(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' || true)
           count=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/pulls/$PR" --jq .changed_files || echo 0)
-          args=(--profile gate --event pull_request --labels "$labels" --github-output "$GITHUB_OUTPUT" --files)
+          args=(--profile gate --event pull_request --labels "$labels" --stage "$RUNNER_TEMP/changed" --github-output "$GITHUB_OUTPUT" --files)
           if [ "${#files[@]}" -ge "$count" ]; then args+=("${files[@]}"); fi
-          python3 tests/tools/audit_skip_plan.py "${args[@]}" || echo "mode=full" >> "$GITHUB_OUTPUT"
+          python3 tests/tools/audit_skip_plan.py "${args[@]}" || printf 'mode=full\ntarget=.\n' >> "$GITHUB_OUTPUT"
 
       - name: Vault Sentinel
         if: ${{ steps.plan.outputs.mode != 'none' }}
         uses: ./
         with:
           tool: check secrets
-          target: .
+          target: ${{ steps.plan.outputs.target }}
           version: local
 
       - name: X-Ray Inspector
@@ -94,7 +96,7 @@ jobs:
         uses: ./
         with:
           tool: check imports
-          target: '.'
+          target: ${{ steps.plan.outputs.target }}
           version: local
 
   # ============================================================
@@ -144,7 +146,9 @@ jobs:
         env:
           GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
         run: |
-          gitgalaxy scan . --config .galaxyscope.yaml --output gitgalaxy-results.json
+          # The install above is the pinned release, from before the scan was renamed `gitgalaxy scan` (#12092).
+          # galaxy-scan-pr.yml compares its own scan with this SARIF, so both must run the same release.
+          galaxyscope . --config .galaxyscope.yaml --output gitgalaxy-results.json
 
       # #935: GitHub's tool-status page shows per-language scan coverage only
       # for integrated tools like CodeQL, and SARIF has no field to fill it.
@@ -172,8 +176,11 @@ jobs:
       # committed to git history. Publishing it as a build artifact instead
       # gives anyone (a fresh worktree, a coding-agent session without a local
       # `pip install -e .`) a guaranteed-fresh copy without a repo-history cost.
+      # self_scan.py runs `gitgalaxy scan`, which the pinned release lacks, so the checkout replaces it from here on.
       - name: Regenerate Self-Scan DB
-        run: python tests/tools/self_scan.py
+        run: |
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation --no-deps -e .
+          python tests/tools/self_scan.py
 
       - name: Upload Self-Scan DB as Build Artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

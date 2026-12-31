@@ -1,11 +1,13 @@
 package __PACKAGE__.cobolrt.job;
 
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -15,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.function.UnaryOperator;
 
 /**
  * An IDCAMS step for a job case (#8880 / #8881, part of #8878 / #4890): the commands a step's SYSIN holds, run against a
@@ -100,7 +103,11 @@ public final class Idcams {
 
         @Override
         Entry copy() {
-            Cluster c = new Cluster(name, indexed, keyLen, keyOff, avg, max);
+            return copyAs(name);
+        }
+
+        Cluster copyAs(String as) {
+            Cluster c = new Cluster(as, indexed, keyLen, keyOff, avg, max);
             c.records = new ArrayList<>(records);
             c.reusable = reusable;
             c.numbered = numbered;
@@ -234,7 +241,11 @@ public final class Idcams {
     private static final int MAX_SET = 16;
     private static final int BASE_PTR = 4;
     private static final int AIX_HEADER = 5;
-    private static final Set<String> HANDLED = Set.of("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX");
+    private static final Set<String> HANDLED = Set.of("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX",
+        "ALTER", "LISTCAT", "PRINT");
+    /** LISTCAT and PRINT write only SYSPRINT, whose text is not modelled; these words choose what it shows. */
+    private static final Set<String> LIST_WORDS = Set.of("ALL", "NAME", "HISTORY", "VOLUME", "ALLOCATION");
+    private static final Set<String> PRINT_FORMS = Set.of("CHARACTER", "CHAR", "HEX", "DUMP");
     private static final String CATALOG_WHY = "a catalog or VSAM effect the oracle has no model of";
     private static final String CONDCODE_WHY = "condition-code logic (MAXCC / LASTCC) the oracle has no model of";
     private static final Map<String, String> REFUSED_VERB = new HashMap<>();
@@ -563,8 +574,38 @@ public final class Idcams {
         return sb.toString();
     }
 
-    private static int cmpKey(byte[] a, byte[] b) {
-        return Arrays.compareUnsigned(a, b);
+    /**
+     * VSAM's key order over {@code keys}: the collating sequence of their EBCDIC bytes (z/OS DFSMS "Using Data Sets",
+     * "Key-sequenced data sets"), so lowercase sorts before uppercase and uppercase before digits. When every key is
+     * printable ASCII, or all LOW-VALUES or HIGH-VALUES, the data is held in an ASCII-family page and each text key is
+     * translated (IBM037). Any other set is compared as held: EBCDIC letters and digits are all above X'7F', so an
+     * EBCDIC set is already in order, and packed or binary keys have no translation.
+     */
+    public static Comparator<byte[]> keyOrder(List<byte[]> keys) {
+        for (byte[] key : keys) {
+            if (isFiller(key)) {
+                continue;
+            }
+            for (byte b : key) {
+                if (b < 0x20 || b > 0x7E) {
+                    return Arrays::compareUnsigned;
+                }
+            }
+        }
+        Charset ebcdic = Charset.forName("IBM037");
+        UnaryOperator<byte[]> page = k -> isFiller(k) ? k : new String(k, StandardCharsets.US_ASCII).getBytes(ebcdic);
+        return (a, b) -> Arrays.compareUnsigned(page.apply(a), page.apply(b));
+    }
+
+    /** All LOW-VALUES or all HIGH-VALUES: the same bytes in every page. */
+    private static boolean isFiller(byte[] key) {
+        int low = 0;
+        int high = 0;
+        for (byte b : key) {
+            low += b == 0 ? 1 : 0;
+            high += b == (byte) 0xFF ? 1 : 0;
+        }
+        return low == key.length || high == key.length;
     }
 
     // ---------------------------------------------------------------------------------------------- the step
@@ -633,6 +674,9 @@ public final class Idcams {
                         case "DELETE" -> delete(c.ops());
                         case "DEFINE" -> define(c.ops());
                         case "REPRO" -> repro(c.ops());
+                        case "ALTER" -> alter(c.ops());
+                        case "LISTCAT" -> listcat(c.ops());
+                        case "PRINT" -> printData(c.ops());
                         default -> bldindex(c.ops());
                     }
                 }
@@ -642,6 +686,100 @@ public final class Idcams {
         private boolean plainDeleteWord(String n) {
             return n.equals("CLUSTER") || n.equals("PURGE") || n.equals("NOPURGE") || n.equals("ERASE")
                 || n.equals("NOERASE");
+        }
+
+        // [rule RT-IDC-ALTER-LIST-PRINT]
+        /** A command that does not find its entry: the condition code is ASSUMED (register X94), never proven. */
+        private void notFound(int cc, String note) {
+            assumed.add(note + ": entry not found, condition code " + cc + " (ASSUMED)");
+            end(cc, note + ": entry not found");
+        }
+
+        private static boolean oneArg(Op op) {
+            return op.args != null && op.args.size() == 1 && op.args.get(0).args == null;
+        }
+
+        void alter(List<Op> ops) {
+            if (ops.size() != 2 || ops.get(0).args != null
+                || !(ops.get(1).name.equals("NEWNAME") || ops.get(1).name.equals("NEWNM"))) {
+                throw new Refused("an IDCAMS ALTER other than 'ALTER name NEWNAME(name)'");
+            }
+            if (!oneArg(ops.get(1))) {
+                throw new Refused("an IDCAMS ALTER NEWNAME without one name");
+            }
+            String name = entry(ops.get(0).name, "ALTER");
+            String newName = entry(ops.get(1).args.get(0).name, "ALTER NEWNAME");
+            Entry ent = catalog.get(name);
+            if (ent == null) {
+                notFound(8, "ALTER " + name);
+                return;
+            }
+            if (!(ent instanceof Cluster cluster)) {
+                throw new Refused("the IDCAMS ALTER of " + name + ", not a cluster");
+            }
+            if (hasAix(name)) {
+                throw new Refused("the IDCAMS ALTER of " + name + ", a cluster with an alternate index related to it");
+            }
+            if (catalog.containsKey(newName)) {
+                assumed.add("ALTER " + name + ": " + newName + " is already cataloged, condition code 8 (ASSUMED)");
+                end(8, "ALTER " + name + ": " + newName + " already in the catalog");
+                return;
+            }
+            catalog.remove(name);
+            catalog.put(newName, cluster.copyAs(newName));
+            end(0, "ALTER " + name + " NEWNAME " + newName);
+        }
+
+        void listcat(List<Op> ops) {
+            List<Op> names = new ArrayList<>();
+            boolean other = false;
+            for (Op op : ops) {
+                if (op.name.equals("ENTRIES") || op.name.equals("ENT")) {
+                    names.add(op);
+                } else if (!LIST_WORDS.contains(op.name) || op.args != null) {
+                    other = true;
+                }
+            }
+            if (names.size() != 1 || other) {
+                throw new Refused("an IDCAMS LISTCAT other than 'LISTCAT ENTRIES(name) [ALL]'");
+            }
+            if (!oneArg(names.get(0))) {
+                throw new Refused("an IDCAMS LISTCAT ENTRIES without one name");
+            }
+            String name = entry(names.get(0).args.get(0).name, "LISTCAT");
+            if (!catalog.containsKey(name)) {
+                notFound(4, "LISTCAT " + name);
+            } else {
+                end(0, "LISTCAT " + name + " (the listing is not written)");
+            }
+        }
+
+        void printData(List<Op> ops) {
+            String name = null;
+            for (Op op : ops) {
+                if ((op.name.equals("INDATASET") || op.name.equals("IDS")) && oneArg(op) && name == null) {
+                    name = entry(op.args.get(0).name, "PRINT INDATASET");
+                } else if ((op.name.equals("COUNT") || op.name.equals("SKIP")) && oneArg(op)) {
+                    num(op.args.get(0).name, "the IDCAMS PRINT " + op.name);
+                } else if (!PRINT_FORMS.contains(op.name) || op.args != null) {
+                    throw new Refused("the IDCAMS PRINT " + op.name + " parameter");
+                }
+            }
+            if (name == null) {
+                throw new Refused("an IDCAMS PRINT without INDATASET (a PRINT INFILE is not modelled)");
+            }
+            Entry ent = catalog.get(name);
+            if (ent == null) {
+                notFound(12, "PRINT " + name);
+                return;
+            }
+            if (!(ent instanceof Cluster cluster)) {
+                throw new Refused("the IDCAMS PRINT of " + name + ", not a cluster");
+            }
+            if (cluster.records.isEmpty()) {
+                throw new Refused("the IDCAMS PRINT of " + name + ", an empty cluster (its condition code is not modelled)");
+            }
+            end(0, "PRINT " + name + " (the listing is not written)");
         }
 
         // [rule RT-IDC-DELETE]
@@ -1160,8 +1298,13 @@ public final class Idcams {
                         throw new Refused(
                             "the IDCAMS REPRO onto a non-empty KSDS (insert mode and its duplicate-key codes)");
                     }
-                    for (int i = 0; i + 1 < recs.size(); i++) {
-                        if (cmpKey(c.key(recs.get(i)), c.key(recs.get(i + 1))) >= 0) {
+                    List<byte[]> keys = new ArrayList<>();
+                    for (byte[] r : recs) {
+                        keys.add(c.key(r));
+                    }
+                    Comparator<byte[]> order = keyOrder(keys);
+                    for (int i = 0; i + 1 < keys.size(); i++) {
+                        if (order.compare(keys.get(i), keys.get(i + 1)) >= 0) {
                             throw new Refused(
                                 "the IDCAMS REPRO into a KSDS from a source out of key order or with a duplicate key");
                         }
@@ -1232,7 +1375,12 @@ public final class Idcams {
                 + ", which BLDINDEX has not built (reading it is not modelled)");
         }
         List<byte[]> out = new ArrayList<>(b.records);
-        out.sort((x, y) -> cmpKey(slice(x, a.keyOff, a.keyLen), slice(y, a.keyOff, a.keyLen)));
+        List<byte[]> keys = new ArrayList<>();
+        for (byte[] r : out) {
+            keys.add(slice(r, a.keyOff, a.keyLen));
+        }
+        Comparator<byte[]> order = keyOrder(keys);
+        out.sort((x, y) -> order.compare(slice(x, a.keyOff, a.keyLen), slice(y, a.keyOff, a.keyLen)));
         if (a.keep == 0) {
             return out;
         }

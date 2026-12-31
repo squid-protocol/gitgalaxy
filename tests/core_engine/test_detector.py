@@ -1687,10 +1687,10 @@ def test_detector_mode_e_erlang_cleaving():
 
 
 # ==============================================================================
-# TEST 18: APPSEC RCE FUNNEL AMPLIFICATION
+# TEST 18: APPSEC RCE FUNNEL COUNT
 # ==============================================================================
-def test_detector_appsec_rce_funnel_amplification():
-    """Proves the AppSec sensor detects and mathematically multiplies RCE funnel threats."""
+def test_detector_appsec_rce_funnel_counts_each_site_once():
+    """Proves the AppSec sensor counts each RCE funnel site once (ruling 2026-12-29, #12170: the x50 is gone)."""
     opt_detector = StructuralExtractor("python", MOCK_LANG_DEFS)
     # Inject the AppSec sensor rule dynamically
     opt_detector.primary_rules["rce_funnel"] = re.compile(r"\b(eval|exec)\b")
@@ -1698,8 +1698,7 @@ def test_detector_appsec_rce_funnel_amplification():
     code = "def malicious_funnel(user_input):\n    eval(user_input)\n"
     result = opt_detector.splice(code, "")
 
-    # A single hit is multiplied by 50 in the spatial correlation matrix
-    assert result["equations"].get("rce_funnel", 0) >= 50, "AppSec Sensor failed to amplify the RCE Funnel penalty!"
+    assert result["equations"].get("rce_funnel", 0) == 1
 
 
 # ==============================================================================
@@ -4992,13 +4991,15 @@ def test_visibility_export_list_rules_capture_a_region_of_names():
         # #2503: an ENTRY statement publishes any number of additional entry
         # points defined elsewhere in the same member -- the list form.
         "hlasm": ("         ENTRY PROBEGLB,PROBETST", ["PROBEGLB", "PROBETST"]),
+        # #11125: erlang's `-export` list holds `name/arity` entries.
+        "erlang": ("-export([probe_globals/0, probe_test/1]).", ["probe_globals", "probe_test"]),
     }
     declared = {
         lang
         for lang, cfg in LANGUAGE_DEFINITIONS.items()
         if cfg.get("rules", {}).get("_visibility_export_list") is not None
     }
-    assert declared == set(expected), f"exactly the five export-a-list languages opt in, got {declared}"
+    assert declared == set(expected), f"only these export-a-list languages opt in, got {declared}"
 
     for lang, (line, names) in expected.items():
         rule = LANGUAGE_DEFINITIONS[lang]["rules"]["_visibility_export_list"]

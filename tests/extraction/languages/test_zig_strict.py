@@ -114,12 +114,14 @@ _ZIG_SIMPLE_CASES = [
     ("panics_and_aborts", "unreachable;", "const x = 5;"),
     ("thread_sleeps", "std.time.sleep(1000);", "const x = 5;"),
     ("bitwise_ops", "const mask = a & b;", "const sum = a + b;"),
-    ("sync_locks", "var mutex = std.Thread.Mutex{};", "const x = 5;"),
+    # a lock created is no site, a lock taken is (ruling 2026-12-26, #12170)
+    ("sync_locks", "mutex.lock();", "var mutex = std.Thread.Mutex{};"),
     # immutability_locks is None since #2772 (`const` is zig's ordinary binding);
     # pinned in test_immutability_locks_contract_2772.py.
     ("cleanup", "defer allocator.free(buf);", "const x = 5;"),
     # encapsulation is None since #2766 -- zig hiding is the unmarked default (no marker).
-    ("test_skip", "std.testing.expect(true) catch unreachable;", "const x = 5;"),
+    # an assertion silences no test (test_skip contract, #12170); zig skips by returning this error
+    ("test_skip", "return error.SkipZigTest;", "std.testing.expect(true) catch unreachable;"),
     ("serialization_parsing", "const parsed = try std.json.parseFromSlice(T, allocator, data, .{});", "const x = 5;"),
     ("time_date_logic", "const ts = std.time.milliTimestamp();", "const x = 5;"),
     ("ipc_rpc_bridges", "var child = std.process.Child.init(&argv, allocator);", "const x = 5;"),

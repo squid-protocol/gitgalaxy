@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
+Translation measured by `cics_census.py survey` at translator commit `debef0be9ab202fac77aec809cefe292d9ebcd95` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-> **Stale survey.** The translation survey ran at commit `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` and the translator changed since the survey ran: the translator in the tree has fingerprint `37c5a76828d8`. The 62 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
+The translation survey matches the translator in the tree (translator fingerprint `37c5a76828d8`).
 
 ## How to read this report
 
@@ -44,12 +44,11 @@ Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f
 | L1 | 0 | 0 |
 | L2 | 0 | 0 |
 | L3 | 0 | 0 |
-| L4 | 62 | 62 |
+| L4 | 62 | 0 |
 | L5 | 0 | 0 |
 
-- stale (`*`, last measured): 62 of 62 programs; the rest are current
-- of which stale because the translation survey predates the translator: 62
-- L2+: 62 (62 awaiting re-check); L3+: 62 (62 awaiting re-check); L4+: 62 (62 awaiting re-check)
+- stale (`*`, last measured): 0 of 62 programs; the rest are current
+- L2+: 62 (0 awaiting re-check); L3+: 62 (0 awaiting re-check); L4+: 62 (0 awaiting re-check)
 
 - programs: 62 (with an EXEC CICS command: 1; source not read: 0)
 - translated whole: 62; refused whole: 0; holes left: 0
@@ -83,74 +82,72 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 | program | level | translated / statements | holes | case | det port | scenarios | record | paragraphs | branches (raw) | branches (net of infeasible) | det-port mutation (raw) | det-port mutation | CICS commands oracle-backed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| estate/apps/AIXA/cobol/AIXACIC.cbl | L4* | 11/11 | 0 | est-aixa-aixacic | equal | 3 | none | 3/3 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | 1/2 |
-| estate/apps/AIXA/cobol/AIXAESD.cbl | L4* | 16/16 | 0 | est-aixa-aixaesd | equal | None | none | 4/4 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAESU.cbl | L4* | 13/13 | 0 | est-aixa-aixaesu | equal | None | none | 3/3 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAFLK.cbl | L4* | 32/32 | 0 | est-aixa-aixaflk | equal | None | none | 6/6 (100.0%) | 11/12 (91.7%) | 11/11 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAFOP.cbl | L4* | 22/22 | 0 | est-aixa-aixafop | equal | None | none | 4/4 (100.0%) | 12/12 (100.0%) | 12/12 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAFSQ.cbl | L4* | 35/35 | 0 | est-aixa-aixafsq | equal | None | none | 5/5 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAKS2.cbl | L4* | 30/30 | 0 | est-aixa-aixaks2 | equal | None | none | 4/4 (100.0%) | 5/6 (83.3%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAKS3.cbl | L4* | 17/17 | 0 | est-aixa-aixaks3 | equal | None | none | 3/3 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAKSD.cbl | L4* | 44/44 | 0 | est-aixa-aixaksd | equal | None | none | 6/6 (100.0%) | 13/14 (92.9%) | 13/13 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAMOD.cbl | L4* | 39/39 | 0 | est-aixa-aixamod | equal | None | none | 6/6 (100.0%) | 12/12 (100.0%) | 12/12 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXARRD.cbl | L4* | 14/14 | 0 | est-aixa-aixarrd | equal | None | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXARRS.cbl | L4* | 25/25 | 0 | est-aixa-aixarrs | equal | None | none | 5/5 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAUXF.cbl | L4* | 7/7 | 0 | est-aixa-aixauxf | equal | None | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAUXR.cbl | L4* | 12/12 | 0 | est-aixa-aixauxr | equal | None | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAVAR.cbl | L4* | 24/24 | 0 | est-aixa-aixavar | equal | None | none | 4/4 (100.0%) | 4/6 (66.7%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAVKW.cbl | L4* | 12/12 | 0 | est-aixa-aixavkw | equal | None | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/AIXA/cobol/AIXAVRW.cbl | L4* | 12/12 | 0 | est-aixa-aixavrw | equal | None | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/BDLD/cobol/BDLDCKP.cbl | L4* | 10/10 | 0 | est-bdld-bdldckp | equal | None | none | 3/3 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/BDLD/cobol/BDLDDB2.cbl | L4* | 16/16 | 0 | est-bdld-bdlddb2 | equal | None | none | 3/3 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/BDLD/cobol/BDLDRPT.cbl | L4* | 8/8 | 0 | est-bdld-bdldrpt | equal | None | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/HKEP/cobol/HKEPADD.cbl | L4* | 9/9 | 0 | est-hkep-hkepadd | equal | None | none | 3/3 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/HKEP/cobol/HKEPFIND.cbl | L4* | 4/4 | 0 | est-hkep-hkepfind | equal | None | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/HKEP/cobol/HKEPUPD.cbl | L4* | 10/10 | 0 | est-hkep-hkepupd | equal | None | none | 3/3 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/HKEP/cobol/HKEPWALK.cbl | L4* | 10/10 | 0 | est-hkep-hkepwalk | equal | None | none | 3/3 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAAVL.cbl | L4* | 60/60 | 0 | est-mqsa-mqsaavl | equal | None | none | 5/5 (100.0%) | 14/14 (100.0%) | 14/14 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSABKO.cbl | L4* | 24/24 | 0 | est-mqsa-mqsabko | equal | None | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSABRW.cbl | L4* | 38/38 | 0 | est-mqsa-mqsabrw | equal | None | none | 4/4 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSACB2.cbl | L4* | 8/8 | 0 | est-mqsa-mqsacb2 | equal | None | none | 2/2 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSACB3.cbl | L4* | 8/8 | 0 | est-mqsa-mqsacb3 | equal | None | none | 2/2 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSACBF.cbl | L4* | 34/34 | 0 | est-mqsa-mqsacbf | equal | None | none | 2/3 (66.7%) | 5/8 (62.5%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSACBK.cbl | L4* | 33/33 | 0 | est-mqsa-mqsacbk | equal | None | none | 2/3 (66.7%) | 5/8 (62.5%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSACNX.cbl | L4* | 17/17 | 0 | est-mqsa-mqsacnx | equal | None | none | 1/1 (100.0%) | 1/4 (25.0%) | 1/1 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSACOP.cbl | L4* | 29/29 | 0 | est-mqsa-mqsacop | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSADLQ.cbl | L4* | 27/27 | 0 | est-mqsa-mqsadlq | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSADYN.cbl | L4* | 22/22 | 0 | est-mqsa-mqsadyn | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAFLR.cbl | L4* | 54/54 | 0 | est-mqsa-mqsaflr | equal | None | none | 3/3 (100.0%) | 15/16 (93.8%) | 15/15 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAGCM.cbl | L4* | 24/24 | 0 | est-mqsa-mqsagcm | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAGET.cbl | L4* | 32/32 | 0 | est-mqsa-mqsaget | equal | None | none | 5/5 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAGLO.cbl | L4* | 29/29 | 0 | est-mqsa-mqsaglo | equal | None | none | 2/2 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAGRP.cbl | L4* | 36/36 | 0 | est-mqsa-mqsagrp | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAGST.cbl | L4* | 48/48 | 0 | est-mqsa-mqsagst | equal | None | none | 3/3 (100.0%) | 14/14 (100.0%) | 14/14 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAINQ.cbl | L4* | 18/18 | 0 | est-mqsa-mqsainq | equal | None | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSALCK.cbl | L4* | 34/34 | 0 | est-mqsa-mqsalck | equal | None | none | 4/4 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAMDL.cbl | L4* | 30/30 | 0 | est-mqsa-mqsamdl | equal | None | none | 3/3 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAMHB.cbl | L4* | 39/39 | 0 | est-mqsa-mqsamhb | equal | None | none | 1/5 (20.0%) | 3/12 (25.0%) | 3/3 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAMHG.cbl | L4* | 34/34 | 0 | est-mqsa-mqsamhg | equal | None | none | 1/3 (33.3%) | 5/8 (62.5%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAMRK.cbl | L4* | 34/34 | 0 | est-mqsa-mqsamrk | equal | None | none | 4/4 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAP1G.cbl | L4* | 29/29 | 0 | est-mqsa-mqsap1g | equal | None | none | 3/3 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAPMH.cbl | L4* | 39/39 | 0 | est-mqsa-mqsapmh | equal | None | none | 1/3 (33.3%) | 5/10 (50.0%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAPRP.cbl | L4* | 28/28 | 0 | est-mqsa-mqsaprp | equal | None | none | 1/3 (33.3%) | 3/8 (37.5%) | 3/3 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAPUT.cbl | L4* | 31/31 | 0 | est-mqsa-mqsaput | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAREP.cbl | L4* | 12/12 | 0 | est-mqsa-mqsarep | equal | None | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSARRS.cbl | L4* | 21/21 | 0 | est-mqsa-mqsarrs | equal | None | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSASEG.cbl | L4* | 45/45 | 0 | est-mqsa-mqsaseg | equal | None | none | 3/3 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSASET.cbl | L4* | 18/18 | 0 | est-mqsa-mqsaset | equal | None | none | 1/1 (100.0%) | 5/6 (83.3%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSASGB.cbl | L4* | 35/35 | 0 | est-mqsa-mqsasgb | equal | None | none | 2/2 (100.0%) | 9/10 (90.0%) | 9/9 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSASRQ.cbl | L4* | 29/29 | 0 | est-mqsa-mqsasrq | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSASTA.cbl | L4* | 14/14 | 0 | est-mqsa-mqsasta | equal | None | none | 2/2 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSASUB.cbl | L4* | 24/24 | 0 | est-mqsa-mqsasub | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSATMC.cbl | L4* | 17/17 | 0 | est-mqsa-mqsatmc | equal | None | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSATRG.cbl | L4* | 25/25 | 0 | est-mqsa-mqsatrg | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAUCR.cbl | L4* | 30/30 | 0 | est-mqsa-mqsaucr | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXACIC.cbl | L4 | 11/11 | 0 | est-aixa-aixacic | equal | 3 | none | 3/3 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | 1/2 |
+| estate/apps/AIXA/cobol/AIXAESD.cbl | L4 | 16/16 | 0 | est-aixa-aixaesd | equal | None | none | 4/4 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAESU.cbl | L4 | 13/13 | 0 | est-aixa-aixaesu | equal | None | none | 3/3 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAFLK.cbl | L4 | 32/32 | 0 | est-aixa-aixaflk | equal | None | none | 6/6 (100.0%) | 11/12 (91.7%) | 11/11 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAFOP.cbl | L4 | 22/22 | 0 | est-aixa-aixafop | equal | None | none | 4/4 (100.0%) | 12/12 (100.0%) | 12/12 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAFSQ.cbl | L4 | 35/35 | 0 | est-aixa-aixafsq | equal | None | none | 5/5 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAKS2.cbl | L4 | 30/30 | 0 | est-aixa-aixaks2 | equal | None | none | 4/4 (100.0%) | 5/6 (83.3%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAKS3.cbl | L4 | 17/17 | 0 | est-aixa-aixaks3 | equal | None | none | 3/3 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAKSD.cbl | L4 | 44/44 | 0 | est-aixa-aixaksd | equal | None | none | 6/6 (100.0%) | 13/14 (92.9%) | 13/13 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAMOD.cbl | L4 | 39/39 | 0 | est-aixa-aixamod | equal | None | none | 6/6 (100.0%) | 12/12 (100.0%) | 12/12 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXARRD.cbl | L4 | 14/14 | 0 | est-aixa-aixarrd | equal | None | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXARRS.cbl | L4 | 25/25 | 0 | est-aixa-aixarrs | equal | None | none | 5/5 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAUXF.cbl | L4 | 7/7 | 0 | est-aixa-aixauxf | equal | None | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAUXR.cbl | L4 | 12/12 | 0 | est-aixa-aixauxr | equal | None | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAVAR.cbl | L4 | 24/24 | 0 | est-aixa-aixavar | equal | None | none | 4/4 (100.0%) | 4/6 (66.7%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAVKW.cbl | L4 | 12/12 | 0 | est-aixa-aixavkw | equal | None | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/AIXA/cobol/AIXAVRW.cbl | L4 | 12/12 | 0 | est-aixa-aixavrw | equal | None | none | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/BDLD/cobol/BDLDCKP.cbl | L4 | 10/10 | 0 | est-bdld-bdldckp | equal | None | none | 3/3 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/BDLD/cobol/BDLDDB2.cbl | L4 | 16/16 | 0 | est-bdld-bdlddb2 | equal | None | none | 3/3 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/BDLD/cobol/BDLDRPT.cbl | L4 | 8/8 | 0 | est-bdld-bdldrpt | equal | None | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/HKEP/cobol/HKEPADD.cbl | L4 | 9/9 | 0 | est-hkep-hkepadd | equal | None | none | 3/3 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/HKEP/cobol/HKEPFIND.cbl | L4 | 4/4 | 0 | est-hkep-hkepfind | equal | None | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/HKEP/cobol/HKEPUPD.cbl | L4 | 10/10 | 0 | est-hkep-hkepupd | equal | None | none | 3/3 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/HKEP/cobol/HKEPWALK.cbl | L4 | 10/10 | 0 | est-hkep-hkepwalk | equal | None | none | 3/3 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAAVL.cbl | L4 | 60/60 | 0 | est-mqsa-mqsaavl | equal | None | none | 5/5 (100.0%) | 14/14 (100.0%) | 14/14 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSABKO.cbl | L4 | 24/24 | 0 | est-mqsa-mqsabko | equal | None | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSABRW.cbl | L4 | 38/38 | 0 | est-mqsa-mqsabrw | equal | None | none | 4/4 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSACB2.cbl | L4 | 8/8 | 0 | est-mqsa-mqsacb2 | equal | None | none | 2/2 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSACB3.cbl | L4 | 8/8 | 0 | est-mqsa-mqsacb3 | equal | None | none | 2/2 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSACBF.cbl | L4 | 34/34 | 0 | est-mqsa-mqsacbf | equal | None | none | 2/3 (66.7%) | 5/8 (62.5%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSACBK.cbl | L4 | 33/33 | 0 | est-mqsa-mqsacbk | equal | None | none | 2/3 (66.7%) | 5/8 (62.5%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSACNX.cbl | L4 | 17/17 | 0 | est-mqsa-mqsacnx | equal | None | none | 1/1 (100.0%) | 1/4 (25.0%) | 1/1 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSACOP.cbl | L4 | 29/29 | 0 | est-mqsa-mqsacop | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSADLQ.cbl | L4 | 27/27 | 0 | est-mqsa-mqsadlq | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSADYN.cbl | L4 | 22/22 | 0 | est-mqsa-mqsadyn | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAFLR.cbl | L4 | 54/54 | 0 | est-mqsa-mqsaflr | equal | None | none | 3/3 (100.0%) | 15/16 (93.8%) | 15/15 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAGCM.cbl | L4 | 24/24 | 0 | est-mqsa-mqsagcm | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAGET.cbl | L4 | 32/32 | 0 | est-mqsa-mqsaget | equal | None | none | 5/5 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAGLO.cbl | L4 | 29/29 | 0 | est-mqsa-mqsaglo | equal | None | none | 2/2 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAGRP.cbl | L4 | 36/36 | 0 | est-mqsa-mqsagrp | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAGST.cbl | L4 | 48/48 | 0 | est-mqsa-mqsagst | equal | None | none | 3/3 (100.0%) | 14/14 (100.0%) | 14/14 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAINQ.cbl | L4 | 18/18 | 0 | est-mqsa-mqsainq | equal | None | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSALCK.cbl | L4 | 34/34 | 0 | est-mqsa-mqsalck | equal | None | none | 4/4 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAMDL.cbl | L4 | 30/30 | 0 | est-mqsa-mqsamdl | equal | None | none | 3/3 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAMHB.cbl | L4 | 39/39 | 0 | est-mqsa-mqsamhb | equal | None | none | 1/5 (20.0%) | 3/12 (25.0%) | 3/3 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAMHG.cbl | L4 | 34/34 | 0 | est-mqsa-mqsamhg | equal | None | none | 1/3 (33.3%) | 5/8 (62.5%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAMRK.cbl | L4 | 34/34 | 0 | est-mqsa-mqsamrk | equal | None | none | 4/4 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAP1G.cbl | L4 | 29/29 | 0 | est-mqsa-mqsap1g | equal | None | none | 3/3 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAPMH.cbl | L4 | 39/39 | 0 | est-mqsa-mqsapmh | equal | None | none | 1/3 (33.3%) | 5/10 (50.0%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAPRP.cbl | L4 | 28/28 | 0 | est-mqsa-mqsaprp | equal | None | none | 1/3 (33.3%) | 3/8 (37.5%) | 3/3 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAPUT.cbl | L4 | 31/31 | 0 | est-mqsa-mqsaput | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAREP.cbl | L4 | 12/12 | 0 | est-mqsa-mqsarep | equal | None | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSARRS.cbl | L4 | 21/21 | 0 | est-mqsa-mqsarrs | equal | None | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSASEG.cbl | L4 | 45/45 | 0 | est-mqsa-mqsaseg | equal | None | none | 3/3 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSASET.cbl | L4 | 18/18 | 0 | est-mqsa-mqsaset | equal | None | none | 1/1 (100.0%) | 5/6 (83.3%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSASGB.cbl | L4 | 35/35 | 0 | est-mqsa-mqsasgb | equal | None | none | 2/2 (100.0%) | 9/10 (90.0%) | 9/9 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSASRQ.cbl | L4 | 29/29 | 0 | est-mqsa-mqsasrq | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSASTA.cbl | L4 | 14/14 | 0 | est-mqsa-mqsasta | equal | None | none | 2/2 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSASUB.cbl | L4 | 24/24 | 0 | est-mqsa-mqsasub | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSATMC.cbl | L4 | 17/17 | 0 | est-mqsa-mqsatmc | equal | None | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSATRG.cbl | L4 | 25/25 | 0 | est-mqsa-mqsatrg | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAUCR.cbl | L4 | 30/30 | 0 | est-mqsa-mqsaucr | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 
 ## Per program
 
-### estate/apps/AIXA/cobol/AIXACIC.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, harness, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXACIC.cbl -- L4
 
 - **Executed equivalent** on the 3 scenarios of est-aixa-aixacic against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -172,9 +169,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X14, X22, X27, X42; commands without oracle backing: READ; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAESD.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAESD.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaesd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -190,9 +185,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAESU.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAESU.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaesu against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -208,9 +201,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAFLK.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAFLK.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaflk against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -227,9 +218,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAFOP.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAFOP.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixafop against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -245,9 +234,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAFSQ.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAFSQ.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixafsq against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -263,9 +250,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAKS2.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAKS2.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaks2 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -282,9 +267,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAKS3.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAKS3.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaks3 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -300,9 +283,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAKSD.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAKSD.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaksd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -319,9 +300,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAMOD.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAMOD.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixamod against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -337,9 +316,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXARRD.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXARRD.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixarrd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -355,9 +332,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXARRS.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXARRS.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixarrs against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -373,9 +348,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAUXF.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAUXF.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixauxf against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -391,9 +364,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAUXR.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAUXR.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixauxr against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -409,9 +380,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAVAR.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAVAR.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixavar against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -429,9 +398,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 2 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAVKW.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAVKW.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixavkw against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -447,9 +414,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/AIXA/cobol/AIXAVRW.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/AIXA/cobol/AIXAVRW.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-aixa-aixavrw against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -465,9 +430,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/BDLD/cobol/BDLDCKP.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/BDLD/cobol/BDLDCKP.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-bdld-bdldckp against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -483,9 +446,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/BDLD/cobol/BDLDDB2.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, harness, oracle); not yet re-checked
+### estate/apps/BDLD/cobol/BDLDDB2.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-bdld-bdlddb2 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -501,9 +462,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/BDLD/cobol/BDLDRPT.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/BDLD/cobol/BDLDRPT.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-bdld-bdldrpt against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -519,9 +478,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/HKEP/cobol/HKEPADD.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/HKEP/cobol/HKEPADD.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepadd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -537,9 +494,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/HKEP/cobol/HKEPFIND.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/HKEP/cobol/HKEPFIND.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepfind against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -555,9 +510,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/HKEP/cobol/HKEPUPD.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/HKEP/cobol/HKEPUPD.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepupd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -573,9 +526,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/HKEP/cobol/HKEPWALK.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/HKEP/cobol/HKEPWALK.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepwalk against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -591,9 +542,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAAVL.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAAVL.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaavl against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -609,9 +558,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSABKO.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSABKO.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsabko against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -627,9 +574,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSABRW.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSABRW.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsabrw against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -645,9 +590,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSACB2.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSACB2.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacb2 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -663,9 +606,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSACB3.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSACB3.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacb3 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -681,9 +622,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSACBF.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/MQSA/cobol/MQSACBF.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacbf against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -703,9 +642,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 1 live paragraphs unrun; 3 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSACBK.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/MQSA/cobol/MQSACBK.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacbk against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -725,9 +662,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 1 live paragraphs unrun; 3 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSACNX.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/MQSA/cobol/MQSACNX.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacnx against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -746,9 +681,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 3 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSACOP.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSACOP.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacop against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -764,9 +697,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSADLQ.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSADLQ.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsadlq against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -782,9 +713,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSADYN.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSADYN.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsadyn against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -800,9 +729,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAFLR.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAFLR.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaflr against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -819,9 +746,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAGCM.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAGCM.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsagcm against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -837,9 +762,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAGET.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAGET.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaget against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -855,9 +778,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAGLO.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAGLO.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaglo against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -873,9 +794,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAGRP.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAGRP.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsagrp against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -891,9 +810,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAGST.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAGST.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsagst against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -909,9 +826,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAINQ.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAINQ.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsainq against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -927,9 +842,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSALCK.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSALCK.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsalck against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -945,9 +858,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAMDL.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAMDL.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsamdl against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -963,9 +874,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAMHB.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAMHB.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsamhb against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -994,9 +903,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 4 live paragraphs unrun; 9 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAMHG.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAMHG.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsamhg against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1017,9 +924,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 2 live paragraphs unrun; 3 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAMRK.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAMRK.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsamrk against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1035,9 +940,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAP1G.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAP1G.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsap1g against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1053,9 +956,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAPMH.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAPMH.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsapmh against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1078,9 +979,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 2 live paragraphs unrun; 5 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAPRP.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAPRP.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaprp against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1103,9 +1002,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 2 live paragraphs unrun; 5 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAPUT.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAPUT.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaput against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1121,9 +1018,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAREP.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAREP.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsarep against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1139,9 +1034,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSARRS.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSARRS.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsarrs against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1157,9 +1050,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSASEG.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSASEG.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaseg against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1175,9 +1066,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSASET.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/MQSA/cobol/MQSASET.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaset against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1194,9 +1083,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSASGB.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+### estate/apps/MQSA/cobol/MQSASGB.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsasgb against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1213,9 +1100,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSASRQ.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSASRQ.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsasrq against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1231,9 +1116,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSASTA.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSASTA.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsasta against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1249,9 +1132,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSASUB.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSASUB.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsasub against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1267,9 +1148,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSATMC.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSATMC.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsatmc against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1285,9 +1164,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSATRG.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSATRG.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsatrg against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1303,9 +1180,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAUCR.cbl -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator, oracle); not yet re-checked
+### estate/apps/MQSA/cobol/MQSAUCR.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaucr against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1336,7 +1211,7 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77`
+- translator commit (the survey's): `debef0be9ab202fac77aec809cefe292d9ebcd95`
 - corpus pin: `estate-crucible` at `—`
 - crucible pins: cics `v0.19.0`, estate `v0.12.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
@@ -1346,8 +1221,8 @@ From the spec entries of the commands the programs use, with the register's stat
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha 05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77
-python tests/tools/evidence_report.py estate-crucible --baseline --sha 05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77
+python tests/tools/cics_census.py survey --baseline --sha debef0be9ab202fac77aec809cefe292d9ebcd95
+python tests/tools/evidence_report.py estate-crucible --baseline --sha debef0be9ab202fac77aec809cefe292d9ebcd95
 python tests/tools/evidence_report.py --refresh
 python tests/tools/proof_sweep.py --det-only --work DIR --cases est-aixa-aixacic,est-aixa-aixaesd,est-aixa-aixaesu,est-aixa-aixaflk,est-aixa-aixafop,est-aixa-aixafsq,est-aixa-aixaks2,est-aixa-aixaks3,est-aixa-aixaksd,est-aixa-aixamod,est-aixa-aixarrd,est-aixa-aixarrs,est-aixa-aixauxf,est-aixa-aixauxr,est-aixa-aixavar,est-aixa-aixavkw,est-aixa-aixavrw,est-bdld-bdldckp,est-bdld-bdlddb2,est-bdld-bdldrpt,est-hkep-hkepadd,est-hkep-hkepfind,est-hkep-hkepupd,est-hkep-hkepwalk,est-mqsa-mqsaavl,est-mqsa-mqsabko,est-mqsa-mqsabrw,est-mqsa-mqsacb2,est-mqsa-mqsacb3,est-mqsa-mqsacbf,est-mqsa-mqsacbk,est-mqsa-mqsacnx,est-mqsa-mqsacop,est-mqsa-mqsadlq,est-mqsa-mqsadyn,est-mqsa-mqsaflr,est-mqsa-mqsagcm,est-mqsa-mqsaget,est-mqsa-mqsaglo,est-mqsa-mqsagrp,est-mqsa-mqsagst,est-mqsa-mqsainq,est-mqsa-mqsalck,est-mqsa-mqsamdl,est-mqsa-mqsamhb,est-mqsa-mqsamhg,est-mqsa-mqsamrk,est-mqsa-mqsap1g,est-mqsa-mqsapmh,est-mqsa-mqsaprp,est-mqsa-mqsaput,est-mqsa-mqsarep,est-mqsa-mqsarrs,est-mqsa-mqsaseg,est-mqsa-mqsaset,est-mqsa-mqsasgb,est-mqsa-mqsasrq,est-mqsa-mqsasta,est-mqsa-mqsasub,est-mqsa-mqsatmc,est-mqsa-mqsatrg,est-mqsa-mqsaucr  # Db2 cases (1) need the Db2 container
 python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin

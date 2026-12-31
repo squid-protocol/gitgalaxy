@@ -517,6 +517,8 @@ def _fs_callee(node: Any) -> str | None:
 
 
 def _callee(node: Any) -> str | None:
+    if node.type == "modifier_invocation":  # solidity `f() public onlyOwner`, `constructor() Base(1)` (#10714)
+        return _leaf_name(node.named_children[0]) if node.named_children else None
     if node.type == "implicit_object_call":  # crystal `map(&.name)` (#10123): the identifier carries the dot
         head = node.named_children[0]
         return head.text.decode("utf-8", "replace").lstrip(".") if head.type == "identifier" else None
@@ -955,9 +957,11 @@ def _crystal_split(kind: str, callee: str, fn: Any, bodies: list[Any]) -> str | 
 
 def _is_call_node(node: Any, lang: str) -> bool:
     """A node the callee reader is asked about. F# pipes and Kotlin named infix calls are infix nodes; other grammars'
-    infix is no call."""
+    infix is no call. A Solidity modifier or base constructor named in a header runs with the function (#10714)."""
     if node.type == "implicit_object_call":  # crystal's `&.name` block shorthand only, not `when .name?`
         return node.parent is not None and node.parent.type == "block_argument"
+    if lang == "solidity" and node.type == "modifier_invocation":
+        return True
     return node.type in CALL_NODE_TYPES or (lang in ("fsharp", "kotlin") and node.type == "infix_expression")
 
 

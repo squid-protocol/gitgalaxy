@@ -211,7 +211,7 @@
       "php/symfony/ContainerBuilder.php": 0
     },
     "php/wordpress": {
-      "php/wordpress/functions.php": 10,
+      "php/wordpress/functions.php": 7,
       "php/wordpress/wp-login.php": 2
     },
     "powershell/PowerToys": {

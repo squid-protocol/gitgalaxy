@@ -634,9 +634,10 @@ def test_fsharp_values_and_properties_are_not_units():
     assert _calls("fsharp", src) == {"run": {"load"}, "Go": {"save"}}
 
 
-def test_infix_expression_is_a_call_in_fsharp_only():
-    got = _calls("kotlin", "fun run() {\n  a to b\n  keep()\n}\n")
-    assert got == {"run": {"keep"}}
+def test_infix_expression_is_a_call_in_kotlin_unless_bitwise():
+    """#12170: a Kotlin named infix call is a call of that name; `shl`, `and` and the rest are operators."""
+    got = _calls("kotlin", "fun run() {\n  a to b\n  c shl 2\n  d and e\n  keep()\n}\n")
+    assert got == {"run": {"to", "keep"}}
 
 
 def _labels(lang: str, src: str, kind: str, callee: str) -> str:

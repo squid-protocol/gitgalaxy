@@ -23,6 +23,11 @@
 {% endblock %}
 
 {% block content %}
+  {% if config.extra.new_docs %}
+  <p class="gg-moved" style="padding:.6rem .9rem;border-left:3px solid var(--md-accent-fg-color);font-size:.78rem">
+    GitGalaxy has new documentation at <a href="{{ config.extra.new_docs }}">gitgalaxy.io/docs</a>.
+  </p>
+  {% endif %}
   {{ super() }}
   {% if page and not page.is_homepage %}
   <aside class="gg-cta">

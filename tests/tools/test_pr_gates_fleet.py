@@ -50,6 +50,7 @@ def test_attribute_failures_labels(monkeypatch):
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr(pr_gates, "local_versions", lambda env=None: {"mypy": pr_gates.ci_pins()["mypy"]})
     plan = {"lint": [["FAILS-ON-MAIN"]], "audits": [["passes-on-main"]]}
     labels = pr_gates.attribute_failures(["lint", "audits"], lambda root: plan, {})
     assert labels == {"lint": "pre-existing on main@abc1234", "audits": "caused by branch"}
@@ -186,3 +187,84 @@ def test_no_jdk_17_skips_the_ports_ratchet_with_the_reason(monkeypatch):
     monkeypatch.setattr(pr_gates.shutil, "which", lambda *a, **k: "/usr/bin/mvn")
     assert pr_gates.with_jdk17({"PATH": "/bin"}) == ({"PATH": "/bin"}, "no JDK 17 found")
     assert pr_gates._need_ports({"PATH": "/bin"}) == "no JDK 17 found"
+
+
+_HOLDER = """
+import sys, time
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import pr_gates
+pr_gates.MYPY_CACHE = Path(sys.argv[2])
+with pr_gates.env_lock("mypy-9.9"):
+    print("held", flush=True)
+    sys.stdin.readline()
+"""
+
+
+@pytest.fixture
+def held_env(monkeypatch, tmp_path):
+    """Another process holds the private mypy environment; writing a line to its stdin lets it go."""
+    monkeypatch.setattr(pr_gates, "MYPY_CACHE", tmp_path)
+    monkeypatch.setattr(pr_gates, "ENV_LOCK_POLL_S", 0.01)
+    monkeypatch.setattr(pr_gates, "ci_pins", lambda root=None: {"mypy": "9.9"})
+    monkeypatch.setattr(pr_gates, "local_versions", lambda env=None: {"mypy": "1.0"})
+    holder = subprocess.Popen(
+        [sys.executable, "-c", _HOLDER, str(Path(pr_gates.__file__).parent), str(tmp_path)],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+    )  # fmt: skip
+    assert holder.stdout.readline().strip() == "held"
+    yield holder
+    if holder.poll() is None:
+        holder.communicate("\n", timeout=30)
+
+
+@pytest.mark.skipif(pr_gates.fcntl is None, reason="no advisory locks on this platform")
+def test_a_second_session_waits_until_the_first_is_done_with_the_mypy_environment(monkeypatch, held_env, capsys):
+    """#12638: two sessions ran pip in the shared environment at once and one crashed. Setting it up must wait."""
+    order = []
+
+    def let_go(_seconds):
+        order.append("waited")
+        if held_env.poll() is None:  # no timeout here: a timed wait() would call the patched time.sleep
+            held_env.stdin.write("\n")
+            held_env.stdin.close()
+            held_env.wait()
+
+    monkeypatch.setattr(pr_gates.time, "sleep", let_go)
+    monkeypatch.setattr(pr_gates, "pinned_mypy_audit", lambda root, env: order.append("set up") or [["x"]])
+    monkeypatch.setattr(pr_gates, "run_gate", lambda cmds, root, env: order.append("ran") or (True, ""))
+    assert pr_gates.run_mypy_gate(pr_gates.REPO, {}) == (True, "")
+    assert order[0] == "waited" and order[-2:] == ["set up", "ran"]
+    assert capsys.readouterr().out.count("waiting for another session") == 1
+
+
+@pytest.mark.skipif(pr_gates.fcntl is None, reason="no advisory locks on this platform")
+def test_the_mypy_environment_stays_locked_while_mypy_runs(monkeypatch, tmp_path):
+    """Releasing after pip would let another session re-point the environment under a running mypy."""
+    monkeypatch.setattr(pr_gates, "MYPY_CACHE", tmp_path)
+    monkeypatch.setattr(pr_gates, "ci_pins", lambda root=None: {"mypy": "9.9"})
+    monkeypatch.setattr(pr_gates, "local_versions", lambda env=None: {"mypy": "1.0"})
+    monkeypatch.setattr(pr_gates, "pinned_mypy_audit", lambda root, env: [["x"]])
+
+    def try_lock(cmds, root, env):
+        with (tmp_path / "mypy-9.9.lock").open("a") as other, pytest.raises(BlockingIOError):
+            pr_gates.fcntl.flock(other, pr_gates.fcntl.LOCK_EX | pr_gates.fcntl.LOCK_NB)
+        return True, ""
+
+    monkeypatch.setattr(pr_gates, "run_gate", try_lock)
+    assert pr_gates.run_mypy_gate(pr_gates.REPO, {}) == (True, "")
+
+
+@pytest.mark.skipif(pr_gates.fcntl is None, reason="no advisory locks on this platform")
+def test_waiting_for_the_environment_ends_with_a_message_that_no_gate_failed(monkeypatch, held_env):
+    monkeypatch.setattr(pr_gates, "ENV_LOCK_LIMIT_S", 0.05)
+    with pytest.raises(SystemExit, match="no gate failed"):
+        pr_gates.run_mypy_gate(pr_gates.REPO, {})
+
+
+def test_without_fcntl_the_gate_runs_unlocked(monkeypatch, tmp_path):
+    monkeypatch.setattr(pr_gates, "fcntl", None)
+    monkeypatch.setattr(pr_gates, "MYPY_CACHE", tmp_path / "absent")
+    with pr_gates.env_lock("mypy-9.9"):
+        pass
+    assert not (tmp_path / "absent").exists()

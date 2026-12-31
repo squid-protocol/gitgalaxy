@@ -528,6 +528,10 @@ def _callee(node: Any) -> str | None:
         chain = node.named_children[0]
         if chain.type == "derived_type_member_expression":
             return re.sub(r"\(.*", "", chain.text.decode("utf-8", "replace").rpartition("%")[2], flags=re.S).strip()
+    kids = node.named_children if node.type == "infix_expression" else []
+    if len(kids) == 3 and kids[1].type == "simple_identifier":  # kotlin `a to b` calls `to` (#12187)
+        name = kids[1].text.decode("utf-8", "replace")
+        return None if name in ("and", "or", "xor", "shl", "shr", "ushr") else name
     if node.type in ("application_expression", "infix_expression"):  # f# (see ts_functions)
         return _fs_callee(node)
     if node.type in ("apply", "infix"):
@@ -950,10 +954,11 @@ def _crystal_split(kind: str, callee: str, fn: Any, bodies: list[Any]) -> str | 
 
 
 def _is_call_node(node: Any, lang: str) -> bool:
-    """A node the callee reader is asked about. F# pipes are infix nodes; other grammars' infix is no call."""
+    """A node the callee reader is asked about. F# pipes and Kotlin named infix calls are infix nodes; other grammars'
+    infix is no call."""
     if node.type == "implicit_object_call":  # crystal's `&.name` block shorthand only, not `when .name?`
         return node.parent is not None and node.parent.type == "block_argument"
-    return node.type in CALL_NODE_TYPES or (lang == "fsharp" and node.type == "infix_expression")
+    return node.type in CALL_NODE_TYPES or (lang in ("fsharp", "kotlin") and node.type == "infix_expression")
 
 
 def _base_cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:

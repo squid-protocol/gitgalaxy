@@ -1,0 +1,60 @@
+# The documentation at gitgalaxy.io/docs/. Read by site/tools/build_docs.py.
+#
+# The rule of the design: a reader gets an article, not a directory. The front page is itself the first article, a
+# topic page is one short list, and an article page carries no menu. Keep a topic to about eight articles; merge or
+# drop pages before adding a topic.
+#
+# page:   a file in site/docs/pages/ (written for this site)
+# source: a file elsewhere in the repository that is already in plain language; it is rendered from there, so there
+#         is one copy. Its "Related" list is left out, because the next article is linked at the foot of the page.
+#
+# A topic with a `page` instead of `articles` is a single page.
+topics:
+  - slug: use-gitgalaxy
+    title: Using GitGalaxy
+    description: Install it, scan a repository, and read what comes back.
+    articles:
+      - {slug: first-scan, page: first-scan.md}
+      - {slug: reports, page: reports.md}
+      - {slug: before-a-change, page: before-a-change.md}
+      - {slug: the-3d-view, page: the-3d-view.md}
+      - {slug: ci-checks, page: ci-checks.md}
+  - slug: how-it-works
+    title: How it works
+    description: The ideas behind GitGalaxy, shown on real code, from one function to a whole repository.
+    articles:
+      - {slug: the-idea, page: the-idea.md}
+      - {slug: how-a-function-is-read, page: how-a-function-is-read.md}
+      - {slug: keyword-families, page: keyword-families.md}
+      - {slug: from-functions-to-repositories, page: from-functions-to-repositories.md}
+      - {slug: comparing-code, page: comparing-code.md}
+      - {slug: one-scan, page: one-scan.md}
+  - slug: languages
+    title: Languages supported
+    description: Every language GitGalaxy reads, what is captured from each, and a lookup for the words behind each family.
+    page: languages.md
+  - slug: accuracy
+    title: Accuracy
+    description: How the results are tested, how each language scores, and where GitGalaxy falls short.
+    articles:
+      - {slug: how-we-test, page: how-we-test.md}
+      - {slug: results-by-language, page: results-by-language.md}
+      - {slug: compared-with-compilers, page: compared-with-compilers.md}
+      - {slug: known-limits, page: known-limits.md}
+  - slug: security
+    title: Security checks
+    description: What a scan flags, how to read a finding, and what the checks miss.
+    articles:
+      - {slug: what-it-flags, page: what-it-flags.md}
+      - {slug: reading-a-finding, page: reading-a-finding.md}
+      - {slug: what-it-cannot-tell-you, page: what-it-cannot-tell-you.md}
+  - slug: cobol-to-java
+    title: COBOL to Java
+    description: How mainframe programs are translated, how each translation is tested, and the details that usually go wrong. Written for people who know COBOL.
+    articles:
+      - {slug: how-translation-is-tested, page: how-translation-is-tested.md}
+      - {slug: comp-3-to-bigdecimal, source: docs/wiki/cookbook/cobol-comp-3-to-java-bigdecimal.md}
+      - {slug: redefines, source: docs/wiki/cookbook/cobol-redefines-to-java.md}
+      - {slug: ebcdic-code-pages, source: docs/wiki/cookbook/ebcdic-code-page-in-java.md}
+      - {slug: cics-commarea, source: docs/wiki/cookbook/cics-commarea-to-java.md}
+      - {slug: cics-bms-maps, source: docs/wiki/cookbook/cics-bms-map-to-java.md}

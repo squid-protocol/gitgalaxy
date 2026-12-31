@@ -1,0 +1,104 @@
+# The 72 keyword families in plain words, grouped by the question they answer about code. Read by site/tools/build_docs.py.
+# The exact definitions are in gitgalaxy/standards/signal_contracts.py. `form: true` marks a family that is recognized by
+# the shape of the code around it, so a list of words would mislead.
+groups:
+  - title: What is it made of?
+    families:
+      func_start: {name: Functions, form: true, text: "Named blocks of code that can be run"}
+      class_start: {name: Classes and types, form: true, text: "Named types, such as a class, struct or interface"}
+      args: {name: Parameters, form: true, text: "The inputs a function declares"}
+      calls_out: {name: Calls, form: true, text: "The other functions a function uses", score_note: "The score is for seeing the call. Linking it to the right function is harder and is measured separately."}
+      structural_boundaries: {name: Structural words, text: "Everyday words such as return, used as a rough measure of length"}
+  - title: How does it decide?
+    note: Many branches in one function mean many paths to understand and test.
+    families:
+      branch: {name: Branches, text: "Places where the code chooses between paths"}
+      short_circuit: {name: Short-circuit logic, text: "\"And\" and \"or\" operators that can skip their second half"}
+  - title: What does it change?
+    families:
+      state_mutation: {name: State changes, text: "Giving a new value to something that already exists"}
+      globals: {name: Globals, text: "Values that live as long as the program, and use of its environment settings"}
+      immutability_locks: {name: Immutability, text: "Markers that stop a value from being changed"}
+      memory_alloc: {name: Memory requests, text: "Asking for memory directly"}
+      pointers: {name: Pointers, text: "Working with raw memory addresses"}
+      cleanup: {name: Cleanup, text: "Closing files, freeing memory and releasing resources"}
+      system_config_mutation: {name: System settings, text: "Permanent changes to shared system configuration"}
+  - title: What does it reach outside itself?
+    note: These mark the edges of a system. They are often the first place to look when you review security or plan a migration.
+    families:
+      io: {name: Input and output, text: "Moving data to or from files, networks and other systems"}
+      ipc_rpc_bridges: {name: Remote calls, text: "Talking to another process or machine"}
+      events: {name: Events sent, text: "Publishing a message or event"}
+      listeners: {name: Events received, text: "Signing up to be told when something happens"}
+      serialization_parsing: {name: Data formats, text: "Reading or writing JSON, XML, CSV and similar"}
+      auth_middleware: {name: Access control, text: "Signing in, checking permissions and granting rights"}
+      hardware_bridge: {name: Hardware, text: "Libraries for serial ports, USB, Bluetooth and printers"}
+  - title: What happens when something goes wrong?
+    families:
+      safety: {name: Safety, text: "Error handlers, checks and fallbacks"}
+      safety_bypasses: {name: Safety bypasses, text: "Places that switch a check off or hide an error"}
+      panics_and_aborts: {name: Stops, text: "Raising an error or ending the program"}
+      high_risk_execution: {name: High-risk actions, text: "Running text as code, starting another program, or destroying a whole data store"}
+  - title: What happens at the same time?
+    families:
+      concurrency: {name: Concurrency, text: "Starting or waiting for work that runs alongside other work"}
+      sync_locks: {name: Locks, text: "Keeping two threads from changing the same thing at once"}
+      thread_sleeps: {name: Delays, text: "Sleeps and timed waits"}
+  - title: How does it connect to the rest of the code?
+    families:
+      api: {name: Public surface, form: true, text: "Functions and types that other files can use"}
+      encapsulation: {name: Encapsulation, form: true, text: "Markers that keep something private"}
+      import: {name: Imports, text: "Other files and libraries it depends on", score_note: "The score is for seeing the import. Finding the file it leads to is measured separately."}
+      dependency_injection: {name: Dependency injection, text: "Parts supplied by a framework instead of created in place"}
+      decorators: {name: Decorators, form: true, text: "Labels attached to a function or class that add behavior or information"}
+  - title: What did its authors leave behind?
+    note: A compiler discards comments. GitGalaxy keeps these because they record what the authors knew.
+    families:
+      doc: {name: Documentation, form: true, text: "Structured comments that explain the code"}
+      ownership: {name: Ownership, text: "Notes naming an author or maintainer"}
+      planned_debt: {name: Planned work, text: "Notes such as TODO"}
+      fragile_debt: {name: Known weak spots, text: "Notes such as FIXME and HACK"}
+      dead_code: {name: Disabled code, form: true, text: "Code left inside comments"}
+      spec_exposure: {name: Requirement tags, form: true, text: "Comments that tie code to a numbered requirement"}
+      test: {name: Tests, text: "Test cases and the checks inside them"}
+      test_skip: {name: Skipped tests, text: "Tests that have been switched off"}
+      telemetry: {name: Logging, text: "Messages and measurements recorded through a logging library"}
+      debug_prints: {name: Debug prints, text: "Text printed for a developer to read"}
+  - title: Which language features does it use?
+    families:
+      closures: {name: Unnamed functions, text: "Small functions written where they are used"}
+      comprehensions: {name: Collection transforms, text: "Building one list from another in a single expression"}
+      generics: {name: Generics, form: true, text: "Code written to work with more than one type"}
+      lazy_evaluation: {name: Deferred work, text: "Values produced only when they are asked for"}
+      explicit_casts: {name: Type conversions, text: "Changing a value from one type to another"}
+      bitwise_ops: {name: Bitwise operations, text: "Arithmetic on individual bits"}
+      regex_execution: {name: Text patterns, text: "Matching text with regular expressions"}
+      time_date_logic: {name: Dates and times, text: "Reading the clock or calculating with dates"}
+      macros: {name: Macros, text: "Instructions that generate or select code before it is compiled"}
+      reflection_metaprogramming: {name: Self-inspection, text: "Code that examines or changes its own structure while running"}
+      inline_asm: {name: Embedded assembly, text: "Machine-level code inside another language"}
+  - title: What specialist work does it do?
+    families:
+      scientific: {name: Scientific computing, text: "Mathematics, statistics and plotting libraries"}
+      vectorized_math: {name: Matrix math, text: "Operations on whole arrays or matrices"}
+      cryptography: {name: Cryptography, text: "Encryption, hashing and secure-connection libraries"}
+      ui_framework: {name: User interface, text: "Building or changing what is shown on screen"}
+      ssr_boundaries: {name: Server-side pages, text: "Web pages produced on the server"}
+      ml_traditional: {name: Machine learning, text: "Classical machine-learning libraries"}
+      dl_frameworks: {name: Deep learning, text: "Neural-network libraries"}
+      llm_api: {name: AI model services, text: "Libraries that connect to a hosted language model"}
+      llm_orchestrator: {name: AI agent frameworks, text: "Libraries that coordinate language models and tools"}
+      llm_vector_store: {name: Vector databases, text: "Stores used to search text by similarity"}
+  - title: Does anything need a security review?
+    note: A match is a reason to look, not proof of a problem.
+    families:
+      hardcoded_secrets: {name: Hardcoded secrets, form: true, text: "A password or key written into the code", score_note: "The security scan checks every file for these, whatever the language."}
+      rce_funnel: {name: Shell launches, form: true, text: "Starting a command shell from application code"}
+      exfiltration_camouflage: {name: Disguised uploads, form: true, text: "Sending data out under a name that looks like routine logging"}
+      memory_scraping: {name: Memory reading, form: true, text: "Reading another program's memory"}
+  - title: What is in a Markdown document?
+    families:
+      lit_headers: {name: Headings, form: true, text: "Section headings"}
+      lit_links: {name: Links, form: true, text: "Links and images"}
+      lit_code_blocks: {name: Code blocks, form: true, text: "Fenced blocks of code"}
+      lit_diagrams: {name: Diagrams, form: true, text: "Diagrams written as text"}

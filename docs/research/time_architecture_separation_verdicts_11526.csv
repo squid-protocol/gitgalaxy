@@ -1,0 +1,261 @@
+id,kind,repo,file,line,claim,verdict,reason,author_verdict
+1,scarcity,node-cron,src/tasks/background-scheduled-task/background-scheduled-task.ts,293,timeout | setTimeout | startTimeout | unit=,right,Lines 293-300: timer rejects the start after startTimeout ms.,right
+2,scarcity,apollo11-luminary099,DAPIDLER_PROGRAM.agc,165,interval | TIME5 | MS100 | unit=,right,"Lines 164-165 load MS100 (100 ms count, line 199) into the TIME5 timer; line 192 confirms a 100 ms return.",
+3,scarcity,zopeneditor-sample,JCL/INCLUDE.jcl,2,"timeout | TIME | (,4) | unit=min,sec",right,"Line 2 TIME=(,4) on the JOB card is a 4-second CPU limit.",
+4,scarcity,ripgrep,crates/ignore/src/walk.rs,706,iteration | max_depth | self.max_depth | unit=,right,Line 706 hands the builder's directory-depth cap to the parallel walker.,
+5,scarcity,node-cron,src/tasks/background-scheduled-task/background-scheduled-task.ts,322,timeout | setTimeout | startTimeout | unit=,right,Lines 322-327: timer fails the start after startTimeout ms.,
+6,scarcity,schedule,schedule/__init__.py,120,timeout | time.sleep | delay_seconds | unit=,right,Line 120 really sleeps delay_seconds between jobs; the scanner defines sleeps as `timeout`.,
+7,scarcity,asynq,client.go,277,unlimited | timeout | 0 | unit=,wrong,"Line 277's 0 means ""not specified"" (its own comment), and lines 402-408/540-545 then apply the 30-minute default, so it does not say no limit.",
+8,scarcity,rq,rq/queue.py,1383,timeout | timeout | self._default_timeout | unit=,right,"Line 1383 gives the job the queue's default timeout (180 s by default, line 215).",
+9,scarcity,bullmq,golang/lock_manager.go,118,interval | time.NewTicker | m.renewTime | unit=,right,"Line 118 ticker period is m.renewTime, the lock renewal interval.",
+10,scarcity,ripgrep,crates/core/flags/hiargs.rs,287,iteration | max_depth | low.max_depth | unit=,right,Line 287 carries the user's max-depth cap into the search settings.,right
+11,scarcity,apollo11-luminary099,P51-P53.agc,1738,delay | TWIDDLE | 2SECS | unit=,right,Lines 1737-1739 schedule GRABGRAV 2SECS later through TWIDDLE.,
+12,scarcity,supercronic,reaper.go,111,queue | make(chan) | 3 | unit=,right,Line 111 makes a signal channel with capacity 3.,
+13,scarcity,apollo11-luminary099,EXECUTIVE.agc,318,pool | COREINC | 12 | unit=,wrong,Line 318 is the size of one core set (12 registers) used as a scan stride at 321-322; the pool count is NO.CORES = 7 at line 162.,
+14,scarcity,rq,rq/worker/base.py,675,timeout | timeout | None if burst else self.dequeue_timeout | unit=,right,"Line 675 sets the dequeue blocking timeout (None = non-blocking in burst mode), used at line 676.",right
+15,scarcity,supercronic,main.go,192,queue | make(chan) | 1 | unit=,right,Line 192 makes a signal channel with capacity 1.,
+16,scarcity,bullmq,golang/internal/testbackends/testbackends.go,100,timeout | context.WithTimeout | 2*time.Second | unit=time.Second,right,Line 100 puts a 2-second limit on the Redis ping at line 102.,right
+17,scarcity,threadx,utility/rtos_compatibility_layers/FreeRTOS/tx_freertos.c,1333,timeout | timeout | TX_WAIT_FOREVER | unit=,wrong,"Line 1333 sets TX_WAIT_FOREVER for portMAX_DELAY, i.e. no limit at all, not a timeout bound.",
+18,scarcity,supercronic,cron/cron.go,132,timeout | time.After | time.Until(t) | unit=,right,Line 132 fires at the job's next scheduled time and reports it as overrunning (lines 138-140).,
+19,scarcity,gin,gin.go,600,timeout | ReadHeaderTimeout | engine.getReadHeaderTimeout() | unit=,right,Line 600 sets the HTTP server's header-read timeout.,
+20,scarcity,node-cron,src/coordinator/ipc-run-coordinator.ts,45,timeout | setTimeout | this.replyTimeoutMs | unit=,right,Lines 45-48 reject the coordinator reply after replyTimeoutMs.,
+21,scarcity,threadx,ports_smp/win64/vs_2022/src/tx_thread_stack_build.c,45,pool | CreateSemaphore | 1 | unit=,right,Line 45 creates a semaphore whose maximum count is 1.,
+22,scarcity,ripgrep,crates/ignore/src/walk.rs,1987,timeout | thread::sleep | dur | unit=,right,Lines 1986-1987 sleep for dur (1 ms); the scanner defines sleeps as `timeout`.,
+23,scarcity,node-cron,src/node-cron.ts,229,timeout | setTimeout | timeout | unit=,right,Lines 227-230 race pending runs against a timer of `timeout` ms.,right
+24,scarcity,rq,rq/job.py,1006,timeout | timeout | parse_timeout(obj.get('timeout')) if obj.get('timeout') else None | un,right,Line 1006 restores the job's stored execution timeout.,
+25,scarcity,carddemo,app/csd/CARDDEMO.CSD,79,pool | STRINGS | 1 | unit=,right,Line 79 STRINGS(1) limits concurrent requests to the TRANSACT file to one.,right
+26,scarcity,threadx,ports_smp/win64/vs_2022/src/tx_thread_stack_build.c,36,pool | CreateSemaphore | 0x7FFFFFFF | unit=,wrong,"Line 36 passes the largest LONG as maximum count, the idiom for an effectively uncapped semaphore, so no real pool limit is set.",right
+27,scarcity,carddemo,app/app-transaction-type-db2/csd/CRDDEMOD.csd,48,pool | PROTECTNUM | 0 | unit=,right,Line 48 PROTECTNUM(0) caps protected DB2 threads at zero.,right
+28,scarcity,carddemo,app/csd/CARDDEMO.CSD,442,timeout | RUNAWAY | SYSTEM | unit=,right,Line 442 RUNAWAY(SYSTEM) applies the system runaway-task time limit.,right
+29,scarcity,carddemo,app/app-authorization-ims-db2-mq/jcl/UNLDGSAM.JCL,2,timeout | TIME | 1440 | unit=min,wrong,"Line 2 TIME=1440 is the JCL special value for no time limit, not a 1440-minute bound.",
+30,scarcity,bullmq,golang/postgresbackend/backend.go,341,timeout | time.NewTimer | d | unit=,right,Lines 341-347: a timer waits d; one-shot timers and sleeps are `timeout` by the scanner's definition.,
+31,scarcity,gin,gin.go,579,timeout | ReadHeaderTimeout | engine.getReadHeaderTimeout() | unit=,right,Line 579 sets the HTTP server's header-read timeout.,right
+32,scarcity,ripgrep,crates/ignore/src/walk.rs,639,iteration | max_depth | self.max_depth | unit=,right,Line 639 hands the directory-depth cap to the walker.,
+33,scarcity,gin,gin.go,235,timeout | ReadHeaderTimeout | defaultReadHeaderTimeout | unit=,right,Line 235 sets ReadHeaderTimeout to the 10-second default defined at line 37.,
+34,scarcity,bullmq,golang/postgresbackend/worker.go,432,timeout | time.NewTimer | wait | unit=,right,Lines 432-440 end the wait for work after `wait`.,
+35,scarcity,apollo11-luminary099,IMU_PERFORMANCE_TESTS_4.agc,69,delay | TWIDDLE | 1SECXT | unit=,right,Lines 68-71 load 1SECXT and schedule ALLOOP that much later.,
+36,scarcity,threadx,ports/risc-v32/gnu/example_build/core_v_mcu/bsp/i2c_master.c,138,timeout | timeout | 0U | unit=,wrong,Line 138 0U only starts a loop counter named timeout; the real cap is I2C_TIMEOUT_ITERATIONS (line 39).,
+37,scarcity,freertos-kernel,portable/MSVC-MingW/port.c,420,timeout | WaitForMultipleObjects | xTimeoutMilliseconds | unit=,right,"Line 420 passes xTimeoutMilliseconds (1000, line 401) as the wait's timeout.",right
+38,scarcity,apollo11-luminary099,P20-P25.agc,1777,delay | FIXDELAY | 2 | unit=,right,Lines 1777-1778: FIXDELAY waits the following DEC 2 centiseconds.,
+39,scarcity,asynq,client.go,555,timeout | Timeout | int64(timeout.Seconds()) | unit=,right,Line 555 sets the task message's timeout in seconds.,
+40,scarcity,threadx,utility/rtos_compatibility_layers/FreeRTOS/tx_freertos.c,1830,timeout | timeout | TX_WAIT_FOREVER | unit=,wrong,"Line 1830 sets TX_WAIT_FOREVER for portMAX_DELAY, i.e. no limit, not a timeout bound.",
+41,verb,supercronic,reaper.go,58,await_event | signal.Notify | target=termChan | |,right,Line 58 subscribes termChan to signals (received at line 61); the definition lists signal.Notify as await_event.,
+42,verb,asynq,processor.go,216,step_guard | ctx.Err | target=ctx | | context_err,wrong,Line 216 only passes ctx.Err() as the failure reason; the guard is the select on ctx.Done() at lines 213-214.,
+43,verb,gson,gson/src/main/java/com/google/gson/internal/bind/DefaultDateTypeAdapter.java,149,serialise | synchronized | target=dateFormats | | acquire,right,Line 149 takes the dateFormats monitor around the format call.,
+44,verb,gson,gson/src/main/java/com/google/gson/internal/sql/SqlTimeTypeAdapter.java,64,serialise | synchronized | target=this | | acquire,right,Line 64 takes this object's monitor around the parse.,right
+45,verb,threadx,utility/rtos_compatibility_layers/posix/posix_demo.c,322,serialise | pthread_mutex_unlock | target=&mutex1 | | release,right,"Line 322 unlocks mutex1, locked at line 314.",
+46,verb,gin,context.go,299,serialise | RWMutex.RUnlock | target=c.mu | | release_read,right,Line 299 releases (at return) the read lock taken at line 298.,right
+47,verb,rq,rq/worker/base.py,554,await_event | signal.signal | target= | |,right,"Line 554 registers a SIGTERM handler, a subscription to an event like the listed signal.Notify/addEventListener.",
+48,verb,node-cron,src/node-cron.ts,229,defer | setTimeout | target=r | timeout |,right,Line 229 schedules r to run after timeout.,
+49,verb,apollo11-luminary099,IMU_MODE_SWITCHING_ROUTINES.agc,331,defer | WAITLIST | target=IMUFINED | 2SECS |,right,Lines 330-333 schedule IMUFINED after 2SECS.,
+50,verb,threadx,ports/win32/vs_2019/inc/tx_port.h,421,defer | Sleep | target= | 1 |,right,Line 421 sleeps 1 ms between polls of the thread's exit code.,right
+51,verb,carddemo,app/jcl/TRANBKP.jcl,51,"step_guard | EXEC COND | target=STEP10 | | (4,LT)",right,"Line 51 COND=(4,LT) gates STEP10 on earlier return codes.",right
+52,verb,bullmq,dotnet/src/BullMQ/RedisBackend.cs,1270,await_event | Task.WhenAny | target= | |,right,Line 1270 awaits whichever of the pop or the cancellation comes first.,
+53,verb,supercronic,main.go,193,await_event | signal.Notify | target=termChan | |,right,Line 193 subscribes termChan to signals (received at line 260); the definition lists signal.Notify as await_event.,
+54,verb,ripgrep,crates/cli/src/process.rs,301,collect | JoinHandle.join | target=handle | |,right,Line 301 joins the stderr reader thread and takes its result.,
+55,verb,threadx,utility/rtos_compatibility_layers/posix/px_pth_cancel.c,66,cancel | pthread_cancel | target=pthread_t thread | |,wrong,"Line 66 is the definition header of pthread_cancel, not a call; the target is its parameter declaration.",
+56,verb,zopeneditor-sample,JCL/RUNPSAM1.jcl,1,"step_guard | JOB COND | target=ZDEPSM1 | | (4,LT)",right,"Lines 1-2: the ZDEPSM1 JOB card carries COND=(4,LT).",
+57,verb,apollo11-luminary099,P20-P25.agc,4608,defer | WAITLIST | target=BEGDES29 | |,right,Lines 4605-4610 schedule BEGDES29 through WAITLIST with a computed delay.,right
+58,verb,supercronic,cron/cron.go,141,await_event | chan_recv | target=ctx.Done() | |,right,Line 141 receives from ctx.Done() in a blocking select.,
+59,verb,ripgrep,crates/core/main.rs,223,serialise | Mutex.lock | target=locked_stats | | acquire,right,Line 223 locks the stats mutex.,
+60,verb,ripgrep,crates/ignore/src/walk.rs,1987,defer | thread::sleep | target= | dur | paces loop,right,Line 1987 sleeps 1 ms inside the idle-worker loop.,
+61,verb,apollo11-luminary099,WAITLIST.agc,547,defer | WAITLIST | target=LONGCYCL | BIT14 |,right,Lines 546-549 schedule LONGCYCL after BIT14 centiseconds.,
+62,verb,gin,context.go,1387,await_event | chan_recv | target=clientGone | |,wrong,"Lines 1386-1389: the select has a default branch, so this only polls clientGone and never waits for it.",
+63,verb,carddemo,app/jcl/DEFGDGD.jcl,47,"step_guard | EXEC COND | target=STEP30 | | (0,NE)",right,"Line 47 COND=(0,NE) gates STEP30 on earlier return codes.",
+64,verb,carddemo,app/app-authorization-ims-db2-mq/cbl/COPAUA0C.cbl,233,await_event | RETRIEVE | target=MQTM | |,wrong,Lines 233-236 RETRIEVE has no WAIT option: it fetches start data already there and does not wait for an event.,
+65,verb,threadx,ports_smp/linux/gnu/src/tx_initialize_low_level.c,360,step_guard | temporal_errno_guard | target=ETIMEDOUT | |,right,Lines 353-360: the loop goes on to the tick work only when the timed wait has expired.,
+66,verb,asynq,tools/asynq/cmd/dash/fetch.go,97,spawn_detached | go | target=fetchQueueInfo | |,right,Line 97 starts fetchQueueInfo in a goroutine.,
+67,verb,express,lib/response.js,972,defer | setImmediate | target=function () { if (streaming !== false && !done) { onaborted(,right,Line 972 schedules the function for a later event-loop turn.,right
+68,verb,rq,rq/worker/base.py,1222,defer | time.sleep | target= | connection_wait_time |,right,Line 1222 sleeps connection_wait_time before retrying Redis.,
+69,verb,gson,gson/src/main/java/com/google/gson/internal/sql/SqlTimeTypeAdapter.java,85,serialise | synchronized | target=this | | acquire,right,Line 85 takes this object's monitor around the format call.,
+70,verb,bullmq,src/postgres/postgres-relay-backend.ts,237,cancel | clearTimeout | target=timer | |,right,Line 237 clears the timer set at line 235 when woken early.,
+71,verb,rq,rq/worker/base.py,615,await_event | signal.signal | target= | |,right,"Line 615 registers a SIGBREAK handler, a subscription to an event like the listed signal.Notify/addEventListener.",
+72,verb,ripgrep,crates/cli/src/process.rs,282,spawn_detached | thread::spawn | target= | |,right,Line 282 starts the stderr reader thread.,right
+73,verb,ripgrep,crates/core/main.rs,289,spawn_detached | thread::spawn | target= | |,right,Line 289 starts the printing thread.,
+74,verb,bullmq,python/bullmq/worker.py,777,"spawn_detached | asyncio.ensure_future | target=asyncio.wait(self.processing, return_when=",right,"Lines 777-779 schedule the wait as its own task, shielded from cancellation at line 782.",right
+75,verb,carddemo,app/jcl/CREASTMT.JCL,66,"step_guard | EXEC COND | target=STEP030 | | (0,NE)",right,"Line 66 COND=(0,NE) gates STEP030 on earlier return codes.",right
+76,verb,gin,context.go,493,serialise | Mutex.Unlock | target=c.mu | | release,right,Line 493 releases (at return) the mutex locked at line 492.,
+77,verb,bullmq,src/classes/redis-queue-backend.ts,2928,defer | setTimeout | target=() => { timedOut = true; resolve(null); } | roundedTimeout * 1,right,Lines 2928-2937 schedule the watchdog callback at roundedTimeout*1000+1000 ms.,
+78,verb,threadx,ports_smp/linux/gnu/src/tx_thread_stack_build.c,104,spawn_detached | pthread_create | target=_tx_linux_thread_entry | |,right,Line 104 creates a thread running _tx_linux_thread_entry.,
+79,verb,asynq,tools/asynq/cmd/dash/fetch.go,138,spawn_detached | go | target=fetchQueueInfo | |,right,Line 138 starts fetchQueueInfo in a goroutine.,
+80,verb,apollo11-luminary099,BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc,265,defer | TWIDDLE | target=TIG-30.1 | 4.9SEC |,right,Lines 264-266 schedule TIG-30.1 after 4.9SEC.,
+81,dispatch,gin,gin.go,581,delegated | runtime_delegation | server.ListenAndServe | go-net-http,right,"Line 581 runs an http.Server built at 576, handing the loop to Go net/http.",
+82,dispatch,rq,rq/worker/worker_classes.py,324,guest | handler_registration | signal.signal |,right,Line 324 registers request_stop_sigrtmin for SIGRTMIN.,
+83,dispatch,bullmq,dotnet/src/BullMQ/RedisBackend.cs,136,guest | runtime_async | await _ |,right,Line 136 awaits _blocking.CloseAsync on the .NET async runtime.,
+84,dispatch,bullmq,src/utils/index.ts,97,guest | handler_registration | addEventListener |,right,Line 97 registers the abort callback on an AbortSignal.,
+85,dispatch,freertos-kernel,portable/IAR/ARM_CM85_NTZ/non_secure/portmacrocommon.h,415,host | defined_yield_point | #define portYIELD |,right,Line 415 defines portYIELD as the SVC that yields to the scheduler.,
+86,dispatch,gin,gin.go,691,guest | handler_registration | func (engine *Engine) ServeHTTP |,right,"Line 691 is the http.Handler method net/http calls back; the engine is the handler given to the server at 578 (a definition, not a register call).",right
+87,dispatch,threadx,ports/win64/vs_2022/src/tx_initialize_low_level.c,416,host | event_demux_loop | WaitForMultipleObjects |,right,Line 416 waits on two handles inside while(1) and then runs the simulated timer interrupt.,
+88,dispatch,asynq,servemux.go,143,guest | handler_registration | mux.Handle |,right,Line 143 registers the handler for a pattern on asynq's ServeMux.,
+89,dispatch,supercronic,prometheus_metrics/prommetrics.go,152,guest | handler_registration | http.HandleFunc |,right,Line 152 registers /health with net/http.,
+90,dispatch,rq,rq/worker/worker_classes.py,344,guest | handler_registration | signal.signal |,right,Line 344 registers request_force_stop_sigrtmin for SIGRTMIN.,
+91,dispatch,rq,rq/cron.py,412,guest | handler_registration | signal.signal |,right,Line 412 registers _request_stop for SIGINT.,
+92,dispatch,freertos-kernel,portable/GCC/ARM_CM35P/non_secure/portmacrocommon.h,415,host | defined_yield_point | #define portYIELD |,right,Line 415 defines portYIELD as the SVC that yields to the scheduler.,
+93,dispatch,apollo11-luminary099,EXECUTIVE.agc,52,host | defined_yield_point | FINDVAC |,wrong,Line 52 is the Executive's job-request entry (comment at 50); it queues a new job and does not yield.,
+94,dispatch,bullmq,rust/src/scripts.rs,112,guest | runtime_async | async fn |,right,Line 112 is an async fn driven by an outside async runtime.,right
+95,dispatch,express,lib/response.js,240,guest | handler_registration | app.get |,wrong,Line 240 reads the 'json replacer' setting; nothing is registered.,
+96,dispatch,supercronic,prometheus_metrics/prommetrics.go,140,guest | handler_registration | http.Handle |,right,Line 140 registers the /metrics handler with net/http.,
+97,dispatch,supercronic,prometheus_metrics/prommetrics.go,142,guest | handler_registration | http.HandleFunc |,right,Line 142 registers the / handler with net/http.,
+98,dispatch,gin,gin.go,667,delegated | runtime_delegation | server.ListenAndServe | go-net-http,wrong,"Line 667 calls http3.ListenAndServeQUIC, not server.ListenAndServe, so the runtime is the HTTP/3 package, not Go net/http.",
+99,dispatch,node-cron,src/tasks/background-scheduled-task/daemon.ts,66,guest | runtime_async | async function |,right,Line 66 declares an async function run by the JS runtime.,
+100,dispatch,apollo11-luminary099,P20-P25.agc,417,host | defined_yield_point | ENDOFJOB |,right,Line 417 TC ENDOFJOB gives control back to the program's own Executive.,
+101,dispatch,ripgrep,crates/core/search.rs,71,guest | runtime_async | .then |,wrong,"Line 71 is bool::then on config.search_zip, a synchronous conditional.",wrong
+102,dispatch,apollo11-luminary099,KALCMANU_STEERING.agc,187,host | defined_yield_point | FINDVAC |,wrong,Line 187 asks for a new job NEWDELHI; the yield is TASKOVER at 191.,wrong
+103,dispatch,freertos-kernel,portable/GCC/AVR32_UC3/portmacro.h,692,host | defined_yield_point | #define portYIELD |,right,"Line 692 defines portYIELD as scall, the context-switch trap.",right
+104,dispatch,express,lib/response.js,239,guest | handler_registration | app.get |,wrong,Line 239 reads the 'json escape' setting; nothing is registered.,
+105,dispatch,apollo11-luminary099,STABLE_ORBIT.agc,177,host | defined_yield_point | ENDOFJOB |,right,Line 177 TCF ENDOFJOB gives control back to the Executive.,
+106,dispatch,asynq,syncer.go,61,guest | worker_loop | for+select(1 input + stop/timeout) |,right,"Lines 60-86 loop over a select on requestsCh, a done channel and a time.After.",
+107,dispatch,node-cron,src/tasks/background-scheduled-task/background-scheduled-task.ts,599,guest | runtime_async | await t |,right,Line 599 awaits runCoordinator.shouldRun.,
+108,dispatch,node-cron,src/promise/tracked-promise.ts,60,guest | runtime_async | .then |,right,Line 60 chains .then on a real promise.,
+109,dispatch,express,lib/application.js,599,delegated | runtime_delegation | http.createServer | node-http,right,"Line 599 creates a Node http server with the app as handler, delegating to node-http.",
+110,dispatch,apollo11-luminary099,P70-P71.agc,39,host | defined_yield_point | TASKOVER |,right,Line 39 TCF TASKOVER ends the task and gives control back to the Waitlist dispatcher.,
+111,dispatch,bullmq,rust/src/queue_events.rs,384,guest | runtime_async | async fn |,right,Line 384 is an async fn.,
+112,dispatch,freertos-kernel,portable/GCC/ARM_CM55/non_secure/portmacrocommon.h,418,host | defined_yield_point | #define portYIELD |,right,Line 418 defines portYIELD as vPortYield().,
+113,dispatch,express,lib/request.js,341,guest | handler_registration | app.get |,wrong,Line 341 reads the 'trust proxy fn' setting; nothing is registered.,
+114,dispatch,threadx,ports/win32/vs_2019/src/tx_initialize_low_level.c,459,host | event_demux_loop | WaitForMultipleObjects |,right,Line 459 waits on two handles inside the while loop and then runs the simulated timer interrupt.,
+115,dispatch,node-cron,src/scheduler/runner.ts,138,guest | runtime_async | await t |,right,Line 138 awaits runCoordinator.shouldRun.,
+116,dispatch,asynq,recoverer.go,67,guest | ticker_loop | for+select(timer) |,right,"Lines 66-76 loop over a select on a timer that is reset each pass, plus done.",right
+117,dispatch,asynq,tools/metrics_exporter/main.go,53,guest | handler_registration | http.Handle |,right,Line 53 registers the /metrics handler with net/http.,right
+118,dispatch,node-cron,src/scheduler/runner.ts,154,guest | runtime_async | await t |,right,Line 154 awaits runCoordinator.onComplete.,right
+119,dispatch,rq,rq/worker/base.py,613,guest | handler_registration | signal.signal |,right,Line 613 registers request_stop for SIGTERM.,
+120,dispatch,bullmq,src/postgres/postgres-connection.ts,291,guest | runtime_async | await t |,right,Line 291 awaits pool.connect().,
+121,wait,threadx,ports_smp/linux/gnu/src/tx_thread_schedule.c,547,queue | pthread_join | limit=none,right,Line 547 joins the thread with no time limit.,
+122,wait,bullmq,golang/postgresbackend/migrate.go,234,network | tx.QueryRow | limit=passed_in,right,Line 234 runs a PostgreSQL query with the ctx passed in to migrate.,
+123,wait,freertos-kernel,portable/MSVC-MingW/port.c,632,queue | WaitForSingleObject | limit=unlimited,right,Line 632 waits on the yield event with INFINITE.,
+124,wait,threadx,ports_smp/win64/vs_2022/src/tx_initialize_low_level.c,918,queue | WaitForSingleObject | limit=unlimited,right,Line 918 waits on a semaphore with INFINITE.,
+125,wait,ripgrep,benchsuite/benchsuite,1018,process | subprocess.run | limit=unknown,right,Line 1018 runs a child process; its caller's **kwargs may or may not hold a timeout.,
+126,wait,freertos-kernel,portable/MSVC-MingW/port.c,644,queue | WaitForSingleObject | limit=unlimited,right,Line 644 waits on the interrupt mutex with INFINITE.,right
+127,wait,bullmq,golang/postgresbackend/migrate.go,325,network | tx.Exec | limit=passed_in,right,Lines 325-329 run a PostgreSQL statement with the ctx passed in at line 316.,
+128,wait,threadx,ports/win64/vs_2022/inc/tx_port.h,508,queue | WaitForSingleObject | limit=unlimited,right,Line 508 waits on a thread handle with INFINITE.,
+129,wait,threadx,ports_smp/win64/vs_2022/src/tx_initialize_low_level.c,783,queue | WaitForSingleObject | limit=own,right,"Line 783 tries the semaphore with its own limit of 0 (return at once), which the definitions count as a limit.",
+130,wait,bullmq,golang/worker_manual.go,246,queue | wg.Wait | limit=none,right,Line 246 waits on a WaitGroup with no limit.,
+131,wait,asynq,internal/rdb/inspect.go,1416,process | archiveAllCmd.Run | limit=none,wrong,"Line 1416 runs a Redis Lua script (redis.NewScript, line 1389): the wait is on the network, not a process.",wrong
+132,wait,supercronic,cron/cron.go,116,queue | wg.Wait | limit=none,right,Line 116 waits on the reader goroutines with no limit.,right
+133,wait,asynq,internal/rdb/inspect.go,1259,process | archiveAllPendingCmd.Run | limit=none,wrong,"Line 1259 runs a Redis Lua script (redis.NewScript, line 1229): the wait is on the network, not a process.",
+134,wait,ripgrep,benchsuite/benchsuite,1001,process | subprocess.run | limit=unknown,right,Line 1001 runs a child process; self.kwargs is passed through and can hold a timeout.,
+135,wait,ripgrep,crates/cli/src/process.rs,227,process | child.wait | limit=none,right,Line 227 waits for the child process to exit with no limit.,
+136,wait,ripgrep,crates/core/main.rs,317,queue | print_thread.join | limit=none,right,Line 317 joins the printing thread with no limit.,
+137,wait,freertos-kernel,portable/MSVC-MingW/port.c,739,queue | WaitForSingleObject | limit=unlimited,right,Line 739 waits on the yield event with INFINITE.,
+138,wait,freertos-kernel,portable/MSVC-MingW/port.c,201,queue | WaitForSingleObject | limit=unlimited,right,Line 201 waits on a waitable timer handle with INFINITE.,
+139,wait,rq,rq/worker/base.py,1155,queue | pubsub_thread.join | limit=own,right,Line 1155 joins the pubsub thread with timeout=1.,
+140,wait,supercronic,main.go,270,queue | wg.Wait | limit=none,right,Line 270 waits for running jobs with no limit.,
+141,wait,asynq,internal/rdb/rdb.go,370,process | dequeueCmd.Run | limit=none,wrong,"Line 370 runs a Redis Lua script (redis.NewScript, line 339): the wait is on the network, not a process.",
+142,wait,supercronic,cron/cron.go,118,process | cmd.Wait | limit=none,right,"Line 118 waits for the shell command, built with plain exec.Command (no context), with no limit.",
+143,wait,asynq,internal/rdb/inspect.go,1581,process | deleteTaskCmd.Run | limit=none,wrong,"Line 1581 runs a Redis Lua script (redis.NewScript, line 1530): the wait is on the network, not a process.",
+144,wait,bullmq,src/classes/async-fifo-queue.ts,180,network | fetch | limit=none,wrong,Line 180 declares a method named fetch on an in-memory queue; it is neither a call nor network IO.,wrong
+145,wait,freertos-kernel,portable/MSVC-MingW/port.c,420,queue | WaitForMultipleObjects | limit=own,right,Line 420 waits on a mutex and an event with a 1000 ms limit (line 401).,
+146,wait,threadx,ports/win64/vs_2022/src/tx_thread_context_restore.c,140,queue | WaitForSingleObject | limit=own,right,"Line 140 tries the semaphore with its own limit of 0 (return at once), which the definitions count as a limit.",wrong
+147,wait,bullmq,dotnet/src/BullMQ/Redis/RedisConnection.cs,46,network | .ConnectAsync | limit=none,wrong,"Line 46 is a network connect, but config carries timeouts (async/sync at lines 42-43, plus the library's default connect timeout), so ""none"" is untrue.",
+148,wait,rq,rq/webhook.py,97,network | urlopen | limit=own,right,"Line 97 sends an HTTP request with timeout=self.timeout, validated as a positive integer.",
+149,wait,ripgrep,crates/ignore/src/walk.rs,1532,queue | handle.join | limit=none,right,Line 1532 joins worker threads with no limit.,right
+150,wait,asynq,internal/rdb/inspect.go,1772,process | deleteAllPendingCmd.Run | limit=none,wrong,"Line 1772 runs a Redis Lua script (redis.NewScript, line 1751): the wait is on the network, not a process.",
+151,deadline,apollo11-luminary099,P51-P53.agc,128,PROG52 | absent | depth=0,right,PROG52 at 128 is a crew program entry; no delay or deadline is handed in.,
+152,deadline,pyyaml,lib/yaml/representer.py,285,represent_tuple | absent | depth=0,right,Line 285 takes only data.,
+153,deadline,gson,gson/src/main/java/com/google/gson/JsonNull.java,61,equals | absent | depth=0,right,Line 62 takes only another object.,
+154,deadline,node-cron,src/tasks/inline-scheduled-task.ts,148,isExecuting | absent | depth=0,right,Line 148 takes no parameters.,
+155,deadline,bullmq,dotnet/src/BullMQ/RedisBackend.cs,1097,RemoveQueueMetaFieldsAsync | absent | depth=0,right,"Line 1097 takes only a list of fields, no token or timeout.",
+156,deadline,pyyaml,lib/yaml/__init__.py,62,compose_all | absent | depth=0,right,Line 62 takes a stream and a Loader.,right
+157,deadline,gin,ginS/gins.go,66,GET | absent | depth=0,right,Line 66 takes a path and handlers.,
+158,deadline,zopeneditor-sample,COBOL/SAM2.cbl,57,000-MAIN | absent | depth=0,right,"The PROCEDURE DIVISION USING above 57 passes records, a flag and a message, no time limit.",
+159,deadline,zopeneditor-sample,PLI/MACSAMP.pli,52,MACROFEATURES | absent | depth=0,right,Line 52 is PROC OPTIONS(MAIN) with no parameters.,
+160,deadline,ripgrep,crates/ignore/src/pathutil.rs,180,file_name_basic | absent | depth=0,right,Line 181 is a test function with no parameters.,
+161,deadline,pyyaml,yaml/_yaml.pyx,634,get_event | absent | depth=0,right,Line 634 takes only self.,
+162,deadline,ripgrep,crates/core/flags/defs.rs,6883,doc_long | absent | depth=0,right,Line 6883 takes only &self and returns text.,
+163,deadline,apollo11-luminary099,EXTENDED_VERBS.agc,1549,TCPIN | absent | depth=0,right,TCPIN at 1549 only branches to PINBRNCH; no deadline is handed in.,
+164,deadline,rq,rq/timeouts.py,35,__enter__ | absent | depth=0,right,"__enter__ at 35 takes only self; the timeout is object state, not a parameter.",
+165,deadline,apollo11-luminary099,LUNAR_LANDING_GUIDANCE_EQUATIONS.agc,117,LUNLAND | absent | depth=0,right,LUNLAND at 117 is entered from SERVOUT with no delay or deadline.,
+166,deadline,gson,proto/src/main/java/com/google/gson/protobuf/LegacyProtoTypeAdapterFactory.java,77,LegacyProtoTypeAdapterFactory | absent | depth=0,right,Line 77 is an empty constructor with no parameters.,
+167,deadline,gin,context.go,913,ShouldBindTOML | absent | depth=0,right,"Line 913 takes only obj; the receiver is gin's own Context, not a deadline argument.",
+168,deadline,carddemo,app/cbl/CBTRN03C.cbl,159,CBTRN03C | absent | depth=0,right,PROCEDURE DIVISION at 159 has no USING parameters.,
+169,deadline,rq,rq/queue.py,1669,lpop | carried | depth=1,right,lpop takes timeout at 1669 and passes it to connection.blpop at 1700.,right
+170,deadline,serde-json,src/number.rs,444,visit_map | absent | depth=0,right,Line 445 takes only a map visitor.,
+171,deadline,schedule,schedule/__init__.py,337,minute | absent | depth=0,right,Line 337 is a property taking only self.,
+172,deadline,asynq,asynq.go,43,Options | absent | depth=0,right,Line 43 is a getter with no parameters.,
+173,deadline,node-cron,src/logger.ts,52,info | absent | depth=0,right,Line 52 takes only a message.,
+174,deadline,ripgrep,crates/core/flags/defs.rs,6950,doc_category | absent | depth=0,right,Line 6950 takes only &self.,
+175,deadline,gin,ginS/gins.go,155,RunUnix | absent | depth=0,right,Line 155 takes only a file path.,
+176,deadline,gson,gson/src/main/java/com/google/gson/JsonParser.java,77,JsonParser | absent | depth=0,right,Line 78 is an empty constructor.,right
+177,deadline,ripgrep,crates/core/flags/defs.rs,3660,name_short | absent | depth=0,right,Line 3660 takes only &self.,
+178,deadline,asynq,internal/testutil/testutil.go,632,AssertRedisZSets | absent | depth=0,right,"Line 632 takes t, a client and the wanted sets; it makes its own context.Background() at 634.",
+179,deadline,bullmq,src/postgres/postgres-queue-backend.ts,1307,changePriority | absent | depth=0,right,"Line 1307 takes jobId, priority and lifo.",right
+180,deadline,apollo11-luminary099,P20-P25.agc,2733,LRVELY | absent | depth=0,right,LRVELY at 2733 only calls INITREAD with a beam code; no deadline is handed in.,
+181,deadline,supercronic,cronexpr/cronexpr/main.go,38,main | absent | depth=0,right,Line 38 is main() with no parameters.,
+182,deadline,serde-json,src/raw.rs,764,deserialize_tuple | absent | depth=0,right,Line 764 takes a length and a visitor.,right
+183,deadline,express,lib/request.js,403,path | absent | depth=0,right,Line 403 is a getter with no parameters.,right
+184,deadline,schedule,schedule/__init__.py,850,run_pending | absent | depth=0,right,Line 850 takes no parameters.,
+185,deadline,ripgrep,crates/core/flags/defs.rs,4411,doc_long | absent | depth=0,right,Line 4411 takes only &self and returns text.,
+186,deadline,supercronic,log/hook/splitstream.go,18,Fire | absent | depth=0,right,Line 18 takes only a log entry.,right
+187,deadline,express,lib/response.js,896,render | absent | depth=0,right,"Line 896 takes view, options and callback, none a deadline.",right
+188,deadline,pyyaml,lib/yaml/representer.py,223,represent_yaml_object | absent | depth=0,right,"Line 223 takes tag, data, cls and flow_style.",
+189,deadline,apollo11-luminary099,TIME_OF_FREE_FALL.agc,168,TFFCONIC | absent | depth=0,right,"TFFCONIC at 168 takes a gravity constant, not a deadline.",
+190,deadline,node-cron,src/tasks/inline-scheduled-task.ts,139,msToNext | absent | depth=0,right,Line 139 takes no parameters.,
+191,grade,carddemo,app/cbl/CBACT03C.cbl,0,blind,wrong,"It only opens and reads a dataset (93, 120) and calls CEE3ABD (158); local file IO alone is unexposed by the definitions.",
+192,grade,apollo11-luminary099,KALCMANU_STEERING.agc,0,bounded,right,"Its repeated work goes through WAITLIST with set delays (MANUSTAL, MANUCALL) and ends by a time check; no open wait.",
+193,grade,threadx,ports_smp/cortex_a7_smp/gnu/src/tx_timer_interrupt.S,0,blind,right,BL _tx_thread_smp_protect waits to get the SMP lock and nothing in the file limits it.,
+194,grade,rq,rq/worker_pool.py,0,bounded,right,The one wait on a process is join(0.1) at 120; the loops poll with sleep(1) at 250 and 258.,right
+195,grade,rq,rq/cron.py,0,partial,right,"The Redis execute calls (557, 629, 643) have no limit, while the loop sleep is capped at 60 s (408, 438).",
+196,grade,spring-petclinic,gradlew,0,blind,right,"It runs uname, xargs and java (last line) and waits for them with no limit.",unclear
+197,grade,rq,rq/scheduler.py,0,bounded,wrong,"Redis calls at 206, 279, 285 and 312 have no timeout set in the file, so not every wait is bounded.",wrong
+198,grade,apollo11-luminary099,INTERRUPT_LEAD_INS.agc,0,blind,wrong,"It holds only interrupt vectors that jump to handlers; nothing waits, so it is unexposed, not blind.",
+199,grade,zopeneditor-sample,JCL/RUNASAM1.jcl,0,bounded,right,"The JOB card's COND=(4,LT) guards the job's steps, which counts as a guard by the definitions.",wrong
+200,grade,freertos-kernel,portable/IAR/ARM_CM33/non_secure/portasm.s,0,blind,wrong,"It only saves and restores context and makes SVC calls (103, 240); nothing waits, so it is unexposed.",
+201,grade,freertos-kernel,portable/IAR/ARM_CM85_NTZ/non_secure/mpu_wrappers_v2_asm.S,0,blind,wrong,"Its blocking wrappers (MPU_xQueueReceive, MPU_xQueueSemaphoreTake) pass on the caller's tick limit unchanged, and MPU_xTaskAbortDelay cancels, so not without control.",
+202,grade,ripgrep,ci/sha256-releases,0,blind,right,Both curl calls run with no --max-time or other limit.,
+203,grade,asynq,scheduler.go,0,partial,right,"Shutdown waits at 300-301 have no limit, while the heartbeat select at 314 has a ticker and a done channel.",
+204,grade,bullmq,dotnet/src/BullMQ/Postgres/PostgresConnection.cs,0,bounded,wrong,_readyLock.WaitAsync() at 255 and migrateLock.WaitAsync() at 284 have no limit or token.,wrong
+205,grade,ripgrep,crates/core/flags/complete/prelude.fish,0,blind,right,It waits on an external cat process in a command substitution with no limit.,wrong
+206,grade,threadx,ports_smp/cortex_a65_smp/gnu/src/tx_thread_context_restore.S,0,blind,wrong,"It only restores registers and returns with ERET; it reads the lock owner but never waits for it, so it is unexposed.",
+207,grade,carddemo,app/cbl/CBCUS01C.cbl,0,blind,wrong,"It only opens and reads a dataset (93, 120) and calls CEE3ABD (158); local file IO alone is unexposed by the definitions.",
+208,grade,supercronic,cron/cron.go,0,partial,right,"wg.Wait at 116 and cmd.Wait at 118 have no limit, while the selects at 131 and 182 have a timer and a cancel.",right
+209,grade,rq,rq/worker/base.py,0,bounded,wrong,process.join() at 1307 waits for the scheduler process with no limit.,
+210,grade,bullmq,dotnet/src/BullMQ/Worker.cs,0,bounded,wrong,The drain loop's _slots.WaitAsync() at 273 has no limit or token.,wrong
+211,grade,node-cron,src/tasks/inline-scheduled-task.ts,0,blind,right,"execute() (from 243) returns a promise settled only by the run's events, and the file sets no timeout.",right
+212,grade,bullmq,rust/src/job.rs,0,bounded,wrong,"Every Redis await (e.g. 397, 520, 597) lacks a limit and the file sets none, so it is blind, not bounded.",
+213,grade,freertos-kernel,portable/RVDS/ARM7_LPC21xx/portASM.s,0,blind,wrong,"It only starts tasks and switches context; nothing waits, so it is unexposed.",
+214,grade,carddemo,app/jcl/CBIMPORT.jcl,0,blind,right,The single step runs CBIMPORT with no COND or TIME.,
+215,grade,freertos-kernel,portable/CCS/ARM_CM4F/portasm.asm,0,blind,wrong,"It only switches context and starts the first task; nothing waits, so it is unexposed.",
+216,grade,express,lib/response.js,0,blind,right,"sendfile waits for the response to finish (onFinished at 994, pipe at 1010) with no timeout in the file.",right
+217,grade,apollo11-luminary099,BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc,0,partial,right,"Its tasks are timed (TWIDDLE 251, FIXDELAY 530) with KILLTASK at 630, but the crew display wait GOFLASH at 887 has no limit.",
+218,grade,node-cron,src/tasks/background-scheduled-task/daemon.ts,0,blind,right,It awaits task.execute and serves parent messages with no timeout anywhere.,
+219,grade,carddemo,app/cbl/COUSR00C.cbl,0,blind (runtime defaults unread),right,"Its CICS terminal and file calls (551, 588, 621) have no limit written, and CICS region defaults are not read.",
+220,grade,zopeneditor-sample,JCLPROC/COMPROC.jcl,0,blind,right,The one step runs the compiler with no COND or TIME.,
+221,grade,apollo11-luminary099,GENERAL_LAMBERT_AIMPOINT_GUIDANCE.agc,0,blind,right,It waits for crew replies through VNPOOH displays with no limit or cancel.,wrong
+222,grade,rq,rq/webhook.py,0,bounded,right,"The only wait, urlopen at 97, has timeout=self.timeout, checked positive at 54.",
+223,grade,supercronic,main.go,0,partial,right,"wg.Wait at 270 and the signal receive at 260 have no limit, while the Sentry hook has a 5 s timeout.",
+224,grade,spring-petclinic,build.gradle,0,blind,wrong,"It is build configuration with no call that waits, so it is unexposed.",
+225,grade,carddemo,app/jcl/DEFGDGD.jcl,0,bounded,wrong,"STEP10 and STEP50 have no COND or TIME, so not every step is guarded; it is partial.",
+226,grade,threadx,ports_smp/cortex_a76ae_smp/gnu/example_build/sample_threadx/startup.S,0,blind,right,Secondary cores spin at wait_for_mmu_ready (754-758) and sleep in loop_wfi (774-784) with no limit.,
+227,grade,asynq,subscriber.go,0,partial,right,"The connect retry has a timer (66), but the subscribe call at 62 and the done send at 49 have no limit.",
+228,grade,zopeneditor-sample,JCL/ASMALLOC.jcl,0,bounded,wrong,"The DELETE step has no COND or TIME; only ALLOCAT has COND=(8,LT), so it is partial.",
+229,grade,node-cron,src/tasks/background-scheduled-task/background-scheduled-task.ts,0,partial,right,"start, stop and destroy have timeouts (293, 455, 510), but execute has none by default (544) and shouldRun at 599 has none.",
+230,grade,node-cron,src/scheduler/runner.ts,0,partial,right,"shouldRun at 138 and the task run have no limit, while the timers are set and cleared (174, 311, 318).",
+231,unexposed,pyyaml,yaml/_yaml.h,0,unexposed,right,A 14-line header with no waiting call.,
+232,unexposed,bullmq,src/classes/abort-controller.ts,0,unexposed,right,It only picks an AbortController class.,
+233,unexposed,bullmq,src/commands/includes/moveChildFromDependenciesIfNeeded.lua,0,unexposed,right,Its rcall commands run inside the Redis server on local data; nothing waits.,
+234,unexposed,rq,rq/executions.py,0,unexposed,wrong,"Line 73 calls connection.hgetall, a Redis network call, as do 110 and 165.",wrong
+235,unexposed,threadx,ports_smp/mips32_interaptiv_smp/green/src/tx_ghse.c,0,unexposed,right,It only returns a thread-local storage pointer (45).,right
+236,unexposed,gin,render/data.go,0,unexposed,unclear,"The w.Write call in Render (line 24) may block on a client socket, but that depends on the writer passed in, which this file does not settle.",right
+237,unexposed,threadx,ports/arm9/ac5/src/tx_thread_interrupt_restore.s,0,unexposed,right,It only restores the interrupt posture and returns.,
+238,unexposed,carddemo,app/cpy-bms/COACTUP.CPY,0,unexposed,right,It is a screen-map data layout with no code.,right
+239,unexposed,pyyaml,yaml/__init__.pxd,0,unexposed,right,It is an empty package marker.,right
+240,unexposed,rq,rq/maintenance.py,0,unexposed,wrong,"Line 26 calls IntermediateQueue.cleanup, which reads and changes Redis keys; the wait is one call away in the same repo.",
+241,unexposed,express,lib/express.js,0,unexposed,right,It only builds the app object and exports.,
+242,unexposed,node-cron,src/pattern/conversion/index.ts,0,unexposed,right,It only converts cron pattern text.,
+243,unexposed,carddemo,app/app-authorization-ims-db2-mq/ddl/XAUTHFRD.ddl,0,unexposed,right,It is one CREATE INDEX definition.,
+244,unexposed,ripgrep,crates/searcher/src/searcher/glue.rs,0,unexposed,right,It searches slices and readers; the stdin.lock() at 381 is inside a test string.,right
+245,unexposed,zopeneditor-sample,PLI/PSAM2.pli,0,unexposed,right,It only does arithmetic on passed-in records.,right
+246,unexposed,apollo11-luminary099,PLANETARY_INERTIAL_ORIENTATION.agc,0,unexposed,right,It only does navigation maths through interpretive CALLs.,
+247,unexposed,ripgrep,crates/printer/src/counter.rs,0,unexposed,right,It only counts bytes through a wrapped writer.,
+248,unexposed,pyyaml,lib/yaml/resolver.py,0,unexposed,right,It only resolves tags in memory; the .get calls at 146-149 are dictionary lookups.,
+249,unexposed,pyyaml,packaging/_pyyaml_pep517.py,0,unexposed,right,It only wraps setuptools hooks in-process; the .get at 42 is a dictionary lookup.,
+250,unexposed,ripgrep,crates/regex/src/error.rs,0,unexposed,right,It only defines error types.,
+251,unexposed,spring-petclinic,gradlew.bat,0,unexposed,wrong,"Line 107 runs java.exe and waits for it, as does the java -version check.",right
+252,unexposed,node-cron,src/create-id.ts,0,unexposed,right,It only makes an id.,right
+253,unexposed,freertos-kernel,include/event_groups.h,0,unexposed,right,"It declares the API and one macro (765, clear bits, does not block); it calls no wait.",
+254,unexposed,gson,gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java,0,unexposed,wrong,"Line 788 calls InetAddress.getByName, which can do a DNS lookup when the system property allows names.",right
+255,unexposed,carddemo,app/app-authorization-ims-db2-mq/cpy/CCPAURLY.cpy,0,unexposed,right,It is a data layout with no code.,
+256,unexposed,gin,internal/bytesconv/bytesconv.go,0,unexposed,right,It only converts between strings and bytes.,
+257,unexposed,node-cron,src/pattern/conversion/normalize.ts,0,unexposed,right,It only normalises cron fields.,right
+258,unexposed,schedule,schedule/__init__.py,0,unexposed,right,"It runs jobs in-process; its only pause is time.sleep at 120, not a network, process or queue wait.",
+259,unexposed,rq,rq/group.py,0,unexposed,wrong,"Line 38 calls pipeline.execute and line 43 connection.smembers, both Redis network calls.",
+260,unexposed,asynq,internal/testbroker/testbroker.go,0,unexposed,wrong,"Line 38 and others take tb.mu.Lock(), and the wrappers call the real Redis broker (55, 82).",wrong

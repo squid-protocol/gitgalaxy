@@ -16,7 +16,7 @@ Java has no type that behaves like this. Three things go wrong when the conversi
 
 ## A CardDemo example
 
-CardDemo's account reader [`app/cbl/CBACT01C.cbl`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBACT01C.cbl) (commit 59cc6c2, line 67) writes a packed field into its output record:
+CardDemo is a sample credit card application published by AWS. Its account reader [`app/cbl/CBACT01C.cbl`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBACT01C.cbl) (commit 59cc6c2, line 67) writes a packed field into its output record:
 
 ```cobol
 05  OUT-ACCT-CURR-CYC-DEBIT    PIC S9(10)V99
@@ -80,16 +80,16 @@ The runtime code is in [`det/cobolrt/Field.java`](https://github.com/squid-proto
 
 ## Evidence level
 
-GitGalaxy reports evidence levels, not "proven". The oracle is GnuCOBOL plus IBM's documentation, not z/OS. The figures below come from the generated [CardDemo evidence report](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md), rendered from main at `0cd2d311e` on 2026-12-16.
+GitGalaxy reports evidence levels, not "proven". The reference we compare with (the oracle) is GnuCOBOL plus IBM's documentation, not z/OS. The figures below come from the generated [CardDemo evidence report](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md), rendered from main at `0cd2d311e` on 2026-12-16.
 
 | Program | Level | Equivalence runs | Paragraphs | Branches (net of reviewed infeasible) | Mutation testing |
 |---|---|---|---|---|---|
 | CBACT01C | L4 | 16 runs, all equal (case `carddemo-readacct`) | 16 of 16 | 43 of 43 | 102 of 127 sampled mutants caught; 23 survivors not yet accounted for, so not L5 |
 | CBTRN03C | L4 | 25 runs, 24 of them with injected faults; 447 of 447 records equal (case `carddemo-trnrpt`) | 26 of 26 | 81 of 81 | not measured |
 
-The `carddemo-readacct` case compares the output files that hold the packed fields (`OUTFILE` and `ARRYFILE`) record by record against the COBOL's ([case file](https://github.com/squid-protocol/gitgalaxy/blob/main/tests/equivalence/carddemo-readacct/case.json)). Across the estate, 42 of CardDemo's 44 programs are at L4 or above, and the other two are source defects IBM's compiler rejects ([progress page](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md)).
+The `carddemo-readacct` case compares the output files that hold the packed fields (`OUTFILE` and `ARRYFILE`) record by record against the COBOL's ([case file](https://github.com/squid-protocol/gitgalaxy/blob/main/tests/equivalence/carddemo-readacct/case.json)). Across the estate, 42 of CardDemo's 44 programs are at L4 or above, and the other two have source defects that IBM's compiler rejects ([progress page](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md)).
 
-What this does not show: the proofs run on Linux, not on z/OS. Every known difference between the oracle and z/OS is listed in the [oracle-assumptions register](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md).
+What this does not show: the comparison runs are on Linux, not on z/OS. Every known difference between the oracle and z/OS is listed in the [oracle-assumptions register](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md).
 
 ## Related
 

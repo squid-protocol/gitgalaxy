@@ -470,6 +470,16 @@ DEFINITION: dict[str, Any] = {
             r"|Center|Padded|AppTabs|DocTabs|TabItem\w{0,20}|(?:[VH])?Scroll|[VH]Split|WithoutLayout)\("
             r"|\bcanvas\.New(?:Text|Rectangle|Circle|Line|Image\w{1,30}|Raster\w{0,30})\("
             r"|\bdialog\.(?:Show|New)(?:Information|Error|Confirm|Custom\w{0,20}|Form|File\w{1,20}|Folder\w{1,20})\("
+            # #12206: GTK (gotk3 `gtk.ButtonNew`, gotk4 `gtk.NewButton`), Fyne's windows and properties, Gio and giu.
+            r"|\bgtk\.(?:New[A-Z]\w{0,60}|\w{1,60}New(?:[A-Z]\w{0,60})?|Init|Main(?:Quit)?)\("
+            r"|\.(?:PackStart|PackEnd|ShowAll|ShowAndRun|SetPlaceHolder)\("
+            r"|(?:\ba|\b\w{0,40}[aA]pp|\bCurrentApp\(\))\.NewWindow\("
+            r"|(?:\bw|\bwin|[wW]indow|Win|[pP]op[uU]p|[dD]ialog)\.SetContent\("
+            r"|(?:[lL]abel|[bB]utton|[bB]tn|[lL]bl|[eE]ntry|[sS]tatus[bB]ar)\.(?:SetText|SetMarkup|SetLabel)\("
+            r"|\bmaterial\.(?:Button|IconButton|ButtonLayout|Clickable|Label|H[1-6]|Body[12]|Caption|Subtitle[12]|Overline|Editor"
+            r"|CheckBox|RadioButton|Slider|Switch|List|Loader|ProgressBar|ProgressCircle)\("
+            r"|\blayout\.(?:Rigid|Flexed|Stacked|Expanded|UniformInset)\(|\blayout\.(?:Flex|Stack|Inset)\{"
+            r"|\bgiu\.[A-Z]\w{0,60}\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # BUG FIX (ReDoS): confirmed genuine O(n^2) scaling (0.32s/

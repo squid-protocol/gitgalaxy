@@ -458,6 +458,16 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:pack|grid|place)[ \t]*(?:\([ \t]*)?(?:\{[ \t]*)?['\":]?(?:side|fill|expand|anchor|padx|pady|row|column|sticky|relx"
             r"|rely)\b['\"]?[ \t]*(?::|=>)"
             r"|\bGtk::(?!TreeIter|TreePath)[A-Z]\w{1,40}\.new\b|\.(?:pack_start|pack_end|show_all|set_child)\b"
+            # #12206: FOX widgets, a GTK grid's `attach` with cell numbers, widget properties, the GTK main loop, Turbo streams.
+            r"|\bFX(?:App|MainWindow|DialogBox|Button|Label|TextField|Text|CheckButton|RadioButton|ComboBox|ListBox|List|Table"
+            r"|TreeList|Slider|Spinner|ProgressBar|Canvas|HorizontalFrame|VerticalFrame|Packer|Matrix|GroupBox|TabBook|TabItem"
+            r"|MenuBar|MenuPane|MenuTitle|MenuCommand|ToolBar|StatusBar|Splitter|ScrollWindow|ImageFrame|Switcher|ToolTip)\.new\b"
+            r"|\bFXMessageBox\.(?:information|question|warning|error)\b"
+            r"|(?:[gG]rid|[tT]able)\.attach(?:[ \t]*\([ \t]*|[ \t]+)\w{1,60}[ \t]*,[ \t]*\d{1,4}[ \t]*,"
+            r"|(?:[lL]abel|[bB]utton|_btn|[eE]ntry|[wW]indow|[dD]ialog)\.(?:set_markup|set_text|set_label|set_title)(?=[ \t(])"
+            r"|\bGtk\.(?:main|main_quit|init)\b|\bturbo_stream\.(?:append|prepend|replace|update|remove|before|after)\b"
+            r"|\b(?:f|form)\.(?:text_field|text_area|password_field|email_field|number_field|hidden_field|file_field|date_field"
+            r"|check_box|radio_button|select|collection_select|label|submit)(?:[ \t]*\([ \t]*|[ \t]+)[:'\"]"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # BUG FIX: all 4 alternatives shared one leading \b, but the

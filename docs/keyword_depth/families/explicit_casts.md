@@ -2,7 +2,7 @@
 
 # Keyword depth: `explicit_casts`
 
-Child issue #12202 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
+Child issue #12203 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
 
 > A site that converts a value's type explicitly -- a cast expression, a conversion call or a cast keyword -- in cast form
 

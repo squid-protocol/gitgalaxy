@@ -96,6 +96,13 @@
         }
       ],
       "why": "CANCEL answers NOTAUTH"
+    },
+    {
+      "name": "eoc-post-wait-cancel",
+      "commarea": null,
+      "terminal": "GT61 W",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
     }
   ]
 }

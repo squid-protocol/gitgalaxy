@@ -1,6 +1,6 @@
 {
  "format": "det-sweep-coverage/2",
- "scenarios": 14,
+ "scenarios": 19,
  "paragraphs": {
   "covered": 6,
   "live": 6
@@ -10,21 +10,21 @@
   "total": 7
  },
  "inputs": {
-  "case": "962cd9bb3e26cd13af75e4c90a2d6e76285ce0ee25626671ad3408a034fa4c9b",
+  "case": "0b9a183a34de0c2f7cf0d01ff030f54247f04e5d7b56e5d3681ca3c387bded63",
   "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
-  "harness": "bbe0b5c69920ce5f946f96767c46abd8f31b7d548515293b0a29e880a06fa4f0",
-  "oracle": "caf3573d1fa57b3f2fb9d4be16159edef9c51bae2c0d12ba83d008ac2391cf48",
+  "harness": "6d89736d11397fce459f09c09a0d4b556eeddb4be9133f07526f205dacda476b",
+  "oracle": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
   "components": {
    "harness": {
-    "harness:cics": "a087f5d0b585502485eec7ddf951b2c18be810732088641086f699ff3087848b",
-    "harness:core": "a582e234fabe957083224c90141de23abfbfe1d3826c6395a286d2c9407bae67"
+    "harness:cics": "b711c9f5d94952b2b39e68a65373dc5db8dc3ea1c1edec43ddb454c729e744a5",
+    "harness:core": "abaa61b0901411838774cafe37c52fcc76daa7e6fdd88b35d569d3d2f327efbc"
    },
    "oracle": {
-    "oracle:cics-stub": "819f199408db1a7444eb3b08a674bc7d9a7fd69a832627a05086f71f6946fab3",
+    "oracle:cics-stub": "f19470c69ff93c734e51e5f1774117eed935a9c3da183e64ebfcf126c47ec708",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
-    "oracle:le": "670c92cc59b722e108b688267be1fd89ecda9b7be62bb485da2ad4839b4f7011"
+    "oracle:le": "f943de893ff1325ecfd8245d2835c7735edbe6b4f7f7d4598e9dadcbbeb95a5f"
    }
   }
  },
- "measured_at": "7bfe71b1b12f354ee7b833305bce9666692d3a93"
+ "measured_at": "80fc377454045e8b4e571c3b6cfbecdba5aa0df3"
 }

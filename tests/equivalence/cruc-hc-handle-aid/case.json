@@ -112,6 +112,46 @@
       "aid": "DFHPF7",
       "transid": "HA07",
       "why": "HA07 PF7 under ANYKEY"
+    },
+    {
+      "name": "eoc-ha01",
+      "commarea": null,
+      "terminal": "HA01 A",
+      "transid": "HA01",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
+    },
+    {
+      "name": "eoc-ha02",
+      "commarea": null,
+      "terminal": "HA02 A",
+      "transid": "HA02",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
+    },
+    {
+      "name": "eoc-ha04",
+      "commarea": null,
+      "terminal": "HA04 A",
+      "transid": "HA04",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
+    },
+    {
+      "name": "eoc-ha05",
+      "commarea": null,
+      "terminal": "HA05 A",
+      "transid": "HA05",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
+    },
+    {
+      "name": "eoc-ha07",
+      "commarea": null,
+      "terminal": "HA07 A",
+      "transid": "HA07",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
     }
   ]
 }

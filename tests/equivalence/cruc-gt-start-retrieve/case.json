@@ -52,6 +52,13 @@
       "commarea": null,
       "terminal": "GT01 Z",
       "why": "mode Z matches no WHEN (and there is no WHEN OTHER): no START is issued and no GT02 task runs, but the screen still says STARTS ISSUED"
+    },
+    {
+      "name": "eoc-interval-data",
+      "commarea": null,
+      "terminal": "GT01 A",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 terminal: the RECEIVE returns EOC (X15), ignored by default, so the program goes on past the guard"
     }
   ]
 }

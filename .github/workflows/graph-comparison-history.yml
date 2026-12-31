@@ -34,6 +34,7 @@ on:
       - "tests/import_graph_corpus.json"
       - "tests/call_graph_resolution*_baseline.json"
       - "tests/tools/graph_coverage_chart.py"
+      - "tests/tools/chart_scale.py"
       - "tests/tools/family_validity_chart.py"
       - "tests/family_validity_baseline.json"
       - "gitgalaxy/standards/signal_contracts.py"

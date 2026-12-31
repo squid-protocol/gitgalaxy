@@ -272,15 +272,23 @@ def _explorer(langs: dict[str, Any], groups: list[dict[str, Any]]) -> str:
     return EXPLORER.format(languages=languages, families=families, key=key)
 
 
-# The marks of the matrix, in the order the page lists them (explorer.js draws the same ones).
+# The marks of the matrix, in the order the page lists them: no score first, then worst to best, as on every chart
+# (tests/tools/chart_scale.py has the bands and colors; explorer.js and explorer.css repeat them, and a test compares them).
+SCORE_EDGES = (50, 80, 98)
 STATUSES = {
-    "s3": "Built, measured 80% or higher",
-    "s2": "Built, measured below 80%",
-    "s1": "Built, not tested",
-    "gap": "Not built yet",
-    "ask": "Not yet assessed",
     "na": "N/A: the language does not have it",
+    "ask": "Not yet assessed",
+    "gap": "Not built yet",
+    "s1": "Built, not tested",
+    "s2": "Built, measured below 50%",
+    "s3": "Built, measured 50% to 79%",
+    "s4": "Built, measured 80% to 97%",
+    "s5": "Built, measured 98% or higher",
 }
+
+
+def _band(score: float) -> str:
+    return f"s{2 + sum(score >= edge for edge in SCORE_EDGES)}"
 
 
 def _tally(langs: dict[str, Any], groups: list[dict[str, Any]]) -> list[tuple[str, str, int]]:
@@ -291,7 +299,7 @@ def _tally(langs: dict[str, Any], groups: list[dict[str, Any]]) -> list[tuple[st
         for key in families if v["families"] else ():
             if key in v["families"]:
                 score = v["families"][key][0]
-                count["s1" if score is None else "s2" if score < 80 else "s3"] += 1
+                count["s1" if score is None else _band(score)] += 1
             else:
                 count["gap" if key in v["missing"] else "ask" if key in v["unchecked"] else "na"] += 1
     return [(mark, text, count[mark]) for mark, text in STATUSES.items()]
@@ -318,7 +326,7 @@ RESULTS = {"functions": "Functions", "calls": "Calls", "imports": "Imports"}
 
 def _measured_rules(langs: dict[str, Any], groups: list[dict[str, Any]]) -> str:
     built = {mark: n for mark, _, n in _tally(langs, groups)}
-    scored = built["s3"] + built["s2"]
+    scored = sum(built[mark] for mark in ("s2", "s3", "s4", "s5"))
     return f"{scored:,} of {scored + built['s1']:,}"
 
 
@@ -364,7 +372,7 @@ def _links_table(langs: dict[str, Any]) -> str:
     ]
     rows = "".join(
         f"<tr><td>{blog.esc(name)}</td><td>{blog.esc(r['tool'])}</td><td>{r['links']:,}</td>"
-        f'<td><span class="bar"><i style="width:{r["found"]}%"></i></span>{r["found"]}%</td><td>{r["right"]}%</td></tr>\n'
+        f'<td><span class="bar"><i class="{_band(r["found"])}" style="width:{r["found"]}%"></i></span>{r["found"]}%</td><td>{r["right"]}%</td></tr>\n'
         for name, r in sorted(checked, key=lambda item: -item[1]["found"])
     )
     head = "".join(f"<th>{t}</th>" for t in ("Language", "Compared with", "Links", "Found", "Right"))

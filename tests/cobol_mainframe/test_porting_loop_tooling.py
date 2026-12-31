@@ -196,6 +196,7 @@ def test_a_call_cases_file_is_well_formed():
     case = json.loads((eq.CASES / "carddemo-dateutil" / "case.json").read_text(encoding="utf-8"))
     assert case["kind"] == "call" and all(len(c["args"]) == len(case["using"]) for c in case["calls"])
     modelled = ("YYYY-MM-DD", "YYYY/MM/DD", "YYYYDDD   ", "DDDYYYY   ", "YYYY-DDD  ")  # le/ceedays.c, register L1
+    modelled += ("YYYYMMDD",)  # CSUTLDPY.cpy's 8-byte mask (#11193)
     modelled += ("YYYYMMMDD", "YYYMMDD", "<JJJJ>YY", "<CCCC>YY")  # MMM, the 2518 form, the two le_faults pictures
     assert all(c["args"][1] in modelled for c in case["calls"])  # only the modelled pictures
 

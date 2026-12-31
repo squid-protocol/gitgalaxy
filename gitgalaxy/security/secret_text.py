@@ -27,9 +27,9 @@ _KEY_BLOCK = re.compile(r"-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----.*?(?:-----END 
 _QUOTED_VALUE = re.compile(r"([\"'])[^\"']+\1\Z")
 # What stands between `//` and `@` in an address. Up to the last `@`: a password may hold one that was not escaped.
 _USERINFO = re.compile(r"(?P<scheme>\b[a-z][a-z0-9+.-]{0,20})://(?P<info>[^\s/\"'<>]{1,300})@", re.I)
-# A placeholder is not a password: `${TOKEN}`, `$TOKEN`, `{{ token }}`, `{token}`, `<token>`, `%TOKEN%`, `****`. Only the whole
+# A placeholder is not a password: `${TOKEN}`, `$TOKEN`, `{{ token }}`, `{token}`, `%TOKEN%`, `****`. Only the whole
 # shape counts, since a password may start with any of these signs (`%40...` is an escaped `@`).
-_PLACEHOLDER = re.compile(r"\$\{[^}]*\}|\$[A-Za-z_]\w*|\{\{.*\}\}|\{[A-Za-z_]\w*\}|<.*|%[A-Za-z_]\w*%|[*xX.]+")
+_PLACEHOLDER = re.compile(r"\$\{[^{}]*\}|\$[A-Za-z_]\w*|\{\{[^{}]*\}\}|\{[A-Za-z_]\w*\}|%[A-Za-z_]\w*%|[*xX.]+")
 
 
 @functools.lru_cache(maxsize=1)

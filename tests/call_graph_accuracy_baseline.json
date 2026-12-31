@@ -306,14 +306,14 @@
   "perl": {
     "families": {
       "fn:bare-name-call": 3,
-      "fp:not-a-call-in-ts": 208,
+      "fp:not-a-call-in-ts": 231,
       "fp:outside-ts-function": 22
     },
     "fn": 3,
-    "fp": 230,
+    "fp": 253,
     "matched_functions": 943,
     "parse_failures": 0,
-    "precision_pct": 95.2,
+    "precision_pct": 94.7,
     "recall_pct": 99.9,
     "tp": 4523
   },

@@ -41,7 +41,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12187, headed se
 | c | 1 | V4 | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 1 |
 | clist | 2 | V4~ | 0/5 | 0/4 | 11 | 9 | 12 | 8 | 12 |
 | cobol | 2 | V4~ | 4/8 | 0/4 | 27 | 25 | 36 | 16 | 19 |
-| cpp | 1 | V4 | 10/10 | 1/4 | 14 | 14 | 19 | 9 | 2 |
+| cpp | 1 | V4 | 10/10 | 1/4 | 14 | 14 | 19 | 9 | 0 |
 | crystal | 3 | V4~ | 7/7 | 1/4 | 14 | 11 | 17 | 8 | 3 |
 | csharp | 1 | V4 | 9/9 | 0/4 | 12 | 13 | 17 | 8 | 0 |
 | dart | 3 | V4~ | 9/9 | 0/4 | 13 | 13 | 18 | 8 | 0 |
@@ -59,7 +59,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12187, headed se
 | hlasm | 2 | V4~ | 7/8 | 0/3 | 11 | 11 | 15 | 7 | 2 |
 | hlo | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | java | 1 | V4 | 9/10 | 0/4 | 11 | 14 | 17 | 8 | 1 |
-| javascript | 1 | V4 | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 1 |
+| javascript | 1 | V4 | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 0 |
 | jcl | 2 | V4~ | 3/3 | 0/4 | 18 | 18 | 20 | 16 | 5 |
 | julia | 3 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
 | kotlin | 1 | V4 | 8/10 | 0/4 | 13 | 14 | 19 | 8 | 3 |
@@ -80,7 +80,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12187, headed se
 | python | 1 | V4 | 9/9 | 0/4 | 12 | 13 | 17 | 8 | 0 |
 | r | 3 | V4~ | 4/6 | 0/4 | 12 | 10 | 14 | 8 | 4 |
 | rexx | 2 | V4~ | 4/8 | 0/4 | 13 | 12 | 17 | 8 | 9 |
-| ruby | 1 | V4 | 9/10 | 0/4 | 12 | 14 | 18 | 8 | 2 |
+| ruby | 1 | V4 | 9/10 | 0/4 | 12 | 14 | 18 | 8 | 1 |
 | rust | 1 | V4 | 10/10 | 0/4 | 12 | 14 | 18 | 8 | 0 |
 | scala | 3 | V4~ | 8/9 | 0/4 | 13 | 13 | 18 | 8 | 2 |
 | scheme | 3 | V4~ | 6/6 | 0/3 | 11 | 9 | 13 | 7 | 0 |
@@ -154,7 +154,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-calls_out-first-06` | first | templatecall | explicit template function call | counted |
 | `cpp-calls_out-first-07` | first | constructor | value constructor call | counted |
 | `cpp-calls_out-first-08` | first | constructor | new constructor expression | counted |
-| `cpp-calls_out-first-09` | first | conversion | static_cast type conversion | false hit (ruled: owner ruling 2026-12-28 (#12170): C++ named casts (static_cast) are keywords, not calls, and the target type is no callee) |
+| `cpp-calls_out-first-09` | first | conversion | static_cast type conversion | left alone (ruled: owner ruling 2026-12-28 (#12170): C++ named casts (static_cast) are keywords, not calls, and the target type is no callee) |
 | `cpp-calls_out-first-10` | first | macro | assert macro invocation | counted |
 | `cpp-calls_out-first-11` | first | declaration | function prototype declaration | left alone |
 | `cpp-calls_out-first-12` | first | type | function pointer type alias | left alone |

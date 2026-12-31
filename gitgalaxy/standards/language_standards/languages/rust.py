@@ -477,6 +477,13 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(if\s+let|while\s+let)\b|\blet\b(?=[^;=]{1,120}=(?!=)[^;{}]{1,200}?\belse[ \t\n]{0,40}\{)|\b(?:catch_unwind|set_hook)\b|\b(?:unwrap_or|unwrap_or_else|unwrap_or_default|ok_or|ok_or_else|map_or|map_or_else)\b|None\s*=>"
             r"|\b(?:debug_)?assert(?:_eq|_ne)?!"
+            # #12186: the handled `Err(..) =>` arm (the `None =>` twin), `inspect_err`, overflow-checked and clamped
+            # arithmetic, fallible conversions and the non-finite checks. A declaration (`fn try_from`) has no `.` / `::`.
+            r"|\bErr[ \t]{0,4}\([^\n=;]{0,80}\)[ \t)]{0,8}(?:if\b[^\n{}]{0,120}?)?=>"
+            r"|\.[ \t]*inspect_err[ \t]*\("
+            r"|(?:\.|::)(?:checked|saturating)_[a-z0-9_]{1,30}[ \t]*\("
+            r"|(?:\.|::)(?:try_from|try_into)(?=[ \t]*(?:\(|::<|[),]))"
+            r"|(?:\.|\bf(?:32|64)::)is_(?:finite|nan|infinite)(?=[ \t]*[(),])"
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Actively bypasses type safety (unwraps and forced expectations).
@@ -811,9 +818,14 @@ DEFINITION: dict[str, Any] = {
         # #12170: Rust is not garbage-collected, so `Box::new` and friends count. Capacity requests of any collection
         # (`with_capacity`, `reserve`, `resize`), `vec![x; n]`, and the allocator calls. `dealloc` is a free (`cleanup`'s).
         "memory_alloc": re.compile(
-            r"\b(?:Box::new|Rc::new|Arc::new|\w+::with_capacity|GlobalAlloc|(?:std::|core::)?alloc::(?:alloc|alloc_zeroed|realloc))\b"
+            # #12208: the owning wrappers' whole constructor set (`pin`, `new_uninit`, `try_new`, `new_in`), turbofish
+            # spellings, the `_in` / `_and_hasher` capacity forms, and libc's requests over FFI.
+            r"\b(?:Box|Rc|Arc)::(?:<[^()\n]{1,60}>::)?(?:(?:try_)?new(?:_uninit|_zeroed)?(?:_slice)?(?:_in)?|new_cyclic|pin(?:_in)?)\b"
+            r"|\b\w{1,60}::(?:<[^()\n]{1,60}>::)?(?:try_)?with_capacity(?:_and_hasher)?(?:_in)?\b"
+            r"|\blibc::(?:malloc|calloc|realloc|reallocarray|aligned_alloc|posix_memalign|memalign|mmap|strdup|strndup)[ \t]*\("
+            r"|\b(?:GlobalAlloc|(?:std::|core::)?alloc::(?:alloc|alloc_zeroed|realloc))\b"
             r"|\bvec![ \t]*\[[^\];\n]{1,60};[ \t]*[^\]\n]{1,60}\]"
-            r"|\.[ \t]*(?:reserve|reserve_exact|try_reserve|resize|resize_with)[ \t]*\([ \t]*[^)\s]"
+            r"|\.[ \t]*(?:reserve|reserve_exact|try_reserve|try_reserve_exact|resize|resize_with)[ \t]*\([ \t]*[^)\s]"
         ),
         # 37. inline_asm (The Bare Metal)
         # BUG FIX: all four alternatives end in `!` (Rust macro-invocation
@@ -1003,9 +1015,19 @@ DEFINITION: dict[str, Any] = {
             r"|captures(?:_at)?|captures_len|replace(?:n|_all)?|splitn?|matches|shortest_match)[ \t]*\("
             r"|\.captures[ \t]*\([ \t]*&?[a-z]"
         ),
+        # #12205: the call, not the type name or `use` line. Constructors and clock reads on the std / chrono / time types,
+        # then the methods that only a time or duration value has: elapsed, differences, unit conversion, format and zone.
         "time_date_logic": re.compile(
-            r"\b(std::time::Duration|std::time::Instant|std::time::SystemTime|chrono::Utc::now|chrono::Local::now"
-            r"|(?:Duration|Instant|SystemTime)::[a-z_]+)\b"
+            r"\b(?:Duration|Instant|SystemTime|TimeDelta|NaiveDate|NaiveDateTime|NaiveTime|DateTime|Utc|Local|FixedOffset"
+            r"|OffsetDateTime|PrimitiveDateTime|UtcOffset|Date|Time)(?:::<[^;()\n]{0,60}>)?::[a-z_][a-z0-9_]{0,60}\b"
+            r"|\.(?:elapsed|as_secs(?:_f32|_f64)?|as_millis(?:_f32|_f64)?|as_micros|as_nanos|subsec_(?:millis|micros|nanos)"
+            r"|num_(?:weeks|days|hours|minutes|seconds|milliseconds|microseconds|nanoseconds)"
+            r"|whole_(?:weeks|days|hours|minutes|seconds|milliseconds|microseconds|nanoseconds)|naive_utc|naive_local)[ \t]*\(\)"
+            r"|\.(?:(?:checked_|saturating_|signed_)?duration_since|checked_(?:add|sub)_(?:signed|days|months|offset)"
+            r"|to_rfc3339(?:_opts)?|to_rfc2822|with_timezone|with_ymd_and_hms|from_utc_datetime|from_local_datetime"
+            r"|timestamp_opt|timestamp_millis_opt|and_hms(?:_milli|_micro|_nano)?(?:_opt)?)[ \t]*\("
+            r"|\.parse::<[ \t]*(?:chrono::)?(?:DateTime|NaiveDate|NaiveDateTime|NaiveTime)\b"
+            r"|\.format[ \t]*\([ \t]*\"[^\"\n]{0,60}%[-_0]?[YmdHMSjbBaAFTRzZ]"
         ),
         # #12170: the Unix, UDP and TCP sockets, a datagram send, tonic's endpoint, a `libc::` call and a loaded library. `mpsc::channel` links threads
         # of one process and crosses nothing (the #2898 reading in docs/domain_sensor_contracts.md); events counts it.

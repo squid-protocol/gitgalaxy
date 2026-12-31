@@ -26,13 +26,13 @@
         "re-created": 0
       },
       "csharp": {
-        "absent": 577,
+        "absent": 576,
         "absent_io_exposed": 15,
-        "carried": 29,
+        "carried": 18,
         "dropped": 1,
         "dropped_at_depth_1": 1,
-        "entry_points_total": 607,
-        "partial": 0,
+        "entry_points_total": 605,
+        "partial": 10,
         "re-created": 0
       },
       "go": {
@@ -133,14 +133,14 @@
       "Functions in 'unsupported_languages' were not analysed. They are not entry points here, and nothing is known about their deadlines."
     ],
     "Counts": {
-      "absent": 13186,
+      "absent": 13185,
       "absent_io_exposed": 2913,
-      "carried": 581,
-      "carried_to_external_boundary": 46,
+      "carried": 570,
+      "carried_to_external_boundary": 39,
       "dropped": 2,
       "dropped_at_depth_1": 1,
-      "entry_points_total": 13781,
-      "partial": 11,
+      "entry_points_total": 13779,
+      "partial": 21,
       "re-created": 1,
       "work_budget_exhausted": false
     },
@@ -351,6 +351,26 @@
       {
         "boundary_status": "partial",
         "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "AbstractSymbolSearcher",
+          "name": "PredicateSymbolSearcher",
+          "path": "csharp/roslyn/CSharpCompilation.cs",
+          "start_line": 5238
+        },
+        "frontier_depth": 2,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetSymbolsWithName",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 4809,
+        "status": "partial"
+      },
+      {
+        "boundary_status": "partial",
+        "deadline_params": [
           "timeout"
         ],
         "dies_at": {
@@ -386,6 +406,26 @@
         "name": "call",
         "path": "typescript/vscode/ipc.ts",
         "start_line": 556,
+        "status": "partial"
+      },
+      {
+        "boundary_status": "partial",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "AbstractSymbolSearcher",
+          "name": "NameSymbolSearcher",
+          "path": "csharp/roslyn/CSharpCompilation.cs",
+          "start_line": 5261
+        },
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetSymbolsWithName",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 4851,
         "status": "partial"
       },
       {
@@ -429,186 +469,16 @@
         "status": "partial"
       },
       {
-        "boundary_status": "unknown_beyond_external",
+        "boundary_status": "partial",
         "deadline_params": [
           "cancellationToken"
         ],
-        "dies_at": null,
-        "external_boundary_calls": [
-          "AddRange",
-          "CheckCompliance",
-          "Complete",
-          "EnsureAnonymousTypeTemplates",
-          "FilterAndAppendDiagnostics",
-          "For",
-          "ForceComplete",
-          "GetRoot",
-          "GetUnusedFieldWarnings",
-          "WriteDocumentationCommentXml"
-        ],
-        "frontier_depth": 10,
-        "io_exposed": false,
-        "language": "csharp",
-        "match_rule": "csharp_cancellation_token",
-        "name": "GetParseDiagnostics",
-        "path": "csharp/roslyn/CSharpCompilation.cs",
-        "start_line": 2988,
-        "status": "carried"
-      },
-      {
-        "boundary_status": "unknown_beyond_external",
-        "deadline_params": [
-          "cancellationToken"
-        ],
-        "dies_at": null,
-        "external_boundary_calls": [
-          "AddRange",
-          "CheckCompliance",
-          "Complete",
-          "EnsureAnonymousTypeTemplates",
-          "FilterAndAppendDiagnostics",
-          "For",
-          "ForceComplete",
-          "GetRoot",
-          "GetUnusedFieldWarnings",
-          "WriteDocumentationCommentXml"
-        ],
-        "frontier_depth": 10,
-        "io_exposed": false,
-        "language": "csharp",
-        "match_rule": "csharp_cancellation_token",
-        "name": "GetDeclarationDiagnostics",
-        "path": "csharp/roslyn/CSharpCompilation.cs",
-        "start_line": 2997,
-        "status": "carried"
-      },
-      {
-        "boundary_status": "unknown_beyond_external",
-        "deadline_params": [
-          "cancellationToken"
-        ],
-        "dies_at": null,
-        "external_boundary_calls": [
-          "AddRange",
-          "CheckCompliance",
-          "Complete",
-          "EnsureAnonymousTypeTemplates",
-          "FilterAndAppendDiagnostics",
-          "For",
-          "ForceComplete",
-          "GetRoot",
-          "GetUnusedFieldWarnings",
-          "WriteDocumentationCommentXml"
-        ],
-        "frontier_depth": 10,
-        "io_exposed": false,
-        "language": "csharp",
-        "match_rule": "csharp_cancellation_token",
-        "name": "GetMethodBodyDiagnostics",
-        "path": "csharp/roslyn/CSharpCompilation.cs",
-        "start_line": 3005,
-        "status": "carried"
-      },
-      {
-        "boundary_status": "unknown_beyond_external",
-        "deadline_params": [
-          "cancellationToken"
-        ],
-        "dies_at": null,
-        "external_boundary_calls": [
-          "AddRange",
-          "CheckCompliance",
-          "Complete",
-          "EnsureAnonymousTypeTemplates",
-          "FilterAndAppendDiagnostics",
-          "For",
-          "ForceComplete",
-          "GetRoot",
-          "GetUnusedFieldWarnings",
-          "WriteDocumentationCommentXml"
-        ],
-        "frontier_depth": 10,
-        "io_exposed": false,
-        "language": "csharp",
-        "match_rule": "csharp_cancellation_token",
-        "name": "GetDiagnostics",
-        "path": "csharp/roslyn/CSharpCompilation.cs",
-        "start_line": 3014,
-        "status": "carried"
-      },
-      {
-        "boundary_status": "unknown_beyond_external",
-        "deadline_params": [
-          "cancellationToken"
-        ],
-        "dies_at": null,
-        "external_boundary_calls": [
-          "AddRange",
-          "CheckCompliance",
-          "Complete",
-          "EnsureAnonymousTypeTemplates",
-          "FilterAndAppendDiagnostics",
-          "For",
-          "ForceComplete",
-          "GetRoot",
-          "GetUnusedFieldWarnings",
-          "WriteDocumentationCommentXml"
-        ],
-        "frontier_depth": 9,
-        "io_exposed": false,
-        "language": "csharp",
-        "match_rule": "csharp_cancellation_token",
-        "name": "GetDiagnostics",
-        "path": "csharp/roslyn/CSharpCompilation.cs",
-        "start_line": 3026,
-        "status": "carried"
-      },
-      {
-        "boundary_status": "unknown_beyond_external",
-        "deadline_params": [
-          "cancellationToken"
-        ],
-        "dies_at": null,
-        "external_boundary_calls": [
-          "AddRange",
-          "CheckCompliance",
-          "Complete",
-          "EnsureAnonymousTypeTemplates",
-          "FilterAndAppendAndFreeDiagnostics",
-          "ForceComplete",
-          "GetDiagnostics",
-          "GetRoot",
-          "GetUnusedFieldWarnings",
-          "WriteDocumentationCommentXml"
-        ],
-        "frontier_depth": 8,
-        "io_exposed": false,
-        "language": "csharp",
-        "match_rule": "csharp_cancellation_token",
-        "name": "GetDiagnosticsForSyntaxTree",
-        "path": "csharp/roslyn/CSharpCompilation.cs",
-        "start_line": 3478,
-        "status": "carried"
-      },
-      {
-        "boundary_status": "unknown_beyond_external",
-        "deadline_params": [
-          "cancellationToken"
-        ],
-        "dies_at": null,
-        "external_boundary_calls": [
-          "AddRange",
-          "CheckCompliance",
-          "Complete",
-          "EnsureAnonymousTypeTemplates",
-          "FilterAndAppendDiagnostics",
-          "For",
-          "ForceComplete",
-          "GetRoot",
-          "GetUnusedFieldWarnings",
-          "ProcessSynthesizedMembers",
-          "WriteDocumentationCommentXml"
-        ],
+        "dies_at": {
+          "callee": "AbstractSymbolSearcher",
+          "name": "NameSymbolSearcher",
+          "path": "csharp/roslyn/CSharpCompilation.cs",
+          "start_line": 5261
+        },
         "frontier_depth": 6,
         "io_exposed": false,
         "language": "csharp",
@@ -616,22 +486,147 @@
         "name": "CompileMethods",
         "path": "csharp/roslyn/CSharpCompilation.cs",
         "start_line": 3640,
-        "status": "carried"
+        "status": "partial"
       },
       {
-        "boundary_status": "unknown_ambiguous",
+        "boundary_status": "partial",
         "deadline_params": [
           "cancellationToken"
         ],
-        "dies_at": null,
-        "frontier_depth": 5,
+        "dies_at": {
+          "callee": "AbstractSymbolSearcher",
+          "name": "NameSymbolSearcher",
+          "path": "csharp/roslyn/CSharpCompilation.cs",
+          "start_line": 5261
+        },
+        "frontier_depth": 6,
         "io_exposed": false,
         "language": "csharp",
         "match_rule": "csharp_cancellation_token",
         "name": "CommonGetEntryPoint",
         "path": "csharp/roslyn/CSharpCompilation.cs",
         "start_line": 4747,
-        "status": "carried"
+        "status": "partial"
+      },
+      {
+        "boundary_status": "partial",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "AbstractSymbolSearcher",
+          "name": "NameSymbolSearcher",
+          "path": "csharp/roslyn/CSharpCompilation.cs",
+          "start_line": 5261
+        },
+        "frontier_depth": 9,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetDiagnosticsForSyntaxTree",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 3478,
+        "status": "partial"
+      },
+      {
+        "boundary_status": "partial",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "AbstractSymbolSearcher",
+          "name": "NameSymbolSearcher",
+          "path": "csharp/roslyn/CSharpCompilation.cs",
+          "start_line": 5261
+        },
+        "frontier_depth": 10,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetDiagnostics",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 3026,
+        "status": "partial"
+      },
+      {
+        "boundary_status": "partial",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "AbstractSymbolSearcher",
+          "name": "NameSymbolSearcher",
+          "path": "csharp/roslyn/CSharpCompilation.cs",
+          "start_line": 5261
+        },
+        "frontier_depth": 11,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetParseDiagnostics",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 2988,
+        "status": "partial"
+      },
+      {
+        "boundary_status": "partial",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "AbstractSymbolSearcher",
+          "name": "NameSymbolSearcher",
+          "path": "csharp/roslyn/CSharpCompilation.cs",
+          "start_line": 5261
+        },
+        "frontier_depth": 11,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetDeclarationDiagnostics",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 2997,
+        "status": "partial"
+      },
+      {
+        "boundary_status": "partial",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "AbstractSymbolSearcher",
+          "name": "NameSymbolSearcher",
+          "path": "csharp/roslyn/CSharpCompilation.cs",
+          "start_line": 5261
+        },
+        "frontier_depth": 11,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetMethodBodyDiagnostics",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 3005,
+        "status": "partial"
+      },
+      {
+        "boundary_status": "partial",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "AbstractSymbolSearcher",
+          "name": "NameSymbolSearcher",
+          "path": "csharp/roslyn/CSharpCompilation.cs",
+          "start_line": 5261
+        },
+        "frontier_depth": 11,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetDiagnostics",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 3014,
+        "status": "partial"
       },
       {
         "boundary_status": "unknown_beyond_external",
@@ -1028,48 +1023,18 @@
         "path": "typescript/assemblyscript/builtins.ts",
         "start_line": 8275,
         "status": "carried"
-      },
-      {
-        "boundary_status": "unknown_ambiguous",
-        "deadline_params": [
-          "ctx"
-        ],
-        "dies_at": null,
-        "frontier_depth": 3,
-        "io_exposed": false,
-        "language": "typescript",
-        "match_rule": "ts_deadline_param",
-        "name": "builtin_i64_atomic_rmw8_or_u",
-        "path": "typescript/assemblyscript/builtins.ts",
-        "start_line": 8285,
-        "status": "carried"
-      },
-      {
-        "boundary_status": "unknown_ambiguous",
-        "deadline_params": [
-          "ctx"
-        ],
-        "dies_at": null,
-        "frontier_depth": 3,
-        "io_exposed": false,
-        "language": "typescript",
-        "match_rule": "ts_deadline_param",
-        "name": "builtin_i64_atomic_rmw16_or_u",
-        "path": "typescript/assemblyscript/builtins.ts",
-        "start_line": 8295,
-        "status": "carried"
       }
     ],
     "Frontier Depth Histogram": {
-      "0": 57,
-      "1": 87,
-      "10": 4,
+      "0": 56,
+      "1": 86,
+      "10": 1,
+      "11": 4,
       "2": 397,
-      "3": 44,
+      "3": 45,
       "4": 1,
-      "5": 2,
-      "6": 1,
-      "8": 1,
+      "5": 1,
+      "6": 2,
       "9": 1
     },
     "Matching Rules": {

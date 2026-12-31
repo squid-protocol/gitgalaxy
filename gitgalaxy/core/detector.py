@@ -63,6 +63,9 @@ from gitgalaxy.core.java_arg_types import site_arg_types as java_site_arg_types
 from gitgalaxy.core.java_module_text import JAVA_MODULE_LANGS
 from gitgalaxy.core.java_module_text import module_text as java_module_text
 from gitgalaxy.core.network_risk_sensor import CASE_INSENSITIVE_IMPORT_LANGS
+from gitgalaxy.core.perl_calls import indirect_class as perl_indirect_class
+from gitgalaxy.core.perl_calls import known_subs as perl_known_subs
+from gitgalaxy.core.perl_calls import unwritten_calls as perl_unwritten_calls
 from gitgalaxy.core.perl_module_text import PERL_MODULE_LANGS
 from gitgalaxy.core.perl_module_text import module_text as perl_module_text
 from gitgalaxy.core.php_module_text import PHP_MODULE_LANGS
@@ -81,6 +84,7 @@ from gitgalaxy.core.python_outside_receivers import (
     multi_target_names,
     tuple_bindings,
 )
+from gitgalaxy.core.reachability_facts import stamp_reachability
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     DartIndex,
@@ -334,6 +338,8 @@ class FunctionNode(TypedDict, total=False):
     # `doc`-rule match -- NOT the `docstring` field (D3).
     is_public: bool
     is_documented: bool
+    # #12569: how the unit is reached when no call names it (core/reachability_facts.py), unset when nothing says so.
+    reached_by: str
     # Any explanatory comment block directly above the unit (Doxygen or plain);
     # not a score input -- see _has_header_comment.
     has_header_comment: bool
@@ -1699,6 +1705,8 @@ def _call_qualifier(
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
             root = "::" if segments else ""
             break
+        if root_scope and sep == "." and k > 1 and text[k - 1] == "&" and text[k - 2] not in " \t\r\n(,":
+            k -= 1  # #11127: ruby's and crystal's `a&.f` is `a`'s, as `a.f`
         if sep == "." and text.startswith("...", k - 2):
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
             # member access: there is no receiver before it, so the walk ends here.
@@ -3569,6 +3577,11 @@ _GO_RECEIVER_TYPE = re.compile(
 # `self.repo.save()` in `save`, `Base::Put(k)` in `Put`) names another unit and stays a call. The
 # resolver prunes one that still lands on the unit itself.
 _OWN_RECEIVER_QUALIFIERS = frozenset({"", "this", "self", "Self", "cls", "static", "Me", "me"})
+# #12187: (language, unit name) -> the receivers through which the unit's own name reaches ANOTHER constructor
+_CHAINING_QUALIFIERS: dict[tuple[str, str], frozenset[str]] = {
+    ("swift", "init"): frozenset({"self"}),
+    ("kotlin", "constructor"): frozenset({"this"}),
+}
 _UNIT_NAME_SEPARATORS = re.compile(r"::|\.|->")
 
 
@@ -4993,6 +5006,36 @@ _BLANK_LINE_RUNS_RE = re.compile(r"\n(?:[ \t]*+\n){2,}")
 # `HANDSHAKE_LOOKAHEAD_LIMIT`: a scope with no close in reach is cut here.
 _BODY_CUT_SPAN = 50000
 
+# A `define_method(name) do` block with a computed name, which no slicer takes as a unit: its calls are not the class's.
+_RUBY_DEFINE_BODY = re.compile(r"\A(?:(?:private|protected|public)[ \t]+)?define(?:_singleton)?_method\b")
+
+
+def _ruby_module_text(text: str) -> str:
+    """`text` with each method body no slicer took blanked (C8: a call is dropped, never given a wrong caller).
+
+    A `do` / brace block ends at the first `end` or `}` at its head's indentation; an unclosed one blanks the rest.
+    One pass. (Every `def` is already a unit's span.)
+    """
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        body = lines[i].lstrip(" \t")
+        if not _RUBY_DEFINE_BODY.match(body):
+            i += 1
+            continue
+        j = i
+        if lines[i].rstrip().endswith(("do", "|", "{")):
+            indent = lines[i][: len(lines[i]) - len(body)]
+            closers = (indent + "end", indent + "}")
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith(closers):
+                j += 1
+        for k in range(i, min(j + 1, len(lines))):
+            lines[k] = ""
+        i = j + 1
+    return "\n".join(lines)
+
+
 # #10124: the JS/TS module unit (`StructuralExtractor._js_module_text`).
 _JS_MODULE_LANGS = ("javascript", "typescript")
 _JS_WORD = r"[$" + ID_START + r"][$" + ID_CONTINUE + r"]{0,127}"
@@ -5521,6 +5564,20 @@ def _is_metaclass_type(text: str, dot: int, pos: int) -> bool:
     while start > 0 and (text[start - 1].isalnum() or text[start - 1] == "_"):
         start -= 1
     return text[start : start + 1].isupper()
+
+
+def _is_kotlin_delegation(text: str, pos: int) -> bool:
+    """Whether the `this(` at `pos` follows a constructor's parameter list: `...) : this(` (#12187).
+
+    Not the elvis `?: this()`, which invokes the instance.
+    """
+    for mark in (":", ")"):
+        pos -= 1
+        while pos >= 0 and text[pos] in " \t\r\n":
+            pos -= 1
+        if pos < 0 or text[pos] != mark:
+            return False
+    return True
 
 
 def _is_member_only_name(callee: str, own_ignore: frozenset[str], lang: str, fold: bool) -> bool:
@@ -7926,6 +7983,7 @@ class StructuralExtractor:
         # Java receiver typing (#3772): the current file's declared variable types
         self._file_declared_types: dict[str, str | None] | None = None
         self._js_field_namespaces: dict[str, str] = {}
+        self._perl_subs: dict[str, int] = {}  # #11127, see perl_calls.known_subs
         self._js_factories: Callable[[str], frozenset[str]] | None = None
         self._js_field_heads: dict[str, str] = {}
         self._js_module_values: dict[str, str] = {}
@@ -9179,6 +9237,16 @@ class StructuralExtractor:
                 else set()
             )
 
+            # #12569: what reaches a unit without a call, for the repo-wide dead-code pass.
+            stamp_reachability(
+                self.primary_lang_id,
+                code_stream,
+                functions,
+                lambda: self._build_brace_safe_stream(code_stream, self.primary_lang_id),
+                cobol_entry_starts,
+                _COBOL_UNIT_END_RE,
+            )
+
             for func in functions:
                 func_name = func.get("name", "")
                 usage_status = 0  # 0 = Normal
@@ -9384,8 +9452,17 @@ class StructuralExtractor:
                     for line_no in set(threat_locations["api"])
                     if 0 < line_no <= len(code_lines)
                 )
+                # #12614: a plain word name matches exactly the `\w+` tokens equal to it, so one pass over the text
+                # answers all of them; one search per name took minutes on a 72k-line file. Other names keep the search.
+                api_words = set(_WORD_NAME_RE.findall(api_blob))
                 api_declared_orphans = sum(
-                    1 for name in orphan_names if re.search(_name_boundary_pattern(name), api_blob)
+                    1
+                    for name in orphan_names
+                    if (
+                        name in api_words
+                        if _WORD_NAME_RE.fullmatch(name)
+                        else re.search(_name_boundary_pattern(name), api_blob)
+                    )
                 )
 
             if orphan_count > 0:
@@ -11230,6 +11307,8 @@ class StructuralExtractor:
             if integration_mode == "mode_d":
                 mode_name = "Mode_D_Keywords"
                 sats, impact = self._slice_by_keywords(code, lang_id, rules, offset, spatial_map)
+                if lang_id == "ruby" and self.languages.get(lang_id, {}).get("module_level_unit"):
+                    self._add_ruby_module_calls(code, sats, rules, offset)
             elif integration_mode == "mode_e":
                 mode_name = "Mode_E_Terminator"
                 sats, impact = self._slice_by_terminator(code, lang_id, rules, offset, spatial_map)
@@ -12811,6 +12890,12 @@ class StructuralExtractor:
             )
             if lang_id == "kotlin":
                 self._kt_file_index = overload_types.index_kotlin_file(masked_file)
+        # #11127: the subs a Perl file can call by a bare name, declared or imported
+        self._perl_subs = {}
+        if lang_id == "perl":
+            pre = self.languages.get(lang_id, {}).get("rules", {}).get("_calls_out_pre_shield")
+            shielded = self._apply_literal_shield(pre(code) if callable(pre) else code, lang_id)
+            self._perl_subs = perl_known_subs(shielded, code)
         self._js_field_namespaces, self._js_factories = {}, None
         self._js_field_heads, self._js_module_values = {}, {}
         if lang_id in ("javascript", "typescript"):
@@ -15006,6 +15091,23 @@ class StructuralExtractor:
             sat["references_to"] = refs_to
             sat["references_qualifiers"] = ref_quals
 
+    def _add_ruby_module_calls(self, code: str, sats: list[FunctionNode], rules: dict[str, Any], offset: int) -> None:
+        """#11127: a `class` / `module` body runs at load, and Mode D's loose-code bucket holds only depth 0.
+
+        The module pass reads all code outside the units, a superset of that bucket, so its calls replace the
+        bucket's; with no bucket its calls-only unit is added.
+        """
+        bucket = next((s for s in sats if s["name"] == "__global_context__"), None)
+        module_sat = self._module_level_unit(code, [s for s in sats if s is not bucket], rules, offset)
+        if module_sat is None or not module_sat["calls_out_to"]:
+            return
+        if bucket is None:
+            sats.append(module_sat)
+            return
+        for key, value in module_sat.items():
+            if key.startswith("calls_out"):
+                bucket[key] = value  # type: ignore[literal-required]
+
     def _module_level_unit(
         self,
         code: str,
@@ -15034,6 +15136,8 @@ class StructuralExtractor:
             text = java_module_text(text, self._build_brace_safe_stream(text, self.primary_lang_id))
         elif self._call_lang() in PERL_MODULE_LANGS:
             text = perl_module_text(text)
+        elif self._call_lang() == "ruby":
+            text = _ruby_module_text(text)  # #11127
         elif self._call_lang() in PHP_MODULE_LANGS:
             text = php_module_text(text)
         elif self._call_lang() in C_MODULE_LANGS:
@@ -17934,8 +18038,14 @@ class StructuralExtractor:
                         conversion = _CONVERSION_OPERATOR_RE.search(safe, max(0, m.start(1) - 64), m.start(1))
                         if conversion and _is_conversion_call(safe, conversion.start(), m.end(1)):
                             qualifier = CONVERSION_CALL_QUALIFIER
+                    if self.primary_lang_id == "perl" and callee == "new" and not qualifier:
+                        qualifier = perl_indirect_class(safe, m.end(1))
                     if qualifier not in seen:
                         seen.append(qualifier)
+            if self.primary_lang_id == "perl":
+                for c, q in perl_unwritten_calls(safe, self._perl_subs, None):
+                    kept.setdefault(c, []).append(q)
+                    kept[c] = list(dict.fromkeys(kept[c]))
             if self.primary_lang_id == "cpp":
                 for c in _cpp_udl_callees(safe):
                     kept.setdefault(c, [""])
@@ -18383,6 +18493,8 @@ class StructuralExtractor:
         own_qualifiers: set[str] = set()
         bare_self_hits = 0
         kept_super = False
+        # #12187: the word a constructor names its parent's constructor by
+        parent_ctor_word = "base" if self._call_lang() == "csharp" else "super"
         # #3641: the ignored names that are still calls when written as members (`p.catch(`)
         member_ignore = rules.get("_calls_out_ignore") or frozenset()
         member_fold = self.languages.get(self._call_lang(), {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE
@@ -18521,6 +18633,8 @@ class StructuralExtractor:
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier
                     )
+                    if self.primary_lang_id == "perl" and callee == "new" and not qualifier:
+                        qualifier = perl_indirect_class(safe_block, callee_pos + len(callee))  # #11127: `new Helper`
                     if self.primary_lang_id == "zig" and qualifier:
                         qualifier = _zig_inline_import_qualifier(block, safe_block, name_start) or qualifier
                     # #5628: a bare `leaf(` may reach a different unit of that name, in this file
@@ -18567,9 +18681,19 @@ class StructuralExtractor:
                     if track_arities and callee == "this" and not qualifier and name[:1].isupper():
                         # #3772: `this(...)` chains to a sibling constructor, which is named like the unit
                         callee = name
-                    if track_arities and callee == "super" and not qualifier:
-                        # #3772: `super(...)` chains to the superclass constructor; the resolver names the parent
+                    if track_arities and callee == parent_ctor_word and not qualifier:
+                        # #3772/#12187: `super(...)`, C# `: base(...)`, chains to the parent's constructor;
+                        # the resolver names the parent
                         kept_super = True
+                    if (
+                        callee == "this"
+                        and name == "constructor"
+                        and self._call_lang() == "kotlin"
+                        and _is_kotlin_delegation(safe_block, callee_pos)
+                    ):
+                        # #12187: `constructor() : this(1)` chains to a sibling constructor (or the primary,
+                        # which has no unit of its own)
+                        callee, qualifier = name, "this"
                     is_decl = callee_pos == m.start(1) and _is_declaration_header(decl_headers, m)
                     own_header_call = callee == name and not qualifier and not own_header_seen
                     if callee == name and not qualifier:
@@ -18660,8 +18784,9 @@ class StructuralExtractor:
                         if self.primary_lang_id == "kotlin" and _KOTLIN_NOT_NULL_CALL.match(safe_block, arity_open):
                             arity_open += 2  # #10124: `f!!(a)` passes its arguments after the `!!`
                         arity = _call_arity(safe_block, arity_open)
-                        if self.primary_lang_id == "kotlin":
-                            # #8161 (PR 5): a trailing lambda is one more argument (`f(a) { .. }`, `f { .. }`)
+                        if self.primary_lang_id == "kotlin" and not _is_kotlin_delegation(safe_block, callee_pos):
+                            # #8161 (PR 5): a trailing lambda is one more argument (`f(a) { .. }`, `f { .. }`).
+                            # #12187: the `{` after `: this(a)` / `: super(a)` is the constructor's body
                             arity = _kotlin_trailing_lambda_arity(safe_block, arity_open, arity)
                         if arity is not None and arity not in arities_seen.setdefault(callee, []):
                             arities_seen[callee].append(arity)
@@ -18819,6 +18944,15 @@ class StructuralExtractor:
                                 if ak not in arg0_kinds_seen.setdefault(c, []):
                                     arg0_kinds_seen[c].append(ak)
 
+        if invocation_pattern and self.primary_lang_id == "perl":
+            # #11127: `helper;`, `= helper;`, `sort helper @l`
+            first_line = None if name == "__global_context__" else start_line
+            for c, q in perl_unwritten_calls(safe_block, self._perl_subs, first_line):
+                raw_calls.append(c)
+                seen = qualifiers_seen.setdefault(c, [])
+                if q not in seen:
+                    seen.append(q)
+
         if invocation_pattern and self.primary_lang_id == "cpp":
             for c in _cpp_udl_callees(safe_block):
                 raw_calls.append(c)
@@ -18856,6 +18990,8 @@ class StructuralExtractor:
         # Objective-C sends carry their receiver, but the resolver cannot narrow by it (no method owners).
         if self_name is not None and self.primary_lang_id != "objective-c" and qualifiers_seen.get(self_name):
             own = _OWN_RECEIVER_QUALIFIERS
+            # #12187: `self.init(` inside `init` is another initializer, as Kotlin's `: this(` is above
+            own = own - _CHAINING_QUALIFIERS.get((self._call_lang(), self_name), frozenset())
             if self.primary_lang_id == "go":
                 recv = _GO_RECEIVER_VAR.match(block)
                 if recv:
@@ -18878,7 +19014,10 @@ class StructuralExtractor:
                     c in member_kept
                     or (
                         (c not in _CALLS_OUT_GLOBAL_IGNORE or c in global_exempt)
-                        and ((c.casefold() if _fold_ignore else c) not in lang_ignore or (kept_super and c == "super"))
+                        and (
+                            (c.casefold() if _fold_ignore else c) not in lang_ignore
+                            or (kept_super and c == parent_ctor_word)
+                        )
                     )
                 )
                 and (c != self_name or bool(foreign_self))

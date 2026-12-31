@@ -59,18 +59,21 @@ def test_the_other_library_is_chosen_by_its_own_qualifier(tmp_path):
     assert edges_of(repo, tmp_path) == {"z/LIBB/REC1.cpy"}
 
 
+# the qualified and the bare COPY are one scan each against one answer (#12575: two scans in one test passed 15 s on CI)
+@pytest.mark.parametrize("copy", ["COPY REC1.", "COPY REC1 OF LIBA."], ids=["bare", "qualified"])
 @pytest.mark.parametrize(
-    "files",
+    ("files", "default"),
     [
-        {"only/LIBZ/REC1.cpy": ITEM_A},  # the qualifier names no directory: the default resolver still finds it
-        {"x/LIBA/REC1.cpy": ITEM_A, "y/LIBA/REC1.cpy": ITEM_B},  # two directories of one name: left to the default
+        # the qualifier names no directory: the default resolver still finds it
+        ({"only/LIBZ/REC1.cpy": ITEM_A}, {"only/LIBZ/REC1.cpy"}),
+        # two directories of one name: left to the default, which does not guess between them
+        ({"x/LIBA/REC1.cpy": ITEM_A, "y/LIBA/REC1.cpy": ITEM_B}, set()),
     ],
     ids=["no-such-directory", "two-directories-one-name"],
 )
-def test_an_unmatched_or_ambiguous_qualifier_falls_back_to_the_default_resolver(tmp_path, files):
-    repo = estate(tmp_path, "       COPY REC1 OF LIBA.\n", files)
-    default = estate(tmp_path / "d", "       COPY REC1.\n", files)
-    assert edges_of(repo, tmp_path) == edges_of(default, tmp_path / "d")
+def test_an_unmatched_or_ambiguous_qualifier_falls_back_to_the_default_resolver(tmp_path, files, default, copy):
+    repo = estate(tmp_path, f"       {copy}\n", files)
+    assert edges_of(repo, tmp_path) == default
 
 
 DECLS = [
@@ -92,17 +95,17 @@ def test_a_declared_directory_is_searched_first_for_an_unqualified_copy(tmp_path
     assert edges_of(repo, tmp_path) == {"decl/LIBD/REC1.cpy"}
 
 
-def test_a_malformed_or_absolute_declaration_changes_nothing(tmp_path):
-    files = {"a/OTHER/REC1.cpy": ITEM_B}
-    bad = estate(tmp_path / "b", "       COPY REC1.\n", files, (".cobolplugin/proc_grps.json", "{not json"))
-    absolute = estate(
-        tmp_path / "c",
-        "       COPY REC1.\n",
-        files,
+@pytest.mark.parametrize(
+    "decl",
+    [
+        (".cobolplugin/proc_grps.json", "{not json"),
         (".vscode/settings.json", json.dumps({"cobol-lsp.cpy-manager.paths-local": ["/etc"]})),
-    )
-    assert edges_of(bad, tmp_path / "b") == {"a/OTHER/REC1.cpy"}
-    assert edges_of(absolute, tmp_path / "c") == {"a/OTHER/REC1.cpy"}
+    ],
+    ids=["malformed", "absolute"],
+)
+def test_a_malformed_or_absolute_declaration_changes_nothing(tmp_path, decl):
+    repo = estate(tmp_path, "       COPY REC1.\n", {"a/OTHER/REC1.cpy": ITEM_B}, decl)
+    assert edges_of(repo, tmp_path) == {"a/OTHER/REC1.cpy"}
 
 
 def test_exec_sql_include_has_no_qualifier_and_resolves_as_before(tmp_path):

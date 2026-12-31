@@ -60,15 +60,7 @@ NO_JCL = {
     "hcaz-job-s4-patient-db1s": {"S4-PATIENT-DB1S"},
 }
 # (case, job, step) -> why the step is neither run, assumed nor bypassed. The list only shrinks.
-_DELDEF01 = "DELDEF01 deletes and defines the KSDS STEP020 loads; the case declares no deck for it"
-KNOWN_GAPS: dict[tuple[str, str, str], str] = {
-    ("carddemo-job-creastmt", "CREASTMT", "DELDEF01"): _DELDEF01,
-    ("carddemo-job-creastmt-padded", "CREASTMT", "DELDEF01"): _DELDEF01,
-    ("carddemo-nightly", "CREASTMT", "DELDEF01"): _DELDEF01,
-    ("carddemo-job-intcalc-combtran-gdg", "COMBTRAN", "STEP10"): (
-        "STEP10 REPROs the combined generation into the transaction KSDS; the case stops after the sort"
-    ),
-}
+KNOWN_GAPS: dict[tuple[str, str, str], str] = {}
 
 
 # ---------------------------------------------------------------------------

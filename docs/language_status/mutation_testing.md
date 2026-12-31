@@ -623,7 +623,7 @@ results file is accepted as a triage input, so a re-run keeps the verdicts of mu
 <!-- mutation-scores -->
 | port | harness | mutants run / all | raw score | without equivalent + unreachable | survivors: case gap / harness gap / equivalent / unreachable / untriaged |
 |---|---|---|---|---|---|
-| COACTVWC (carddemo-acctview) | equivalence | 150/446 | 119/137 (87%) | 119/119 (100%) | 0 / 0 / 12 / 6 / 0 |
+| COACTVWC (carddemo-acctview) | equivalence | 150/462 | 113/135 (84%) | 113/113 (100%) | 0 / 0 / 13 / 9 / 0 |
 | COACTVWC (carddemo-acctview-generated) | equivalence | 150/427 | 109/137 (80%) | 109/109 (100%) | 0 / 0 / 16 / 12 / 0 |
 | COADM01C (carddemo-adminmenu) | equivalence | 100/340 | 63/95 (66%) | 63/63 (100%) | 0 / 0 / 29 / 3 / 0 |
 | COADM01C (carddemo-adminmenu-generated) | equivalence | 150/340 | 97/145 (67%) | 97/97 (100%) | 0 / 0 / 43 / 5 / 0 |
@@ -683,24 +683,24 @@ results file is accepted as a triage input, so a re-run keeps the verdicts of mu
 | PCCONF (pc-wizard) | crucible | 24/838 | 15/23 (65%) | 15/15 (100%) | 0 / 0 / 4 / 4 / 0 |
 | PCWIZ (pc-wizard) | crucible | 24/146 | 16/23 (70%) | 16/16 (100%) | 0 / 0 / 4 / 3 / 0 |
 | **all crucible** | | 504 run | **319/476 (67%)** | **319/354 (90%)** | 35 / 0 / 88 / 34 / 0 |
-| **all equivalence** | | 5119 run | **3245/4756 (68%)** | **3245/3751 (87%)** | 353 / 152 / 631 / 374 / 0 + 1 declared |
-| **all estate** | | 5623 run | **3564/5232 (68%)** | **3564/4105 (87%)** | 388 / 152 / 719 / 408 / 0 + 1 declared |
+| **all equivalence** | | 5119 run | **3239/4754 (68%)** | **3239/3745 (86%)** | 353 / 152 / 632 / 377 / 0 + 1 declared |
+| **all estate** | | 5623 run | **3558/5230 (68%)** | **3558/4099 (87%)** | 388 / 152 / 720 / 411 / 0 + 1 declared |
 
 | operator | caught / judged | without equivalent + unreachable |
 |---|---|---|
-| AOR | 254/318 (80%) | 254/286 (89%) |
+| AOR | 253/316 (80%) | 253/285 (89%) |
 | BDM | 28/54 (52%) | 28/31 (90%) |
-| CON | 471/1061 (44%) | 471/586 (80%) |
-| COR | 231/354 (65%) | 231/265 (87%) |
-| DEL | 613/885 (69%) | 613/706 (87%) |
-| LIT | 727/990 (73%) | 727/828 (88%) |
+| CON | 468/1061 (44%) | 468/583 (80%) |
+| COR | 232/354 (66%) | 232/266 (87%) |
+| DEL | 614/885 (69%) | 614/707 (87%) |
+| LIT | 725/990 (73%) | 725/826 (88%) |
 | NEG | 616/707 (87%) | 616/673 (92%) |
 | RET | 49/82 (60%) | 49/70 (70%) |
-| ROR | 575/781 (74%) | 575/660 (87%) |
+| ROR | 573/781 (73%) | 573/658 (87%) |
 
 | port | AOR | BDM | CON | COR | DEL | LIT | NEG | RET | ROR |
 |---|---|---|---|---|---|---|---|---|---|
-| COACTVWC (carddemo-acctview) | 7/9 | 0/1 | 14/22 | 18/21 | 19/21 | 20/21 | 21/21 | - | 20/21 |
+| COACTVWC (carddemo-acctview) | 6/7 | 0/1 | 11/22 | 19/21 | 20/21 | 18/21 | 21/21 | - | 18/21 |
 | COACTVWC (carddemo-acctview-generated) | 6/9 | 0/1 | 14/22 | 17/21 | 16/21 | 16/21 | 20/21 | - | 20/21 |
 | COADM01C (carddemo-adminmenu) | 8/8 | - | 2/14 | 6/8 | 8/16 | 7/15 | 15/15 | 4/4 | 13/15 |
 | COADM01C (carddemo-adminmenu-generated) | 8/8 | - | 4/24 | 6/8 | 14/26 | 14/25 | 25/25 | 4/4 | 22/25 |

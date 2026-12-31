@@ -1,0 +1,72 @@
+{
+ "case": "estate-job-bdldut2",
+ "corpus": "estate-crucible",
+ "jcl_dir": "estate/apps/BDLD/jcl",
+ "proc_dir": "estate/apps/BDLD/proclib",
+ "jobs": {
+  "BDLDUT2": "BDLDUT2.jcl"
+ },
+ "forge_utility_jobs": [
+  "BDLDUT2"
+ ],
+ "datasets": {
+  "PROD.BDLD.XREF": {
+   "job": "BDLDUT2",
+   "lrecl": 40,
+   "recfm": "FB",
+   "bytes": "tests/equivalence/jobs/bdld-xrefin.dat",
+   "catalog": "case",
+   "source": "the job case's made-up starting cluster (the estate ships no data)"
+  },
+  "PROD.BDLD.XREFIN": {
+   "job": "BDLDUT2",
+   "lrecl": 40,
+   "recfm": "FB",
+   "seed": "tests/equivalence/est-bdld-sort-bdldut2/sortjnf1.txt",
+   "source": "made-up records (the estate ships no data), as the JNK030 step case's"
+  },
+  "PROD.BDLD.XREFOUT": {
+   "job": "BDLDUT2",
+   "lrecl": 40,
+   "recfm": "FB",
+   "seed": "tests/equivalence/est-bdld-sort-bdldut2/sortjnf2.txt",
+   "source": "made-up records (the estate ships no data), as the JNK030 step case's"
+  }
+ },
+ "steps": [
+  {
+   "case": "est-bdld-idcams-bdldut2",
+   "job": "BDLDUT2",
+   "jcl_steps": [
+    "IDC010"
+   ]
+  },
+  {
+   "case": "est-bdld-sort-bdldut2",
+   "job": "BDLDUT2",
+   "jcl_steps": [
+    "JNK030"
+   ]
+  }
+ ],
+ "final_outputs": [
+  {
+   "case": "est-bdld-idcams-bdldut2",
+   "dd": "XREF",
+   "job": "BDLDUT2",
+   "dataset": "PROD.BDLD.XREF2"
+  },
+  {
+   "case": "est-bdld-sort-bdldut2",
+   "dd": "OUT1",
+   "job": "BDLDUT2",
+   "dataset": "PROD.BDLD.JOINED"
+  },
+  {
+   "case": "est-bdld-sort-bdldut2",
+   "dd": "OUT2",
+   "job": "BDLDUT2",
+   "dataset": "PROD.BDLD.JOINREST"
+  }
+ ]
+}

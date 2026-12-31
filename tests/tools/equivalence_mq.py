@@ -12,7 +12,10 @@ A case's (or a scenario's own) "mq":
      the string is matched byte for byte, trailing blanks included
 a scenario's "mq_messages": {"NAME": [MESSAGE, ...]} replaces those queues' messages only. A MESSAGE:
     {"data": "text" | "hex": "C1C2", "format": "MQSTR", "msgid": "...", "correlid": "...", "replytoq": "...",
-     "replytoqmgr": "...", "msgtype": 8, "priority": n, "persistence": n, "ccsid": n, "encoding": 785}
+     "replytoqmgr": "...", "msgtype": 8, "priority": n, "persistence": n, "ccsid": n, "encoding": 785,
+     "report": 0, "expiry": -1}
+"expiry" is what MQGET returns (IBM: the time that still remains, -1 or 1..999999999 tenths of a second; it is not aged
+here) and "report" the MQRO_* bits; a put of the MQMD accepts only MQRO_PASS_MSG_ID and MQRO_PASS_CORREL_ID (W20).
 Every MQMD field not stated is IBM's initial value (det/copy/CMQMDV.cpy), with the queue's defaults and the queue
 manager's CCSID resolved as a put resolves them; a MsgId not stated is GGMQSTATED and the message's number (W4).
 
@@ -132,9 +135,11 @@ def fault_plan(plan: list[dict[str, Any]], name: str | None) -> list[dict[str, A
 
 def md_image(msg: dict[str, Any], queue: dict[str, Any], st: dict[str, Any], n: int, enc: str) -> bytes:
     """A stated message's MQMD (version 1): IBM's initial values, the stated fields, the queue's defaults."""
-    replytoq = msg.get("replytoq", "")
+    replytoq, expiry = msg.get("replytoq", ""), msg.get("expiry", -1)
+    if expiry != -1 and not 1 <= expiry <= 999999999:
+        raise ValueError(f"a message's expiry is -1 (unlimited) or 1..999999999 tenths of a second, not {expiry}")
     image = b"".join([
-        _c("MD", 4, enc), _l(1), _l(0), _l(msg.get("msgtype", 8)), _l(-1), _l(0), _l(msg.get("encoding", 785)),
+        _c("MD", 4, enc), _l(1), _l(msg.get("report", 0)), _l(msg.get("msgtype", 8)), _l(expiry), _l(0), _l(msg.get("encoding", 785)),
         _l(msg.get("ccsid", st.get("ccsid", 37))), _c(msg.get("format", ""), 8, enc),
         _l(msg.get("priority", queue.get("priority", 0))), _l(msg.get("persistence", queue.get("persistence", 0))),
         _c(msg.get("msgid", f"GGMQSTATED{n:014d}"), 24, enc, b"\0"), _c(msg.get("correlid"), 24, enc, b"\0"), _l(0),

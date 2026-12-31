@@ -222,7 +222,10 @@ DEFINITION: dict[str, Any] = {
             r"(?:\[(?:[^\[\]:\n]|\[[^\[\]\n]{0,40}\]){1,80}\]"
             r"|\.\((?!type\))(?:[^()\n]|\([^()\n]{0,60}\)){1,80}\)))"
             r"(?=[ \t\r]{0,20}(?:$|;|\{|//))"
-            r"|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)",
+            r"|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)"
+            # #12186: non-finite checks, the input-size caps and the first-non-zero fallback.
+            r"|\bmath\.(?:IsNaN|IsInf)\(|\bhttp\.MaxBytes(?:Reader|Handler)\(|\bio\.LimitReader\("
+            r"|\bcmp\.Or(?:\[[^\[\]\n]{0,40}\])?\(",
             re.M,
         ),
         # 7. safety_bypasses (Unsafe Constructs: the blank-identifier error discard and dot imports)
@@ -774,6 +777,9 @@ DEFINITION: dict[str, Any] = {
             r"\bmake[ \t]*\([ \t]*(?:\[\][^,()\n]{1,80}|chan[ \t]+[^,()\n]{1,60}|map\[[^\]\n]{1,60}\][^,()\n]{1,60}),"
             r"|\bsync\.Pool\b|\.[ \t]*Grow[ \t]*\(|\bslices\.Grow\b|\breflect\.MakeSlice\b|\bbufio\.New(?:Reader|Writer)Size\b"
             r"|\b(?:syscall|unix)\.Mmap\b"
+            # #12208: cgo's C heap requests, and reflective sized maps and buffered channels.
+            r"|\bC\.(?:malloc|calloc|realloc|CString|CBytes)[ \t]*\(|\breflect\.MakeMapWithSize\b"
+            r"|\breflect\.MakeChan[ \t]*\([^,\n]{1,80},(?![ \t]*0[ \t]*\))"
         ),
         # 37. inline_asm
         "inline_asm": None,  # Go handles ASM in separate .s files.
@@ -1027,6 +1033,11 @@ DEFINITION: dict[str, Any] = {
             # `d.UTC()`, `e.Created.Format(..)`) are read by core/go_bound_calls.py from the receiver's declared type
             r"\b(?:time\.(?:Parse(?:InLocation|Duration)?|Since|Until|Date|Unix(?:Milli|Micro)?|LoadLocation|FixedZone))\b"
             r"|time\.Now\(\)|time\.Duration\("
+            # #12205: where the receiver's type is not declared, the call that only a time or duration value takes
+            r"|\.(?:AddDate|AppendFormat)[ \t]*\("
+            r"|\.(?:Format[ \t]*\([ \t]*|Add[ \t]*\([^()\n]{0,40}?\b)time\.(?:RFC\w{1,12}|ANSIC|UnixDate|Kitchen|Stamp\w{0,5}"
+            r"|DateTime|DateOnly|TimeOnly|Layout|Nanosecond|Microsecond|Millisecond|Second|Minute|Hour)\b"
+            r"|\.Format[ \t]*\([ \t]*\"[^\"\n]{0,40}(?:2006|15:04)"
         ),
         # #12170: net/rpc and its JSON codec, an RPC client's `Call("Service.Method", ...)`, the net package's sockets, a datagram send, gRPC's
         # `NewClient`, and a cgo call (`C.int(x)` converts and `C.CString` / `C.free` manage memory: none of them is the call).

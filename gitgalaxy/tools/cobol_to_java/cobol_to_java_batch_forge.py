@@ -2207,7 +2207,9 @@ class BatchForge:
         if st.key:
             return f"steps.program({head}, () -> {self._var(st.key)}.runBatch({dds}, {_jstr(st.parm)}))"
         if st.ice043a:  # #8886: IBM's ICE043A termination, not a run of the sort
-            return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')})"
+            # #12139: the step ends normally (RC 16, no abend), ICE043A and ICE222A alike, so its DDs' normal
+            # dispositions apply: a NEW,CATLG SORTOUT is left catalogued and empty
+            return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')}, {dds})"
         if st.sort_service:  # #4268: the lowered SORT / MERGE, det-translated, on the step's DDs
             return f"steps.program({head}, () -> {self._sort_var(st)}.runBatch({dds}, null))"
         # #10493: no data effect, so RC 0 and a log of what was not done; a step refused after its deck was read is not
@@ -3813,27 +3815,32 @@ public class JclSteps {
     public Tasklet iefbr14(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
             requireExisting(dds);
-            for (Dd dd : dds) {
-                if (dd.dsn() == null) {  // DUMMY / SYSOUT: nothing is created or deleted
-                    continue;
-                }
-                Path p = datasets.path(dd);
-                try {
-                    if ("DELETE".equals(dd.normalEnd())) {
-                        Files.deleteIfExists(p);
-                    } else if (("NEW".equals(dd.status()) || "MOD".equals(dd.status())) && !Files.exists(p)) {
-                        Files.createDirectories(p.getParent() == null ? Path.of(".") : p.getParent());
-                        Files.createFile(p);
-                    }
-                    if (newWithoutDisposition(dd)) {  // #4891: created, then deleted at the step's normal end
-                        Files.deleteIfExists(p);
-                    }
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                }
-            }
+            dispose(dds);
             return 0;
         });
+    }
+
+    /** What allocation and the normal-end dispositions do to the data sets of a step that writes nothing. */
+    private void dispose(List<Dd> dds) {
+        for (Dd dd : dds) {
+            if (dd.dsn() == null) {  // DUMMY / SYSOUT: nothing is created or deleted
+                continue;
+            }
+            Path p = datasets.path(dd);
+            try {
+                if ("DELETE".equals(dd.normalEnd())) {
+                    Files.deleteIfExists(p);
+                } else if (("NEW".equals(dd.status()) || "MOD".equals(dd.status())) && !Files.exists(p)) {
+                    Files.createDirectories(p.getParent() == null ? Path.of(".") : p.getParent());
+                    Files.createFile(p);
+                }
+                if (newWithoutDisposition(dd)) {  // #4891: created, then deleted at the step's normal end
+                    Files.deleteIfExists(p);
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
     }
 
     /** Allocation comes before the step runs: one absent OLD / SHR data set fails the whole step (#4891). */
@@ -4133,8 +4140,10 @@ public class JclSteps {
                     recs.add(java.util.Arrays.copyOfRange(all, i, i + c.avg));
                 }
                 if (c.indexed) {
-                    recs.sort((a, b) -> java.util.Arrays.compareUnsigned(a, c.keyOff, c.keyOff + c.keyLen,
-                        b, c.keyOff, c.keyOff + c.keyLen));
+                    java.util.function.Function<byte[], byte[]> key =
+                        r -> java.util.Arrays.copyOfRange(r, c.keyOff, c.keyOff + c.keyLen);
+                    java.util.Comparator<byte[]> order = Idcams.keyOrder(recs.stream().map(key).toList());
+                    recs.sort((a, b) -> order.compare(key.apply(a), key.apply(b)));
                 }
                 c.records = recs;
             } catch (IOException ex) {
@@ -4529,7 +4538,14 @@ public class JclSteps {
     /** A step IBM ends before it does its work (a DFSORT ICE043A, #8886): its RC is the one IBM ends it with, the
      *  reason is logged, so COND / IF on it behave as in the chain. */
     public Tasklet ended(String name, String jcl, String jobCond, String cond, String ifCond, int rc, String why) {
+        return ended(name, jcl, jobCond, cond, ifCond, rc, why, List.of());
+    }
+
+    /** The same, for a step IBM ends after it allocated `dds` and before it wrote a record (ICE043A, ICE222A). */
+    public Tasklet ended(String name, String jcl, String jobCond, String cond, String ifCond, int rc, String why,
+            List<Dd> dds) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
+            dispose(dds);
             LOG.warn("{} ended RC={}: {}", jcl, rc, why);
             return rc;
         });

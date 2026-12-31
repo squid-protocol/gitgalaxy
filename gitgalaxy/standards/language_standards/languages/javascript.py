@@ -78,8 +78,11 @@ _JS_TELEMETRY = (
 # memory_alloc (#12170, ruling 2026-12-27): the buffer types, a sized typed array, a sized `new Array(n)`; not `new Foo()` or `Object.create`.
 _JS_MEMORY_ALLOC = (
     r"\bnew\s+(?:ArrayBuffer|SharedArrayBuffer|WebAssembly\.Memory)\b|\bBuffer\.alloc(?:Unsafe(?:Slow)?)?\s*\("
-    r"|\bnew\s+(?:(?:Int(?:8|16|32)|Uint(?:8|16|32)|Uint8Clamped|Float(?:32|64)|Big(?:Int|Uint)64)Array|Array)[ \t]*\("
+    r"|\bnew\s+(?:(?:Int(?:8|16|32)|Uint(?:8|16|32)|Uint8Clamped|Float(?:16|32|64)|Big(?:Int|Uint)64)Array|Array)[ \t]*\("
     + SIZED_ARG
+    # #12208: an array built to a stated length: `Array.from({ length: n })`, `Array(n).fill(0)`.
+    + r"|\b(?:Array|(?:Int|Uint|Float)(?:8|16|32|64)Array)\.from[ \t]*\([ \t]*\{[ \t]*length\b(?![ \t]*:[ \t]*0\b)"
+    + r"|(?<![.\w$])Array[ \t]*\([ \t]*(?!0[ \t]*\))[\w$.]{1,60}[ \t]*\)[ \t]*\.fill[ \t]*\("
     # a resizable ArrayBuffer grown in place, on a receiver named like a buffer
     + r"|\b\w{0,30}[Bb]uf(?:fer)?\w{0,10}\.(?:resize|transfer)[ \t]*\(|\b\w{0,30}[Mm]emory\.grow[ \t]*\("
 )
@@ -342,10 +345,8 @@ DEFINITION: dict[str, Any] = {
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_JAVASCRIPT,  # #3641 `run?.()`
-        # #3361: `super` is a keyword here (a constructor's `super(x)` is not a
-        # call, #3327 C2). It left the global ignore set because Python's
-        # `super()` IS a call (a built-in function).
-        "_calls_out_ignore": frozenset({"super", "throw"}),  # #3645: `throw` is a keyword here
+        # #12170 (owner 2026-12-28): a constructor's `super(x)` is a call, so `super` is not listed here.
+        "_calls_out_ignore": frozenset({"throw"}),  # #3645: `throw` is a keyword here
         "_calls_out_pre_shield": _js_calls_out_pre_shield,  # #10128: `for (x of (` is the loop keyword
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---

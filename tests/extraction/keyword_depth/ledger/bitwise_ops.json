@@ -333,6 +333,18 @@
    "rules_sha": "321e356468",
    "set_sha256": "5da2613e1dea232e893f0d5ffe561856a115146181cfe0381817144561615b78",
    "note": "COBOL, Db2 SQL and REXX. Score of the rules as on main; 22 of 22 lookalikes left alone. 19 of 19 after the rule changes, no lookalike counted. The author labelled 10 library routine calls (CBL_*, CEESI*, UTL_RAW) as sites; the 2026-12-28 ruling (operator position only) makes them lookalikes. The V2 inventory was committed before the set was opened; the ARexx single-bit built-ins were added to it from the misses, after checking their documentation."
+  },
+  {
+   "id": "bitwise_ops-first-2026-12-30-wave3",
+   "date": "2026-12-30",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 77,
+   "total": 93,
+   "pr": 12604,
+   "rules_sha": "0f517f7eb6",
+   "set_sha256": "eac9a2477f3a6db0581d0826eb8034471d3e881bd834c61e3b55d520dbd7a44a",
+   "note": "ACS, AGC assembly, assembly, Fortran, R, yacc and ZScript. Score of the rules as on main. 93 of 93 after the rule changes. The V2 inventory was committed before the set was opened; R rawShift was added to it from a miss."
   }
  ],
  "cells": {
@@ -809,6 +821,238 @@
       "complement": [],
       "shift": [],
       "compound": []
+     }
+    }
+   }
+  },
+  "acs": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://zdoom.org/wiki/ACS",
+      "https://zdoom.org/wiki/Operators"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "agc_assembly": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.ibiblio.org/apollo/assembly_language_manual.html"
+     ],
+     "forms": {
+      "mask": [
+       "MASK k",
+       "RAND chan",
+       "WAND chan",
+       "ROR chan",
+       "WOR chan",
+       "RXOR chan"
+      ],
+      "complement": [
+       "COM"
+      ],
+      "shift": [
+       "SL1..SL4",
+       "SR1..SR4",
+       "SL n",
+       "SR n",
+       "SL1R / SR1R"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "assembly": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.felixcloutier.com/x86/",
+      "https://developer.arm.com/documentation/ddi0602/latest",
+      "https://github.com/riscv/riscv-isa-manual",
+      "https://sourceware.org/binutils/docs/as/i386_002dVariations.html"
+     ],
+     "forms": {
+      "mask": [
+       "and / andl / andq / ands",
+       "or / orl / orr / orn / ori",
+       "xor / xorl / eor / eon / xori",
+       "nor",
+       "bic",
+       "andn",
+       "pand / por / pxor / pandn (and v- forms)",
+       "bts / btr / btc"
+      ],
+      "complement": [
+       "not / notl",
+       "mvn"
+      ],
+      "shift": [
+       "shl / shr / sal / sar (suffixed)",
+       "lsl / lsr / asr",
+       "sll / srl / sra (and i / v forms)",
+       "rol / ror",
+       "psllw / pslld / psllq / psrl* / psra*",
+       "shld / shrd",
+       "rcl / rcr"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "fortran": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://gcc.gnu.org/onlinedocs/gfortran/Intrinsic-Procedures.html"
+     ],
+     "forms": {
+      "mask": [
+       "iand(i, j)",
+       "ior(i, j)",
+       "ieor(i, j)",
+       "and(i, j)",
+       "or(i, j)",
+       "xor(i, j)",
+       "ibset(i, p)",
+       "ibclr(i, p)",
+       "ibits(i, p, n)",
+       "btest(i, p)"
+      ],
+      "complement": [
+       "not(i)"
+      ],
+      "shift": [
+       "ishft(i, s)",
+       "shiftl(i, s)",
+       "shiftr(i, s)",
+       "shifta(i, s)",
+       "lshift(i, s)",
+       "rshift(i, s)",
+       "dshiftl(i, j, s)",
+       "dshiftr(i, j, s)"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "r": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://stat.ethz.ch/R-manual/R-devel/library/base/html/bitwise.html",
+      "https://stat.ethz.ch/R-manual/R-devel/library/base/html/Logic.html"
+     ],
+     "forms": {
+      "mask": [
+       "bitwAnd(a, b)",
+       "bitwOr(a, b)",
+       "bitwXor(a, b)"
+      ],
+      "complement": [
+       "bitwNot(a)"
+      ],
+      "shift": [
+       "bitwShiftL(a, n)",
+       "bitwShiftR(a, n)",
+       "rawShift(x, n)"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "yacc": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/operator_arithmetic",
+      "https://www.gnu.org/software/bison/manual/bison.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "zscript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://zdoom.org/wiki/Operators"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a >>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       ">>>="
+      ]
      }
     }
    }

@@ -1,0 +1,115 @@
+/* The wiki in the look of the gitgalaxy.io blog (site/blog/blog.css): near-black ground, neon cyan header and
+   accent, system fonts. Colours are the blog's; keep the two files in step. Material's layout, search and
+   navigation are unchanged. 1rem is 20px in Material. */
+
+[data-md-color-scheme="slate"] {
+  --gg-bg: #010103;
+  --gg-panel: #07080d;
+  --gg-panel2: #0d1018;
+  --gg-text: #e8eef2;
+  --gg-body: #d9e1e7;
+  --gg-muted: #8a97a3;
+  --gg-soft: #b7c1ca;
+  --gg-accent: #00f3ff;
+  --gg-border: rgba(0, 243, 255, 0.25);
+  --gg-hair: rgba(255, 255, 255, 0.08);
+  --gg-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --md-default-bg-color: var(--gg-bg);
+  --md-default-bg-color--light: rgba(1, 1, 3, 0.7);
+  --md-default-bg-color--lighter: rgba(1, 1, 3, 0.3);
+  --md-default-bg-color--lightest: rgba(1, 1, 3, 0.12);
+  --md-default-fg-color: var(--gg-body);
+  --md-default-fg-color--light: var(--gg-muted);
+  --md-default-fg-color--lighter: rgba(138, 151, 163, 0.5);
+  --md-default-fg-color--lightest: var(--gg-hair);
+  --md-primary-fg-color: var(--gg-panel);
+  --md-primary-fg-color--light: var(--gg-panel2);
+  --md-primary-fg-color--dark: var(--gg-bg);
+  --md-primary-bg-color: var(--gg-text);
+  --md-primary-bg-color--light: var(--gg-muted);
+  --md-accent-fg-color: var(--gg-accent);
+  --md-accent-fg-color--transparent: rgba(0, 243, 255, 0.1);
+  --md-accent-bg-color: #000;
+  --md-typeset-color: var(--gg-body);
+  --md-typeset-a-color: var(--gg-accent);
+  --md-typeset-table-color: var(--gg-hair);
+  --md-typeset-table-color--light: rgba(255, 255, 255, 0.015);
+  --md-code-bg-color: var(--gg-panel);
+  --md-code-fg-color: var(--gg-body);
+  --md-footer-bg-color: var(--gg-bg);
+  --md-footer-bg-color--dark: var(--gg-bg);
+  --md-footer-fg-color: var(--gg-text);
+  --md-footer-fg-color--light: var(--gg-muted);
+  --md-text-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --md-code-font-family: var(--gg-mono);
+}
+
+::selection { background: rgba(0, 243, 255, 0.3); }
+
+/* Header: the glowing brand, then the same links as the blog's header */
+.md-header { border-bottom: 1px solid var(--gg-border); box-shadow: none; }
+.md-header__title { font-size: 0.9rem; }
+.md-header__button.md-logo { margin-left: 0.6rem; padding-left: 0; font-size: 0.9rem; }
+.md-header__button.md-logo:hover { opacity: 1; }
+.md-nav__title .md-logo { display: none; }
+.gg-brand, .md-header__topic:first-child { font-family: var(--gg-mono); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gg-accent); text-shadow: 0 0 14px rgba(0, 243, 255, 0.5); }
+/* From this width Material shows the logo link, so the title beside it is only for the scrolled page's name */
+@media screen and (min-width: 76.25em) {
+  .md-header__topic:first-child { visibility: hidden; }
+}
+.md-header .md-icon { color: var(--gg-accent); }
+.md-search__form { background: var(--gg-panel2); border: 1px solid var(--gg-hair); border-radius: 6px; }
+.md-search__form:hover { background: var(--gg-panel2); border-color: var(--gg-border); }
+.md-search__output { border: 1px solid var(--gg-border); }
+
+.gg-links { display: flex; flex-wrap: wrap; gap: 0 0.9rem; font: 0.6rem var(--gg-mono); letter-spacing: 1px; text-transform: uppercase; }
+.gg-links a { padding: 0.4rem 0.1rem; color: var(--gg-text); }
+.gg-links a:hover, .gg-links a[aria-current] { color: var(--gg-accent); }
+.md-header__source { width: auto; max-width: none; margin-left: 1rem; }
+.md-nav__source { padding: 0.2rem 0.8rem; background: var(--gg-panel); }
+
+/* Section tabs */
+.md-tabs { background: var(--gg-bg); border-bottom: 1px solid var(--gg-hair); }
+.md-tabs__link { font-size: 0.65rem; opacity: 1; color: var(--gg-soft); }
+.md-tabs__link:hover, .md-tabs__item--active .md-tabs__link { color: var(--gg-accent); }
+
+/* Side navigation */
+.md-nav { font-size: 0.68rem; }
+.md-nav__link { color: var(--gg-soft); }
+.md-nav__item .md-nav__link--active, .md-nav__item .md-nav__link--active code { color: var(--gg-accent); }
+.md-nav__item--section > .md-nav__link { font: 700 0.58rem/1.5 var(--gg-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--gg-muted); }
+
+/* Reading column */
+.md-content__inner { max-width: 39rem; }
+.md-typeset { font-size: 0.85rem; line-height: 1.65; }
+.md-typeset h1 { font-size: 2.2em; font-weight: 700; line-height: 1.12; letter-spacing: -0.01em; color: var(--gg-text); text-wrap: balance; }
+.md-typeset h2 { font-size: 1.35em; font-weight: 700; line-height: 1.3; letter-spacing: 0; margin: 2.4em 0 0.6em; padding-bottom: 6px; border-bottom: 1px solid var(--gg-border); color: var(--gg-text); text-wrap: balance; }
+.md-typeset h3 { font-size: 1.08em; font-weight: 700; letter-spacing: 0; margin: 1.8em 0 0.4em; color: var(--gg-soft); }
+.md-typeset strong { color: #fff; }
+.md-typeset a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.md-typeset a:hover { color: #fff; }
+.md-typeset .headerlink { text-decoration: none; }
+.md-typeset hr { border-bottom: 1px solid var(--gg-hair); }
+.md-typeset blockquote { border-left: 2px solid var(--gg-muted); color: var(--gg-text); }
+.md-typeset img { border-radius: 6px; }
+
+/* Code and tables */
+.md-typeset code { font-size: 0.88em; border-radius: 4px; }
+.md-typeset :not(pre) > code { background: var(--gg-panel2); }
+.md-typeset pre > code { border: 1px solid var(--gg-border); border-radius: 6px; }
+.md-typeset table:not([class]) { font-size: 0.75rem; border: 1px solid var(--gg-hair); }
+.md-typeset table:not([class]) th { min-width: 0; padding: 7px 10px; background: var(--gg-panel2); color: var(--gg-soft); }
+.md-typeset table:not([class]) td { padding: 7px 10px; font-variant-numeric: tabular-nums; }
+
+/* The gitgalaxy.io box under each page: the blog's credit box */
+.md-typeset .gg-cta { margin: 3em 0 1.5em; padding: 14px 18px; border: 1px solid #1d2a36; border-left: 3px solid var(--gg-accent); border-radius: 6px; background: var(--gg-panel); color: #b9c4cc; font-size: 0.92em; }
+
+.md-footer { border-top: 1px solid var(--gg-border); }
+.md-footer-meta { font-family: var(--gg-mono); }
+
+/* Printing goes back to dark text on white */
+@media print {
+  [data-md-color-scheme="slate"] { --md-default-bg-color: #fff; --md-typeset-color: #000; --md-typeset-a-color: #000; --gg-text: #000; --gg-soft: #000; --gg-muted: #333; --gg-panel: #fff; --gg-panel2: #eee; --md-code-fg-color: #000; }
+  .md-typeset strong { color: #000; }
+}

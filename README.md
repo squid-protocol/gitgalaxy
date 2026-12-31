@@ -42,7 +42,7 @@ It is free for noncommercial use, and a company needs a commercial license.
 ```bash
 pip install gitgalaxy                              # zero install dependencies
 export GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER" # free tier, for noncommercial use
-gitgalaxy scan path/to/repo                           # all seven reports
+gitgalaxy scan path/to/repo                           # six reports (--emit-gpu adds the 3D viewer's)
 gitgalaxy scan path/to/repo --llm-only                # just the architecture brief, for you or your agent
 ```
 
@@ -182,7 +182,7 @@ file. Clone curl and run `gitgalaxy scan --llm-only <path>` to reproduce it.
 | **SARIF** | Findings for CI and security dashboards |
 | **CycloneDX SBOM** | Dependency inventory |
 | **Forensic audit manifest** (JSON) | Every file seen, read or set aside, for automation and audit |
-| **3D visualization data** | Repository topology for the [Visualizer](https://gitgalaxy.io/) |
+| **3D visualization data** | Repository topology for the [Visualizer](https://gitgalaxy.io/). Written only with `--emit-gpu` or `--gpu-only` |
 
 </details>
 
@@ -245,8 +245,7 @@ history, one question at a time, and print a list or a count you can check. None
 | [`gitgalaxy similar`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/02-23-blast-atlas.md) † | Which functions in one scan nearly match, or stand out from, those in another? | two scans, one of them built into an atlas first |
 | [`gitgalaxy assess`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/readiness/README.md) | What stands between this COBOL or CICS estate and a Java port? | the source. The translation check needs `gitgalaxy[translator]` |
 
-<sub>† New in v2.14.0, where `calls` was named `neighbourhood` and `similar` was named `blast`. Up to that release `libraries` was `libsurface`,
-and a scan was its own command, `galaxyscope`. The [changelog](https://github.com/squid-protocol/gitgalaxy/blob/main/CHANGELOG.md) maps every old name to its new one.</sub>
+<sub>† New in v2.14.0. That release also renamed `libsurface` to `libraries`, and moved the scan from its own command, `galaxyscope`, to `gitgalaxy scan`. The [changelog](https://github.com/squid-protocol/gitgalaxy/blob/main/CHANGELOG.md) maps every old name to its new one.</sub>
 
 **An example.** What is near `inflate_table` in zlib?
 

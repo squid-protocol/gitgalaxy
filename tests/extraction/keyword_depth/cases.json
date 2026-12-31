@@ -39249,8 +39249,7 @@
   "group": "validation",
   "form": "math.isfinite numeric check",
   "expected": 1,
-  "code": "if not math.isfinite(ratio):\n    ratio = 0.0",
-  "xfail": true
+  "code": "if not math.isfinite(ratio):\n    ratio = 0.0"
  },
  {
   "id": "python-safety-first-05",
@@ -39260,8 +39259,7 @@
   "group": "handler",
   "form": "sys.excepthook failure handler",
   "expected": 1,
-  "code": "sys.excepthook = report_unhandled_crash",
-  "xfail": true
+  "code": "sys.excepthook = report_unhandled_crash"
  },
  {
   "id": "python-safety-first-06",
@@ -39291,8 +39289,7 @@
   "group": "hardening",
   "form": "sys.setrecursionlimit stack guard",
   "expected": 1,
-  "code": "sys.setrecursionlimit(2000)",
-  "xfail": true
+  "code": "sys.setrecursionlimit(2000)"
  },
  {
   "id": "python-safety-first-09",
@@ -39302,8 +39299,7 @@
   "group": "validation",
   "form": "Pydantic model_validate call",
   "expected": 1,
-  "code": "cfg = ServiceConfig.model_validate(raw_payload)",
-  "xfail": true
+  "code": "cfg = ServiceConfig.model_validate(raw_payload)"
  },
  {
   "id": "python-safety-first-10",
@@ -39557,8 +39553,7 @@
   "group": "handler",
   "form": "CompletableFuture.exceptionally recovery",
   "expected": 1,
-  "code": "var quoted = fetchQuote(sku).exceptionally(err -> fallbackQuote(err));",
-  "xfail": true
+  "code": "var quoted = fetchQuote(sku).exceptionally(err -> fallbackQuote(err));"
  },
  {
   "id": "java-safety-first-08",
@@ -39568,8 +39563,7 @@
   "group": "hardening",
   "form": "Math.addExact overflow guard",
   "expected": 1,
-  "code": "long totalBytes = Math.addExact(headerBytes, bodyBytes);",
-  "xfail": true
+  "code": "long totalBytes = Math.addExact(headerBytes, bodyBytes);"
  },
  {
   "id": "java-safety-first-09",
@@ -39711,8 +39705,7 @@
   "group": "validation",
   "form": "math.IsNaN float check",
   "expected": 1,
-  "code": "if math.IsNaN(score) {\n\tscore = 0.0\n}",
-  "xfail": true
+  "code": "if math.IsNaN(score) {\n\tscore = 0.0\n}"
  },
  {
   "id": "go-safety-first-09",
@@ -39722,8 +39715,7 @@
   "group": "hardening",
   "form": "http.MaxBytesReader body cap",
   "expected": 1,
-  "code": "r.Body = http.MaxBytesReader(w, r.Body, 1<<20)",
-  "xfail": true
+  "code": "r.Body = http.MaxBytesReader(w, r.Body, 1<<20)"
  },
  {
   "id": "go-safety-first-10",
@@ -39793,8 +39785,7 @@
   "group": "handler",
   "form": "match Ok and Err handler",
   "expected": 1,
-  "code": "match parse_header(raw) {\n    Ok(hdr) => apply_header(hdr),\n    Err(err) => record_header_error(err),\n}",
-  "xfail": true
+  "code": "match parse_header(raw) {\n    Ok(hdr) => apply_header(hdr),\n    Err(err) => record_header_error(err),\n}"
  },
  {
   "id": "rust-safety-first-04",
@@ -39834,8 +39825,7 @@
   "group": "hardening",
   "form": "checked_add overflow guard",
   "expected": 1,
-  "code": "let next_offset = offset.checked_add(chunk_len);",
-  "xfail": true
+  "code": "let next_offset = offset.checked_add(chunk_len);"
  },
  {
   "id": "rust-safety-first-08",
@@ -39845,8 +39835,7 @@
   "group": "hardening",
   "form": "saturating_sub underflow clamp",
   "expected": 1,
-  "code": "let remaining = quota.saturating_sub(consumed);",
-  "xfail": true
+  "code": "let remaining = quota.saturating_sub(consumed);"
  },
  {
   "id": "rust-safety-first-09",
@@ -39856,8 +39845,7 @@
   "group": "validation",
   "form": "TryFrom fallible conversion",
   "expected": 1,
-  "code": "let count = u32::try_from(raw_len);",
-  "xfail": true
+  "code": "let count = u32::try_from(raw_len);"
  },
  {
   "id": "rust-safety-first-10",
@@ -39867,8 +39855,7 @@
   "group": "validation",
   "form": "is_finite float validation",
   "expected": 1,
-  "code": "if !ratio.is_finite() {\n    ratio = 0.0;\n}",
-  "xfail": true
+  "code": "if !ratio.is_finite() {\n    ratio = 0.0;\n}"
  },
  {
   "id": "rust-safety-first-11",
@@ -39988,8 +39975,7 @@
   "group": "validation",
   "form": "int.TryParse fallible parse",
   "expected": 1,
-  "code": "if (int.TryParse(rawPort, out int port)) {\n    BindPort(port);\n}",
-  "xfail": true
+  "code": "if (int.TryParse(rawPort, out int port)) {\n    BindPort(port);\n}"
  },
  {
   "id": "csharp-safety-first-09",
@@ -39999,8 +39985,7 @@
   "group": "handler",
   "form": "AppDomain UnhandledException handler",
   "expected": 1,
-  "code": "AppDomain.CurrentDomain.UnhandledException += (sender, args) => ReportCrash(args.ExceptionObject);",
-  "xfail": true
+  "code": "AppDomain.CurrentDomain.UnhandledException += (sender, args) => ReportCrash(args.ExceptionObject);"
  },
  {
   "id": "csharp-safety-first-10",
@@ -52282,8 +52267,7 @@
   "form": "static_cast type conversion",
   "expected": 0,
   "code": "double ratio = static_cast<double>(hits);",
-  "ruling": "owner ruling 2026-12-28 (#12170): C++ named casts (static_cast) are keywords, not calls, and the target type is no callee",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): C++ named casts (static_cast) are keywords, not calls, and the target type is no callee"
  },
  {
   "id": "cpp-calls_out-first-10",
@@ -59075,8 +59059,7 @@
   "group": "format",
   "form": "Time.Format layout",
   "expected": 1,
-  "code": "label := createdAt.Format(\"2006-01-02\")",
-  "xfail": true
+  "code": "label := createdAt.Format(\"2006-01-02\")"
  },
  {
   "id": "go-time_date_logic-first-08",
@@ -59086,8 +59069,7 @@
   "group": "arithmetic",
   "form": "Time.AddDate calendar arithmetic",
   "expected": 1,
-  "code": "expires := issuedAt.AddDate(0, 1, 0)",
-  "xfail": true
+  "code": "expires := issuedAt.AddDate(0, 1, 0)"
  },
  {
   "id": "go-time_date_logic-first-09",
@@ -59187,8 +59169,7 @@
   "group": "duration",
   "form": "Instant::elapsed duration",
   "expected": 1,
-  "code": "let elapsed = started.elapsed();",
-  "xfail": true
+  "code": "let elapsed = started.elapsed();"
  },
  {
   "id": "rust-time_date_logic-first-05",
@@ -59198,8 +59179,7 @@
   "group": "duration",
   "form": "Instant::duration_since diff",
   "expected": 1,
-  "code": "let delta = finished.duration_since(started);",
-  "xfail": true
+  "code": "let delta = finished.duration_since(started);"
  },
  {
   "id": "rust-time_date_logic-first-06",
@@ -59230,8 +59210,7 @@
   "group": "format",
   "form": "chrono DateTime::format",
   "expected": 1,
-  "code": "let label = created_at.format(\"%Y-%m-%d\").to_string();",
-  "xfail": true
+  "code": "let label = created_at.format(\"%Y-%m-%d\").to_string();"
  },
  {
   "id": "rust-time_date_logic-first-09",
@@ -59331,8 +59310,7 @@
   "group": "arithmetic",
   "form": "DateTime.AddDays arithmetic",
   "expected": 1,
-  "code": "var deadline = issuedAt.AddDays(30);",
-  "xfail": true
+  "code": "var deadline = issuedAt.AddDays(30);"
  },
  {
   "id": "csharp-time_date_logic-first-07",
@@ -59352,8 +59330,7 @@
   "group": "format",
   "form": "DateTime.ToString format",
   "expected": 1,
-  "code": "string label = createdAt.ToString(\"yyyy-MM-dd\");",
-  "xfail": true
+  "code": "string label = createdAt.ToString(\"yyyy-MM-dd\");"
  },
  {
   "id": "csharp-time_date_logic-first-09",
@@ -59373,8 +59350,7 @@
   "group": "now",
   "form": "NodaTime GetCurrentInstant",
   "expected": 1,
-  "code": "var instant = SystemClock.Instance.GetCurrentInstant();",
-  "xfail": true
+  "code": "var instant = SystemClock.Instance.GetCurrentInstant();"
  },
  {
   "id": "csharp-time_date_logic-first-11",
@@ -59444,8 +59420,7 @@
   "group": "duration",
   "form": "chrono duration constructor",
   "expected": 1,
-  "code": "auto retry_delay = std::chrono::milliseconds(250);",
-  "xfail": true
+  "code": "auto retry_delay = std::chrono::milliseconds(250);"
  },
  {
   "id": "cpp-time_date_logic-first-04",
@@ -59455,8 +59430,7 @@
   "group": "arithmetic",
   "form": "chrono duration_cast conversion",
   "expected": 1,
-  "code": "auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed);",
-  "xfail": true
+  "code": "auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed);"
  },
  {
   "id": "cpp-time_date_logic-first-05",
@@ -59466,8 +59440,7 @@
   "group": "calendar",
   "form": "chrono floor day truncation",
   "expected": 1,
-  "code": "auto day_start = std::chrono::floor<std::chrono::days>(timestamp);",
-  "xfail": true
+  "code": "auto day_start = std::chrono::floor<std::chrono::days>(timestamp);"
  },
  {
   "id": "cpp-time_date_logic-first-06",
@@ -59477,8 +59450,7 @@
   "group": "timezone",
   "form": "chrono locate_zone lookup",
   "expected": 1,
-  "code": "const auto* zone = std::chrono::locate_zone(\"America/New_York\");",
-  "xfail": true
+  "code": "const auto* zone = std::chrono::locate_zone(\"America/New_York\");"
  },
  {
   "id": "cpp-time_date_logic-first-07",
@@ -59500,8 +59472,7 @@
   "form": "system_clock to_time_t conversion",
   "expected": 0,
   "code": "std::time_t epoch_sec = std::chrono::system_clock::to_time_t(created_at);",
-  "ruling": "owner ruling 2026-12-28 (#12170): to_time_t reads the epoch value of an existing time point, not a site",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): to_time_t reads the epoch value of an existing time point, not a site"
  },
  {
   "id": "cpp-time_date_logic-first-09",
@@ -59511,8 +59482,7 @@
   "group": "format",
   "form": "std::put_time stream formatting",
   "expected": 1,
-  "code": "oss << std::put_time(&utc_tm, \"%Y-%m-%dT%H:%M:%SZ\");",
-  "xfail": true
+  "code": "oss << std::put_time(&utc_tm, \"%Y-%m-%dT%H:%M:%SZ\");"
  },
  {
   "id": "cpp-time_date_logic-first-10",
@@ -59522,8 +59492,7 @@
   "group": "arithmetic",
   "form": "std::difftime calculation",
   "expected": 1,
-  "code": "double delta_sec = std::difftime(end_epoch, start_epoch);",
-  "xfail": true
+  "code": "double delta_sec = std::difftime(end_epoch, start_epoch);"
  },
  {
   "id": "cpp-time_date_logic-first-11",
@@ -59804,8 +59773,7 @@
   "group": "timezone",
   "form": "Time#localtime offset conversion",
   "expected": 1,
-  "code": "utc_time = local_timestamp.localtime(\"+00:00\")",
-  "xfail": true
+  "code": "utc_time = local_timestamp.localtime(\"+00:00\")"
  },
  {
   "id": "ruby-time_date_logic-first-11",
@@ -59895,8 +59863,7 @@
   "group": "arithmetic",
   "form": "DateTimeImmutable modify arithmetic",
   "expected": 1,
-  "code": "$expiresAt = $createdAt->modify('+30 days');",
-  "xfail": true
+  "code": "$expiresAt = $createdAt->modify('+30 days');"
  },
  {
   "id": "php-time_date_logic-first-06",
@@ -59906,8 +59873,7 @@
   "group": "timezone",
   "form": "DateTimeImmutable setTimezone",
   "expected": 1,
-  "code": "$utcTime = $localTime->setTimezone($utcZone);",
-  "xfail": true
+  "code": "$utcTime = $localTime->setTimezone($utcZone);"
  },
  {
   "id": "php-time_date_logic-first-07",
@@ -66476,5 +66442,714 @@
   "form": "hex and bit string conversion",
   "expected": 0,
   "code": "bit_display = x2b(c2x(raw_flag))"
+ },
+ {
+  "id": "python-safety-holdout-01",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "guard",
+  "form": "typed except block",
+  "expected": 1,
+  "code": "try:\n    port = int(raw_port)\nexcept ValueError:\n    port = 8080"
+ },
+ {
+  "id": "python-safety-holdout-02",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "assert statement",
+  "expected": 1,
+  "code": "assert len(batch) <= max_batch_size, \"batch exceeds limit\""
+ },
+ {
+  "id": "python-safety-holdout-03",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "isinstance type check",
+  "expected": 1,
+  "code": "if not isinstance(payload, dict):\n    return default_config"
+ },
+ {
+  "id": "python-safety-holdout-04",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "math.isfinite check",
+  "expected": 1,
+  "code": "if not math.isfinite(score):\n    score = 0.0"
+ },
+ {
+  "id": "python-safety-holdout-05",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "is None absence fallback",
+  "expected": 1,
+  "code": "if record is None:\n    record = default_record",
+  "xfail": true
+ },
+ {
+  "id": "python-safety-holdout-06",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "handler",
+  "form": "sys.excepthook handler",
+  "expected": 1,
+  "code": "sys.excepthook = report_fatal_error"
+ },
+ {
+  "id": "python-safety-holdout-07",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "watchdog",
+  "form": "faulthandler watchdog timer",
+  "expected": 1,
+  "code": "faulthandler.dump_traceback_later(30, repeat=True)"
+ },
+ {
+  "id": "python-safety-holdout-08",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "hmac.compare_digest constant-time check",
+  "expected": 1,
+  "code": "valid = hmac.compare_digest(expected_mac, received_mac)",
+  "xfail": true
+ },
+ {
+  "id": "python-safety-holdout-09",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "ast.literal_eval safe parser",
+  "expected": 1,
+  "code": "parsed = ast.literal_eval(raw_literal)",
+  "xfail": true
+ },
+ {
+  "id": "python-safety-holdout-10",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "pydantic model_validate",
+  "expected": 1,
+  "code": "order = OrderSchema.model_validate(raw_body)"
+ },
+ {
+  "id": "python-safety-holdout-11",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "catchall",
+  "form": "catch-all except Exception",
+  "expected": 0,
+  "code": "try:\n    refresh_cache(user_id)\nexcept Exception:\n    pass",
+  "xfail": true
+ },
+ {
+  "id": "python-safety-holdout-12",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "panic",
+  "form": "raise exception",
+  "expected": 0,
+  "code": "raise ValueError(\"port must be between 1 and 65535\")"
+ },
+ {
+  "id": "python-safety-holdout-13",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "reflection",
+  "form": "getattr reflection lookup",
+  "expected": 0,
+  "code": "timeout = getattr(client, \"timeout\", 30)"
+ },
+ {
+  "id": "python-safety-holdout-14",
+  "lang": "python",
+  "family": "safety",
+  "set": "holdout",
+  "group": "test",
+  "form": "unittest assertEqual",
+  "expected": 0,
+  "code": "self.assertEqual(response.status_code, 200)"
+ },
+ {
+  "id": "java-safety-holdout-01",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "guard",
+  "form": "typed try-catch block",
+  "expected": 1,
+  "code": "try {\n    payload = Files.readString(configPath);\n} catch (IOException ex) {\n    payload = defaultPayload;\n}"
+ },
+ {
+  "id": "java-safety-holdout-02",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "assert statement",
+  "expected": 1,
+  "code": "assert bufferSize > 0 : \"bufferSize must be positive\";"
+ },
+ {
+  "id": "java-safety-holdout-03",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "Objects.requireNonNull guard",
+  "expected": 1,
+  "code": "this.client = Objects.requireNonNull(httpClient, \"httpClient\");"
+ },
+ {
+  "id": "java-safety-holdout-04",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "Objects.checkIndex bounds check",
+  "expected": 1,
+  "code": "int validIdx = Objects.checkIndex(offset, entries.size());"
+ },
+ {
+  "id": "java-safety-holdout-05",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "Optional.orElse fallback",
+  "expected": 1,
+  "code": "String region = configuredRegion.orElse(\"us-east-1\");"
+ },
+ {
+  "id": "java-safety-holdout-06",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "CompletableFuture.exceptionally recovery",
+  "expected": 1,
+  "code": "var result = pendingRequest.exceptionally(err -> \"offline\");"
+ },
+ {
+  "id": "java-safety-holdout-07",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "handler",
+  "form": "default uncaught exception handler",
+  "expected": 1,
+  "code": "Thread.setDefaultUncaughtExceptionHandler((t, err) -> logFatal(t, err));"
+ },
+ {
+  "id": "java-safety-holdout-08",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "Math.addExact overflow guard",
+  "expected": 1,
+  "code": "long nextTotal = Math.addExact(totalBytes, chunkSize);"
+ },
+ {
+  "id": "java-safety-holdout-09",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "MessageDigest.isEqual constant-time check",
+  "expected": 1,
+  "code": "boolean matched = MessageDigest.isEqual(expectedMac, actualMac);",
+  "xfail": true
+ },
+ {
+  "id": "java-safety-holdout-10",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "Guava Preconditions.checkArgument",
+  "expected": 1,
+  "code": "Preconditions.checkArgument(retries >= 0, \"retries must be non-negative\");"
+ },
+ {
+  "id": "java-safety-holdout-11",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "throw",
+  "form": "throw exception",
+  "expected": 0,
+  "code": "throw new IllegalStateException(\"pool already closed\");"
+ },
+ {
+  "id": "java-safety-holdout-12",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "bypass",
+  "form": "SuppressWarnings unchecked cast",
+  "expected": 0,
+  "code": "@SuppressWarnings(\"unchecked\")\nList<String> items = (List<String>) rawList;"
+ },
+ {
+  "id": "java-safety-holdout-13",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "test",
+  "form": "JUnit assertEquals",
+  "expected": 0,
+  "code": "assertEquals(200, response.statusCode());"
+ },
+ {
+  "id": "java-safety-holdout-14",
+  "lang": "java",
+  "family": "safety",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "safety-named variable and string",
+  "expected": 0,
+  "code": "String fallbackStatus = \"assert catch requireNonNull\";"
+ },
+ {
+  "id": "go-safety-holdout-01",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "guard",
+  "form": "if err != nil check",
+  "expected": 1,
+  "code": "if err != nil {\n    logFailure(err)\n    return\n}"
+ },
+ {
+  "id": "go-safety-holdout-02",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "guard",
+  "form": "deferred recover panic handler",
+  "expected": 1,
+  "code": "defer func() {\n    if r := recover(); r != nil {\n        recordPanic(r)\n    }\n}()"
+ },
+ {
+  "id": "go-safety-holdout-03",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "comma-ok type assertion",
+  "expected": 1,
+  "code": "text, ok := rawValue.(string)\nif !ok {\n    text = defaultText\n}"
+ },
+ {
+  "id": "go-safety-holdout-04",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "comma-ok map lookup",
+  "expected": 1,
+  "code": "limit, ok := quotas[tenantID]\nif !ok {\n    limit = defaultQuota\n}"
+ },
+ {
+  "id": "go-safety-holdout-05",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "errors.Is sentinel match",
+  "expected": 1,
+  "code": "if errors.Is(err, os.ErrNotExist) {\n    return defaultProfile\n}"
+ },
+ {
+  "id": "go-safety-holdout-06",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "errors.As typed unwrap",
+  "expected": 1,
+  "code": "var netErr net.Error\nif errors.As(err, &netErr) {\n    scheduleRetry(netErr)\n}"
+ },
+ {
+  "id": "go-safety-holdout-07",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "subtle.ConstantTimeCompare check",
+  "expected": 1,
+  "code": "valid := subtle.ConstantTimeCompare(expectedMAC, actualMAC) == 1",
+  "xfail": true
+ },
+ {
+  "id": "go-safety-holdout-08",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "io.LimitReader bound",
+  "expected": 1,
+  "code": "bounded := io.LimitReader(resp.Body, 1<<20)"
+ },
+ {
+  "id": "go-safety-holdout-09",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "utf8.Valid input check",
+  "expected": 1,
+  "code": "if !utf8.Valid(rawFrame) {\n    return defaultFrame\n}",
+  "xfail": true
+ },
+ {
+  "id": "go-safety-holdout-10",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "bits.Add64 overflow guard",
+  "expected": 1,
+  "code": "sum, carry := bits.Add64(total, delta, 0)\nif carry != 0 {\n    sum = math.MaxUint64\n}",
+  "xfail": true
+ },
+ {
+  "id": "go-safety-holdout-11",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "concurrency",
+  "form": "sync.WaitGroup primitive",
+  "expected": 0,
+  "code": "var wg sync.WaitGroup\nwg.Add(1)"
+ },
+ {
+  "id": "go-safety-holdout-12",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "defer resource close",
+  "expected": 0,
+  "code": "defer file.Close()"
+ },
+ {
+  "id": "go-safety-holdout-13",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "bypass",
+  "form": "ignored error assignment",
+  "expected": 0,
+  "code": "_ = json.Unmarshal(rawBytes, &cfg)"
+ },
+ {
+  "id": "go-safety-holdout-14",
+  "lang": "go",
+  "family": "safety",
+  "set": "holdout",
+  "group": "panic",
+  "form": "errors.New creation",
+  "expected": 0,
+  "code": "return errors.New(\"invalid auth header\")"
+ },
+ {
+  "id": "rust-safety-holdout-01",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "assert! macro",
+  "expected": 1,
+  "code": "assert!(chunk_len <= max_chunk_len, \"chunk exceeds limit\");"
+ },
+ {
+  "id": "rust-safety-holdout-02",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "debug_assert! macro",
+  "expected": 1,
+  "code": "debug_assert!(cursor <= buffer.len());"
+ },
+ {
+  "id": "rust-safety-holdout-03",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "guard",
+  "form": "panic::catch_unwind guard",
+  "expected": 1,
+  "code": "let outcome = std::panic::catch_unwind(|| parse_frame(raw));"
+ },
+ {
+  "id": "rust-safety-holdout-04",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "handler",
+  "form": "panic::set_hook handler",
+  "expected": 1,
+  "code": "std::panic::set_hook(Box::new(|info| log_panic(info)));"
+ },
+ {
+  "id": "rust-safety-holdout-05",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "Option::unwrap_or fallback",
+  "expected": 1,
+  "code": "let port = config.port.unwrap_or(8080);"
+ },
+ {
+  "id": "rust-safety-holdout-06",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "if let Some absence check",
+  "expected": 1,
+  "code": "if let Some(entry) = pending_entry {\n    process(entry);\n}"
+ },
+ {
+  "id": "rust-safety-holdout-07",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "guard",
+  "form": "match Result handler",
+  "expected": 1,
+  "code": "let timeout = match parsed_timeout {\n    Ok(secs) => secs,\n    Err(_) => 30,\n};"
+ },
+ {
+  "id": "rust-safety-holdout-08",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "checked_add overflow guard",
+  "expected": 1,
+  "code": "let total = current.checked_add(delta);"
+ },
+ {
+  "id": "rust-safety-holdout-09",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "saturating_sub clamping",
+  "expected": 1,
+  "code": "let remaining = quota.saturating_sub(used);"
+ },
+ {
+  "id": "rust-safety-holdout-10",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "TryFrom fallible conversion",
+  "expected": 1,
+  "code": "let count = u32::try_from(raw_len);"
+ },
+ {
+  "id": "rust-safety-holdout-11",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "bypass",
+  "form": "forced unwrap call",
+  "expected": 0,
+  "code": "let port = config.port.unwrap();"
+ },
+ {
+  "id": "rust-safety-holdout-12",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "bypass",
+  "form": "unsafe block",
+  "expected": 0,
+  "code": "let value = unsafe { *raw_ptr };"
+ },
+ {
+  "id": "rust-safety-holdout-13",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "panic",
+  "form": "panic! abort macro",
+  "expected": 0,
+  "code": "panic!(\"unexpected protocol state\");"
+ },
+ {
+  "id": "rust-safety-holdout-14",
+  "lang": "rust",
+  "family": "safety",
+  "set": "holdout",
+  "group": "type",
+  "form": "Option type annotation",
+  "expected": 0,
+  "code": "let pending: Option<String> = None;"
+ },
+ {
+  "id": "csharp-safety-holdout-01",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "guard",
+  "form": "typed try-catch block",
+  "expected": 1,
+  "code": "try {\n    rawText = File.ReadAllText(configPath);\n} catch (IOException ex) {\n    rawText = defaultText;\n}"
+ },
+ {
+  "id": "csharp-safety-holdout-02",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "checked overflow expression",
+  "expected": 1,
+  "code": "var total = checked(baseCount + addedCount);"
+ },
+ {
+  "id": "csharp-safety-holdout-03",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "null-coalescing operator",
+  "expected": 1,
+  "code": "var host = settings.Host ?? \"localhost\";"
+ },
+ {
+  "id": "csharp-safety-holdout-04",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "null-conditional operator",
+  "expected": 1,
+  "code": "var email = account?.PrimaryEmail;"
+ },
+ {
+  "id": "csharp-safety-holdout-05",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "Debug.Assert statement",
+  "expected": 1,
+  "code": "Debug.Assert(offset >= 0, \"offset must be non-negative\");"
+ },
+ {
+  "id": "csharp-safety-holdout-06",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "ArgumentNullException.ThrowIfNull guard",
+  "expected": 1,
+  "code": "ArgumentNullException.ThrowIfNull(request);"
+ },
+ {
+  "id": "csharp-safety-holdout-07",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "int.TryParse fallible parse",
+  "expected": 1,
+  "code": "if (!int.TryParse(rawPort, out var port)) {\n    port = 8080;\n}"
+ },
+ {
+  "id": "csharp-safety-holdout-08",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "handler",
+  "form": "AppDomain.UnhandledException handler",
+  "expected": 1,
+  "code": "AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;"
+ },
+ {
+  "id": "csharp-safety-holdout-09",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "FixedTimeEquals constant-time check",
+  "expected": 1,
+  "code": "var valid = CryptographicOperations.FixedTimeEquals(expectedTag, actualTag);",
+  "xfail": true
+ },
+ {
+  "id": "csharp-safety-holdout-10",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "is null absence fallback",
+  "expected": 1,
+  "code": "if (session is null) {\n    session = CreateDefaultSession();\n}"
+ },
+ {
+  "id": "csharp-safety-holdout-11",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "bypass",
+  "form": "null-forgiving operator",
+  "expected": 0,
+  "code": "var token = config.ApiToken!;"
+ },
+ {
+  "id": "csharp-safety-holdout-12",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "bypass",
+  "form": "unchecked arithmetic bypass",
+  "expected": 0,
+  "code": "var hash = unchecked(seed * 397);"
+ },
+ {
+  "id": "csharp-safety-holdout-13",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "throw",
+  "form": "throw exception",
+  "expected": 0,
+  "code": "throw new ArgumentException(\"timeout must be positive\");"
+ },
+ {
+  "id": "csharp-safety-holdout-14",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "holdout",
+  "group": "test",
+  "form": "xUnit Assert.Equal",
+  "expected": 0,
+  "code": "Assert.Equal(200, response.StatusCode);"
  }
 ]

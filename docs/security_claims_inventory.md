@@ -117,7 +117,8 @@ row (#8427) after #10061.
 | Gates do not run on `--incremental` scans | github-action-readme.md:71 | FALSE | They do (`galaxyscope.py:4234`; `test_cli_contract.py`) | Delete the sentence |
 | `--fail-on-malware` gate | CLI ref:71; zero_dependency_mode.md:71-77,83 | REMOVED (#8430) | Flag removed 2026-11-19 with the classifier | Drop from CLI ref and zero_dependency_mode.md |
 | `--fail-on-secrets` fails on "any" unmitigated hardcoded secret | CLI ref:70,176; github-action-readme.md:71 | TESTED | `tests/tools/test_cli_contract.py::test_a_tripped_gate_exits_1_with_every_report_written`; long lines are read since #8429. Still missed: files the scan excludes (probed: `.ini`, `.toml`, and a line over 500 characters in the first 100 lines of a file) | "A detected secret"; link blind spots |
-| `--max-risk-exposure`; gates off by default | github-action-readme.md:71; CLI ref:66-68,152 | TESTED | `test_cli_contract.py` | — |
+| `--max-risk-exposure` | github-action-readme.md:71; CLI ref | REMOVED (v2.14.0) | It gated on vectors that do not measure risk (#2991); the flag exits 2 and the config key exits 1 | Drop |
+| Gates off by default | CLI ref | TESTED | `test_cli_contract.py` | — |
 | `--max-systemic-threat` | CLI ref:73 | TESTED (#8605) | `tests/core_engine/test_galaxyscope.py` calls `_enforce_policy_gates` (`test_cicd_policy_enforcement_gates`, `test_max_systemic_threat_gate_at_threshold_and_below`, `test_max_systemic_threat_not_evaluated_without_blast_radius`) | Done |
 | `--paranoid` changes only secrets thresholds | CLI ref:81; github-action-readme.md:103-106 | TESTED | `test_signal_processor.py::..._paranoid_mode_skips_clamp`; the log line and `--paranoid` help were reworded (FIXED #8642); `ThreatPolicy` "paranoid" is dead code | Doc pages only |
 | `--ai-guardrails` off by default; NULL vs 0 columns | CLI ref:82 | TESTED | `test_record_keeper.py`, `test_galaxyscope.py::test_ai_guardrails_off_by_default` | — |

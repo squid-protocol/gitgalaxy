@@ -26,6 +26,7 @@ from .._shared_patterns import (
 )
 from .._tree_and_bytes import ARGS
 from .c import (
+    _C_ALLOC_CALLS,
     _C_CHECK_OFF,
     _C_CONCURRENCY_CALLS,
     _C_CONSOLE_FD,
@@ -245,6 +246,11 @@ DEFINITION: dict[str, Any] = {
         "_calls_out_ignore": frozenset(
             {
                 "throw",  # #3645: a keyword here; a real function in go/matlab/haskell
+                # #12170 (owner 2026-12-28): the named casts are keywords; `std::bit_cast` is a function and stays
+                "static_cast",
+                "dynamic_cast",
+                "const_cast",
+                "reinterpret_cast",
                 "asm",  # #10128: an inline assembly block and its qualifiers call nothing
                 "__asm__",
                 "__asm",
@@ -983,7 +989,9 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(
             r"\b(new|malloc|calloc|realloc|reallocarray|posix_memalign|memalign|aligned_alloc|mmap|alloca"
             r"|make_unique|make_shared|make_unique_for_overwrite|allocate_shared)\b"
-            r"|\.[ \t]*(?:reserve|resize)[ \t]*\([ \t]*[^)\s]|(?:::|\.|->)allocate(?:_at_least)?[ \t]*\("
+            r"|\.[ \t]*(?:reserve|resize)[ \t]*\([ \t]*[^)\s]|(?:::|\.|->)allocate(?:_at_least)?[ \t]*\(|"
+            # #12208: the C requests under their call form (`strdup(`, `HeapAlloc(`, the kernel's), the same list as C.
+            + _C_ALLOC_CALLS
         ),
         # 37. inline_asm (The Bare Metal)
         # GCC stacks its qualifiers (`asm volatile goto (`, `asm inline (`, `__asm__ __volatile__ (`).
@@ -1244,8 +1252,26 @@ DEFINITION: dict[str, Any] = {
             r"|(?<!class )(?<!struct )\bRE2[ \t]+\w{1,60}[ \t]*[({]"
             r"|\bboost::(?:u32)?regex_(?:match|search|replace|split)\b|\b(?:regcomp|regexec)[ \t]*\(|" + _C_REGEX_CALLS
         ),
+        # #12205: the call, not the type name. The C library's time calls (a C++ file uses them too), std::chrono's clock reads,
+        # constructors, casts, parsing and zones, the stream manipulators, Boost.Date_Time and Hinnant's date. A bare
+        # `time()` / `clock()` is often a member of the class at hand, so it needs std:: / :: or the C argument form.
         "time_date_logic": re.compile(
-            r"\b(std::chrono::(?:system_clock|steady_clock|duration)|std::time_t|std::localtime)\b"
+            r"(?<![.>\w:])(?:std::|::)?(?:clock_gettime|gettimeofday|timespec_get|(?:local|gm)time(?:_r|_s)?|strftime|strptime"
+            r"|difftime|mktime|timegm|ctime(?:_r|_s)?|asctime(?:_r|_s)?)[ \t]*\("
+            r"|(?<![\w>:])(?:std::|::)(?:time|clock)[ \t]*\("
+            r"|(?<![.>\w:])time[ \t]*\([ \t]*(?:NULL|nullptr|0[ \t]*\)|&)"
+            r"|(?<=[=(,+\-/])[ \t]*clock[ \t]*\([ \t]*\)"
+            r"|\b(?:system_clock|steady_clock|high_resolution_clock|utc_clock|file_clock)::(?:now|from_time_t)[ \t]*\("
+            r"|\bchrono::(?:(?:nano|micro|milli)?seconds|minutes|hours|days|weeks|months|years|year_month_day|sys_days"
+            r"|sys_seconds|local_days|duration(?:<[^;(){}\n]{0,60}>)?|time_point(?:<[^;(){}\n]{0,60}>)?)[ \t]*[({]"
+            r"|\b(?:duration_cast|time_point_cast|clock_cast)[ \t]*<"
+            r"|\bchrono::(?:floor|ceil|round)[ \t]*<"
+            r"|\bchrono::(?:parse|from_stream|make_zoned)[ \t]*\("
+            r"|\b(?:locate_zone|current_zone)[ \t]*\(|\bzoned_time(?:<[^;(){}\n]{0,60}>)?[ \t]*[({]"
+            r"|\bstd::(?:get_time|put_time)[ \t]*\("
+            r"|\bboost::(?:posix_time|gregorian|local_time)::(?:\w{1,40}::)?\w{1,40}[ \t]*[({]"
+            r"|(?<![\w:])date::(?:make_zoned|make_time|parse|format|floor|year_month_day|sys_days|zoned_time)\b(?=[ \t]*[({<])"
+            r"|\bformat[ \t]*\([ \t]*\"[^\"\n]{0,60}\{[^}\"\n]{0,10}:%[YmdHMSFTRjbBaAzZ]"
         ),
         # #12170: call form, C's sockets, pipes, queues and shared memory, gRPC's channel, an Asio datagram send, Qt's local sockets and D-Bus, JNI calls.
         "ipc_rpc_bridges": re.compile(

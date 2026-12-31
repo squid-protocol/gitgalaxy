@@ -2,10 +2,7 @@
  "kind": "job",
  "job": "BDLDUT3",
  "corpus": "estate-crucible",
- "notes": "BDLD job BDLDUT3 (#12139): ICE010 and SRT020 as their lowered step cases, then UPD040, PCH050 and CMP060 as one `ieb` step (register X97, ASSUMED), so the job is assumed, never proven. CMP060 compares PROD.BDLD.XREFIN with SRT020's sorted and flagged copy and ends RC 8. Not run here: SRT030 (IBM ends it ICE222A, its record is longer than the 40-byte LRECL, and no job step kind states that end; it has no COND, so the later steps run), ALC070 and DEL080 (IEFBR14: they only allocate and delete PROD.BDLD.WORKFILE). The estate ships no data: PROD.BDLD.XREFIN is MADE-UP 40-byte records with byte-identical repeats. The oracle is GnuCOBOL and our models, not z/OS.",
- "assumed_steps": {
-  "SRT030": "F4"
- },
+ "notes": "BDLD job BDLDUT3 (#12139): ICE010 and SRT020 as their lowered step cases, then SRT030, UPD040, PCH050, CMP060, ALC070 and DEL080 as one `ieb` step (register X97, ASSUMED), so the job is assumed, never proven. SRT030 ends ICE222A, RC 16, before it reads a record (its record is longer than the 40-byte LRECL, register F4), leaving PARSED1 and PARSED2 catalogued and empty; it has no COND, so the later steps run. CMP060 compares PROD.BDLD.XREFIN with SRT020's sorted and flagged copy and ends RC 8. ALC070 and DEL080 (IEFBR14) allocate and delete PROD.BDLD.WORKFILE. The estate ships no data: PROD.BDLD.XREFIN is MADE-UP 40-byte records with byte-identical repeats. The oracle is GnuCOBOL and our models, not z/OS.",
  "steps": [
   {
    "case": "est-bdld-icetool-bdldut3",
@@ -24,9 +21,12 @@
    "ieb": {
     "jcl": "@corpus/estate/apps/BDLD/jcl/BDLDUT3.jcl",
     "steps": [
+     "SRT030",
      "UPD040",
      "PCH050",
-     "CMP060"
+     "CMP060",
+     "ALC070",
+     "DEL080"
     ],
     "datasets": {
      "PROD.BDLD.XREFIN": 40,

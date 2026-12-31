@@ -15,9 +15,9 @@
       "Declarative / Non-Code": 757,
       "Defensive Guards Files": 249,
       "Encapsulated Accessors Files": 46,
-      "Generic / Templated Code Files": 67,
+      "Generic / Templated Code Files": 66,
       "Interface Declarations Files": 575,
-      "Large Core Modules": 660,
+      "Large Core Modules": 661,
       "Many-Argument Workhorses Files": 225,
       "Parameter Forwarders Files": 125,
       "State Mutators Files": 229,
@@ -25,11 +25,11 @@
       "Type Conversions Files": 40
     },
     "repo_composition_archetype": "Config-Heavy Hub-Coupled Monorepo",
-    "repo_composition_z": -0.275,
+    "repo_composition_z": -0.274,
     "total_files": 4650,
     "total_loc": 1189920,
-    "unreferenced_functions_count": 16273,
-    "unreferenced_functions_ratio": 0.263,
+    "unreferenced_functions_count": 9303,
+    "unreferenced_functions_ratio": 0.1504,
     "verified_files": 4213,
     "volatility_index": 0.0
   }

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.detector import StructuralExtractor, _ruby_module_text
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -86,7 +86,8 @@ def test_real_declarations_are_still_read(lang):
     assert set(classes) == {"Host", "Inner"}
     assert classes["Host"]["inheritance"] == ["Mm", "Base"]
     assert classes["Inner"]["qualified_name"] == "Host::Inner"
-    assert [set(f["calls_out_to"]) for f in parsed["functions"]] == [{"hole"}]
+    units = [f for f in parsed["functions"] if f["name"] != "__global_context__"]  # class-body calls, #11127
+    assert [set(f["calls_out_to"]) for f in units] == [{"hole"}]
     assert parsed["equations"]["class_start"] == 2
     assert parsed["equations"]["func_start"] == 1
 
@@ -97,3 +98,28 @@ def test_linear(lang):
         _scan(lang, "<<-EOS\n" + "class Yy\n" * n + "EOS")
 
     assert_scales_linearly(work, 500, 2000, what=f"{lang} heredoc class scan")
+
+
+# #11127: a call outside every `def` belongs to the module unit
+def _calls(code):
+    units = StructuralExtractor("ruby", LANGUAGE_DEFINITIONS).splice(code, "app.rb")["functions"]
+    return {c for u in units for c in u.get("calls_out_to") or []}
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "class App\n  assist(1)\n\n  def run\n    2\n  end\nend\n",
+        "module App\n  assist 1\nend\n",
+        "class App\n  LIMIT = assist(1)\nend\n",
+    ],
+)
+def test_a_class_body_call_is_recorded(code: str) -> None:
+    assert "assist" in _calls(code)
+
+
+def test_a_computed_define_method_body_is_not_the_modules() -> None:
+    code = "class App\n  define_method(name) do |x|\n    assist(x)\n  end\nend\n"
+    assert "assist" not in _calls(code)
+    assert "assist" not in _ruby_module_text(code)
+    assert _ruby_module_text(code).count("\n") == code.count("\n")

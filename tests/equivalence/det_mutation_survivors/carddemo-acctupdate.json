@@ -124,21 +124,6 @@
    ]
   },
   {
-   "id": "09e6e31705",
-   "op": "CON",
-   "line": 413,
-   "before": "private final Field f173_ACUP_NEW_CASH_CREDIT_LIMIT_X = Field.alphanumeric(s_WS_MISC_STORAGE, 721, 15, false);",
-   "after": "private final Field f173_ACUP_NEW_CASH_CREDIT_LIMIT_X = Field.alphanumeric(s_WS_MISC_STORAGE, 721, 16, false);",
-   "verdict": "equivalent",
-   "reason": "The 16th byte the longer ACUP-NEW-CASH-CREDIT-LIMIT-X gains is the first byte of ACUP-NEW-CURR-BAL-X. Both arms of the cash-limit IF in 1100-RECEIVE-MAP write it (space padded or LOW-VALUES), and both arms of the current-balance IF that follows overwrite it. NUMVAL-C sees only a trailing space, and every MOVE from the field truncates to a 15-byte target.",
-   "tried": [
-    "atk-dates-off-calendar",
-    "atk-done-starts-over",
-    "atk-no-commarea",
-    "atk-signed-amounts"
-   ]
-  },
-  {
    "id": "d7ae865aef",
    "op": "CON",
    "line": 709,
@@ -790,38 +775,6 @@
    ]
   },
   {
-   "id": "3aae2aacd9",
-   "op": "NEG",
-   "line": 3774,
-   "before": "if (BigDecimal.valueOf(Funcs.trim(Cobol.text(f11_WS_EDIT_ALPHANUM_ONLY.ref(1, Integer.valueOf(Cobol.num(f12_WS_EDIT_ALPHANUM_LENGTH, CS).intValue())), CS)).length()).compareTo(D0) == 0) {",
-   "after": "if (!(BigDecimal.valueOf(Funcs.trim(Cobol.text(f11_WS_EDIT_ALPHANUM_ONLY.ref(1, Integer.valueOf(Cobol.num(f12_WS_EDIT_ALPHANUM_LENGTH, CS).intValue())), CS)).length()).compareTo(D0) == 0)) {",
-   "verdict": "unreachable",
-   "reason": "COACTUPC never PERFORMs 1240-EDIT-ALPHANUM-OPT and no PERFORM ... THRU range spans it; its only GO TOs are inside it.",
-   "tried": [
-    "dates-all-blank-edit",
-    "reissue-month-day-short",
-    "risk-year-two-digits",
-    "search-account-empty-reenter",
-    "search-account-spaces-reenter",
-    "typed-caller-confirms"
-   ]
-  },
-  {
-   "id": "95a0f4e313",
-   "op": "DEL",
-   "line": 3781,
-   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f14_WS_EDIT_ALPHANUM_ONLY_FLAGS, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f14_WS_EDIT_ALPHANUM_ONLY_FLAGS, CS); */",
-   "verdict": "unreachable",
-   "reason": "Paragraph 1230-EDIT-ALPHANUM-REQD is never performed in COACTUPC: its only references are its own GO TOs, so the statement cannot run.",
-   "tried": [
-    "atk-dates-off-calendar",
-    "atk-done-starts-over",
-    "atk-no-commarea",
-    "atk-signed-amounts"
-   ]
-  },
-  {
    "id": "cd0e331395",
    "op": "DEL",
    "line": 3962,
@@ -836,6 +789,20 @@
     "middle-name-all-digits",
     "pf21-acts-as-enter",
     "pf22-acts-as-enter"
+   ]
+  },
+  {
+   "id": "acdcdf4239",
+   "op": "CON",
+   "line": 4027,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 533, 1, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 534, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The task-start INITIALIZE in 0000-MAIN blanks WS-EDIT-PHONE-NUM-2B at byte 533 of WS-MISC-STORAGE; the mutant blanks byte 534 instead. initialState sets that one-byte item to a space just before p0 packs the group, and nothing sends control back to 0000-MAIN, so byte 533 already holds the space INITIALIZE would write.",
+   "tried": [
+    "attack-first-screen-no-commarea",
+    "attack-search-account-screen",
+    "pf3-syncpoint-fails-abend-routine"
    ]
   },
   {
@@ -975,23 +942,6 @@
    ]
   },
   {
-   "id": "117ff015a0",
-   "op": "LIT",
-   "line": 4802,
-   "before": "Cobol.move(\"Enter or update id of account to update\", f211_WS_INFO_MSG, CS);",
-   "after": "Cobol.move(\"Xnter or update id of account to update\", f211_WS_INFO_MSG, CS);",
-   "verdict": "unreachable",
-   "reason": "The literal is under WHEN WS-NO-INFO-MESSAGE, after WHENs for every ACUP-CHANGE-ACTION value the program sets. Any other value in the COMMAREA abends in 2000-DECIDE-ACTION before 3250-SETUP-INFOMSG runs.",
-   "tried": [
-    "dob-year-only-bad",
-    "fresh-entry-with-stale-details",
-    "phone-1-prefix-only",
-    "search-with-other-card-held",
-    "ssn2-only-zero",
-    "unknown-change-action"
-   ]
-  },
-  {
    "id": "26ab81c419",
    "op": "COR",
    "line": 5295,
@@ -1043,6 +993,20 @@
    ]
   },
   {
+   "id": "9bf187c656",
+   "op": "CON",
+   "line": 6618,
+   "before": "f1050_WS_CURTIME_HH = Cobol.zoned(f1038_WS_CURTIME_HOURS, 2, 0, false, false, CS);",
+   "after": "f1050_WS_CURTIME_HH = Cobol.zoned(f1038_WS_CURTIME_HOURS, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "3100-SCREEN-INIT moves WS-CURTIME-HOURS to WS-CURTIME-HH. The source is PIC 9(02), so it never exceeds 99, and keeping three digits instead of two returns the same number; the two-digit target is packed into the screen header from that same value.",
+   "tried": [
+    "attack-first-screen-no-commarea",
+    "attack-search-account-screen",
+    "pf3-syncpoint-fails-abend-routine"
+   ]
+  },
+  {
    "id": "fac28adbe5",
    "op": "NEG",
    "line": 6726,
@@ -1055,23 +1019,6 @@
     "atk-done-starts-over",
     "atk-no-commarea",
     "atk-signed-amounts"
-   ]
-  },
-  {
-   "id": "a9ba920289",
-   "op": "LIT",
-   "line": 7184,
-   "before": "private boolean isFlgAddressLine1NotOk() { return Cobol.compare(f123_WS_EDIT_ADDRESS_LINE_1_FLGS, \"0\", CS) == 0; }",
-   "after": "private boolean isFlgAddressLine1NotOk() { return Cobol.compare(f123_WS_EDIT_ADDRESS_LINE_1_FLGS, \"X\", CS) == 0; }",
-   "verdict": "equivalent",
-   "reason": "WS-EDIT-ADDRESS-LINE-1-FLGS receives only WS-EDIT-MANDATORY-FLAGS after 1215-EDIT-MANDATORY, which leaves 'B' or LOW-VALUES (its initial NOT-OK is always replaced). The flag never holds '0' or 'X', so the condition is false with either literal.",
-   "tried": [
-    "dob-year-only-bad",
-    "fresh-entry-with-stale-details",
-    "phone-1-prefix-only",
-    "search-with-other-card-held",
-    "ssn2-only-zero",
-    "unknown-change-action"
    ]
   },
   {

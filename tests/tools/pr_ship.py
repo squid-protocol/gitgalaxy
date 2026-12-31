@@ -28,6 +28,7 @@ A cancelled run is not a failure: it is reported as cancelled, and CI is settled
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 import time
@@ -42,6 +43,8 @@ import pr_check  # noqa: E402
 HOLDS = ("shepherd:reapprove", "shepherd:hold", "shepherd:needs-owner")
 APPROVED = "shepherd:merge"
 CANCELLED = " (cancelled)"
+OWED = "golden:owed"  # #9119: no snapshots in this PR; golden-group.yml blesses and merges it with others
+GOLDEN_CHECK = re.compile(r"crucible-audit \((full-precision|zero-dependency)\)|shard \d+ \(\d+ LOC\)")
 Run = Callable[[list[str]], "subprocess.CompletedProcess[str]"]
 
 
@@ -93,6 +96,10 @@ def held(pr: dict[str, Any]) -> list[str]:
     return [lb["name"] for lb in pr.get("labels") or [] if lb["name"] in HOLDS]
 
 
+def is_owed(pr: dict[str, Any]) -> bool:
+    return any(lb["name"] == OWED for lb in pr.get("labels") or [])
+
+
 def push(pr: dict[str, Any], run: Run, engine: Callable[[Run], str] = engine_ship_check.refusal) -> str:
     """Push HEAD to the PR's branch (never forced) and return its SHA."""
     if pr["state"] != "open":
@@ -140,9 +147,13 @@ def ready(pr: dict[str, Any], run: Run) -> None:
         raise Refused(f"could not mark #{pr['number']} ready: {p.stderr.strip()[:300]}")
 
 
-def verdict(checks: dict[str, list[str]]) -> tuple[int | None, str]:
-    """(exit code, what to say) of one read of the checks; None while a check is pending and none has failed."""
-    failed = [c for c in checks["failed"] if not c.endswith(CANCELLED)]
+def verdict(checks: dict[str, list[str]], owed: bool = False) -> tuple[int | None, str]:
+    """(exit code, what to say) of one read of the checks; None while a check is pending and none has failed. The golden
+    checks of an owed PR are expected to be red, and its ci-gate to wait for the group."""
+    red = [c for c in checks["failed"] if not c.endswith(CANCELLED)]
+    failed = [c for c in red if not (owed and GOLDEN_CHECK.fullmatch(c))]
+    if owed:
+        checks = {**checks, "pending": [c for c in checks["pending"] if c != "ci-gate"]}
     cancelled = [c for c in checks["failed"] if c.endswith(CANCELLED)]
     if failed:
         return 1, f"{len(failed)} check(s) failed: {', '.join(failed)}"
@@ -150,7 +161,8 @@ def verdict(checks: dict[str, list[str]]) -> tuple[int | None, str]:
         return None, f"{len(checks['passed'])} passed, {len(checks['pending'])} pending, {len(cancelled)} cancelled"
     if cancelled:
         return 3, f"{len(cancelled)} check(s) cancelled and not run again: {', '.join(cancelled)}"
-    return 0, f"green: {len(checks['passed'])} passed, {len(checks['neutral'])} skipped"
+    waits = f"; {len(red)} golden check(s) wait for the group's bless" if owed else ""
+    return 0, f"green: {len(checks['passed'])} passed, {len(checks['neutral'])} skipped{waits}"
 
 
 def watch(
@@ -160,6 +172,7 @@ def watch(
     every: float,
     say: Callable[[str], None],
     clock: Any = time,
+    owed: bool = False,
 ) -> int:
     """Read the checks until they settle. A result must hold for two reads: a rollup check can start after the last part."""
     last, settled = "", None
@@ -168,7 +181,7 @@ def watch(
         if res["head_sha"] != sha:
             say(f"the PR's head moved to {res['head_sha'][:12]}: not watching a commit this run did not check")
             return 2
-        code, text = verdict(res["checks"])
+        code, text = verdict(res["checks"], owed)
         if text != last:
             say(text)
             last = text
@@ -204,7 +217,8 @@ def main(argv: list[str] | None = None, api: pr_check.Api = pr_check.gh_api, run
         if not args.watch_only:
             if args.no_engine_check:
                 say(f"engine check skipped: {args.no_engine_check}")
-            sha = push(pr, run, (lambda _run: "") if args.no_engine_check else engine_ship_check.refusal)
+            owes = is_owed(pr)
+            sha = push(pr, run, lambda r: "" if args.no_engine_check else engine_ship_check.refusal(r, owes))
             say(f"head {sha[:12]}")
             await_runs(api, n, sha, time.monotonic() + 600, 15.0)
             pr = pull(api, n)
@@ -216,7 +230,7 @@ def main(argv: list[str] | None = None, api: pr_check.Api = pr_check.gh_api, run
                 time.sleep(30)
         if args.no_watch:
             return 0
-        code = watch(lambda: pr_check.check(n, api, graphql), sha, deadline, args.every, say)
+        code = watch(lambda: pr_check.check(n, api, graphql), sha, deadline, args.every, say, owed=is_owed(pr))
     except Refused as e:
         say(f"refused: {e}")
         return 2

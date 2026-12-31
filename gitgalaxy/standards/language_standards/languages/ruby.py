@@ -147,6 +147,7 @@ DEFINITION: dict[str, Any] = {
     # #10123: a captured constant (`include Util::Helpers`) names util/helpers.rb, when that file declares it.
     "imports_name_modules_by_constant": True,
     "calls_out_receiver_types": True,  # #10123: `g = Foo.new; g.hello`
+    "module_level_unit": True,
     # #10123: a `require` / `include` inside literal text is no import. Read from the raw source: the comment
     # strip can cut a `#` inside a literal and leave it unclosed
     "imports_skip_literal_text": "ruby",
@@ -173,7 +174,6 @@ DEFINITION: dict[str, Any] = {
                 "attr_writer",
                 "raise",
                 "yield",
-                "super",
             }
         ),
         # 1. branch (Control Flow / Branching)
@@ -763,9 +763,14 @@ DEFINITION: dict[str, Any] = {
         # #9331: `sleep` is not a clock value (time_date_logic contract; thread_sleeps owns it). Count a call on the stdlib calendar
         # classes (Time.now / at / parse / mktime, Date.today / parse, DateTime.*), the monotonic clock, Benchmark, and the
         # formatting calls strftime / iso8601 / httpdate / rfc2822 / xmlschema.
+        # #12205: with ActiveSupport's durations, zones and calendar steps, and the core zone conversions.
         "time_date_logic": re.compile(
             r"\b(?:Time|Date|DateTime)\.[a-z_]|\bProcess\.clock_gettime\b|\bBenchmark\.[a-z_]"
-            r"|\.(?:strftime|iso8601|httpdate|rfc2822|xmlschema)\b"
+            r"|\bActiveSupport::(?:Duration|TimeZone)(?:\.[a-z_]|\[)"
+            r"|\b\d[\d_]{0,15}\.(?:seconds?|minutes?|hours?|days?|weeks?|fortnights?|months?|years?)(?:\.(?:ago|from_now))?\b"
+            r"|\.(?:strftime|iso8601|httpdate|rfc2822|xmlschema|to_fs|to_formatted_s|getlocal|getutc|localtime|in_time_zone|utc"
+            r"|(?:next|prev)_(?:day|week|month|quarter|year)|(?:beginning|end)_of_(?:minute|hour|day|week|month|quarter|year)"
+            r"|from_now)\b(?![?=:])"
         ),
         # BUG FIX: `system\s*\(` ends on `(` and `%x\{` both starts and
         # ends on non-word characters (`%` / `{`) -- the shared \b

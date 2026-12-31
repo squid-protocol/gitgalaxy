@@ -193,7 +193,7 @@
       "assembly/blst_generated_asm/add_mod_256-x86_64.s": 4.898,
       "assembly/blst_generated_asm/add_mod_384-x86_64.s": 5.752,
       "assembly/blst_generated_asm/add_mod_384x384-x86_64.s": 5.908,
-      "assembly/blst_generated_asm/ct_inverse_mod_256-x86_64.s": 5.682,
+      "assembly/blst_generated_asm/ct_inverse_mod_256-x86_64.s": 5.529,
       "assembly/blst_generated_asm/ct_is_square_mod_384-x86_64.s": 5.581,
       "assembly/blst_generated_asm/ctq_inverse_mod_384-x86_64.s": 5.91,
       "assembly/blst_generated_asm/ctx_inverse_mod_384-x86_64.s": 5.99,
@@ -280,7 +280,7 @@
       "assembly/freebsd_kernel_arch/amd64_amd64_efirt_support.S": 3.681,
       "assembly/freebsd_kernel_arch/amd64_amd64_exception.S": 5.435,
       "assembly/freebsd_kernel_arch/amd64_amd64_kexec_tramp.S": 4.04,
-      "assembly/freebsd_kernel_arch/amd64_amd64_locore.S": 5.456,
+      "assembly/freebsd_kernel_arch/amd64_amd64_locore.S": 4.42,
       "assembly/freebsd_kernel_arch/amd64_amd64_mpboot.S": 5.382,
       "assembly/freebsd_kernel_arch/amd64_amd64_sigtramp.S": 3.74,
       "assembly/freebsd_kernel_arch/amd64_amd64_support.S": 6.876,
@@ -464,7 +464,7 @@
     },
     "batch/cpython/Tools/msi": {
       "batch/cpython/Tools/msi/build.bat": 1.556,
-      "batch/cpython/Tools/msi/buildrelease.bat": 4.0
+      "batch/cpython/Tools/msi/buildrelease.bat": 5.414
     },
     "blueprint": {
       "blueprint/SOURCES.md": 0.0
@@ -1174,7 +1174,7 @@
       "cobol/gnucobol_internals/codegen.c": 8.436,
       "cobol/gnucobol_internals/fileio.c": 8.238,
       "cobol/gnucobol_internals/numeric.c": 6.201,
-      "cobol/gnucobol_internals/parser.y": 8.849,
+      "cobol/gnucobol_internals/parser.y": 8.885,
       "cobol/gnucobol_internals/scanner.l": 8.936,
       "cobol/gnucobol_internals/syn_misc.at": 3.843
     },
@@ -1323,9 +1323,9 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 3.612,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 4.396,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 7.711,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 6.804,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 6.763,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 2.875,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 4.906
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 5.005
     },
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 3.162,
@@ -1342,13 +1342,13 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 6.109
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 8.154,
+      "csharp/roslyn/CSharpCompilation.cs": 8.158,
       "csharp/roslyn/CSharpSyntaxTree.cs": 6.461,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 6.403,
       "csharp/roslyn/LanguageParser.cs": 7.056,
       "csharp/roslyn/License.txt": 0.0,
       "csharp/roslyn/MethodCompiler.cs": 8.042,
-      "csharp/roslyn/Workspace.cs": 7.099
+      "csharp/roslyn/Workspace.cs": 7.1
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
@@ -1358,7 +1358,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 6.391,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 5.42,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 5.281,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 7.96,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 8.246,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 7.302,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 5.749,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 6.376,
@@ -1584,10 +1584,10 @@
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0.0,
       "elixir/phoenix_framework/channel.ex": 5.56,
-      "elixir/phoenix_framework/channel_server.ex": 6.177,
+      "elixir/phoenix_framework/channel_server.ex": 6.219,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 6.736,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 7.149,
-      "elixir/phoenix_framework/code_reloader_server.ex": 5.678,
+      "elixir/phoenix_framework/code_reloader_server.ex": 5.693,
       "elixir/phoenix_framework/config.ex": 5.661,
       "elixir/phoenix_framework/controller_pipeline.ex": 6.976,
       "elixir/phoenix_framework/debug.ex": 6.664,
@@ -1639,17 +1639,17 @@
     },
     "erlang/ranch_socket_pool": {
       "erlang/ranch_socket_pool/ranch.erl": 6.387,
-      "erlang/ranch_socket_pool/ranch_acceptor.erl": 7.988,
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": 8.055,
       "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 7.98,
       "erlang/ranch_socket_pool/ranch_app.erl": 7.071,
-      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 7.008,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 7.016,
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 7.003,
       "erlang/ranch_socket_pool/ranch_crc32c.erl": 7.034,
       "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 7.175,
       "erlang/ranch_socket_pool/ranch_listener_sup.erl": 7.067,
       "erlang/ranch_socket_pool/ranch_protocol.erl": 3.835,
       "erlang/ranch_socket_pool/ranch_proxy_header.erl": 7.611,
-      "erlang/ranch_socket_pool/ranch_server.erl": 7.911
+      "erlang/ranch_socket_pool/ranch_server.erl": 7.939
     },
     "fortran": {
       "fortran/SOURCES.md": 0.0
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 5.997,
       "go/core/mutex.go": 4.351,
       "go/core/proc.go": 7.931,
-      "go/core/server.go": 7.022,
+      "go/core/server.go": 7.02,
       "go/core/syscall_linux.go": 7.121,
       "go/core/value.go": 8.517
     },
@@ -2326,9 +2326,9 @@
     },
     "html/revealjs_decks": {
       "html/revealjs_decks/500-slides.html": 3.39,
-      "html/revealjs_decks/auto-animate.html": 4.076,
+      "html/revealjs_decks/auto-animate.html": 4.059,
       "html/revealjs_decks/barebones.html": 3.524,
-      "html/revealjs_decks/demo.html": 4.42,
+      "html/revealjs_decks/demo.html": 4.408,
       "html/revealjs_decks/math.html": 2.596
     },
     "html/threejs_shader_examples": {
@@ -3320,8 +3320,8 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 3.29,
       "php/wordpress/class-wp-query.php": 6.271,
-      "php/wordpress/formatting.php": 6.938,
-      "php/wordpress/functions.php": 4.972,
+      "php/wordpress/formatting.php": 6.943,
+      "php/wordpress/functions.php": 4.977,
       "php/wordpress/license.txt": 0.0,
       "php/wordpress/plugin.php": 5.307,
       "php/wordpress/wp-login.php": 7.95,
@@ -3566,7 +3566,7 @@
       "python/airflow/NOTICE": 0.0,
       "python/airflow/dag.py": 6.106,
       "python/airflow/s3.py": 6.486,
-      "python/airflow/scheduler_job_runner.py": 5.597
+      "python/airflow/scheduler_job_runner.py": 5.601
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3696,7 +3696,7 @@
       "python/fastapi/tests/test_invalid_path_param.py": 6.757,
       "python/fastapi/tests/test_invalid_sequence_param.py": 6.582,
       "python/fastapi/tests/test_json_type.py": 6.792,
-      "python/fastapi/tests/test_jsonable_encoder.py": 6.583,
+      "python/fastapi/tests/test_jsonable_encoder.py": 6.547,
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 7.376,
       "python/fastapi/tests/test_local_docs.py": 5.926,
       "python/fastapi/tests/test_multi_body_errors.py": 5.32,
@@ -3725,7 +3725,7 @@
       "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": 5.591,
       "python/fastapi/tests/test_query.py": 4.476,
       "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": 5.089,
-      "python/fastapi/tests/test_read_with_orm_mode.py": 6.072,
+      "python/fastapi/tests/test_read_with_orm_mode.py": 6.111,
       "python/fastapi/tests/test_regex_deprecated_body.py": 5.285,
       "python/fastapi/tests/test_regex_deprecated_params.py": 5.307,
       "python/fastapi/tests/test_repeated_cookie_headers.py": 6.582,
@@ -3851,7 +3851,7 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 6.058,
+      "python/numpy/_linalg.py": 6.027,
       "python/numpy/cfuncs.py": 7.832,
       "python/numpy/core.py": 6.773,
       "python/numpy/crackfortran.py": 6.527,
@@ -4035,7 +4035,7 @@
       "ruby/rails/base.rb": 5.235,
       "ruby/rails/blob.rb": 6.635,
       "ruby/rails/generator.rb": 7.029,
-      "ruby/rails/inbound_emails_controller.rb": 6.418,
+      "ruby/rails/inbound_emails_controller.rb": 6.549,
       "ruby/rails/metal.rb": 6.515,
       "ruby/rails/routing.rb": 5.312
     },
@@ -4046,16 +4046,16 @@
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 4.533,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 5.042,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 6.509,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 6.551,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": 3.175,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": 4.572,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": 6.242,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": 5.012,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 7.187,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": 5.447,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 6.568,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 5.988,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 5.869,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 7.356,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 7.254
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 7.444,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 7.155
     },
     "rust": {
       "rust/SOURCES.md": 0.0
@@ -4063,23 +4063,23 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
-      "rust/bevy/bevy_ecs_macros.rs": 9.245,
-      "rust/bevy/bevy_ecs_query.rs": 6.753,
+      "rust/bevy/bevy_ecs_macros.rs": 8.975,
+      "rust/bevy/bevy_ecs_query.rs": 6.762,
       "rust/bevy/bevy_ecs_table.rs": 6.638,
-      "rust/bevy/bevy_ecs_world.rs": 6.791,
+      "rust/bevy/bevy_ecs_world.rs": 6.854,
       "rust/bevy/bevy_reflect_path.rs": 6.462,
       "rust/bevy/bevy_render_phase.rs": 6.303,
-      "rust/bevy/bevy_schedule_graph.rs": 6.058
+      "rust/bevy/bevy_schedule_graph.rs": 6.065
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0.0,
       "rust/bevy_asset_examples/LICENSE-MIT": 0.0,
       "rust/bevy_asset_examples/image_node.rs": 3.749,
-      "rust/bevy_asset_examples/rotation.rs": 5.718
+      "rust/bevy_asset_examples/rotation.rs": 5.742
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 4.793,
-      "rust/holylang/compile.rs": 7.04,
+      "rust/holylang/compile.rs": 7.222,
       "rust/holylang/error.rs": 3.701,
       "rust/holylang/main.rs": 6.631,
       "rust/holylang/parser.rs": 7.719,
@@ -4089,12 +4089,12 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
-      "rust/serde/serde_core_de_impls.rs": 5.254,
-      "rust/serde/serde_core_de_mod.rs": 5.217,
+      "rust/serde/serde_core_de_impls.rs": 5.311,
+      "rust/serde/serde_core_de_mod.rs": 5.21,
       "rust/serde/serde_core_macros.rs": 2.629,
-      "rust/serde/serde_derive_de.rs": 4.826,
+      "rust/serde/serde_derive_de.rs": 4.833,
       "rust/serde/serde_internals_ast.rs": 6.234,
-      "rust/serde/serde_internals_attr.rs": 6.898,
+      "rust/serde/serde_internals_attr.rs": 6.916,
       "rust/serde/test_annotations.rs": 5.935
     },
     "rust/syn": {
@@ -4114,23 +4114,23 @@
       "rust/tokio/builder.rs": 5.279,
       "rust/tokio/config.rs": 6.294,
       "rust/tokio/fuzz.rs": 3.614,
-      "rust/tokio/interval.rs": 6.348,
+      "rust/tokio/interval.rs": 6.589,
       "rust/tokio/lib.rs": 6.472,
       "rust/tokio/maybe_done.rs": 4.969,
       "rust/tokio/tests.rs": 6.924,
-      "rust/tokio/tokio_mpsc_bounded.rs": 5.432,
-      "rust/tokio/tokio_named_pipe.rs": 5.984,
-      "rust/tokio/tokio_udp.rs": 6.0
+      "rust/tokio/tokio_mpsc_bounded.rs": 6.077,
+      "rust/tokio/tokio_named_pipe.rs": 5.978,
+      "rust/tokio/tokio_udp.rs": 6.035
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 6.595
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 8.117,
-      "rust/wasmtime/wasmtime_instance.rs": 6.511,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 6.85,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 8.428,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.624
+      "rust/wasmtime/wasmtime_instance.rs": 6.509,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 6.849,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 8.512,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.701
     },
     "scala": {
       "scala/SOURCES.md": 0.0
@@ -4229,7 +4229,7 @@
       "shell/brew/cask.rb": 6.079,
       "shell/brew/download_strategy.rb": 6.042,
       "shell/brew/formula.rb": 6.209,
-      "shell/brew/formula_installer.rb": 6.191,
+      "shell/brew/formula_installer.rb": 5.519,
       "shell/brew/sandbox.rb": 6.902
     },
     "shell/curl": {
@@ -4538,7 +4538,7 @@
       "sql/SOURCES.md": 0.0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 8.8
+      "sql/baseline/schema.php": 8.798
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0.0,

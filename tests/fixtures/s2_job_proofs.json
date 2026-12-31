@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "5351271cb",
+  "commit": "8cb5627fd",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -289,8 +289,8 @@
       "declared_jobs": [
         "CREASTMT"
       ],
-      "steps": 3,
-      "steps_passed": 1,
+      "steps": 4,
+      "steps_passed": 2,
       "verdict": "PROVEN",
       "passed": true,
       "proven_jobs": [
@@ -329,8 +329,8 @@
       "declared_jobs": [
         "CREASTMT"
       ],
-      "steps": 3,
-      "steps_passed": 3,
+      "steps": 4,
+      "steps_passed": 4,
       "verdict": "PROVEN",
       "passed": true,
       "proven_jobs": [
@@ -450,8 +450,8 @@
         "COMBTRAN",
         "INTCALC"
       ],
-      "steps": 2,
-      "steps_passed": 2,
+      "steps": 3,
+      "steps_passed": 3,
       "verdict": "PROVEN",
       "passed": true,
       "proven_jobs": [
@@ -1053,8 +1053,8 @@
         "TRANBKP",
         "TRANIDX"
       ],
-      "steps": 9,
-      "steps_passed": 6,
+      "steps": 10,
+      "steps_passed": 7,
       "verdict": "ASSUMED",
       "passed": false,
       "assumed_jobs": [

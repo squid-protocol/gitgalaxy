@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from _timing import REDOS_LIMIT_S, assert_cpu_below
 
+from gitgalaxy.core.state_rehydrator import StateRehydrator
 from gitgalaxy.core.yield_topology import (
     AMBIGUOUS_DISPATCH_CAVEAT,
     LOCK_SCOPE_CAVEAT,
@@ -558,3 +559,394 @@ def test_end_to_end_scan_persists_yield_topology_db_and_audit(tmp_path: Path, mo
 def test_lock_scope_patterns_are_linear_on_recheck_attack_strings(lang: str, hostile: str) -> None:
     """The attack strings recheck found for the first, quadratic versions of these patterns."""
     assert_cpu_below(lambda: analyze_lock_scope(lang, hostile, []), REDOS_LIMIT_S, what=f"{lang} lock scope")
+
+
+# ---------------------------------------------------------------------------
+# 4. Blocking sleep vs timer arming & nested closures across languages (#12434)
+# ---------------------------------------------------------------------------
+
+
+def _rules(lang: str) -> dict[str, Any]:
+    return LANGUAGE_DEFINITIONS[lang]["rules"]
+
+
+@pytest.mark.parametrize(
+    ("code", "expect_sleep"),
+    [
+        # Real blocking sleeps / timer-channel receives under lock -> MUST report sleep
+        ("func f() { mu.Lock(); defer mu.Unlock(); time.Sleep(time.Second) }", True),
+        ("func f() { mu.Lock(); defer mu.Unlock(); <-time.After(time.Second) }", True),
+        ("func f() { mu.Lock(); defer mu.Unlock(); select { case <-time.After(d): } }", True),
+        ("func f() { mu.Lock(); defer mu.Unlock(); <-time.Tick(time.Second) }", True),
+        ("func f() { mu.Lock(); defer mu.Unlock(); t := time.NewTimer(d); <-t.C }", True),
+        ("func f() { mu.Lock(); defer mu.Unlock(); ch := time.After(d); <-ch }", True),
+        # Immediately-invoked synchronous closure under lock -> MUST report sleep
+        ("func f() { mu.Lock(); defer mu.Unlock(); func() { time.Sleep(d) }() }", True),
+        # Timer constructors / arming only -> NO sleep hazard
+        ("func f() { mu.Lock(); defer mu.Unlock(); o.dtmr = time.AfterFunc(d, o.deleteNotActive) }", False),
+        ("func f() { mu.Lock(); defer mu.Unlock(); t := time.NewTimer(d); s.tmr = t }", False),
+        ("func f() { mu.Lock(); defer mu.Unlock(); t := time.NewTicker(d); s.tkr = t }", False),
+        ("func f() { mu.Lock(); defer mu.Unlock(); s.timer.Reset(d) }", False),
+        # Spawned goroutine body -> NO sleep hazard
+        (
+            (
+                "func Register() {\n"
+                "    lifecycleMu.Lock()\n"
+                "    defer lifecycleMu.Unlock()\n"
+                "    go func(done <-chan struct{}) {\n"
+                "        ticker := time.NewTicker(TickInterval)\n"
+                "        defer ticker.Stop()\n"
+                "        for { select { case <-ticker.C: case <-done: return } }\n"
+                "    }(done)\n"
+                "}\n"
+            ),
+            False,
+        ),
+        # Passed closure to startGoRoutine -> NO sleep hazard
+        (
+            (
+                "func (dr *DirAccResolver) Start(s *Server) {\n"
+                "    dr.Lock()\n"
+                "    defer dr.Unlock()\n"
+                "    s.startGoRoutine(func() {\n"
+                "        ticker := time.NewTicker(dr.syncInterval)\n"
+                "        select { case <-ticker.C: }\n"
+                "    })\n"
+                "}\n"
+            ),
+            False,
+        ),
+        # Stored callback with its own `defer s.mu.Unlock()`, outer lock unlocked before `<-time.After` (fetch pattern)
+        (
+            (
+                "func (s *Server) fetch(timeout time.Duration) {\n"
+                "    s.mu.Lock()\n"
+                "    if s.sys == nil {\n"
+                "        s.mu.Unlock()\n"
+                "        return\n"
+                "    }\n"
+                "    replies[subj] = func(msg []byte) {\n"
+                "        s.mu.Lock()\n"
+                "        defer s.mu.Unlock()\n"
+                "    }\n"
+                "    s.mu.Unlock()\n"
+                "    select {\n"
+                "    case <-time.After(timeout):\n"
+                "    }\n"
+                "    s.mu.Lock()\n"
+                "    delete(replies, subj)\n"
+                "    s.mu.Unlock()\n"
+                "}\n"
+            ),
+            False,
+        ),
+        # Deferred cleanup closure with its own `defer s.mu.Unlock()` after outer unlock (sysRequest pattern)
+        (
+            (
+                "func sysRequest(s *Server) {\n"
+                "    s.mu.Lock()\n"
+                "    s.mu.Unlock()\n"
+                "    defer func() {\n"
+                "        s.mu.Lock()\n"
+                "        defer s.mu.Unlock()\n"
+                "    }()\n"
+                "    ttl := time.NewTimer(2 * time.Second)\n"
+                "    select { case <-ttl.C: }\n"
+                "}\n"
+            ),
+            False,
+        ),
+    ],
+    ids=[
+        "go_time_sleep",
+        "go_recv_time_after",
+        "go_select_time_after",
+        "go_recv_time_tick",
+        "go_recv_timer_c",
+        "go_recv_assigned_after",
+        "go_sync_iife_sleep",
+        "go_afterfunc_arm",
+        "go_newtimer_arm",
+        "go_newticker_arm",
+        "go_timer_reset",
+        "go_goroutine_ticker",
+        "go_callback_startgoroutine",
+        "go_stored_cb_defer_unlock_fetch",
+        "go_defer_func_cleanup_sysrequest",
+    ],
+)
+def test_go_blocking_sleep_vs_timer_arming_and_closures(code: str, expect_sleep: bool) -> None:
+    res = analyze_lock_scope("go", code, [], rules=_rules("go"))
+    assert ("sleep" in res["direct_hazards"]) is expect_sleep, res
+
+
+def test_go_thread_sleeps_signal_rule_is_unchanged() -> None:
+    """Acceptance criterion (#12434): the `thread_sleeps` signal rule itself must remain unchanged."""
+    go_pat = _rules("go")["thread_sleeps"]
+    for snippet in ("time.AfterFunc(d, fn)", "time.NewTimer(d)", "time.NewTicker(d)", "time.After(d)", "time.Tick(d)"):
+        assert go_pat.search(snippet) is not None
+
+
+@pytest.mark.parametrize(
+    ("lang", "code", "expect_sleep"),
+    [
+        # Python
+        ("python", "def f(self):\n    with self._lock:\n        threading.Timer(5.0, cb).start()\n", False),
+        ("python", "def f(self):\n    with self._lock:\n        loop.call_later(5, cb)\n", False),
+        ("python", "def f(self):\n    with self._lock:\n        sched.enter(5, 1, cb)\n", False),
+        (
+            "python",
+            "def f(self):\n    with self._lock:\n        def cb():\n            time.sleep(1)\n        self._cbs.append(cb)\n",
+            False,
+        ),
+        ("python", "def f(self):\n    with self._lock:\n        self._cb = lambda: time.sleep(1)\n", False),
+        ("python", "def f(self):\n    with self._lock:\n        time.sleep(1)\n", True),
+        ("python", "def f(self):\n    with self._lock:\n        ev.wait(timeout=5)\n", True),
+        # Java
+        ("java", "void f() { synchronized (g) { exec.schedule(task, 5, TimeUnit.SECONDS); } }", False),
+        ("java", "void f() { synchronized (g) { exec.scheduleAtFixedRate(task, 0, 5, TimeUnit.SECONDS); } }", False),
+        ("java", "void f() { synchronized (g) { exec.submit(() -> { Thread.sleep(100); }); } }", False),
+        ("java", "void f() { synchronized (g) { exec.submit(() -> Thread.sleep(100)); } }", False),
+        (
+            "java",
+            "void f() { synchronized (g) { new Thread(new Runnable() { public void run() { Thread.sleep(100); } }).start(); } }",
+            False,
+        ),
+        ("java", "void f() { synchronized (g) { Thread.sleep(100); } }", True),
+        ("java", "void f() { synchronized (g) { latch.await(5, TimeUnit.SECONDS); } }", True),
+        # Kotlin
+        ("kotlin", "fun f() { g.withLock { scheduler.schedule(task, 5, TimeUnit.SECONDS) } }", False),
+        ("kotlin", 'fun f() { g.withLock { fixedRateTimer("t", period = 1000) { work() } } }', False),
+        ("kotlin", "fun f() { g.withLock { launch { delay(100) } } }", False),
+        ("kotlin", "fun f() { g.withLock { delay(100) } }", True),
+        # Scala
+        ("scala", "def f() = { g.synchronized { scheduler.scheduleOnce(5, task) } }", False),
+        ("scala", "def f() = { g.synchronized { Future { Thread.sleep(100) } } }", False),
+        ("scala", "def f() = { g.synchronized { Thread.sleep(100) } }", True),
+        # Groovy
+        ("groovy", "void f() { synchronized (g) { timer.runAfter(1000) { work() } } }", False),
+        ("groovy", "void f() { synchronized (g) { Thread.sleep(100) } }", True),
+        # C#
+        ("csharp", "void F() { lock (g) { _t = new Timer(cb, null, 1000, 1000); } }", False),
+        ("csharp", "void F() { lock (g) { _t = new PeriodicTimer(TimeSpan.FromSeconds(1)); } }", False),
+        ("csharp", "void F() { lock (g) { Task.Run(() => { Thread.Sleep(100); }); } }", False),
+        ("csharp", "void F() { lock (g) { Task.Run(() => Thread.Sleep(100)); } }", False),
+        ("csharp", "void F() { lock (g) { Thread.Sleep(100); } }", True),
+        # JavaScript & TypeScript
+        ("javascript", "async function f() { await mu.runExclusive(async () => { setTimeout(cb, 1000); }); }", False),
+        (
+            "javascript",
+            "async function f() { await mu.runExclusive(async () => { setTimeout(() => sleep(100), 50); }); }",
+            False,
+        ),
+        (
+            "javascript",
+            "async function f() { await mu.runExclusive(async () => { Atomics.waitAsync(ia, 0, 0, 100); }); }",
+            False,
+        ),
+        (
+            "javascript",
+            "async function f() { await mu.runExclusive(async () => { Atomics.wait(ia, 0, 0, 100); }); }",
+            True,
+        ),
+        ("typescript", "async function f() { await mu.runExclusive(async () => { setInterval(cb, 1000); }); }", False),
+        ("typescript", "async function f() { await mu.runExclusive(async () => { rxjs.timer(1000); }); }", False),
+        ("typescript", "async function f() { await mu.runExclusive(async () => { await sleep(100); }); }", True),
+        # C & C++
+        (
+            "c",
+            "void f() { pthread_mutex_lock(&m); timer_settime(tid, 0, &its, NULL); pthread_mutex_unlock(&m); }",
+            False,
+        ),
+        ("c", "void f() { pthread_mutex_lock(&m); alarm(5); pthread_mutex_unlock(&m); }", False),
+        ("c", "void f() { pthread_mutex_lock(&m); uv_timer_start(&t, cb, 100, 0); pthread_mutex_unlock(&m); }", False),
+        ("c", "void f() { pthread_mutex_lock(&m); usleep(100); pthread_mutex_unlock(&m); }", True),
+        ("cpp", "void f() { std::lock_guard<std::mutex> g(mu); timer.expires_after(std::chrono::seconds(1)); }", False),
+        ("cpp", "void f() { std::lock_guard<std::mutex> g(mu); QTimer::singleShot(100, this, SLOT(go())); }", False),
+        (
+            "cpp",
+            "void f() { std::lock_guard<std::mutex> g(mu); std::thread([&]() { std::this_thread::sleep_for(d); }).detach(); }",
+            False,
+        ),
+        ("cpp", "void f() { std::lock_guard<std::mutex> g(mu); std::this_thread::sleep_for(d); }", True),
+        # Rust
+        ("rust", "fn f() { let _g = mu.lock().unwrap(); let mut iv = tokio::time::interval(dur); }", False),
+        (
+            "rust",
+            "fn f() { let _g = mu.lock().unwrap(); std::thread::spawn(move || { std::thread::sleep(dur); }); }",
+            False,
+        ),
+        (
+            "rust",
+            "fn f() { let _g = mu.lock().unwrap(); tokio::spawn(async move { tokio::time::sleep(dur).await; }); }",
+            False,
+        ),
+        ("rust", "fn f() { let _g = mu.lock().unwrap(); std::thread::sleep(dur); }", True),
+    ],
+)
+def test_cross_language_schedule_later_and_closures_not_sleep_hazard(lang: str, code: str, expect_sleep: bool) -> None:
+    res = analyze_lock_scope(lang, code, [], rules=_rules(lang))
+    assert ("sleep" in res["direct_hazards"]) is expect_sleep, (lang, code, res)
+
+
+@pytest.mark.parametrize(
+    ("lang", "code", "expect_sleep"),
+    [
+        ("cobol", "EXEC CICS START TRANSID('TRN1') INTERVAL(000100) END-EXEC.", False),
+        ("cobol", "EXEC CICS POST INTERVAL(000100) SET(PTR) END-EXEC.", False),
+        ("cobol", "EXEC CICS DELAY INTERVAL(000100) END-EXEC.", True),
+        ("cobol", "CALL 'CEE3DLY' USING SECS FC.", True),
+        ("pli", "EXEC CICS START TRANSID('TRN1') AFTER(10);", False),
+        ("pli", "EXEC CICS POST INTERVAL(10);", False),
+        ("pli", "DELAY(100);", True),
+        ("pli", "EXEC CICS DELAY INTERVAL(10);", True),
+        ("hlasm", "         STIMER REAL,EXITRTN,BINTVL=INT\n", False),
+        ("hlasm", "         STIMERM SET,ID=MYID,BINTVL=INT\n", False),
+        ("hlasm", "         STIMER WAIT,BINTVL=INT\n", True),
+    ],
+)
+def test_mainframe_schedule_later_vs_blocking_delay(lang: str, code: str, expect_sleep: bool) -> None:
+    from gitgalaxy.core.yield_topology import _has_blocking_sleep
+
+    assert _has_blocking_sleep(lang, code, rules=_rules(lang)) is expect_sleep
+
+
+def test_indirect_sleep_hazard_excludes_timer_arming_callee() -> None:
+    """A callee with `thread_sleeps > 0` that only arms a timer must not create an indirect sleep hazard."""
+    src = (
+        "func holder() {\n"
+        "    mu.Lock()\n"
+        "    defer mu.Unlock()\n"
+        "    armTimer()\n"
+        "    doSleep()\n"
+        "}\n"
+        "func armTimer() {\n"
+        "    t = time.AfterFunc(d, cb)\n"
+        "}\n"
+        "func doSleep() {\n"
+        "    time.Sleep(d)\n"
+        "}\n"
+    )
+    i_arm = src.index("func armTimer")
+    i_slp = src.index("func doSleep")
+    funcs = [
+        {
+            "name": "holder",
+            "start_line": 1,
+            "start_idx": 0,
+            "end_idx": i_arm,
+            "hit_vector": {"sync_locks": 1},
+            "calls_out_to": ["armTimer", "doSleep"],
+        },
+        {
+            "name": "armTimer",
+            "start_line": 7,
+            "start_idx": i_arm,
+            "end_idx": i_slp,
+            "hit_vector": {"thread_sleeps": 1},
+            "calls_out_to": [],
+        },
+        {
+            "name": "doSleep",
+            "start_line": 10,
+            "start_idx": i_slp,
+            "end_idx": len(src),
+            "hit_vector": {"thread_sleeps": 1},
+            "calls_out_to": [],
+        },
+    ]
+    annotate_function_lock_scopes("go", src, funcs, rules=_rules("go"))
+    assert funcs[1]["has_blocking_sleep"] is False
+    assert funcs[2]["has_blocking_sleep"] is True
+
+    parsed_files = [{"path": "srv.go", "lang_id": "go", "functions": funcs}]
+    fcall_sites = [
+        _mk_edge("srv.go", "holder", 1, "srv.go", "armTimer", 7, "armTimer"),
+        _mk_edge("srv.go", "holder", 1, "srv.go", "doSleep", 10, "doSleep"),
+    ]
+    _flags, summary = compute_yield_topology(parsed_files, fcall_sites)
+    sleep_targets = {h["target"]["name"] for h in summary["critical_section_hazards"] if "sleep" in h["hazard_kinds"]}
+    assert sleep_targets == {"doSleep"}
+    assert summary["counts"]["surrender_by_kind"]["thread_sleeps"] == 1
+
+
+@pytest.mark.parametrize(
+    ("lang", "code"),
+    [
+        # Not closures at all: a boolean `||`, an or-pattern, `switch` arms.
+        ("rust", "fn f() { let _g = mu.lock().unwrap(); if a || b { std::thread::sleep(d); } }"),
+        ("rust", "fn f() { let _g = mu.lock().unwrap(); match x { A | B | C => { std::thread::sleep(d); } _ => {} } }"),
+        ("java", "void f() { synchronized (g) { switch (k) { case A -> { Thread.sleep(10); } default -> {} } } }"),
+        ("csharp", "void F() { lock (g) { var r = k switch { 1 => Slow(Thread.Sleep(10)), _ => 0 }; } }"),
+        # Callbacks the callee runs before it returns, so under the lock.
+        ("rust", "fn f() { let _g = mu.lock().unwrap(); xs.iter().for_each(|x| { std::thread::sleep(d); }); }"),
+        ("java", "void f() { synchronized (g) { xs.forEach(x -> { Thread.sleep(10); }); } }"),
+        ("java", "void f() { synchronized (g) { tx.execute(s -> { Thread.sleep(10); }); } }"),
+        ("csharp", "void F() { lock (g) { xs.ForEach(x => { Thread.Sleep(10); }); } }"),
+        (
+            "cpp",
+            "void f() { std::lock_guard<std::mutex> g(m); std::for_each(b, e, [&](int x) { std::this_thread::sleep_for(d); }); }",
+        ),
+        ("go", "func f() { mu.Lock(); defer mu.Unlock(); once.Do(func() { time.Sleep(d) }) }"),
+        # Deferred after `defer mu.Unlock()`, so it runs first, still under the lock.
+        ("go", "func f() { mu.Lock(); defer mu.Unlock(); defer func() { time.Sleep(d) }() }"),
+        # The timer is waited for: this is how JavaScript sleeps.
+        (
+            "javascript",
+            "async function f() { await mu.runExclusive(async () => { await new Promise(r => setTimeout(r, 50)); }); }",
+        ),
+    ],
+)
+def test_code_that_runs_under_the_lock_is_not_taken_for_a_deferred_closure(lang: str, code: str) -> None:
+    """Only a closure that visibly runs later is dropped; anything else may sleep under the lock (#12434)."""
+    res = analyze_lock_scope(lang, code, [], rules=_rules(lang))
+    assert "sleep" in res["direct_hazards"], (lang, code, res)
+
+
+@pytest.mark.parametrize(
+    ("lang", "code"),
+    [
+        ("java", "void f() { synchronized (g) { this.cb = () -> { Thread.sleep(10); }; } }"),
+        ("java", "void f() { synchronized (g) { pool.execute(() -> { Thread.sleep(10); }); } }"),
+        ("go", "func f() { mu.Lock(); defer mu.Unlock(); s.h = &H{OnTick: func() { time.Sleep(d) }} }"),
+        (
+            "cpp",
+            "void f() { std::lock_guard<std::mutex> g(m); std::thread t([&] { std::this_thread::sleep_for(d); }); }",
+        ),
+    ],
+)
+def test_stored_and_spawned_closures_are_dropped(lang: str, code: str) -> None:
+    res = analyze_lock_scope(lang, code, [], rules=_rules(lang))
+    assert "sleep" not in res["direct_hazards"], (lang, code, res)
+
+
+def test_has_blocking_sleep_survives_a_save_and_reload(tmp_path: Path) -> None:
+    """A delta scan reads an unchanged file's facts from the DB: without the column an armed timer reads as a sleep."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "srv.go").write_text(
+        "package srv\n\nfunc armTimer() {\n\tt = time.AfterFunc(d, cb)\n}\n\n"
+        "func doSleep() {\n\ttime.Sleep(d)\n}\n\nfunc plain() int {\n\treturn 1\n}\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "out"
+    out.mkdir()
+    resolved = resolve_config()
+    cfg = {
+        "LANGUAGE_DEFINITIONS": LANGUAGE_DEFINITIONS,
+        "APERTURE_CONFIG": resolved.APERTURE_CONFIG,
+        "PRIORITY_WHITELIST": resolved.PRIORITY_WHITELIST,
+        "GUIDESTAR_CONFIG": resolved.GUIDESTAR_CONFIG,
+        "WORKERS": 1,
+    }
+    Orchestrator(str(repo), cfg).execute_pipeline(output_file=str(out / "galaxy.json"))
+    db_path = next(out.glob("*_master.db"))
+    conn = sqlite3.connect(str(db_path))
+    try:
+        repo_name, commit = conn.execute("SELECT repo_name, commit_hash FROM repo_data LIMIT 1").fetchone()
+    finally:
+        conn.close()
+    state = StateRehydrator(str(db_path)).load_state(repo_name, commit)
+    assert state is not None
+    facts = {f["name"]: f["has_blocking_sleep"] for f in state["ram_cache"]["srv.go"]["functions"]}
+    assert facts == {"armTimer": False, "doSleep": True, "plain": None}

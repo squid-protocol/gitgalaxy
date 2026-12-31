@@ -27,9 +27,8 @@ JCL = (
     Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", ROOT / ".mainframe_corpora"))
     / "aws-mainframe-modernization-carddemo/app/jcl/CREASTMT.JCL"
 )
-# JCL steps a job case does not run, each named in the case notes: DELDEF01 (the KSDS starts empty, its definition is the
-# STEP020 DD spec) and STEP030 (IEFBR14 deleting the statement files).
-NOT_RUN = ["DELDEF01", "STEP030"]
+# The JCL step a job case does not run, named in the case notes: STEP030 (IEFBR14 deleting the statement files).
+NOT_RUN = ["STEP030"]
 
 
 @pytest.fixture(scope="module")
@@ -53,7 +52,7 @@ def _sysin(rows, step):
     return row["instream"]
 
 
-def test_the_jcl_steps_are_the_job_cases_steps_plus_the_two_the_notes_name(rows):
+def test_the_jcl_steps_are_the_job_cases_steps_plus_the_one_the_notes_name(rows):
     steps = _steps(rows)
     assert [(n, s["program"], s["cond"]) for n, s in steps.items()] == [
         ("DELDEF01", "IDCAMS", None),
@@ -65,7 +64,8 @@ def test_the_jcl_steps_are_the_job_cases_steps_plus_the_two_the_notes_name(rows)
     for name in (ORIGINAL, PADDED):
         job = eq.load_case(name)
         assert job["job"] == "CREASTMT"
-        assert ej.step_names(job)[1:] == ["creastmt-step020", "carddemo-cbstm03a"]
+        names = ej.step_names(job)
+        assert [names[0], *names[2:]] == ["creastmt-deldef01", "creastmt-step020", "carddemo-cbstm03a"]
         for skipped in NOT_RUN:
             assert skipped in job["notes"], (name, skipped)
 
@@ -73,7 +73,10 @@ def test_the_jcl_steps_are_the_job_cases_steps_plus_the_two_the_notes_name(rows)
 @pytest.mark.parametrize("name", [ORIGINAL, PADDED])
 def test_the_feeds_and_the_cluster_are_the_datasets_the_jcl_hands_from_step_to_step(rows, name):
     job = eq.load_case(name)
-    sort, idc, prog = job["steps"]
+    deldef, sort, idc, prog = job["steps"]
+    # DELDEF01 runs the JCL's in-stream deck over the KSDS STEP020 loads.
+    assert deldef["idcams"]["dds"]["TRXFL"]["cluster"] == _dsn(rows, "STEP020", "OUTFILE")
+    assert (ej.JOBS / deldef["idcams"]["deck"]).read_text(encoding="utf-8").split() == _sysin(rows, "DELDEF01").split()
     # STEP010 SORTOUT is STEP020 INFILE; STEP020 OUTFILE is STEP040 TRNXFILE (the same KSDS).
     seq = _dsn(rows, "STEP010", "SORTOUT")
     assert seq == _dsn(rows, "STEP020", "INFILE")
@@ -92,7 +95,7 @@ def test_the_jcl_record_lengths_are_the_idcams_dds_and_only_the_original_sort_mi
     assert "LRECL=350" in text and "RECORDSIZE(350 350)" in text
     orig, padded = eq.load_case(ORIGINAL), eq.load_case(PADDED)
     for job in (orig, padded):
-        dds = job["steps"][1]["idcams"]["dds"]
+        dds = job["steps"][2]["idcams"]["dds"]
         assert dds["INFILE"]["reclen"] == dds["OUTFILE"]["reclen"] == 350
     assert eq.load_case("carddemo-sort-creastmt")["datasets"]["SORTOUT"]["reclen"] == 328
     assert eq.load_case("carddemo-sort-creastmt-padded")["datasets"]["SORTOUT"]["reclen"] == 350
@@ -108,8 +111,9 @@ def test_the_jcl_record_lengths_are_the_idcams_dds_and_only_the_original_sort_mi
 
 def test_the_two_variants_differ_only_in_the_sort_step():
     orig, padded = eq.load_case(ORIGINAL), eq.load_case(PADDED)
-    assert orig["steps"][0] == {"case": "carddemo-sort-creastmt"}
-    assert padded["steps"][0] == {"case": "carddemo-sort-creastmt-padded"}
+    assert orig["steps"][0] == padded["steps"][0]  # DELDEF01
+    assert orig["steps"][1] == {"case": "carddemo-sort-creastmt"}
+    assert padded["steps"][1] == {"case": "carddemo-sort-creastmt-padded"}
 
     def renamed(steps):  # the IDCAMS step's feed names the SORT step; make that one name
         return [
@@ -117,7 +121,7 @@ def test_the_two_variants_differ_only_in_the_sort_step():
             for s in steps
         ]
 
-    assert renamed(orig["steps"][1:]) == renamed(padded["steps"][1:])
+    assert renamed(orig["steps"][2:]) == renamed(padded["steps"][2:])
 
 
 def test_the_jcl_sort_statements_lower_to_the_original_case_and_the_padded_one_adds_the_pad(rows):

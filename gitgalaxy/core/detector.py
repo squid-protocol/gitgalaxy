@@ -151,6 +151,7 @@ from gitgalaxy.core.spatial_correlation import (
     correlate_signals as _correlate_signals_impl,
 )
 from gitgalaxy.core.ts_call_spellings import read_typed_calls
+from gitgalaxy.security.secret_text import redact_secrets
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import (
     COMPILED_HANDSHAKE_REGISTRY,
@@ -8484,7 +8485,7 @@ class StructuralExtractor:
             for _d_key, _d_class in (("planned_debt", "planned"), ("fragile_debt", "fragile")):
                 for _d_line in sorted(set(comment_positional_lines.get(_d_key, ()))):
                     _d_text = _header_pos_lines[_d_line - 1].strip() if 0 < _d_line <= len(_header_pos_lines) else ""
-                    debt_markers.append({"line": _d_line, "class": _d_class, "text": _d_text[:200]})
+                    debt_markers.append({"line": _d_line, "class": _d_class, "text": redact_secrets(_d_text)[:200]})
             debt_markers.sort(key=lambda m: (m["line"], m["class"]))
 
             # #2806: does this language reach its callable units BY NAME? The
@@ -9796,7 +9797,8 @@ class StructuralExtractor:
                     if nxt.endswith('"""') or nxt.endswith("'''") or nxt == "=end":
                         break
 
-        return "\n".join(doc_buffer)[:2000]  # Cap at 2000 chars to prevent DB bloat
+        # This text goes into the brief and the databases, so a secret in it is replaced first (#12620).
+        return redact_secrets("\n".join(doc_buffer))[:2000]  # Cap at 2000 chars to prevent DB bloat
 
     # Markers a below-header line can open that are genuinely invisible to
     # the positional `doc`-rule pass: a string-literal docstring

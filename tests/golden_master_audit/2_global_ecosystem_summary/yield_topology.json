@@ -10,12 +10,12 @@
       "AGC assembly: a critical section is code run with interrupts masked (INHINT to RELINT), read in source order. Its reach stops at the first routine that lifts the mask or yields. A task the Waitlist starts also runs with interrupts masked; that is not counted here."
     ],
     "Counts": {
-      "ambiguous_call_sites_total": 13033,
-      "critical_section_hazard_count": 49,
-      "in_critical_section_functions": 1650,
+      "ambiguous_call_sites_total": 13266,
+      "critical_section_hazard_count": 35,
+      "in_critical_section_functions": 679,
       "in_critical_section_scoped": 181,
-      "in_critical_section_unresolved_only": 1469,
-      "interruptible_functions": 14685,
+      "in_critical_section_unresolved_only": 498,
+      "interruptible_functions": 14264,
       "lock_holder_functions": 328,
       "lock_holders_by_confidence": {
         "non_acquiring_excluded": 422,
@@ -34,10 +34,10 @@
       "surrender_site_functions": 5200,
       "total_functions": 61874,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 6688,
-      "yield_free_clean_regions": 27590,
-      "yield_free_functions": 47189,
-      "yield_free_region_count": 34278
+      "yield_free_ambiguous_regions": 6860,
+      "yield_free_clean_regions": 27819,
+      "yield_free_functions": 47610,
+      "yield_free_region_count": 34679
     },
     "Critical-Section Hazards": [
       {
@@ -389,67 +389,19 @@
         ],
         "hop_depth": 1,
         "lock_holder": {
-          "name": "update",
+          "name": "updateCObject",
           "path": "zig/zig/Compilation.zig",
-          "start_line": 2860
+          "start_line": 6114
         },
         "mechanism": "unresolved_acquire",
         "target": {
-          "name": "emitFromCObject",
+          "name": "parse",
           "path": "zig/zig/Compilation.zig",
-          "start_line": 3569
+          "start_line": 1148
         }
       }
     ],
     "Deepest Interruptible Subtrees": [
-      {
-        "ambiguous_outgoing_calls": 2,
-        "anchor_site": {
-          "name": "getItem",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 4782,
-          "surrender_kinds": [
-            "concurrency"
-          ]
-        },
-        "depth": 26,
-        "is_direct_surrender": true,
-        "name": "main",
-        "path": "zig/zig/main.zig",
-        "start_line": 166
-      },
-      {
-        "ambiguous_outgoing_calls": 5,
-        "anchor_site": {
-          "name": "getItem",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 4782,
-          "surrender_kinds": [
-            "concurrency"
-          ]
-        },
-        "depth": 25,
-        "is_direct_surrender": true,
-        "name": "mainArgs",
-        "path": "zig/zig/main.zig",
-        "start_line": 206
-      },
-      {
-        "ambiguous_outgoing_calls": 11,
-        "anchor_site": {
-          "name": "getItem",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 4782,
-          "surrender_kinds": [
-            "concurrency"
-          ]
-        },
-        "depth": 24,
-        "is_direct_surrender": true,
-        "name": "buildOutputType",
-        "path": "zig/zig/main.zig",
-        "start_line": 798
-      },
       {
         "ambiguous_outgoing_calls": 2,
         "anchor_site": {
@@ -466,22 +418,6 @@
         "name": "ABCLOAD",
         "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
         "start_line": 1731
-      },
-      {
-        "ambiguous_outgoing_calls": 2,
-        "anchor_site": {
-          "name": "getItem",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 4782,
-          "surrender_kinds": [
-            "concurrency"
-          ]
-        },
-        "depth": 23,
-        "is_direct_surrender": true,
-        "name": "serve",
-        "path": "zig/zig/main.zig",
-        "start_line": 4068
       },
       {
         "ambiguous_outgoing_calls": 1,
@@ -569,38 +505,6 @@
         "start_line": 1930
       },
       {
-        "ambiguous_outgoing_calls": 4,
-        "anchor_site": {
-          "name": "getItem",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 4782,
-          "surrender_kinds": [
-            "concurrency"
-          ]
-        },
-        "depth": 22,
-        "is_direct_surrender": true,
-        "name": "cmdTranslateC",
-        "path": "zig/zig/main.zig",
-        "start_line": 4545
-      },
-      {
-        "ambiguous_outgoing_calls": 1,
-        "anchor_site": {
-          "name": "getItem",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 4782,
-          "surrender_kinds": [
-            "concurrency"
-          ]
-        },
-        "depth": 22,
-        "is_direct_surrender": false,
-        "name": "cImport",
-        "path": "zig/zig/Compilation.zig",
-        "start_line": 5773
-      },
-      {
         "ambiguous_outgoing_calls": 0,
         "anchor_site": {
           "name": "PRIOENT",
@@ -652,22 +556,6 @@
         "start_line": 1969
       },
       {
-        "ambiguous_outgoing_calls": 2,
-        "anchor_site": {
-          "name": "getItem",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 4782,
-          "surrender_kinds": [
-            "concurrency"
-          ]
-        },
-        "depth": 21,
-        "is_direct_surrender": true,
-        "name": "translateC",
-        "path": "zig/zig/Compilation.zig",
-        "start_line": 5630
-      },
-      {
         "ambiguous_outgoing_calls": 0,
         "anchor_site": {
           "name": "hasContextSensitiveYieldExpression",
@@ -698,6 +586,38 @@
         "name": "BUILD-LEVEL-3",
         "path": "cobol/che-che4z_nist_ccvs85/NC2434.2.cbl",
         "start_line": 383
+      },
+      {
+        "ambiguous_outgoing_calls": 2,
+        "anchor_site": {
+          "name": "setCapacity",
+          "path": "zig/zig/InternPool.zig",
+          "start_line": 1298,
+          "surrender_kinds": [
+            "sync_locks"
+          ]
+        },
+        "depth": 21,
+        "is_direct_surrender": true,
+        "name": "main",
+        "path": "zig/zig/main.zig",
+        "start_line": 166
+      },
+      {
+        "ambiguous_outgoing_calls": 5,
+        "anchor_site": {
+          "name": "setCapacity",
+          "path": "zig/zig/InternPool.zig",
+          "start_line": 1298,
+          "surrender_kinds": [
+            "sync_locks"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": true,
+        "name": "mainArgs",
+        "path": "zig/zig/main.zig",
+        "start_line": 206
       },
       {
         "ambiguous_outgoing_calls": 1,
@@ -732,6 +652,91 @@
         "name": "MONDO",
         "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
         "start_line": 2391
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "sync_locks",
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "OPTDEGIN",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2112
+      },
+      {
+        "ambiguous_outgoing_calls": 1,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "sync_locks",
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "PUTDECSF",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2007
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "sync_locks",
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "ARTHINSF",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2096
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "sync_locks",
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "DPINSF2",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2150
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "sync_locks",
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "DPINSF4",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2156
       }
     ],
     "Largest Yield-Free Regions": [
@@ -958,54 +963,6 @@
     ],
     "Widest Critical-Section Reaches": [
       {
-        "ambiguous_call_sites": 682,
-        "anchor_site": {
-          "name": "serve",
-          "path": "zig/zig/main.zig",
-          "start_line": 4068
-        },
-        "confidence": "unresolved",
-        "max_depth": 13,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 1053
-      },
-      {
-        "ambiguous_call_sites": 661,
-        "anchor_site": {
-          "name": "update",
-          "path": "zig/zig/Compilation.zig",
-          "start_line": 2860
-        },
-        "confidence": "unresolved",
-        "max_depth": 13,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 1023
-      },
-      {
-        "ambiguous_call_sites": 638,
-        "anchor_site": {
-          "name": "updateCObject",
-          "path": "zig/zig/Compilation.zig",
-          "start_line": 6114
-        },
-        "confidence": "unresolved",
-        "max_depth": 13,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 1020
-      },
-      {
-        "ambiguous_call_sites": 628,
-        "anchor_site": {
-          "name": "zirErrorFromInt",
-          "path": "zig/zig/Sema.zig",
-          "start_line": 8254
-        },
-        "confidence": "unresolved",
-        "max_depth": 11,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 987
-      },
-      {
         "ambiguous_call_sites": 33,
         "anchor_site": {
           "name": "forcegchelper",
@@ -1028,6 +985,18 @@
         "max_depth": 8,
         "mechanism": "unresolved_lock_block",
         "reach_count": 117
+      },
+      {
+        "ambiguous_call_sites": 74,
+        "anchor_site": {
+          "name": "serve",
+          "path": "zig/zig/main.zig",
+          "start_line": 4068
+        },
+        "confidence": "unresolved",
+        "max_depth": 7,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 108
       },
       {
         "ambiguous_call_sites": 22,
@@ -1088,6 +1057,18 @@
         "max_depth": 8,
         "mechanism": "synchronized_block",
         "reach_count": 50
+      },
+      {
+        "ambiguous_call_sites": 23,
+        "anchor_site": {
+          "name": "updateCObject",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 6114
+        },
+        "confidence": "unresolved",
+        "max_depth": 6,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 44
       },
       {
         "ambiguous_call_sites": 9,
@@ -1186,16 +1167,40 @@
         "reach_count": 32
       },
       {
-        "ambiguous_call_sites": 38,
+        "ambiguous_call_sites": 2,
         "anchor_site": {
-          "name": "getOrPutKeyEnsuringAdditionalCapacity",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 7713
+          "name": "run",
+          "path": "python/twisted/defer.py",
+          "start_line": 2167
         },
         "confidence": "unresolved",
-        "max_depth": 3,
+        "max_depth": 7,
         "mechanism": "unresolved_acquire",
-        "reach_count": 31
+        "reach_count": 28
+      },
+      {
+        "ambiguous_call_sites": 7,
+        "anchor_site": {
+          "name": "handoffp",
+          "path": "go/core/proc.go",
+          "start_line": 3137
+        },
+        "confidence": "unresolved",
+        "max_depth": 6,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 28
+      },
+      {
+        "ambiguous_call_sites": 22,
+        "anchor_site": {
+          "name": "update",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 2860
+        },
+        "confidence": "unresolved",
+        "max_depth": 4,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 24
       }
     ]
   }

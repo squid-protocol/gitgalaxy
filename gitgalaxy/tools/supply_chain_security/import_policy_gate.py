@@ -27,6 +27,7 @@ from typing import Any
 
 # Import exclusively from the GitGalaxy Hub
 from gitgalaxy.metrics.signal_processor import SignalProcessor
+from gitgalaxy.security.secret_text import redact_secrets
 from gitgalaxy.standards.config_resolver import ResolvedConfig, path_allowlisted, resolve_config
 from gitgalaxy.tools.readiness.offline import add_flag, enforce
 
@@ -199,7 +200,7 @@ def run_import_gate_audit(
         if path_allowlisted("" if flag_dir == "." else flag_dir, allowlist_paths):
             threats_allowed += 1
             continue
-        logger.warning(f"🚨 [MANIFEST {flag_kind.upper()}] {flag_detail} (manifest dir: {flag_dir})")
+        logger.warning(f"🚨 [MANIFEST {flag_kind.upper()}] {redact_secrets(flag_detail)} (manifest dir: {flag_dir})")
         threats_found_files.add(flag_path)
 
     for file_node in parsed_files:

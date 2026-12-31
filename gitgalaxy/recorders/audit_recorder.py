@@ -21,6 +21,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from gitgalaxy.core import clock_card as time_verdicts
 from gitgalaxy.core.fact_channels import AUDIT_SECTIONS, AuditSection
 from gitgalaxy.core.function_population import is_population_function
 from gitgalaxy.metrics import archetype_classifier, archetype_parity
@@ -749,8 +750,9 @@ class AuditRecorder:
             }
 
         # #11524: Time-blindness grade (exposure to waiting with no bound, deadline, or cancellation).
+        # Popped even when hidden, so the raw key never reaches the report (#11526).
         _tb = summary.pop("time_blindness", None)
-        if isinstance(_tb, dict):
+        if isinstance(_tb, dict) and time_verdicts.SHOW_TIME_BLINDNESS_GRADE:
             summary["Time-Blindness Grade"] = {
                 "Grade": _tb.get("grade", "unexposed"),
                 "Exposed Files": _tb.get("exposed_files_count", 0),
@@ -790,7 +792,7 @@ class AuditRecorder:
 
         # #11525: The clock card (rung, stance, shape mixture, budget, preference ordering).
         _cc = summary.pop("clock_card", None)
-        if isinstance(_cc, dict):
+        if isinstance(_cc, dict) and time_verdicts.SHOW_CLOCK_CARD:
             summary["Clock Card"] = {
                 "Rung": _cc.get("rung", "time-blind"),
                 "Rung Number": _cc.get("rung_number", 0),
@@ -805,7 +807,7 @@ class AuditRecorder:
                 "Used Test Fallback": bool(_cc.get("used_test_fallback", False)),
                 "Caveats": _cc.get("caveats", []),
             }
-            if _cc.get("time_blindness_grade"):
+            if _cc.get("time_blindness_grade") and time_verdicts.SHOW_TIME_BLINDNESS_GRADE:
                 summary["Clock Card"]["Time-Blindness Grade"] = _cc["time_blindness_grade"]
 
         mission_audit = {

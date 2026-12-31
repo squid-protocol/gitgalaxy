@@ -1613,7 +1613,7 @@
       "embedded_python/meow_turtle/pio_programs.py": "State Mutators Files",
       "embedded_python/meow_turtle/sensors.py": "Large Core Modules",
       "embedded_python/meow_turtle/tester.py": "Many-Argument Workhorses Files",
-      "embedded_python/meow_turtle/tsl2591.py": "Encapsulated Accessors Files",
+      "embedded_python/meow_turtle/tsl2591.py": "Large Core Modules",
       "embedded_python/meow_turtle/vibration_driver.py": "Large Core Modules"
     },
     "erlang": {

@@ -1608,12 +1608,12 @@
       "embedded_python/meow_turtle/diagnostics.py": 6.655,
       "embedded_python/meow_turtle/logging.py": 6.247,
       "embedded_python/meow_turtle/meowprotocol.py": 6.388,
-      "embedded_python/meow_turtle/mpu6050.py": 7.145,
+      "embedded_python/meow_turtle/mpu6050.py": 7.25,
       "embedded_python/meow_turtle/ota.py": 7.532,
       "embedded_python/meow_turtle/pio_programs.py": 4.509,
-      "embedded_python/meow_turtle/sensors.py": 6.804,
+      "embedded_python/meow_turtle/sensors.py": 6.802,
       "embedded_python/meow_turtle/tester.py": 7.042,
-      "embedded_python/meow_turtle/tsl2591.py": 6.201,
+      "embedded_python/meow_turtle/tsl2591.py": 6.41,
       "embedded_python/meow_turtle/vibration_driver.py": 7.965
     },
     "erlang": {
@@ -2296,7 +2296,7 @@
       "html/jquery_test_fixtures/name.html": 4.607,
       "html/jquery_test_fixtures/qunit-fixture.html": 5.387,
       "html/jquery_test_fixtures/table.html": 4.788,
-      "html/jquery_test_fixtures/trusted-html.html": 5.379
+      "html/jquery_test_fixtures/trusted-html.html": 5.439
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0.0,
@@ -2306,7 +2306,7 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 7.391,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 5.288,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 6.423,
       "html/playwright_dom_fixtures/headings.html": 2.892,
       "html/playwright_dom_fixtures/historyapi.html": 5.629,
       "html/playwright_dom_fixtures/overflow-large.html": 4.7,
@@ -2342,9 +2342,9 @@
       "html/vscode_webviews/LICENSE.txt": 0.0,
       "html/vscode_webviews/build_builtin_index.html": 2.923,
       "html/vscode_webviews/github_auth_media_index.html": 6.057,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.285,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.335,
       "html/vscode_webviews/webview_pre_index.html": 2.923,
-      "html/vscode_webviews/workbench.html": 4.606
+      "html/vscode_webviews/workbench.html": 4.773
     },
     "html/wordpress_blocks": {
       "html/wordpress_blocks/LICENSE.txt": 0.0,
@@ -2397,8 +2397,8 @@
       "javascript/jquery/tokenize.js": 5.086
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.203,
-      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 3.167,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.21,
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 4.242,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 5.79,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 4.525,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 3.987,
@@ -2409,17 +2409,17 @@
       "javascript/react/BabelPlugin.ts": 7.078,
       "javascript/react/ReactFiberBeginWork.js": 5.797,
       "javascript/react/ReactFiberWorkLoop.js": 5.597,
-      "javascript/react/ReactFlightServer.js": 6.686,
+      "javascript/react/ReactFlightServer.js": 6.781,
       "javascript/react/ReactSymbols.js": 7.58,
-      "javascript/react/build.js": 7.027
+      "javascript/react/build.js": 6.97
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 6.484
+      "javascript/react_error_codes/extract-errors.js": 6.604
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 5.243,
       "javascript/threejs/Editor.js": 7.291,
-      "javascript/threejs/GLTFLoader.js": 5.729,
+      "javascript/threejs/GLTFLoader.js": 5.66,
       "javascript/threejs/Matrix4.js": 5.903,
       "javascript/threejs/Nodes.js": 6.822,
       "javascript/threejs/WebGLProgram.js": 6.843,
@@ -3584,7 +3584,7 @@
       "python/cython/CodeGeneration.py": 4.315,
       "python/cython/LICENSE.txt": 0.0,
       "python/cython/MemoryView.pxd": 5.388,
-      "python/cython/MemoryView.pyx": 5.088,
+      "python/cython/MemoryView.pyx": 5.092,
       "python/cython/Nodes.py": 7.272
     },
     "python/django_db_tests": {
@@ -3697,7 +3697,7 @@
       "python/fastapi/tests/test_invalid_sequence_param.py": 6.582,
       "python/fastapi/tests/test_json_type.py": 6.792,
       "python/fastapi/tests/test_jsonable_encoder.py": 6.547,
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 7.376,
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 7.569,
       "python/fastapi/tests/test_local_docs.py": 5.926,
       "python/fastapi/tests/test_multi_body_errors.py": 5.32,
       "python/fastapi/tests/test_multi_query_errors.py": 5.52,
@@ -3845,19 +3845,19 @@
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 6.243,
-      "python/micropython_usb_tls/tls_dtls.py": 5.833,
+      "python/micropython_usb_tls/tls_dtls.py": 6.547,
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": 6.46
     },
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 6.027,
+      "python/numpy/_linalg.py": 6.097,
       "python/numpy/cfuncs.py": 7.832,
-      "python/numpy/core.py": 6.774,
-      "python/numpy/crackfortran.py": 6.527,
+      "python/numpy/core.py": 6.802,
+      "python/numpy/crackfortran.py": 6.531,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 10.686,
-      "python/numpy/genapi.py": 5.587,
+      "python/numpy/genapi.py": 5.607,
       "python/numpy/generate_numpy_api.py": 6.392,
       "python/numpy/generate_ufunc_api.py": 4.36,
       "python/numpy/generate_umath.py": 6.593,
@@ -3865,7 +3865,7 @@
       "python/numpy/lapack_litemodule.c": 6.604,
       "python/numpy/numpy_api.py": 4.592,
       "python/numpy/symbolic.py": 6.037,
-      "python/numpy/testutils.py": 7.482,
+      "python/numpy/testutils.py": 7.62,
       "python/numpy/ufunc_docstrings.py": 5.181,
       "python/numpy/verify_c_api_version.py": 6.363
     },
@@ -3896,9 +3896,9 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": 5.944,
-      "python/twisted/http.py": 4.969,
+      "python/twisted/http.py": 4.976,
       "python/twisted/reflect.py": 5.436,
-      "python/twisted/transport.py": 4.5
+      "python/twisted/transport.py": 4.519
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": 6.056,
@@ -4835,8 +4835,8 @@
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 1.349,
-      "typescript/assemblyscript/ast.ts": 7.744,
-      "typescript/assemblyscript/builtins.ts": 8.116,
+      "typescript/assemblyscript/ast.ts": 7.75,
+      "typescript/assemblyscript/builtins.ts": 8.117,
       "typescript/assemblyscript/compiler.ts": 6.369,
       "typescript/assemblyscript/package.json": 0.0,
       "typescript/assemblyscript/parser.ts": 5.74
@@ -4850,7 +4850,7 @@
       "typescript/excalibur_math/math_ray.ts": 6.236
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 6.605
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 6.637
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 7.591,
@@ -4882,21 +4882,21 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
       "typescript/typescript_compiler/binder.ts": 8.21,
-      "typescript/typescript_compiler/checker.ts": 21.136,
-      "typescript/typescript_compiler/emitter.ts": 12.267,
+      "typescript/typescript_compiler/checker.ts": 21.137,
+      "typescript/typescript_compiler/emitter.ts": 12.265,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": 13.467,
+      "typescript/typescript_compiler/parser.ts": 13.468,
       "typescript/typescript_compiler/types.ts": 8.272
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
       "typescript/vscode/async.ts": 7.872,
       "typescript/vscode/codeEditorWidget.ts": 7.277,
-      "typescript/vscode/eslint.config.js": 2.311,
+      "typescript/vscode/eslint.config.js": 2.31,
       "typescript/vscode/extHost.api.impl.ts": 11.194,
       "typescript/vscode/gulpfile.vscode.ts": 8.96,
       "typescript/vscode/instantiationService.ts": 6.156,
-      "typescript/vscode/ipc.ts": 5.701,
+      "typescript/vscode/ipc.ts": 5.743,
       "typescript/vscode/lifecycle.ts": 6.836,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 9.096

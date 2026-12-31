@@ -5530,8 +5530,8 @@
       "embedded_python/meow_turtle/mpu6050.py": {
         "Compute Cores": 3,
         "Defensive Guards": 2,
-        "Encapsulated Accessors": 2,
-        "Many-Argument Workhorses": 1
+        "Encapsulated Accessors": 1,
+        "Type Conversions": 2
       },
       "embedded_python/meow_turtle/ota.py": {
         "Defensive Guards": 5,
@@ -5555,8 +5555,9 @@
       "embedded_python/meow_turtle/tsl2591.py": {
         "Compute Cores": 1,
         "Defensive Guards": 2,
-        "Encapsulated Accessors": 5,
-        "Parameter Forwarders": 3
+        "Encapsulated Accessors": 4,
+        "Parameter Forwarders": 3,
+        "Type Conversions": 1
       },
       "embedded_python/meow_turtle/vibration_driver.py": {
         "Defensive Guards": 2,
@@ -7519,7 +7520,8 @@
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": {},
       "html/playwright_dom_fixtures/dynamic-oopif.html": {
-        "State Mutators": 2
+        "State Mutators": 1,
+        "Type Conversions": 1
       },
       "html/playwright_dom_fixtures/headings.html": {},
       "html/playwright_dom_fixtures/historyapi.html": {},
@@ -7767,12 +7769,12 @@
       "javascript/react/ReactFlightServer.js": {
         "Branch-Dense Kernels": 4,
         "Callbacks & Closures": 19,
-        "Compute Cores": 22,
-        "Defensive Guards": 13,
-        "Many-Argument Workhorses": 60,
-        "Parameter Forwarders": 18,
-        "State Mutators": 13,
-        "Type Conversions": 6
+        "Compute Cores": 21,
+        "Defensive Guards": 12,
+        "Many-Argument Workhorses": 59,
+        "Parameter Forwarders": 11,
+        "State Mutators": 11,
+        "Type Conversions": 18
       },
       "javascript/react/ReactSymbols.js": {
         "Branch-Dense Kernels": 1
@@ -7780,10 +7782,11 @@
       "javascript/react/build.js": {
         "Branch-Dense Kernels": 4,
         "Callbacks & Closures": 5,
-        "Compute Cores": 3,
+        "Compute Cores": 2,
         "Many-Argument Workhorses": 8,
         "Parameter Forwarders": 3,
-        "State Mutators": 3
+        "State Mutators": 3,
+        "Type Conversions": 1
       }
     },
     "javascript/react_error_codes": {
@@ -7812,8 +7815,9 @@
         "Callbacks & Closures": 14,
         "Compute Cores": 31,
         "Many-Argument Workhorses": 43,
-        "Parameter Forwarders": 9,
-        "State Mutators": 30
+        "Parameter Forwarders": 8,
+        "State Mutators": 30,
+        "Type Conversions": 1
       },
       "javascript/threejs/Matrix4.js": {
         "Compute Cores": 4,
@@ -12733,7 +12737,8 @@
       },
       "python/micropython_usb_tls/tls_dtls.py": {
         "Compute Cores": 1,
-        "Parameter Forwarders": 3
+        "Parameter Forwarders": 2,
+        "Type Conversions": 1
       },
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": {
         "Compute Cores": 1
@@ -12746,9 +12751,10 @@
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 1,
         "Defensive Guards": 5,
-        "Encapsulated Accessors": 41,
+        "Encapsulated Accessors": 40,
         "Many-Argument Workhorses": 30,
-        "Parameter Forwarders": 1
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
       },
       "python/numpy/cfuncs.py": {
         "Branch-Dense Kernels": 1,
@@ -12758,13 +12764,13 @@
       "python/numpy/core.py": {
         "Annotated / Decorated Methods": 15,
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 28,
+        "Compute Cores": 27,
         "Defensive Guards": 30,
         "Encapsulated Accessors": 24,
-        "Many-Argument Workhorses": 98,
+        "Many-Argument Workhorses": 97,
         "Parameter Forwarders": 50,
         "State Mutators": 14,
-        "Type Conversions": 7
+        "Type Conversions": 9
       },
       "python/numpy/crackfortran.py": {
         "Branch-Dense Kernels": 13,
@@ -12833,11 +12839,12 @@
         "Type Conversions": 4
       },
       "python/numpy/testutils.py": {
-        "Compute Cores": 4,
+        "Compute Cores": 2,
         "Defensive Guards": 3,
         "Encapsulated Accessors": 1,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 8
+        "Parameter Forwarders": 8,
+        "Type Conversions": 2
       },
       "python/numpy/ufunc_docstrings.py": {
         "Defensive Guards": 1
@@ -12929,12 +12936,12 @@
         "Callbacks & Closures": 1,
         "Compute Cores": 14,
         "Defensive Guards": 5,
-        "Encapsulated Accessors": 9,
+        "Encapsulated Accessors": 8,
         "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 23,
         "Parameter Forwarders": 18,
         "State Mutators": 3,
-        "Type Conversions": 1
+        "Type Conversions": 2
       }
     },
     "python/wtfpython": {
@@ -15429,11 +15436,12 @@
     },
     "typescript/excalidraw_text_wrapping": {
       "typescript/excalidraw_text_wrapping/textWrapping.ts": {
-        "Callbacks & Closures": 27,
+        "Callbacks & Closures": 26,
         "Defensive Guards": 1,
         "Generic / Templated Code": 10,
         "Many-Argument Workhorses": 4,
-        "Parameter Forwarders": 2
+        "Parameter Forwarders": 2,
+        "Type Conversions": 1
       }
     },
     "typescript/fp-ts": {
@@ -15544,19 +15552,19 @@
         "Type Conversions": 22
       },
       "typescript/typescript_compiler/checker.ts": {
-        "Branch-Dense Kernels": 584,
+        "Branch-Dense Kernels": 582,
         "Callbacks & Closures": 213,
-        "Compute Cores": 605,
+        "Compute Cores": 603,
         "Defensive Guards": 161,
         "Encapsulated Accessors": 1,
         "Generic / Templated Code": 32,
         "Many-Argument Workhorses": 362,
         "Parameter Forwarders": 280,
         "State Mutators": 113,
-        "Type Conversions": 279
+        "Type Conversions": 283
       },
       "typescript/typescript_compiler/emitter.ts": {
-        "Branch-Dense Kernels": 34,
+        "Branch-Dense Kernels": 33,
         "Callbacks & Closures": 9,
         "Compute Cores": 61,
         "Defensive Guards": 16,
@@ -15564,19 +15572,19 @@
         "Many-Argument Workhorses": 36,
         "Parameter Forwarders": 45,
         "State Mutators": 200,
-        "Type Conversions": 6
+        "Type Conversions": 7
       },
       "typescript/typescript_compiler/package.json": {},
       "typescript/typescript_compiler/parser.ts": {
         "Branch-Dense Kernels": 109,
         "Callbacks & Closures": 23,
-        "Compute Cores": 131,
+        "Compute Cores": 130,
         "Defensive Guards": 16,
         "Generic / Templated Code": 162,
         "Many-Argument Workhorses": 83,
         "Parameter Forwarders": 133,
         "State Mutators": 25,
-        "Type Conversions": 33
+        "Type Conversions": 34
       },
       "typescript/typescript_compiler/types.ts": {
         "Branch-Dense Kernels": 225,
@@ -15644,16 +15652,16 @@
         "Type Conversions": 1
       },
       "typescript/vscode/ipc.ts": {
-        "Branch-Dense Kernels": 13,
+        "Branch-Dense Kernels": 12,
         "Callbacks & Closures": 19,
         "Compute Cores": 10,
         "Defensive Guards": 13,
         "Encapsulated Accessors": 7,
         "Generic / Templated Code": 20,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 8,
+        "Parameter Forwarders": 7,
         "State Mutators": 2,
-        "Type Conversions": 5
+        "Type Conversions": 7
       },
       "typescript/vscode/lifecycle.ts": {
         "Branch-Dense Kernels": 1,

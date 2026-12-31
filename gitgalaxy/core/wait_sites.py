@@ -237,6 +237,9 @@ class _File:
         self.calls = _PY_CALLS if self.python else _GO_CALLS
         self.imports = _python_imports(self.text) if self.python else _go_imports(raw)
         self.objects: dict[str, list[_Object]] = {}
+        self.by_scope: dict[tuple[str, int], list[_Object]] = {}  # the same, in file order
+        self.set_later: dict[tuple[int, int, str], str] = {}  # limits given after an object is built
+        self.fields: dict[str, _Object | None] = {}
         self.starts, self.parents = self._functions()
         self.lines = [m.start() for m in re.finditer(r"\n", raw)]
 
@@ -294,32 +297,41 @@ class _File:
         return f"{path}.{rest}" if rest else path
 
     def bind(self, name: str, pos: int, type_: str, limit: str) -> None:
-        self.objects.setdefault(name, []).append(_Object(pos, self.scopes(pos)[0], type_, limit))
+        self.add(name, _Object(pos, self.scopes(pos)[0], type_, limit))
+
+    def add(self, name: str, obj: _Object) -> None:
+        self.objects.setdefault(name, []).append(obj)
+        bisect.insort_left(self.by_scope.setdefault((name, obj.scope), []), obj, key=lambda o: o.pos)
+        self.fields.clear()
 
     def object_at(self, name: str, pos: int) -> _Object | None:
         """What `name` is at `pos`: the nearest earlier binding in reach, or for a field, any binding in the file."""
-        found = self.objects.get(name)
-        if found:
-            reach = set(self.scopes(pos))
-            near = [o for o in found if o.scope in reach and (o.pos < pos or o.scope == -1)]
-            if near:
-                return max(near, key=lambda o: (o.scope, o.pos))
+        if name in self.objects:
+            for scope in self.scopes(pos):
+                found = self.by_scope.get((name, scope), [])
+                before = len(found) if scope == -1 else bisect.bisect_left(found, pos, key=lambda o: o.pos)
+                if before:
+                    return self._current(found[before - 1])
         if "." not in name:
             return None
-        return self._field(name)
+        key = name if self.python else "." + name.rpartition(".")[2]
+        if key not in self.fields:
+            self.fields[key] = self._field(key)
+        return self.fields[key]
 
-    def _field(self, name: str) -> _Object | None:
-        found = self.objects.get(name) if self.python else None
-        if not self.python:  # `s.client` is the field `client`, set as `client: ...` or `s.client = ...`
-            last = "." + name.rpartition(".")[2]
-            found = [o for key, objs in self.objects.items() if key.endswith(last) for o in objs]
-        if not found:
+    def _current(self, obj: _Object) -> _Object:
+        return obj._replace(limit=self.set_later.get(obj[:3], obj.limit))
+
+    def _field(self, key: str) -> _Object | None:
+        if self.python:
+            found = self.objects.get(key, [])
+        else:  # `s.client` is the field `client`, set as `client: ...` or `s.client = ...`
+            found = [o for name, objs in self.objects.items() if name.endswith(key) for o in objs]
+        if not found or any(o.type != found[0].type for o in found):
             return None
-        limits = {o.limit for o in found}
-        kind = found[0].type
-        if any(o.type != kind for o in found):
-            return None
-        return found[0]._replace(limit=found[0].limit if len(limits) == 1 else "unknown")
+        first = self._current(found[0])
+        same = all(self._current(o).limit == first.limit for o in found)
+        return first if same else first._replace(limit="unknown")
 
     # --- limits -------------------------------------------------------------------------------------------------------
 
@@ -443,7 +455,7 @@ def _declared(f: _File) -> None:
             if type_ == "group" or limit != "unknown":
                 f.bind("." + m.group(1), m.start(), type_, limit)  # a struct field
             else:
-                f.objects.setdefault("?" + m.group(1), []).append(_Object(m.start(), -1, type_, limit))
+                f.add("?" + m.group(1), _Object(m.start(), -1, type_, limit))
         else:
             built = "none" if type_ == "http.Client" else limit  # `var c http.Client` is a client with no timeout
             f.bind(m.group(1), m.start(), type_, built)
@@ -477,19 +489,18 @@ def _later_limits(f: _File) -> None:
         if f.python
         else r"(?<![\w.])([A-Za-z_][\w.]{0,120})\.(?:Set(?:Read)?Deadline\(|Timeout[ \t]{0,4}=(?!=))([^\n]{0,80})"
     )
-    seen: dict[tuple[int, int, str], str] = {}
+    limits: dict[tuple[int, int, str], str] = {}
     for m in re.finditer(pattern, f.text):
         found = f.object_at(m.group(1), m.start()) or f.object_at(m.group(1), len(f.text))
         value = m.group(2).strip()
         if found is None:
             continue
         limit = "unlimited" if value in ("None", "True") else "configured"
-        if seen.setdefault(found[:3], limit) != limit:
-            limit = "unknown"  # set both ways: which one holds depends on the path taken
-        for objs in f.objects.values():
-            for i, o in enumerate(objs):
-                if o[:3] == found[:3]:
-                    objs[i] = o._replace(limit=limit)
+        key = found[:3]
+        # set both ways: which one holds depends on the path taken
+        limits[key] = limit if limits.get(key, limit) == limit else "unknown"
+    f.set_later = limits
+    f.fields.clear()
 
 
 def _loops(f: _File) -> None:
@@ -634,7 +645,8 @@ def extract_wait_sites(lang_id: str, code_stream: str) -> list[dict[str, Any]]:
                 _bind_target(f, m.start(), close, type_, limit)
         for key in [k for k in f.objects if k.startswith("?")]:  # a field no code here fills
             if "." + key[1:] not in f.objects:
-                f.objects["." + key[1:]] = f.objects.pop(key)
+                for obj in f.objects.pop(key):
+                    f.add("." + key[1:], obj)
     _later_limits(f)
     if f.python:
         _loops(f)

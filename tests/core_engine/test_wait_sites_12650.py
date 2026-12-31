@@ -102,6 +102,7 @@ def test_a_python_limit_set_around_the_call_or_on_the_object():
     assert _py(sock.format("s.settimeout(3)\n"))[0][2] == "configured"
     assert _py(sock.format("s.settimeout(None)\n"))[0][2] == "unlimited"
     assert _py(sock.format("s.settimeout(3)\ns.settimeout(None)\n"))[0][2] == "unknown"
+    assert _py(sock.format("s.settimeout(3)\ns.settimeout(None)\ns.settimeout(3)\n"))[0][2] == "unknown"
 
 
 def test_python_threads_and_futures_are_followed_through_lists():

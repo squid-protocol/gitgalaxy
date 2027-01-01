@@ -211,6 +211,9 @@ def _names(items: list[Any]) -> frozenset[str]:
     return frozenset(name for name in map(_symbol, items) if name)
 
 
+_GUILE_PREFIX, _GUILE_SELECT = "#:prefix", "#:select"
+
+
 def _import_sets(spec: Any, steps: list[_Step]) -> Iterator[tuple[str, list[_Step]]]:
     """(library, steps) of one import set: R7RS / R6RS, Guile `#:select` / `#:prefix`, Racket `require`."""
     if not isinstance(spec, list):
@@ -243,10 +246,10 @@ def _import_sets(spec: Any, steps: list[_Step]) -> Iterator[tuple[str, list[_Ste
         for inner in rest[1 if head == "for-meta" else 0 :]:
             yield from _import_sets(inner, steps)
     elif isinstance(spec[0], list):  # Guile: `((a b) #:select ((old . new) c) #:prefix p:)`
-        options = dict(pairwise(rest))
-        if "#:prefix" in options:
-            steps = [*steps, ("prefix", _symbol(options["#:prefix"]))]
-        if isinstance(selected := options.get("#:select"), list):
+        options = dict(pairwise(rest))  # keyed by keywords as written in the scanned source
+        if _GUILE_PREFIX in options:
+            steps = [*steps, ("prefix", _symbol(options[_GUILE_PREFIX]))]
+        if isinstance(selected := options.get(_GUILE_SELECT), list):
             renamed = _pairs(selected, 1)
             steps = [*steps, ("only", _names(selected) | frozenset(renamed)), ("rename", renamed)]
         yield _library(spec[0]), steps

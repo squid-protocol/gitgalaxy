@@ -2391,7 +2391,7 @@
       "javascript/jquery/ajax.js": 6,
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 2,
-      "javascript/jquery/css.js": 1,
+      "javascript/jquery/css.js": 2,
       "javascript/jquery/deferred.js": 4,
       "javascript/jquery/event.js": 0,
       "javascript/jquery/tokenize.js": 0
@@ -2409,7 +2409,7 @@
       "javascript/react/BabelPlugin.ts": 6,
       "javascript/react/ReactFiberBeginWork.js": 1,
       "javascript/react/ReactFiberWorkLoop.js": 23,
-      "javascript/react/ReactFlightServer.js": 52,
+      "javascript/react/ReactFlightServer.js": 54,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 6
     },
@@ -2417,7 +2417,7 @@
       "javascript/react_error_codes/extract-errors.js": 3
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 1,
+      "javascript/threejs/BufferGeometry.js": 6,
       "javascript/threejs/Editor.js": 4,
       "javascript/threejs/GLTFLoader.js": 10,
       "javascript/threejs/Matrix4.js": 0,
@@ -4882,8 +4882,8 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 18,
-      "typescript/typescript_compiler/checker.ts": 633,
-      "typescript/typescript_compiler/emitter.ts": 54,
+      "typescript/typescript_compiler/checker.ts": 636,
+      "typescript/typescript_compiler/emitter.ts": 55,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 68,
       "typescript/typescript_compiler/types.ts": 4
@@ -4891,7 +4891,7 @@
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 65,
-      "typescript/vscode/codeEditorWidget.ts": 32,
+      "typescript/vscode/codeEditorWidget.ts": 43,
       "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 25,
       "typescript/vscode/gulpfile.vscode.ts": 0,

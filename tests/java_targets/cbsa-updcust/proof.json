@@ -1,0 +1,13 @@
+{
+  "cases": {
+    "cbsa-updcust": {
+      "case": "af4e8a3ef553917e",
+      "java": "cc0baf9dde936788",
+      "shared": [
+        "cbsa-common"
+      ],
+      "result": "PROVED (59 scenarios through runTask; 59 through the facade, 59 entered by a facade method)",
+      "proved": "2027-01-01"
+    }
+  }
+}

@@ -111,6 +111,16 @@ _NOT_DECL_OPENED = r"(?![^()\n]*\)[ \t]*\{)"
 # A real call is never followed by `{`. TypeScript builds its own from the same body, adding the `:` return type.
 _JS_PARAMS = r"(?:[^()\n]|\([^()\n]{0,80}\)){0,200}\)[ \t]*"
 _JS_NOT_DECL = rf"(?!{_JS_PARAMS}\{{)"
+# #12186: safety forms shared with TypeScript: a schema's non-throwing validation, the prototype's own-property check, and
+# a failure handler installed on the global object (`window.onerror =`, an `unhandledrejection` listener). A per-object
+# `img.onerror =` or an emitter's `.on('error')` is not process-wide, and `= null` removes a handler.
+_JS_SAFETY_SHARED = (
+    r"|\.safeParse(?:Async)?[ \t]*\("
+    r"|\.hasOwnProperty(?:\.call)?[ \t]*\(|(?<![.$\w])hasOwnProperty\.call[ \t]*\("
+    r"|(?<![.$\w])(?:window|self|globalThis)\.(?:on(?:error|unhandledrejection)[ \t]*=(?![=>]|[ \t]*(?:null|undefined)\b)"
+    r"|addEventListener\([ \t]*['\"]error['\"])"
+    r"|\baddEventListener\([ \t]*['\"](?:unhandledrejection|rejectionhandled)['\"]"
+)
 # #11123: the conversion calls, shared with TypeScript. Not a member (`x.String(`; a `...` spread is read), and not a
 # method or function declaration (`String(v: any): string`, `parseInt(s) {`). `new Symbol(` is a class of that name
 # (the built-in cannot be constructed).
@@ -569,6 +579,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bassert[ \t]*\("
             + _NOT_DECL_OPENED
             + r"|\bprocess\.(?:on|once)\([ \t]*['\"](?:uncaughtException(?:Monitor)?|unhandledRejection)['\"]"
+            # #12186: the global non-finite checks (`Number.is*` is above), not a method or function declaration of the name
+            r"|(?<![.$\w])is(?:NaN|Finite)\(" + _JS_NOT_DECL + _JS_SAFETY_SHARED
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Escape hatches: `with`, `void`, the lint / type-checker suppressions, a swallowed error. Equality (`==`, `!=`)

@@ -106,7 +106,8 @@ def _group(labels=(), author="b[bot]"):
         (_group(), "blocked", True),
         (_group(), "unknown", True),
         (_group(), "dirty", False),  # a merge to main made its bless void (#12655)
-        (_group([sg.GROUP_FIX]), "dirty", True),  # a worker has it
+        (_group([sg.GROUP_FIX]), "blocked", True),  # its difference waits for a fix
+        (_group([sg.GROUP_FIX]), "dirty", False),  # its bless is void all the same (#12788)
         (_group(author="someone"), "dirty", True),
     ],
 )

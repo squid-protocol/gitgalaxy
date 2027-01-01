@@ -327,6 +327,12 @@ handled absence unless a digit follows (`x ?.5 : 1` is a ternary, #9932). The ru
 `Object.hasOwn` and the `Number.is*` family; `Object.freeze` is `immutability_locks`' alone (owner ruling, Q9), and
 `assert(...)` is safety's while `assert.ok(...)` and the rest of `assert.x(...)` are the framework's (`test`, Q14).
 
+Also sites, in JavaScript and TypeScript (#12186): the schema call `.safeParse(` / `.safeParseAsync(`, the global
+`isNaN(` / `isFinite(` call (not a member, not a declaration), `.hasOwnProperty(` / `hasOwnProperty.call(`, and a
+process-wide failure handler: `onerror` / `onunhandledrejection` assigned on `window` / `self` / `globalThis` (not to
+`null`), their `addEventListener('error', ...)`, and `addEventListener('unhandledrejection' | 'rejectionhandled', ...)`. A
+handler on one object (`img.onerror`, `.on('error')`) is not counted.
+
 ## TypeScript, Go, C++, Kotlin: the #11739 leftovers (holdout, 2026-12-23, #11123)
 
 **TypeScript** follows the JavaScript keyword shape above: `try {` / `finally {`, `catch {` / `catch (e) {` and `.catch(`

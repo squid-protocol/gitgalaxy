@@ -15,6 +15,9 @@ target was written.
 | Folder | Case | Proof |
 |---|---|---|
 | [`cbsa-inqcust/`](cbsa-inqcust/README.md) | CBSA INQCUST, a CICS customer inquiry | 30/30 scenarios, and 30/30 through the REST facade |
+| [`cbsa-updcust/`](cbsa-updcust/README.md) | CBSA UPDCUST, update a customer (VSAM) | 59/59 scenarios, and 59/59 through the facade |
+| [`cbsa-delacc/`](cbsa-delacc/README.md) | CBSA DELACC, delete an account (Db2) | 54/54 scenarios over 2 cases, and 54/54 through the facade |
+| [`cbsa-bnk1dac/`](cbsa-bnk1dac/README.md) | CBSA BNK1DAC, display and delete account screen | 82/82 scenarios over 2 cases, and 82/82 through the facade |
 | [`genapp-lgucus01/`](genapp-lgucus01/README.md) | GenApp update customer: LGUCUS01, LGUCDB01, LGUCVS01, LGSTSQ | 56/56 scenarios over four cases, and 56/56 through the facade |
 | [`genapp-lgacvs01/`](genapp-lgacvs01/README.md) | GenApp add customer to the file: LGACVS01, on the shared domain records | 9/9 scenarios, and 9/9 through the facade |
 | [`genapp-lgapvs01/`](genapp-lgapvs01/README.md) | GenApp add policy to the file: LGAPVS01, the policy record and its four views as shared domain records | 14/14 scenarios, and 14/14 through the facade |
@@ -68,5 +71,6 @@ target was written.
 
 The CardDemo screens share [`carddemo-online/`](carddemo-online/README.md) and the batch jobs
 [`carddemo-batch/`](carddemo-batch/README.md): classes written once and laid down first with `prove --shared`, for example
-`--shared tests/java_targets/carddemo-online/port`. Sizes and what they show: [CardDemo in readable
+`--shared tests/java_targets/carddemo-online/port`. The CBSA programs share
+[`cbsa-common/`](cbsa-common/README.md): [what CBSA showed](../../docs/java_like/cbsa.md). Sizes and what they show: [CardDemo in readable
 Java](../../docs/java_like/carddemo.md).

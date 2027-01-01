@@ -1149,10 +1149,26 @@ DEFINITION: dict[str, Any] = {
             r"|\bMemoryMappedFile\.(?:CreateNew|CreateOrOpen|OpenExisting)[ \t]*\(|\[ComImport\b|\bType\.GetTypeFrom(?:ProgID|CLSID)[ \t]*\("
             r"|\b(?:JSRuntime|JS|_?[Jj]s(?:Runtime)?)\.Invoke(?:Void)?Async(?:<[^;()\n]{0,60}>)?[ \t]*\("
         ),
-        # system_config_mutation (#3084): contract-level absence. deferred, see
-        # 3084: the Microsoft.Win32.Registry/ServiceController surface is real,
-        # but crucible incidence is 0 files today.
-        "system_config_mutation": None,
+        # system_config_mutation (#12598): registry writes, machine or user environment variables, IIS configuration
+        # commits and service installation. `.SetValue` alone is also reflection's and arrays', so it counts only on a
+        # registry hive or a receiver named for a registry key. Not counted: a bare `key.SetValue` with no value type,
+        # `sc` / `reg` launched as processes, the P/Invoke
+        # service calls, process-scope environment variables and service start / stop.
+        "system_config_mutation": re.compile(
+            r"\bRegistry[ \t]*\.[ \t]*SetValue[ \t]*\("
+            r"|\bRegistry[ \t]*\.[ \t]*(?:LocalMachine|CurrentUser|ClassesRoot|Users|CurrentConfig)[ \t]*\??\.[ \t]*"
+            r"(?:SetValue|DeleteValue|SetAccessControl)[ \t]*\("
+            r"|\??\.[ \t]*(?:CreateSubKey|DeleteSubKey|DeleteSubKeyTree)[ \t]*\("
+            r"|(?<![\w.])(?:this\.)?_?(?:rk|subKey|subkey|reg(?:istry)?|\w{0,30}(?:[Rr]eg|[Rr]egistry|Sub)Key|reg(?:istry)?Key)"
+            r"[ \t]*[?!]?\.[ \t]*(?:SetValue|DeleteValue)[ \t]*\("
+            # a write chained on a subkey just opened, or one that names a registry value type on any receiver
+            r"|\.[ \t]*OpenSubKey[ \t]*\([^;]{0,200}?\)[ \t]*[?!]?\.[ \t]*(?:SetValue|DeleteValue)[ \t]*\("
+            r"|\.[ \t]*SetValue[ \t]*\((?=[^;]{0,300}?\bRegistryValueKind[ \t]*\.)"
+            r"|\bEnvironment[ \t]*\.[ \t]*SetEnvironmentVariable[ \t]*\("
+            r"(?=[^;]{0,300}?\bEnvironmentVariableTarget[ \t]*\.[ \t]*(?:Machine|User)\b)"
+            r"|\b\w{0,40}[Ss]erverManager[ \t]*\??\.[ \t]*CommitChanges[ \t]*\("
+            r"|\bManagedInstallerClass[ \t]*\.[ \t]*InstallHelper[ \t]*\("
+        ),
         # #3171 (see c.py, python.py): the mutator-call arm binds `[ \t]*\(`, not
         # `\s*\(`, so the rule is provably line-local (zero match movement on the
         # crucible + rosetta corpora); eligibility is re-proven at cache build.

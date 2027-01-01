@@ -23,6 +23,9 @@ from .._shared_patterns import (
 )
 from .._tree_and_bytes import CHARSET_NAME
 
+# #12197: timer calls are both thread_sleeps and concurrency (ruling 2026-12-11), so both rules read this one list.
+_TIMER_CALLS = r"\b(?:EventMachine|EM)::(?:Periodic)?Timer\.new\b|\b(?:EventMachine|EM)\.add_(?:periodic_)?timer\b"
+
 # #3641: the Ruby static loads. `require` and friends, bare or on `Kernel.` (any other receiver
 # is a different method), not a local being assigned.
 _RB_KEYWORD_GUARD = r"(?:(?<!\.)|(?<=\bKernel\.))\b"
@@ -446,7 +449,7 @@ DEFINITION: dict[str, Any] = {
             r"\bThread\.(?:new|start|fork)\b|\bRactor\.new\b|\bFiber\.(?:new|schedule)\b|\bAsync[ \t]*(?:\(|\{|do\b)|\.await\b"
             r"|\bConcurrent::(?:Future|Promises?|ScheduledTask|TimerTask|dataflow)\b|\bParallel\.(?:each|map|flat_map|each_with_index)\b"
             r"|\.perform_(?:later|async|in|at)\b|(?:[eE]xecutor|[pP]ool)\w{0,20}\.post\b|\.each[ \t]*\([ \t]*&:join\b"
-            r"|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)\.join\b(?![ \t]*\(|[ \t]+['\"\d])"
+            r"|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)\.join\b(?![ \t]*\(|[ \t]+['\"\d])|" + _TIMER_CALLS
         ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
@@ -700,8 +703,20 @@ DEFINITION: dict[str, Any] = {
             # #12170: the timed waits: `cond.wait(mutex, 5)`, `thread.join(5)`, `queue.pop(timeout: 3)`, `IO.select(nil, nil, nil, t)`,
             # and the deferrals of concurrent-ruby and EventMachine. `cond.wait(mutex)` waits without a limit.
             r"|\.wait[ \t]*\([ \t]*@{0,2}\w+[ \t]*,[ \t]*[^ \t)]|\.(?:wait|join)[ \t]*\([ \t]*\d"
-            r"|\.(?:pop|shift|deq)[ \t]*\([^()\n]{0,60}?\btimeout:|\bIO\.select[ \t]*\((?:[ \t]*nil[ \t]*,){3}"
-            r"|\bConcurrent::(?:ScheduledTask|TimerTask)\.(?:execute|new)\b|\b(?:EventMachine|EM)\.add_(?:periodic_)?timer\b"
+            r"|\.(?:pop|shift|deq|push|enq)[ \t]*\([^()\n]{0,60}?\btimeout:"
+            # #12197: the limit as a name or keyword, and the other calls that take one: a future's `value`, a semaphore's
+            # `try_acquire`, IO's readiness waits (the fourth argument of `IO.select` is its limit), Timeout and Async.
+            r"|\.(?:wait|join)[ \t]*\([ \t]*(?:timeout:|@{0,2}\w{0,30}timeout\w{0,30}[ \t]*\))"
+            r"|(?:future|promise|thread|ivar)\w{0,20}\.value!?[ \t]*\([ \t]*(?:\d|\w{0,30}timeout)"
+            r"|\.try_acquire[ \t]*\([ \t]*\d{1,6}[ \t]*,[ \t]*[\w@]"
+            r"|\.(?:wait_readable|wait_writable|wait_priority)[ \t]*\((?![ \t]*(?:\)|nil\b))"
+            r"|\bIO\.select[ \t]*\((?:[ \t]*(?:nil|\[[^\[\]\n]{0,80}\]|@{0,2}\w{1,40})[ \t]*,){3}[ \t]*(?!nil\b)[\w@]"
+            r"|\bTimeout(?:\.|::)timeout\b|\.with_timeout[ \t]*\("
+            r"|(?:\b|_)(?:mutex|lock|task|Task\.current)\.sleep(?:\([ \t]*|[ \t]{1,4})[\w@]"
+            # #12197: the deferrals: concurrent-ruby, EventMachine, Sidekiq's `perform_in` and ActiveJob's `set(wait:)`
+            r"|\bConcurrent::(?:ScheduledTask|TimerTask)\.(?:execute|new)\b|\.perform_(?:in|at)\b"
+            r"|\.set[ \t]*\([^()\n]{0,60}?\bwait(?:_until)?:|\bdeliver_later[ \t]*\([^()\n]{0,60}?\bwait(?:_until)?:|"
+            + _TIMER_CALLS
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9331 (family validity, cause: the rule counts another construct): a bare `\^` matched the anchor of a regex literal

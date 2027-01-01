@@ -5138,6 +5138,17 @@
     "string_comment_boundary": null,
     "string_counts": false
    },
+   "regex_execution": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "like_regexpr()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
    "safety": {
     "block_comment": null,
     "comment": "pass",
@@ -6385,6 +6396,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "Database.query",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "regex_execution": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Pattern.compile",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -9324,6 +9346,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "macros": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": null,
+    "keyword": "@mixin x",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
    "panics_and_aborts": {
     "block_comment": "pass",
     "comment": "pass",
@@ -10651,6 +10684,17 @@
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
     "string_counts": false
+   },
+   "time_date_logic": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": "pass",
+    "inline_comment": null,
+    "keyword": "SYSDATE",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": true
    },
    "ui_framework": {
     "block_comment": null,
@@ -13152,6 +13196,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "memory_alloc": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Arena.ofConfined",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "panics_and_aborts": {
     "block_comment": "pass",
     "comment": "pass",
@@ -13170,6 +13225,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "invokeMethod",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "regex_execution": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Pattern.compile",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -26244,6 +26310,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "regex_execution": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "regexp x",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "safety": {
     "block_comment": null,
     "comment": "pass",
@@ -34685,7 +34762,7 @@
    },
    "branch": {
     "added_after_run": 1,
-    "case_set_sha256": "184eec85dc451e36fb8602e4f52fd546e7c4240752e92cfab84785cffa891ffd",
+    "case_set_sha256": "ee57ceeea80d5429bee9bb45d45be1b9582a0a31081f13ff2db41b816fb12901",
     "classes": {
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
@@ -34706,19 +34783,19 @@
      "P8_layout": "pass"
     },
     "extra": 0,
-    "hits": 44,
+    "hits": 42,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 8,
     "precision": 1.0,
     "precision_ci": [
-     0.92,
+     0.916,
      1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
     "recall_ci": [
-     0.92,
+     0.916,
      1.0
     ],
     "score": 1.0,

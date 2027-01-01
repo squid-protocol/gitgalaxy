@@ -27,8 +27,8 @@
       "abap/abapGit/zabapgit.prog.abap": 4.415,
       "abap/abapGit/zcl_abapgit_ajson.clas.abap": 5.947,
       "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": 6.675,
-      "abap/abapGit/zcl_abapgit_http_client.clas.abap": 6.191,
-      "abap/abapGit/zcl_abapgit_objects.clas.abap": 6.312,
+      "abap/abapGit/zcl_abapgit_http_client.clas.abap": 6.2,
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": 6.311,
       "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": 5.846,
       "abap/abapGit/zcl_abapgit_xml_output.clas.abap": 6.379
     },
@@ -50,11 +50,11 @@
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": 7.108,
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": 5.902,
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": 5.994,
-      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": 6.381,
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": 6.412,
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": 5.577,
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": 6.162,
       "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": 5.252,
-      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 6.213
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 6.212
     },
     "ada": {
       "ada/PROVENANCE.md": 0.0,
@@ -120,13 +120,13 @@
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": 5.734,
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": 5.583,
-      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": 6.146,
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": 6.184,
       "agc_assembly/apollo-11/CONTRIBUTING.md": 0.0,
       "agc_assembly/apollo-11/EXECUTIVE.agc": 7.644,
       "agc_assembly/apollo-11/INTERPRETER.agc": 6.79,
       "agc_assembly/apollo-11/LICENSE.md": 0.0,
       "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 7.029,
-      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 5.952,
+      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 5.951,
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": 6.246,
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": 6.338,
       "agc_assembly/apollo-11/WAITLIST.agc": 6.237
@@ -134,9 +134,9 @@
     "agc_assembly/apollo-11_comanche055_cm": {
       "agc_assembly/apollo-11_comanche055_cm/CONIC_SUBROUTINES.agc": 7.651,
       "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": 6.551,
-      "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": 6.381,
+      "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": 6.388,
       "agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc": 6.613,
-      "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": 6.17,
+      "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": 6.254,
       "agc_assembly/apollo-11_comanche055_cm/LICENSE.md": 0.0,
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 6.526,
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 6.496,
@@ -151,12 +151,12 @@
       "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": 6.039,
       "agc_assembly/apollo-11_luminary099_lm/GENERAL_LAMBERT_AIMPOINT_GUIDANCE.agc": 5.313,
       "agc_assembly/apollo-11_luminary099_lm/KALMAN_FILTER.agc": 4.964,
-      "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": 5.609,
+      "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": 5.617,
       "agc_assembly/apollo-11_luminary099_lm/LICENSE.md": 0.0,
       "agc_assembly/apollo-11_luminary099_lm/P-AXIS_RCS_AUTOPILOT.agc": 6.209,
       "agc_assembly/apollo-11_luminary099_lm/P12.agc": 6.776,
-      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": 6.889,
-      "agc_assembly/apollo-11_luminary099_lm/THROTTLE_CONTROL_ROUTINES.agc": 5.885,
+      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": 6.891,
+      "agc_assembly/apollo-11_luminary099_lm/THROTTLE_CONTROL_ROUTINES.agc": 5.987,
       "agc_assembly/apollo-11_luminary099_lm/TJET_LAW.agc": 6.013
     },
     "apex": {
@@ -181,7 +181,7 @@
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": 3.31,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": 5.098,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 6.151,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 6.042,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 6.055,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 5.605,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 4.651,
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 5.481
@@ -1776,7 +1776,7 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": 6.873,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": 6.17,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 6.988,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 6.04,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 6.114,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": 6.733,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": 6.624,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": 6.709
@@ -1810,9 +1810,9 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": 0.0,
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": 3.166,
-      "groovy/godot_android_gradle/java_app_build.gradle": 5.091,
+      "groovy/godot_android_gradle/java_app_build.gradle": 5.094,
       "groovy/godot_android_gradle/java_app_settings.gradle": 2.601,
-      "groovy/godot_android_gradle/java_editor_build.gradle": 5.901,
+      "groovy/godot_android_gradle/java_editor_build.gradle": 5.911,
       "groovy/godot_android_gradle/java_lib_build.gradle": 4.974,
       "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": 3.696,
       "groovy/godot_android_gradle/java_scripts_publish-module.gradle": 3.777,
@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": 5.481
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 7.93,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 7.999,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 6.348,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 5.795,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 5.616,
@@ -1833,12 +1833,12 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": 5.98,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": 6.85,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_CleanAcceptedApiChanges.groovy": 6.083,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_AnonymousClassesFilter.groovy": 6.363,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_AnonymousClassesFilter.groovy": 7.012,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_BridgeForBytecodeUpgradeAdapterClassFilter.groovy": 6.172,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInternalFilter.groovy": 5.507,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInvokeDefaultBridgeFilter.groovy": 5.623,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": 7.572,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": 8.427,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": 8.617,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": 6.301,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": 6.829,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": 6.982,
@@ -1847,7 +1847,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": 6.327,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": 5.767,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": 5.294,
-      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": 6.728,
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": 6.792,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": 6.701
     },
     "groovy/gradle_dsl_snippets": {
@@ -1895,7 +1895,7 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": 4.732,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": 4.303,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCustomClassLoaderErrorIntegrationTest.groovy": 3.974,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": 8.922,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": 9.033,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirIntegrationTest.groovy": 4.268,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirectoryPluginIntegrationTest.groovy": 5.605,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheEnablementIntegrationTest.groovy": 4.135,
@@ -1922,7 +1922,7 @@
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy": 5.579,
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_JoinUtils.groovy": 5.88,
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": 4.807,
-      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_StringUtils.groovy": 3.562,
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_StringUtils.groovy": 4.259,
       "groovy/gradle_sample_task_classes/groovy_quickstart_groovy_src_main_groovy_org_gradle_Person.groovy": 4.908,
       "groovy/gradle_sample_task_classes/groovy_quickstart_kotlin_src_main_groovy_org_gradle_Person.groovy": 4.908,
       "groovy/gradle_sample_task_classes/organizingGradleProjects_customGradleDistribution_groovy_buildSrc_src_main_groovy_org_gradle_distribution_DownloadGradle.groovy": 8.954,
@@ -1932,7 +1932,7 @@
       "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_MyCacheableTask.groovy": 6.108
     },
     "groovy/jenkins_view_groovy": {
-      "groovy/jenkins_view_groovy/Jenkinsfile": 5.68,
+      "groovy/jenkins_view_groovy/Jenkinsfile": 5.71,
       "groovy/jenkins_view_groovy/LICENSE.txt": 0.0,
       "groovy/jenkins_view_groovy/hudson_PluginWrapper_uninstall.groovy": 3.839,
       "groovy/jenkins_view_groovy/hudson_model_AllView_noJob.groovy": 3.111,
@@ -2014,17 +2014,17 @@
       "groovy/spock/SpockTransform.java": 5.978
     },
     "groovy/spock_core_groovy": {
-      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 8.366,
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 8.387,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": 5.844,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": 6.577,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": 6.467,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": 5.973,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": 7.188,
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": 6.377,
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": 6.462,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": 5.727,
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": 4.796,
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": 5.136,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": 7.202,
-      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": 6.541,
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": 6.568,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": 6.567,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": 6.054,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_HamcrestMatchers.groovy": 3.768,
@@ -2044,7 +2044,7 @@
       "groovy/spock_smoke_specs/ExpectBlocks.groovy": 3.555,
       "groovy/spock_smoke_specs/FeatureFiltering.groovy": 2.983,
       "groovy/spock_smoke_specs/FeatureMethods.groovy": 4.381,
-      "groovy/spock_smoke_specs/FinalFields.groovy": 5.379,
+      "groovy/spock_smoke_specs/FinalFields.groovy": 5.524,
       "groovy/spock_smoke_specs/FixtureMethods.groovy": 4.732,
       "groovy/spock_smoke_specs/GroovyCallChain.groovy": 4.585,
       "groovy/spock_smoke_specs/InteractionsAndExceptionConditions.groovy": 4.212,
@@ -2062,7 +2062,7 @@
       "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": 4.475,
       "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": 4.837,
       "groovy/spock_specs/org_spockframework_datapipes_DataPipesIteratorSpec.groovy": 5.737,
-      "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": 3.545,
+      "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": 3.551,
       "groovy/spock_specs/org_spockframework_docs_datadriven_v1_MathSpec.groovy": 3.876,
       "groovy/spock_specs/org_spockframework_docs_datadriven_v2_MathSpec.groovy": 3.863,
       "groovy/spock_specs/org_spockframework_docs_datadriven_v3_MathSpec.groovy": 5.348,
@@ -2094,7 +2094,7 @@
       "groovy/spring_boot_gradle/LICENSE.txt": 0.0,
       "groovy/spring_boot_gradle/build-plugin_spring-boot-antlib_build.gradle": 3.384,
       "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": 5.088,
-      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": 4.761,
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": 4.781,
       "groovy/spring_boot_gradle/build.gradle": 3.7,
       "groovy/spring_boot_gradle/buildSrc_build.gradle": 2.289,
       "groovy/spring_boot_gradle/buildpack_spring-boot-buildpack-platform_build.gradle": 2.706,
@@ -4041,7 +4041,7 @@
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0.0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 5.672
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 5.683
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 4.459,
@@ -4753,23 +4753,23 @@
       "tcl/SOURCES.md": 0.0
     },
     "tcl/macports_port_api": {
-      "tcl/macports_port_api/fetch_common.tcl": 7.956,
+      "tcl/macports_port_api/fetch_common.tcl": 8.047,
       "tcl/macports_port_api/library.tcl": 6.69,
       "tcl/macports_port_api/portactivate.tcl": 5.679,
-      "tcl/macports_port_api/portbuild.tcl": 5.425,
-      "tcl/macports_port_api/portbump.tcl": 5.663,
-      "tcl/macports_port_api/portchecksum.tcl": 5.685,
+      "tcl/macports_port_api/portbuild.tcl": 5.435,
+      "tcl/macports_port_api/portbump.tcl": 5.884,
+      "tcl/macports_port_api/portchecksum.tcl": 5.833,
       "tcl/macports_port_api/portclean.tcl": 7.058,
       "tcl/macports_port_api/portdeactivate.tcl": 5.872,
       "tcl/macports_port_api/portdepends.tcl": 4.263,
-      "tcl/macports_port_api/portdestroot.tcl": 8.916,
+      "tcl/macports_port_api/portdestroot.tcl": 8.972,
       "tcl/macports_port_api/portdistcheck.tcl": 4.777,
       "tcl/macports_port_api/portdistfiles.tcl": 6.61,
       "tcl/macports_port_api/portextract.tcl": 6.172,
-      "tcl/macports_port_api/portfetch.tcl": 7.396,
+      "tcl/macports_port_api/portfetch.tcl": 7.402,
       "tcl/macports_port_api/portinstall.tcl": 6.689,
-      "tcl/macports_port_api/portlint.tcl": 8.304,
-      "tcl/macports_port_api/portlivecheck.tcl": 8.954,
+      "tcl/macports_port_api/portlint.tcl": 8.446,
+      "tcl/macports_port_api/portlivecheck.tcl": 9.026,
       "tcl/macports_port_api/portload.tcl": 6.733,
       "tcl/macports_port_api/portmain.tcl": 8.77
     },
@@ -4777,20 +4777,20 @@
       "tcl/macports_registry/common.tcl": 3.01,
       "tcl/macports_registry/depends.tcl": 5.271,
       "tcl/macports_registry/entry.tcl": 5.334,
-      "tcl/macports_registry/portimage.tcl": 7.75,
+      "tcl/macports_registry/portimage.tcl": 7.759,
       "tcl/macports_registry/portuninstall.tcl": 7.409,
-      "tcl/macports_registry/receipt_flat.tcl": 6.191,
+      "tcl/macports_registry/receipt_flat.tcl": 6.248,
       "tcl/macports_registry/receipt_sqlite.tcl": 5.457,
       "tcl/macports_registry/registry.tcl": 4.634,
-      "tcl/macports_registry/registry_util.tcl": 5.576
+      "tcl/macports_registry/registry_util.tcl": 5.597
     },
     "tcl/sqlite": {
       "tcl/sqlite/LICENSE.md": 0.0,
       "tcl/sqlite/README.md": 0.0,
       "tcl/sqlite/malloc_common.tcl": 5.569,
-      "tcl/sqlite/speedtest.tcl": 4.246,
-      "tcl/sqlite/tester.tcl": 8.282,
-      "tcl/sqlite/testrunner.tcl": 6.334
+      "tcl/sqlite/speedtest.tcl": 4.412,
+      "tcl/sqlite/tester.tcl": 8.304,
+      "tcl/sqlite/testrunner.tcl": 6.338
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0.0

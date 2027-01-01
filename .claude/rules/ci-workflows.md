@@ -46,3 +46,6 @@ the check) looked green. `test_a_job_that_installs_ctags_runs_on_a_pinned_image`
 
 **A job whose result is compared with a committed file uses `setup-python`:** `ubuntu-latest` moves its default `python3`
 without a repo change (#11042).
+
+**An `actions/cache/save` key that calls `hashFiles` on a `*` glob can differ from the looked-up key** once the job has run
+Python: save under the lookup step's `cache-primary-key` (#12742).

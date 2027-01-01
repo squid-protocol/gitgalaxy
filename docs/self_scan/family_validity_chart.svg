@@ -23,32 +23,32 @@
 </style>
 <rect class="surface" x="0" y="0" width="2140" height="2414"/>
 <text x="16.0" y="36.0" font-size="28.0" fill="#f0efec" font-weight="700">Keyword families: how much is checked, and how well</text>
-<text x="16.0" y="64.0" font-size="18.0" fill="#c3c2b7">2,926 rules, one keyword family in one language each. Color is the score, the lower of recall and precision.</text>
-<rect x="16.0" y="84.0" width="915.8" height="25.6" fill="#2b2f3a"/>
-<rect x="933.8" y="84.0" width="150.0" height="25.6" fill="#6b6f7b"/>
-<rect x="1085.8" y="84.0" width="37.6" height="25.6" fill="#c93636"/>
-<rect x="1125.5" y="84.0" width="142.8" height="25.6" fill="#cd9000"/>
-<rect x="1270.3" y="84.0" width="335.9" height="25.6" fill="#199e70"/>
-<rect x="1608.2" y="84.0" width="513.8" height="25.6" fill="#3568c0"/>
-<path d="M473.9 109.6V116.0L473.9 125.6V132.0" fill="none" stroke="#2b2f3a" stroke-width="3.2"/>
-<text text-anchor="middle" x="473.9" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">1,274</text>
-<text text-anchor="middle" x="473.9" y="173.6" font-size="16.8" fill="#c3c2b7">not tested yet</text>
-<path d="M1008.8 109.6V116.0L986.6 125.6V132.0" fill="none" stroke="#6b6f7b" stroke-width="3.2"/>
-<text text-anchor="middle" x="986.6" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">211</text>
-<text text-anchor="middle" x="986.6" y="173.6" font-size="16.8" fill="#c3c2b7">decoy test</text>
-<text text-anchor="middle" x="986.6" y="194.4" font-size="16.8" fill="#c3c2b7">only, no score</text>
-<path d="M1104.7 109.6V116.0L1116.7 125.6V132.0" fill="none" stroke="#c93636" stroke-width="3.2"/>
-<text text-anchor="middle" x="1116.7" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">55</text>
-<text text-anchor="middle" x="1116.7" y="173.6" font-size="16.8" fill="#c3c2b7">under 50%</text>
-<path d="M1196.9 109.6V116.0L1207.1 125.6V132.0" fill="none" stroke="#cd9000" stroke-width="3.2"/>
-<text text-anchor="middle" x="1207.1" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">201</text>
-<text text-anchor="middle" x="1207.1" y="173.6" font-size="16.8" fill="#c3c2b7">50-79%</text>
-<path d="M1438.2 109.6V116.0L1438.2 125.6V132.0" fill="none" stroke="#199e70" stroke-width="3.2"/>
-<text text-anchor="middle" x="1438.2" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">469</text>
-<text text-anchor="middle" x="1438.2" y="173.6" font-size="16.8" fill="#c3c2b7">80-97%</text>
-<path d="M1865.1 109.6V116.0L1865.1 125.6V132.0" fill="none" stroke="#3568c0" stroke-width="3.2"/>
-<text text-anchor="middle" x="1865.1" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">716</text>
-<text text-anchor="middle" x="1865.1" y="173.6" font-size="16.8" fill="#c3c2b7">98-100%</text>
+<text x="16.0" y="64.0" font-size="18.0" fill="#c3c2b7">2,936 rules, one keyword family in one language each. Color is the score, the lower of recall and precision.</text>
+<rect x="16.0" y="84.0" width="919.9" height="25.6" fill="#2b2f3a"/>
+<rect x="937.9" y="84.0" width="149.5" height="25.6" fill="#6b6f7b"/>
+<rect x="1089.4" y="84.0" width="37.5" height="25.6" fill="#c93636"/>
+<rect x="1128.9" y="84.0" width="142.3" height="25.6" fill="#cd9000"/>
+<rect x="1273.2" y="84.0" width="334.7" height="25.6" fill="#199e70"/>
+<rect x="1609.9" y="84.0" width="512.1" height="25.6" fill="#3568c0"/>
+<path d="M475.9 109.6V116.0L475.9 125.6V132.0" fill="none" stroke="#2b2f3a" stroke-width="3.2"/>
+<text text-anchor="middle" x="475.9" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">1,284</text>
+<text text-anchor="middle" x="475.9" y="173.6" font-size="16.8" fill="#c3c2b7">not tested yet</text>
+<path d="M1012.6 109.6V116.0L990.1 125.6V132.0" fill="none" stroke="#6b6f7b" stroke-width="3.2"/>
+<text text-anchor="middle" x="990.1" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">211</text>
+<text text-anchor="middle" x="990.1" y="173.6" font-size="16.8" fill="#c3c2b7">decoy test</text>
+<text text-anchor="middle" x="990.1" y="194.4" font-size="16.8" fill="#c3c2b7">only, no score</text>
+<path d="M1108.1 109.6V116.0L1120.2 125.6V132.0" fill="none" stroke="#c93636" stroke-width="3.2"/>
+<text text-anchor="middle" x="1120.2" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">55</text>
+<text text-anchor="middle" x="1120.2" y="173.6" font-size="16.8" fill="#c3c2b7">under 50%</text>
+<path d="M1200.0 109.6V116.0L1210.6 125.6V132.0" fill="none" stroke="#cd9000" stroke-width="3.2"/>
+<text text-anchor="middle" x="1210.6" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">201</text>
+<text text-anchor="middle" x="1210.6" y="173.6" font-size="16.8" fill="#c3c2b7">50-79%</text>
+<path d="M1440.6 109.6V116.0L1440.6 125.6V132.0" fill="none" stroke="#199e70" stroke-width="3.2"/>
+<text text-anchor="middle" x="1440.6" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">469</text>
+<text text-anchor="middle" x="1440.6" y="173.6" font-size="16.8" fill="#c3c2b7">80-97%</text>
+<path d="M1866.0 109.6V116.0L1866.0 125.6V132.0" fill="none" stroke="#3568c0" stroke-width="3.2"/>
+<text text-anchor="middle" x="1866.0" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">716</text>
+<text text-anchor="middle" x="1866.0" y="173.6" font-size="16.8" fill="#c3c2b7">98-100%</text>
 <rect x="16" y="214.8" width="30" height="28" fill="#199e70"></rect>
 <text x="31.0" y="226.8" font-size="11" font-weight="400" text-anchor="middle" fill="#0f1117">100</text>
 <text x="31.0" y="238.8" font-size="11" font-weight="700" text-anchor="middle" fill="#0f1117">89</text>
@@ -1018,6 +1018,7 @@
 <text x="1947.0" y="585" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">100</text>
 <text x="1947.0" y="597" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">100</text>
 <rect x="1996" y="573" width="30" height="28" fill="#6b6f7b"><title>hcl / time_date_logic: decoy test (spec-grade) with &#x27;timestamp()&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment leak; inline comment pass; word boundary pass; string then comment pass (80% passed); no parser result yet</title></rect>
+<rect x="2028" y="573" width="30" height="28" fill="#2b2f3a"/>
 <text class="fam" x="16" y="616">safety</text>
 <rect x="204" y="603" width="30" height="28" fill="#3568c0"><title>python / safety: planted-construct test (SOP-004): recall 1.00, precision 1.00, score 100% (weaker side P); 6 planted constructs and 7 fake-outs; no parser result</title></rect>
 <text x="219.0" y="615" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">100</text>
@@ -3080,6 +3081,7 @@
 <rect x="844" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="876" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="940" y="1113" width="30" height="28" fill="#2b2f3a"/>
+<rect x="972" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1004" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1036" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1068" y="1113" width="30" height="28" fill="#3568c0"><title>objective-c / regex_execution: blind set (SOP-003): 9 of 9 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
@@ -3090,15 +3092,19 @@
 <rect x="1228" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1260" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1292" y="1113" width="30" height="28" fill="#2b2f3a"/>
+<rect x="1324" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1420" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1452" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1484" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1516" y="1113" width="30" height="28" fill="#6b6f7b"><title>postgresql / regex_execution: decoy test (spec-grade) with &#x27;SIMILAR TO&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <rect x="1548" y="1113" width="30" height="28" fill="#2b2f3a"/>
+<rect x="1580" y="1113" width="30" height="28" fill="#2b2f3a"/>
+<rect x="1612" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1644" y="1113" width="30" height="28" fill="#199e70"><title>db2_sql / regex_execution: blind set (SOP-003): 5 of 5 forms found, 1 of 4 lookalikes counted, score 83%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text x="1659.0" y="1125" font-size="11" font-weight="700" text-anchor="middle" fill="#0f1117">83</text>
 <text x="1659.0" y="1137" font-size="11" font-weight="400" text-anchor="middle" fill="#0f1117">100</text>
 <rect x="1740" y="1113" width="30" height="28" fill="#6b6f7b"><title>sqlite / regex_execution: decoy test (spec-grade) with &#x27;REGEXP&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="1772" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1804" y="1113" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1868" y="1113" width="30" height="28" fill="#6b6f7b"><title>makefile / regex_execution: decoy test (spec-grade) with &#x27;grep&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <rect x="1900" y="1113" width="30" height="28" fill="#6b6f7b"><title>dockerfile / regex_execution: decoy test (spec-grade) with &#x27;RUN grep -E &#x27;^foo&#x27; /etc/hosts&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass (100% passed); no parser result yet</title></rect>
@@ -4557,6 +4563,7 @@
 <rect x="1868" y="1623" width="30" height="28" fill="#6b6f7b"><title>makefile / macros: decoy test (spec-grade) with &#x27;define x&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <rect x="1900" y="1623" width="30" height="28" fill="#6b6f7b"><title>dockerfile / macros: decoy test (spec-grade) with &#x27;# syntax=docker/dockerfile:1&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass (100% passed); no parser result yet</title></rect>
 <rect x="2028" y="1623" width="30" height="28" fill="#2b2f3a"/>
+<rect x="2060" y="1623" width="30" height="28" fill="#2b2f3a"/>
 <rect x="2092" y="1623" width="30" height="28" fill="#2b2f3a"/>
 <text class="fam" x="16" y="1666">memory_alloc</text>
 <rect x="204" y="1653" width="30" height="28" fill="#cd9000"><title>python / memory_alloc: blind set (SOP-003): 5 of 9 forms found, 0 of 4 lookalikes counted, score 56%; cases by gemini-4-neon-high, first look 2026-12-27</title></rect>
@@ -4640,6 +4647,7 @@
 <text x="1691.0" y="1665" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">100</text>
 <text x="1691.0" y="1677" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">100</text>
 <rect x="1740" y="1653" width="30" height="28" fill="#6b6f7b"><title>sqlite / memory_alloc: decoy test (spec-grade) with &#x27;PRAGMA mmap_size&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="1772" y="1653" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1900" y="1653" width="30" height="28" fill="#6b6f7b"><title>dockerfile / memory_alloc: decoy test (spec-grade) with &#x27;JAVA_OPTS&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
 <rect x="1996" y="1653" width="30" height="28" fill="#6b6f7b"><title>hcl / memory_alloc: decoy test (spec-grade) with &#x27;memory_size = 512&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment leak; inline comment pass; string then comment pass (75% passed); no parser result yet</title></rect>
 <rect x="2092" y="1653" width="30" height="28" fill="#2b2f3a"/>

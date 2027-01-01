@@ -702,13 +702,15 @@
   {
    "id": "IEB",
    "prefix": "IEB",
-   "title": "IEBPTPCH and IEBCOMPR steps (job harness)",
+   "title": "IEBPTPCH, IEBCOMPR and IEBCOPY steps (job harness)",
    "files": [
     "job/IebUtil.java"
    ],
    "done": true,
-   "about": "The record handling of IEBPTPCH PRINT TYPORG=PO and IEBCOMPR, ASSUMED (register X97), checked by tests/cobol_mainframe/test_batch_iebutil_12139.py. The batch forge runs it (JclSteps.iebptpch / iebcompr).",
+   "about": "The record handling of IEBPTPCH PRINT TYPORG=PO and IEBCOMPR (register X97) and IEBCOPY's member copy (register X93), both ASSUMED, checked by tests/cobol_mainframe/test_batch_iebutil_12139.py and test_batch_iebcopy_12139.py. The batch forge runs it (JclSteps.iebptpch / iebcompr / iebcopy).",
    "plumbing": [
+    "member",
+    "members",
     "records"
    ]
   }

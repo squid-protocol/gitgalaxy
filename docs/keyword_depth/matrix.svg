@@ -15,30 +15,30 @@
 <defs><pattern id="na" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="11" height="11" fill="#12141a"/><path d="M0 11L11 0" stroke="#3b3f4a" stroke-width="1"/></pattern></defs>
 <rect class="surface" x="0" y="0" width="1274" height="1014"/>
 <text class="title" x="16" y="26">Keyword vocabulary depth: how far each rule has been taken</text>
-<text class="subtitle" x="16" y="45">1,809 cells (one family in one language that has a rule for it) in 45 families. A cell shows the highest rung with evidence, not a claim of correctness.</text>
-<rect x="16.0" y="60.0" width="122.3" height="16.0" fill="#6b6a64"/>
-<rect x="140.3" y="60.0" width="209.5" height="16.0" fill="#c98500"/>
-<rect x="351.7" y="60.0" width="31.6" height="16.0" fill="#d55181"/>
-<rect x="385.4" y="60.0" width="31.0" height="16.0" fill="#9085e9"/>
-<rect x="418.3" y="60.0" width="832.9" height="16.0" fill="#199e70"/>
+<text class="subtitle" x="16" y="45">1,812 cells (one family in one language that has a rule for it) in 45 families. A cell shows the highest rung with evidence, not a claim of correctness.</text>
+<rect x="16.0" y="60.0" width="124.1" height="16.0" fill="#6b6a64"/>
+<rect x="142.1" y="60.0" width="209.1" height="16.0" fill="#c98500"/>
+<rect x="353.2" y="60.0" width="31.6" height="16.0" fill="#d55181"/>
+<rect x="386.8" y="60.0" width="30.9" height="16.0" fill="#9085e9"/>
+<rect x="419.7" y="60.0" width="831.5" height="16.0" fill="#199e70"/>
 <rect x="1253.2" y="60.0" width="2.8" height="16.0" fill="#2f5e9e"/>
-<path d="M77.1 76.0V80.0L77.1 86.0V90.0" fill="none" stroke="#6b6a64" stroke-width="2.0"/>
-<text text-anchor="middle" x="77.1" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">181</text>
-<text text-anchor="middle" x="77.1" y="116.0" font-size="10.5" fill="#c3c2b7">V0 rule only</text>
-<path d="M245.0 76.0V80.0L245.0 86.0V90.0" fill="none" stroke="#c98500" stroke-width="2.0"/>
-<text text-anchor="middle" x="245.0" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">308</text>
-<text text-anchor="middle" x="245.0" y="116.0" font-size="10.5" fill="#c3c2b7">V1 taxonomy fixed</text>
-<path d="M367.6 76.0V80.0L348.2 86.0V90.0" fill="none" stroke="#d55181" stroke-width="2.0"/>
-<text text-anchor="middle" x="348.2" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">49</text>
-<text text-anchor="middle" x="348.2" y="116.0" font-size="10.5" fill="#c3c2b7">V2</text>
-<text text-anchor="middle" x="348.2" y="129.0" font-size="10.5" fill="#c3c2b7">inventoried</text>
-<path d="M400.9 76.0V80.0L420.2 86.0V90.0" fill="none" stroke="#9085e9" stroke-width="2.0"/>
-<text text-anchor="middle" x="420.2" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">48</text>
-<text text-anchor="middle" x="420.2" y="116.0" font-size="10.5" fill="#c3c2b7">V3 blind</text>
-<text text-anchor="middle" x="420.2" y="129.0" font-size="10.5" fill="#c3c2b7">first set</text>
-<path d="M834.8 76.0V80.0L834.8 86.0V90.0" fill="none" stroke="#199e70" stroke-width="2.0"/>
-<text text-anchor="middle" x="834.8" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">1,216</text>
-<text text-anchor="middle" x="834.8" y="116.0" font-size="10.5" fill="#c3c2b7">V4 hidden set, first look</text>
+<path d="M78.1 76.0V80.0L78.1 86.0V90.0" fill="none" stroke="#6b6a64" stroke-width="2.0"/>
+<text text-anchor="middle" x="78.1" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">184</text>
+<text text-anchor="middle" x="78.1" y="116.0" font-size="10.5" fill="#c3c2b7">V0 rule only</text>
+<path d="M246.7 76.0V80.0L246.7 86.0V90.0" fill="none" stroke="#c98500" stroke-width="2.0"/>
+<text text-anchor="middle" x="246.7" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">308</text>
+<text text-anchor="middle" x="246.7" y="116.0" font-size="10.5" fill="#c3c2b7">V1 taxonomy fixed</text>
+<path d="M369.0 76.0V80.0L349.6 86.0V90.0" fill="none" stroke="#d55181" stroke-width="2.0"/>
+<text text-anchor="middle" x="349.6" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">49</text>
+<text text-anchor="middle" x="349.6" y="116.0" font-size="10.5" fill="#c3c2b7">V2</text>
+<text text-anchor="middle" x="349.6" y="129.0" font-size="10.5" fill="#c3c2b7">inventoried</text>
+<path d="M402.3 76.0V80.0L421.6 86.0V90.0" fill="none" stroke="#9085e9" stroke-width="2.0"/>
+<text text-anchor="middle" x="421.6" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">48</text>
+<text text-anchor="middle" x="421.6" y="116.0" font-size="10.5" fill="#c3c2b7">V3 blind</text>
+<text text-anchor="middle" x="421.6" y="129.0" font-size="10.5" fill="#c3c2b7">first set</text>
+<path d="M835.5 76.0V80.0L835.5 86.0V90.0" fill="none" stroke="#199e70" stroke-width="2.0"/>
+<text text-anchor="middle" x="835.5" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">1,216</text>
+<text text-anchor="middle" x="835.5" y="116.0" font-size="10.5" fill="#c3c2b7">V4 hidden set, first look</text>
 <path d="M1254.6 76.0V80.0L1150.0 86.0V90.0" fill="none" stroke="#2f5e9e" stroke-width="2.0"/>
 <text text-anchor="middle" x="1150.0" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">7</text>
 <text text-anchor="middle" x="1150.0" y="116.0" font-size="10.5" fill="#c3c2b7">V5 reviewed</text>
@@ -51,7 +51,7 @@
 <text x="34.0" y="173.0" font-size="10.0" fill="#c3c2b7">Gold corner: the cell reached its rung without one</text>
 <text x="34.0" y="186.0" font-size="10.0" fill="#c3c2b7">below it.</text>
 <g transform="translate(326.5 149.0) scale(1)"><rect width="12" height="12" fill="url(#na)"/></g>
-<text x="344.5" y="159.0" font-size="11.0" fill="#f0efec" font-weight="700">No rule: 1,341</text>
+<text x="344.5" y="159.0" font-size="11.0" fill="#f0efec" font-weight="700">No rule: 1,338</text>
 <text x="344.5" y="173.0" font-size="10.0" fill="#c3c2b7">The language has no rule for the family.</text>
 <g transform="translate(637.0 149.0) scale(1)"><g transform="translate(-2.0 1)"><path class="pm" d="M2.6 2.6L8.4 8.4M8.4 2.6L2.6 8.4" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g><g transform="translate(4.5 1)"><path class="pm" d="M2.6 5.9L4.7 8.4L8.4 2.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g></g>
 <text x="655.0" y="159.0" font-size="11.0" fill="#f0efec" font-weight="700">Predicted (SOP-007): 144 x, 114 check</text>
@@ -1529,7 +1529,7 @@
 <rect x="292" y="754" width="11" height="11" fill="url(#na)"/>
 <rect x="304" y="754" width="11" height="11" fill="url(#na)"/>
 <rect x="316" y="754" width="11" height="11" fill="url(#na)"/>
-<rect x="340" y="754" width="11" height="11" fill="url(#na)"/>
+<rect x="340" y="754" width="11" height="11" fill="#6b6a64"><title>system_config_mutation / cobol: V0</title></rect>
 <rect x="352" y="754" width="11" height="11" fill="url(#na)"/>
 <rect x="364" y="754" width="11" height="11" fill="url(#na)"/>
 <rect x="388" y="754" width="11" height="11" fill="url(#na)"/>
@@ -1580,12 +1580,12 @@
 <rect x="868" y="754" width="11" height="11" fill="url(#na)"/>
 <rect x="880" y="754" width="11" height="11" fill="#6b6a64"><title>system_config_mutation / postgresql: V0; predicted likely bad (78% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title></rect>
 <path class="pm" d="M882.6 756.6L888.4 762.4M888.4 756.6L882.6 762.4" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/>
-<rect x="892" y="754" width="11" height="11" fill="url(#na)"/>
+<rect x="892" y="754" width="11" height="11" fill="#6b6a64"><title>system_config_mutation / powershell: V0</title></rect>
 <rect x="904" y="754" width="11" height="11" fill="#6b6a64"><title>system_config_mutation / r: V0; predicted likely bad (65% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title></rect>
 <path class="pm" d="M906.6 756.6L912.4 762.4M912.4 756.6L906.6 762.4" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/>
 <rect x="916" y="754" width="11" height="11" fill="url(#na)"/>
 <rect x="928" y="754" width="11" height="11" fill="url(#na)"/>
-<rect x="940" y="754" width="11" height="11" fill="url(#na)"/>
+<rect x="940" y="754" width="11" height="11" fill="#6b6a64"><title>system_config_mutation / shell: V0</title></rect>
 <rect x="952" y="754" width="11" height="11" fill="url(#na)"/>
 <rect x="964" y="754" width="11" height="11" fill="url(#na)"/>
 <rect x="976" y="754" width="11" height="11" fill="url(#na)"/>

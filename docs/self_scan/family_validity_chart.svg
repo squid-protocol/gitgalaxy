@@ -23,32 +23,32 @@
 </style>
 <rect class="surface" x="0" y="0" width="2140" height="2414"/>
 <text x="16.0" y="36.0" font-size="28.0" fill="#f0efec" font-weight="700">Keyword families: how much is checked, and how well</text>
-<text x="16.0" y="64.0" font-size="18.0" fill="#c3c2b7">2,923 rules, one keyword family in one language each. Color is the score, the lower of recall and precision.</text>
-<rect x="16.0" y="84.0" width="915.3" height="25.6" fill="#2b2f3a"/>
-<rect x="933.3" y="84.0" width="149.4" height="25.6" fill="#6b6f7b"/>
-<rect x="1084.8" y="84.0" width="37.7" height="25.6" fill="#c93636"/>
-<rect x="1124.4" y="84.0" width="143.0" height="25.6" fill="#cd9000"/>
-<rect x="1269.4" y="84.0" width="336.2" height="25.6" fill="#199e70"/>
-<rect x="1607.6" y="84.0" width="514.4" height="25.6" fill="#3568c0"/>
-<path d="M473.7 109.6V116.0L473.7 125.6V132.0" fill="none" stroke="#2b2f3a" stroke-width="3.2"/>
-<text text-anchor="middle" x="473.7" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">1,272</text>
-<text text-anchor="middle" x="473.7" y="173.6" font-size="16.8" fill="#c3c2b7">not tested yet</text>
-<path d="M1008.1 109.6V116.0L985.7 125.6V132.0" fill="none" stroke="#6b6f7b" stroke-width="3.2"/>
-<text text-anchor="middle" x="985.7" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">210</text>
-<text text-anchor="middle" x="985.7" y="173.6" font-size="16.8" fill="#c3c2b7">decoy test</text>
-<text text-anchor="middle" x="985.7" y="194.4" font-size="16.8" fill="#c3c2b7">only, no score</text>
-<path d="M1103.6 109.6V116.0L1115.8 125.6V132.0" fill="none" stroke="#c93636" stroke-width="3.2"/>
-<text text-anchor="middle" x="1115.8" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">55</text>
-<text text-anchor="middle" x="1115.8" y="173.6" font-size="16.8" fill="#c3c2b7">under 50%</text>
-<path d="M1195.9 109.6V116.0L1206.2 125.6V132.0" fill="none" stroke="#cd9000" stroke-width="3.2"/>
-<text text-anchor="middle" x="1206.2" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">201</text>
-<text text-anchor="middle" x="1206.2" y="173.6" font-size="16.8" fill="#c3c2b7">50-79%</text>
-<path d="M1437.5 109.6V116.0L1437.5 125.6V132.0" fill="none" stroke="#199e70" stroke-width="3.2"/>
-<text text-anchor="middle" x="1437.5" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">469</text>
-<text text-anchor="middle" x="1437.5" y="173.6" font-size="16.8" fill="#c3c2b7">80-97%</text>
-<path d="M1864.8 109.6V116.0L1864.8 125.6V132.0" fill="none" stroke="#3568c0" stroke-width="3.2"/>
-<text text-anchor="middle" x="1864.8" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">716</text>
-<text text-anchor="middle" x="1864.8" y="173.6" font-size="16.8" fill="#c3c2b7">98-100%</text>
+<text x="16.0" y="64.0" font-size="18.0" fill="#c3c2b7">2,926 rules, one keyword family in one language each. Color is the score, the lower of recall and precision.</text>
+<rect x="16.0" y="84.0" width="915.8" height="25.6" fill="#2b2f3a"/>
+<rect x="933.8" y="84.0" width="150.0" height="25.6" fill="#6b6f7b"/>
+<rect x="1085.8" y="84.0" width="37.6" height="25.6" fill="#c93636"/>
+<rect x="1125.5" y="84.0" width="142.8" height="25.6" fill="#cd9000"/>
+<rect x="1270.3" y="84.0" width="335.9" height="25.6" fill="#199e70"/>
+<rect x="1608.2" y="84.0" width="513.8" height="25.6" fill="#3568c0"/>
+<path d="M473.9 109.6V116.0L473.9 125.6V132.0" fill="none" stroke="#2b2f3a" stroke-width="3.2"/>
+<text text-anchor="middle" x="473.9" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">1,274</text>
+<text text-anchor="middle" x="473.9" y="173.6" font-size="16.8" fill="#c3c2b7">not tested yet</text>
+<path d="M1008.8 109.6V116.0L986.6 125.6V132.0" fill="none" stroke="#6b6f7b" stroke-width="3.2"/>
+<text text-anchor="middle" x="986.6" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">211</text>
+<text text-anchor="middle" x="986.6" y="173.6" font-size="16.8" fill="#c3c2b7">decoy test</text>
+<text text-anchor="middle" x="986.6" y="194.4" font-size="16.8" fill="#c3c2b7">only, no score</text>
+<path d="M1104.7 109.6V116.0L1116.7 125.6V132.0" fill="none" stroke="#c93636" stroke-width="3.2"/>
+<text text-anchor="middle" x="1116.7" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">55</text>
+<text text-anchor="middle" x="1116.7" y="173.6" font-size="16.8" fill="#c3c2b7">under 50%</text>
+<path d="M1196.9 109.6V116.0L1207.1 125.6V132.0" fill="none" stroke="#cd9000" stroke-width="3.2"/>
+<text text-anchor="middle" x="1207.1" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">201</text>
+<text text-anchor="middle" x="1207.1" y="173.6" font-size="16.8" fill="#c3c2b7">50-79%</text>
+<path d="M1438.2 109.6V116.0L1438.2 125.6V132.0" fill="none" stroke="#199e70" stroke-width="3.2"/>
+<text text-anchor="middle" x="1438.2" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">469</text>
+<text text-anchor="middle" x="1438.2" y="173.6" font-size="16.8" fill="#c3c2b7">80-97%</text>
+<path d="M1865.1 109.6V116.0L1865.1 125.6V132.0" fill="none" stroke="#3568c0" stroke-width="3.2"/>
+<text text-anchor="middle" x="1865.1" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">716</text>
+<text text-anchor="middle" x="1865.1" y="173.6" font-size="16.8" fill="#c3c2b7">98-100%</text>
 <rect x="16" y="214.8" width="30" height="28" fill="#199e70"></rect>
 <text x="31.0" y="226.8" font-size="11" font-weight="400" text-anchor="middle" fill="#0f1117">100</text>
 <text x="31.0" y="238.8" font-size="11" font-weight="700" text-anchor="middle" fill="#0f1117">89</text>
@@ -5698,12 +5698,15 @@
 <text x="635.0" y="2085" font-size="11" font-weight="400" text-anchor="middle" fill="#0f1117">100</text>
 <text x="635.0" y="2097" font-size="11" font-weight="700" text-anchor="middle" fill="#0f1117">80</text>
 <text class="fam" x="16" y="2116">system_config_mutation</text>
+<rect x="684" y="2103" width="30" height="28" fill="#2b2f3a"/>
 <rect x="748" y="2103" width="30" height="28" fill="#cd9000"><title>jcl / system_config_mutation: blind set (SOP-003): 5 of 10 forms found, 1 of 4 lookalikes counted, score 50%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text x="763.0" y="2115" font-size="11" font-weight="400" text-anchor="middle" fill="#0f1117">83</text>
 <text x="763.0" y="2127" font-size="11" font-weight="700" text-anchor="middle" fill="#0f1117">50</text>
+<rect x="780" y="2103" width="30" height="28" fill="#6b6f7b"><title>cobol / system_config_mutation: decoy test (spec-grade) with &#x27;EXEC CICS SET&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
 <rect x="876" y="2103" width="30" height="28" fill="#2b2f3a"/>
 <rect x="940" y="2103" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1004" y="2103" width="30" height="28" fill="#2b2f3a"/>
+<rect x="1100" y="2103" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1196" y="2103" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1260" y="2103" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1388" y="2103" width="30" height="28" fill="#cd9000"><title>csd / system_config_mutation: blind set (SOP-003): 6 of 9 forms found, 0 of 4 lookalikes counted, score 67%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>

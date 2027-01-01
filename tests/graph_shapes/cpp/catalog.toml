@@ -484,7 +484,7 @@ expect = ["main.cpp:<module> -> motor.cpp:compute"]
 id = "CALL-CPP-028"
 kind = "call"
 title = "constructor member list is not a module-level call"
-shape = "call:name"
+shape = "call:name+in-fn"
 status = "supported"
 expect = ["main.cpp:Car -> motor.cpp:compute"]
 [case.files]

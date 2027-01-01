@@ -81,7 +81,7 @@ _CPP_ENUM = re.compile(r"(?<![" + ID_CONTINUE + r"])enum(?![" + ID_CONTINUE + r"
 # the text before a brace initialiser: a type, then the name it declares (`,` for a later declarator of one statement)
 _CPP_DECLARATOR = re.compile(
     r"(?:[" + ID_CONTINUE + r"][ \t\r\n]{1,16}|(?:[>*&,]|::)[ \t\r\n]{0,16})"
-    r"[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}(?:[ \t\r\n]{0,16}\[[^\[\]{};]{0,128}\]){0,4}[ \t\r\n]{0,16}$"
+    r"[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}[ \t\r\n]{0,16}(?:\[[^\[\]{};]{0,128}\][ \t\r\n]{0,16}){0,4}$"
 )
 # a member's declared name, before its `(`
 _CPP_MEMBER = re.compile(r"[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}(?=[ \t\r\n]{0,16}$)")

@@ -696,7 +696,16 @@ DEFINITION: dict[str, Any] = {
         ),
         # 24. import (Dependency Inclusions)
         # `use\s[^;]+;`: `\s+[^;]+` read the same blanks twice (`\s` is in `[^;]`), quadratic (#3641)
-        "import": re.compile(r"\b(?:pub[ \t]+)?use\s[^;]+;", re.M),
+        # #10807: a body-less `mod name;` (the module's source is another file), `extern crate name;` (`self` names
+        # this crate: no external unit) and `include!(` bind a unit too. `mod name { ... }` names no file.
+        "import": re.compile(
+            r"\b(?:pub[ \t]+)?use\s[^;]+;"
+            r"|\bmod[ \t]+(?:r#)?[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}[ \t]*;"
+            r"|\bextern[ \t]+crate[ \t]+(?!self\b)(?:r#)?[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}"
+            r"(?:[ \t]+as[ \t]+[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})?[ \t]*;"
+            r"|\binclude![ \t]*[(\[{]",
+            re.M,
+        ),
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (RUST) ]

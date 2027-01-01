@@ -141,6 +141,9 @@ def test_rust_string_literal_behaviour(family: str, snippet: str):
         ("import", "use std::{io, fs};\n"),
         ("import", "use std::{\n    io,\n    fs,\n};\n"),
         ("import", "pub(crate) use crate::a::B;\n"),
+        # #10807: a body-less module declaration and an extern crate bind a unit
+        ("import", "mod foo;\n"),
+        ("import", "extern crate std;\n"),
         ("inline_asm", 'core::arch::asm!("nop");\n'),
         ("inline_asm", 'core::arch::global_asm!(".global x");\n'),
         ("inline_asm", 'core::arch::naked_asm!("ret");\n'),
@@ -207,8 +210,6 @@ def test_rust_inline_asm_any_path_qualified_asm_macro_counts(src: str):
         # import: a word that merely contains `use`, or other item kinds
         ("import", "let used = 1;\n"),
         ("import", "#![allow(unused_imports)]\n"),
-        ("import", "extern crate std;\n"),
-        ("import", "mod foo;\n"),
         ("import", "fn f() -> impl Sized + use<'a> { 0 }\n"),
         # inline_asm: importing or naming the macro is not its opener (count contract corollary 1)
         ("inline_asm", "use core::arch::asm;\n"),

@@ -124,7 +124,7 @@ def test_php_hash_inside_a_string_is_not_a_comment():
 
 def test_php_hash_bracket_is_an_attribute_not_a_comment():
     """`#[` is an attribute (PHP 8), not a comment: the attribute fires `api`."""
-    assert _hits("api", _php(_ATTRIBUTE + "\nfunction f() {}\n")) >= 1
+    assert _hits("api", _php(_ATTRIBUTE + "\n$x = 1;\n")) >= 1
 
 
 @pytest.mark.parametrize("key", ["api_attribute"])
@@ -201,7 +201,7 @@ def test_php_api_public_member_branch(member: str):
 def test_php_api_public_requires_a_member_declaration_not_the_bare_word():
     for src in ("public\n", "public_function run() {}\n", "public functions run() {}\n", "public constant X\n"):
         assert _hits("api", _php(src)) == 0, src
-    for src in ("private function run() {}\n", "protected function run() {}\n", "function run() {}\n"):
+    for src in ("private function run() {}\n", "protected function run() {}\n", "    function run() {}\n"):
         assert _hits("api", _php(src)) == 0, src
 
 
@@ -288,7 +288,7 @@ def test_php_telemetry_error_log_is_a_log_call():
         # api: only a PUBLIC declaration or a routing attribute; other visibility and plain code are not the API
         ("api", "private function run() {}\n"),
         ("api", "protected static function run() {}\n"),
-        ("api", "function helper() {}\n"),
+        ("api", "    function helper() {}\n"),
         ("api", "$public = 1;\n"),
         ("api", '#[Deprecated("x")]\n'),
         ("api", "#[Attribute]\n"),
@@ -302,12 +302,12 @@ def test_php_cross_family_negative_controls(family: str, negative_src: str):
 # #9468: a namespace-qualified attribute counts by its last segment; a name that only contains a word does not.
 @pytest.mark.parametrize("src", ['#[\\App\\Route("/x")]', '#[\\A\\B\\Get("/")]', "#[Sym\\Attr\\ApiResource]"])
 def test_php_namespaced_attribute_counts_as_api(src: str):
-    assert _hits("api", _php(src + "\nfunction f() {}\n")) >= 1
+    assert _hits("api", _php(src + "\n$x = 1;\n")) >= 1
 
 
 @pytest.mark.parametrize("src", ["#[App\\RouteHelper]", "#[Foo\\Getter]", "#[\\App\\Routes]", "#[Foo\\Bar\\Route2]"])
 def test_php_namespaced_attribute_with_other_last_segment_is_not_api(src: str):
-    assert _hits("api", _php(src + "\nfunction f() {}\n")) == 0
+    assert _hits("api", _php(src + "\n$x = 1;\n")) == 0
 
 
 @pytest.mark.parametrize("src", ["$e->subscribe($x);", "subscribe($x);", 'addEventListener("x");'])

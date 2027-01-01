@@ -489,9 +489,16 @@ class BatchForge:
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a deck holding unsubstituted &SYMBOLS
         self.sysin_symbolic_dds: set[tuple] = set()
+        self.sysin_overridden: dict[tuple, set[str]] = {}  # #10086: procedure decks a call override may replace
         self.sysin_lines: dict[tuple[tuple, int, str | None], list[tuple[int, str, str | None]]] = {}  # #10086
         self.card_datasets: set[str] = set()  # #10492: data sets an IEBGENER step fills with in-stream cards
         for d in (sections.get("job_sysin") or {}).get("facts", []):
+            if d.get("overridden"):
+                at = (_unit(d), d["ordinal"], d.get("proc_step"))
+                self.sysin_overridden.setdefault(at, set()).add(d.get("dd") or "")
+                if d["overridden"] != "UNCARRIED":  # its job_dds row is bound by name: the clash refuses both
+                    self.sysin_lines.setdefault(at, []).append((d.get("line") or 0, d.get("dd") or "", None))
+                continue
             # #10086: a control deck is left out by job_flow only when it asks for symbol substitution
             if d.get("symbolic") or (d.get("not_kept") and is_control_dd(d.get("dd"))):
                 self.sysin_symbolic.add((_unit(d), d["ordinal"], d.get("proc_step")))
@@ -650,6 +657,12 @@ class BatchForge:
                 if not st.refused and decks_at & self.sysin_symbolic:
                     st.refused = _SYMBOLIC_DECK
                 self._hand_decks(st, unit, s["ordinal"])
+                for over in sorted(self.sysin_overridden.get((unit, s["ordinal"], st.proc_step), ())):
+                    # an estate program is refused the one DD when it opens it (`_dds`), not the step
+                    if not st.key or (st.runner and over == "SYSTSIN"):
+                        st.refused = (
+                            f"its {over} overrides a procedure's in-stream deck, and which is read is not known"
+                        )
                 self._assume(unit, s["ordinal"], st)
                 st.concat_refused = self._concat_refusal(st)
                 if inner is None and not (st.refused or st.concat_refused):  # EXEC's PARM: a runner replaces `st.parm`

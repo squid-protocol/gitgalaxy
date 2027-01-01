@@ -5472,13 +5472,22 @@ class GalaxyIR:
         is listed under the job step that calls the procedure, with `proc_step` the procedure step it follows and
         `in_proc` the procedure; a job-level `//PROCSTEP.DD *` override of the same DD replaces it. `symbolic` (only
         when true) marks a procedure deck that holds `&NAME`: IBM substitutes symbols in it, which is not applied here.
-        Nested procedures are not listed (job_dds does not flatten them as one level)."""
+        Nested procedures are not listed (job_dds does not flatten them as one level).
+
+        A call override that is not in-stream and names another source for a procedure's deck: DUMMY is mutually
+        exclusive with `*` / DATA and nullifies it, so the deck is not listed. DSNAME, SYSOUT, PATH, SUBSYS or a
+        temporary: the deck is listed with `overridden` (the override's row kind), `not_kept` and no body, as which of
+        the two the step reads is not established (DSNAME may be coded with `*`). Only the first DD of a
+        concatenation is replaced."""
         out: list[dict] = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             for key, job, rows in self._jobs_of(f):
                 step = None
                 job_start = len(out)
-                applied: dict[int, str | None] = {}  # #10086: {id(row): procedure step} of a PROC call's decks
+                applied: dict[int, str | None] = {}  # #10086: {id(row): procedure step} of a PROC call's DDs
+                replaced: dict[tuple, str] = {}  # #10086: {(ordinal, PROCSTEP, DD): kind} of the call's overrides
+                seen: set[tuple] = set()
+                firsts: set[tuple] = set()  # #10086: (ordinal, PROCSTEP, DD, line) of each procedure DD's first deck
                 for r in rows:
                     if r.in_proc:
                         continue
@@ -5490,14 +5499,19 @@ class GalaxyIR:
                             if pf is None:
                                 continue
                             for old, new in zip(rows, self._unqualified_dds(r, rows, inner), strict=True):
-                                if old.kind == "INSTREAM" and new is not old:  # re-pointed
+                                if new is not old:  # re-pointed
                                     applied[id(old)] = new.step_name
                             for ps in inner:
                                 if ps.proc:
                                     continue
-                                for d in (x for x in (rows if pf is f else pf.job_flow)
-                                          if x.kind == "INSTREAM" and (x.in_proc or "").upper() == (ps.in_proc or "").upper()
-                                          and (x.step_name or "").upper() == (ps.step_name or "").upper()):  # fmt: skip
+                                mine = [x for x in (rows if pf is f else pf.job_flow)
+                                        if x.kind in (*_DD_KINDS, "INSTREAM")
+                                        and (x.in_proc or "").upper() == (ps.in_proc or "").upper()
+                                        and (x.step_name or "").upper() == (ps.step_name or "").upper()]  # fmt: skip
+                                for d in (x for x in mine if x.kind == "INSTREAM"):
+                                    name = (d.dd_name or "").upper()
+                                    if d.line <= min(x.line for x in mine if (x.dd_name or "").upper() == name):
+                                        firsts.add((r.step_ordinal, (ps.step_name or "").upper(), name, d.line))
                                     body = d.instream or ""
                                     out.append({"file": f.file_path, "job": job.name, **key, "step": r.step_name,
                                                 "ordinal": r.step_ordinal, "program": r.program,
@@ -5515,6 +5529,27 @@ class GalaxyIR:
                                     "proc_step": proc_step, "dd": r.dd_name, "line": r.line,
                                     "body": body, "lines": len(body.splitlines()),
                                     **({"not_kept": True} if r.instream is None else {})})  # fmt: skip
+                    elif step is not None and step.proc and r.kind in (*_DD_KINDS, "DD_DISP"):
+                        at = applied.get(id(r), r.step_name) or ""
+                        key_ = (step.step_ordinal, at.upper(), (r.dd_name or "").upper())
+                        if key_ in seen or at.upper() == (step.step_name or "").upper():
+                            continue  # a later member of the override's concatenation
+                        seen.add(key_)
+                        # bare `SYSOUT=` nullifies only a SYSOUT; DISP alone and an unnamed mark replace nothing
+                        named = (r.kind == "SYSOUT" and r.name != "NULLSYSOUT") or (r.kind == "UNCARRIED" and r.name)
+                        if r.kind in ("DD", "DUMMY", "TEMP") or named:  # UNCARRIED named: PATH=, SUBSYS=
+                            replaced[key_] = r.kind
+                kept = []
+                for d in out[job_start:]:
+                    at_ = (d["ordinal"], (d["proc_step"] or "").upper(), (d["dd"] or "").upper())
+                    kind = replaced.get(at_) if "in_proc" in d and (*at_, d["line"]) in firsts else None
+                    if kind == "DUMMY":
+                        continue
+                    if kind:
+                        d.pop("symbolic", None)
+                        d.update(body="", lines=0, not_kept=True, overridden=kind)
+                    kept.append(d)
+                out[job_start:] = kept
                 over = {(d["ordinal"], (d["proc_step"] or "").upper(), (d["dd"] or "").upper())
                         for d in out[job_start:] if "in_proc" not in d and d["proc_step"]}  # fmt: skip
                 out[job_start:] = [d for d in out[job_start:]

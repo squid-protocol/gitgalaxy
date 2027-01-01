@@ -85,7 +85,7 @@ TEST_ESTATES = ("cics-crucible",)  # written to break the translator: shown, nev
 CORE_MILESTONE = 28
 FRONTIER_MILESTONE = 30
 WINDOW_DAYS = 7
-LEVELS = ("L0", "L1", "L2", "L3", "L4", "L5")
+LEVELS = ("L0", "L1", "L2", "L3", "L4", "L5", "L6")
 ERAS = ("0", "1", "2", "3", "4", "none")
 SCOPES = ("core", "sweep", "frontier", "infra")
 OPEN_WORLD_EPICS = (4890, 4891, 4892, 4893, 4894)  # the slide's runtime rows read their states (#5286)
@@ -293,7 +293,8 @@ def ladder(programs: list[dict[str, Any]]) -> dict[str, Any]:
         "l2_plus_pct": pct(l2, n),
         "l4_plus": l4,
         "l4_plus_pct": pct(l4, n),
-        "l5": levels.get("L5", 0),
+        "l5": sum(levels.get(lv, 0) for lv in LEVELS[5:]),
+        "l6": levels.get("L6", 0),
         "translated_whole": whole,
         "stale": stale,
         "netted": netted_outcomes(programs),
@@ -328,7 +329,8 @@ def sum_ladders(parts: list[dict[str, Any]]) -> dict[str, Any]:
         "l2_plus_pct": pct(l2, n),
         "l4_plus": l4,
         "l4_plus_pct": pct(l4, n),
-        "l5": levels["L5"],
+        "l5": sum(levels[lv] for lv in LEVELS[5:]),
+        "l6": levels["L6"],
         "translated_whole": sum(p["translated_whole"] for p in parts),
         "stale": sum(p.get("stale", 0) for p in parts),
         "netted": {f: sum((p.get("netted") or {}).get(f, 0) for p in parts) for f, _ in NETTED_CLASSES},
@@ -430,7 +432,7 @@ def det_mutation_component(
             r["ready"] += bool(m.get("l5")) and not m.get("current")
             r["caught"] += m.get("killed") or 0
             r["survived"] += m.get("survived") or 0
-            if p["level"] == "L5" or m.get("l5"):  # finished: every planted bug caught or explained (current or not)
+            if p["level"] in LEVELS[5:] or m.get("l5"):  # finished: every planted bug caught or explained (current or not)
                 r["closed"] += 1
                 r["closed_caught"] += m.get("killed") or 0
                 r["closed_survived"] += m.get("survived") or 0
@@ -443,7 +445,9 @@ def det_mutation_component(
         estates[name] = {
             "programs": len(rep["programs"]),
             "measured": r["measured"],
-            "l5": sum(1 for p in rep["programs"] if p["level"] == "L5"),
+            "l5": sum(1 for p in rep["programs"] if p["level"] in LEVELS[5:]),
+            "l6": sum(1 for p in rep["programs"] if p["level"] == "L6"),
+            "old_rule": sum(1 for p in rep["programs"] if p["level"] == "L5" and (p.get("mutation") or {}).get("old_rule")),
             "ready": r["ready"],
             "caught": r["caught"],
             "survived": r["survived"],
@@ -461,6 +465,8 @@ def det_mutation_component(
         "programs",
         "measured",
         "l5",
+        "l6",
+        "old_rule",
         "ready",
         "caught",
         "survived",
@@ -1211,7 +1217,7 @@ def _test_estate_lines(estates: dict[str, dict[str, Any]]) -> list[str]:
     if not estates:
         return []
     out = ["Test estates, written to break the translator and so never in the denominator above:", ""]
-    out += ["| Test estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 |", "|---|---|---|---|---|---|---|---|"]
+    out += ["| Test estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L6 |", "|---|---|---|---|---|---|---|---|---|"]
     for name, r in estates.items():
         out.append(f"| `{name}` | {r['programs']} | " + " | ".join(str(r["levels"][x]) for x in LEVELS) + " |")
     return [*out, ""]
@@ -1232,7 +1238,7 @@ def _open_world_lines(cc: dict[str, Any]) -> list[str]:
         + "no det mutation, no L5; owner 2026-12-18, #11407). Written before translator support, so most programs "
         "still have holes; never in the denominator above.",
         "",
-        "| Open World level | App | Programs | L0 | L1 | L2 | L3 | L4 | L5 | Whole |",
+        "| Open World level | App | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L6 | Whole |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for lv in levels:
@@ -1250,7 +1256,7 @@ def _det_mutation_lines(dm: dict[str, Any]) -> list[str]:
         raw = f"{r['raw_pct']}% ({r['caught']} of {r['caught'] + r['survived']})" if r["measured"] else "not measured"
         sample = f"{r['sampled_pct']}% ({r['sampled']} of {r['mutants']})" if r["mutants"] else "not measured"
         return (
-            f"| {name} | {r['programs']} | {r['measured']} | {r['l5']} | {r['ready']} | {raw} | {sample} "
+            f"| {name} | {r['programs']} | {r['measured']} | {r['l5']} | {r['old_rule']} | {r['l6']} | {r['ready']} | {raw} | {sample} "
             f"| {r['equivalent']} | {r['unreachable']} |"
         )
 
@@ -1286,8 +1292,8 @@ def render(rep: dict[str, Any]) -> str:
         f"Fixed denominator: the {t['programs']} programs of the {len(lad['estates'])} burned estates. "
         f"Source: {rep['sources']['ladder']}.",
         "",
-        "| Estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L2+ | L4+ | L5 |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L6 | L2+ | L4+ | L5+ |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     if "reachable" in t:
         u = t["unreachable"]
@@ -1328,7 +1334,7 @@ def render(rep: dict[str, Any]) -> str:
     out += [
         "",
         "L0 inventoried, L1 translated whole, L2 executed equal, L3 every paragraph, L4 every net branch, L5 every",
-        "surviving translator mutant accounted for (`definition_of_done.md`).",
+        "surviving mutant of a sample accounted for, L6 the same with every mutant run (`definition_of_done.md`).",
         "",
         *_test_estate_lines(lad["test_estates"]),
         *_open_world_lines(rep["components"]["crucibles"]["estate_crucible"]),
@@ -1340,10 +1346,12 @@ def render(rep: dict[str, Any]) -> str:
         "",
         "L5 has no score bar: it needs every surviving mutant of the det port's sample accounted for, on current inputs.",
         "*Ready* passes on its last measurement and waits for a refresh, so it is not L5. *Raw* is mutants caught of those",
-        "judged; *sample* is mutants judged of those the program has. Claims are the reviewed survivor statements.",
+        "judged; *sample* is mutants judged of those the program has. Claims are the reviewed survivor statements. *L5+* counts",
+        "L6 too. *Old rule* is an L5 from the older, flat sample: it waits for one that takes 10% of every method (evidence",
+        "policy section 14).",
         "",
-        "| Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Estate | Programs | Measured | L5+ | Old rule | L6 | Ready | Raw caught | Sample | Equivalent | Unreachable |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
         *_det_mutation_lines(comp["det_mutation"]),
         "",
         "## Capability ledger",

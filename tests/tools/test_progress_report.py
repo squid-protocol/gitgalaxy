@@ -305,6 +305,8 @@ def test_ladder_percentages_and_the_era_table():
     assert out["l2_plus"] == 4 and out["l4_plus"] == 3 and out["l5"] == 1 and out["translated_whole"] == 5
     assert out["l2_plus_pct"] == 66.7 and out["l4_plus_pct"] == 50.0
     total = pr.sum_ladders([out, out])
+    top = pr.ladder([{"level": lv, "translation": {"whole": True}} for lv in ("L4", "L5", "L6")])
+    assert (top["l5"], top["l6"], top["l4_plus"]) == (2, 1, 3) and pr.sum_ladders([top, top])["l5"] == 4
     assert total["programs"] == 12 and total["l2_plus"] == 8 and total["levels"]["L4"] == 4
     eras = pr.era_table({"x": [("2", "L4"), ("2", "L1"), ("none", "L2")], "y": [("4", "L5")]})
     assert eras["2"] == {"programs": 2, "l2_plus": 1, "l4_plus": 1}
@@ -664,7 +666,7 @@ def test_the_open_world_report_is_split_per_level_app():
     out = pr.open_world_ladders(OW_REPORT)
     assert sorted(out) == ["AIXA", "BDLD", "MQSA"]  # HKEP has no program here, so it gets no row
     assert out["BDLD"]["programs"] == 2 and out["BDLD"]["levels"]["L4"] == 2
-    assert out["AIXA"]["levels"] == {"L0": 1, "L1": 0, "L2": 0, "L3": 0, "L4": 1, "L5": 0}
+    assert out["AIXA"]["levels"] == {"L0": 1, "L1": 0, "L2": 0, "L3": 0, "L4": 1, "L5": 0, "L6": 0}
     assert out["AIXA"]["translated_whole"] == 1 and out["AIXA"]["l4_plus"] == 1
     assert out["MQSA"]["levels"]["L1"] == 1
     assert pr.open_world_ladders(None) == {} and pr.open_world_ladders({}) == {}
@@ -705,4 +707,4 @@ def test_the_page_shows_the_level_apps_with_their_cap():
     )["estate_crucible"]
     lines = "\n".join(pr._open_world_lines(cc))
     assert "#11407" in lines and "capped at L4" in lines
-    assert "| Batch Badlands | `BDLD` | 2 | 0 | 0 | 0 | 0 | 2 | n/a | 2 |" in lines
+    assert "| Batch Badlands | `BDLD` | 2 | 0 | 0 | 0 | 0 | 2 | n/a | n/a | 2 |" in lines

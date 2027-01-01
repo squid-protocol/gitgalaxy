@@ -36,9 +36,9 @@ WHY_W = 652  # room for a below-L4 reason: from its column at PAD + 460 to the i
 
 # Ladder: L0 neutral (inventoried only), then categorical slots yellow, magenta, violet, aqua, blue (searched: passes
 # adjacent CVD + normal-vision both modes). These hues mean a ladder level and nothing else on the slide.
-LADDER_LIGHT = ["#a3a29b", "#eda100", "#e87ba4", "#6250d6", "#1baf7a", "#1d3f6e"]
-LADDER_DARK = ["#6b6a64", "#c98500", "#d55181", "#9085e9", "#199e70", "#2f5e9e"]
-LADDER_LABEL_CLS = ["on-light", "on-light", "on-light", "on-dark", "on-light", "on-dark"]
+LADDER_LIGHT = ["#a3a29b", "#eda100", "#e87ba4", "#6250d6", "#1baf7a", "#1d3f6e", "#5b9be6"]
+LADDER_DARK = ["#6b6a64", "#c98500", "#d55181", "#9085e9", "#199e70", "#2f5e9e", "#8fc1ff"]  # chart_scale.LADDER
+LADDER_LABEL_CLS = ["on-light", "on-light", "on-light", "on-dark", "on-light", "on-dark", "on-light"]
 # Runtime rule status, most settled to least: slate, light slate, brick, sand -- none a ladder hue, and the two warm
 # statuses are no longer neighbours (round-three review: DIFFERS orange next to REFUSED amber failed the ΔE floor)
 STATUSES = ["MATCHED", "ASSUMED", "DIFFERS", "REFUSED"]
@@ -74,7 +74,8 @@ LEVELS = [
     ("L2", "Same output", "equal on every test case"),
     ("L3", "Every paragraph", "tests run every paragraph"),
     ("L4", "Every branch", "tests take every branch"),
-    ("L5", "Catches planted bugs", "planted bugs caught"),
+    ("L5", "Catches planted bugs", "a sample of planted bugs, each caught or explained"),
+    ("L6", "Every planted bug", "all of them run, each caught or explained"),
 ]
 LEVELS_LEGEND = [
     ("L0", "Read", "scanned only"),
@@ -82,7 +83,8 @@ LEVELS_LEGEND = [
     ("L2", "Same output", "equal on cases"),
     ("L3", "Every para", "all paragraphs"),
     ("L4", "Every branch", "all branches"),
-    ("L5", "Planted bugs", "bugs caught"),
+    ("L5", "Planted bugs", "a sample"),
+    ("L6", "All planted bugs", "every one"),
 ]
 LEVELS_IDX = {lv: i for i, (lv, _, _) in enumerate(LEVELS)}
 ERAS = [
@@ -489,7 +491,7 @@ def render(prog: dict[str, Any]) -> str:
     # ---------------------------------------------------------------- results: the four facts, then one row per estate
     section(
         f"Results: the {n_prog} training programs",
-        "Each row is one codebase. Left: how far its programs have climbed (L0–L5). "
+        "Each row is one codebase. Left: how far its programs have climbed (L0–L6). "
         "Right: its operating batch jobs on the system ladder (S0–S5). Our own test estates sit below, never in a total.",
     )
     for i, (big, p, lab, sub, sub2, hi) in enumerate(tiles):  # owner, 2026-11-13: the tiles belong to these results
@@ -635,7 +637,7 @@ def render(prog: dict[str, Any]) -> str:
     def ladder_row(nm: str, e: dict[str, Any], bold: bool = False) -> None:
         nonlocal y
         lv = e["levels"]
-        vals = [lv["L0"], lv["L1"], lv["L2"], lv["L3"], lv["L4"], lv["L5"]]
+        vals = [lv.get(nm_, 0) for nm_, _, _ in LEVELS]
         sub = size_line(e.get("size"))
         if sub:
             s.text(PAD, y + 18, nm, cls="t1", size=14.5, weight=700 if bold else 500)
@@ -649,7 +651,7 @@ def render(prog: dict[str, Any]) -> str:
             bar_w,
             bar_h,
             vals,
-            [f"lv{i}" for i in range(6)],
+            [f"lv{i}" for i in range(len(LEVELS))],
             [f"{nm}: {v} at {LEVELS[i][0]} {LEVELS[i][1]}" for i, v in enumerate(vals)],
             label_cls=LADDER_LABEL_CLS,
             names=[lv_ for lv_, _, _ in LEVELS],
@@ -672,11 +674,11 @@ def render(prog: dict[str, Any]) -> str:
         y += 28 + 20 * len(lines)
 
     # Aligned 50/50 legends directly above their corresponding bar columns (L0-L5 left, S0-S5 right)
-    leg_h = 114
+    leg_h = 46 + 38 * max(-(-len(LEVELS_LEGEND) // 3), -(-len(S_LEGEND) // 3)) - 8
     cell_w = (bar_w - 28) / 3
     # Left legend card: Program ladder (L0-L5)
     s.rect(bar_x, y, bar_w, leg_h, "card", rx=8)
-    s.text(bar_x + 14, y + 22, "Program ladder (L0–L5): per COBOL program", cls="t1", size=13.5, weight=700)
+    s.text(bar_x + 14, y + 22, "Program ladder (L0–L6): per COBOL program", cls="t1", size=13.5, weight=700)
     for i, (lv, short, sub) in enumerate(LEVELS_LEGEND):
         r_, c_ = divmod(i, 3)
         cx, cy = bar_x + 14 + c_ * cell_w, y + 36 + r_ * 38
@@ -736,6 +738,8 @@ def render(prog: dict[str, Any]) -> str:
         notes.append("(equivalent or unreachable: reviewed claims, not yet audited).")
         if dt.get("sampled_pct") is not None:  # no run published: the levels are read, the sample is not (L5 floats)
             notes.append(f"{dt['sampled_pct']:.0f}% of the {dt['mutants']:,} possible planted bugs have been run.")
+        if dt.get("old_rule"):
+            notes.append(f"{dt['old_rule']} of the L5 programs rest on an older, smaller sample and are being re-measured.")
     # the hand-written ports' score, always beside the L5 work so it is never read as the translator's
     m = comp["mutation"]
     notes.append(
@@ -851,9 +855,9 @@ def render(prog: dict[str, Any]) -> str:
                 # segments up to the cap, and up to any level actually reached if a report ever goes above it: a
                 # program is never dropped from its own bar
                 capped = LEVELS_IDX.get(cap_lv, len(LEVELS) - 1)
-                used = max((i for i, (nm_, _, _) in enumerate(LEVELS) if lad["levels"][nm_]), default=0)
+                used = max((i for i, (nm_, _, _) in enumerate(LEVELS) if lad["levels"].get(nm_)), default=0)
                 top = max(capped, used) + 1
-                vals = [lad["levels"][nm_] for nm_, _, _ in LEVELS[:top]]
+                vals = [lad["levels"].get(nm_, 0) for nm_, _, _ in LEVELS[:top]]
                 stacked(
                     s,
                     bar_x,

@@ -118,3 +118,11 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
   batched PR's state after it returns (#12577).
 * For a base-engine scan from your worktree use `env -C <base> python -m ...`: `python -m` puts the current directory
   ahead of `PYTHONPATH` (#12634).
+* `engine_ship_check.py` takes the golden lock itself: wrapped in `golden-lock.sh` it deadlocks on `WAIT golden.lock`
+  (#12690).
+* `sync-pins.sh` also waits silently on the golden lock: run inline ahead of `bg-job.sh start`, it looks like a hung gate
+  (#12735).
+* A golden group PR red on `rosetta-audit`: check the members' labels (`rosetta:rebless-owed` does not carry to the group
+  PR). Prefer re-planting with a form that both the old and the new engine count (#12776).
+* `rebless_batch.py` blesses with the selfscan venv, whose older tree-sitter pack moved `helion` and `room4doom` falsely:
+  recheck moved DOOM-rosetta goldens with a venv built from `ci/requirements` (#12794).

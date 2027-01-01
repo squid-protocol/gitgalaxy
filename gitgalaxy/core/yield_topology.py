@@ -198,12 +198,45 @@ _NON_BLOCKING_SLEEP_BY_LANG: dict[str, re.Pattern[str]] = {
     "kotlin": re.compile(
         r"\.[ \t]{0,8}(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]{0,8}\("
         r"|(?<![.\w])(?<!fun )(?:fixedRateTimer[ \t]{0,8}\(|timer[ \t]{0,8}\([^()\n]{0,120}\bperiod[ \t]{0,8}=)"
+        # #12197: Handler, alarm and reactive timers return at once.
+        r"|\b(?:postDelayed|postAtTime|send(?:Empty)?Message(?:Delayed|AtTime))[ \t]{0,8}\("
+        r"|\bobject[ \t]{0,8}:[ \t]{0,8}CountDownTimer[ \t]{0,8}\("
+        r"|(?<![\w.])ticker[ \t]{0,8}\("
+        r"|\.(?:setExact|setExactAndAllowWhileIdle|setAndAllowWhileIdle|setInexactRepeating|setAlarmClock)[ \t]{0,8}\("
+        r"|\b(?:Observable|Flowable|Single|Maybe|Completable|Flux|Mono)\.(?:timer|interval|delay)[ \t]{0,8}\("
+        r"|\.delay(?:Element|Elements|Subscription)[ \t]{0,8}\("
     ),
     "scala": re.compile(
         r"\.[ \t]{0,8}(?:schedule|scheduleOnce|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]{0,8}\("
         r"|\b(?:setTimeout|setInterval)[ \t]{0,8}\("
     ),
     "groovy": re.compile(r"\.[ \t]{0,8}(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay|runAfter)[ \t]{0,8}\("),
+    # #12197: timers and deferred jobs that return at once (ruby, php, swift).
+    "ruby": re.compile(
+        r"\bConcurrent::(?:ScheduledTask|TimerTask)\.(?:execute|new)\b"
+        r"|\.perform_(?:in|at)\b"
+        r"|(?:\.set|\bdeliver_later)[ \t]{0,8}\([^()\n]{0,60}?\bwait(?:_until)?:"
+        r"|\b(?:EventMachine|EM)(?:::(?:Periodic)?Timer\.new|\.add_(?:periodic_)?timer)\b"
+    ),
+    "php": re.compile(
+        r"(?:->|\bLoop::)add(?:Periodic)?Timer[ \t]{0,8}\("
+        r"|\bTimer::(?:after|tick|add)[ \t]{0,8}\("
+        r"|(?:\b(?:Event)?Loop::|[lL]oop->)(?:delay|repeat)[ \t]{0,8}\("
+        r"|\bswoole_timer_(?:after|tick)[ \t]{0,8}\("
+        r"|\bnew[ \t]{1,8}\\?Ev(?:Timer|Periodic)\b"
+        r"|\bpcntl_alarm[ \t]{0,8}\("
+        r"|->(?:delay|later)[ \t]{0,8}\([ \t]{0,8}(?:now[ \t]{0,8}\(|\\?Carbon\b)"
+        r"|\bQueue::later(?:On)?[ \t]{0,8}\("
+    ),
+    "swift": re.compile(
+        r"\.asyncAfter\b|\bTimer\.(?:scheduledTimer|publish)\b"
+        r"|\bTimer[ \t]{0,8}\([ \t]{0,8}(?:timeInterval|fire):"
+        r"|\bCFRunLoopTimerCreate(?:WithHandler)?[ \t]{0,8}\("
+        r"|\.schedule[ \t]{0,8}\([ \t]{0,8}(?:wallD|d)eadline:"
+        r"|\.schedule(?:Repeated)?(?:Async)?Task[ \t]{0,8}\("
+        r"|\bafterDelay:|\bwait[ \t]{0,8}\([ \t]{0,8}forDuration:"
+        r"|\.(?:delay[ \t]{0,8}\([ \t]{0,8}for:|timeout[ \t]{0,8}\([ \t]{0,8}\.(?:seconds|milliseconds|microseconds|nanoseconds)\()"
+    ),
     "csharp": re.compile(r"\bnew[ \t]{1,8}(?:System\.(?:Threading|Timers)\.)?(?:Periodic)?Timer[ \t]{0,8}\("),
     "javascript": re.compile(
         r"\b(?:setTimeout|setInterval|setImmediate|Atomics\.waitAsync)[ \t]{0,8}\("

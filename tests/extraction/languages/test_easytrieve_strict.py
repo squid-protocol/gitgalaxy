@@ -338,3 +338,17 @@ def test_easytrieve_commented_statements_do_not_count():
     assert _count("cleanup", res["code_stream"]) == 1
     assert _count("ui_framework", res["code_stream"]) == 0
     assert _count("debug_prints", res["code_stream"]) == 0
+
+
+def test_easytrieve_time_date_logic_strict():
+    rule = LANGUAGE_DEFINITIONS["easytrieve"]["rules"]["time_date_logic"]
+
+    code = "WS-DAY = SYSDATE\nH = SYSDATE-LONG\nT = SYSTIME\n%DATECONV D1 'MMDDYY' D2 'YYDDD'\n"
+    assert rule.findall(code) == ["SYSDATE", "SYSDATE-LONG", "SYSTIME", "%DATECONV"]
+    assert rule.findall("%DATECALC D1 'MMDDYY' PLUS 30 D2\n%DATEVAL D1 'MMDDYY'") == ["%DATECALC", "%DATEVAL"]
+
+    # A hyphen is a name character: these are user fields and macros
+    for decoy in ("WS-SYSDATE = 1", "SYSDATE-SAVE = X", "SYSDATEDISPLAY = X", "SYSTIME-WS = 1", "%DATEVALX F"):
+        assert rule.findall(decoy) == [], decoy
+
+    assert_redos_immune(rule, "SYSDATE-" * 20000)

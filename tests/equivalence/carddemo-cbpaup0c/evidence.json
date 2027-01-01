@@ -215,7 +215,7 @@
   "digest": "2fa77269c0bde7ecf7aba780854471f2ba77cb2ac005e8a927bb70855333a5e0"
  },
  "proof": {
-  "at": "2027-01-01T18:40:58Z",
+  "at": "2027-01-01T18:45:47Z",
   "verdict": "proven",
   "runs": 26,
   "fault_runs": 25,
@@ -230,7 +230,7 @@
   "sysout_compared": true,
   "attributes_compared": null,
   "java_failed": false,
-  "harness_commit": "0efbcba891f28fcb73e78762297902fa22c60637+uncommitted",
+  "harness_commit": "22e4dcae83a4a0ef5284744edb393620888e1cdf+uncommitted",
   "inputs_digest": "2fa77269c0bde7ecf7aba780854471f2ba77cb2ac005e8a927bb70855333a5e0"
  },
  "coverage": {

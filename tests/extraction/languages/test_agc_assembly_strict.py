@@ -402,3 +402,16 @@ def test_agc_assembly_calls_out_strict():
     # 3. ReDoS Scale Testing
     payload = "TC " + ("A" * 10000)
     assert_redos_immune(calls_out, payload)
+
+
+def test_agc_assembly_time_date_logic_reads_the_mission_clock_only():
+    rule = AGC_RULES["time_date_logic"]
+
+    code = "\t\tCS\tTIME1\n\t\tDCA\tTIME2\n\t\tDXCH\tTIME2 +1\t# NOTE\n"
+    assert rule.findall(code) == ["TIME1", "TIME2", "TIME2"]
+
+    # TIME3-TIME6 are countdown timers, a column-1 name is a label, and TIME1TIME2 / TIME1.1 are other symbols
+    for decoy in ("\tTS\tTIME3", "\tTS\tTIME6", "TIME1\tEQUALS\t25", "\tDCA\tTIME1TIME2", "\tCA\tTIME1.1"):
+        assert rule.findall(decoy) == [], decoy
+
+    assert_redos_immune(rule, " " * 100000 + "TIME1x")

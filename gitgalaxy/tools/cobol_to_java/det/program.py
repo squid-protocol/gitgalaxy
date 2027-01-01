@@ -35,6 +35,7 @@ from gitgalaxy.tools.cobol_to_java.det import init_calls as INIT_CALLS
 from gitgalaxy.tools.cobol_to_java.det import inline as INLINE
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import lean as LEAN
+from gitgalaxy.tools.cobol_to_java.det import plain_images as PLAIN_IMAGES
 from gitgalaxy.tools.cobol_to_java.det import link_readonly as LINKS
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import screen_digits as SCREEN
@@ -1039,7 +1040,7 @@ def used_words(lines: list, records: list) -> set[str]:
 # promoted: on by default where the structured (Java-like) style is asked for, `-name` turns it off.
 _PROMOTED = frozenset({"beans", "carry", "classes", "inline", "lean", "linkage", "ports"})  # #10900, #10911, #10913
 # Applied only in the structured style: named in any other, a run would silently not build them (#10911: det_port refuses)
-STRUCTURED_ONLY = frozenset({"classes", "idioms", "initcalls", "inline", "lean"})
+STRUCTURED_ONLY = frozenset({"classes", "idioms", "images", "initcalls", "inline", "lean"})
 
 
 def proto(name: str, structured: bool = False) -> bool:
@@ -2391,6 +2392,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         java, initialize_calls = INIT_CALLS.apply(java)
         if initialize_calls:
             stats["initialize_calls"] = initialize_calls
+    if structured and proto("images", structured=True):  # #12850: starting storage in words
+        java, plain_images = PLAIN_IMAGES.apply(java)
+        if plain_images:
+            stats["plain_images"] = plain_images
     unused_typed = sorted(it.name for it, _k in unused_items if unused_decls.get(gen.ids.get(id(it), ""), "\0") in java)
     if unused_typed:
         stats["unused_typed"] = unused_typed

@@ -14,7 +14,8 @@ the charter in `definition_of_done.md`. Counts only; a level is an evidence leve
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
 | L4 branch coverage | 0 |
-| L5 mutants accounted for | 42 |
+| L5 mutants accounted for | 34 |
+| L6 every mutant accounted for | 8 |
 
 - translated whole: 42 / 44 (95%); with holes: 2; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -39,10 +40,11 @@ source is corrected. Not counted among the rules to land below.
 |---|---|---|---|---|---|
 | 1 | <name>: <name> is not defined in a record of file <name> | 2 | 0 | 2 | era 3: 2 |
 
-### Proof blockers (42 programs translated whole, 42 with no proof gap; top 0 of 0 classes, `proof_blockers.py` statistics)
+### Proof blockers (42 programs translated whole, 8 with no proof gap; top 1 of 1 classes, `proof_blockers.py` statistics)
 
 | rank | what stops the proof | alone | one gap away | touched |
 |---|---|---|---|---|
+| 1 | a mutation sample that follows the code, N% of every method (policy section N): this LN rests on the older, fl | 34 | 0 | 34 |
 
 ### Missing inputs
 
@@ -77,7 +79,8 @@ source is corrected. Not counted among the rules to land below.
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
 | L4 branch coverage | 7 |
-| L5 mutants accounted for | 3 |
+| L5 mutants accounted for | 0 |
+| L6 every mutant accounted for | 3 |
 
 - translated whole: 10 / 10 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -127,7 +130,8 @@ era 0: 0, era 1: 0, era 2: 0, era 3: 0, era 4: 7, era none: 3
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
 | L4 branch coverage | 26 |
-| L5 mutants accounted for | 5 |
+| L5 mutants accounted for | 0 |
+| L6 every mutant accounted for | 5 |
 
 - translated whole: 31 / 31 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -188,6 +192,7 @@ era 0: 0, era 1: 0, era 2: 22, era 3: 1, era 4: 6, era none: 2
 | L3 paragraph coverage | 0 |
 | L4 branch coverage | 31 |
 | L5 mutants accounted for | 0 |
+| L6 every mutant accounted for | 0 |
 
 - translated whole: 31 / 31 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -251,6 +256,7 @@ era 0: 0, era 1: 4, era 2: 24, era 3: 0, era 4: 3, era none: 0
 | L3 paragraph coverage | 0 |
 | L4 branch coverage | 5 |
 | L5 mutants accounted for | 0 |
+| L6 every mutant accounted for | 0 |
 
 - translated whole: 6 / 6 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -303,6 +309,7 @@ era 0: 0, era 1: 0, era 2: 2, era 3: 0, era 4: 1, era none: 3
 | L3 paragraph coverage | 2 |
 | L4 branch coverage | 27 |
 | L5 mutants accounted for | 0 |
+| L6 every mutant accounted for | 0 |
 
 - translated whole: 29 / 29 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -358,6 +365,7 @@ era 0: 0, era 1: 2, era 2: 24, era 3: 0, era 4: 3, era none: 0
 | L3 paragraph coverage | 0 |
 | L4 branch coverage | 7 |
 | L5 mutants accounted for | 0 |
+| L6 every mutant accounted for | 0 |
 
 - translated whole: 7 / 7 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0

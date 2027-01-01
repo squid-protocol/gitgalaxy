@@ -1,5 +1,5 @@
 {
- "commit": "170f53408",
+ "commit": "659b94458",
  "components": {
   "capabilities": {
    "groups": [
@@ -570,13 +570,15 @@
        "l4_plus": 3,
        "l4_plus_pct": 100.0,
        "l5": 0,
+       "l6": 0,
        "levels": {
         "L0": 0,
         "L1": 0,
         "L2": 0,
         "L3": 0,
         "L4": 3,
-        "L5": 0
+        "L5": 0,
+        "L6": 0
        },
        "netted": {
         "infeasible_netted": 0,
@@ -750,13 +752,15 @@
        "l4_plus": 17,
        "l4_plus_pct": 100.0,
        "l5": 0,
+       "l6": 0,
        "levels": {
         "L0": 0,
         "L1": 0,
         "L2": 0,
         "L3": 0,
         "L4": 17,
-        "L5": 0
+        "L5": 0,
+        "L6": 0
        },
        "netted": {
         "infeasible_netted": 5,
@@ -823,13 +827,15 @@
        "l4_plus": 38,
        "l4_plus_pct": 100.0,
        "l5": 0,
+       "l6": 0,
        "levels": {
         "L0": 0,
         "L1": 0,
         "L2": 0,
         "L3": 0,
         "L4": 38,
-        "L5": 0
+        "L5": 0,
+        "L6": 0
        },
        "netted": {
         "infeasible_netted": 46,
@@ -901,13 +907,15 @@
        "l4_plus": 4,
        "l4_plus_pct": 100.0,
        "l5": 0,
+       "l6": 0,
        "levels": {
         "L0": 0,
         "L1": 0,
         "L2": 0,
         "L3": 0,
         "L4": 4,
-        "L5": 0
+        "L5": 0,
+        "L6": 0
        },
        "netted": {
         "infeasible_netted": 0,
@@ -944,8 +952,10 @@
      "closed_survived": 7089,
      "equivalent": 7467,
      "l5": 42,
+     "l6": 8,
      "measured": 42,
      "mutants": 89181,
+     "old_rule": 34,
      "programs": 44,
      "raw_pct": 54.9,
      "ready": 0,
@@ -961,8 +971,10 @@
      "closed_survived": 231,
      "equivalent": 1235,
      "l5": 3,
+     "l6": 3,
      "measured": 10,
      "mutants": 5342,
+     "old_rule": 0,
      "programs": 10,
      "raw_pct": 64.6,
      "ready": 0,
@@ -978,8 +990,10 @@
      "closed_survived": 922,
      "equivalent": 3371,
      "l5": 5,
+     "l6": 5,
      "measured": 23,
      "mutants": 47096,
+     "old_rule": 0,
      "programs": 31,
      "raw_pct": 41.9,
      "ready": 0,
@@ -995,8 +1009,10 @@
      "closed_survived": 0,
      "equivalent": 2125,
      "l5": 0,
+     "l6": 0,
      "measured": 11,
      "mutants": 10234,
+     "old_rule": 0,
      "programs": 31,
      "raw_pct": 26.2,
      "ready": 0,
@@ -1012,8 +1028,10 @@
      "closed_survived": 0,
      "equivalent": 41,
      "l5": 0,
+     "l6": 0,
      "measured": 2,
      "mutants": 577,
+     "old_rule": 0,
      "programs": 6,
      "raw_pct": 71.4,
      "ready": 0,
@@ -1029,8 +1047,10 @@
      "closed_survived": 0,
      "equivalent": 0,
      "l5": 0,
+     "l6": 0,
      "measured": 0,
      "mutants": 0,
+     "old_rule": 0,
      "programs": 29,
      "raw_pct": null,
      "ready": 0,
@@ -1046,8 +1066,10 @@
      "closed_survived": 0,
      "equivalent": 989,
      "l5": 0,
+     "l6": 0,
      "measured": 4,
      "mutants": 2749,
+     "old_rule": 0,
      "programs": 7,
      "raw_pct": 46.7,
      "ready": 0,
@@ -1065,8 +1087,10 @@
      "closed_survived": 0,
      "equivalent": 8968,
      "l5": 0,
+     "l6": 0,
      "measured": 69,
      "mutants": 34420,
+     "old_rule": 0,
      "programs": 139,
      "raw_pct": 36.4,
      "ready": 0,
@@ -1083,8 +1107,10 @@
     "closed_survived": 8242,
     "equivalent": 15228,
     "l5": 50,
+    "l6": 16,
     "measured": 92,
     "mutants": 155179,
+    "old_rule": 34,
     "programs": 158,
     "raw_pct": 46.5,
     "ready": 0,
@@ -1407,7 +1433,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T02:28:57Z",
+  "as_of": "2027-01-01T02:37:33Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1834,13 +1860,15 @@
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
     "l5": 42,
+    "l6": 8,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
      "L4": 0,
-     "L5": 42
+     "L5": 34,
+     "L6": 8
     },
     "netted": {
      "infeasible_netted": 151,
@@ -2097,13 +2125,15 @@
     "l4_plus": 10,
     "l4_plus_pct": 100.0,
     "l5": 3,
+    "l6": 3,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
      "L4": 7,
-     "L5": 3
+     "L5": 0,
+     "L6": 3
     },
     "netted": {
      "infeasible_netted": 0,
@@ -2171,13 +2201,15 @@
     "l4_plus": 31,
     "l4_plus_pct": 100.0,
     "l5": 5,
+    "l6": 5,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
      "L4": 26,
-     "L5": 5
+     "L5": 0,
+     "L6": 5
     },
     "netted": {
      "infeasible_netted": 120,
@@ -2275,13 +2307,15 @@
     "l4_plus": 31,
     "l4_plus_pct": 100.0,
     "l5": 0,
+    "l6": 0,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
      "L4": 31,
-     "L5": 0
+     "L5": 0,
+     "L6": 0
     },
     "netted": {
      "infeasible_netted": 35,
@@ -2383,13 +2417,15 @@
     "l4_plus": 5,
     "l4_plus_pct": 83.3,
     "l5": 0,
+    "l6": 0,
     "levels": {
      "L0": 0,
      "L1": 1,
      "L2": 0,
      "L3": 0,
      "L4": 5,
-     "L5": 0
+     "L5": 0,
+     "L6": 0
     },
     "netted": {
      "infeasible_netted": 2,
@@ -2463,13 +2499,15 @@
     "l4_plus": 27,
     "l4_plus_pct": 93.1,
     "l5": 0,
+    "l6": 0,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 2,
      "L4": 27,
-     "L5": 0
+     "L5": 0,
+     "L6": 0
     },
     "netted": {
      "infeasible_netted": 17,
@@ -2566,13 +2604,15 @@
     "l4_plus": 7,
     "l4_plus_pct": 100.0,
     "l5": 0,
+    "l6": 0,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
      "L4": 7,
-     "L5": 0
+     "L5": 0,
+     "L6": 0
     },
     "netted": {
      "infeasible_netted": 173,
@@ -2759,13 +2799,15 @@
     "l4_plus": 139,
     "l4_plus_pct": 100.0,
     "l5": 0,
+    "l6": 0,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
      "L4": 139,
-     "L5": 0
+     "L5": 0,
+     "L6": 0
     },
     "netted": {
      "infeasible_netted": 25,
@@ -2783,13 +2825,15 @@
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
    "l5": 50,
+   "l6": 16,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
     "L4": 103,
-    "L5": 50
+    "L5": 34,
+    "L6": 16
    },
    "netted": {
     "infeasible_netted": 498,

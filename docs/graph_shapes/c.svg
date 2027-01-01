@@ -23,13 +23,12 @@
 <text class="small" x="304.4" y="68.0">Partly supported</text>
 <rect x="413.6" y="59.0" width="10.0" height="10.0" rx="2" fill="#3568c0"></rect>
 <text class="small" x="427.6" y="68.0">Supported</text>
-<text class="head" x="20" y="96">Calls: 20 shapes, 15,779,801 uses. Supported 82.5%, partly 14.4%, known gap 0.0%, untested 0.0%</text>
+<text class="head" x="20" y="96">Calls: 20 shapes, 15,779,801 uses. Supported 96.9%, partly 0.1%, known gap 0.0%, untested 0.0%</text>
 <rect x="64.0" y="104.0" width="0.5" height="16.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 654 of 15,779,801 uses (0.0%), 1 shapes</title></rect>
 <rect x="64.0" y="104.0" width="25.1" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 479,433 of 15,779,801 uses (3.0%), 6 shapes</title></rect>
-<rect x="91.1" y="104.0" width="126.8" height="16.0" rx="0" fill="#cd9000"><title>Partly supported: 2,279,001 of 15,779,801 uses (14.4%), 3 shapes</title></rect>
-<text class="seg" x="95.1" y="116.0">14.4%</text>
-<rect x="220.0" y="104.0" width="734.0" height="16.0" rx="0" fill="#3568c0"><title>Supported: 13,020,713 of 15,779,801 uses (82.5%), 10 shapes</title></rect>
-<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">82.5%</text>
+<rect x="91.1" y="104.0" width="0.5" height="16.0" rx="0" fill="#cd9000"><title>Partly supported: 11,998 of 15,779,801 uses (0.1%), 1 shapes</title></rect>
+<rect x="91.8" y="104.0" width="862.2" height="16.0" rx="0" fill="#3568c0"><title>Supported: 15,287,716 of 15,779,801 uses (96.9%), 12 shapes</title></rect>
+<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">96.9%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="263.2" y2="263.2"/>
@@ -49,11 +48,11 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">100,000,000</text>
 <rect x="64.0" y="149.7" width="42.6" height="132.3" rx="2" fill="#3568c0"><title>call:name+in-fn: 11,343,250 uses in 161 repos (bare-name-call); Supported; CALL-C-001, CALL-C-003, CALL-C-007, CALL-C-021, CALL-C-025</title></rect>
-<rect x="108.6" y="163.5" width="42.6" height="118.5" rx="2" fill="#cd9000"><title>call:name: 2,087,900 uses in 124 repos (bare-name-call); Partly supported; CALL-C-011, CALL-C-013, CALL-C-015, CALL-C-016</title></rect>
+<rect x="108.6" y="163.5" width="42.6" height="118.5" rx="2" fill="#3568c0"><title>call:name: 2,087,900 uses in 124 repos (bare-name-call); Supported; CALL-C-011, CALL-C-013, CALL-C-015, CALL-C-016</title></rect>
 <rect x="153.2" y="166.1" width="42.6" height="115.9" rx="2" fill="#3568c0"><title>call:name+in-fn+multiline: 1,519,791 uses in 132 repos (bare-name-call); Supported; CALL-C-002</title></rect>
 <rect x="197.8" y="183.0" width="42.6" height="99.0" rx="2" fill="#6b6f7b"><title>call:selector+arrow+in-fn: 191,440 uses in 95 repos (receiver-qualified-call); Out of contract; CALL-C-005</title></rect>
 <rect x="242.4" y="183.0" width="42.6" height="99.0" rx="2" fill="#6b6f7b"><title>call:selector+dot+in-fn: 190,424 uses in 82 repos (receiver-qualified-call); Out of contract; CALL-C-004</title></rect>
-<rect x="287.0" y="183.5" width="42.6" height="98.5" rx="2" fill="#cd9000"><title>call:name+multiline: 179,103 uses in 93 repos (bare-name-call); Partly supported; CALL-C-012, CALL-C-014</title></rect>
+<rect x="287.0" y="183.5" width="42.6" height="98.5" rx="2" fill="#3568c0"><title>call:name+multiline: 179,103 uses in 93 repos (bare-name-call); Supported; CALL-C-012, CALL-C-014</title></rect>
 <rect x="331.6" y="190.4" width="42.6" height="91.6" rx="2" fill="#3568c0"><title>call:selector+dot: 76,992 uses in 54 repos (receiver-qualified-call); Supported; CALL-C-017</title></rect>
 <rect x="376.2" y="191.4" width="42.6" height="90.6" rx="2" fill="#6b6f7b"><title>call:other+in-fn: 68,291 uses in 107 repos (bare-name-call); Out of contract; CALL-C-006</title></rect>
 <rect x="420.8" y="197.3" width="42.6" height="84.7" rx="2" fill="#3568c0"><title>call:selector+arrow: 32,786 uses in 52 repos (receiver-qualified-call); Supported; CALL-C-018</title></rect>

@@ -6,22 +6,20 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 20 | 15,779,801 | supported 82.5%, partly supported 14.4%, out of contract 3.0%, untested 0.0% |
+| calls | 20 | 15,779,801 | supported 96.9%, partly supported 0.1%, out of contract 3.0%, untested 0.0% |
 | imports | 3 | 1,357,604 | supported 100% |
 
 ![c](c.svg)
 
 ## Next in the priority order
 
-- calls: #11127: CALL-C-013, CALL-C-014, CALL-C-015, CALL-C-026 (`call:name`, `call:name+multiline`, `call:other`) (11.2% of its calls, score 0.949)
-- calls: probe: write catalog cases for the 1 most-written untested shapes (`call:other+multiline`) (0.3% of its calls, score 0.004)
+- calls: #11127: CALL-C-026 (`call:other`) (2.4% of its calls, score 0.206)
+- calls: probe: write catalog cases for the 1 most-written untested shapes (`call:other+multiline`) (0.3% of its calls, score 0.001)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name` | 2,087,900 | 124 | Partly supported | CALL-C-011, CALL-C-013, CALL-C-015, CALL-C-016 |
-| `call:name+multiline` | 179,103 | 93 | Partly supported | CALL-C-012, CALL-C-014 |
 | `call:other` | 11,998 | 72 | Partly supported | CALL-C-026, CALL-C-027, CALL-C-028 |
 
 ## Most-written untested shapes (most repositories first)

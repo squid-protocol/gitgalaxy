@@ -631,7 +631,7 @@ expect = []
 id = "CALL-C-035"
 kind = "call"
 title = "a cast to a type named like no function, and a pointer variable called in parentheses, draw nothing"
-shape = "call:other"
+shape = "call:other+in-fn"
 status = "supported"
 expect = []
 [case.files]

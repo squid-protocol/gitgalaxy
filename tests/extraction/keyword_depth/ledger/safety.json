@@ -435,6 +435,7 @@
    "total": 10,
    "old_found": 5,
    "old_total": 10,
+   "pr": 12781,
    "rules_sha": "78b79a31b8",
    "set_sha256": "a697bb141044a0b511eb5af40ff426d8040c922da183325d4a4134da1b1cc5c4",
    "cells": {

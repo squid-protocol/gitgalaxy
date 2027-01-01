@@ -85,7 +85,7 @@ Hidden set, first looks, totals only. Old rules are `origin/main` at each freeze
 | #12484 | 43 languages, TypeScript among them | 144/343 (42%) | 261/343 (76%) |
 | #12611 | Python, Java, Go, Rust, C# | 30/50 (60%) | 42/50 (84%) |
 | #12640 | C++, C, Ruby, PHP, Kotlin, Swift | 27/57 (47%) | 47/57 (82%) |
-| #12186, last slice | JavaScript | 5/10 (50%) | 6/10 (60%) |
+| #12781 | JavaScript | 5/10 (50%) | 6/10 (60%) |
 
 The rounds used different writers and case counts, so compare old with new in a row, not one row with another. The #12640
 figures are the shipped rules' (the frozen rules found 48; one Swift arm came out after the look). The JavaScript misses are

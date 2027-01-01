@@ -970,9 +970,9 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 9376,
+     "caught": 9382,
      "closed": 40,
-     "closed_caught": 8133,
+     "closed_caught": 8139,
      "closed_survived": 6911,
      "equivalent": 7648,
      "l5": 40,
@@ -982,8 +982,8 @@
      "old_rule": 26,
      "programs": 44,
      "raw_pct": 53.7,
-     "ready": 3,
-     "sampled": 17920,
+     "ready": 0,
+     "sampled": 17926,
      "sampled_pct": 20.1,
      "survived": 8073,
      "unreachable": 739
@@ -1105,29 +1105,29 @@
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 7012,
+     "caught": 7057,
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 8968,
+     "equivalent": 9030,
      "l5": 0,
      "l6": 0,
      "measured": 69,
      "mutants": 34420,
      "old_rule": 0,
      "programs": 139,
-     "raw_pct": 36.4,
+     "raw_pct": 36.6,
      "ready": 0,
      "sampled": 19598,
      "sampled_pct": 56.9,
-     "survived": 12249,
-     "unreachable": 536
+     "survived": 12204,
+     "unreachable": 559
     }
    },
    "total": {
-    "caught": 20396,
+    "caught": 20402,
     "closed": 48,
-    "closed_caught": 9084,
+    "closed_caught": 9090,
     "closed_survived": 8064,
     "equivalent": 15409,
     "l5": 48,
@@ -1137,8 +1137,8 @@
     "old_rule": 26,
     "programs": 158,
     "raw_pct": 46.4,
-    "ready": 3,
-    "sampled": 44912,
+    "ready": 0,
+    "sampled": 44918,
     "sampled_pct": 28.9,
     "survived": 23553,
     "unreachable": 2091
@@ -1457,7 +1457,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T13:02:16Z",
+  "as_of": "2027-01-01T13:42:30Z",
   "core": {
    "closed": 315,
    "open": 58,

@@ -422,6 +422,13 @@ DEFINITION: dict[str, Any] = {
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![\w:]):binary\.(?:bin_to_list|list_to_bin)\b(?!/\d)|(?<![\w:]):unicode\.characters_to_(?:binary|list)\b(?!/\d)"
             r"|(?<![\w:]):erlang\.(?:binary_to_list|list_to_binary|iolist_to_binary)\b(?!/\d)|\b(?:IO\.(?:iodata|chardata)_to_\w{6,8}|List\.to_string)\b(?!/\d)|(?<!def )(?<!@spec )\bto_charlist\b(?=[ \t]*\()"
+            # #12203: collection conversions (`new` with an argument or a piped one; an empty `Map.new()` builds), a struct to
+            # a map, digits, ISO 8601 and version text, and the Kernel float-to-integer calls (`Float.round` stays a float)
+            r"|(?<![\w.])(?:(?:Enum|Map|MapSet|Tuple)\.to_list|List\.to_(?:tuple|integer|float|atom|existing_atom)|Enum\.into"
+            r"|Map\.from_struct|Integer\.(?:digits|undigits)|Version\.parse!?"
+            r"|(?:Date|Time|DateTime|NaiveDateTime)\.from_iso8601!?)(?![\w?!])(?!/\d)"
+            r"|\|>[ \t]*(?:Map|MapSet|Keyword)\.new\b(?!/\d)|(?<![\w.])(?:Map|MapSet|Keyword)\.new[ \t]*\([ \t]*(?=[^\s)])"
+            r"|(?:\bKernel\.|(?<![\w.:&])(?<!def )(?<!defp )(?<!@spec ))(?:trunc|round|floor|ceil)[ \t]*(?=\()"
         ),
         "panics_and_aborts": re.compile(
             # #12170: also `reraise`, the `:erlang` raisers, `System.stop` and ExUnit `flunk`; the atom `:exit` and `Process.exit(pid, r)`

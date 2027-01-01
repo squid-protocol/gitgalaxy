@@ -126,7 +126,11 @@ _JVM_SYNC_CALLS = (
 # Shared by java and groovy (kotlin and scala write their own forms of these).
 _JVM_SOCKET_CALLS = (
     r"\bnew[ \t]+(?:java\.net\.)?(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
-    r"|\bnative[ \t]+[\w.<>\[\]]{1,80}[ \t]+\w{1,80}[ \t]*\([^()\n]{0,200}\)[^;{}\n]{0,80};"  # ruling 2026-12-29: a JNI declaration
+    # ruling 2026-12-29: a JNI declaration, read from `native` to `name(` so modifiers, type parameters, generic and array
+    # return types and a parameter list over several lines all count (#11125: reflection no longer counts `native`).
+    r"|\bnative\s{1,40}(?:(?:public|protected|private|static|final|synchronized|strictfp)\s{1,40}){0,5}"
+    r"(?:@[\w.]{1,80}\s{1,40}){0,3}(?:<[^()\n;{}=]{1,120}>[ \t]*)?[\w.]{1,80}(?:<[^()\n;{}=]{1,120}>)?(?:[ \t]?\[\]){0,3}"
+    r"\s{1,40}\w{1,80}[ \t]*\("
     r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
     r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
     r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("
@@ -176,6 +180,22 @@ _JVM_BYTES_TEXT = (
     + CHARSET
     + r"|(?:\bUTF_(?:8|16(?:[BL]E)?)|\bUS_ASCII|\bISO_8859_1|[cC]harset|\bdefaultCharset\(\))\.(?:en|de)code[ \t]*\("
     r"|\.(?:copyFromUtf8|toStringUtf8)[ \t]*\("
+)
+
+# #12203 (owner ruling 2026-12-28: a conversion call is a cast): the reflective cast (`X.class.cast`, `asSubclass`), the static
+# `Arrays/Objects/Boolean/Character.toString(x)`, the collection and array conversions, the BigDecimal / BigInteger conversions and
+# their constructors, the methods also as method references. A declaration has no `.`, so it is not read. NOT read yet: the instance
+# `toString()` and the `xValue()` unboxing family (#12203: two planted expected counts predate the ruling).
+_JAVA_CONVERSION_METHODS = (
+    r"(?:toList|toSet|toMap|toCollection|toConcurrentMap"
+    r"|toUnmodifiable(?:List|Set|Map)|toArray|toCharArray|toByteArray|toLongArray|toBigInteger(?:Exact)?|toBigDecimal"
+    r"|toPlainString|toEngineeringString)"
+)
+_JAVA_INSTANCE_CONVERSIONS = (
+    r"\bclass[ \t]*(?:\.[ \t]*cast[ \t]*\(|::[ \t]*cast\b)|\.[ \t]*asSubclass[ \t]*\("
+    r"|\b(?:Arrays|Objects|Boolean|Character)\.(?:toString|deepToString)[ \t]*\([ \t]*[^ \t)]"
+    r"|\.[ \t]*" + _JAVA_CONVERSION_METHODS + r"[ \t]*\(|::[ \t]*" + _JAVA_CONVERSION_METHODS + r"\b"
+    r"|\bnew[ \t]+(?:java\.math\.)?Big(?:Decimal|Integer)[ \t]*\((?![ \t]*\))"
 )
 
 # #12170: raw memory is `safety_bypasses`' alone (owner ruling 2026-12-26).
@@ -856,7 +876,8 @@ DEFINITION: dict[str, Any] = {
             # `c.getAnnotation(X.class)`, `ctor.newInstance()`), each call one site; a `Field`'s `f.set(o, v)` is read off a field-named receiver (`f`,
             # `field`, `fooField`). The type name `MethodHandles` (a return type) is not a call. `getMethod(` needs an argument (`request.getMethod()`
             # is HTTP), and a `*Factory.newInstance()` is an XML / service factory, not `Constructor.newInstance`.
-            r"\b(native|Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle|Linker\.nativeLinker)\b"
+            # #11125: `native` and `Linker.nativeLinker` are foreign-function bridges (`ipc_rpc_bridges`, ruling 2026-12-29).
+            r"\b(Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle)\b"
             r"|\bMethodHandles\.[a-z]\w*[ \t]*\(|\bArray\.(?:newInstance|getLength)[ \t]*\("
             r"|\.[ \t]*(?:getDeclared(?:Methods?|Fields?|Constructors?|Annotations?|Classes)|getMethods|getFields?|getConstructors?|getAnnotations"
             r"|isAnnotationPresent|setAccessible|invoke|invokeExact|getClassLoader|loadClass|defineClass"
@@ -1006,7 +1027,11 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|ZoneId|ZoneOffset|Year|YearMonth|MonthDay"
             r"|DayOfWeek|Month)\.(?:parse|of\w*|from)[ \t]*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            r"|" + _JVM_BYTES_TEXT
+            r"|"
+            + _JVM_BYTES_TEXT
+            # #12203: the conversions written on an instance, as a method reference or as a constructor
+            + r"|"
+            + _JAVA_INSTANCE_CONVERSIONS
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/System.exit/halt)
         # #9766 / #9768: `Runtime.getRuntime().exit(n)` / `.halt(n)` end the process as `System.exit` does. The bare words `halt` and `abort` are not anchored

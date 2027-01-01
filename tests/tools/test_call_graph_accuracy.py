@@ -357,6 +357,11 @@ def test_solidity_value_call_names_the_call_and_apex_constructors_and_methods():
     assert apex == {"f": {"Map", "Foo", "go"}}
 
 
+def test_solidity_modifiers_in_a_header_are_calls():
+    sol = _calls("solidity", "contract A{function f() public onlyOwner onlyRole(x) {}}")
+    assert sol["f"] == {"onlyOwner", "onlyRole"}
+
+
 def test_solidity_and_apex_are_measured():
     assert {"solidity", "apex"} <= set(cga.LANGS)
 
@@ -638,6 +643,12 @@ def test_infix_expression_is_a_call_in_kotlin_unless_bitwise():
     """#12170: a Kotlin named infix call is a call of that name; `shl`, `and` and the rest are operators."""
     got = _calls("kotlin", "fun run() {\n  a to b\n  c shl 2\n  d and e\n  keep()\n}\n")
     assert got == {"run": {"to", "keep"}}
+
+
+def test_infix_expression_is_a_call_in_scala_unless_symbolic():
+    """#11127: a Scala named infix call is a call of that name; `+` and `++` are left as operators."""
+    got = _calls("scala", "object A {\n  def run() = {\n    a zip b\n    c ++ d\n    e + f\n    keep()\n  }\n}\n")
+    assert got == {"run": {"zip", "keep"}}
 
 
 def _labels(lang: str, src: str, kind: str, callee: str) -> str:

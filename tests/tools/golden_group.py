@@ -78,9 +78,10 @@ def left_out_heads(comments: list[dict[str, Any]], bots: set[str]) -> set[str]:
 
 
 def outdated(pr: dict[str, Any], api: sg.Api, bots: set[str]) -> bool:
-    """An open group that a merge to main has put in conflict (#12655): its bless is void, so it is built again."""
+    """An open group that a merge to main has put in conflict (#12655): its bless is void, so it is built again. That holds
+    with `golden:needs-fix` on it too (#12788 blocked every later group): its worker fixes the member's branch, not this one."""
     ours = (pr["head"].get("repo") or {}).get("full_name") == REPO and pr["user"]["login"] in bots
-    if not ours or sg.GROUP_FIX in {x["name"] for x in pr.get("labels") or []}:
+    if not ours:
         return False
     return api(f"repos/{REPO}/pulls/{pr['number']}").get("mergeable_state") == "dirty"
 
@@ -101,7 +102,8 @@ def plan(api: sg.Api, now: float, say: Callable[[str], None] = print) -> list[di
         if (str(n), p["head"]["sha"]) in landed:
             say(f"#{n} is on main already: `settle` closes it")
             continue
-        s = sg.gather(n, api)
+        # GraphQL: REST check runs keep the cancelled checks of a replaced run, which read as failing for good (#11670)
+        s = sg.gather(n, api, graphql=pr_check.gh_graphql)
         if why := sg.group_ready(s):
             say(f"#{n} waits: {why}")
             continue

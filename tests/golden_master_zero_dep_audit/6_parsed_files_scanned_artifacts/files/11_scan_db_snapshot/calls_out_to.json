@@ -112354,7 +112354,9 @@
     },
     "haskell/aeson_core": {
       "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": {
-        "rnf@19": []
+        "rnf@19": [
+          "seq"
+        ]
       },
       "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": {
         "toJson@19": [
@@ -112478,6 +112480,7 @@
       "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": {
         "liftSBS@60": [
           "withBS",
+          "appE",
           "litE",
           "integerL",
           "fromIntegral",
@@ -112504,6 +112507,7 @@
       "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": {
         "liftSBS@60": [
           "withBS",
+          "appE",
           "litE",
           "integerL",
           "fromIntegral",
@@ -112570,7 +112574,9 @@
           "size"
         ],
         "isString@203": [],
-        "isTaggedObject'@224": [],
+        "isTaggedObject'@224": [
+          "member"
+        ],
         "isTaggedObject@221": [
           "checkValue"
         ],
@@ -112738,6 +112744,7 @@
           "CouldNotDeduceFormat",
           "map",
           "sandbox'",
+          "isSuffixOf",
           "unpack",
           "engineLoadCustom",
           "customReader",
@@ -112756,6 +112763,7 @@
           "takeExtension",
           "optTo",
           "Just",
+          "elem",
           "isJust",
           "writerTemplate",
           "when",
@@ -112812,12 +112820,14 @@
           "optSelfContained",
           "optEmbedResources",
           "makeSelfContained",
-          "TextOutput"
+          "TextOutput",
+          "getLog"
         ],
         "convertWithOpts@83": [
           "fromMaybe",
           "optOutputFile",
           "optDataDir",
+          "defaultUserDataDir",
           "doesDirectoryExist",
           "return",
           "Just",
@@ -112827,6 +112837,7 @@
           "pack",
           "mapM_",
           "optInputFiles",
+          "exitSuccess",
           "liftIO",
           "queryTerminal",
           "runIO",
@@ -112873,16 +112884,21 @@
         ],
         "getMetadataFromFiles@395": [
           "return",
+          "elem",
           "forM",
           "readMetadataFile",
           "yamlToMeta",
           "Just"
         ],
-        "htmlFormat@410": [],
+        "htmlFormat@410": [
+          "elem"
+        ],
         "isPandocCiteproc@270": [
           "takeBaseName"
         ],
-        "isTextFormat@414": [],
+        "isTextFormat@414": [
+          "notElem"
+        ],
         "isWarning@114": [
           "messageVerbosity"
         ],
@@ -112949,8 +112965,11 @@
           "String",
           "pack"
         ],
-        "toMilliseconds@101": [],
+        "toMilliseconds@101": [
+          "div"
+        ],
         "withMessages@93": [
+          "getVerbosity",
           "when",
           "report",
           "RunningFilter",
@@ -112969,6 +112988,7 @@
           "readerExtensions"
         ],
         "isEnabled@441": [
+          "extensionEnabled",
           "getExtensions"
         ],
         "parseJSON@118": [
@@ -113147,6 +113167,7 @@
           "map"
         ],
         "figureDiv@452": [
+          "union",
           "maybe",
           "stringify",
           "Div",
@@ -113186,6 +113207,7 @@
           "null",
           "replicate",
           "length",
+          "mod",
           "pack",
           "drop"
         ],
@@ -113200,15 +113222,18 @@
           "toUpper"
         ],
         "go@531": [
+          "get",
           "maybe",
           "zipWith",
           "repeat",
           "unless",
           "null",
+          "elem",
           "put",
           "break",
           "headerLtEq",
           "lookup",
+          "notElem",
           "intercalate",
           "map",
           "filter",
@@ -113234,6 +113259,7 @@
           "Para"
         ],
         "handleTaskListItem@674": [
+          "extensionEnabled",
           "handleItem"
         ],
         "hasLineBreaks@614": [
@@ -113256,10 +113282,13 @@
         ],
         "isAllowedPunct@500": [
           "extensionEnabled",
-          "generalCategory"
+          "generalCategory",
+          "elem"
         ],
         "isHeaderBlock@625": [],
-        "isHeadingAttr@552": [],
+        "isHeadingAttr@552": [
+          "elem"
+        ],
         "isLineBreak@620": [
           "Any"
         ],
@@ -113432,9 +113461,11 @@
         ],
         "unTableBody@818": [],
         "uniqueIdent@599": [
+          "member",
           "maybe",
           "find",
           "numIdent",
+          "notMember",
           "inlineListToIdentifier"
         ]
       }
@@ -113450,6 +113481,7 @@
         "annotateHeaderSection'@181": [
           "annotateRowSection",
           "repeat",
+          "incRowNumber",
           "HeaderRow",
           "return",
           "acc"
@@ -113519,6 +113551,7 @@
         "normalizeBodySection'@196": [
           "annotateRowSection",
           "repeat",
+          "incRowNumber",
           "BodyRow",
           "return",
           "acc"
@@ -113565,6 +113598,7 @@
           "normalise",
           "unpack",
           "isRelative",
+          "isInfixOf",
           "fetchItem",
           "pack",
           "insertMedia",
@@ -113689,6 +113723,7 @@
           "last"
         ],
         "blockToDocBook@174": [
+          "ask",
           "null",
           "Para",
           "tshow",
@@ -113706,6 +113741,7 @@
           "return",
           "inTags",
           "inTagsSimple",
+          "elem",
           "Just",
           "handleDivBody",
           "hasLineBreaks",
@@ -113763,6 +113799,7 @@
           "partition",
           "nub",
           "filter",
+          "elem",
           "map"
         ],
         "fixNS'@419": [
@@ -113803,6 +113840,7 @@
           "inTagsSimple",
           "inlinesToDocBook",
           "inTags",
+          "ask",
           "null",
           "selfClosingTag",
           "idName",
@@ -113823,6 +113861,7 @@
           "stripPrefix",
           "escapeURI",
           "char",
+          "isPrefixOf",
           "writerIdentifierPrefix",
           "drop",
           "idAndRole",
@@ -113837,6 +113876,7 @@
         ],
         "isLang@259": [
           "toLower",
+          "elem",
           "map",
           "languages"
         ],
@@ -113934,6 +113974,7 @@
           "removeFormatting",
           "fromMaybe",
           "lookup",
+          "isSuffixOf",
           "local",
           "stBlockQuoteLevel",
           "toLegacyTable",
@@ -113997,6 +114038,7 @@
           "InlineNotRendered",
           "asks",
           "writerWrapText",
+          "isPrefixOf",
           "escapeURI",
           "isURI",
           "uncons",
@@ -114037,7 +114079,8 @@
         ],
         "padTo@171": [
           "length",
-          "replicate"
+          "replicate",
+          "div"
         ],
         "pandocToDokuWiki@76": [
           "metaToContext",
@@ -114109,6 +114152,7 @@
         ],
         "extractCells@105": [
           "return",
+          "elem",
           "pairsToJSONMeta",
           "runStateT",
           "walkM",
@@ -114159,7 +114203,9 @@
           "Pandoc",
           "Plain"
         ],
-        "isCodeOrDiv@189": [],
+        "isCodeOrDiv@189": [
+          "elem"
+        ],
         "isValidUUID@208": [
           "not",
           "null",
@@ -114229,6 +114275,7 @@
         "imageToJira@251": [
           "stringify",
           "imageWithParams",
+          "elem",
           "Parameter",
           "map",
           "uncurry",
@@ -114246,6 +114293,7 @@
           "return"
         ],
         "pandocToJira@65": [
+          "ask",
           "metaToContext",
           "fmap",
           "runDefaultConverter",
@@ -114356,6 +114404,7 @@
         ],
         "toJiraLink@266": [
           "toLinkType",
+          "elem",
           "stringify",
           "pure",
           "toJiraInlines",
@@ -114365,6 +114414,7 @@
         ],
         "toJiraPanel@160": [
           "gets",
+          "notElem",
           "null",
           "addAnchor",
           "toJiraBlocks",
@@ -114382,6 +114432,7 @@
         ],
         "toLinkType@278": [
           "stripPrefix",
+          "elem",
           "dropTilde"
         ],
         "toRow@119": [
@@ -114689,6 +114740,7 @@
         "blockToMuseWithNotes@321": [
           "asks",
           "writerReferenceLocation",
+          "currentNotesToMuse",
           "return",
           "hdrToMuse"
         ],
@@ -114777,6 +114829,7 @@
         "hdrToMuse@327": [
           "blockToMuse",
           "writerReferenceLocation",
+          "currentNotesToMuse",
           "return"
         ],
         "hpipeBlocks@168": [
@@ -114837,6 +114890,7 @@
           "escapeLink",
           "local",
           "urlEscapeBrackets",
+          "elem",
           "stripPrefix",
           "Image",
           "dimension",
@@ -114904,6 +114958,7 @@
           "metaToContext",
           "fmap",
           "blockListToMuse",
+          "currentNotesToMuse",
           "defField",
           "return",
           "render",
@@ -114915,6 +114970,7 @@
           "return"
         ],
         "q@368": [
+          "elem",
           "r",
           "p"
         ],
@@ -114954,6 +115010,8 @@
           "return",
           "null",
           "any",
+          "elem",
+          "isInfixOf",
           "containsNotes"
         ],
         "simpleTable@156": [
@@ -115035,6 +115093,7 @@
           "query",
           "cons",
           "intercalate",
+          "snoc",
           "null",
           "max",
           "offset",
@@ -115043,7 +115102,9 @@
           "nowrap",
           "maybe",
           "trimr",
+          "elem",
           "filter",
+          "notElem",
           "Just",
           "pandocLangToOrg",
           "lines",
@@ -115165,7 +115226,8 @@
         ],
         "isAdmonition@396": [],
         "isFilePath@601": [
-          "any"
+          "any",
+          "isPrefixOf"
         ],
         "isGreaterBlockClass@390": [
           "toLower",
@@ -115294,6 +115356,7 @@
         "allFiles@689": [
           "map",
           "filter",
+          "notElem",
           "catch",
           "getDirectoryContents",
           "return",
@@ -115306,12 +115369,16 @@
         "catchAny@757": [],
         "catchIO@432": [
           "io",
+          "catch",
           "hPrint",
           "hFlush"
         ],
         "catchX@195": [
+          "get",
+          "ask",
           "io",
           "runX",
+          "catch",
           "fromException",
           "throw",
           "hPrint",
@@ -115321,6 +115388,7 @@
         "checkCompileWarnings@801": [
           "readFile",
           "errFileName",
+          "isInfixOf",
           "unlines",
           "srcFileName",
           "lines",
@@ -115387,6 +115455,7 @@
           "show",
           "pure",
           "CompileScript",
+          "empty",
           "canonicalizePath",
           "CompileStackGhc",
           "cfgDir",
@@ -115592,6 +115661,8 @@
         ],
         "xfork@447": [
           "finally",
+          "uninstallSignalHandlers",
+          "createSession",
           "openFd",
           "dupTo",
           "closeFd"
@@ -115617,6 +115688,7 @@
       },
       "haskell/xmonad_core/src_XMonad_Main.hs": {
         "buildLaunch@118": [
+          "getProgName",
           "binFileName",
           "takeFileName",
           "unless",
@@ -115624,6 +115696,7 @@
           "concat",
           "show",
           "recompile",
+          "getArgs",
           "executeFile"
         ],
         "grab@452": [
@@ -115661,6 +115734,9 @@
           "update",
           "refreshKeyboardMapping",
           "ev_request",
+          "elem",
+          "cacheNumlockMask",
+          "grabKeys",
           "d",
           "fromIntegral",
           "isRoot",
@@ -115704,6 +115780,7 @@
           "asks",
           "whenX",
           "userCodeDef",
+          "fmap",
           "evHook",
           "handle"
         ],
@@ -115719,6 +115796,7 @@
         "launch@154": [
           "setLocale",
           "Just",
+          "installSignalHandlers",
           "Layout",
           "layoutHook",
           "openDisplay",
@@ -115727,6 +115805,7 @@
           "selectInput",
           "rootMask",
           "sync",
+          "xSetErrorHandler",
           "getCleanedScreenInfo",
           "initColor",
           "normalBorderColor",
@@ -115751,6 +115830,9 @@
           "readStateFile",
           "maybe",
           "modify",
+          "cacheNumlockMask",
+          "grabKeys",
+          "grabButtons",
           "scan",
           "foldr",
           "allWindows",
@@ -115787,6 +115869,7 @@
         "prehandle@259": [
           "guard",
           "ev_event_type",
+          "elem",
           "return",
           "fromIntegral",
           "ev_x_root",
@@ -115798,15 +115881,20 @@
         "scan@428": [
           "queryTree",
           "filterM",
-          "ok"
+          "ok",
+          "catch"
         ],
         "skip@443": [
           "return"
         ],
         "usage@89": [
+          "getProgName",
           "unlines"
         ],
         "xmonad@62": [
+          "installSignalHandlers",
+          "getDirectories",
+          "getArgs",
           "recompile",
           "flip",
           "putStrLn",
@@ -115821,12 +115909,15 @@
           "RationalRect"
         ],
         "applyAspectHint@884": [
-          "or"
+          "or",
+          "div"
         ],
         "applyMaxSizeHint@897": [
           "min"
         ],
-        "applyResizeIncHint@892": [],
+        "applyResizeIncHint@892": [
+          "mod"
+        ],
         "applySizeHints'@875": [
           "maybe",
           "sh_max_size",
@@ -115874,6 +115965,7 @@
         ],
         "event_time@437": [
           "ev_event_type",
+          "elem",
           "ev_time"
         ],
         "f@118": [
@@ -115895,6 +115987,7 @@
           "fromMaybe",
           "findTag",
           "guard",
+          "elem",
           "map",
           "screens",
           "peek",
@@ -115918,6 +116011,7 @@
           "wa_x",
           "wa_y",
           "isClient",
+          "on",
           "fmap",
           "fromMaybe",
           "current",
@@ -115995,6 +116089,7 @@
           "withDisplay",
           "io",
           "getWMProtocols",
+          "elem",
           "allocaXEvent",
           "setEventType",
           "setClientMessageEvent",
@@ -116007,6 +116102,7 @@
           "isClient",
           "withDisplay",
           "isFixedSizeOrTransient",
+          "fmap",
           "floatLocation",
           "asks",
           "userCodeDef",
@@ -116043,6 +116139,7 @@
           "delete",
           "fromListWith",
           "zip",
+          "extraModifiers",
           "pure",
           "keysymToKeycodes"
         ],
@@ -116062,6 +116159,7 @@
         "mouseDragCursor@792": [
           "gets",
           "return",
+          "ask",
           "io",
           "maybe",
           "pure",
@@ -116101,6 +116199,7 @@
           "mouseDragCursor",
           "Just",
           "resizeWindow",
+          "uncurry",
           "applySizeHintsContents",
           "wa_x",
           "wa_y",
@@ -116109,7 +116208,8 @@
         "nubScreens@351": [
           "filter",
           "not",
-          "any"
+          "any",
+          "containedIn"
         ],
         "pointScreen@759": [
           "withWindowSet",
@@ -116146,6 +116246,7 @@
         "readStrict@701": [
           "hGetContents",
           "length",
+          "seq",
           "return"
         ],
         "replace@567": [
@@ -116202,6 +116303,7 @@
           "handleMessage",
           "layout",
           "SomeMessage",
+          "catchX",
           "return",
           "whenJust",
           "modifyWindowSet",
@@ -116214,6 +116316,7 @@
           "handleMessage",
           "layout",
           "SomeMessage",
+          "catchX",
           "return",
           "updateLayout",
           "tag"
@@ -116261,11 +116364,15 @@
           "io",
           "getWMHints",
           "getWMProtocols",
+          "atom_WM_PROTOCOLS",
+          "atom_WM_TAKE_FOCUS",
           "wmh_flags",
+          "testBit",
           "when",
           "wmh_input",
           "not",
           "setInputFocus",
+          "elem",
           "allocaXEvent",
           "setEventType",
           "setClientMessageEvent",
@@ -116292,6 +116399,7 @@
         "setPixelSolid@635": [],
         "setWMState@260": [
           "withDisplay",
+          "atom_WM_STATE",
           "io",
           "changeProperty32",
           "fromIntegral"
@@ -116340,11 +116448,13 @@
           "windowBracket"
         ],
         "windows@158": [
+          "get",
           "concatMap",
           "current",
           "visible",
           "allWindows",
           "f",
+          "ask",
           "mapM_",
           "whenJust",
           "peek",
@@ -116364,20 +116474,26 @@
           "workspace",
           "view",
           "tag",
+          "notMember",
           "floating",
+          "notElem",
           "screenRect",
           "screenDetail",
           "runLayout",
+          "catchX",
           "Layout",
           "updateLayout",
           "scaleRationalRect",
+          "member",
           "index",
           "lookup",
           "io",
           "restackWindows",
           "return",
           "uncurry",
+          "setTopFocus",
           "nub",
+          "setWMState",
           "unless",
           "clearEvents",
           "userCodeDef"
@@ -116414,6 +116530,7 @@
         "workspaces@31": [
           "sortBy",
           "tag",
+          "compare",
           "workspace",
           "current",
           "map",
@@ -206930,6 +207047,7 @@
     "scala/cobrix_scala": {
       "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": {
         "create@135": [
+          "zip",
           "map"
         ],
         "foreach@146": [
@@ -208998,6 +209116,7 @@
           "newGauge",
           "get",
           "Map",
+          "until",
           "logRecoveryThreadName"
         ],
         "addLogToBeDeleted@324": [
@@ -209391,7 +209510,8 @@
         "removeLogRecoveryMetrics@576": [
           "debug",
           "removeMetric",
-          "Map"
+          "Map",
+          "until"
         ],
         "removeOfflineLogs@250": [
           "collect",
@@ -210984,6 +211104,7 @@
           "synchronized",
           "normalised",
           "ArrayBuffer",
+          "until",
           "newProcessor",
           "nextProcessorId",
           "addProcessor",
@@ -211086,7 +211207,9 @@
           "debug",
           "closeSocket"
         ],
-        "compare@536": [],
+        "compare@536": [
+          "compare"
+        ],
         "configure@1638": [
           "maxConnections",
           "updateConnectionRateQuota",
@@ -226340,6 +226463,7 @@
           "_executor"
         ],
         "relay@657": [
+          "onlyGovernance",
           "call",
           "verifyCallResult"
         ],
@@ -226455,7 +226579,8 @@
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": {
         "_update@30": [
-          "_update"
+          "_update",
+          "whenNotPaused"
         ]
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": {
@@ -226584,6 +226709,7 @@
         "_setRoles@49": [],
         "_updateRoles@64": [],
         "grantRoles@207": [
+          "onlyOwner",
           "_grantRoles"
         ],
         "hasAllRoles@245": [
@@ -226605,6 +226731,7 @@
           "_removeRoles"
         ],
         "revokeRoles@213": [
+          "onlyOwner",
           "_removeRoles"
         ],
         "rolesOf@228": []

@@ -1,0 +1,41 @@
+{
+ "kind": "job",
+ "job": "BDLDPRCJ",
+ "corpus": "estate-crucible",
+ "notes": "#12139: job BDLDPRCJ runs proc BDLDPRC: SRT010 (DFSORT SORT FIELDS=(1,10,CH,A), the case of BDLDSET SET010, same deck and record) into &&WORK, then RPT020 (BDLDRPT, PARM='MONTHLY'). BDLDRPT moves 8 bytes of the 7-byte PARM: the rest is ASSUMED to be spaces (register X99, owner 2026-12-31), so the job is assumed, never proven. The estate ships no data: the sort input is MADE-UP. The oracle is GnuCOBOL, not z/OS. S3: one launch of the generated job; SORTIN is staged with the records the reference sort read, &&WORK is compared with the reference SORTOUT and the report is read from the spool.",
+ "steps": [
+  {
+   "case": "est-bdld-sort-bdldset",
+   "job": "BDLDPRCJ"
+  },
+  {
+   "case": "est-bdld-bdldrpt",
+   "job": "BDLDPRCJ",
+   "parm": "MONTHLY",
+   "assume": {
+    "parm_tail_spaces": 8
+   },
+   "forged_job": {
+    "job": "BDLDPRCJ",
+    "step": "MONTH.RPT020",
+    "config": "BdldprcjJobConfig",
+    "dds": "DDS_MONTH_RPT020",
+    "whole_job": {
+     "starts": {
+      "PROD.BDLD.TRANS": {
+       "step": "est-bdld-sort-bdldset",
+       "dd": "SORTIN"
+      }
+     },
+     "writes": {
+      "MONTH.SRT010": {
+       "step": "est-bdld-sort-bdldset",
+       "dd": "SORTOUT",
+       "dsn": "&&WORK"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

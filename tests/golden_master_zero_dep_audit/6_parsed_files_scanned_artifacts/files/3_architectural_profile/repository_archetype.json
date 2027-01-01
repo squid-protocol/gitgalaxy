@@ -2905,8 +2905,8 @@
       "lua/pandoc/attr-test.lua": "Mixed Snippets",
       "lua/pandoc/block-count.lua": "State Mutators-Led Files",
       "lua/pandoc/blocks-filter.lua": "Mixed Snippets",
-      "lua/pandoc/bytestring-reader.lua": "Closure-Heavy Files",
-      "lua/pandoc/bytestring.lua": "Closure-Heavy Files",
+      "lua/pandoc/bytestring-reader.lua": "Mixed Snippets",
+      "lua/pandoc/bytestring.lua": "Mixed Snippets",
       "lua/pandoc/count_words.lua": "Closure/Test-Heavy Files",
       "lua/pandoc/creole.lua": "Closure/Test-Heavy Files",
       "lua/pandoc/extensions.lua": "Closure/Test-Heavy Files",
@@ -3541,7 +3541,7 @@
       "powershell/runtime/generateredefinesfile.ps1": "Closure/Test-Heavy Files",
       "powershell/runtime/generateversionscript.ps1": "Closure/Test-Heavy Files",
       "powershell/runtime/getRefPackFolderFromArtifacts.ps1": "Closure/Test-Heavy Files",
-      "powershell/runtime/processrc.ps1": "Closure/Test-Heavy Files",
+      "powershell/runtime/processrc.ps1": "Mixed Snippets",
       "powershell/runtime/run-benchmark.ps1": "Macro-Heavy Files",
       "powershell/runtime/update-machine-certs.ps1": "Annotation/Test-Heavy Files"
     },
@@ -4053,7 +4053,7 @@
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": "Const/Pointer-Heavy Files",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": "Const/Guard-Heavy Files",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": "Closure-Heavy Files",
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": "State Mutators-Led Files",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": "Const/Pointer-Heavy Files",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": "Const/Pointer-Heavy Files",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": "Spiky Guard/Const-Heavy Files"
     },
@@ -4082,7 +4082,7 @@
       "rust/holylang/compile.rs": "Mixed Snippets",
       "rust/holylang/error.rs": "Generic/Annotation-Heavy Files",
       "rust/holylang/main.rs": "Mixed Snippets",
-      "rust/holylang/parser.rs": "Pointer/Const-Heavy Files",
+      "rust/holylang/parser.rs": "Pointer/Const-Heavy Modules",
       "rust/holylang/semantic.rs": "Pointer/Const-Heavy Modules",
       "rust/holylang/transpiler.rs": "Pointer/Const-Heavy Modules"
     },
@@ -4228,7 +4228,7 @@
       "shell/brew/brew.rb": "Spiky Guard/Const-Heavy Files",
       "shell/brew/cask.rb": "Annotation/Test-Heavy Files",
       "shell/brew/download_strategy.rb": "Spiky Guard/Const-Heavy Files",
-      "shell/brew/formula.rb": "Spiky Guard/Const-Heavy Files",
+      "shell/brew/formula.rb": "Annotation/Test-Heavy Files",
       "shell/brew/formula_installer.rb": "State Mutators-Led Files",
       "shell/brew/sandbox.rb": "Mixed Snippets"
     },

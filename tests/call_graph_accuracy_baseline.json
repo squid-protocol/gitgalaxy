@@ -399,17 +399,15 @@
   "scala": {
     "families": {
       "fn:bare-name-call": 1,
-      "fp:nested-named-function": 4,
-      "fp:not-a-call-in-ts": 11,
-      "fp:outside-ts-function": 27
+      "fp:not-a-call-in-ts": 4
     },
     "fn": 1,
-    "fp": 42,
+    "fp": 4,
     "matched_functions": 575,
     "parse_failures": 0,
-    "precision_pct": 98.8,
+    "precision_pct": 99.9,
     "recall_pct": 100.0,
-    "tp": 3465
+    "tp": 3476
   },
   "scheme": {
     "families": {
@@ -456,16 +454,15 @@
   },
   "solidity": {
     "families": {
-      "fn:bare-name-call": 1,
-      "fp:not-a-call-in-ts": 2
+      "fn:bare-name-call": 1
     },
     "fn": 1,
-    "fp": 2,
+    "fp": 0,
     "matched_functions": 350,
     "parse_failures": 0,
-    "precision_pct": 99.4,
+    "precision_pct": 100.0,
     "recall_pct": 99.7,
-    "tp": 336
+    "tp": 342
   },
   "swift": {
     "families": {

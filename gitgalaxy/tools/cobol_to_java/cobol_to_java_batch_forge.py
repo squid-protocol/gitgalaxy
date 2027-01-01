@@ -489,9 +489,16 @@ class BatchForge:
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a deck holding unsubstituted &SYMBOLS
         self.sysin_symbolic_dds: set[tuple] = set()
+        self.sysin_overridden: dict[tuple, set[str]] = {}  # #10086: procedure decks a call override may replace
         self.sysin_lines: dict[tuple[tuple, int, str | None], list[tuple[int, str, str | None]]] = {}  # #10086
         self.card_datasets: set[str] = set()  # #10492: data sets an IEBGENER step fills with in-stream cards
         for d in (sections.get("job_sysin") or {}).get("facts", []):
+            if d.get("overridden"):
+                at = (_unit(d), d["ordinal"], d.get("proc_step"))
+                self.sysin_overridden.setdefault(at, set()).add(d.get("dd") or "")
+                if d["overridden"] != "UNCARRIED":  # its job_dds row is bound by name: the clash refuses both
+                    self.sysin_lines.setdefault(at, []).append((d.get("line") or 0, d.get("dd") or "", None))
+                continue
             # #10086: a control deck is left out by job_flow only when it asks for symbol substitution
             if d.get("symbolic") or (d.get("not_kept") and is_control_dd(d.get("dd"))):
                 self.sysin_symbolic.add((_unit(d), d["ordinal"], d.get("proc_step")))
@@ -650,6 +657,12 @@ class BatchForge:
                 if not st.refused and decks_at & self.sysin_symbolic:
                     st.refused = _SYMBOLIC_DECK
                 self._hand_decks(st, unit, s["ordinal"])
+                for over in sorted(self.sysin_overridden.get((unit, s["ordinal"], st.proc_step), ())):
+                    # an estate program is refused the one DD when it opens it (`_dds`), not the step
+                    if not st.key or (st.runner and over == "SYSTSIN"):
+                        st.refused = (
+                            f"its {over} overrides a procedure's in-stream deck with a source that is not carried"
+                        )
                 self._assume(unit, s["ordinal"], st)
                 st.concat_refused = self._concat_refusal(st)
                 if inner is None and not (st.refused or st.concat_refused):  # EXEC's PARM: a runner replaces `st.parm`
@@ -4115,7 +4128,8 @@ public class JclSteps {
      * steps left (kept per job execution) and this step's DDs, then the step's return code is MAXCC. A DD naming a
      * cluster of the catalog is a VSAM DD; any other DD with a dataset is a sequential file of lines, one record each,
      * padded to the longest line (80 for an empty one). A file of a data set with a stated fixed LRECL
-     * that holds no line ending is records of that length instead (#12139). A sequential dataset the deck changed is written back. A
+     * that holds no line ending is records of that length instead, and one the deck writes that is not there yet or is
+     * empty is written that way too, as a program reads it (#12139). A sequential dataset the deck changed is written back. A
      * command or operand the model does not cover fails the step by name (Idcams.Refused), never a silent success.
      */
     public Tasklet idcams(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
@@ -4208,10 +4222,11 @@ public class JclSteps {
         return out;
     }
 
-    /** #12139: whether the file holds no line ending, so it is not in the line-per-record form. */
+    /** #12139: whether the data set holds no line ending, so it is not in the line-per-record form. One with no file
+     *  yet holds none: what the deck writes to it is the records alone. */
     private static boolean unterminated(Path p) throws IOException {
         if (!Files.isRegularFile(p)) {
-            return false;
+            return Files.notExists(p);
         }
         String all = Files.readString(p, StandardCharsets.ISO_8859_1);
         return all.indexOf('\\n') < 0 && all.indexOf('\\r') < 0;

@@ -24,6 +24,12 @@ from .._tree_and_bytes import ARGS
 # #3303: a parenthesised parameter list, three paren levels deep, with quoted strings stepped over whole
 # so a paren inside a string (`[ValidatePattern("^v(\\d+)$")]`) neither unbalances nor deepens the match.
 # Every alternative starts on a distinct character class, so there is no overlap to backtrack over.
+# #12203: .NET type accelerators beyond the ones the first `explicit_casts` arm lists, and array types.
+_PS_CAST_TYPE = (
+    r"\[(?:u?int(?:16|32|64)|uint|ulong|short|ushort|sbyte|single|bigint|datetime|timespan|guid|version|uri|xml"
+    r"|ipaddress|regex|type|pscustomobject|(?:int|string|char|byte|object)\[\])\]"
+)
+
 _PS_STR = r"""(?:"(?:[^"`]|`.)*"|'[^']*')"""
 _PS_PAREN1 = r"\((?:[^()\"']|" + _PS_STR + r")*\)"
 _PS_PAREN2 = r"\((?:[^()\"']|" + _PS_STR + r"|" + _PS_PAREN1 + r")*\)"
@@ -828,6 +834,14 @@ DEFINITION: dict[str, Any] = {
         # Forceful type coercion. PHP has a strict, built-in casting syntax which prevents false positives naturally.
         "explicit_casts": re.compile(
             r"\[(?:int|long|string|char|byte|bool|double|float|decimal|array|hashtable)\]\s*[\$\(]"
+            # #12203: the other .NET type accelerators, and array types, cast a value, literal or hashtable the same way.
+            # Before a variable they also declare a parameter, so there an expression or an assignment must surround them.
+            r"|" + _PS_CAST_TYPE + r"[ \t]*(?:[(\"'@]|\$(?=[\w:]{1,80}[ \t]*=(?!=)))"
+            r"|(?:(?<=[=|+])|(?<=[=|+] )|(?<=return ))" + _PS_CAST_TYPE + r"[ \t]*\$(?![\w:]{1,80}[ \t]*=(?!=))"
+            # #12203: the `-as` operator, and the conversion calls: Parse, [Convert], [BitConverter], and no-argument To...().
+            r"|(?<![\w-])-as[ \t]+\[|\]::(?:Try)?Parse(?:Exact)?[ \t]*\("
+            r"|\b(?:Bit)?Convert(?:er)?\]::(?:To\w{1,30}|FromBase64\w{0,20}|ChangeType|GetBytes)[ \t]*\("
+            r"|\.To(?:String|CharArray|Array|List)[ \t]*\([ \t]*\)"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|Encoding\]::\w{1,20}(?:\([^()\n]{0,60}\))?\.Get(?:Bytes|String|Chars)[ \t]*\(|(?:enc|encoding|utf8|utf8NoBom|ascii)\)?\.Get(?:Bytes|String|Chars)[ \t]*\("
             r"|Encoding(?:\([^()\n]{0,40}\))?\)\.Get(?:Bytes|String|Chars)[ \t]*\(|\[byte\[\]\][ \t]*\[char\[\]\]|\[char\[\]\][ \t]*\[byte\[\]\]",
@@ -925,10 +939,19 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"(?i)\b(Invoke-Command|Invoke-RestMethod|Invoke-WebRequest|Start-Process|Start-Job|Enter-PSSession)\b"
         ),
-        # system_config_mutation (#3084): contract-level absence. deferred, see
-        # 3084: Set-ItemProperty HKLM:/New-Service/netsh measured 2/124 crucible
-        # files, one a quoted list element (#2899 FP shape) -- not worth owning
-        # yet.
-        "system_config_mutation": None,
+        # system_config_mutation (#12598): service definitions, registry writes (the cmdlets only when the line names a
+        # registry path), `reg` / `sc.exe` / `netsh` / `setx` writes, firewall rules and machine or user environment
+        # variables. Not counted: a registry path held in a variable or piped in. `sc` alone is Set-Content.
+        "system_config_mutation": re.compile(
+            r"(?i)(?<![\w$.-])(?<!function )(?:(?:New|Set|Remove)-Service"
+            r"|(?:New|Set|Remove|Enable|Disable)-NetFirewallRule"
+            r"|(?:Set|New|Remove|Clear|Rename)-Item(?:Property)?(?=[^\n;|]{0,300}?(?:\bHK(?:LM|CU|CR|U|CC):|\bRegistry::|\bHKEY_))"
+            r"|reg(?:\.exe)?[ \t]+(?:add|delete|import|copy|restore|load|unload)"
+            r"|sc\.exe(?:[ \t]+\\\\[\w.$-]{1,80})?[ \t]+(?:create|config|delete|failure|description|sdset)"
+            r"|netsh(?:\.exe)?(?=[ \t][^\n;|]{0,200}?[ \t](?:set|add|delete|reset)\b)"
+            r"|setx(?:\.exe)?(?=[ \t]))(?![\w-])"
+            r"|\[(?:System\.)?Environment\]::SetEnvironmentVariable\((?=[^\n]{0,200}?(?:\bMachine\b|\bUser\b))"
+            r"|\[(?:Microsoft\.Win32\.)?Registry\]::SetValue\("
+        ),
     },
 }

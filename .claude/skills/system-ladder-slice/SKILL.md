@@ -115,6 +115,11 @@ $PY tests/tools/pr_ship.py N      # push, wait for the runs, mark ready, watch; 
   (`test_forged_spring_nightly_8886.py`, #12602).
 - A change to `tests/tools/equivalence_job.py` makes the `affected` step of `pr_gates --fast` run the job and crucible Java
   proofs (54 minutes on 2026-12-30): start it early with `bg-job.sh` (#12617).
+- `equivalence_job.py` is a library with no CLI (running it exits 0 and does nothing): run a job case with
+  `equivalence.py run <job case>` (#12759).
+- A mid-chain Db2 step in a job case needs an equivalence case whose `job` is that JCL job (#12759).
+- A new job case needs `s2_step_accounts.py --write` (`tests/fixtures/s2_job_steps.json`) as well as
+  `s2_job_proofs.py --case` (#12751).
 
 ## S4: a cycle
 
@@ -126,4 +131,6 @@ A cycle crosses both ways. Only GenApp and Example Health may use `"one_way": tr
 ship no batch job that reads online data. A DSNTIAD step names its tables in `leaves`.
 **S5, the all-Java cycle** (owner ruling 2026-12-24): `"java_chain": true` on the cycle, so each Java step reads what the Java step
 before wrote. The same `--write` run records it. A new cycle sets the key; a step kind it cannot carry is refused by name.
+A step that runs our own variant of the JCL carries `"authored": "<how it differs>"` and a job name the estate does not have
+(`CREASTMT-PADDED`): nothing at or after it is credited (`carddemo-job-s4-business-day`).
 Nothing in CI runs a cycle: when a step case's inputs change, re-run the cycles that use it (#11884 left one stale).

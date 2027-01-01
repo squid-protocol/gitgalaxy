@@ -59,6 +59,51 @@ def test_a_kept_base_generation_is_reused_and_an_incomplete_one_is_not(tmp_path)
     assert matrix._cached(cache, "base_scan") is None
 
 
+def _fake_generations(monkeypatch, fail=None):
+    """Replace the generation subprocess: each call writes one project; returns the sides run."""
+    ran = []
+
+    def run(cmd, **kwargs):
+        out = Path(cmd[cmd.index("--work") + 1])
+        ran.append(out.name)
+        _tree(out, {"java_default/pom.xml": "<project/>"})
+        return matrix.subprocess.CompletedProcess(cmd, int(out.name == fail), "", "boom")
+
+    monkeypatch.setattr(matrix.subprocess, "run", run)
+    return ran
+
+
+def test_a_checkout_that_is_its_own_base_generates_each_path_once(tmp_path, monkeypatch, capsys):
+    """#12728: main's seeding run passes its own checkout as the base and generated everything twice."""
+    ran = _fake_generations(monkeypatch)
+    cache = tmp_path / "cache"
+    identical, why = matrix.same_as(tmp_path / "corpus", matrix.REPO_ROOT, None, tmp_path / "work", cache)
+    assert identical, why
+    assert sorted(ran) == ["base", "base_scan"]
+    for side in ran:
+        assert (matrix._cached(cache, side) / "java_default/pom.xml").is_file()
+    printed = capsys.readouterr().out
+    assert "generated base in " in printed and "generated base_scan in " in printed
+
+
+def test_another_base_checkout_generates_both_sides_until_the_base_is_cached(tmp_path, monkeypatch):
+    ran = _fake_generations(monkeypatch)
+    cache = tmp_path / "cache"
+    for work, sides in (("first", ["base", "base_scan", "head", "head_scan"]), ("second", ["head", "head_scan"])):
+        ran.clear()
+        identical, why = matrix.same_as(tmp_path / "corpus", tmp_path / "base", None, tmp_path / work, cache)
+        assert identical, why
+        assert sorted(ran) == sides
+
+
+def test_a_checkout_that_is_its_own_base_still_reports_a_failed_generation(tmp_path, monkeypatch):
+    _fake_generations(monkeypatch, fail="base_scan")
+    identical, why = matrix.same_as(tmp_path / "corpus", matrix.REPO_ROOT, None, tmp_path / "work", tmp_path / "cache")
+    assert not identical
+    assert why == "base failed to generate (scan path): boom"
+    assert matrix._cached(tmp_path / "cache", "base_scan") is None
+
+
 def test_build_errors_name_a_gradle_failure_and_never_come_back_empty():
     gradle = (
         "\nFAILURE: Build failed with an exception.\n\n* What went wrong:\n"

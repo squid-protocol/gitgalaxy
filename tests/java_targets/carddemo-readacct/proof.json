@@ -1,8 +1,8 @@
 {
   "cases": {
     "carddemo-readacct": {
-      "case": "a0ec8326c555687c",
-      "java": "d343a23bcbb808b1",
+      "case": "a276427cc266b2af",
+      "java": "95dfebc363fbd885",
       "shared": [
         "carddemo-batch"
       ],

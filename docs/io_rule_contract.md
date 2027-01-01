@@ -127,6 +127,26 @@ SPEC's three io constructs like every other language.
   `DOCUMENT` and `TRANSFORM`; JCL `IDCAMS DEFINE` / `PRINT` / `LISTCAT` and the
   DFSMSdss / IEBCOPY control statements.
 
+## Mainframe forms (#12184, HLASM, REXX, CLIST, Db2 SQL, Easytrieve)
+
+- HLASM: QSAM / BPAM / BDAM macros, with the PDS directory and member services
+  `BLDL`, `FIND`, `STOW` and `PUTX`.
+- REXX and CLIST: ISPF library and table services that move data (the `LM`
+  family, `DSINFO`, `TBOPEN`, `TBSAVE`) and the TSO commands that move or
+  query datasets (`LISTCAT`, `LISTDS`, `PRINTDS`, `OPUT`, `OGET`, `OCOPY`,
+  `TRANSMIT`, `RECEIVE`, `REPRO`, `EXPORT`, `IMPORT`); REXX also `CALL`ed
+  stream functions (`call lineout`).
+- Db2 SQL: `LOAD DATA` / `UNLOAD` / `INGEST` / `BACKUP` / `RESTORE`, external
+  tables, `UTL_FILE` (not `FCLOSE` / `FREMOVE`), `UTL_MAIL`, `UTL_SMTP` and
+  `QSYS2.HTTP_*`. Ordinary DML stays inside the engine (C3).
+- Easytrieve: file statements, `JOB INPUT <file>` (not `NULL` or `SQL`),
+  `SORT … TO`, `POINT`, `DLI`; a word inside a quoted literal is none.
+- **Not counted here:** removing a dataset, member or file (`DELETE`,
+  `LMERASE`, `LMMDEL`) is `cleanup`'s (C2); ISPF `TBGET` and other in-storage
+  table rows are not I/O.
+- **Open, not counted:** REXX `LINES` / `CHARS` stream queries, `LISTALC`,
+  ISPF `EDIT` / `VIEW` / `BROWSE`, IDMS statements in Easytrieve.
+
 ## Translated programs: the det port's runtime
 
 A COBOL program translated by the deterministic porter (`gitgalaxy/tools/cobol_to_java/det/`) names no

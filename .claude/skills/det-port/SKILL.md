@@ -335,6 +335,8 @@ A translator fix is never a hand edit of a port.
   estate needs `utility_jobs`, or it fails with `KeyError: ('base_pkg', 'batch')` (#10820).
 - A new forge TODO text needs a category in `cobol_to_java_worklist.py`. A new ASSUMED register entry needs a z/OS probe
   or a reason in `NOT_PROBED_IDS` (`tests/tools/test_zos_probes.py`; `pr_gates --fast` may not select it) (#10514, #10775).
+- `cobc -x` refuses `PROCEDURE DIVISION USING` on a main program, so a z/OS probe of that shape records
+  `oracle_expected ["rc=1"]` (#12751).
 - To compile-check generated batch jobs run `gitgalaxy cobol refractor` with `--scan` or `--galaxy-db`; without one no JobConfig
   class is emitted and `mvn compile` still passes (#10528).
 

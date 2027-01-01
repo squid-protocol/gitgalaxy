@@ -15,6 +15,10 @@ Also compared: the return code, and that the job leaves the input unchanged and 
 The input is not made up: it is what the COBOL program that writes the data set (the `input` case) writes under GnuCOBOL.
 Its record length is read by the forge itself, from the DD of `written_by`, the job that writes the data set.
 
+In an operating cycle (`"cycle": true`) it is one step of the chain: it names its JCL `job` and is fed the statement an earlier
+step wrote, `"txt2pdf": {"jcl", "written_by", "reclen"}` with `"feeds": {<the JCL's input DD>: {"step", "dd"}}`. The page is still
+worked out from the COBOL side's records. With `java_chain` the generated job prints the records Java's earlier step left.
+
 ASSUMED (register X88): the exec's own bytes, its messages and its return code are not known here, so the step reports
 `assumed` and the job is never `proven`.
 """
@@ -52,6 +56,14 @@ _DSN = re.compile(r"\bDSN(?:AME)?=([A-Z0-9$@#.]{1,44})(?:,|\Z)")
 def check(job: dict[str, Any], step: dict[str, Any]) -> None:
     """The case's shape; the JCL itself is read, and refused, when the case runs."""
     name, spec = step["case"], step["txt2pdf"]
+    if job.get("cycle") is True:
+        if set(step) != {"case", "job", "txt2pdf", "feeds"} or len(step["feeds"]) != 1 or not job.get("corpus"):
+            raise Unsupported(f"step {name}: in a cycle a txt2pdf step names its job and is fed its one input")
+        if not isinstance(spec, dict) or set(spec) != {"jcl", "written_by", "reclen"}:
+            raise Unsupported(f"step {name}: in a cycle txt2pdf needs exactly jcl, written_by and reclen")
+        if not all(str(spec[k]).startswith(harness.CORPUS_PREFIX) for k in ("jcl", "written_by")):
+            raise Unsupported(f"step {name}: txt2pdf jcl and written_by must be @corpus/<jcl>")
+        return
     if len(job.get("steps", [])) != 1 or set(step) != {"case", "txt2pdf"}:
         raise Unsupported(f"step {name}: a txt2pdf step is its job case's only step, with nothing wired to it")
     if not job.get("job") or not job.get("corpus"):
@@ -89,6 +101,30 @@ def call(jcl: str, job: str) -> tuple[str, str]:
     return dsn[1], m[2]
 
 
+def input_dd(jcl: str) -> str:
+    """The DD the job's command reads."""
+    m = _COMMAND.search(jcl.replace("\r\n", "\n"))
+    if m is None:
+        raise Unsupported("SYSTSIN is not one %TXT2PDF BROWSE Y IN DD:name OUT 'dsn'")
+    return m[1]
+
+
+def _fed(
+    api: Any, step: dict[str, Any], jcl: str, outputs: dict[str, dict[str, bytes]], chain: Any
+) -> tuple[str, bytes, bytes]:
+    """(the writing step, its records as the COBOL side left them, as the Java side of this step reads them)."""
+    ((dd, feed),) = step["feeds"].items()
+    if dd != input_dd(jcl):
+        raise Unsupported(f"the exec reads DD {input_dd(jcl)}, the case feeds {dd}")
+    cobol = outputs[feed["step"]][feed["dd"]]
+    java = cobol
+    if chain:
+        java = chain.fed(step, {dd: step["txt2pdf"]["reclen"]}, outputs, chain.catalog,
+                         lambda held, f: held.get(f["step"], {}).get(f["dd"]))[dd]  # fmt: skip
+    enc = api.data_encoding(api.load_case(feed["step"]))
+    return feed["step"], cobol.decode(enc).encode(CHARSET), java.decode(enc).encode(CHARSET)
+
+
 def compare(records: list[bytes], pdf: bytes, work: Path) -> tuple[bool, dict[str, Any]]:
     """The generated job's PDF against the page its records should give, by every reader this machine has."""
     want = reader.expected(CHARSET, records)
@@ -122,38 +158,49 @@ def run(
     corpus: Path,
     work: Path,
     cobol_only: bool,
+    outputs: dict[str, dict[str, bytes]] | None = None,
+    chain: Any = None,
 ) -> bool:
     """Run the job case's one TXT2PDF job. False when it differs or is refused."""
     name, spec = step["case"], step["txt2pdf"]
     entry: dict[str, Any] = {"case": name, "program": "TXT2PDF", "ok": False}
     report["steps"].append(entry)
-    work = (work / f"step1-{name}").resolve()
+    work = (work / f"step{len(report['steps'])}-{name}").resolve()
     work.mkdir(parents=True, exist_ok=True)
-    jcl, written_by = (corpus / p[len(harness.CORPUS_PREFIX) :] for p in (spec["jcl"], spec["input"]["written_by"]))
+    in_cycle = "feeds" in step
+    wrote = spec["written_by"] if in_cycle else spec["input"]["written_by"]
+    jcl, written_by = (corpus / p[len(harness.CORPUS_PREFIX) :] for p in (spec["jcl"], wrote))
+    jcl_job = str(step.get("job", job["job"]))
     try:
-        source, target = call(read_source(jcl).text, job["job"])
-        writer = api.load_case(spec["input"]["case"])
-        lrecl = writer["datasets"][spec["input"]["dd"]]["reclen"]
-        text = api.run_cobol(writer, corpus, work / "input")[spec["input"]["dd"]].decode(api.data_encoding(writer))
-        held = text.encode(CHARSET)  # a report, all text: the data set is EBCDIC on z/OS, one byte per character
+        source, target = call(read_source(jcl).text, jcl_job)
+        if in_cycle:
+            lrecl = spec["reclen"]
+            wrote_it, held, given = _fed(api, step, read_source(jcl).text, outputs or {}, chain)
+        else:
+            writer = api.load_case(spec["input"]["case"])
+            wrote_it, lrecl = writer["name"], writer["datasets"][spec["input"]["dd"]]["reclen"]
+            text = api.run_cobol(writer, corpus, work / "input")[spec["input"]["dd"]].decode(api.data_encoding(writer))
+            held = given = text.encode(CHARSET)  # a report, all text: EBCDIC on z/OS, one byte per character
         if not held or len(held) % lrecl:
             raise Unsupported(f"{source}: the writing case left no whole records of {lrecl} bytes")
         records = [held[i : i + lrecl] for i in range(0, len(held), lrecl)]
-        entry.update(input={"case": writer["name"], "records": len(records)}, assumed=[ASSUMED])
+        entry.update(input={"case": wrote_it, "records": len(records)}, assumed=[ASSUMED])
         if cobol_only or not generated.can_run_java(db2_jar=False):
             entry.update(ok=True, **({"cobol_only": True} if cobol_only else {"model_only": True}))
             return True
-        got = generated.run_generated(work / "java", None, jcl, job["job"], {source: (lrecl, held)},
+        got = generated.run_generated(work / "java", None, jcl, jcl_job, {source: (lrecl, given)},
                                       ("-Dgitgalaxy.data.charset=IBM037",), written_by)  # fmt: skip
         entry["generated_job"] = got["generated_job"]
         (job_dir,) = (work / "java" / "datasets" / "strict").iterdir()
         left = generated._left(job_dir)
         entry["return_code"] = {"assumed": 0, "java": got["exit"]}
-        if set(left) != {source, target} or left[source] != held:
+        if set(left) != {source, target} or left[source] != given:
             entry["datasets"] = sorted(left)
             return False
         ok, compared = compare(records, left[target], work)
         entry.update(ok=ok and got["exit"] == "RC=0", **compared)
+        if chain:
+            chain.left(step, {target: left[target]})
         return bool(entry["ok"])
     except (Refused, Unsupported) as refusal:
         entry["stopped"] = str(refusal)

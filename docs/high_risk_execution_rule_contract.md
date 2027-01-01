@@ -255,6 +255,20 @@ family, anchored on the statement form per C2 (the `DYNAMICRULES(BIND)`/
 `VALIDATE(BIND)` bind-time options and CICS `WSBIND=` operands never count) and
 span-bounded by the #2674 scope-filter mechanism (`jcl_instream_payload`).
 
+## Authority inventory: CICS-estate program and command hand-off (#12189)
+
+A partial inventory for five languages. It is not a V2 attestation (keyword depth, #12170): it names each
+authority but was not checked against its text, and it does not cover the whole family. It covers the forms of an abend, a command or program
+handed to a TSO, REXX, UNIX or Db2 service, and a whole-store wipe. "Open" means the rule does not count the form.
+
+| language | authority | counted | open |
+|---|---|---|---|
+| cobol | Enterprise COBOL, CICS API, LE vendor services, TSO/E and z/OS UNIX callable services, Db2 supplied procedures | `STOP RUN`, `ALTER`, `CANCEL`, `EXEC CICS ABEND`; static `CALL` of `CEE3ABD`, `IKJEFTSR`, `IRXJCL`, `IRXEXEC`, `BPX1SPN`/`BPX4SPN`, `BPX1EXC`/`BPX4EXC`; `EXEC SQL CALL SYSPROC.` `ADMIN_CMD`, `DSNUTILS`/`U`/`V`, `ADMIN_TASK_ADD`, `ADMIN_JOB_SUBMIT`, `ADMIN_COMMAND_UNIX`/`DB2`/`DSN`/`MVS` | `CALL data-name`, `CALL 'ISPLINK'` SELECT (service name is in data), `BPX1EXM`, other `BPX` process services, `EXEC CICS LINK`/`XCTL`/`START` (ipc_rpc_bridges owns the tokens; no ruling) |
+| pli | Enterprise PL/I, CICS API, LE vendor services, TSO/E services, ISPF services, Db2 supplied procedures | `EXEC CICS ABEND`; `CALL` of `CEE3ABD`, `CEE3AB2`, `IKJEFTSR`, `IRXJCL`, `IRXEXEC`, `ISPLINK('SELECT ', ...)`; the same `SYSPROC` procedures as cobol | `ISPEXEC`/`ISPLINK` with the service in a variable, `FETCH`/`RELEASE` of a load module, `EXEC CICS LINK`/`XCTL`/`START` |
+| jcl | z/OS JCL, DFSMSdfp utilities, ICKDSF, Db2 SQL in SYSIN | the step and utility forms above; `INIT` (ICKDSF), `SCRATCH VTOC` (IEHPROGM), `DROP DATABASE` | `RESTORE FULL` (DFSMSdss), `DROP TABLESPACE`/`STOGROUP` (#3002 leaves DSN's `DROP` of a tablespace out), `DELETE ... MASK PURGE`, `DELETE ... FORCE`, in-stream TSO commands and zap statements |
+| rexx | TSO/E REXX Reference (host command environments, external functions), z/OS UNIX REXX | `ADDRESS` `SH`, `BASH`, `SYSTEM`, `CMD`, `CONSOLE`, `LINKMVS`, `LINKPGM`, `ATTCHMVS`, `ATTCHPGM`; `BPXWUNIX` as function or `CALL`; `ADDRESS SYSCALL` `spawn`/`exec`/`execmf` | a command built in a variable, `CALL` to a handler that runs a command, `OUTTRAP`-wrapped bare host commands |
+| clist | TSO/E CLISTs (command procedure statements) | `CALL`, `EXEC`, `EX`, `TSOEXEC` at a statement start | `CANCEL ... PURGE`, a command held in a variable |
+
 ## Known limits
 
 - The stream contract: a string literal carrying the form counts in a language outside the
@@ -275,7 +289,7 @@ The one-owner call on `eval` in matlab/ruby/shell/tcl (safety_bypasses' contract
 the same unmeasured one-owner question for haskell `unsafePerformIO` and ruby
 `instance_eval`/`class_eval` — the non-root `rm -rf` and single-resource deletions now
 counted by nobody (#2843), and the family's forms no rule carries yet (cobol
-`CALL 'SYSTEM'`/`EXEC CICS ABEND`, ada `abort`/`GNAT.OS_Lib.Spawn`, swift `Process()`,
+`CALL 'SYSTEM'`, ada `abort`/`GNAT.OS_Lib.Spawn`, swift `Process()`,
 java `ScriptEngine.eval`, powershell `Remove-Item -Recurse` on a drive root, and sqlite
 `DELETE FROM` without `WHERE` — unreadable by regex, so it stays cleanup's with the rest).
 

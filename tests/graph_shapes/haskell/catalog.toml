@@ -1004,10 +1004,8 @@ id = "CALL-HS-016"
 kind = "call"
 title = "a reverse application"
 shape = "call:operator-arg"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["App.hs:run -> Helper.hs:go"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -1037,10 +1035,8 @@ id = "CALL-HS-017"
 kind = "call"
 title = "a backtick call"
 shape = "call:infix"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["App.hs:run -> Helper.hs:go"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -1069,10 +1065,8 @@ id = "CALL-HS-018"
 kind = "call"
 title = "a backtick section"
 shape = "call:infix"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["App.hs:run -> Helper.hs:go"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -1101,10 +1095,8 @@ id = "CALL-HS-019"
 kind = "call"
 title = "a bare action in do"
 shape = "call:do-action+in-do"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["App.hs:run -> Helper.hs:act"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -1135,10 +1127,8 @@ id = "CALL-HS-020"
 kind = "call"
 title = "a bound action in do"
 shape = "call:do-action+in-do"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["App.hs:run -> Helper.hs:act"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -1438,4 +1428,78 @@ module Other where
 
 idle :: Int
 idle = 0
+'''
+
+[[case]]
+id = "CALL-HS-029"
+kind = "call"
+title = "a backtick call on a guard line"
+shape = "call:infix+in-guard"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n
+  | n `go` 2 = 1
+  | otherwise = 0
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int -> Bool
+go a b = True
+'''
+
+[[case]]
+id = "CALL-HS-030"
+kind = "call"
+title = "two reverse applications in a chain"
+shape = "call:operator-arg"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go", "App.hs:run -> Helper.hs:other"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = n & go & other
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+'''
+
+[[case]]
+id = "CALL-HS-031"
+kind = "call"
+title = "a bare action under a case arm"
+shape = "call:do-action+in-do"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> IO ()
+run n = case n of
+  1 -> do
+    go
+  _ -> pure ()
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: IO ()
+go = pure ()
 '''

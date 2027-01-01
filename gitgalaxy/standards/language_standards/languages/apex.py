@@ -246,6 +246,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bCache\.(?:Org|Session)\.(?:get|put|remove|contains)\s*\(",
             re.I,
         ),
+        # ipc_rpc_bridges (#12597): the SOAP call a generated stub makes. An HTTP `send` is io's.
+        "ipc_rpc_bridges": re.compile(r"\bWebServiceCallout\s*\.\s*(?:invoke|beginInvoke)\s*\(", re.I),
         # 10. api (Public / Exported Surface). Exposed global interfaces, REST resources, and UI hooks.
         "api": re.compile(
             r"\b(global|webservice)\b|@(?:RestResource|HttpGet|HttpPost|HttpPut|HttpDelete|HttpPatch|AuraEnabled|InvocableMethod|RemoteAction)\b",
@@ -435,6 +437,14 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(r"\bnew\s+[a-z_][\w.]{0,100}(?:<[^<>\n]{1,100}>)?\s*\[\s*[\w.]", re.I),
         # 37. inline_asm: Bare Metal.
         "inline_asm": None,
+        # serialization_parsing (#12594): System.JSON's encode / decode / parser / generator calls, the DOM and XML stream
+        # writers' output calls and HttpResponse's XML parse.
+        "serialization_parsing": re.compile(
+            r"(?<![\w.])(?:System\.)?JSON\.(?:serialize|serializePretty|deserialize|deserializeStrict|deserializeUntyped"
+            r"|createParser|createGenerator)\s*\("
+            r"|\.\s*(?:toXmlString|getXmlString|getBodyDocument)\s*\(",
+            re.I,
+        ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics (Structured logs).
         "telemetry": re.compile(
@@ -450,7 +460,13 @@ DEFINITION: dict[str, Any] = {
             # #12170: a cast to a generic, array or qualified type (java's #9780), and the conversion calls (ruling 2026-12-28)
             r"|\((?:[A-Z]\w*\.)*[A-Z]\w*(?:<(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>|\[\])\)\s*(?=[a-zA-Z_$(])"
             r"|\((?:[A-Z]\w*\.){1,4}[A-Z]\w*\)\s*(?=[a-zA-Z_$(])"
-            r"|\b(?:String|Integer|Long|Double|Decimal|Boolean|Date|Datetime|Id|Blob)\.valueOf(?:Gmt)?\s*\("
+            r"|\b(?i:String|Integer|Long|Double|Decimal|Boolean|Date|Datetime|Id|Blob)\.(?i:valueOf(?:Gmt)?)\s*\("
+            # #12203: the value methods, a collection built from another (an empty `new List<T>()` builds), text and characters,
+            # and the encodings. `JSON.serialize` / `deserialize` is serialization. Apex names are case-insensitive
+            r"|\.(?i:toString|intValue|longValue|doubleValue)[ \t]*\([ \t]*\)"
+            r"|\b(?i:new)[ \t]+(?i:List|Set|Map)[ \t]*<(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>[ \t]*\((?![ \t]*\))"
+            r"|\b(?i:String\.fromCharArray)[ \t]*\(|\.(?i:getChars|codePointAt)[ \t]*\("
+            r"|\b(?i:EncodingUtil\.(?:base64Encode|base64Decode|convertToHex|convertFromHex))[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution or rollback.
         "panics_and_aborts": re.compile(

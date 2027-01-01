@@ -450,7 +450,7 @@ Main run 38835555699: part 1 took 11.9 min, part 2 4.8, part 3 3.5. Cause: pytes
 
 It replaced the `suite-time` job, whose nightly verdict was read through `| tee` and so always passed: runner time per merged pull request went from 202 to 445 minutes between mid-November and late December 2026 while that job reported success at +609%. Backtested on 40 nightlies, the watch would have fired on 2026-12-05, two nights into the rise.
 
-- **Measured on** the last three nightlies where a workflow has them (the same full work each night), otherwise on its latest pull-request runs in which the job did real work.
+- **Measured on** the fastest of the last three nightlies where a workflow has them (the same full work each night, so what differs is the hosted runner: `graph-accuracy-audit` takes 15-17 min on a fast one and 23-24 on a slow one, #12728), otherwise on the median of its latest pull-request runs in which the job did real work. A nightly regression is reported once all three nights show it.
 - **The baseline is fixed**, so a slow creep is found as well as a jump. `update` lowers entries and adds unseen ones below the "new" limits. Raising one takes `update --accept KEY --reason TEXT`, and the reason stays in the file.
 - **After a fix**, the first good nightly clears the finding. An entry left far above the measured time is itself reported, because it would hide the next rise.
 
@@ -550,8 +550,8 @@ against 0.7 hours for the rest.
 | Bless | the same run | Both crucible legs and the DOOM shards run side by side, with no secrets |
 | Merge | the group's PR | Every normal check runs on it, the golden ones included, then it merges and its members are closed |
 
-A group whose PR comes to conflict with main is closed, and its members are blessed again on the new main. A member that
-clashes with another waits for the next group.
+A group whose PR comes to conflict with main is closed, with `golden:needs-fix` on it or not, and its members are blessed
+again on the new main. A member that clashes with another waits for the next group.
 
 Two labels are the bot's exits. A member whose change does not apply, or whose bless failed twice, gets `golden:needs-fix` and
 a comment, and the others go on. If the bless moved something no member showed, the group's PR opens as a draft with

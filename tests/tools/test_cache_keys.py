@@ -137,7 +137,7 @@ def _hashed_inputs(key):
 def test_same_base_cache_is_restored_by_java_compile_and_seeded_by_its_own_workflow():
     """A PR's cache scope is its own ref, so java-compile only restores. #5142: the save lives in
     java-base-generation.yml, because java-compile's push run is cancelled (#4825) or tested-tree-skipped before it saves."""
-    steps = [(wf, k, s) for wf, k, s in _cache_steps() if "java-same-base-" in _key(s)]
+    steps = [(wf, k, s) for wf, k, s in _cache_steps() if "java-same-base-" in _key(s) or "java_base_cache" in s]
     assert sorted((wf, k) for wf, k, _ in steps) == [
         ("java-base-generation.yml", "restore"),
         ("java-base-generation.yml", "save"),
@@ -148,14 +148,41 @@ def test_same_base_cache_is_restored_by_java_compile_and_seeded_by_its_own_workf
     save = next(s for wf, k, s in steps if wf == "java-base-generation.yml" and k == "save")
     # content-keyed (the generation inputs of the PR's base checkout / main's own), not the base commit's sha
     assert "base/gitgalaxy/" in _key(restore) and "gitgalaxy/gitgalaxy/" in _key(restore)
-    assert "gitgalaxy/gitgalaxy/" in _key(save) and "base/" not in _key(save), "the save key hashes main's own checkout"
-    assert _hashed_inputs(_key(save)) == _hashed_inputs(_key(lookup))
+    _assert_saves_the_looked_up_key(lookup, save)
+    assert "gitgalaxy/gitgalaxy/" in _key(lookup) and "base/" not in _key(lookup), (
+        "the seeded key hashes main's own checkout"
+    )
     # on a push the restore hashes main's own checkout: the same inputs the seeding workflow hashes
     on_push = _key(restore).split("||")[-1]
-    assert _hashed_inputs(on_push) == _hashed_inputs(_key(save)), "restore and seeding key hash different inputs"
+    assert _hashed_inputs(on_push) == _hashed_inputs(_key(lookup)), "restore and seeding key hash different inputs"
     pr_side = _key(restore).split("||")[0]
-    assert _hashed_inputs(pr_side) == _hashed_inputs(_key(save)), "a PR would look up a key nothing writes"
+    assert _hashed_inputs(pr_side) == _hashed_inputs(_key(lookup)), "a PR would look up a key nothing writes"
     assert "lookup-only: true" in lookup, "a push whose content key exists must not regenerate"
+
+
+def _assert_saves_the_looked_up_key(lookup, save):
+    """#12728: the save takes the lookup's key. A second hashFiles runs after Python wrote __pycache__ under the hashed
+    tree, so the entry got a key no lookup computes."""
+    step = re.search(r"\bid:\s*([\w-]+)", lookup)[1]
+    assert _key(save).strip() == "${{ steps.%s.outputs.cache-primary-key }}" % step, _key(save)
+
+
+def test_no_cache_save_hashes_a_glob_again():
+    """#12728, for every workflow: a `*` pattern at save time also reads what the job wrote since the lookup."""
+    bad = [
+        (wf, _key(s).strip())
+        for wf, k, s in _cache_steps()
+        if k == "save"
+        and any("*" in a for args in re.findall(r"hashFiles\(([^)]*)\)", _key(s)) for a in _scan_inputs(args))
+    ]
+    assert not bad, f"save under steps.<lookup>.outputs.cache-primary-key instead: {bad}"
+
+
+def test_java_compile_writes_no_bytecode_before_it_hashes_the_engine():
+    """#12728: the one Python step ahead of java-compile's key hashes of gitgalaxy/** must leave no __pycache__ there."""
+    text = (WORKFLOWS / "java-compile.yml").read_text(encoding="utf-8")
+    step = next(s for s in re.split(r"\n\s+- (?=name:|uses:)", text) if s.startswith("name: Fetch the pinned corpora"))
+    assert re.search(r'PYTHONDONTWRITEBYTECODE:\s*"1"', step)
 
 
 def _scan_inputs(expr):
@@ -176,8 +203,9 @@ def test_engine_scan_cache_is_restored_by_java_compile_and_seeded_by_its_own_wor
     ], steps
     lookup = next(s for wf, k, s in steps if wf == "java-base-generation.yml" and k == "restore")
     save = next(s for wf, k, s in steps if wf == "java-base-generation.yml" and k == "save")
-    assert "lookup-only: true" in lookup and _key(lookup) == _key(save)
-    seeded = _scan_inputs(_key(save))
+    assert "lookup-only: true" in lookup
+    _assert_saves_the_looked_up_key(lookup, save)
+    seeded = _scan_inputs(_key(lookup))
     # the compile side computes the same key from the base checkout on a PR and from its own on a push
     (keyed,) = re.findall(r'echo "key=(java-scan-[^"]*)"', compile_text)
     parts = re.findall(r"pull_request' && hashFiles\(([^)]*)\) \|\| hashFiles\(([^)]*)\)", keyed)

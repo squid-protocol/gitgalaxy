@@ -333,6 +333,7 @@ public class CicsTask {
     private final Map<Integer, Object[]> updateTokens = new HashMap<>();  // #5078 (X52): token -> {file, key} (the root's)
     private int nextToken = 1;
     private boolean syncpointed;                                            // a SYNCPOINT committed (the root's)
+    private boolean callerCommarea;                     // #11664: a program run at level 1 as a LINK's target
     private boolean dplServer;                          // #4437: LINKed from outside the region (the root's)
     private Runnable rollbackHook;                                          // how a rollback undoes (the root's)
     private final Map<String, Integer> faultSeen = new HashMap<>();
@@ -420,6 +421,19 @@ public class CicsTask {
     public CicsTask withSnapshot(UnaryOperator<Object> snapshot) {
         this.snapshot = snapshot;
         return this;
+    }
+
+    /** #11664: this program was entered as a LINK's target though it is the task's first one (a test or a harness
+     *  calling a LINKed program directly): its COMMAREA is a caller's storage, so what it wrote stays the caller's
+     *  after an abend ends the task (#4534). */
+    public CicsTask withCallerCommarea() {
+        this.callerCommarea = true;
+        return this;
+    }
+
+    /** #11664: whether a caller shares this program's COMMAREA: any LINKed level, or `withCallerCommarea`. */
+    public boolean callerCommarea() {
+        return level > 1 || callerCommarea;
     }
 
     /** The logical level this program runs at: 1 for the task's first program, +1 per LINK (#4004). */

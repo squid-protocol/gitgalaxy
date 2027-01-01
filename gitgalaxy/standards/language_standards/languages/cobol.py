@@ -575,6 +575,11 @@ DEFINITION: dict[str, Any] = {
             # #12170: PERFORM SHUTDOWN ends the region and SET TASK PURGE ends another task.
             # Owner ruling 2026-12-29, over #2485: an abend ends the task or process, so it is high-risk as well as an abort.
             r"|\bEXEC\s+CICS\s+ABEND\b|\bCALL\s+['\"](?:CEE3ABD|CEE3AB2|ILBOABN0)['\"]"
+            # #12189: the TSO / REXX service interfaces and the UNIX spawn / exec callable services run the command or
+            # program they are handed; a Db2 administrative procedure runs a command, utility or job.
+            r"|\bCALL\s+['\"](?:IKJEFTSR|IRXJCL|IRXEXEC|BPX[14](?:SPN|EXC))['\"]"
+            r"|\bEXEC\s+SQL\s+CALL\s+SYSPROC\s*\.\s*(?:ADMIN_CMD|DSNUTIL[SUV]|ADMIN_TASK_ADD|ADMIN_JOB_SUBMIT"
+            r"|ADMIN_COMMAND_(?:UNIX|DB2|DSN|MVS))\b"
             r"|\bEXEC\s+CICS\s+PERFORM\s+SHUTDOWN\b|\bEXEC\s+CICS\s+SET\s+TASK\s*\([^()\n]{1,40}\)\s*(?:FORCE)?PURGE\b",
             re.I,
         ),
@@ -1098,10 +1103,14 @@ DEFINITION: dict[str, Any] = {
             # #12170: ALLOCATE opens a session to a remote system and CONVERSE CONVID talks over one.
             r"|\bEXEC\s+CICS\s+ALLOCATE\s+(?:SYSID|SESSION|PARTNER)\b|\bEXEC\s+CICS\s+(?:CONVERSE|SEND)\s+(?:CONVID|SESSION)\b|\bEXEC\s+CICS\s+CONNECT\s+PROCESS\b"
         ),
-        # system_config_mutation (#3084): contract-level absence. deferred, see
-        # 3084: EXEC CICS SET mutates running-CICS resource state (same intent
-        # family as DFHCSDUP); adjudication owed before owning it.
-        "system_config_mutation": None,
+        # system_config_mutation (#12598): the CICS system programming commands that change a region's resources --
+        # SET <resource>, CREATE <resource>, DISCARD and the CSD updates. SET TASK is the process-control rules';
+        # INQUIRE and the CSD browse commands only read; DOCUMENT CREATE is not `EXEC CICS CREATE`.
+        "system_config_mutation": re.compile(
+            r"\bEXEC\s+CICS\s+(?:SET\s+(?!TASK\b)\w+|CREATE\s+\w+|DISCARD\s+\w+"
+            r"|CSD\s+(?:ADD|ALTER|APPEND|COPY|DEFINE|DELETE|INSTALL|REMOVE|RENAME|USERDEFINE))\b",
+            re.I,
+        ),
         # 50. calls_out (Information Flow / Call Graph)
         # Replaces the generic `name(` regex which falsely captured intrinsics/subscripts.
         # Captures explicit subroutine execution and cross-module linkages.

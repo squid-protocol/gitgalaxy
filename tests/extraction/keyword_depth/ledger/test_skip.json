@@ -1463,6 +1463,53 @@
      ]
     }
    }
+  },
+  "fortran": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://github.com/Goddard-Fortran-Ecosystem/pFUnit/blob/main/bin/funit/pFUnitParser.py",
+      "https://github.com/fortran-lang/test-drive"
+     ],
+     "forms": {
+      "decorator": [
+       "@disable"
+      ],
+      "call_form": [
+       "call skip_test(error, \"why\")"
+      ],
+      "conditional": [
+       "if (.not. have_it) call skip_test(error, \"why\")"
+      ]
+     }
+    }
+   }
+  },
+  "postgresql": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://pgtap.org/documentation.html"
+     ],
+     "forms": {
+      "call_form": [
+       "SELECT skip('why', 2);",
+       "RETURN NEXT skip('why');"
+      ],
+      "conditional": [
+       "SELECT CASE WHEN pg_version_num() < 160000 THEN skip('needs 16', 2) ELSE pass('ok') END;"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "SQL has no attribute or annotation that marks a test"
+     },
+     "borders": [
+      "todo() tests still run and are expected to fail"
+     ]
+    }
+   }
   }
  }
 }

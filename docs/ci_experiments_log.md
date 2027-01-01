@@ -39,6 +39,23 @@ not an entry. Newest first within each section.
 
 ---
 
+## 2027-01-01 Generated Java seeding runs generated everything twice (#12728)
+
+### A checkout that is its own base generates each path once — `open PR`
+
+- **Hypothesis:** `java-base-generation.yml` runs `java_target_matrix.py --same-as` on its own checkout, so the head
+  and base sides are the same two generations run twice, side by side.
+- **Change:** `same_as` generates only the base side when the base is its own checkout and uses it for both; each
+  generation prints its seconds. No workflow edit.
+- **Measurement (local 12-thread box, shared with other work, 2027-01-01 05:29-05:40 local time, dsf, configs
+  `default plain-records gradle`, empty caches, two alternated pairs):** before 174 s and 152 s, after 123 s and
+  131 s. Load average ran 5-13, so read it as roughly a fifth to a quarter off, not as a precise figure. The runner
+  has 4 cores, so the CI saving is not measured here. The plain path took 2 s and the `--scan` path 122 s and
+  129 s: on dsf the cost is the engine scan.
+- **Follow-up:** the first seeding run on main after the merge should print two generations and a shorter dsf step
+  (286-501 s in four runs after #12742). This does not shorten a pull request's own check. `compile (dsf)` is the
+  median of the latest pull-request runs, and on 2027-01-01 that window was still mostly from before #12742.
+
 ## 2026-12-16 Ports Compile estate builds that take 8.5 min (#11211)
 
 ### Fully qualified classpath goal, per-phase times, cap 40 -> 50 — `open PR`

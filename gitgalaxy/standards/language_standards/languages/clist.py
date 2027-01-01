@@ -139,6 +139,10 @@ DEFINITION: dict[str, Any] = {
             + r"|"
             + _STMT_START
             + r"(?:SUBMIT|SUB|OSHELL|CONSOLE[ \t]+(?:SYSCMD|SSCMD)\()"
+            # #12189: CALL runs a load module, EXEC another CLIST or exec, TSOEXEC an authorized command.
+            + r"|"
+            + _STMT_START
+            + r"(?:CALL|EXEC|EX|TSOEXEC)[ \t]+(?!=)[^ \t\n]"
             + r"|"
             + _ISPF
             + r"SELECT[ \t]+(?:PGM|CMD)\(",
@@ -148,13 +152,14 @@ DEFINITION: dict[str, Any] = {
         # print to the terminal: debug_prints' alone (ruling 2026-12-27). CLOSFILE is cleanup's (ruling 2026-12-11).
         # #12170: the dataset rename, the catalog queries and the ISPF library-member and table-file services.
         "io": re.compile(
-            _STMT_START
-            + r"(?:READDVAL|READ|OPENFILE|GETFILE|PUTFILE|RENAME|LISTDSI)"
+            _STMT_START + r"(?:READDVAL|READ|OPENFILE|GETFILE|PUTFILE|RENAME|LISTDSI"
+            # The TSO commands that move or list data sets (IDCAMS, z/OS UNIX copy and TRANSMIT / RECEIVE).
+            r"|LISTCAT|LISTC|LISTDS|PRINTDS|OPUTX?|OGETX?|OCOPY|TRANSMIT|XMIT|RECEIVE|REPRO|EXPORT|IMPORT)"
             + _R
             + r"|&SYSDSN\("
             + r"|"
             + _ISPF
-            + r"(?:LM(?:OPEN|GET|PUT|COPY|MOVE|MADD|MREP|MREN|MLIST|MFIND)|TBOPEN|TBSAVE)"
+            + r"(?:LM(?:OPEN|GET|PUT|COPY|MOVE|MADD|MREP|MREN|MLIST|MFIND|MDISP|MSTATS|DLIST|DDISP|PRINT|RENAME|COMP)|DSINFO|TBOPEN|TBSAVE)"
             + _R,
             re.I | re.M,
         ),

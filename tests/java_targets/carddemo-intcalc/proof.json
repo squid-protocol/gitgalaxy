@@ -1,8 +1,8 @@
 {
   "cases": {
     "carddemo-intcalc": {
-      "case": "743bb00ff8368438",
-      "java": "0f866c79da936669",
+      "case": "bbdfbf4c20a0f5d0",
+      "java": "7ad6a20283cfdc46",
       "shared": [
         "carddemo-batch"
       ],
@@ -10,8 +10,8 @@
       "proved": "2026-12-31"
     },
     "carddemo-intcalc-generated": {
-      "case": "679e870a1b46d381",
-      "java": "0f866c79da936669",
+      "case": "b77873aa1764bdd3",
+      "java": "7ad6a20283cfdc46",
       "shared": [
         "carddemo-batch"
       ],

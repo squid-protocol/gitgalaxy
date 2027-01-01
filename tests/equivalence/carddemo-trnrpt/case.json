@@ -12,9 +12,9 @@
     "CARDXREF": {"input": "app/data/ASCII/cardxref.txt", "organization": "indexed", "reclen": 50,
                  "keys": [{"offset": 0, "length": 16}], "entity": "CardXrefRecord"},
     "TRANTYPE": {"input": "app/data/ASCII/trantype.txt", "organization": "indexed", "reclen": 60,
-                 "keys": [{"offset": 0, "length": 2}], "entity": "FdTrantypeRec"},
+                 "keys": [{"offset": 0, "length": 2}], "entity": "TranTypeRecord"},
     "TRANCATG": {"input": "app/data/ASCII/trancatg.txt", "organization": "indexed", "reclen": 60,
-                 "keys": [{"offset": 0, "length": 6}], "entity": "FdTranCatRecord"},
+                 "keys": [{"offset": 0, "length": 6}], "entity": "TranCatRecord"},
     "DATEPARM": {"input": "@case/dateparm.txt", "organization": "sequential", "reclen": 80},
     "TRANREPT": {"organization": "sequential", "reclen": 133, "compare": true,
                  "copybook": "app/cbl/CBTRN03C.cbl", "record": "FD-REPTFILE-REC"}

@@ -14,7 +14,8 @@ import golden_group as gg
 import golden_movement
 import rebless_batch as rb
 import shepherd_gh as sg
-from test_shepherd_gh import by_op, kinds, snap
+from test_pr_check import OLD, PHANTOM, suite
+from test_shepherd_gh import Gh, by_op, kinds, snap
 
 GOLDEN = [
     {"check": "crucible-audit (full-precision)", "triage": "real"},
@@ -105,7 +106,8 @@ def _group(labels=(), author="b[bot]"):
         (_group(), "blocked", True),
         (_group(), "unknown", True),
         (_group(), "dirty", False),  # a merge to main made its bless void (#12655)
-        (_group([sg.GROUP_FIX]), "dirty", True),  # a worker has it
+        (_group([sg.GROUP_FIX]), "blocked", True),  # its difference waits for a fix
+        (_group([sg.GROUP_FIX]), "dirty", False),  # its bless is void all the same (#12788)
         (_group(author="someone"), "dirty", True),
     ],
 )
@@ -131,6 +133,59 @@ def test_a_bless_that_keeps_failing_stops_after_its_tries():
     said = [{"user": {"login": "b[bot]"}, "body": f"<!-- golden-group:bless-failed sha={'a' * 40} -->"}]
     assert gg.left_out_heads(said, {"b[bot]"}) == set()
     assert gg.left_out_heads(said * gg.BLESS_TRIES, {"b[bot]"}) == {"a" * 40}
+
+
+def _rest_view(suites):
+    """Every check run as REST lists it: nothing says which run replaced which."""
+    return [
+        {"id": r["databaseId"], "name": r["name"], "status": r["status"].lower(), "app": {"slug": "github-actions"},
+         "conclusion": r["conclusion"].lower() if r["conclusion"] else None, "details_url": "", "html_url": "",
+         "completed_at": "2026-10-10T20:00:00Z"}
+        for s in suites
+        for r in s["checkRuns"]["nodes"]
+    ]  # fmt: skip
+
+
+REQUIRED = [(name, "SUCCESS") for name in sg.REQUIRED_CHECKS]
+
+
+@pytest.mark.parametrize(
+    ("suites", "joins"),
+    [
+        ([OLD, suite(2, "SUCCESS", REQUIRED)], True),  # a matrix job cancelled before it expanded
+        ([suite(1, "CANCELLED", [("old name", "CANCELLED")]), suite(2, "SUCCESS", REQUIRED)], True),
+        ([OLD, suite(2, "SUCCESS", REQUIRED), suite(3, "CANCELLED", [(PHANTOM, "CANCELLED")], workflow=88),
+          suite(4, "SUCCESS", [("x", "SUCCESS")], workflow=88)], True),  # two workflows, each replaced
+        ([OLD, suite(2, "FAILURE", [*REQUIRED, ("x", "FAILURE")])], False),  # the replacement is red itself
+        ([OLD, suite(2, None, REQUIRED, status="IN_PROGRESS")], False),  # nothing has replaced it yet
+        ([OLD, suite(2, "SUCCESS", REQUIRED, workflow=88)], False),  # another workflow replaces nothing
+    ],
+)  # fmt: skip
+def test_the_cancelled_checks_of_a_replaced_run_do_not_keep_an_owed_pr_out(monkeypatch, suites, joins):
+    gh = Gh()
+    gh.pr.update(title="t", body="Fixes #70", labels=[{"name": sg.MERGE}, {"name": sg.OWED}])
+    gh.runs = _rest_view(suites)
+
+    def graphql(query, variables):
+        doc = gh.graphql(query, variables)
+        if query == sg.PR_QUERY:
+            commit = doc["repository"]["pullRequest"]["commits"]["nodes"][0]["commit"]
+            commit["checkSuites"] = {"totalCount": len(suites), "nodes": suites}
+        return doc
+
+    monkeypatch.setattr(gg.pr_check, "gh_graphql", graphql)
+    monkeypatch.setattr(gg, "merged_groups", lambda api, bots: [])
+
+    def digest(n, api, runs, **kw):  # the real one reads logs: keep its verdict (which checks of `runs` failed)
+        bad = sorted(gg.pr_check.failed_names(runs))
+        failed = [{"check": x, "triage": "real", "conclusion": "cancelled", "url": "", "repro": "", "tests": [],
+                   "cases": [], "errors": [], "tail": []} for x in bad]  # fmt: skip
+        return {"number": n, "head_sha": kw["pr"]["head"]["sha"], "failed": failed}
+
+    monkeypatch.setattr(sg.ci_digest, "digest", digest)
+    said = []
+    go = gg.plan(gh.api, 4e9, said.append)  # long after the checks, so one ready PR is a group
+    assert [m["number"] for m in go] == ([7] if joins else []), said
 
 
 # ------------------------------------------------------------------ building, in a real repository
@@ -343,7 +398,9 @@ def test_a_member_whose_group_just_merged_is_not_grouped_again(monkeypatch):
     member = lambda sha: {"number": 7, "labels": [{"name": sg.OWED}], "head": {"ref": "x", "sha": sha}, "title": "t"}  # noqa: E731
     monkeypatch.setattr(gg, "merged_groups", lambda api, bots: [({"number": 50}, [("7", "1" * 40)])])
     monkeypatch.setattr(sg, "trusted_bots", lambda api: set())
-    monkeypatch.setattr(sg, "gather", lambda n, api: pytest.fail("asked again") if landed else {"head_sha": "2" * 40})
+    monkeypatch.setattr(
+        sg, "gather", lambda n, api, **kw: pytest.fail("asked again") if landed else {"head_sha": "2" * 40}
+    )
     monkeypatch.setattr(sg, "group_ready", lambda s: "not yet")
     said = []
     for landed, sha in ((True, "1" * 40), (False, "2" * 40)):

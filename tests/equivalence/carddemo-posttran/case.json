@@ -15,7 +15,7 @@
                  "keys": [{"offset": 0, "length": 11}], "entity": "AccountRecord",
                  "compare": true, "copybook": "app/cpy/CVACT01Y.cpy"},
     "TCATBALF": {"input": "app/data/ASCII/tcatbal.txt", "organization": "indexed", "reclen": 50,
-                 "keys": [{"offset": 0, "length": 17}], "entity": "FdTranCatBalRecord",
+                 "keys": [{"offset": 0, "length": 17}], "entity": "TranCatBalRecord",
                  "compare": true, "copybook": "app/cpy/CVTRA01Y.cpy"},
     "TRANFILE": {"organization": "indexed", "reclen": 350, "keys": [{"offset": 0, "length": 16}],
                  "entity": "TranRecord", "compare": true, "copybook": "app/cpy/CVTRA05Y.cpy"},

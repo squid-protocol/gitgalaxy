@@ -31115,7 +31115,7 @@
         "scan@428": 1,
         "skip@443": 0,
         "usage@89": 0,
-        "xmonad@62": 2
+        "xmonad@62": 3
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
         "adjust@114": 0,
@@ -31154,7 +31154,7 @@
         "mouseDragCursor@792": 2,
         "mouseMoveWindow@813": 6,
         "mouseResizeWindow@829": 7,
-        "nubScreens@351": 0,
+        "nubScreens@351": 1,
         "pointScreen@759": 2,
         "pointWithin@766": 0,
         "readStateFile@669": 4,
@@ -31165,8 +31165,8 @@
         "scale@257": 0,
         "scaleRationalRect@254": 1,
         "screenWorkspace@603": 1,
-        "sendMessage@505": 4,
-        "sendMessageWithNoRefresh@529": 2,
+        "sendMessage@505": 5,
+        "sendMessageWithNoRefresh@529": 3,
         "sendReplace@559": 1,
         "sendRestart@547": 0,
         "setButtonGrab@376": 2,
@@ -31182,7 +31182,7 @@
         "updateLayout@535": 2,
         "windowBracket@238": 4,
         "windowBracket_@250": 1,
-        "windows@158": 10,
+        "windows@158": 12,
         "withFocused@607": 2,
         "withUnfocused@611": 2
       },
@@ -54425,7 +54425,7 @@
         "queue@344": 4,
         "quorum@806": 0,
         "receive@83": 1,
-        "relay@657": 0,
+        "relay@657": 1,
         "state@141": 6,
         "supportsInterface@90": 0,
         "version@104": 0,

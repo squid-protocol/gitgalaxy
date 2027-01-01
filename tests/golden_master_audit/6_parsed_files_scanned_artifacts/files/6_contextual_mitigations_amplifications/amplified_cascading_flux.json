@@ -179,11 +179,11 @@
       "c/doom/p_mobj.c": "167 instances",
       "c/doom/r_bsp.c": "74 instances",
       "c/doom/w_wad.c": "72 instances",
-      "c/doom/z_zone.c": "56 instances"
+      "c/doom/z_zone.c": "55 instances"
     },
     "c/micropython": {
       "c/micropython/compile.c": "241 instances",
-      "c/micropython/emitnative.c": "96 instances",
+      "c/micropython/emitnative.c": "95 instances",
       "c/micropython/gc.c": "123 instances",
       "c/micropython/objtype.c": "89 instances",
       "c/micropython/vfs.c": "43 instances",
@@ -465,7 +465,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/codegen.c": "1455 instances",
-      "cobol/gnucobol_internals/fileio.c": "1528 instances",
+      "cobol/gnucobol_internals/fileio.c": "1527 instances",
       "cobol/gnucobol_internals/numeric.c": "332 instances",
       "cobol/gnucobol_internals/parser.y": "1818 instances",
       "cobol/gnucobol_internals/scanner.l": "352 instances"
@@ -721,7 +721,7 @@
     },
     "go/core": {
       "go/core/main.go": "30 instances",
-      "go/core/mgc.go": "96 instances",
+      "go/core/mgc.go": "94 instances",
       "go/core/proc.go": "498 instances",
       "go/core/server.go": "206 instances",
       "go/core/syscall_linux.go": "107 instances",
@@ -1594,7 +1594,7 @@
       "rust/bevy/bevy_ecs_table.rs": "1 instances",
       "rust/bevy/bevy_ecs_world.rs": "11 instances",
       "rust/bevy/bevy_reflect_path.rs": "1 instances",
-      "rust/bevy/bevy_schedule_graph.rs": "16 instances"
+      "rust/bevy/bevy_schedule_graph.rs": "15 instances"
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/rotation.rs": "3 instances"

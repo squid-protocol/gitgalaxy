@@ -15,10 +15,10 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 
 from .._shared_patterns import (
     BLOCK_SYNTAX_TYPE_NAME,
+    C_FAMILY_FRAGILE_DEBT,
     C_MACRO_FUNC_START_SOURCE,
     CALLS_OUT_C_STYLE,
     COMMENTED_STATEMENT_C_FAMILY,
-    GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     bare_math_call,
     commented_keyword_statement,
@@ -371,7 +371,12 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and jumps. EXCLUDES exit/abort (Error Exits).
-        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?"),
+        # #12183: a `#if` / `#else` directive, a `_Generic` `default:` association (it follows a comma) and a
+        # `for` with no condition are not sites. A `_Generic` `default:` alone on its line still counts.
+        "branch": re.compile(
+            r"(?<!#)(?<!#[ \t])(?<!#[ \t]{2})(?<!#[ \t]{3})(?<!#[ \t]{4})"
+            r"\b(if|else|switch|case|default(?<!,default)(?<!, default)(?<!,\ndefault)|for(?![ \t]*\([^;()\n]{0,80};[ \t]*;)|while|do)\b|\?"
+        ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks. Bounded negation [^)]* to prevent ReDoS on massive param lists.
@@ -762,7 +767,7 @@ DEFINITION: dict[str, Any] = {
         # 26. planned_debt (Annotated Debt / TODOs)
         "planned_debt": GLOBAL_PLANNED_DEBT,
         # 27. fragile_debt (Acknowledged Hacks / FIXMEs)
-        "fragile_debt": GLOBAL_FRAGILE_DEBT,
+        "fragile_debt": C_FAMILY_FRAGILE_DEBT,
         # 29. spec_exposure (Spec / Audit Traceability)
         # BUG FIX (Rule 14): adjacent unbounded quantifiers with
         # overlapping character sets (`\d+` next to `[^\]]*`) -- the

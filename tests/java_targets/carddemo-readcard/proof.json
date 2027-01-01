@@ -1,8 +1,8 @@
 {
   "cases": {
     "carddemo-readcard": {
-      "case": "a1b228fcec0deaf1",
-      "java": "cc5c7caba47024b3",
+      "case": "d0e2462360734b69",
+      "java": "787a028f5fdb3fdc",
       "shared": [
         "carddemo-batch"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-readcard-generated": {
       "case": "a1971b61a2ad94eb",
-      "java": "cc5c7caba47024b3",
+      "java": "787a028f5fdb3fdc",
       "shared": [
         "carddemo-batch"
       ],

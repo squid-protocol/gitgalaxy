@@ -74,6 +74,18 @@
       "why": "mode Q: READQ without RESP: QIDERR default action abends AEYH"
     },
     {
+      "name": "readq-no-resp-trail",
+      "commarea": {
+        "CA-MODE": "Q",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "",
+        "CA-COUNT": 0,
+        "CA-SPARE": ""
+      },
+      "aid": "DFHENTER",
+      "why": "the same AEYH abend with a filled trail: the caller's area keeps the one byte written before it (#4534, #11664)"
+    },
+    {
       "name": "readq-no-resp-exists",
       "commarea": {
         "CA-MODE": "Q",

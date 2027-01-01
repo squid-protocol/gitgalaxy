@@ -10,7 +10,7 @@ not z/OS.
 What `prove` printed for the case:
 
 ```
-carddemo-acctupdate: PROVED (321 scenarios through runTask; 321 through the facade, 321 entered by a facade method)
+carddemo-acctupdate: PROVED (529 scenarios through runTask; 529 through the facade, 529 entered by a facade method)
 ```
 
 ## Layout

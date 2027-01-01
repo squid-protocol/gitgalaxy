@@ -1,0 +1,54 @@
+{
+ "kind": "job",
+ "job": "BDLDRST",
+ "corpus": "estate-crucible",
+ "restart": {
+  "step": "est-bdld-bdlddb2-bdldrst"
+ },
+ "notes": "#12139: BDLDRST as submitted, JOB RESTART=LOAD020: SORT010 (DFSORT SORT FIELDS=(1,10,CH,A), the deck and record of BDLDSET SET010) is not run, its cataloged PROD.BDLD.SORTED is made on the oracle only; LOAD020 (IKJEFT01 running BDLDDB2, Db2 rows and SQL compared) and RPT030 (BDLDRPT, PARM='MONTHLY') run. BDLDRPT moves 8 bytes of the 7-byte PARM: the rest is ASSUMED to be spaces (register X99, owner 2026-12-31), so the job is assumed, never proven. The estate ships no data: the sort input is MADE-UP. The oracle is GnuCOBOL (Db2 for Linux), not z/OS. S3: one launch of the generated job, which starts at LOAD020; PROD.BDLD.SORTED is staged with the reference sort's SORTOUT and the report is read from the spool.",
+ "steps": [
+  {
+   "case": "est-bdld-sort-bdldset",
+   "job": "BDLDRST"
+  },
+  {
+   "case": "est-bdld-bdlddb2-bdldrst",
+   "job": "BDLDRST",
+   "feeds": {
+    "SORTED": {
+     "step": "est-bdld-sort-bdldset",
+     "dd": "SORTOUT"
+    }
+   },
+   "forged_job": {
+    "job": "BDLDRST",
+    "step": "LOAD020",
+    "config": "BdldrstJobConfig",
+    "dds": "DDS_LOAD020",
+    "whole_job": {
+     "starts": {
+      "PROD.BDLD.SORTED": {
+       "step": "est-bdld-sort-bdldset",
+       "dd": "SORTOUT"
+      }
+     },
+     "writes": {
+      "RPT030": {
+       "step": "est-bdld-bdldrpt",
+       "dd": "RPTOUT",
+       "dsn": "*"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "est-bdld-bdldrpt",
+   "job": "BDLDRST",
+   "parm": "MONTHLY",
+   "assume": {
+    "parm_tail_spaces": 8
+   }
+  }
+ ]
+}

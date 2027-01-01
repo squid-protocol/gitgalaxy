@@ -2570,7 +2570,8 @@ class GalaxyIR:
         the repository) and `copybooks` (the ones that did). A REDEFINES item
         overlays storage and is skipped, like 66/88 entries, but an overlay wider
         than its target widens the shared storage (#4280). Fields inside an
-        OCCURS group are listed once; the group's width carries the repetition.
+        OCCURS group are listed once, at the offsets of its first occurrence, with `tables`:
+        the groups that repeat them, outermost first (`name`, `offset`, `stride`, `times`).
         `extension` is (file, item) entries appended to the record's own children
         (a copied record continued in the program -- `_copy_extension`).
 
@@ -2608,7 +2609,7 @@ class GalaxyIR:
             if it is item and extension:
                 kids = kids + list(extension)
             if kids:
-                size = 0
+                size, first = 0, len(out)
                 outer_align, state["align"] = state["align"], 1  # #4266: the largest boundary under `it`
                 # #4280: the storage a REDEFINES group shares -- (start, width) of the item last
                 # redefined. An overlay WIDER than its target extends it: the region is the max of
@@ -2638,6 +2639,9 @@ class GalaxyIR:
                     size += kid_width
                 if it.occurs_max:
                     size += -size % state["align"]  # #4266: slack ends each occurrence of a table group
+                    table = {"name": it.name, "offset": offset, "stride": size, "times": times}
+                    for entry in out[first:]:  # #10900: presence-keyed, a field outside a table keeps the old shape
+                        entry["tables"] = [table, *entry.get("tables", [])]
                 state["align"] = max(outer_align, state["align"])
                 return size * times
             state["align"] = max(state["align"], _sync_boundary(it, usage, pointer_bytes))
@@ -4392,6 +4396,56 @@ class GalaxyIR:
                 )
         return out
 
+    def _record_areas(self, ef: EngineFile, select: str, fd: dict) -> list[dict]:
+        """#10900: the areas of the FD record's length the program READs the file `select` INTO or WRITEs /
+        REWRITEs it FROM: `record`, `file`, `layout` and `area` (`INTO` / `FROM`)."""
+        names = {r.name.upper() for r in ef.records if (r.fd_name or "").upper() == select and r.name}
+        areas: dict[tuple, dict] = {}
+        for m in ef.data_moves:
+            if m.source_refmod or m.target_refmod:
+                continue
+            if m.verb == "READ" and m.source_kind == "file" and (m.source or "").upper() == select:
+                area, how = m.target, "INTO"
+            elif m.verb in ("WRITE", "REWRITE") and m.source_kind == "item" and m.target.upper() in names:
+                area, how = m.source, "FROM"
+            else:
+                continue
+            item, qualifier = _operand_name(area)
+            found = self._find_item(ef, item, qualifier) if item else []
+            if not found:
+                continue
+            owner, it, extension = found[0]
+            layout = self.record_layout(owner, it, extension)
+            if layout.get("bytes") is not None and layout["bytes"] == fd["layout"].get("bytes"):
+                areas.setdefault(
+                    (owner.file_path, it.name),
+                    {"record": it.name, "file": owner.file_path, "layout": layout, "area": how},
+                )
+        return list(areas.values())
+
+    def sequential_files(self) -> list:
+        """#10900: every FILE-CONTROL SELECT of a sequential file with its records, one entry per program and file:
+        `program`, `name` (the SELECT), `assign`, and `records` -- each 01 record of its FD (`record`, `file`,
+        `layout`), then each area of a record's length the program READs it INTO or WRITEs it FROM (`area`)."""
+        out = []
+        for f in sorted(self.files.values(), key=lambda x: x.file_path):
+            for sel in f.file_control:
+                if (sel.organization or "SEQUENTIAL").upper() not in ("SEQUENTIAL", "LINE SEQUENTIAL"):
+                    continue
+                name = sel.select_name.upper()
+                records = [
+                    {"record": r.name, "file": f.file_path, "layout": self.record_layout(f, r)}
+                    for r in f.records
+                    if (r.fd_name or "").upper() == name and r.name
+                ]
+                seen: dict[tuple, dict] = {}
+                for fd in records:
+                    for area in self._record_areas(f, name, fd):
+                        seen.setdefault((area["file"], area["record"]), area)
+                out.append({"program": f.file_path, "name": name, "assign": sel.assign, "line": sel.line,
+                            "records": [*records, *seen.values()]})  # fmt: skip
+        return out
+
     def vsam_stores(self) -> list:
         """Every VSAM data store as one unit, CICS and batch together (#3617).
 
@@ -4411,8 +4465,10 @@ class GalaxyIR:
             `length` in the program's record, None when not a field of it);
           - `batch`: `program`, `name` (the SELECT), `dd`, `access_mode`,
             `modes` (OPEN modes from the JCL lineage), `record_key` with its
-            `key_offset` / `key_length`, `alternate_keys`, and the FD record
-            (`records`, as above).
+            `key_offset` / `key_length`, `alternate_keys`, and `records`: the FD
+            record, then each area of its length the program READs it INTO or
+            WRITEs / REWRITEs it FROM (`area`: `INTO` / `FROM`), often the copybook
+            that names what the FD holds as one FILLER.
         A CICS file with no CSD DSNAME in the repository is its own store,
         `dataset` None and `name` the CICS file.
         An INDEXED SELECT whose DD name no JCL in the repository binds (#11410, P148)
@@ -4599,7 +4655,7 @@ class GalaxyIR:
                 "key_offset": v["key_offset"],
                 "key_length": v["key_length"],
                 "alternate_keys": v["alternate_keys"],
-                "records": [rec] if rec else [],
+                "records": [rec, *self._record_areas(f, v["select"].upper(), rec)] if rec else [],
             }
             for ds in v["datasets"] or []:
                 base, via = base_of(ds)
@@ -5416,13 +5472,22 @@ class GalaxyIR:
         is listed under the job step that calls the procedure, with `proc_step` the procedure step it follows and
         `in_proc` the procedure; a job-level `//PROCSTEP.DD *` override of the same DD replaces it. `symbolic` (only
         when true) marks a procedure deck that holds `&NAME`: IBM substitutes symbols in it, which is not applied here.
-        Nested procedures are not listed (job_dds does not flatten them as one level)."""
+        Nested procedures are not listed (job_dds does not flatten them as one level).
+
+        A call override that is not in-stream and names another source for a procedure's deck: DUMMY is mutually
+        exclusive with `*` / DATA and nullifies it, so the deck is not listed. DSNAME, SYSOUT, PATH, SUBSYS, a
+        temporary or a qualified in-stream override whose body is not kept (`DD_STAR`): the deck is listed with `overridden` (the override's row kind), `not_kept` and no body: the
+        procedure's cards are not what the step is known to read (DSNAME may be coded with `*`). Only the first DD of a
+        concatenation is replaced."""
         out: list[dict] = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             for key, job, rows in self._jobs_of(f):
                 step = None
                 job_start = len(out)
-                applied: dict[int, str | None] = {}  # #10086: {id(row): procedure step} of a PROC call's decks
+                applied: dict[int, str | None] = {}  # #10086: {id(row): procedure step} of a PROC call's DDs
+                replaced: dict[tuple, str] = {}  # #10086: {(ordinal, PROCSTEP, DD): kind} of the call's overrides
+                seen: set[tuple] = set()
+                firsts: set[tuple] = set()  # #10086: (ordinal, PROCSTEP, DD, line) of each procedure DD's first deck
                 for r in rows:
                     if r.in_proc:
                         continue
@@ -5434,14 +5499,19 @@ class GalaxyIR:
                             if pf is None:
                                 continue
                             for old, new in zip(rows, self._unqualified_dds(r, rows, inner), strict=True):
-                                if old.kind == "INSTREAM" and new is not old:  # re-pointed
+                                if new is not old:  # re-pointed
                                     applied[id(old)] = new.step_name
                             for ps in inner:
                                 if ps.proc:
                                     continue
-                                for d in (x for x in (rows if pf is f else pf.job_flow)
-                                          if x.kind == "INSTREAM" and (x.in_proc or "").upper() == (ps.in_proc or "").upper()
-                                          and (x.step_name or "").upper() == (ps.step_name or "").upper()):  # fmt: skip
+                                mine = [x for x in (rows if pf is f else pf.job_flow)
+                                        if x.kind in (*_DD_KINDS, "INSTREAM")
+                                        and (x.in_proc or "").upper() == (ps.in_proc or "").upper()
+                                        and (x.step_name or "").upper() == (ps.step_name or "").upper()]  # fmt: skip
+                                for d in (x for x in mine if x.kind == "INSTREAM"):
+                                    name = (d.dd_name or "").upper()
+                                    if d.line <= min(x.line for x in mine if (x.dd_name or "").upper() == name):
+                                        firsts.add((r.step_ordinal, (ps.step_name or "").upper(), name, d.line))
                                     body = d.instream or ""
                                     out.append({"file": f.file_path, "job": job.name, **key, "step": r.step_name,
                                                 "ordinal": r.step_ordinal, "program": r.program,
@@ -5459,6 +5529,27 @@ class GalaxyIR:
                                     "proc_step": proc_step, "dd": r.dd_name, "line": r.line,
                                     "body": body, "lines": len(body.splitlines()),
                                     **({"not_kept": True} if r.instream is None else {})})  # fmt: skip
+                    elif step is not None and step.proc and r.kind in (*_DD_KINDS, "DD_DISP", "DD_STAR"):
+                        at = applied.get(id(r), r.step_name) or ""
+                        key_ = (step.step_ordinal, at.upper(), (r.dd_name or "").upper())
+                        if key_ in seen or at.upper() == (step.step_name or "").upper():
+                            continue  # a later member of the override's concatenation
+                        seen.add(key_)
+                        # bare `SYSOUT=` nullifies only a SYSOUT; DISP alone and an unnamed mark replace nothing
+                        named = (r.kind == "SYSOUT" and r.name != "NULLSYSOUT") or (r.kind == "UNCARRIED" and r.name)
+                        if r.kind in ("DD", "DUMMY", "TEMP", "DD_STAR") or named:  # UNCARRIED named: PATH=, SUBSYS=
+                            replaced[key_] = r.kind
+                kept = []
+                for d in out[job_start:]:
+                    at_ = (d["ordinal"], (d["proc_step"] or "").upper(), (d["dd"] or "").upper())
+                    kind = replaced.get(at_) if "in_proc" in d and (*at_, d["line"]) in firsts else None
+                    if kind == "DUMMY":
+                        continue
+                    if kind:
+                        d.pop("symbolic", None)
+                        d.update(body="", lines=0, not_kept=True, overridden=kind)
+                    kept.append(d)
+                out[job_start:] = kept
                 over = {(d["ordinal"], (d["proc_step"] or "").upper(), (d["dd"] or "").upper())
                         for d in out[job_start:] if "in_proc" not in d and d["proc_step"]}  # fmt: skip
                 out[job_start:] = [d for d in out[job_start:]

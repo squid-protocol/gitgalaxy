@@ -45,6 +45,14 @@
    "why": "35: OPEN INPUT of a file that does not exist (IBM Enterprise COBOL for z/OS Language Reference, File status key values): 'OPEN FILE NOT OK' is shown, the first READ is planned to the end status so no record is treated and RETURN-CODE stays 0"
   },
   {
+    "name": "open-fails-permanent",
+    "plan": [
+      {"dd": "INPFILE", "op": "OPEN", "nth": 1, "status": "30"},
+      {"dd": "INPFILE", "op": "READ", "nth": 1, "status": "10"}
+    ],
+    "why": "30: permanent I/O error on OPEN (IBM Enterprise COBOL for z/OS Language Reference, File status key values): its second digit is zero, so only a port that reads both status bytes in place shows 'OPEN FILE NOT OK'"
+  },
+  {
    "name": "close-fails",
    "plan": [
     {

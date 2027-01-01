@@ -75,6 +75,22 @@ The same twelve languages and the same author. Hidden set, first look, rules fro
 Lookalikes counted: 9 of 132 before (all `concurrency`), none after. Of the 36 cells, 18 found under half before and none does now.
 Three of the 18 misses are timed waits, which `thread_sleeps` owns.
 
+## `safety` (#12186, 2026-12-29 to 2027-01-01)
+
+Hidden set, first looks, totals only. Old rules are `origin/main` at each freeze; figures are forms found.
+
+| Round | Languages | Old rules | New rules |
+|---|---|---|---|
+| #12484 | COBOL, JCL | not scored | 13/18 (72%) |
+| #12484 | 43 languages, TypeScript among them | 144/343 (42%) | 261/343 (76%) |
+| #12611 | Python, Java, Go, Rust, C# | 30/50 (60%) | 42/50 (84%) |
+| #12640 | C++, C, Ruby, PHP, Kotlin, Swift | 27/57 (47%) | 47/57 (82%) |
+| #12781 | JavaScript | 5/10 (50%) | 6/10 (60%) |
+
+The rounds used different writers and case counts, so compare old with new in a row, not one row with another. The #12640
+figures are the shipped rules' (the frozen rules found 48; one Swift arm came out after the look). The JavaScript misses are
+the `"use strict"` directive, `Promise.allSettled`, `AbortSignal.timeout` and `Object.freeze` (`immutability_locks`').
+
 ## Predicted ratings: which cells to work first
 
 `tests/extraction/keyword_depth/ledger/predictions.json` rates 358 unscored cells by the chance that their rule is bad.

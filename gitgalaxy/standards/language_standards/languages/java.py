@@ -126,7 +126,11 @@ _JVM_SYNC_CALLS = (
 # Shared by java and groovy (kotlin and scala write their own forms of these).
 _JVM_SOCKET_CALLS = (
     r"\bnew[ \t]+(?:java\.net\.)?(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
-    r"|\bnative[ \t]+[\w.<>\[\]]{1,80}[ \t]+\w{1,80}[ \t]*\([^()\n]{0,200}\)[^;{}\n]{0,80};"  # ruling 2026-12-29: a JNI declaration
+    # ruling 2026-12-29: a JNI declaration, read from `native` to `name(` so modifiers, type parameters, generic and array
+    # return types and a parameter list over several lines all count (#11125: reflection no longer counts `native`).
+    r"|\bnative\s{1,40}(?:(?:public|protected|private|static|final|synchronized|strictfp)\s{1,40}){0,5}"
+    r"(?:@[\w.]{1,80}\s{1,40}){0,3}(?:<[^()\n;{}=]{1,120}>[ \t]*)?[\w.]{1,80}(?:<[^()\n;{}=]{1,120}>)?(?:[ \t]?\[\]){0,3}"
+    r"\s{1,40}\w{1,80}[ \t]*\("
     r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
     r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
     r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("
@@ -872,7 +876,8 @@ DEFINITION: dict[str, Any] = {
             # `c.getAnnotation(X.class)`, `ctor.newInstance()`), each call one site; a `Field`'s `f.set(o, v)` is read off a field-named receiver (`f`,
             # `field`, `fooField`). The type name `MethodHandles` (a return type) is not a call. `getMethod(` needs an argument (`request.getMethod()`
             # is HTTP), and a `*Factory.newInstance()` is an XML / service factory, not `Constructor.newInstance`.
-            r"\b(native|Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle|Linker\.nativeLinker)\b"
+            # #11125: `native` and `Linker.nativeLinker` are foreign-function bridges (`ipc_rpc_bridges`, ruling 2026-12-29).
+            r"\b(Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle)\b"
             r"|\bMethodHandles\.[a-z]\w*[ \t]*\(|\bArray\.(?:newInstance|getLength)[ \t]*\("
             r"|\.[ \t]*(?:getDeclared(?:Methods?|Fields?|Constructors?|Annotations?|Classes)|getMethods|getFields?|getConstructors?|getAnnotations"
             r"|isAnnotationPresent|setAccessible|invoke|invokeExact|getClassLoader|loadClass|defineClass"

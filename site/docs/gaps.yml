@@ -101,12 +101,9 @@ ipc_rpc_bridges:
 system_config_mutation:
   missing:
     batch: "reg add, sc config"
-    cobol: "EXEC CICS SET"
     csharp: "Registry.SetValue"
     db2_sql: "ALTER BUFFERPOOL"
-    powershell: "New-Service"
     python: "winreg.SetValueEx"
-    shell: "systemctl enable, sysctl -w"
     tcl: "registry set"
   unchecked:
     abap: "Do profile-parameter changes via function module/class count as standard?"

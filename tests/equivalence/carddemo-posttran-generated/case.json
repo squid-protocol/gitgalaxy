@@ -22,7 +22,7 @@
     },
     "TCATBALF": {
       "input": "@generate", "organization": "indexed", "reclen": 50, "keys": [{"offset": 0, "length": 17}],
-      "entity": "FdTranCatBalRecord", "compare": true, "copybook": "app/cpy/CVTRA01Y.cpy",
+      "entity": "TranCatBalRecord", "compare": true, "copybook": "app/cpy/CVTRA01Y.cpy",
       "generate": {"copybook": "app/cpy/CVTRA01Y.cpy", "record": "TRAN-CAT-BAL-RECORD", "records": 20, "seed": 3804,
                    "fields": {"TRANCAT-ACCT-ID": {"from": "XREFFILE.XREF-ACCT-ID"},
                               "TRANCAT-TYPE-CD": {"values": ["01", "02"]},

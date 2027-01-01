@@ -4127,11 +4127,11 @@
         "Defensive Guards": 6,
         "Encapsulated Accessors": 2,
         "Generic / Templated Code": 34,
-        "Interface Declarations": 5,
+        "Interface Declarations": 4,
         "Many-Argument Workhorses": 22,
         "Parameter Forwarders": 1,
         "State Mutators": 1,
-        "Type Conversions": 5
+        "Type Conversions": 6
       },
       "cpp/mlir/glob_lit_test.bzl": {
         "Compute Cores": 1,
@@ -13530,11 +13530,11 @@
         "Interface Declarations": 1
       },
       "rust/holylang/parser.rs": {
-        "Callbacks & Closures": 2,
-        "Compute Cores": 1,
+        "Callbacks & Closures": 1,
         "Generic / Templated Code": 1,
-        "Many-Argument Workhorses": 9,
-        "State Mutators": 1
+        "Many-Argument Workhorses": 10,
+        "State Mutators": 1,
+        "Type Conversions": 1
       },
       "rust/holylang/semantic.rs": {
         "Callbacks & Closures": 1,
@@ -13546,7 +13546,8 @@
         "Compute Cores": 1,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 1,
-        "State Mutators": 2
+        "State Mutators": 1,
+        "Type Conversions": 1
       }
     },
     "rust/serde": {
@@ -13576,7 +13577,8 @@
         "Generic / Templated Code": 9,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 3,
-        "State Mutators": 7
+        "State Mutators": 6,
+        "Type Conversions": 1
       },
       "rust/serde/serde_internals_ast.rs": {
         "Callbacks & Closures": 3,
@@ -13591,7 +13593,8 @@
         "Generic / Templated Code": 27,
         "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 1,
-        "State Mutators": 35
+        "State Mutators": 34,
+        "Type Conversions": 1
       },
       "rust/serde/test_annotations.rs": {
         "Defensive Guards": 1,
@@ -13686,7 +13689,7 @@
       },
       "rust/tokio/maybe_done.rs": {
         "Generic / Templated Code": 6,
-        "Test Methods": 1
+        "Type Conversions": 1
       },
       "rust/tokio/tests.rs": {
         "Callbacks & Closures": 8,
@@ -13759,10 +13762,11 @@
         "Branch-Dense Kernels": 13,
         "Callbacks & Closures": 12,
         "Compute Cores": 5,
-        "Defensive Guards": 6,
+        "Defensive Guards": 4,
         "Generic / Templated Code": 15,
         "Many-Argument Workhorses": 4,
-        "State Mutators": 3
+        "State Mutators": 3,
+        "Type Conversions": 2
       },
       "rust/wasmtime/wasmtime_pulley_interp.rs": {
         "Annotated / Decorated Methods": 1,

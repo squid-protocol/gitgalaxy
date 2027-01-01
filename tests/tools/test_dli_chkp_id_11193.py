@@ -39,8 +39,17 @@ def _compare(cobol: list, java: list) -> dict:
 )
 def test_a_checkpoint_id_difference_fails_the_run(cobol, java):
     run = _compare(cobol, java)
-    assert run["outputs"]["DLI CHKP"] == {"cobol": " ".join(cobol), "java": " ".join(java)}
-    assert run["summary"].startswith("DLI CHKP IDs") and not run["ok"]
+    out = run["outputs"]["DLI CHKP"]
+    assert out["records"] == max(len(cobol), len(java)) and out["equal"] < out["records"] and out["diffs"]
+    assert run["summary"].startswith("DLI CHKP: ") and not run["ok"]
+    # the report writers read this shape: a difference must reach the feedback, not crash it
+    assert "DLI CHKP" in "\n".join(equivalence._run_feedback("run", run))
+
+
+def test_a_wait_value_difference_reaches_the_feedback():
+    case = {"datasets": {}, "sysout": False}
+    run = equivalence.compare_one_run(case, REPO_ROOT, {"MVSWAIT": b"00000001\n"}, {"MVSWAIT": b"00000002\n"})
+    assert not run["ok"] and "00000002" in "\n".join(equivalence._run_feedback("run", run))
 
 
 @pytest.mark.parametrize("ids", [[], [CHK1], [CHK1, CHK2]])

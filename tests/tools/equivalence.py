@@ -1078,18 +1078,12 @@ def compare_one_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes],
                 why.append(f"IMS {name}: {d['equal']}/{d['records']} segments equal")
         mv = (cobol.get("MVSWAIT", b""), java.get("MVSWAIT", b""))  # #11193: the wait value each side's MVSWAIT got
         if mv[0] != mv[1]:
-            run["outputs"]["MVSWAIT"] = {
-                "cobol": mv[0].decode("ascii", "replace"),
-                "java": mv[1].decode("ascii", "replace"),
-            }
-            why.append(
-                f"MVSWAIT: COBOL {mv[0].decode('ascii', 'replace').strip()!r}, Java {mv[1].decode('ascii', 'replace').strip()!r}"
-            )
+            d = run["outputs"]["MVSWAIT"] = _compare_logged("wait value", *mv)
+            why.append(f"MVSWAIT: {_first_logged(d)}")
         ids = (cobol.get("DLI CHKP", b""), java.get("DLI CHKP", b""))  # #11193: the checkpoint IDs, in call order
         if ids[0] != ids[1]:
-            logged = [" ".join(side.decode("ascii").split()) for side in ids]
-            run["outputs"]["DLI CHKP"] = {"cobol": logged[0], "java": logged[1]}
-            why.append(f"DLI CHKP IDs (hex): COBOL {logged[0]!r}, Java {logged[1]!r}")
+            d = run["outputs"]["DLI CHKP"] = _compare_logged("CHKP ID (hex)", *ids)
+            why.append(f"DLI CHKP: {d['equal']}/{d['records']} IDs equal; {_first_logged(d)}")
         # #4507: what Db2 answered each side's statements (not a run with planned SQL faults: those are compared as
         # fired faults)
         if (case.get("db2") or {}).get("compare_sql") and not (fault or {}).get("sql_plan"):
@@ -1113,6 +1107,29 @@ def compare_one_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes],
         run["summary"] += " (C10: " + ", ".join(f"{dd} {n} sign bytes F/C" for dd, n in run["sign_equivalent"].items())
         run["summary"] += ")"
     return run
+
+
+def _compare_logged(field: str, cobol: bytes, java: bytes) -> dict[str, Any]:
+    """#11193: two logs of one value per call, as the record-by-record shape the report writers read."""
+    a, b = (side.decode("ascii", "replace").split() for side in (cobol, java))
+    diffs: list[dict[str, Any]] = []
+    for n in range(max(len(a), len(b))):
+        if n >= len(a) or n >= len(b):
+            diffs.append({"record": n + 1, "missing": "cobol" if n >= len(a) else "java"})
+        elif a[n] != b[n]:
+            diffs.append({"record": n + 1, "fields": [{"field": field, "cobol": a[n], "java": b[n]}]})
+    records = max(len(a), len(b))
+    return {"records": records, "equal": records - len(diffs), "diffs": diffs}
+
+
+def _first_logged(d: dict[str, Any]) -> str:
+    """The first difference _compare_logged found, as one line of the run's summary."""
+    if not d["diffs"]:
+        return "differs in layout only"
+    x = d["diffs"][0]
+    if x.get("missing"):
+        return f"call {x['record']} missing on {x['missing']}"
+    return f"call {x['record']}: COBOL {x['fields'][0]['cobol']!r}, Java {x['fields'][0]['java']!r}"
 
 
 def _compare_tables(case: dict[str, Any], cobol: dict[str, bytes], java: dict[str, bytes], run: dict[str, Any],

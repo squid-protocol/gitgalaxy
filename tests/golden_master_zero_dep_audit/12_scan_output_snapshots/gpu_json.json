@@ -3407,7 +3407,7 @@
       "ruby/rails/metal.rb": "9473eff15a95",
       "ruby/rails/routing.rb": "f34a0ade5d38",
       "ruby/rails_http_token_auth/MIT-LICENSE": "bd15f28d0def",
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": "02d407a0d046",
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": "59e645cbff68",
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": "d529c8a96cb7",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": "5415a848f1bd",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": "32e33eb2732d",

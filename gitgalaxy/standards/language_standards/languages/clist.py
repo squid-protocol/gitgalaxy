@@ -143,6 +143,10 @@ DEFINITION: dict[str, Any] = {
             + r"|"
             + _STMT_START
             + r"(?:CALL|EXEC|EX|TSOEXEC)[ \t]+(?!=)[^ \t\n]"
+            # #12189: CANCEL ... PURGE cancels a batch job and deletes its output.
+            + r"|"
+            + _STMT_START
+            + r"CANCEL[ \t]+(?![ \t])[^\n/]{0,120}?(?<=[ \t)])PURGE(?![\w$#@])"
             + r"|"
             + _ISPF
             + r"SELECT[ \t]+(?:PGM|CMD)\(",

@@ -17153,6 +17153,7 @@ class StructuralExtractor:
         ),
         "IEHPROGM": (frozenset({"SYSIN"}), frozenset({"SCRATCH", "UNCATLG"})),
         "ICKDSF": (frozenset({"SYSIN"}), frozenset({"INIT"})),
+        "ADRDSSU": (frozenset({"SYSIN"}), frozenset({"RESTORE"})),
         "FTP": (frozenset({"INPUT", "SYSIN"}), frozenset({"GET", "PUT", "MGET", "MPUT", "DELETE", "CLOSE"})),
         "DSNUTILB": (frozenset({"SYSIN"}), frozenset({"LOAD", "UNLOAD", "CHECK"})),
         "CSQUTIL": (frozenset({"SYSIN", "CMDINP"}), frozenset({"DEFINE", "ALTER"})),

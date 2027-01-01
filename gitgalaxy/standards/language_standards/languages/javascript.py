@@ -266,6 +266,8 @@ _JS_RISK = (
     r"|\b(?:rm|rmSync|rmdir|rmdirSync|rimraf|rimrafSync|emptyDir|emptyDirSync)[ \t]*\([ \t]*[\"'`]/[\"'`]"
     r"|(?<![\w$.])(?:Function|set(?:Timeout|Interval))[ \t]*\([ \t]*[\"'`]"
     r"|(?:[cC]hild|[pP]roc(?:ess)?)\d{0,3}\.kill[ \t]*\("
+    # #12189: a thread kill on a worker, by the receiver's name.
+    r"|[wW]orker\d{0,3}\??\.terminate[ \t]*\("
     r"|\b(?:Deno\.(?:exit|kill|run|dlopen)|Bun\.spawn(?:Sync)?)[ \t]*\(|\bnew[ \t]+Deno\.Command\b"
     # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
     r"|(?<![\w$])(?:rm|rmSync|rmdir|rmdirSync|remove|removeSync)[ \t]*\((?=[^()\s]|\s{1,80}[^()\s])"

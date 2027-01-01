@@ -66,6 +66,9 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _strict_harness import assert_redos_immune_all  # type: ignore
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from family_planted_runner import run_snippet  # type: ignore
+
 
 def _rule(lang, signal="high_risk_execution"):
     return LANGUAGE_DEFINITIONS[lang]["rules"][signal]
@@ -465,6 +468,70 @@ def test_high_risk_execution_never_fires_on_another_owners_token(lang, text, oth
     assert not hits, f"{lang}: high_risk_execution fired on {text!r}: {hits!r}"
     if other_signal is not None:
         assert _rule(lang, other_signal).search(text), f"{lang}: expected {other_signal!r} to own {text!r}"
+
+
+# #12189: the next hand-off, rewrite, volume-overwrite and thread-kill forms. lang -> (positives, negatives)
+FORMS_12189 = {
+    "hlasm": (
+        [
+            f"         {macro} {operand}=NEXTMOD"
+            for macro in ("LINK", "LINKX", "XCTL", "XCTLX", "ATTACH", "ATTACHX")
+            for operand in ("EP", "EPLOC", "DE")
+        ]
+        + [
+            "         XCTL  (2,12),EP=NEXTPGM",
+            "         EX    R2,MOVEDATA",
+            "         EXRL  R3,COMPARE",
+            "DOIT     SVC   235",
+            "         SVC   X'0D'",
+        ],
+        [
+            "         EXTRN PAYCALC",
+            "         EXCP  MYIOB",
+            "EXIT     DS    0H",
+            "EX       DS    0H",
+            "         LINK  (R15)",
+            "*        LINK  EP=PAYCALC",
+            "         MVC   WORK,=C'SVC 13'",
+        ],
+    ),
+    "clist": (
+        ["CANCEL &JOBNAME(&JOBID) PURGE", "  CANCEL PAYJOB(JOB00123) PURGE"],
+        ["CANCEL &JOBNAME(&JOBID)", "CANCEL PAYJOB NOPURGE", "WRITE CANCEL WITH PURGE"],
+    ),
+    **{
+        lang: (
+            ["worker.terminate();", "this.worker.terminate();", "myWorker2?.terminate ()"],
+            ["if (worker.terminated) {}", "const stop = worker.terminate;", "stream.terminate();"],
+        )
+        for lang in ("javascript", "typescript")
+    },
+}
+
+
+@pytest.mark.parametrize("lang", sorted(FORMS_12189))
+def test_high_risk_execution_forms_12189(lang):
+    rule = _rule(lang)
+    positives, negatives = FORMS_12189[lang]
+    for text in positives:
+        assert len(rule.findall(text)) == 1, f"{lang}: expected one hit: {text!r}"
+    for text in negatives:
+        assert not rule.search(text), f"{lang}: negative matched: {text!r}"
+
+
+@pytest.mark.parametrize(
+    "program,dd,command,expected",
+    [
+        ("ADRDSSU", "SYSIN", "RESTORE FULL INDDNAME(BKUP1) OUTDDNAME(DISK1) PURGE", 1),
+        ("ADRDSSU", "SYSIN", "RESTORE DATASET(INCLUDE(DEMO.**)) INDDNAME(BKUP1)", 0),
+        ("ADRDSSU", "SYSIN", "DUMP FULL INDDNAME(DISK1) OUTDDNAME(BKUP1)", 0),
+        ("ADRDSSU", "NOTES", "RESTORE FULL INDDNAME(BKUP1)", 0),
+        ("IEBGENER", "SYSIN", "RESTORE FULL INDDNAME(BKUP1)", 0),
+    ],
+)
+def test_high_risk_execution_restore_full_needs_its_adrdssu_step(program, dd, command, expected):
+    jcl = f"//J JOB\n//S1 EXEC PGM={program}\n//{dd} DD *\n  {command}\n/*\n"
+    assert run_snippet("jcl", "high_risk_execution", jcl) == expected
 
 
 def test_high_risk_execution_markdown_has_no_rule():

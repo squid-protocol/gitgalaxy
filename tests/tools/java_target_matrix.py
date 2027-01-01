@@ -19,7 +19,8 @@ the code at <base checkout>, and exits 0 when every file is identical -- the bas
 already compiled, so compiling again proves nothing. It exits 1 when anything differs
 or either side fails to generate (then build). With GITHUB_OUTPUT set it writes
 `identical=true|false`. --no-build generates without compiling. GITGALAXY_CODE_ROOT
-chooses the checkout whose `gitgalaxy` package is imported (default: this one).
+chooses the checkout whose `gitgalaxy` package is imported (default: this one). With
+<base checkout> = this checkout, each path is generated once (it is its own base).
 
 The same runner is what #3121 puts in CI.
 """
@@ -36,6 +37,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
@@ -241,11 +243,15 @@ def same_as(
     """(identical, why): generate with this checkout and with `base`, both paths, and compare
     what the build reads (`build_input`). The generations are independent processes, so they
     run side by side; the base's come from `base_cache` when an earlier run of the same base
-    commit kept them there (the caller keys the cache on that commit)."""
+    commit kept them there (the caller keys the cache on that commit). When `base` is this
+    checkout (the run that seeds main's caches), the two sides are the same generation, so it
+    runs once, as the base, and stands for both (#12728). Each generation prints its time."""
     me = Path(__file__).resolve()
     runs = []
     trees: dict[str, Path] = {}
-    for side, root in (("head", REPO_ROOT), ("base", base.resolve())):
+    own_base = base.resolve() == REPO_ROOT
+    sides = [("base", base.resolve())] if own_base else [("head", REPO_ROOT), ("base", base.resolve())]
+    for side, root in sides:
         for scan in (False, True):
             out = work / f"{side}{'_scan' if scan else ''}"
             kept = _cached(base_cache, out.name) if side == "base" else None
@@ -259,8 +265,11 @@ def same_as(
             runs.append((side, scan, out, cmd, env))
 
     def run(item):
-        cmd, env = item[3], item[4]
-        return item, subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=3600)  # noqa: S603
+        out, cmd, env = item[2], item[3], item[4]
+        started = time.monotonic()
+        proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=3600)  # noqa: S603
+        print(f"generated {out.name} in {time.monotonic() - started:.0f} s", flush=True)
+        return item, proc
 
     with ThreadPoolExecutor(max_workers=max(len(runs), 1)) as pool:
         for (side, scan, out, _cmd, _env), proc in pool.map(run, runs):
@@ -270,6 +279,8 @@ def same_as(
             (out / ".complete").write_text("", encoding="utf-8")  # the build step may reuse it (--generated)
             if side == "base":
                 _keep(base_cache, out)
+    if own_base:
+        trees.update({f"head{path}": trees[f"base{path}"] for path in ("", "_scan")})
     diffs: list[str] = []
     reports: list[str] = []
     for path in ("", "_scan"):

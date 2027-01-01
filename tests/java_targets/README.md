@@ -49,7 +49,7 @@ target was written.
 | [`carddemo-acctview/`](carddemo-acctview/README.md) | CardDemo COACTVWC, account view | 107/107 scenarios over 2 cases, and 107/107 through the facade |
 | [`carddemo-cardlist/`](carddemo-cardlist/README.md) | CardDemo COCRDLIC, card list | 62/62 scenarios, and 62/62 through the facade; 16 more not judged |
 | [`carddemo-cardview/`](carddemo-cardview/README.md) | CardDemo COCRDSLC, card view | 65/65 scenarios over 2 cases, and 65/65 through the facade |
-| [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, account update | 321/321 scenarios, and 321/321 through the facade |
+| [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, account update | 529/529 scenarios, and 529/529 through the facade |
 | [`carddemo-cardupdate/`](carddemo-cardupdate/README.md) | CardDemo COCRDUPC, card update | 59/59 scenarios, and 59/59 through the facade |
 | [`carddemo-tranlist/`](carddemo-tranlist/README.md) | CardDemo COTRN00C, transaction list | 42/42 scenarios over 2 cases, and 42/42 through the facade |
 | [`carddemo-tranview/`](carddemo-tranview/README.md) | CardDemo COTRN01C, transaction view | 70/70 scenarios over 3 cases, and 70/70 through the facade |

@@ -91,10 +91,10 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 205,
-   "sha256": "3157936eb1034cb1adb2c128f43a5b228f0b473b0d0387b646502c445864f4d1",
+   "sha256": "43afb7dddc58b380f29056de769329822dc85c16133bee55b6dfc5bedc3505dd",
    "components": {
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "4feff120790490d3b9097a779a8242f27594c2c9cc0171de0ac6e9dbf229b18d",
+    "generator:core": "a8104236b123978a15b9537d68273fd32f3e8539f711a706f3b5dc8aa9699dcf",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "e89e3feda8ec7eb4364be6b4d97a22b03a8232535efca7ada29cae74dbbb6256",
     "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
@@ -205,10 +205,10 @@
    "path": "docs/language_status/cobolrt_rules.json",
    "sha256": "0e78a0e950efcd7a3826913d29749b188cc3ad5b1c6aaaa71b3b02c51828c6cb"
   },
-  "digest": "3a8dcca17a50c6ad181e8b58322184545c333354b01cfa87d4a37276ea2afe3f"
+  "digest": "a11233377484b0a44e0ae704a369789f3f14a1af405a291c09ba7641fb067b9a"
  },
  "proof": {
-  "at": "2027-01-01T17:41:49Z",
+  "at": "2027-01-01T18:15:45Z",
   "verdict": "proven",
   "runs": 31,
   "fault_runs": 4,
@@ -503,8 +503,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "cdaeeeee42e44308d41b8d1eb1792804c14e9989+uncommitted",
-  "inputs_digest": "3a8dcca17a50c6ad181e8b58322184545c333354b01cfa87d4a37276ea2afe3f"
+  "harness_commit": "60b4f09582929859b7cbb46224fb5925013df454+uncommitted",
+  "inputs_digest": "a11233377484b0a44e0ae704a369789f3f14a1af405a291c09ba7641fb067b9a"
  },
  "coverage": {
   "paragraphs": {
@@ -528,7 +528,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "3a8dcca17a50c6ad181e8b58322184545c333354b01cfa87d4a37276ea2afe3f"
+  "inputs_digest": "a11233377484b0a44e0ae704a369789f3f14a1af405a291c09ba7641fb067b9a"
  },
  "reach": {
   "entry_points": [

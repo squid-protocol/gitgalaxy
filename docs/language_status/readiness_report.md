@@ -13,8 +13,8 @@ the charter in `definition_of_done.md`. Counts only; a level is an evidence leve
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
-| L4 branch coverage | 2 |
-| L5 mutants accounted for | 32 |
+| L4 branch coverage | 3 |
+| L5 mutants accounted for | 31 |
 | L6 every mutant accounted for | 8 |
 
 - translated whole: 42 / 44 (95%); with holes: 2; refused: 0
@@ -40,11 +40,11 @@ source is corrected. Not counted among the rules to land below.
 |---|---|---|---|---|---|
 | 1 | <name>: <name> is not defined in a record of file <name> | 2 | 0 | 2 | era 3: 2 |
 
-### Proof blockers (42 programs translated whole, 10 with no proof gap; top 2 of 2 classes, `proof_blockers.py` statistics)
+### Proof blockers (42 programs translated whole, 11 with no proof gap; top 2 of 2 classes, `proof_blockers.py` statistics)
 
 | rank | what stops the proof | alone | one gap away | touched |
 |---|---|---|---|---|
-| 1 | a mutation sample that follows the code, N% of every method (policy section N): this LN rests on the older, fl | 29 | 0 | 29 |
+| 1 | a mutation sample that follows the code, N% of every method (policy section N): this LN rests on the older, fl | 28 | 0 | 28 |
 | 2 | every mutant of the det port run, not a sample, and every survivor accounted for | 3 | 0 | 3 |
 
 ### Missing inputs

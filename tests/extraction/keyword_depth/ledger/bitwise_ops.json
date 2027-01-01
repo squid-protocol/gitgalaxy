@@ -1056,6 +1056,66 @@
      }
     }
    }
+  },
+  "matlab": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-01",
+     "authority": [
+      "https://www.mathworks.com/help/matlab/bit-wise-operations.html",
+      "https://www.mathworks.com/help/fixedpoint/bitwise-operations.html"
+     ],
+     "forms": {
+      "mask": [
+       "bitand(a, b)",
+       "bitor(a, b)",
+       "bitxor(a, b)"
+      ],
+      "complement": [
+       "bitcmp(a)"
+      ],
+      "shift": [
+       "bitshift(a, n)",
+       "bitsll(a, n)",
+       "bitsrl(a, n)",
+       "bitsra(a, n)"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "embedded_python": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-01",
+     "authority": [
+      "https://docs.python.org/3/reference/expressions.html",
+      "https://docs.micropython.org/en/latest/reference/constrained.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
   }
  }
 }

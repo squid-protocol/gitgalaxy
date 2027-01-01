@@ -134,7 +134,7 @@
    "before": "\"AAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
    "after": "\"XAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
    "verdict": "equivalent",
-   "reason": "the initial image of PENDING-AUTH-SUMMARY (100 bytes) is replaced in full by MOVE INFIL1-REC TO PENDING-AUTH-SUMMARY (a 100-byte X record) after every READ INFILE1 and before the ISRT or GU that uses it as the I/O area; 'tried' DL/I faults ISRT II GE GP and GU GE II GB (nth 1 and 2) and INFILE1/INFILE2 OPEN, CLOSE and READ faults, none differ",
+   "reason": "the initial image of PENDING-AUTH-SUMMARY (100 bytes) is replaced in full by MOVE INFIL1-REC TO PENDING-AUTH-SUMMARY (a 100-byte X record) before every root ISRT; a GU reached with no root read only writes that I/O area and the program never displays or inserts it afterwards; 'tried' DL/I faults ISRT II GE GP and GU GE II GB (nth 1 and 2) and INFILE1/INFILE2 OPEN, CLOSE and READ faults, none differ",
    "tried": [
     "dli-gu-gb-n1",
     "dli-gu-gb-n2",
@@ -258,47 +258,6 @@
    "after": "\"XCAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
    "verdict": "equivalent",
    "reason": "the initial image of PAUTBPCB is replaced by DetDli.enter at the start of runBatch (initMask) and written by every DL/I call before the program reads PAUT-PCB-STATUS; 'tried' DL/I faults ISRT II GE GP and GU GE II GB (nth 1 and 2) and INFILE1/INFILE2 OPEN, CLOSE and READ faults, none differ",
-   "tried": [
-    "dli-gu-gb-n1",
-    "dli-gu-gb-n2",
-    "dli-gu-ge-n1",
-    "dli-gu-ge-n2",
-    "dli-gu-ii-n1",
-    "dli-gu-ii-n2",
-    "dli-isrt-ge-n1",
-    "dli-isrt-ge-n2",
-    "dli-isrt-gp-n1",
-    "dli-isrt-gp-n2",
-    "dli-isrt-ii-n1",
-    "dli-isrt-ii-n2",
-    "infile1-close-st00",
-    "infile1-close-st05",
-    "infile1-close-st41",
-    "infile1-close-st90",
-    "infile1-open-st05",
-    "infile1-open-st41",
-    "infile1-open-st90",
-    "infile1-read-st10",
-    "infile1-read-st90",
-    "infile2-close-st00",
-    "infile2-close-st05",
-    "infile2-close-st41",
-    "infile2-close-st90",
-    "infile2-open-st05",
-    "infile2-open-st41",
-    "infile2-open-st90",
-    "infile2-read-st10",
-    "infile2-read-st90"
-   ]
-  },
-  {
-   "id": "844098e40d",
-   "op": "LIT",
-   "line": 79,
-   "before": "\"AAA=\"));",
-   "after": "\"XAA=\"));",
-   "verdict": "equivalent",
-   "reason": "the initial image of GG-RETURN-CODE is never read: GU/ISRT paragraphs store 0 into it and the abend path MOVEs 16 into it before runBatch reads it back; 'tried' DL/I faults ISRT II GE GP and GU GE II GB (nth 1 and 2) and INFILE1/INFILE2 OPEN, CLOSE and READ faults, none differ",
    "tried": [
     "dli-gu-gb-n1",
     "dli-gu-gb-n2",
@@ -1090,7 +1049,7 @@
    "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length);",
    "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length); */",
    "verdict": "equivalent",
-   "reason": "the initial image of PENDING-AUTH-SUMMARY (100 bytes) is replaced in full by MOVE INFIL1-REC TO PENDING-AUTH-SUMMARY (a 100-byte X record) after every READ INFILE1 and before the ISRT or GU that uses it as the I/O area; 'tried' DL/I faults ISRT II GE GP and GU GE II GB (nth 1 and 2) and INFILE1/INFILE2 OPEN, CLOSE and READ faults, none differ",
+   "reason": "the initial image of PENDING-AUTH-SUMMARY (100 bytes) is replaced in full by MOVE INFIL1-REC TO PENDING-AUTH-SUMMARY (a 100-byte X record) before every root ISRT; a GU reached with no root read only writes that I/O area and the program never displays or inserts it afterwards; 'tried' DL/I faults ISRT II GE GP and GU GE II GB (nth 1 and 2) and INFILE1/INFILE2 OPEN, CLOSE and READ faults, none differ",
    "tried": [
     "dli-gu-gb-n1",
     "dli-gu-gb-n2",
@@ -1319,6 +1278,18 @@
     "root-isrt-dup-first",
     "root-isrt-dup-later",
     "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "d1ff04fd1d",
+   "op": "CON",
+   "line": 189,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f80_PA_APPROVED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 1, true, false), f80_PA_APPROVED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "PA-APPROVED-AUTH-CNT is a 2-byte binary item and Cobol.putBinary writes the raw long into those bytes: the Field's scale is not read on this write.",
+   "tried": [
+    "runtime-identical"
    ]
   },
   {
@@ -1833,6 +1804,18 @@
    ]
   },
   {
+   "id": "575b72ef09",
+   "op": "CON",
+   "line": 218,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), f93_PA_CARD_EXPIRY_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 5, false), f93_PA_CARD_EXPIRY_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "In pack_ of PENDING-AUTH-DETAILS the one byte the longer card-expiry write adds (offset 44) is written again by the helper's later statements before it returns.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "29aabdf905",
    "op": "CON",
    "line": 219,
@@ -2102,6 +2085,18 @@
    "tried": [
     "full-width-child-segments",
     "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "c9355d0f26",
+   "op": "CON",
+   "line": 229,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), f108_PA_MERCHANT_STATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 3, false), f108_PA_MERCHANT_STATE, CS);",
+   "verdict": "equivalent",
+   "reason": "The longer PA-MERCHANT-STATE write adds byte 149 of PENDING-AUTH-DETAILS, which the same pack helper's next statement overwrites with PA-MERCHANT-ZIP before it returns.",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -2425,6 +2420,18 @@
    ]
   },
   {
+   "id": "e538be8a21",
+   "op": "CON",
+   "line": 240,
+   "before": "f89_PA_AUTH_ORIG_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 6, false), CS);",
+   "after": "f89_PA_AUTH_ORIG_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-ORIG-DATE is only moved back into 6-byte items, which take its first 6 characters, so the seventh character read from the segment reaches nothing.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "04ee83e506",
    "op": "CON",
    "line": 242,
@@ -2432,6 +2439,18 @@
    "after": "f91_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 17, false), CS);",
    "verdict": "equivalent",
    "reason": "f91_PA_CARD_NUM is read only by putText into 16-byte items, which copy its first 16 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c3bfc94455",
+   "op": "CON",
+   "line": 243,
+   "before": "f92_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), CS);",
+   "after": "f92_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-TYPE is only ever moved back into 4-byte items, which take its first 4 characters, so the fifth character read from the segment reaches nothing.",
    "tried": [
     "solver-unobservable"
    ]
@@ -2485,6 +2504,18 @@
    ]
   },
   {
+   "id": "324b09b55b",
+   "op": "CON",
+   "line": 251,
+   "before": "f103_PA_ACQR_COUNTRY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), CS);",
+   "after": "f103_PA_ACQR_COUNTRY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-ACQR-COUNTRY-CODE is only ever moved back into 3-byte items, which take its first 3 characters, so the fourth character read reaches nothing.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "4100d5c4ba",
    "op": "CON",
    "line": 252,
@@ -2504,6 +2535,18 @@
    "after": "f106_PA_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 23, false), CS);",
    "verdict": "equivalent",
    "reason": "f106_PA_MERCHANT_NAME is read only by putText into 22-byte items, which copy its first 22 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "05b811704b",
+   "op": "CON",
+   "line": 254,
+   "before": "f107_PA_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 13, false), CS);",
+   "after": "f107_PA_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 14, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-CITY is only moved back into 13-byte items, which take its first 13 characters, so the fourteenth character read from the segment reaches nothing.",
    "tried": [
     "solver-unobservable"
    ]
@@ -2560,6 +2603,18 @@
    ]
   },
   {
+   "id": "04990605e5",
+   "op": "CON",
+   "line": 276,
+   "before": "Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 0, 8, false), f39_QUAL_SSA_SEG_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 0, 9, false), f39_QUAL_SSA_SEG_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "QUAL-SSA-SEG-NAME of ROOT-QUAL-SSA always holds exactly 8 characters and putText does not pad, so a 9-byte target receives the same 8 bytes.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "650897b043",
    "op": "DEL",
    "line": 276,
@@ -2570,6 +2625,18 @@
    "tried": [
     "full-width-child-segments",
     "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "2fef344367",
+   "op": "CON",
+   "line": 277,
+   "before": "Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 9, 8, false), f41_QUAL_SSA_KEY_FIELD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 9, 9, false), f41_QUAL_SSA_KEY_FIELD, CS);",
+   "verdict": "equivalent",
+   "reason": "The longer QUAL-SSA-KEY-FIELD write adds byte 17 of ROOT-QUAL-SSA, which the same pack helper overwrites with QUAL-SSA-REL-OPER before it returns.",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -2596,6 +2663,30 @@
    "tried": [
     "full-width-child-segments",
     "second-child-isrt-ii"
+   ]
+  },
+  {
+   "id": "8265d979da",
+   "op": "CON",
+   "line": 278,
+   "before": "Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 17, 2, false), f42_QUAL_SSA_REL_OPER, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ROOT_QUAL_SSA, 17, 3, false), f42_QUAL_SSA_REL_OPER, CS);",
+   "verdict": "equivalent",
+   "reason": "QUAL-SSA-REL-OPER always holds exactly 2 characters and putText does not pad, so the 3-byte target receives the same 2 bytes of the SSA.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c9aafbfc67",
+   "op": "CON",
+   "line": 284,
+   "before": "f39_QUAL_SSA_SEG_NAME = Cobol.text(Field.alphanumeric(s_ROOT_QUAL_SSA, 0, 8, false), CS);",
+   "after": "f39_QUAL_SSA_SEG_NAME = Cobol.text(Field.alphanumeric(s_ROOT_QUAL_SSA, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f38_ROOT_QUAL_SSA() is called from no entry point of PAUDBLOD: the SSA is only packed for the DL/I call, never read back.",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {

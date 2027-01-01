@@ -1602,6 +1602,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                         gen.variant_bytes[id(x)] = gen.factory(x, st, str(x.offset))
         view_members = qualify_view_items(gen)
     gen.dto_classes = structured and proto("classes", structured=True)
+    gen.records = records
     gen.trunc_opt = trunc_mode(program, options, engine.page(program) if engine is not None else None) == "OPT"
     gen.alphabets, gen.program_collating = alphabets(lines)
     _pcs_figuratives(records, gen)

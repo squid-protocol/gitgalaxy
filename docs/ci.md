@@ -550,8 +550,8 @@ against 0.7 hours for the rest.
 | Bless | the same run | Both crucible legs and the DOOM shards run side by side, with no secrets |
 | Merge | the group's PR | Every normal check runs on it, the golden ones included, then it merges and its members are closed |
 
-A group whose PR comes to conflict with main is closed, and its members are blessed again on the new main. A member that
-clashes with another waits for the next group.
+A group whose PR comes to conflict with main is closed, with `golden:needs-fix` on it or not, and its members are blessed
+again on the new main. A member that clashes with another waits for the next group.
 
 Two labels are the bot's exits. A member whose change does not apply, or whose bless failed twice, gets `golden:needs-fix` and
 a comment, and the others go on. If the bless moved something no member showed, the group's PR opens as a draft with

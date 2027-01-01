@@ -55,7 +55,7 @@ PROVEN, UNPROVEN, REFUSED, UNKNOWN = (
     "unknown / never seen",
 )
 STATUSES = (PROVEN, UNPROVEN, REFUSED, UNKNOWN)
-PROVEN_LEVELS = ("L2", "L3", "L4", "L5")
+PROVEN_LEVELS = ("L2", "L3", "L4", "L5", "L6")
 FAMILIES = "refusal_families"  # #5121: programs refused by name by family (macro-level CICS, CICS Assembler)
 GAPS = "copybook_resolution_gaps"  # not features: read as `missing copybook NAME` refusals
 RULE_ORDER = ("MATCHED", "ASSUMED", "DIFFERS", "REFUSED")  # worst last

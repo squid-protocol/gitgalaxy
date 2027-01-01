@@ -35,6 +35,7 @@ import concurrent.futures
 import contextlib
 import hashlib
 import json
+import math
 import os
 import queue
 import random
@@ -294,6 +295,25 @@ def sample(mutants: list[Mutant], n: int | None, seed: int) -> list[Mutant]:
         for op in sorted(by_op):
             if by_op[op] and len(picked) < n:
                 picked.append(by_op[op].pop())
+    return sorted(picked, key=lambda m: (m.file, m.offset, m.op))
+
+
+def sample_by_code(
+    mutants: list[Mutant], unit: Callable[[Mutant], str], density: float, floor: int, seed: int
+) -> list[Mutant]:
+    """A sample that follows the code (owner 2026-12-31): of every `unit` (a method), `density` of its mutants rounded up,
+    at least `floor`, all of them when it has no more than that. Uniform within a unit, whatever the operator, so with no
+    hole found the chance that the port holds `h` of them is at most (1 - density) ** h."""
+    if not 0 < density <= 1 or floor < 1:
+        raise ValueError(f"density {density} is not in (0, 1], or floor {floor} is below 1")
+    rng = random.Random(seed)  # noqa: S311 -- a repeatable sample, not a secret
+    units: dict[str, list[Mutant]] = {}
+    for m in mutants:
+        units.setdefault(unit(m), []).append(m)
+    picked: list[Mutant] = []
+    for name in sorted(units):
+        ms = units[name]
+        picked += rng.sample(ms, min(len(ms), max(floor, math.ceil(density * len(ms)))))
     return sorted(picked, key=lambda m: (m.file, m.offset, m.op))
 
 
@@ -1502,8 +1522,9 @@ def baseline_proof(case: str, port: Path, given: bool, work: Path, case_arg: tup
 def run(case: str, work: Path, jobs: int, n: int | None, seed: int, ops: set[str], timeout: float | None,
         keep: bool, full: bool = False, only: Path | None = None, case_file: Path | None = None,
         port: Path | None = None, files: str = "**/*.java",
-        select: Callable[[list[Mutant]], list[Mutant]] | None = None, one_jvm: bool = False) -> dict[str, Any]:  # fmt: skip
-    """`port`: a port outside the case (#4628: the det port, `det_port.py run --translate-only`) instead of the
+        select: Callable[[list[Mutant]], list[Mutant]] | None = None, one_jvm: bool = False,
+        choose: Callable[[list[Mutant]], list[Mutant]] | None = None) -> dict[str, Any]:  # fmt: skip
+    """`choose`: the sampler, in place of `sample(n, seed)` (det_mutation.py: `sample_by_code`). `port`: a port outside the case (#4628: the det port, `det_port.py run --translate-only`) instead of the
     committed one -- the baseline proves it too; `files`: the port's files to mutate; `select`: drops the mutants
     out of scope (det_mutation.py: entry points the case's kind never calls) before sampling."""
     work.mkdir(parents=True, exist_ok=True)
@@ -1527,7 +1548,7 @@ def run(case: str, work: Path, jobs: int, n: int | None, seed: int, ops: set[str
     every = all_mutants(port, ops, files)
     if select is not None:
         every = select(every)
-    chosen = sample(every, n, seed)
+    chosen = choose(every) if choose is not None else sample(every, n, seed)
     if only is not None:  # the mutants another run judged (e.g. a --full reference), to compare against it
         judged = {r["id"] for r in json.loads((only / "mutation.json").read_text(encoding="utf-8"))["results"]
                   if r["verdict"] != "pending"}  # fmt: skip

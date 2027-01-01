@@ -101,7 +101,8 @@ def plan(api: sg.Api, now: float, say: Callable[[str], None] = print) -> list[di
         if (str(n), p["head"]["sha"]) in landed:
             say(f"#{n} is on main already: `settle` closes it")
             continue
-        s = sg.gather(n, api)
+        # GraphQL: REST check runs keep the cancelled checks of a replaced run, which read as failing for good (#11670)
+        s = sg.gather(n, api, graphql=pr_check.gh_graphql)
         if why := sg.group_ready(s):
             say(f"#{n} waits: {why}")
             continue

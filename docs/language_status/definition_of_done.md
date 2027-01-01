@@ -43,11 +43,17 @@ Exactly one of:
 | L2 executed equivalent | a case runs it and the Java port is equal to the COBOL oracle on every scenario of that case |
 | L3 paragraph coverage | L2, and the scenarios execute at least the report's bar of its live paragraphs |
 | L4 branch coverage | L3, and at least the bar of branch outcomes, net of reviewed infeasible outcomes the program lists |
-| L5 mutants accounted for | L4, and every surviving mutant of the port is accounted for |
+| L5 mutants accounted for, sampled | L4, and every surviving mutant of a random sample of the port's mutants is accounted for |
+| L6 all mutants accounted for | L4, and every mutant of the port was run and every survivor is accounted for |
 
 A level marked `*` is **stale**: last measured against an earlier harness or oracle, not re-checked. It is not a regression and it is not current.
 
 **Decided:** the default promise is **L3** for online (CICS) programs and **L4** for programs the customer marks critical. L2 ships only with explicit customer agreement; L5 on request.
+
+**L5 and L6 (owner 2026-12-31):** the L5 sample follows the code: 10% of the mutants of every method, at least 5, all of them in
+a smaller one. L6 is every mutant. A report names the sample beside the level (`L5, 2,304 of 14,088`). An L5 from the older, flat
+sample keeps its level, marked "old rule", until it is re-measured. The rule is in `.claude/rules/mainframe-evidence-policy.md`,
+section 14.
 
 **System levels** (owner decision 2026-11-21, #8888): a second ladder beside L0-L5, per batch job or online flow, never
 nested in it. A program can be L4 inside a job whose hand-offs break, and a job's chain can be proven while its steps

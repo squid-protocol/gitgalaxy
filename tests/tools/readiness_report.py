@@ -53,7 +53,7 @@ import ladder_exclusions  # noqa: E402
 INVENTORY = TOOLS.parent / "fixtures" / "feature_inventory"
 OPTIONS = TOOLS.parent / "equivalence" / "estate_options"
 REPORTS: Path | None = None  # None: support_matrix.REPORTS (the published reports, materialized on demand)
-LEVELS = ("L0", "L1", "L2", "L3", "L4", "L5")
+LEVELS = ("L0", "L1", "L2", "L3", "L4", "L5", "L6")
 ERAS = ("0", "1", "2", "3", "4", "none")
 CALLEE = re.compile(r"\b(?:CALLs|LINKs)\b.*\bholes?\b")  # evidence_report's "EPSCSMRT CALLs EPSMPMT, which has holes"
 TOP = 15

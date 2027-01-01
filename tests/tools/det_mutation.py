@@ -7,6 +7,7 @@ mode and seeded sample -- and each mutant the proof does not kill either killed 
 `equivalent` / `unreachable` with its reason, reviewed by the owner (the #4602 pattern).
 
     python tests/tools/det_mutation.py run CASE [CASE ...] --work DIR [--sample 150] [--seed 0] [--jobs 3]
+        [--density 0.1 [--floor 5]]                                      # a sample that follows the code: policy section 14
     python tests/tools/det_mutation.py record CASE RUN_DIR PORT_DIR      # a mutation.py run dir -> the ledger
     python tests/tools/det_mutation.py refresh [CASE ...] --work DIR     # an input moved: same port? carry the verdicts
         [--run-moved [--budget-min N]]                                   # ... and `run` the ports that moved (#5862)
@@ -817,6 +818,22 @@ def account(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str
     return ok, open_
 
 
+# Evidence policy section 14: what an L5 sample takes of every unit of code (a method, or a class's fields)
+L5_DENSITY, L5_FLOOR = 0.1, 5
+
+
+def ran_all(entry: dict[str, Any]) -> bool:
+    """Every mutant in scope was run: no sample."""
+    return bool(entry.get("mutants")) and (entry.get("chosen") or 0) >= entry["mutants"]
+
+
+def follows_the_code(entry: dict[str, Any]) -> bool:
+    """The entry's run is enough for L5 as section 14 defines it: every mutant, or a sample of every unit of code. An
+    entry without `sampling` is the older sampler's: a flat number, so a large program had whole methods with none."""
+    s = entry.get("sampling") or {}
+    return ran_all(entry) or ((s.get("density") or 0) >= L5_DENSITY and (s.get("floor") or 0) >= L5_FLOOR)
+
+
 def summary(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str, Any]]] | None = None
             ) -> dict[str, Any]:  # fmt: skip
     entry = apply_outside(case, entry)
@@ -832,6 +849,7 @@ def summary(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str
            if st[i]["verdict"] == UNDEFINED and isinstance(st[i].get("undefined"), dict)]  # fmt: skip
     orph = orphaned(case, entry, survivors)
     lost = list(entry.get("lost_kills") or [])  # sibling kills a refresh found no longer die (`run` clears them)
+    l5 = bool(judged) and not open_ and not c.get("pending") and not c.get("error") and not orph and not lost
     return {"case": case, "program": entry.get("program"), "score": round(caught / judged, 4) if judged else None,
             "killed": caught, "survived": survived, "stillborn": c.get("stillborn", 0), "error": c.get("error", 0),
             "pending": c.get("pending", 0), "accounted": len(ok), "unaccounted": len(open_),
@@ -839,8 +857,7 @@ def summary(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str
             "refuted": refuted(case, entry, survivors), "orphaned_gaps": orph,
             **({"undefined_by_ibm": und} if und else {}), **({"lost_kills": lost} if lost else {}),
             **({"outside_kills": out_kills} if out_kills else {}),
-            "l5": bool(judged) and not open_ and not c.get("pending") and not c.get("error") and not orph
-            and not lost}  # fmt: skip
+            "l5": l5, "l6": l5 and ran_all(entry), "old_rule": not follows_the_code(entry)}  # fmt: skip
 
 
 def measured(case: str, program: str | None = None) -> dict[str, Any] | None:
@@ -891,7 +908,7 @@ def describe(s: dict[str, Any] | None) -> str:
     if s.get("outside_kills"):
         acc += f"; killed by a proof outside the case run: {'; '.join(s['outside_kills'])}"
     line = (f"raw {score} ({s['killed']}/{s['killed'] + s['survived']} caught; {s['chosen']} of {s['mutants']} "
-            f"mutants, seed {s['seed']}); {acc}")  # fmt: skip
+            f"mutants, seed {s['seed']}{', old rule' if s['l5'] and s.get('old_rule') else ''}); {acc}")  # fmt: skip
     if s.get("current") is False:
         line = f"stale ({', '.join(s['stale_inputs'])} moved), last measured: {line}"
     elif s.get("drifted"):
@@ -1172,7 +1189,22 @@ def _run_translate(cases: list[str], work: Path, jobs: int) -> Path:
     return _translate_impl(cases, work, jobs) if translate is _ORIGINAL_TRANSLATE else translate(cases, work)
 
 
-def record(case: str, run_dir: Path, port: Path) -> int:
+def code_units(port: Path) -> Callable[[Any], str]:
+    """The unit of code a mutant is in: its file and method, or `<fields>` outside every method."""
+    import survivor_attack as sa
+
+    spans = {f.relative_to(port).as_posix(): sa.methods(f.read_text(encoding="utf-8")) for f in port.glob(FILES)}
+    return lambda m: f"{m.file}:{sa.enclosing(spans[m.file], m.line) or '<fields>'}"
+
+
+def by_code(port: Path, sampling: dict[str, Any], seed: int) -> Callable[[list[Any]], list[Any]]:
+    import mutation as mu
+
+    unit = code_units(port)
+    return lambda every: mu.sample_by_code(every, unit, sampling["density"], sampling["floor"], seed)
+
+
+def record(case: str, run_dir: Path, port: Path, sampling: dict[str, Any] | None = None) -> int:
     """Write the case's ledger entry from a mutation.py run directory; 1 when the run killed a stated mutant."""
     import mutation as mu
 
@@ -1185,6 +1217,7 @@ def record(case: str, run_dir: Path, port: Path) -> int:
     entry = {
         **entry_from_run(case, run, port, len(every) - len(in_scope)),
         "every": " ".join(sorted(m.id for m in in_scope)),
+        **({"sampling": sampling} if sampling else {}),
     }
     import tempfile
 
@@ -1207,7 +1240,8 @@ def record(case: str, run_dir: Path, port: Path) -> int:
 
 
 def run(cases: list[str], work: Path, sample: int | None, seed: int, jobs: int, full: bool,
-        case_jobs: int = 1) -> int:  # fmt: skip
+        case_jobs: int = 1, sampling: dict[str, Any] | None = None) -> int:  # fmt: skip
+    """`sampling`: {"density", "floor"} of a sample that follows the code; `sample` is then not read."""
     import mutation as mu
 
     det = _run_translate(cases, work, max(jobs, case_jobs))
@@ -1219,11 +1253,12 @@ def run(cases: list[str], work: Path, sample: int | None, seed: int, jobs: int, 
             return 1
         try:
             mu.run(case, work / case, jobs, sample, seed, set(mu.OPERATORS), None, False, full, port=port,
-                   files=FILES, select=scope_filter(case_kind(case), port, case), one_jvm=not full)  # fmt: skip
+                   files=FILES, select=scope_filter(case_kind(case), port, case), one_jvm=not full,
+                   **({"choose": by_code(port, sampling, seed)} if sampling else {}))  # fmt: skip
         except SystemExit as e:  # the det port is not proven: nothing to measure; the batch goes on
             print(f"{case}: {e}")
             return 1
-        return record(case, work / case, port)
+        return record(case, work / case, port, *([sampling] if sampling else []))
 
     if case_jobs <= 1 or len(cases) <= 1:
         rc = 0
@@ -1481,7 +1516,8 @@ def rerun_moved(cases: list[str], work: Path, budget_min: float | None = None,
             passed.append(case)
             continue
         t0 = clock()
-        rc_case = run([case], work, e.get("chosen") or None, e.get("seed") or 0, n_jobs, e.get("mode") == "full")
+        rc_case = run([case], work, None if ran_all(e) else e.get("chosen") or None, e.get("seed") or 0, n_jobs, e.get("mode") == "full",
+                      **({"sampling": e["sampling"]} if e.get("sampling") else {}))  # fmt: skip
         secs = clock() - t0
         slowest = max(slowest, secs)
         took.append(secs)
@@ -2277,6 +2313,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("cases", nargs="+")
     r.add_argument("--work", type=Path, required=True)
     r.add_argument("--sample", type=int, default=150, help="mutants per port (default 150; 0: all)")
+    r.add_argument("--density", type=float, help="instead of --sample: this share of every method's mutants")
+    r.add_argument("--floor", type=int, default=5, help="with --density: at least this many per method (default 5)")
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--jobs", type=job_cores.jobs, default=_default_jobs())
     r.add_argument("--case-jobs", type=int, default=1, help="cases to run concurrently")
@@ -2343,8 +2381,8 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("cases", nargs="*")
     args = ap.parse_args(argv)
     if args.cmd == "run":
-        return run(args.cases, args.work, args.sample or None, args.seed, args.jobs, args.full,
-                   case_jobs=args.case_jobs)  # fmt: skip
+        return run(args.cases, args.work, args.sample or None, args.seed, args.jobs, args.full, case_jobs=args.case_jobs,
+                   sampling={"density": args.density, "floor": args.floor} if args.density is not None else None)  # fmt: skip
     if args.cmd == "record":
         return record(args.case, args.run_dir, args.port)
     if args.cmd == "refresh":

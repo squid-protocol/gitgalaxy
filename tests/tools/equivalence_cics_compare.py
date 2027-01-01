@@ -253,13 +253,13 @@ def linked_result(
     case: dict[str, Any], events: list[dict[str, Any]], res: dict[str, Any] | None = None
 ) -> list[dict[str, Any]]:
     """A LINKed program's events (`"linked": true` in the case): its result is the COMMAREA it leaves in its caller's
-    storage, compared as a last COMMAREA event -- unless an abend ended the task (`task_abended`, `res`: the COBOL run;
-    no caller result is judged then). Any other program's final COMMAREA storage is not observable (a terminal task's
+    storage, compared as a last COMMAREA event -- after an abend ended the task too (#4534: the caller's storage keeps
+    what was written). Any other program's final COMMAREA storage is not observable (a terminal task's
     RETURN COMMAREA is), so it is dropped."""
     abended = task_abended(res or {}, events)
-    keep = case.get("linked") and not abended
+    keep = case.get("linked")
     # #4270 (X24): the containers left on the task's current channel are its result to whoever passed the channel
-    # (a LINK CHANNEL caller, a FETCH CHILD parent) -- unless the task abended, as the COMMAREA
+    # (a LINK CHANNEL caller, a FETCH CHILD parent) -- unless the task abended (`task_abended`, `res`: the COBOL run)
     return [_link_as_compared(e) for e in events
             if (e.get("event") != "COMMAREA" or keep) and (e.get("event") not in ("CONTAINERS", "DELAYED") or not abended)]  # fmt: skip
 

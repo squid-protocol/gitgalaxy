@@ -74,7 +74,7 @@ Description is what Java's *actual* regex matches, not the generic cross-languag
 | `generics` | `<T...>` / `<? ...>` type-parameter/wildcard shapes |
 | `comprehensions` | Stream pipeline calls: `.stream .parallelStream .map .filter .reduce .collect .flatMap .forEach .anyMatch .noneMatch .gather` |
 | `scientific` | `Math. BigDecimal BigInteger Random SecureRandom StrictMath VectorSpecies FloatVector IntVector` |
-| `reflection_metaprogramming` | `reflect. native Class.forName Method.invoke Field.setAccessible Proxy.newProxyInstance ClassLoader MethodHandles VarHandle Linker.nativeLinker`, `@SneakyThrows` |
+| `reflection_metaprogramming` | `reflect. Class.forName Method.invoke Field.setAccessible Proxy.newProxyInstance ClassLoader MethodHandles VarHandle`, `@SneakyThrows` (not `native` or `Linker.nativeLinker`) |
 | `import` / `_dependency_capture` | `import [static] pkg.Type;` |
 | `ownership` | `@author Name` (Javadoc tag) |
 
@@ -91,7 +91,7 @@ Description is what Java's *actual* regex matches, not the generic cross-languag
 | `serialization_parsing` | `ObjectMapper readValue readTree fromJson ObjectInputStream DocumentBuilder SAXParser` |
 | `regex_execution` | `Pattern.compile Matcher.find .matches(` |
 | `time_date_logic` | `LocalDate[Time] ZonedDateTime Instant Duration System.currentTimeMillis Calendar.getInstance` |
-| `ipc_rpc_bridges` | `ProcessBuilder KafkaTemplate RabbitTemplate JmsTemplate java.rmi` |
+| `ipc_rpc_bridges` | `ProcessBuilder KafkaTemplate RabbitTemplate JmsTemplate java.rmi`, sockets, gRPC, a JNI `native` declaration, `.downcallHandle(` and other native loads |
 
 **Resource management & stability**
 | Key | What it captures for Java |

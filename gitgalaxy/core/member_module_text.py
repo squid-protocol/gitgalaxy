@@ -19,19 +19,26 @@ _ASSIGN = re.compile(r"(?<![=!<>+\-*/%&|^~?])=(?![=>])")
 _ARROW_PROPERTY = re.compile("=>")
 _ACCESSOR = re.compile(r"\b(?:get|set|init|add|remove)\b\s*(?=\{|=>)")
 _KT_ACCESSOR = re.compile(r"\b(?:get|set)\s*\(")
-_KT_BLOCK = re.compile(r"\s*(?::\s*[\w.<>?, ]+?)?\s*\{")
+_KT_BLOCK = re.compile(r"(?::[\w.<>?,\s]+)?\{")
 _KT_DELEGATE = re.compile(r"\bby\b")
 _KT_CONTINUES = tuple("=.+-*/&|:")
-_KT_CONTINUATION = re.compile(r"\s*(?:\?\.|\?:|\.|&&|\|\||else\b)")
+_KT_CONTINUATION = re.compile(r"\?\.|\?:|\.|&&|\|\||else\b")
 _KT_TYPE_HEAD = re.compile(r"\b(?:class|object)\b[ \t]*(?:\w+)?[ \t]*(?:<[^<>(){}]*>)?[ \t]*")
 _KT_CONSTRUCTOR = re.compile(r"(?:(?:private|internal|protected|public)\s+)?(?:constructor\s*)?(?=\()")
-_KT_SUPER = re.compile(r"\s*([\w.]+(?:<[^(){}]*>)?\s*)(?=\()")
+_KT_SUPER = re.compile(r"(?<![\w.])([\w.]+(?:<[^(){}]{0,200}>)?\s*)(?=\()")
 # a C# file-scope statement that declares something instead of running it
 _CS_DECLARATION = re.compile(
-    r"\s*(?:\[|(?:public|private|protected|internal|abstract|sealed|partial|extern|unsafe|file)\b|"
+    r"\A(?:\[|(?:public|private|protected|internal|abstract|sealed|partial|extern|unsafe|file)\b|"
     r"[^;{(=]*\b(?:class|struct|interface|record|enum|delegate|namespace)\b|"
     r"(?:static\s+)?(?!(?:await|return|throw|new|else)\b)[\w.<>\[\]?]+\s+\w+\s*(?:<[^<>()]*>)?\()"
 )
+
+
+def _skip(safe: str, i: int) -> int:
+    """The index of the first character at or after `i` that is not blank."""
+    while i < len(safe) and safe[i].isspace():
+        i += 1
+    return i
 
 
 def _group_end(safe: str, opener: int) -> int:
@@ -110,7 +117,7 @@ def _expression_end(safe: str, start: int, lang: str) -> int:
             return i
         if char == "\n" and lang == "kotlin" and seen:
             line = safe[safe.rfind("\n", 0, i) + 1 : i]
-            if not (line.rstrip().endswith(_KT_CONTINUES) or _KT_CONTINUATION.match(safe, i)):
+            if not (line.rstrip().endswith(_KT_CONTINUES) or _KT_CONTINUATION.match(safe, _skip(safe, i))):
                 return i
         seen = seen or not char.isspace()
         i += 1
@@ -127,7 +134,7 @@ def _kotlin_spans(safe: str, member: bytearray) -> list[tuple[int, int]]:
     for found in _KT_ACCESSOR.finditer(safe):
         if not member[found.start()] or re.search(r"\bfun\b", _head(safe, found.start(), "kotlin")):
             continue
-        block = _KT_BLOCK.match(safe, _group_end(safe, found.end() - 1))
+        block = _KT_BLOCK.match(safe, _skip(safe, _group_end(safe, found.end() - 1)))
         if block:
             spans.append((block.end() - 1, _group_end(safe, block.end() - 1)))
     for found in _KT_TYPE_HEAD.finditer(safe):
@@ -137,15 +144,15 @@ def _kotlin_spans(safe: str, member: bytearray) -> list[tuple[int, int]]:
         constructor = _KT_CONSTRUCTOR.match(safe, at)
         if constructor:
             at = _group_end(safe, constructor.end())
-        colon = re.compile(r"\s*:").match(safe, at)
-        if not colon:
+        at = _skip(safe, at)
+        if not safe.startswith(":", at):
             continue
-        parent = _KT_SUPER.match(safe, colon.end())
+        parent = _KT_SUPER.match(safe, _skip(safe, at + 1))
         while parent:
             end = _group_end(safe, parent.end())
             spans.append((parent.start(1), end))
-            comma = re.compile(r"\s*,").match(safe, end)
-            parent = _KT_SUPER.match(safe, comma.end()) if comma else None
+            comma = _skip(safe, end)
+            parent = _KT_SUPER.match(safe, _skip(safe, comma + 1)) if safe.startswith(",", comma) else None
     return spans
 
 
@@ -182,7 +189,7 @@ def _csharp_spans(safe: str, member: bytearray, bodies: dict[int, int]) -> list[
             continue
         if safe[i] in ";{}" or (safe[i] == "\n" and first == "#"):
             end = _group_end(safe, i) if safe[i] == "{" else i + 1
-            if first != "#" and not _CS_DECLARATION.match(safe, start):
+            if first != "#" and not _CS_DECLARATION.match(safe[start:end].lstrip()):
                 spans.append((start, end))
             start, i, first = end, end, ""
             continue
@@ -196,7 +203,7 @@ def module_text(text: str, safe: str, lang: str) -> str:
     `safe` is the literal-shielded copy of `text`, index for index.
     """
     member, bodies = _member_positions(safe)
-    spans = []
+    spans: list[tuple[int, int]] = []
     for found in _ASSIGN.finditer(safe):
         kept = spans[-1][1] if spans else 0  # an `=` inside a kept expression is already kept
         if member[found.start()] and found.start() >= kept:

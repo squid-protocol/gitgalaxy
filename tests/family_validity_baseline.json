@@ -11969,6 +11969,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "test_skip": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "@disable",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "thread_sleeps": {
     "block_comment": null,
     "comment": "pass",

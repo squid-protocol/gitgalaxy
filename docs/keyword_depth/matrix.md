@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1801 | 180 | 303 | 47 | 48 | 1216 | 7 | 0 |
+| all waves | 1804 | 181 | 303 | 49 | 48 | 1216 | 7 | 0 |
 | wave 1: core languages | 407 | 0 | 0 | 0 | 13 | 389 | 5 | 0 |
 | wave 2: CICS-estate languages | 172 | 2 | 8 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1222 | 178 | 295 | 46 | 30 | 671 | 2 | 0 |
+| wave 3: the rest | 1225 | 179 | 295 | 48 | 30 | 671 | 2 | 0 |
 
 ## By family, in rank order
 
@@ -50,7 +50,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 31 | [`ssr_boundaries`](families/ssr_boundaries.md) | #12213 | 37 | 18 | 0 | 0 | 0 | 19 | 0 | 0 | 74/124 |
 | 32 | [`pointers`](families/pointers.md) | #12212 | 36 | 0 | 0 | 17 | 0 | 19 | 0 | 0 | 122/141 |
 | 33 | [`system_config_mutation`](families/system_config_mutation.md) | #12216 | 14 | 12 | 0 | 0 | 0 | 2 | 0 | 0 | 13/29 |
-| 34 | [`inline_asm`](families/inline_asm.md) | #12215 | 12 | 7 | 0 | 0 | 0 | 5 | 0 | 0 | 29/30 (was 28) |
+| 34 | [`inline_asm`](families/inline_asm.md) | #12215 | 13 | 8 | 0 | 0 | 0 | 5 | 0 | 0 | 29/30 (was 28) |
 | 35 | [`hardcoded_secrets`](families/hardcoded_secrets.md) | #12217 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 36 | [`exfiltration_camouflage`](families/exfiltration_camouflage.md) | #12218 | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 19/26 (was 7) |
 | 37 | [`lazy_evaluation`](families/lazy_evaluation.md) | #12219 | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 26/27 (was 18) |
@@ -61,7 +61,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 42 | [`lit_diagrams`](families/lit_diagrams.md) | #12224 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 43 | [`lit_links`](families/lit_links.md) | #12225 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 44 | [`memory_scraping`](families/memory_scraping.md) | #12226 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 5/6 (was 4) |
-| - | [`test_skip`](families/test_skip.md) | #12231 | 48 | 0 | 0 | 30 | 0 | 18 | 0 | 0 | 46/49 (was 21) |
+| - | [`test_skip`](families/test_skip.md) | #12231 | 50 | 0 | 0 | 32 | 0 | 18 | 0 | 0 | 46/49 (was 21) |
 
 ## Wave 1 grid: the 12 core languages
 

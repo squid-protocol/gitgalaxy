@@ -5,99 +5,68 @@
  "case": "carddemo-readcard",
  "entry": {
   "program": "CBACT02C",
-  "commit": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
-  "date": "2026-12-28",
+  "commit": "95ecc0dd1d1cd411d3260537a6d1f8036e5c6e89",
+  "date": "2027-01-01",
   "mode": "fast+one-jvm",
-  "seed": 0,
+  "seed": 1,
   "mutants": 295,
   "out_of_scope": 0,
-  "chosen": 127,
+  "chosen": 104,
   "coverage": "proven on 7 runs, covering 5/5 paragraphs and 21/22 branches",
+  "mutant_seconds": 32,
   "counts": {
-   "killed": 74,
-   "timeout": 6,
-   "survived": 42,
-   "stillborn": 5,
+   "killed": 47,
+   "timeout": 1,
+   "survived": 48,
+   "stillborn": 8,
    "error": 0,
    "pending": 0
   },
   "killed": [
-   "0139935999",
    "04396f1358",
    "07d7c47f46",
    "07e501bb76",
-   "0849d66292",
+   "0855ccc2b5",
    "09210e9c96",
-   "0ce9998c87",
-   "13daefa37e",
-   "1530c944e5",
-   "197020df4b",
+   "14d029e464",
    "1a13932e2b",
-   "1b047da3bd",
-   "1b41871b7b",
    "1e07059ae0",
-   "24309dfa70",
-   "2666addf92",
-   "2c11fcf981",
-   "2f7412c6dd",
+   "1fc3c34704",
    "317b841db1",
-   "32e997e543",
-   "339d02e751",
-   "44cec1ff4c",
+   "33e72bdc89",
+   "42e36f5dc0",
    "481d90ec3b",
-   "49dfba1651",
-   "4d6d5de84a",
-   "5029e083e0",
+   "4dfdac5e9f",
    "5540a61624",
    "5bfbf20a15",
-   "5d230c9750",
-   "5df5934ce5",
-   "60fbb86731",
-   "611f2175f3",
-   "654646de4e",
-   "678885fee6",
-   "67fe1ac332",
-   "6864a15dd8",
+   "678a040535",
    "6b6afae723",
-   "6c64f6bda9",
-   "6d5fcc7772",
-   "7082210298",
+   "7362943df8",
+   "75ef850a4c",
+   "769a1a8a5e",
    "7947bb9c66",
-   "7f81aff6ae",
-   "87af283d74",
-   "8c4f84dc6b",
-   "919b12eb87",
-   "91e1a6c01e",
+   "84630cfe63",
    "92e6d6c4ba",
-   "a1ce737495",
+   "9389aaba56",
+   "96b47e2737",
    "a2021cf1f4",
-   "a3255a08a3",
    "a41d76625c",
-   "a424272ead",
-   "a570e49fff",
-   "a5be424cc9",
-   "ac67641c42",
    "af6ed767b9",
    "b0459ca36c",
-   "b1057ccc8f",
-   "b40ea25bac",
-   "b43ea2de79",
-   "b6b65ded4d",
-   "ba568bfb81",
-   "bde013063c",
-   "bf51898420",
-   "c49e372c53",
+   "c2029c1aac",
+   "c5967d83a3",
+   "c5c14f4474",
+   "c5e0a873bd",
    "c6440bc001",
-   "c6e59ecfd9",
    "c7661cb0de",
-   "c781a46f7b",
-   "c812a40efb",
-   "cf7758f111",
+   "ccaf80ec12",
+   "d429d92388",
+   "d76c2bcb38",
+   "d95ca853c0",
    "e39f229bae",
-   "e70e6f8bea",
-   "e7135e2969",
-   "e9a24795d5",
-   "ec0fbeff86",
+   "e42c4a7c6f",
+   "ed4846219a",
+   "f018786f75",
    "f1758d4255",
    "f3df34f29b",
    "f744ef4fac",
@@ -105,31 +74,24 @@
   ],
   "stillborn": [
    "288c17ceb9",
+   "324b8f9079",
    "37d72c9c33",
    "3b852146c1",
+   "6cd8532e7a",
    "96a3d7a3cb",
-   "beb02a0dd6"
+   "beb02a0dd6",
+   "c3e2729bf1"
   ],
   "survived": [
    {
-    "id": "d099657a50",
+    "id": "ce7c4a95ea",
     "op": "LIT",
     "file": "service/Cbact02cService.java",
-    "line": 60,
-    "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
-    "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+    "line": 64,
+    "before": "\"ICA=\"));",
+    "after": "\"XCA=\"));",
     "method": "",
-    "twins": 1
-   },
-   {
-    "id": "82c66830f6",
-    "op": "LIT",
-    "file": "service/Cbact02cService.java",
-    "line": 62,
-    "before": "\"ICAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
-    "after": "\"XCAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
-    "method": "",
-    "twins": 1
+    "twins": 2
    },
    {
     "id": "5e3321aa44",
@@ -142,33 +104,13 @@
     "twins": 2
    },
    {
-    "id": "3bfed463e4",
-    "op": "LIT",
-    "file": "service/Cbact02cService.java",
-    "line": 68,
-    "before": "\"AAA=\"));",
-    "after": "\"XAA=\"));",
-    "method": "",
-    "twins": 2
-   },
-   {
-    "id": "b3ca202e57",
-    "op": "LIT",
-    "file": "service/Cbact02cService.java",
-    "line": 70,
-    "before": "\"MDAwMA==\"));",
-    "after": "\"XDAwMA==\"));",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "87fa2d0103",
+    "id": "87f4f504d1",
     "op": "CON",
     "file": "service/Cbact02cService.java",
-    "line": 86,
-    "before": "private final Field f19_TWO_BYTES_ALPHA = Field.group(s_TWO_BYTES_BINARY, 0, 2);",
-    "after": "private final Field f19_TWO_BYTES_ALPHA = Field.group(s_TWO_BYTES_BINARY, 1, 2);",
-    "method": "",
+    "line": 106,
+    "before": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 0, 16, false), f5_CARD_NUM, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 0, 17, false), f5_CARD_NUM, CS);",
+    "method": "pack_f4_CARD_RECORD",
     "twins": 1
    },
    {
@@ -192,12 +134,12 @@
     "twins": 1
    },
    {
-    "id": "e67e579ee4",
+    "id": "d4cc863b56",
     "op": "CON",
     "file": "service/Cbact02cService.java",
-    "line": 109,
-    "before": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 90, 1, false), f10_CARD_ACTIVE_STATUS, CS);",
-    "after": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 90, 2, false), f10_CARD_ACTIVE_STATUS, CS);",
+    "line": 108,
+    "before": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 80, 10, false), f9_CARD_EXPIRAION_DATE, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 80, 11, false), f9_CARD_EXPIRAION_DATE, CS);",
     "method": "pack_f4_CARD_RECORD",
     "twins": 1
    },
@@ -212,12 +154,32 @@
     "twins": 1
    },
    {
+    "id": "458376b95d",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 117,
+    "before": "f9_CARD_EXPIRAION_DATE = Cobol.text(Field.alphanumeric(s_CARD_RECORD, 80, 10, false), CS);",
+    "after": "f9_CARD_EXPIRAION_DATE = Cobol.text(Field.alphanumeric(s_CARD_RECORD, 80, 11, false), CS);",
+    "method": "unpack_f4_CARD_RECORD",
+    "twins": 1
+   },
+   {
     "id": "12dbfab2cf",
     "op": "DEL",
     "file": "service/Cbact02cService.java",
     "line": 123,
     "before": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 0, 1, false), f13_CARDFILE_STAT1, CS);",
     "after": "/* Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 0, 1, false), f13_CARDFILE_STAT1, CS); */",
+    "method": "pack_f12_CARDFILE_STATUS",
+    "twins": 1
+   },
+   {
+    "id": "92b5dba1a3",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 123,
+    "before": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 0, 1, false), f13_CARDFILE_STAT1, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 0, 2, false), f13_CARDFILE_STAT1, CS);",
     "method": "pack_f12_CARDFILE_STATUS",
     "twins": 1
    },
@@ -252,13 +214,83 @@
     "twins": 1
    },
    {
-    "id": "a088605505",
-    "op": "DEL",
+    "id": "9e95116f3e",
+    "op": "CON",
     "file": "service/Cbact02cService.java",
     "line": 136,
     "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f16_IO_STAT1, CS);",
-    "after": "/* Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f16_IO_STAT1, CS); */",
+    "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f16_IO_STAT1, CS);",
     "method": "pack_f15_IO_STATUS",
+    "twins": 1
+   },
+   {
+    "id": "9af85e9498",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 136,
+    "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f16_IO_STAT1, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 2, false), f16_IO_STAT1, CS);",
+    "method": "pack_f15_IO_STATUS",
+    "twins": 1
+   },
+   {
+    "id": "4d6540eb76",
+    "op": "DEL",
+    "file": "service/Cbact02cService.java",
+    "line": 137,
+    "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f17_IO_STAT2, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f17_IO_STAT2, CS); */",
+    "method": "pack_f15_IO_STATUS",
+    "twins": 1
+   },
+   {
+    "id": "b8ea4b67ee",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 137,
+    "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f17_IO_STAT2, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 2, false), f17_IO_STAT2, CS);",
+    "method": "pack_f15_IO_STATUS",
+    "twins": 1
+   },
+   {
+    "id": "0b7027a86c",
+    "op": "DEL",
+    "file": "service/Cbact02cService.java",
+    "line": 149,
+    "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f20_TWO_BYTES_LEFT, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f20_TWO_BYTES_LEFT, CS); */",
+    "method": "pack_f19_TWO_BYTES_ALPHA",
+    "twins": 1
+   },
+   {
+    "id": "22e27d34ce",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 149,
+    "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f20_TWO_BYTES_LEFT, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), f20_TWO_BYTES_LEFT, CS);",
+    "method": "pack_f19_TWO_BYTES_ALPHA",
+    "twins": 1
+   },
+   {
+    "id": "e1821e83d8",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 150,
+    "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), f21_TWO_BYTES_RIGHT, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 2, false), f21_TWO_BYTES_RIGHT, CS);",
+    "method": "pack_f19_TWO_BYTES_ALPHA",
+    "twins": 1
+   },
+   {
+    "id": "2434bd45db",
+    "op": "DEL",
+    "file": "service/Cbact02cService.java",
+    "line": 156,
+    "before": "f20_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS);",
+    "after": "/* f20_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS); */",
+    "method": "unpack_f19_TWO_BYTES_ALPHA",
     "twins": 1
    },
    {
@@ -272,6 +304,36 @@
     "twins": 1
    },
    {
+    "id": "7b4c9b7ddc",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 156,
+    "before": "f20_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS);",
+    "after": "f20_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 2, false), CS);",
+    "method": "unpack_f19_TWO_BYTES_ALPHA",
+    "twins": 1
+   },
+   {
+    "id": "71def108c4",
+    "op": "DEL",
+    "file": "service/Cbact02cService.java",
+    "line": 157,
+    "before": "f21_TWO_BYTES_RIGHT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS);",
+    "after": "/* f21_TWO_BYTES_RIGHT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS); */",
+    "method": "unpack_f19_TWO_BYTES_ALPHA",
+    "twins": 1
+   },
+   {
+    "id": "286c8d1a15",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 163,
+    "before": "return Cobol.text(Field.alphanumeric(s, 0, 16, false), CS);",
+    "after": "return Cobol.text(Field.alphanumeric(s, 1, 16, false), CS);",
+    "method": "id_CardRecord",
+    "twins": 1
+   },
+   {
     "id": "349b9f3e62",
     "op": "CON",
     "file": "service/Cbact02cService.java",
@@ -282,42 +344,12 @@
     "twins": 1
    },
    {
-    "id": "7c1e722f1a",
+    "id": "497ee12499",
     "op": "DEL",
     "file": "service/Cbact02cService.java",
-    "line": 183,
-    "before": "System.arraycopy(IMAGE_s_CARD_RECORD, 0, s_CARD_RECORD.bytes, 0, IMAGE_s_CARD_RECORD.length);",
-    "after": "/* System.arraycopy(IMAGE_s_CARD_RECORD, 0, s_CARD_RECORD.bytes, 0, IMAGE_s_CARD_RECORD.length); */",
-    "method": "initialState",
-    "twins": 1
-   },
-   {
-    "id": "24d3f046d8",
-    "op": "DEL",
-    "file": "service/Cbact02cService.java",
-    "line": 184,
-    "before": "System.arraycopy(IMAGE_s_CARDFILE_STATUS, 0, s_CARDFILE_STATUS.bytes, 0, IMAGE_s_CARDFILE_STATUS.length);",
-    "after": "/* System.arraycopy(IMAGE_s_CARDFILE_STATUS, 0, s_CARDFILE_STATUS.bytes, 0, IMAGE_s_CARDFILE_STATUS.length); */",
-    "method": "initialState",
-    "twins": 1
-   },
-   {
-    "id": "98451aecdf",
-    "op": "DEL",
-    "file": "service/Cbact02cService.java",
-    "line": 186,
-    "before": "System.arraycopy(IMAGE_s_TWO_BYTES_BINARY, 0, s_TWO_BYTES_BINARY.bytes, 0, IMAGE_s_TWO_BYTES_BINARY.length);",
-    "after": "/* System.arraycopy(IMAGE_s_TWO_BYTES_BINARY, 0, s_TWO_BYTES_BINARY.bytes, 0, IMAGE_s_TWO_BYTES_BINARY.length); */",
-    "method": "initialState",
-    "twins": 1
-   },
-   {
-    "id": "2e5b6f1a44",
-    "op": "LIT",
-    "file": "service/Cbact02cService.java",
-    "line": 190,
-    "before": "f8_CARD_EMBOSSED_NAME = \"                                                  \";",
-    "after": "f8_CARD_EMBOSSED_NAME = \"X                                                 \";",
+    "line": 182,
+    "before": "System.arraycopy(IMAGE_s_FD_CARDFILE_REC, 0, s_FD_CARDFILE_REC.bytes, 0, IMAGE_s_FD_CARDFILE_REC.length);",
+    "after": "/* System.arraycopy(IMAGE_s_FD_CARDFILE_REC, 0, s_FD_CARDFILE_REC.bytes, 0, IMAGE_s_FD_CARDFILE_REC.length); */",
     "method": "initialState",
     "twins": 1
    },
@@ -328,26 +360,6 @@
     "line": 192,
     "before": "f10_CARD_ACTIVE_STATUS = \" \";",
     "after": "f10_CARD_ACTIVE_STATUS = \"X\";",
-    "method": "initialState",
-    "twins": 1
-   },
-   {
-    "id": "b3bb001021",
-    "op": "LIT",
-    "file": "service/Cbact02cService.java",
-    "line": 193,
-    "before": "f13_CARDFILE_STAT1 = \" \";",
-    "after": "f13_CARDFILE_STAT1 = \"X\";",
-    "method": "initialState",
-    "twins": 1
-   },
-   {
-    "id": "4fb6b05b4c",
-    "op": "LIT",
-    "file": "service/Cbact02cService.java",
-    "line": 194,
-    "before": "f14_CARDFILE_STAT2 = \" \";",
-    "after": "f14_CARDFILE_STAT2 = \"X\";",
     "method": "initialState",
     "twins": 1
    },
@@ -372,23 +384,43 @@
     "twins": 1
    },
    {
-    "id": "4c6f92cec0",
-    "op": "LIT",
+    "id": "2125f5fe0b",
+    "op": "DEL",
     "file": "service/Cbact02cService.java",
-    "line": 197,
-    "before": "f20_TWO_BYTES_LEFT = \"\\000\";",
-    "after": "f20_TWO_BYTES_LEFT = \"X00\";",
-    "method": "initialState",
+    "line": 208,
+    "before": "initialState();",
+    "after": "/* initialState(); */",
+    "method": "runProgram",
     "twins": 1
    },
    {
-    "id": "066376a07b",
+    "id": "858f087667",
     "op": "DEL",
     "file": "service/Cbact02cService.java",
-    "line": 202,
-    "before": "f28_TIMING = 0L;",
-    "after": "/* f28_TIMING = 0L; */",
-    "method": "initialState",
+    "line": 209,
+    "before": "resetPerform();",
+    "after": "/* resetPerform(); */",
+    "method": "runProgram",
+    "twins": 1
+   },
+   {
+    "id": "e9c90c7b92",
+    "op": "DEL",
+    "file": "service/Cbact02cService.java",
+    "line": 211,
+    "before": "perform(0, 5);",
+    "after": "/* perform(0, 5); */",
+    "method": "runProgram",
+    "twins": 1
+   },
+   {
+    "id": "7c30c4dcfc",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 211,
+    "before": "perform(0, 5);",
+    "after": "perform(1, 5);",
+    "method": "runProgram",
     "twins": 1
    },
    {
@@ -402,6 +434,26 @@
     "twins": 1
    },
    {
+    "id": "662205bc7d",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 229,
+    "before": "CARDFILE_FILE = new DetFiles.Indexed<CardRecord>(files, \"CARDFILE\", s_FD_CARDFILE_REC, 0, 150, 0, 16, cardRecordRepository::findAll, e -> e.toRecord(CS), b -> CardRecord.fromRecord(b, CS), cardRecordRepository::save, CS).withFindById(rec -> cardRecordRepository.findById(id_CardRecord(rec))).withSequentialRewrite();",
+    "after": "CARDFILE_FILE = new DetFiles.Indexed<CardRecord>(files, \"CARDFILE\", s_FD_CARDFILE_REC, 0, 150, 0, 17, cardRecordRepository::findAll, e -> e.toRecord(CS), b -> CardRecord.fromRecord(b, CS), cardRecordRepository::save, CS).withFindById(rec -> cardRecordRepository.findById(id_CardRecord(rec))).withSequentialRewrite();",
+    "method": "runBatch",
+    "twins": 1
+   },
+   {
+    "id": "73989f8a71",
+    "op": "CON",
+    "file": "service/Cbact02cService.java",
+    "line": 231,
+    "before": "perform(0, 5);",
+    "after": "perform(0, 6);",
+    "method": "runBatch",
+    "twins": 1
+   },
+   {
     "id": "d4c506c30c",
     "op": "CON",
     "file": "service/Cbact02cService.java",
@@ -412,34 +464,34 @@
     "twins": 1
    },
    {
-    "id": "6cbfbba995",
-    "op": "LIT",
-    "file": "service/Cbact02cService.java",
-    "line": 254,
-    "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
-    "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
-    "method": "run",
-    "twins": 1
-   },
-   {
-    "id": "5493e04b7c",
+    "id": "d18d648fb8",
     "op": "DEL",
     "file": "service/Cbact02cService.java",
-    "line": 327,
-    "before": "pack_f15_IO_STATUS();",
-    "after": "/* pack_f15_IO_STATUS(); */",
+    "line": 291,
+    "before": "pack_f12_CARDFILE_STATUS();",
+    "after": "/* pack_f12_CARDFILE_STATUS(); */",
+    "method": "p1",
+    "twins": 2
+   },
+   {
+    "id": "2c1e8c5216",
+    "op": "DEL",
+    "file": "service/Cbact02cService.java",
+    "line": 292,
+    "before": "pack_f4_CARD_RECORD();",
+    "after": "/* pack_f4_CARD_RECORD(); */",
     "method": "p1",
     "twins": 1
    },
    {
-    "id": "6a48194c4a",
-    "op": "CON",
+    "id": "81996b489d",
+    "op": "DEL",
     "file": "service/Cbact02cService.java",
-    "line": 338,
-    "before": "return 2;",
-    "after": "return 3;",
+    "line": 328,
+    "before": "pack_f12_CARDFILE_STATUS();",
+    "after": "/* pack_f12_CARDFILE_STATUS(); */",
     "method": "p1",
-    "twins": 1
+    "twins": 2
    },
    {
     "id": "41dabf5eb7",
@@ -452,6 +504,16 @@
     "twins": 1
    },
    {
+    "id": "abf9cdb813",
+    "op": "DEL",
+    "file": "service/Cbact02cService.java",
+    "line": 366,
+    "before": "pack_f12_CARDFILE_STATUS();",
+    "after": "/* pack_f12_CARDFILE_STATUS(); */",
+    "method": "p2",
+    "twins": 2
+   },
+   {
     "id": "3ae2fbb4f8",
     "op": "CON",
     "file": "service/Cbact02cService.java",
@@ -462,32 +524,12 @@
     "twins": 1
    },
    {
-    "id": "96295ee53b",
-    "op": "BDM",
+    "id": "f47c186abe",
+    "op": "CON",
     "file": "service/Cbact02cService.java",
-    "line": 381,
-    "before": "BigDecimal v3 = D8.add(BigDecimal.ZERO);",
-    "after": "BigDecimal v3 = D8.subtract(BigDecimal.ZERO);",
-    "method": "p3",
-    "twins": 1
-   },
-   {
-    "id": "e1d78b2e76",
-    "op": "BDM",
-    "file": "service/Cbact02cService.java",
-    "line": 395,
-    "before": "BigDecimal v7 = D12.add(BigDecimal.ZERO);",
-    "after": "BigDecimal v7 = D12.subtract(BigDecimal.ZERO);",
-    "method": "p3",
-    "twins": 1
-   },
-   {
-    "id": "693207746a",
-    "op": "DEL",
-    "file": "service/Cbact02cService.java",
-    "line": 405,
-    "before": "pack_f15_IO_STATUS();",
-    "after": "/* pack_f15_IO_STATUS(); */",
+    "line": 396,
+    "before": "f25_APPL_RESULT = Cobol.binary(v7, 9, true, false, CS);",
+    "after": "f25_APPL_RESULT = Cobol.binary(v7, 10, true, false, CS);",
     "method": "p3",
     "twins": 1
    },
@@ -502,16 +544,6 @@
     "twins": 1
    },
    {
-    "id": "e606dfc94f",
-    "op": "LIT",
-    "file": "service/Cbact02cService.java",
-    "line": 427,
-    "before": "if (true) throw CobolAbend.user(BigDecimal.valueOf(f27_ABCODE).intValue(), \"CEE3ABD\");",
-    "after": "if (true) throw CobolAbend.user(BigDecimal.valueOf(f27_ABCODE).intValue(), \"XEE3ABD\");",
-    "method": "p4",
-    "twins": 1
-   },
-   {
     "id": "4981cb02ec",
     "op": "CON",
     "file": "service/Cbact02cService.java",
@@ -522,25 +554,25 @@
     "twins": 1
    },
    {
-    "id": "1243ced10d",
+    "id": "0b60dc2b12",
     "op": "CON",
     "file": "service/Cbact02cService.java",
-    "line": 458,
-    "before": "return 6;",
-    "after": "return 7;",
+    "line": 436,
+    "before": "Cobol.move(f16_IO_STAT1, f22_IO_STATUS_04.ref(1, Integer.valueOf(1)), CS);",
+    "after": "Cobol.move(f16_IO_STAT1, f22_IO_STATUS_04.ref(1, Integer.valueOf(2)), CS);",
     "method": "p5",
     "twins": 1
    }
   ],
   "inputs": {
    "port": "f1f55926025cc5eea0fd345e10fa0e17f63a27ad3f42d5c73961b0d1a3a0ba11",
-   "runtime": "7e0f3e7f6d86107e44fc9cb499c29454f420893b9798d8460e090edd29243113",
-   "generator": "209a6ff47ade4b5e4023d974046dadd14dc1548ca0dfe006e637a7929561ce3b",
+   "runtime": "27a953af5d56cc961069844d661fff78071ad9d55dc56ea4b64736a2f3a3f0ae",
+   "generator": "09dbe48f019e403c07f4632d1269deb7202786ba5b4e5ec1dc8dbf8b106679a0",
    "case": "836aba2b1cb0d3b255c9f758494abe31c5974e822d87ee84b9d1ea1df5d5bead",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "603d6e4092fcd32b5dc2f886dd0ab3e1dfad8cc9f531e61dc16a41a6d78cd465",
-   "oracle": "75ec968fc9614c6fe81660ca4eccede2b424e3d5710e44299cba1e5b18d54e85",
-   "survivors": "268f24226bd37d5cfa4c2c72457b3bf77ad060fa1d71770714b469d5580259c2"
+   "harness": "8881ac0f4f262dc7338b860d733a01ffc00d9fcc1bea64dfb28bcf755c8e282a",
+   "oracle": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
+   "survivors": "1f5120a6d028534b51e002388a959bfec2091f2439afb55b85866b3c4c6ceee5"
   },
   "components": {
    "generator": {
@@ -560,21 +592,25 @@
     "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "a1de328e61ea586cde3a0c1e56342dccd7700d8f76343bc6d1c98ace4df30a76",
+    "generator:core": "42b9923c910a8c65a8bceeb6c81f67da26a18f859ff6b85683d4c35f851d3761",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
     "generator:det/source": "8bd9972c5974993497e5ef946c0982233e3b4e6d97d9830625ec7e6512a3f1e5"
    },
    "harness": {
-    "harness:core": "b0dda7f70be20b1159c8f1c96833111bc1e1c2e3aedef8e44755342f32458c6d"
+    "harness:core": "abaa61b0901411838774cafe37c52fcc76daa7e6fdd88b35d569d3d2f327efbc"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:file-io": "0ecd446034a89fc019cfe1c19c84014766059179c1628f2b3a5f6a98c85a332e",
-    "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
+    "oracle:le": "f943de893ff1325ecfd8245d2835c7735edbe6b4f7f7d4598e9dadcbbeb95a5f"
    }
   },
-  "every": "0005f3acba 0139935999 032c042e05 0430df491e 04396f1358 045e3f67ee 05da1dc578 066376a07b 07d7c47f46 07e501bb76 0849d66292 0855ccc2b5 09210e9c96 09512502e5 0b60dc2b12 0b7027a86c 0bd580d8ee 0ce9998c87 0cf92afa0b 102a1888ac 11c4902e18 1243ced10d 12dbfab2cf 13daefa37e 14d029e464 1530c944e5 1949ff6845 197020df4b 19b0373d67 19e0654f71 1a13932e2b 1b047da3bd 1b41871b7b 1c877da62e 1d58fc46f2 1e07059ae0 1fc3c34704 20f5fccc5b 2125f5fe0b 2158c43b62 22e27d34ce 24309dfa70 2434bd45db 24d3f046d8 25e39e096e 2666addf92 286c8d1a15 288c17ceb9 2a1074c01b 2c11fcf981 2c1e8c5216 2dfbf00cfc 2e0852bb78 2e5b6f1a44 2f7412c6dd 30f7a86c6c 317b841db1 324b8f9079 32e997e543 339d02e751 33e72bdc89 349b9f3e62 34d350e147 37b4b7ac5e 37d72c9c33 3ae2fbb4f8 3b852146c1 3bfed463e4 3df5e92545 3e1cf4895f 41dabf5eb7 42bc0c8fb5 42e36f5dc0 432b5a1635 44cec1ff4c 458376b95d 468f1fae6f 481d90ec3b 497ee12499 4981cb02ec 49dfba1651 4a2e6c6b2f 4c6f92cec0 4d6540eb76 4d6d5de84a 4dfdac5e9f 4e0a0fece8 4f46d4e01b 4fb6b05b4c 5028389213 5029e083e0 531e580c95 5325a4f910 5493e04b7c 5540a61624 578357b61f 5a1a479dcd 5a4f33a6a2 5a8512c950 5b6720e264 5bfbf20a15 5c5ef17734 5cc859ab35 5d230c9750 5db182a2bc 5df5934ce5 5e3321aa44 5ec6bb3c0e 601a4f0ec3 60fbb86731 611f2175f3 6258cbca48 654646de4e 662205bc7d 678885fee6 678a040535 67d3e68878 67fe1ac332 6864a15dd8 693207746a 6a48194c4a 6b6afae723 6c64f6bda9 6cbfbba995 6cd8532e7a 6cf475fa6b 6d3c8123c6 6d5fcc7772 6f1059f64a 7082210298 71a72b6a86 71def108c4 7362943df8 73989f8a71 750c57f0b2 75e5b7368b 75ef850a4c 769a1a8a5e 7947bb9c66 7a8709eaf6 7afe2a078c 7b1e5623f1 7b4c9b7ddc 7c1e722f1a 7c30c4dcfc 7cc88c3332 7d9fdc57cd 7f81aff6ae 81996b489d 81dd0fa929 824454ae9f 82c66830f6 84630cfe63 849b3d457a 85059c4e84 858f087667 874411d86a 87af283d74 87f4f504d1 87fa2d0103 8c4f84dc6b 8de2640bd8 8e6befff4c 8f08808440 919b12eb87 91e1a6c01e 92b5dba1a3 92e6d6c4ba 9389aaba56 956d10e079 96295ee53b 96a3d7a3cb 96b47e2737 979b4683b4 98116301d3 98451aecdf 98f17b99f4 99e8621a30 9af85e9498 9c1bc8c32e 9e95116f3e 9f38d66f3c a088605505 a1b5b37b85 a1ce737495 a2021cf1f4 a3255a08a3 a390c26ffb a41d76625c a424272ead a4c4af20cd a570e49fff a5be424cc9 a859b83dee a8e8d05a3d a995242e2b abf9cdb813 ac67641c42 ade3a59123 af6ed767b9 b0459ca36c b1057ccc8f b37a2c585d b3bb001021 b3ca202e57 b40ea25bac b43ea2de79 b6b65ded4d b6d0d72046 b7132dd738 b8ea4b67ee b92a694a65 b9826ac485 b9d5e4a208 ba568bfb81 baa2236d1e bb53327374 bd48872edf bde013063c beb02a0dd6 bf51898420 c2029c1aac c3e2729bf1 c47540cd3b c49e372c53 c4e1d1ce30 c5967d83a3 c5c14f4474 c5e0a873bd c63798c481 c6386d3a38 c6440bc001 c6e59ecfd9 c7661cb0de c781a46f7b c812a40efb c829582671 cc2d26f8e6 ccaf80ec12 cd5101286f ce07bade4e ce29b7069f ce7c4a95ea cf7758f111 d099657a50 d0d72f35f0 d18d648fb8 d429d92388 d4c506c30c d4cc863b56 d57c9d7ada d66dc3809e d6b880d298 d76c2bcb38 d94e39a5e6 d95ca853c0 dc83f99cbb e1821e83d8 e1d78b2e76 e21ba61070 e26ae3c945 e35d9b3a8a e39f229bae e42c4a7c6f e4feeb6268 e606dfc94f e66d25e0f2 e67e579ee4 e70e6f8bea e7135e2969 e9a24795d5 e9c90c7b92 ea64e47459 ec0fbeff86 ed4846219a ed53f0748f ee8b49166e ef82087c65 f018786f75 f0232a055c f1758d4255 f2122ac8bd f2bb6c2cb5 f38d4dc7c2 f3df34f29b f425a7ef78 f47c186abe f654f3a815 f6a1de4ffc f744ef4fac f76eb7042a f7eecb9ab0 f939d7eb17 fcfee2d9d7 fdd373dd65"
+  "every": "0005f3acba 0139935999 032c042e05 0430df491e 04396f1358 045e3f67ee 05da1dc578 066376a07b 07d7c47f46 07e501bb76 0849d66292 0855ccc2b5 09210e9c96 09512502e5 0b60dc2b12 0b7027a86c 0bd580d8ee 0ce9998c87 0cf92afa0b 102a1888ac 11c4902e18 1243ced10d 12dbfab2cf 13daefa37e 14d029e464 1530c944e5 1949ff6845 197020df4b 19b0373d67 19e0654f71 1a13932e2b 1b047da3bd 1b41871b7b 1c877da62e 1d58fc46f2 1e07059ae0 1fc3c34704 20f5fccc5b 2125f5fe0b 2158c43b62 22e27d34ce 24309dfa70 2434bd45db 24d3f046d8 25e39e096e 2666addf92 286c8d1a15 288c17ceb9 2a1074c01b 2c11fcf981 2c1e8c5216 2dfbf00cfc 2e0852bb78 2e5b6f1a44 2f7412c6dd 30f7a86c6c 317b841db1 324b8f9079 32e997e543 339d02e751 33e72bdc89 349b9f3e62 34d350e147 37b4b7ac5e 37d72c9c33 3ae2fbb4f8 3b852146c1 3bfed463e4 3df5e92545 3e1cf4895f 41dabf5eb7 42bc0c8fb5 42e36f5dc0 432b5a1635 44cec1ff4c 458376b95d 468f1fae6f 481d90ec3b 497ee12499 4981cb02ec 49dfba1651 4a2e6c6b2f 4c6f92cec0 4d6540eb76 4d6d5de84a 4dfdac5e9f 4e0a0fece8 4f46d4e01b 4fb6b05b4c 5028389213 5029e083e0 531e580c95 5325a4f910 5493e04b7c 5540a61624 578357b61f 5a1a479dcd 5a4f33a6a2 5a8512c950 5b6720e264 5bfbf20a15 5c5ef17734 5cc859ab35 5d230c9750 5db182a2bc 5df5934ce5 5e3321aa44 5ec6bb3c0e 601a4f0ec3 60fbb86731 611f2175f3 6258cbca48 654646de4e 662205bc7d 678885fee6 678a040535 67d3e68878 67fe1ac332 6864a15dd8 693207746a 6a48194c4a 6b6afae723 6c64f6bda9 6cbfbba995 6cd8532e7a 6cf475fa6b 6d3c8123c6 6d5fcc7772 6f1059f64a 7082210298 71a72b6a86 71def108c4 7362943df8 73989f8a71 750c57f0b2 75e5b7368b 75ef850a4c 769a1a8a5e 7947bb9c66 7a8709eaf6 7afe2a078c 7b1e5623f1 7b4c9b7ddc 7c1e722f1a 7c30c4dcfc 7cc88c3332 7d9fdc57cd 7f81aff6ae 81996b489d 81dd0fa929 824454ae9f 82c66830f6 84630cfe63 849b3d457a 85059c4e84 858f087667 874411d86a 87af283d74 87f4f504d1 87fa2d0103 8c4f84dc6b 8de2640bd8 8e6befff4c 8f08808440 919b12eb87 91e1a6c01e 92b5dba1a3 92e6d6c4ba 9389aaba56 956d10e079 96295ee53b 96a3d7a3cb 96b47e2737 979b4683b4 98116301d3 98451aecdf 98f17b99f4 99e8621a30 9af85e9498 9c1bc8c32e 9e95116f3e 9f38d66f3c a088605505 a1b5b37b85 a1ce737495 a2021cf1f4 a3255a08a3 a390c26ffb a41d76625c a424272ead a4c4af20cd a570e49fff a5be424cc9 a859b83dee a8e8d05a3d a995242e2b abf9cdb813 ac67641c42 ade3a59123 af6ed767b9 b0459ca36c b1057ccc8f b37a2c585d b3bb001021 b3ca202e57 b40ea25bac b43ea2de79 b6b65ded4d b6d0d72046 b7132dd738 b8ea4b67ee b92a694a65 b9826ac485 b9d5e4a208 ba568bfb81 baa2236d1e bb53327374 bd48872edf bde013063c beb02a0dd6 bf51898420 c2029c1aac c3e2729bf1 c47540cd3b c49e372c53 c4e1d1ce30 c5967d83a3 c5c14f4474 c5e0a873bd c63798c481 c6386d3a38 c6440bc001 c6e59ecfd9 c7661cb0de c781a46f7b c812a40efb c829582671 cc2d26f8e6 ccaf80ec12 cd5101286f ce07bade4e ce29b7069f ce7c4a95ea cf7758f111 d099657a50 d0d72f35f0 d18d648fb8 d429d92388 d4c506c30c d4cc863b56 d57c9d7ada d66dc3809e d6b880d298 d76c2bcb38 d94e39a5e6 d95ca853c0 dc83f99cbb e1821e83d8 e1d78b2e76 e21ba61070 e26ae3c945 e35d9b3a8a e39f229bae e42c4a7c6f e4feeb6268 e606dfc94f e66d25e0f2 e67e579ee4 e70e6f8bea e7135e2969 e9a24795d5 e9c90c7b92 ea64e47459 ec0fbeff86 ed4846219a ed53f0748f ee8b49166e ef82087c65 f018786f75 f0232a055c f1758d4255 f2122ac8bd f2bb6c2cb5 f38d4dc7c2 f3df34f29b f425a7ef78 f47c186abe f654f3a815 f6a1de4ffc f744ef4fac f76eb7042a f7eecb9ab0 f939d7eb17 fcfee2d9d7 fdd373dd65",
+  "sampling": {
+   "density": 0.1,
+   "floor": 5
+  }
  }
 }

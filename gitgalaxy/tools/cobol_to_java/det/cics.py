@@ -631,6 +631,10 @@ class Cics(
         if cls in self.codecs:
             return cls
         d = self.gp.dto(cls)
+        own = self.own_codec(cls, d)
+        if own is not None:
+            self.codecs[cls] = own
+            return cls
         self.codecs[cls] = []  # (recursion guard)
         lines_in = [f"    private void in_{cls}({cls} d, Storage s, int base) {{", "        if (d == null) {",
                     "            return;", "        }"]  # fmt: skip
@@ -678,6 +682,25 @@ class Cics(
                             f"    private {cls} out_{cls}(Storage s, int base) {{", f"        {cls} d = new {cls}();",
                             f"        fill_{cls}(d, s, base);", "        return d;", "    }", ""]  # fmt: skip
         return cls
+
+    def own_codec(self, cls: str, d: Dto) -> list[str] | None:
+        """Proto `classes` (#10900): the three conversions of a DTO by its own methods (readRecord / toRecord, which the
+        generator writes only for a layout it can lay out exactly), or None: it has none, or its width there is not the
+        port's. A field nobody changed goes back as it came. A POINTER is as wide as the port's storage has it."""
+        if not self.g.dto_classes or d.parts:
+            return None
+        text = self.gp._file("dto/contract", cls).read_text(encoding="utf-8")
+        size = d.record + d.wider if d.record is not None else None
+        if size is None or "public void readRecord(byte[] full" not in text:
+            return None
+        wide = f", {POINTER_BYTES}" if any(x.usage == "POINTER" for x in d.leaves) else ""
+        area = f"Field.group(s, base, {size})"
+        return [f"    private void in_{cls}({cls} d, Storage s, int base) {{", "        if (d != null) {",
+                f"            {area}.putRaw(d.toRecord(CS{wide}));", "        }", "    }", "",
+                f"    private void fill_{cls}({cls} d, Storage s, int base) {{",
+                f"        d.readRecord({area}.raw(), CS{wide});", "    }", "",
+                f"    private {cls} out_{cls}(Storage s, int base) {{",
+                f"        return {cls}.fromRecord({area}.raw(), CS{wide});", "    }", ""]  # fmt: skip
 
     def table_in(self, leaf: Leaf, it: L.Item, cap: str, at: int) -> str:
         """#5565: a List property into storage -- occurrence i at `at + i * size`; an absent or short list leaves the

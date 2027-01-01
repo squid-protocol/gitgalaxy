@@ -8,6 +8,8 @@ Nothing here changes what the program does. Each rule states why:
 - **Dead stores.** A private item assigned but never read: its assignments go when the value is built by calls that
   only compute (`_PURE`); one assignment that does not qualify keeps the item. A byte `Field` only ever stored into is
   the same, when no other view of its storage is left and nothing names the storage but its image.
+- **Round trips.** An item only ever copied out of its own bytes (`unpack_`, its initial value) and back into them
+  (`pack_`): without it the bytes stay as they are, which is what the copy left. Any other use or store keeps it.
 - **Storages with no view left**: the block, its image and the copy that fills it.
 Repeated until nothing changes: a dropped method may hold the last read of a field.
 
@@ -239,6 +241,61 @@ def drop_dead_items(java: str) -> str:
     return "".join(out)
 
 
+_COPY = r"(?:Cobol\.(?:text|num)|DetCics\.areaText)\((Field\.\w+\([^()]*\)), CS\)(?:\.longValue\(\))?"
+_BACK = r"(?:Cobol\.(?:putText|putBinary|store)|DetCics\.areaPut)\((Field\.\w+\([^()]*\)), {name}(?:, false)?(?:, CS)?\)"
+
+
+def drop_round_trips(java: str) -> str:
+    """Items whose every read is its `pack_` line and every store its `unpack_` line, over one and the same Field, or its
+    initial value (the value its bytes start with)."""
+    lines = java.splitlines(keepends=True)
+    bare = _bare(java).splitlines()
+    spans: dict[str, tuple[int, int]] = {}
+    for name, (start, end, _mods, _body) in _methods(java).items():
+        spans[name] = (java.count("\n", 0, start), java.count("\n", 0, end))
+    init = spans.get("initialState", (0, -1))
+
+    def sync(i: int, kind: str) -> bool:
+        return any(a <= i <= b for n, (a, b) in spans.items() if n.startswith(f"{kind}_"))
+
+    where: dict[str, list[int]] = {}
+    for i, ln in enumerate(bare):
+        for w in set(_WORD.findall(ln)):
+            where.setdefault(w, []).append(i)
+    dead: set[int] = set()
+    for m in _ITEM.finditer(java):
+        name, at = m.group(1), java.count("\n", 0, m.start())
+        mine, views = {at}, set()
+        for i in where.get(name, []):
+            if i == at:
+                continue
+            out = re.fullmatch(rf"\s+{name} = {_COPY};\s*", bare[i])
+            back = re.fullmatch(rf"\s+{_BACK.format(name=name)};\s*", bare[i])
+            if (out and sync(i, "unpack")) or (back and sync(i, "pack")):
+                views.add((out or back).group(1))
+            elif not (init[0] <= i <= init[1] and re.fullmatch(rf"\s+{name} = [^;]*;\s*", bare[i])):
+                break
+            mine.add(i)
+        else:
+            if len(views) == 1:
+                dead |= mine
+    return "".join(ln for i, ln in enumerate(lines) if i not in dead)
+
+
+def drop_empty_syncs(java: str) -> str:
+    """An `unpack_` with nothing left to read goes with its calls; a `pack_` that only names its Field is that Field."""
+    for name, (start, end, _mods, body) in _methods(java).items():
+        code = [ln.strip() for ln in body.splitlines() if ln.strip()]
+        if name.startswith("unpack_") and not code:
+            java = java[: _with_comment(java, start)] + java[end:].lstrip("\n")
+            return drop_empty_syncs(re.sub(rf"^ +{name}\(\);\n", "", java, flags=re.M))
+        if name.startswith("pack_") and len(code) == 1 and (ret := re.fullmatch(r"return (\w+);", code[0])):
+            java = java[: _with_comment(java, start)] + java[end:].lstrip("\n")
+            java = re.sub(rf"^ +{name}\(\);\n", "", java, flags=re.M)
+            return drop_empty_syncs(re.sub(rf"\b{name}\(\)", ret.group(1), java))
+    return java
+
+
 def _only_stored(lines: list[str], fields: list[tuple[str, int]], where: dict[str, list[int]]) -> bool:
     """Every view of one storage is only ever stored into, with a value that only computes."""
     for name, at in fields:
@@ -256,7 +313,7 @@ def _only_stored(lines: list[str], fields: list[tuple[str, int]], where: dict[st
 
 def apply(java: str) -> str:
     while True:
-        out = drop_dead_items(drop_uncalled(cut_unreachable(java)))
+        out = drop_dead_items(drop_empty_syncs(drop_round_trips(drop_uncalled(cut_unreachable(java)))))
         if out == java:
             return java
         java = out

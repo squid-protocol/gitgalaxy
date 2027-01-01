@@ -1573,6 +1573,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     unused_items: list[tuple[L.Item, str]] = []  # #10822: typed by declaration only
     if typed:
         gen.sync_groups = groups
+        gen.typed_initialize = groups and proto("carry")
         gen.screen_digits = SCREEN.screen_moves(proc, records) if groups else set()  # #10822
         gen.zero_unseen = ZERO.unobserved(lines, proc, records)  # #10822: -0 and +0 are alike there
         used = used_words(lines, records)
@@ -1600,6 +1601,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                     if id(x) in gen.lifted:  # a typed item's bytes, for a statement that uses them (family released)
                         gen.variant_bytes[id(x)] = gen.factory(x, st, str(x.offset))
         view_members = qualify_view_items(gen)
+    gen.dto_classes = structured and proto("classes")
     gen.alphabets, gen.program_collating = alphabets(lines)
     _pcs_figuratives(records, gen)
     gen.copy_dirs = [program.parent, *copy_dirs, C.COPY]

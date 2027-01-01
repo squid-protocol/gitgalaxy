@@ -103,3 +103,35 @@ def test_a_commarea_that_is_one_item_or_redefined_stays_bytes():
     rec = SimpleNamespace(section="LINKAGE", name="DFHCOMMAREA", children=[1], redefines=None)
     over = SimpleNamespace(section="LINKAGE", name="OTHER", children=[1], redefines="DFHCOMMAREA")
     assert P.commarea_record([rec, over], []) is None
+
+
+_SYNC = (
+    "    private final Field area = Field.group(s_A, 0, 9);\n    private String seen;  // SEEN\n    private long unseen;  // UNSEEN\n\n"
+    "    private Field pack_area() {\n"
+    "        Cobol.putText(Field.alphanumeric(s_A, 0, 5, false), seen, CS);\n"
+    "        Cobol.putBinary(Field.binary(s_A, 5, 9, 0, true, true), unseen);\n"
+    "        return area;\n    }\n\n"
+    "    private void unpack_area() {\n"
+    "        seen = Cobol.text(Field.alphanumeric(s_A, 0, 5, false), CS);\n"
+    "        unseen = Cobol.num(Field.binary(s_A, 5, 9, 0, true, true), CS).longValue();\n    }\n\n"
+)
+
+
+def test_an_item_only_copied_out_of_its_bytes_and_back_goes():
+    java = _class(_SYNC + _method("main", "pack_area();", "ports.call(area);", "unpack_area();", "ports.show(seen);"))
+    out = LEAN.apply(java)
+    assert "unseen" not in out
+    assert "pack_area();" in out
+    assert "seen = Cobol.text(" in out
+
+
+def test_an_item_set_by_the_program_is_still_copied_back():
+    java = _class(_SYNC + _method("main", "unseen = 4L;", "pack_area();", "ports.call(area);", "unpack_area();", "ports.show(seen);"))
+    assert LEAN.apply(java) == java
+
+
+def test_copies_left_empty_go_with_their_calls():
+    java = _class(_SYNC + _method("main", "unpack_area();", "ports.call(pack_area());", "pack_area();"))
+    out = LEAN.apply(java)
+    assert "pack_area" not in out
+    assert "ports.call(area);" in out

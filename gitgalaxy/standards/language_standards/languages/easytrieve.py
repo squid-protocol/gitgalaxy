@@ -145,6 +145,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # DISPLAY is the console / SYSPRINT write; per the contract it is not also io.
         "debug_prints": re.compile(r"(?<![-\w])DISPLAY(?![-\w])", re.I),
+        # #12596: the system-defined clock fields and the date macros (Broadcom 11.6 reference). A hyphen is a name
+        # character, so `WS-SYSDATE` / `SYSDATE-SAVE` are user fields.
+        "time_date_logic": re.compile(r"(?<![-\w])(?:SYSDATE(?:-LONG)?|SYSTIME|%DATE(?:CALC|CONV|VAL))(?![-\w])", re.I),
         # A column-1 "*" header tag naming who owns the program (comment surface).
         "ownership": re.compile(
             r"^[ \t]*\*+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)"

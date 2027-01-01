@@ -32,7 +32,7 @@ Code lines without comments, blank lines and imports. "Rule-based" is the progra
 
 | gap in the generated code | here | CardDemo | GenApp |
 |---|---|---|---|
-| COMMAREA classes cannot read or write their own bytes | `AreaLayout`, 106 lines, and a layout per area | yes | yes |
+| COMMAREA classes cannot read or write their own bytes (see item 1 below) | `AreaLayout`, 106 lines, and a layout per area | yes | yes |
 | helpers that fit any application are in one application's package | 169 lines copied | yes | not shared there |
 | sending and receiving a screen | in `BankTask` | yes | yes |
 | no screen class with named, typed fields | `AccountScreen` | yes | not checked |
@@ -53,8 +53,12 @@ Neither is about behaviour, and both cost attempts:
 
 ## What to build, in this order
 
-1. **A codec in the COMMAREA classes**, as the record classes have. All three applications need it, and it removes the most code.
-   It should say when a number field holds no number, as planned for the records.
+1. **A codec in the COMMAREA classes**, as the record classes have. All three applications need it. **Built on 2027-01-01**:
+   `fromRecord`, `toRecord`, and `fieldsWithoutNumber`, which names the number fields that hold no number. The generator could
+   already write such a codec (`toCommarea`), but only did so where one program's area is converted into another's, and that one
+   does not keep a number field's odd bytes. In the ten scanned applications 163 of 190 layouts have it. The others are 16 PL/I structures, 7 with a
+   pointer (INQACC and DELACC here) and 4 with a table. UPDCUST and BNK1DAC passed their main cases with it in place of their
+   hand-written layouts, in a trial that is not in the repository. `AreaLayout` stays until pointers are covered.
 2. **The general helpers as a library** of the generated project: text, amounts, the entry, screens, and the plain CICS commands.
 3. **Create an object or a key in one call**, for records, COMMAREA classes and Db2 rows alike.
 4. **Db2 repositories that use the row classes.** CBSA and GenApp need it.

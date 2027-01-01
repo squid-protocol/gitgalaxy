@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1814 | 185 | 308 | 49 | 48 | 1217 | 7 | 0 |
+| all waves | 1823 | 182 | 320 | 49 | 48 | 1217 | 7 | 0 |
 | wave 1: core languages | 408 | 0 | 0 | 0 | 13 | 390 | 5 | 0 |
-| wave 2: CICS-estate languages | 173 | 3 | 8 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1233 | 182 | 300 | 48 | 30 | 671 | 2 | 0 |
+| wave 2: CICS-estate languages | 174 | 2 | 10 | 1 | 5 | 156 | 0 | 0 |
+| wave 3: the rest | 1241 | 180 | 310 | 48 | 30 | 671 | 2 | 0 |
 
 ## By family, in rank order
 
@@ -31,22 +31,22 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 12 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 9 | 0 | 0 | 48 | 0 | 0 | 299/315 |
 | 13 | [`telemetry`](families/telemetry.md) | #12194 | 57 | 0 | 12 | 0 | 3 | 42 | 0 | 0 | 163/185 |
 | 14 | [`events`](families/events.md) | #12196 | 56 | 0 | 11 | 0 | 1 | 44 | 0 | 0 | 179/209 |
-| 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 8 | 0 | 0 | 0 | 48 | 0 | 0 | 252/280 |
+| 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 0 | 8 | 0 | 0 | 48 | 0 | 0 | 252/280 |
 | 16 | [`ipc_rpc_bridges`](families/ipc_rpc_bridges.md) | #12204 | 55 | 0 | 29 | 0 | 4 | 15 | 7 | 0 | 176/195 |
 | 17 | [`test`](families/test.md) | #12198 | 55 | 0 | 7 | 0 | 0 | 48 | 0 | 0 | 261/301 |
-| 18 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 0 | 2 | 0 | 10 | 41 | 0 | 0 | 319/329 (was 279) |
+| 18 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 54 | 0 | 3 | 0 | 10 | 41 | 0 | 0 | 319/329 (was 279) |
 | 19 | [`concurrency`](families/concurrency.md) | #12199 | 53 | 5 | 0 | 0 | 4 | 44 | 0 | 0 | 238/248 |
 | 20 | [`listeners`](families/listeners.md) | #12201 | 53 | 18 | 0 | 0 | 4 | 31 | 0 | 0 | 59/66 (was 13) |
-| 21 | [`explicit_casts`](families/explicit_casts.md) | #12203 | 51 | 0 | 27 | 0 | 1 | 23 | 0 | 0 | 158/226 |
-| 22 | [`ui_framework`](families/ui_framework.md) | #12206 | 51 | 0 | 27 | 0 | 0 | 24 | 0 | 0 | 189/221 |
-| 23 | [`serialization_parsing`](families/serialization_parsing.md) | #12209 | 50 | 0 | 29 | 0 | 0 | 21 | 0 | 0 | 72/75 |
-| 24 | [`sync_locks`](families/sync_locks.md) | #12202 | 50 | 18 | 0 | 0 | 0 | 32 | 0 | 0 | 90/90 (was 30) |
-| 25 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 0 | 27 | 0 | 0 | 23 | 0 | 0 | 57/59 (was 33) |
-| 26 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 30 | 0 | 0 | 0 | 17 | 0 | 0 | 128/133 (was 83) |
-| 27 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 0 | 27 | 0 | 0 | 20 | 0 | 0 | 66/68 |
-| 28 | [`short_circuit`](families/short_circuit.md) | #12211 | 42 | 24 | 0 | 0 | 0 | 18 | 0 | 0 | 119/120 (was 114) |
-| 29 | [`auth_middleware`](families/auth_middleware.md) | #12214 | 40 | 0 | 19 | 0 | 0 | 21 | 0 | 0 | 115/168 |
-| 30 | [`regex_execution`](families/regex_execution.md) | #12210 | 40 | 23 | 0 | 0 | 0 | 17 | 0 | 0 | 141/143 (was 100) |
+| 21 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 52 | 0 | 29 | 0 | 0 | 23 | 0 | 0 | 57/59 (was 33) |
+| 22 | [`explicit_casts`](families/explicit_casts.md) | #12203 | 51 | 0 | 27 | 0 | 1 | 23 | 0 | 0 | 158/226 |
+| 23 | [`ui_framework`](families/ui_framework.md) | #12206 | 51 | 0 | 27 | 0 | 0 | 24 | 0 | 0 | 189/221 |
+| 24 | [`serialization_parsing`](families/serialization_parsing.md) | #12209 | 50 | 0 | 29 | 0 | 0 | 21 | 0 | 0 | 72/75 |
+| 25 | [`sync_locks`](families/sync_locks.md) | #12202 | 50 | 18 | 0 | 0 | 0 | 32 | 0 | 0 | 90/90 (was 30) |
+| 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 48 | 0 | 28 | 0 | 0 | 20 | 0 | 0 | 66/68 |
+| 27 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 30 | 0 | 0 | 0 | 17 | 0 | 0 | 128/133 (was 83) |
+| 28 | [`regex_execution`](families/regex_execution.md) | #12210 | 45 | 28 | 0 | 0 | 0 | 17 | 0 | 0 | 141/143 (was 100) |
+| 29 | [`short_circuit`](families/short_circuit.md) | #12211 | 42 | 24 | 0 | 0 | 0 | 18 | 0 | 0 | 119/120 (was 114) |
+| 30 | [`auth_middleware`](families/auth_middleware.md) | #12214 | 40 | 0 | 19 | 0 | 0 | 21 | 0 | 0 | 115/168 |
 | 31 | [`ssr_boundaries`](families/ssr_boundaries.md) | #12213 | 37 | 18 | 0 | 0 | 0 | 19 | 0 | 0 | 74/124 |
 | 32 | [`pointers`](families/pointers.md) | #12212 | 36 | 0 | 0 | 17 | 0 | 19 | 0 | 0 | 122/141 |
 | 33 | [`system_config_mutation`](families/system_config_mutation.md) | #12216 | 19 | 16 | 0 | 0 | 1 | 2 | 0 | 0 | 13/29 |
@@ -81,22 +81,22 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `scientific` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `telemetry` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `events` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `thread_sleeps` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
+| `thread_sleeps` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4 | V4 | V4 | V4 | V4~ |
 | `ipc_rpc_bridges` | V5 | V5 | V4 | V5 | V5 | V4 | V4 | V4 | V4 | V4 | V5 | V4 |
 | `test` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `bitwise_ops` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `concurrency` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `listeners` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
+| `time_date_logic` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `explicit_casts` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `ui_framework` | V4~ | V4~ | V4~ | V4 | V4~ | V4 | V4~ | V4 | V4 | V4 | V4~ | V4~ |
 | `serialization_parsing` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `sync_locks` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `time_date_logic` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
-| `comprehensions` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | - |
 | `memory_alloc` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
+| `comprehensions` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | - |
+| `regex_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `short_circuit` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `auth_middleware` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
-| `regex_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `ssr_boundaries` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `pointers` | V4 | - | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `system_config_mutation` | - | - | - | - | - | V3~ | - | - | - | - | - | - |

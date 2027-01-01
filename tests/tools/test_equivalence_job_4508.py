@@ -290,12 +290,12 @@ def test_checkid_restart_refusals_by_name(restart: dict, program: str, why: str)
         eq_job.check_job(_job(restart=restart), cases)
 
 
-def test_bdldchk_job_case_states_its_jcls_checkpoint_and_is_listed_assumed():
+def test_bdldchk_job_case_states_its_jcls_checkpoint_and_is_credited_only_as_assumed():
     """BDLDCHK.jcl says RESTART=(CHK020,C0000012): without the checkid the case would read as proven."""
     job = json.loads((REPO / "tests" / "equivalence" / "jobs" / "estate-job-bdldchk.json").read_text(encoding="utf-8"))
     assert job["restart"] == {"step": "est-bdld-sort-bdldchk-chk020", "checkid": "C0000012"}
     key = ("estate-crucible", "BDLDCHK")
-    assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X92" and key not in s2_job_proofs.ASSUMED_CREDIT
+    assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X92" and key in s2_job_proofs.ASSUMED_CREDIT
     record = json.loads((REPO / "tests" / "fixtures" / "s2_job_proofs.json").read_text(encoding="utf-8"))
     estate = record["estates"]["estate-crucible"]
     assert "BDLDCHK" not in estate["proven_jobs"] and "BDLDCHK" in estate["assumed_jobs"]

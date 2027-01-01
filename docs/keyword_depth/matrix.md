@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1809 | 181 | 308 | 49 | 48 | 1216 | 7 | 0 |
+| all waves | 1812 | 184 | 308 | 49 | 48 | 1216 | 7 | 0 |
 | wave 1: core languages | 407 | 0 | 0 | 0 | 13 | 389 | 5 | 0 |
-| wave 2: CICS-estate languages | 172 | 2 | 8 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1230 | 179 | 300 | 48 | 30 | 671 | 2 | 0 |
+| wave 2: CICS-estate languages | 173 | 3 | 8 | 1 | 5 | 156 | 0 | 0 |
+| wave 3: the rest | 1232 | 181 | 300 | 48 | 30 | 671 | 2 | 0 |
 
 ## By family, in rank order
 
@@ -49,7 +49,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 30 | [`regex_execution`](families/regex_execution.md) | #12210 | 40 | 23 | 0 | 0 | 0 | 17 | 0 | 0 | 141/143 (was 100) |
 | 31 | [`ssr_boundaries`](families/ssr_boundaries.md) | #12213 | 37 | 18 | 0 | 0 | 0 | 19 | 0 | 0 | 74/124 |
 | 32 | [`pointers`](families/pointers.md) | #12212 | 36 | 0 | 0 | 17 | 0 | 19 | 0 | 0 | 122/141 |
-| 33 | [`system_config_mutation`](families/system_config_mutation.md) | #12216 | 14 | 12 | 0 | 0 | 0 | 2 | 0 | 0 | 13/29 |
+| 33 | [`system_config_mutation`](families/system_config_mutation.md) | #12216 | 17 | 15 | 0 | 0 | 0 | 2 | 0 | 0 | 13/29 |
 | 34 | [`inline_asm`](families/inline_asm.md) | #12215 | 13 | 8 | 0 | 0 | 0 | 5 | 0 | 0 | 29/30 (was 28) |
 | 35 | [`hardcoded_secrets`](families/hardcoded_secrets.md) | #12217 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 36 | [`exfiltration_camouflage`](families/exfiltration_camouflage.md) | #12218 | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 19/26 (was 7) |

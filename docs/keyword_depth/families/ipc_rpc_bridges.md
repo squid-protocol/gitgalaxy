@@ -26,8 +26,10 @@ Group taxonomy: fixed 2026-12-31 by churn worker for #12204.
 
 | language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| abap | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | acs | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | ada | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4 | 8/10 | 0/4 | 20 | 14 | 24 | 10 | 0 |
 | clist | 2 | V1 | - | - | 4 | 3 | 0 | 7 | 0 |
@@ -70,10 +72,12 @@ Group taxonomy: fixed 2026-12-31 by churn worker for #12204.
 | ruby | 1 | V4 | 3/4 | 1/4 | 20 | 8 | 18 | 10 | 0 |
 | rust | 1 | V5 | 8/9 | 0/4 | 40 | 13 | 36 | 17 | 0 |
 | scala | 3 | V4 | 8/10 | 0/4 | 22 | 14 | 26 | 10 | 0 |
+| scheme | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V5 | 10/10 | 0/3 | 33 | 13 | 36 | 10 | 0 |
+| tcl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V5 | 7/8 | 0/3 | 53 | 11 | 49 | 15 | 0 |
 | zig | 3 | V4~ | 7/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
 | zscript | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |

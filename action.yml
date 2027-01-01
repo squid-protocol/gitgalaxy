@@ -5,14 +5,13 @@ branding:
   color: 'purple'
 
 inputs:
-  # #12084: on main every tool is a subcommand of `gitgalaxy`, unreleased; there `tool` takes `scan`, `check secrets`, ... The names
-  # below are the pinned release's. When the pin moves to a release with the subcommands, change them and the default.
+  # The run step also takes the one-program-per-tool names of v2.13.0 and earlier (#12084 replaced them), whichever version is installed.
   tool:
     description: >
       The GitGalaxy command to execute. 
-      Options: galaxyscope, blast, vault-sentinel, supply-chain-firewall, xray-inspector, pii-leak-hunter, terabyte-log-scanner, api-network-map. These are the pinned release's (v2.11.0) command names; there supply-chain-firewall is the import policy gate and always passes (#8428). (Note: SARIF and SBOM generation are now native to galaxyscope).
+      Options: scan, check secrets, check binaries, check imports, check apis, logs pii, logs search. SARIF and SBOM output come from scan. The older command names still work.
     required: true
-    default: 'galaxyscope'
+    default: 'scan'
   target:
     description: 'The directory or file path to scan.'
     required: true
@@ -81,10 +80,26 @@ runs:
         # Split GALAXY_ACT_ARGS on whitespace into an array. `read -a` does word
         # splitting only: no eval, no command/variable substitution, no globbing.
         read -r -a galaxy_act_args <<< "$GALAXY_ACT_ARGS"
-        # Older releases install one program per tool; from #12084 on each tool is a `gitgalaxy` subcommand.
-        read -r -a galaxy_act_tool <<< "$GALAXY_ACT_TOOL"
-        if [ "${#galaxy_act_tool[@]}" -ne 1 ] || ! command -v "${galaxy_act_tool[0]}" > /dev/null; then
-          galaxy_act_tool=(gitgalaxy "${galaxy_act_tool[@]}")
+        # Up to v2.13.0 each tool was its own program; from v2.14.0 on it is a `gitgalaxy` subcommand (#12084).
+        # Take either name, and run the one the installed version has.
+        case "$GALAXY_ACT_TOOL" in
+          scan|galaxyscope|blast)                                now="scan";           old="galaxyscope" ;;
+          "check secrets"|vault-sentinel)                        now="check secrets";  old="vault-sentinel" ;;
+          "check binaries"|xray-inspector)                       now="check binaries"; old="xray-inspector" ;;
+          "check imports"|import-policy-gate|supply-chain-firewall) now="check imports"; old="import-policy-gate supply-chain-firewall" ;;
+          "check apis"|api-network-map)                          now="check apis";     old="api-network-map" ;;
+          "logs pii"|pii-leak-hunter)                            now="logs pii";       old="pii-leak-hunter" ;;
+          "logs search"|log-scanner|terabyte-log-scanner)        now="logs search";    old="log-scanner terabyte-log-scanner" ;;
+          batch-test-harness)                                    now="cobol test-batch"; old="batch-test-harness" ;;
+          cobol-*)                                               now="cobol ${GALAXY_ACT_TOOL#cobol-}"; old="$GALAXY_ACT_TOOL" ;;
+          *)                                                     now="$GALAXY_ACT_TOOL"; old="" ;;
+        esac
+        read -r -a galaxy_act_tool <<< "gitgalaxy $now"
+        for name in $old; do
+          if command -v "$name" > /dev/null; then galaxy_act_tool=("$name"); break; fi
+        done
+        if [ "$GALAXY_ACT_TOOL" != "$now" ] && [ "${galaxy_act_tool[0]}" = gitgalaxy ]; then
+          echo "::notice::'$GALAXY_ACT_TOOL' is now '$now'. The old name still works here."
         fi
         echo "Running: ${galaxy_act_tool[*]} $GALAXY_ACT_TARGET ${galaxy_act_args[*]}"
         "${galaxy_act_tool[@]}" "$GALAXY_ACT_TARGET" "${galaxy_act_args[@]}"

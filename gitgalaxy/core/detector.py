@@ -85,7 +85,7 @@ from gitgalaxy.core.python_outside_receivers import (
     multi_target_names,
     tuple_bindings,
 )
-from gitgalaxy.core.reachability_facts import stamp_reachability
+from gitgalaxy.core.reachability_facts import cpp_file_visible, stamp_reachability
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     DartIndex,
@@ -5435,6 +5435,58 @@ def _solidity_base_list_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
+_SOLIDITY_UNIT_HEADER = re.compile(
+    r"\s*+(?:(?:function|modifier)[ \t\n]++\w++|constructor|fallback|receive)[ \t\n]*+\("
+)
+# The words a Solidity header may hold that name no modifier
+_SOLIDITY_HEADER_KEYWORDS = frozenset(
+    (
+        "public",
+        "private",
+        "internal",
+        "external",
+        "view",
+        "pure",
+        "payable",
+        "virtual",
+        "override",
+        "returns",
+        "constant",
+    )
+)
+_SOLIDITY_HEADER_TOKEN = re.compile(r"([A-Za-z_$][\w$]*+)|->|[(){};]")
+_SOLIDITY_CALL_OR_PATH = re.compile(r"\s*+[(.]")
+_SOLIDITY_NEW_BEFORE = re.compile(r"\bnew[ \t\n]++(?:\w++\.){0,4}$")
+
+
+def _solidity_bare_modifiers(text: str) -> "Iterator[re.Match[str]]":
+    """#10714: the modifiers a unit's header applies with no parentheses (`function f() public onlyOwner {`), one
+    match each, the name in group 1. Only words after the parameter list, outside any parenthesis, up to the body.
+    A `->` there makes it a Yul function (`assembly`), whose words are return variables."""
+    head = _SOLIDITY_UNIT_HEADER.match(text)
+    if head is None:
+        return
+    depth, params_closed = 1, False
+    for token in _SOLIDITY_HEADER_TOKEN.finditer(text, head.end()):
+        word = token.group(1)
+        if word is None:
+            if token.group() == "(":
+                depth += 1
+            elif token.group() == ")":
+                depth -= 1
+                params_closed = params_closed or depth == 0
+            elif depth == 0:
+                return  # `{` opens the body, `;` ends a declaration, `->` is Yul's
+        elif (
+            params_closed
+            and depth == 0
+            and word not in _SOLIDITY_HEADER_KEYWORDS
+            and not _SOLIDITY_CALL_OR_PATH.match(text, token.end())
+            and text[token.start() - 1] != "."
+        ):
+            yield token
+
+
 def _in_init_list_head(text: str, span: tuple[int, int] | None, pos: int) -> bool:
     """True when `pos` is an initializer-list entry's own name: inside the span and outside any parenthesis."""
     if span is None or not span[0] <= pos < span[1]:
@@ -8536,6 +8588,8 @@ class StructuralExtractor:
             # #12198: a `#define`d assertion macro is the file's own helper. Added to the default rather than declared in
             # the language's `_scope_filters`, which would switch the rule to the stream that blanks `#define` bodies.
             filters["test"] += "+own_test_helper"
+        if seg_lang == "cpp" and "api" in filters:
+            filters["api"] += "+cpp_file_visible"  # #11125: appended for the same reason as above
         if seg_lang in ("python", "embedded_python") and "state_mutation" in filters:
             # #11125: python's first binding is a declaration, not a write; both dialects share the syntax
             filters["state_mutation"] += "+python_first_binding"
@@ -17285,6 +17339,8 @@ class StructuralExtractor:
             return [m for m in matches if not _KOTLIN_IMPORT_LINE.match(code, code.rfind("\n", 0, m.start()) + 1)]
         if filter_name == "kotlin_test_declared":
             return _kotlin_test_matches(code, matches)
+        if filter_name == "cpp_file_visible":
+            return cpp_file_visible(self._build_brace_safe_stream(code, seg_lang), matches)
         if filter_name == "own_test_helper":
             return _own_helper_test_matches(seg_lang, code, matches)
         if filter_name == "shell_test_framework":
@@ -19005,6 +19061,9 @@ class StructuralExtractor:
                 if self.primary_lang_id == "kotlin":
                     # #12187: `a to b` calls `to`; merged by position, so calls keep their written order
                     matches = heapq.merge(matches, kotlin_infix_calls(safe_block), key=lambda hit: hit.start(1))
+                elif self.primary_lang_id == "solidity":
+                    # #10714: a modifier applied with no parentheses is run all the same
+                    matches = heapq.merge(matches, _solidity_bare_modifiers(safe_block), key=lambda hit: hit.start(1))
                 for m in matches:
                     infix_end = getattr(m, "operand_end", None)
                     # #5639: a message send's groups are (receiver, selector); a C call's is group 1
@@ -19184,6 +19243,14 @@ class StructuralExtractor:
                         if init_span is None:
                             init_span = _solidity_ctor_header_span(safe_block) or (0, 0)
                         if _in_init_list_head(safe_block, init_span, callee_pos):
+                            marked = INIT_LIST_QUALIFIER
+                    if self.primary_lang_id == "solidity" and _SOLIDITY_NEW_BEFORE.search(
+                        safe_block, max(0, callee_pos - 80), callee_pos
+                    ):
+                        # #10711: only `new C(..)` runs C's constructor; a bare `C(x)` converts a value to the type
+                        if qualifier and INIT_LIST_QUALIFIER not in seen:
+                            seen.append(INIT_LIST_QUALIFIER)
+                        elif not qualifier:
                             marked = INIT_LIST_QUALIFIER
                     if conversion:
                         marked = CONVERSION_CALL_QUALIFIER

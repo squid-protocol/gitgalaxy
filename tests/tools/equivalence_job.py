@@ -114,6 +114,8 @@ A job that queries Db2 with DSNTEP2 (CBSA BTCHSQL; `assumed` too) is one `"dsnte
 the JCL's SQL run by Db2 itself against the generated Spring job, return code and row by row.
 A job that makes a PDF with the TXT2PDF exec (CardDemo TXT2PDF1; `assumed` too) is one `"txt2pdf"` step (#11320,
 `equivalence_txt2pdf.py`): the generated Spring job's PDF read back against the page its input should give.
+A step that runs our own variant of the estate's JCL says so, `"authored": "<how it differs>"`: a cycle credits neither its
+job nor any job that reads what it left (`s4_cycle_proofs.py`).
 A job that builds a Db2 schema with DSNTIAD (GenApp GENADB2; `assumed` too) is one `"dsntiad"` step (#11322,
 `equivalence_dsntiad.py`): the tables, keys, privileges and rows the generated Spring job leaves, against Db2's own.
 A job that sends a data set with the batch FTP client (CardDemo FTPJCLS; `assumed` too) is one `"ftp"` step (#10493,
@@ -320,7 +322,9 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
                          "db2": step["dsntep2"].get("db2"), "datasets": {}}  # fmt: skip
             continue
         if "txt2pdf" in step:  # its datasets are the JCL's, read when the case runs
-            out[name] = {"kind": "txt2pdf", "program": "TXT2PDF", "corpus": job.get("corpus"), "datasets": {}}
+            reclen = step["txt2pdf"].get("reclen") if isinstance(step["txt2pdf"], dict) else None  # stated in a cycle
+            out[name] = {"kind": "txt2pdf", "program": "TXT2PDF", "corpus": job.get("corpus"), "datasets": {
+                dd: {"organization": "sequential", "reclen": reclen} for dd in step.get("feeds", {})}}  # fmt: skip
             continue
         if "dsntiad" in step:  # it leaves Db2 tables, no dataset
             out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"),
@@ -1203,6 +1207,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             what = "batch"
         else:
             what = case.get("kind") or ("db2" if "db2" in case else "ims" if "ims" in case else "batch")
+        if "authored" in step and not (isinstance(step["authored"], str) and step["authored"].strip()):
+            raise Unsupported(f"step {name}: authored says how the step differs from the estate's own JCL")
         if "assume" in step:
             _check_sort_assume(job, steps, i, case)
         _check_made_up(job, step)
@@ -1280,6 +1286,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "submits",
         "assume",
         "cics",
+        "authored",
     }
     if unknown:
         raise Unsupported(f"unknown step key(s) {sorted(unknown)}")
@@ -1732,7 +1739,7 @@ def run_case(
         if "txt2pdf" in step:
             import equivalence_txt2pdf as txt2pdf  # (it imports this module)
 
-            ok &= txt2pdf.run(api, job, step, report, utility_corpus, work, cobol_only)
+            ok &= txt2pdf.run(api, job, step, report, utility_corpus, work, cobol_only, outputs, chain)
             continue
         if "dsntiad" in step:
             import equivalence_dsntiad as build  # (it imports this module)

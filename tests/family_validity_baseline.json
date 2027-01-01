@@ -5083,6 +5083,17 @@
     "string_comment_boundary": null,
     "string_counts": false
    },
+   "ipc_rpc_bridges": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "CALL DATABASE PROCEDURE",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
    "memory_alloc": {
     "block_comment": null,
     "comment": "pass",
@@ -10562,7 +10573,7 @@
     "keyword": "GET",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": null,
@@ -26086,6 +26097,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "open",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "ipc_rpc_bridges": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "chan pipe",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

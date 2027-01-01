@@ -74,6 +74,7 @@ POSTGRESQL_FAMILIES: dict[str, str] = {
     "system_config_mutation": "ALTER SYSTEM SET work_mem = '64MB';",
     "telemetry": "ANALYZE t;",
     "test": "SELECT lives_ok('SELECT 1');",
+    "test_skip": "SELECT skip('needs 16', 2);",
     "thread_sleeps": "SELECT pg_sleep_for('1 second');",
     "time_date_logic": "SELECT CURRENT_DATE;",
 }

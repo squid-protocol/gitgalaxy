@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/tools"))
 
 import equivalence_job  # noqa: E402
+import equivalence_job_java as job_java  # noqa: E402
 import equivalence_txt2pdf as txt2pdf  # noqa: E402
 import s2_job_proofs  # noqa: E402
 
@@ -162,3 +163,60 @@ def test_the_job_counts_as_assumed_and_never_as_proven():
     assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X88"
     assert key in s2_job_proofs.ASSUMED_CREDIT
     assert (key[0], "TXT2PDF") not in s2_job_proofs.NO_ORACLE_STEP
+
+
+DAY = json.loads((ROOT / "tests/equivalence/jobs/carddemo-job-s4-business-day.json").read_text())
+PDF = next(s for s in DAY["steps"] if "txt2pdf" in s)
+FEED = {"INDD": {"step": "writes", "dd": "OUT"}}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"feeds": {}}, {"feeds": {**FEED, "X": FEED["INDD"]}}, {"txt2pdf": JOB["steps"][0]["txt2pdf"]}, {"inputs": {}}],
+)
+def test_another_shape_of_cycle_step_is_refused(change):
+    txt2pdf.check(DAY, PDF)
+    with pytest.raises(txt2pdf.Unsupported, match="in a cycle"):
+        txt2pdf.check(DAY, {**PDF, **change})
+
+
+class _Api:
+    def load_case(self, name):
+        return {"name": name}
+
+    def data_encoding(self, case):
+        return "latin-1"
+
+
+@pytest.mark.parametrize(("java", "equal"), [("total 10.00", True), ("total 10.01", False)])
+def test_in_an_all_java_cycle_the_pdf_is_javas_statement_held_to_cobols(java, equal, tmp_path, monkeypatch):
+    """The generated job must print what Java left, and one changed amount there must show."""
+    (tmp_path / "MY.JCL").write_text(JCL)
+    cobol, printed = ("total 10.00".ljust(80).encode(), java.ljust(80).encode())
+    chain = job_java.Chain(None)
+    chain.outputs["writes"] = {"OUT": printed}
+
+    def generated(work, case, jcl, job, sources, jvm, written_by):
+        ((dsn, (reclen, held)),) = sources.items()
+        left = work / "datasets" / "strict" / job
+        left.mkdir(parents=True)
+        monkeypatch.setattr(txt2pdf.generated, "_left", lambda _dir: {dsn: held, "A.B.C.PDF": held})
+        return {"exit": "RC=0", "generated_job": {"job": job}}
+
+    monkeypatch.setattr(txt2pdf.generated, "can_run_java", lambda db2_jar: True)
+    monkeypatch.setattr(txt2pdf.generated, "run_generated", generated)
+    monkeypatch.setattr(txt2pdf, "compare", lambda records, pdf, work: (b"".join(records) == pdf, {}))
+    spec = {"jcl": "@corpus/MY.JCL", "written_by": "@corpus/MY.JCL", "reclen": 80}
+    step = {"case": "pdf", "job": "MYJOB", "txt2pdf": spec, "feeds": FEED}
+    report = {"steps": []}
+    job = {"job": "DAY", "cycle": True}
+    ok = txt2pdf.run(_Api(), job, step, report, tmp_path, tmp_path, False, {"writes": {"OUT": cobol}}, chain)
+    assert ok is equal and "stopped" not in report["steps"][0]
+    assert chain.handed == [
+        {"step": "pdf", "dd": "INDD", "from": "writes.OUT", "records": 1, "differing_bytes": int(not equal)}
+    ]
+
+
+def test_a_feed_for_a_dd_the_exec_does_not_read_is_refused():
+    with pytest.raises(txt2pdf.Unsupported, match="reads DD INDD"):
+        txt2pdf._fed(_Api(), {"feeds": {"OTHER": FEED["INDD"]}}, JCL, {}, None)

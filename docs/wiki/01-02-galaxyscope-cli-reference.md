@@ -131,7 +131,7 @@ The SBOM audit keeps a hash cache at `<target>/.gitgalaxy/dependency_cache.db` b
 
 | Variable | Required | Promise |
 | :--- | :--- | :--- |
-| `GITGALAXY_LICENSE_KEY` | **No** | Your commercial key, or `COMMUNITY_FREE_TIER` for noncommercial use. Without a valid value the scan still runs, after a 5-second notice. Checked offline. May also be set in `~/.config/gitgalaxy/.env`. |
+| `GITGALAXY_LICENSE_KEY` | **No** | Your commercial key. Without one the scan prints a two-line license notice to stderr and runs. Up to v2.14.2 it also waited 5 seconds, unless this was set to `COMMUNITY_FREE_TIER`. Checked offline. May also be set in `~/.config/gitgalaxy/.env`. |
 | `GALAXYSCOPE_MAX_WORKERS` | **No** | Extraction worker count. `1` forces a serial scan. Defaults to `os.cpu_count() - 1`, minimum 1. |
 | `GG_JOB_CORES` | **No** | Worker count used when `GALAXYSCOPE_MAX_WORKERS` is unset, for a job holding a share of a shared machine. |
 | `GITGALAXY_DISABLE_GIT_HISTORY` | **No** | `1` skips git history, so the history-based values are not measured. |

@@ -37,7 +37,6 @@ closures:
 inline_asm:
   missing:
     mlir: "llvm.inline_asm"
-    nim: "asm statement"
   unchecked:
     csharp: "Do hardware intrinsics such as Avx2.Add(a, b) count?"
     glsl: "Does GL_EXT_spirv_intrinsics (spirv_instruction) embed machine code?"
@@ -95,11 +94,6 @@ time_date_logic:
     yaml: "Do timestamp scalars or cron: schedules compute with time?"
   absent: [csd, css, hlo, m4, markdown, mlir]
 ipc_rpc_bridges:
-  missing:
-    abap: "CALL FUNCTION ... DESTINATION"
-    apex: "WebServiceCallout.invoke"
-    scheme: "Racket ffi-lib"
-    tcl: "open \"|command\""
   unchecked:
     batch: "| pipes"
     csd: "Does DEFINE IPCONN / TCPIPSERVICE construct an IPC endpoint?"
@@ -787,8 +781,6 @@ encapsulation:
   absent: [agc_assembly, batch, bms, clist, csd, css, dockerfile, easytrieve, erlang, glsl, hcl, hlasm, hlo, html, jcl, julia, lua, m4, markdown, nim, perl, shell, yaml, zig]
 test_skip:
   missing:
-    fortran: "pFUnit @disable"
-    postgresql: "pgTAP skip()"
     solidity: "vm.skip(true)"
   unchecked:
     hlo: "Do lit markers // UNSUPPORTED: count for .hlo tests?"

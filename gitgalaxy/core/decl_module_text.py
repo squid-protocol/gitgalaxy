@@ -18,11 +18,15 @@ than one given a wrong caller.
   `main.swift`'s top-level code). Not read: anything inside a protocol, a computed property, an observer or any other
   block that is not a type's body, and an initialiser or statement that declares a `func` or a type.
 
-* C++: the right side of a `=` declaration at file or `namespace` / `extern "C"` scope (#11127). Not read: a class
-  body (a default member initialiser), a brace or paren initialiser with no `=` (`Motor m(f());` reads like a
-  prototype), a default argument, a `template` / `using` / `typedef` declaration, and an initialiser that writes a
-  lambda (its body does not run here). Nothing is read from a file whose braces do not pair
+* C++: the right side of a `=` declaration and the inside of a brace initialiser (`int x{f()};`) at file,
+  `namespace` / `extern "C"` or `class` / `struct` / `union` body scope (a default member initialiser) (#11127). Not
+  read: a paren initialiser (`Motor m(f());` reads like a prototype), a brace initialiser of a statement that writes a
+  `(` before it (a constructor's member list, `alignas(8) int x{f()};`), a class whose header writes a `(` between the
+  keyword and the `{`, an `enum`, a default argument, a `template` / `using` / `typedef` declaration, and an
+  initialiser that writes a lambda (its body does not run here). Nothing is read from a file whose braces do not pair
   once the directives are gone (`#if` branches that each open a block): a function body could read as file scope.
+  The module unit has no class, so in a class body a bare call of a name the class (or one around it) declares is
+  dropped, and every bare call in a class with a base: it may be a member, and would bind to a free function (C8).
 
 A call inside a type (`[u8; size()]`) is not read. `safe` is the literal-shielded copy of `text`, index for index;
 newlines are kept. Tcl and Scheme are read by
@@ -68,6 +72,26 @@ _CPP_SCOPE = re.compile(
 # a statement that declares and never runs what follows its `=`
 _CPP_UNRUN = re.compile(r"(?<![" + ID_CONTINUE + r"])(?:template|using|typedef|concept)(?![" + ID_CONTINUE + r"])")
 _CPP_OPERATOR = re.compile(r"(?<![" + ID_CONTINUE + r"])operator[ \t\r\n]{0,16}$")
+# the text before a `{` that opens a type's body: no `(`, so `struct S make() {` is a function
+_CPP_CLASS = re.compile(
+    r"(?<![" + ID_CONTINUE + r"])(?:class|struct|union)(?![" + ID_CONTINUE + r"])"
+    r"[" + ID_CONTINUE + r" \t\r\n:,<>*&.\[\]]{0,400}$"
+)
+_CPP_ENUM = re.compile(r"(?<![" + ID_CONTINUE + r"])enum(?![" + ID_CONTINUE + r"])")
+# the text before a brace initialiser: a type, then the name it declares (`,` for a later declarator of one statement)
+_CPP_DECLARATOR = re.compile(
+    r"(?:[" + ID_CONTINUE + r"][ \t\r\n]{1,16}|(?:[>*&,]|::)[ \t\r\n]{0,16})"
+    r"[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}(?:[ \t\r\n]{0,16}\[[^\[\]{};]{0,128}\]){0,4}[ \t\r\n]{0,16}$"
+)
+# a member's declared name, before its `(`
+_CPP_MEMBER = re.compile(r"[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}(?=[ \t\r\n]{0,16}$)")
+_CPP_BASES = re.compile(r"(?<!:):(?!:)")
+# a call written bare: no `x.`, `x->` or `X::` before the name
+_CPP_BARE = re.compile(
+    r"(?<![" + ID_CONTINUE + r".:])(?<!->)[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}"
+    r"(?=[ \t\r\n]{0,16}(?:<[^<>;()]{0,120}>[ \t\r\n]{0,16})?\()"
+)
+_CPP_AFTER_INIT = re.compile(r"[ \t\r\n]{0,200}[;,]")
 _CPP_LAMBDA = re.compile(r"(?:\A|[(,=?:&|{])[ \t\r\n]{0,64}\[(?!\[)")
 _CPP_NOT_PLAIN = "=<>!+-*/%&|^"
 
@@ -91,24 +115,63 @@ def _braces_pair(safe: str) -> bool:
     return depth == 0
 
 
-def _cpp_spans(safe: str) -> list[tuple[int, int]]:
+def _cpp_spans(safe: str) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
+    """(the spans that run, the bare member-call names inside them to blank)."""
     safe = _blank(safe, _directive_spans(safe))
     if not _braces_pair(safe):
-        return []  # `#if` branches that each open or close a block: no scope can be trusted (C8)
+        return [], []  # `#if` branches that each open or close a block: no scope can be trusted (C8)
     spans: list[tuple[int, int]] = []
+    # the scopes around `pos`, each class body as (the names it declares, whether it has a base); a namespace is None
+    scopes: list[tuple[set[str], bool] | None] = []
+    in_class: list[tuple[int, int, list[tuple[set[str], bool]]]] = []
+
+    def keep(a: int, b: int) -> None:
+        spans.append((a, b))
+        classes = [scope for scope in scopes if scope]
+        if classes:
+            in_class.append((a, b, classes))
+
     begin = pos = 0
     unrun = (-1, False)  # one answer per statement: a long template header is searched once
+    called = braced = -1  # the statement that wrote a `(`, and the one that has a brace initialiser
     while (m := _CPP_STOP.search(safe, pos)) is not None:
         ch, i = m.group(0), m.start()
         pos = i + 1
         if ch in ";}":
             begin = pos
+            if ch == "}" and scopes:
+                scopes.pop()
         elif ch in "([":
+            if ch == "(":
+                called = begin
+                member = _CPP_MEMBER.search(safe, max(begin, i - 150), i)
+                if member and scopes and scopes[-1]:
+                    scopes[-1][0].add(member.group(0))
             pos = _group_end(safe, i)  # a default argument or a subscript
         elif ch == "{":
-            if not _CPP_SCOPE.search(safe, max(begin, i - 400), i):
-                pos = _group_end(safe, i)  # a class body, or a block no slicer took
-            begin = pos
+            head = max(begin, i - 400)
+            enum = _CPP_ENUM.search(safe, head, i)
+            namespace = _CPP_SCOPE.search(safe, head, i)
+            body = None if namespace or enum else _CPP_CLASS.search(safe, head, i)
+            if namespace or body:
+                scopes.append((set(), bool(_CPP_BASES.search(body.group(0)))) if body else None)
+                begin = pos
+                continue
+            pos = _group_end(safe, i)  # a brace initialiser, or a block that is not a scope
+            declarator = None if enum or called == begin else _CPP_DECLARATOR.search(safe, head, i)
+            if (
+                declarator is None
+                or (declarator.group(0).startswith(",") and braced != begin)
+                or (after := _CPP_AFTER_INIT.match(safe, pos)) is None
+                or safe.find(";", i, pos) >= 0  # an initialiser holds no statement
+                or _CPP_UNRUN.search(safe, head, i)
+            ):
+                begin = pos
+                continue
+            braced = begin
+            if not _CPP_LAMBDA.search(safe[i + 1 : pos - 1].strip()):
+                keep(i + 1, pos - 1)
+                spans.append((after.end() - 1, after.end()))  # the separator: two initialisers are not one call
         elif (
             ch == "="
             and safe[i - 1 : i] not in tuple(_CPP_NOT_PLAIN)
@@ -121,9 +184,16 @@ def _cpp_spans(safe: str) -> list[tuple[int, int]]:
                 continue
             end = _cpp_value_end(safe, pos)
             if not _CPP_LAMBDA.search(safe[pos:end].strip()):
-                spans.append((pos, end))
+                keep(pos, end)
+                spans.append((end, min(end + 1, len(safe))))  # the `;`: two initialisers are not one call
             begin = pos = end + 1
-    return spans
+    dropped = [
+        m.span()
+        for a, b, classes in in_class
+        for m in _CPP_BARE.finditer(safe, a, b)
+        if any(based or m.group(0) in names for names, based in classes)
+    ]
+    return spans, dropped
 
 
 def _group_end(safe: str, opener: int) -> int:
@@ -539,7 +609,9 @@ def module_text(text: str, safe: str, lang_id: str) -> str:
         spans, skipped = _zig_spans(safe)
     else:
         if lang_id == "cpp":
-            spans = _cpp_spans(safe)
+            spans, names = _cpp_spans(safe)
+            for a, b in names:
+                text = text[:a] + ";" + " " * (b - a - 1) + text[b:]  # `;`: what is left is no call
         elif lang_id == "swift":
             spans = _swift_spans(_swift_safe(text, safe))
         else:

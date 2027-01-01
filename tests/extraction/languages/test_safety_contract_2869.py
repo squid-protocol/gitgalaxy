@@ -331,7 +331,35 @@ def test_safety_deliberate_duals_never_fire_safety(lang, text, dual_signal):
 
 
 # #12186 (keyword depth V4): each form is exactly one hit; each lookalike is none.
+_JS_FORMS_12186 = [
+    "x.safeParse(a)",
+    "await x.safeParseAsync(a)",
+    "isNaN(x)",
+    "if (isFinite(n)) {",
+    "!isNaN(Number(v))",
+    "o.hasOwnProperty(k)",
+    "Object.prototype.hasOwnProperty.call(o, k)",
+    "hasOwnProperty.call(o, k)",
+    "window.onerror = report",
+    "self.onunhandledrejection = (e) => {",
+    "window.addEventListener('error', h)",
+    'addEventListener("unhandledrejection", h)',
+]
+_JS_LOOKALIKES_12186 = [
+    "isNaN(x) {",
+    "function isNaN(value) {",
+    "math.isNaN(x)",
+    "img.onerror = reject",
+    "window.onerror = null",
+    "window.onerror === fn",
+    "el.addEventListener('error', h)",
+    "socket.on('error', h)",
+    "hasOwnProperty(key) {",
+    "const isNaNValue = 1",
+]
 _FORMS_12186: dict[str, list[str]] = {
+    "javascript": _JS_FORMS_12186,
+    "typescript": _JS_FORMS_12186,
     "python": [
         "math.isfinite(x)",
         "cmath.isnan(z)",
@@ -519,6 +547,8 @@ _FORMS_12186: dict[str, list[str]] = {
     ],
 }
 _LOOKALIKES_12186: dict[str, list[str]] = {
+    "javascript": _JS_LOOKALIKES_12186,
+    "typescript": [*_JS_LOOKALIKES_12186, "  isFinite(x): boolean {"],
     "python": [
         "np.isnan(x)",
         "def isfinite(x):",

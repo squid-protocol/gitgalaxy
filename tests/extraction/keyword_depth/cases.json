@@ -32055,8 +32055,7 @@
   "group": "loop",
   "form": "unconditional infinite for loop",
   "expected": 0,
-  "code": "for {\n\thandleNext(conn)\n}",
-  "xfail": true
+  "code": "for {\n\thandleNext(conn)\n}"
  },
  {
   "id": "go-branch-first-09",
@@ -32176,8 +32175,7 @@
   "group": "loop",
   "form": "unconditional loop keyword",
   "expected": 0,
-  "code": "loop {\n    poll_socket(&mut stream);\n}",
-  "xfail": true
+  "code": "loop {\n    poll_socket(&mut stream);\n}"
  },
  {
   "id": "rust-branch-first-10",
@@ -33049,8 +33047,7 @@
   "group": "multiway",
   "form": "compile-time _Generic selection",
   "expected": 0,
-  "code": "const char *kind = _Generic(value, int: \"int\", default: \"other\");",
-  "xfail": true
+  "code": "const char *kind = _Generic(value, int: \"int\", default: \"other\");"
  },
  {
   "id": "c-branch-first-10",

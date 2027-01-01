@@ -25642,7 +25642,7 @@
      "covered": 39,
      "total": 39
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [
      "6000-EXIT:paragraph",
      "6000-DELETE-AUTH-SUMMARY:340:true"
@@ -25678,10 +25678,8 @@
      "live": 15
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness"
-    ],
-    "stale_since": "c92b13a1bd21edcb479e331a3605459bb2a0dcba",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -25711,14 +25709,14 @@
        },
        "db2": false,
        "facade": null,
-       "fault_runs": 24,
+       "fault_runs": 27,
        "java_failed": false,
        "option_differences": [],
        "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
        "records_compared": 183,
        "records_equal": 183,
-       "runs": 25,
+       "runs": 28,
        "runtime_rules": {
         "assumed": [],
         "by_calibration": {
@@ -25729,11 +25727,11 @@
          "MATCHED": 3
         },
         "counts": {
-         "RT-CBL-COMPARE-FIGURATIVE": 48,
-         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 50,
-         "RT-NUM-BINARY-BYTE-ORDER": 50752,
-         "RT-NUM-PACKED-SIGN": 9756,
-         "RT-NUM-TRUNC-BINARY": 1
+         "RT-CBL-COMPARE-FIGURATIVE": 54,
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 56,
+         "RT-NUM-BINARY-BYTE-ORDER": 54512,
+         "RT-NUM-PACKED-SIGN": 10740,
+         "RT-NUM-TRUNC-BINARY": 3
         },
         "differs": [
          "RT-CBL-MOVE-SAME-ZONED-SHAPE",
@@ -25743,7 +25741,7 @@
          {
           "calibration": "uncalibrated",
           "family": "CBL",
-          "hits": 48,
+          "hits": 54,
           "id": "RT-CBL-COMPARE-FIGURATIVE",
           "status": "MATCHED",
           "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
@@ -25751,7 +25749,7 @@
          {
           "calibration": "uncalibrated",
           "family": "CBL",
-          "hits": 50,
+          "hits": 56,
           "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
           "status": "DIFFERS",
           "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
@@ -25759,7 +25757,7 @@
          {
           "calibration": "uncalibrated",
           "family": "NUM",
-          "hits": 50752,
+          "hits": 54512,
           "id": "RT-NUM-BINARY-BYTE-ORDER",
           "status": "DIFFERS",
           "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
@@ -25767,7 +25765,7 @@
          {
           "calibration": "uncalibrated",
           "family": "NUM",
-          "hits": 9756,
+          "hits": 10740,
           "id": "RT-NUM-PACKED-SIGN",
           "status": "MATCHED",
           "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
@@ -25775,7 +25773,7 @@
          {
           "calibration": "uncalibrated",
           "family": "NUM",
-          "hits": 1,
+          "hits": 3,
           "id": "RT-NUM-TRUNC-BINARY",
           "status": "MATCHED",
           "title": "A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold"
@@ -25787,7 +25785,6 @@
        "scenarios": 1,
        "scenarios_equal": 1,
        "stale_inputs": [
-        "harness",
         "generator"
        ],
        "status_at_build": "stale",
@@ -25820,14 +25817,14 @@
       },
       "db2": false,
       "facade": null,
-      "fault_runs": 24,
+      "fault_runs": 27,
       "java_failed": false,
       "option_differences": [],
       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
       "records_compared": 183,
       "records_equal": 183,
-      "runs": 25,
+      "runs": 28,
       "runtime_rules": {
        "assumed": [],
        "by_calibration": {
@@ -25838,11 +25835,11 @@
         "MATCHED": 3
        },
        "counts": {
-        "RT-CBL-COMPARE-FIGURATIVE": 48,
-        "RT-CBL-MOVE-SAME-ZONED-SHAPE": 50,
-        "RT-NUM-BINARY-BYTE-ORDER": 50752,
-        "RT-NUM-PACKED-SIGN": 9756,
-        "RT-NUM-TRUNC-BINARY": 1
+        "RT-CBL-COMPARE-FIGURATIVE": 54,
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE": 56,
+        "RT-NUM-BINARY-BYTE-ORDER": 54512,
+        "RT-NUM-PACKED-SIGN": 10740,
+        "RT-NUM-TRUNC-BINARY": 3
        },
        "differs": [
         "RT-CBL-MOVE-SAME-ZONED-SHAPE",
@@ -25852,7 +25849,7 @@
         {
          "calibration": "uncalibrated",
          "family": "CBL",
-         "hits": 48,
+         "hits": 54,
          "id": "RT-CBL-COMPARE-FIGURATIVE",
          "status": "MATCHED",
          "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
@@ -25860,7 +25857,7 @@
         {
          "calibration": "uncalibrated",
          "family": "CBL",
-         "hits": 50,
+         "hits": 56,
          "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
          "status": "DIFFERS",
          "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
@@ -25868,7 +25865,7 @@
         {
          "calibration": "uncalibrated",
          "family": "NUM",
-         "hits": 50752,
+         "hits": 54512,
          "id": "RT-NUM-BINARY-BYTE-ORDER",
          "status": "DIFFERS",
          "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
@@ -25876,7 +25873,7 @@
         {
          "calibration": "uncalibrated",
          "family": "NUM",
-         "hits": 9756,
+         "hits": 10740,
          "id": "RT-NUM-PACKED-SIGN",
          "status": "MATCHED",
          "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
@@ -25884,7 +25881,7 @@
         {
          "calibration": "uncalibrated",
          "family": "NUM",
-         "hits": 1,
+         "hits": 3,
          "id": "RT-NUM-TRUNC-BINARY",
          "status": "MATCHED",
          "title": "A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold"
@@ -25896,7 +25893,6 @@
       "scenarios": 1,
       "scenarios_equal": 1,
       "stale_inputs": [
-       "harness",
        "generator"
       ],
       "status_at_build": "stale",
@@ -25908,13 +25904,12 @@
    "level": "L4",
    "level_current": false,
    "mutation": {
-    "accounted": 36,
+    "accounted": 67,
     "chosen": 130,
-    "current": false,
-    "det_port": "stale (case moved), last measured: raw 43% (53/122 caught; 130 of 627 mutants, seed 3); 33 of 69 survivors unaccounted, 2 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py)",
+    "current": true,
+    "det_port": "raw 43% (53/122 caught; 130 of 627 mutants, seed 3); 2 of 69 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
-     "generator",
-     "survivors"
+     "generator"
     ],
     "killed": 53,
     "l5": false,
@@ -25922,18 +25917,15 @@
     "mutants": 627,
     "old_rule": false,
     "orphaned_gaps": [
-     "261c8c2858",
-     "f8eee2a478"
+     "261c8c2858"
     ],
     "score": 0.4344,
-    "stale_inputs": [
-     "case"
-    ],
+    "stale_inputs": [],
     "survived": 69,
-    "unaccounted": 33
+    "unaccounted": 2
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 43% (53/122 caught; 130 of 627 mutants, seed 3); 33 of 69 survivors unaccounted, 2 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (53/122 caught; 130 of 627 mutants, seed 3); 2 of 69 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -26106,11 +26098,11 @@
      "MATCHED": 3
     },
     "counts": {
-     "RT-CBL-COMPARE-FIGURATIVE": 48,
-     "RT-CBL-MOVE-SAME-ZONED-SHAPE": 50,
-     "RT-NUM-BINARY-BYTE-ORDER": 50752,
-     "RT-NUM-PACKED-SIGN": 9756,
-     "RT-NUM-TRUNC-BINARY": 1
+     "RT-CBL-COMPARE-FIGURATIVE": 54,
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE": 56,
+     "RT-NUM-BINARY-BYTE-ORDER": 54512,
+     "RT-NUM-PACKED-SIGN": 10740,
+     "RT-NUM-TRUNC-BINARY": 3
     },
     "differs": [
      "RT-CBL-MOVE-SAME-ZONED-SHAPE",
@@ -26120,7 +26112,7 @@
      {
       "calibration": "uncalibrated",
       "family": "CBL",
-      "hits": 48,
+      "hits": 54,
       "id": "RT-CBL-COMPARE-FIGURATIVE",
       "status": "MATCHED",
       "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
@@ -26128,7 +26120,7 @@
      {
       "calibration": "uncalibrated",
       "family": "CBL",
-      "hits": 50,
+      "hits": 56,
       "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
       "status": "DIFFERS",
       "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
@@ -26136,7 +26128,7 @@
      {
       "calibration": "uncalibrated",
       "family": "NUM",
-      "hits": 50752,
+      "hits": 54512,
       "id": "RT-NUM-BINARY-BYTE-ORDER",
       "status": "DIFFERS",
       "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
@@ -26144,7 +26136,7 @@
      {
       "calibration": "uncalibrated",
       "family": "NUM",
-      "hits": 9756,
+      "hits": 10740,
       "id": "RT-NUM-PACKED-SIGN",
       "status": "MATCHED",
       "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
@@ -26152,7 +26144,7 @@
      {
       "calibration": "uncalibrated",
       "family": "NUM",
-      "hits": 1,
+      "hits": 3,
       "id": "RT-NUM-TRUNC-BINARY",
       "status": "MATCHED",
       "title": "A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold"
@@ -26162,10 +26154,9 @@
     "total_rules": 5
    },
    "stale_inputs": [
-    "translator",
-    "harness"
+    "translator"
    ],
-   "stale_since": "c92b13a1bd21edcb479e331a3605459bb2a0dcba",
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],

@@ -21,6 +21,7 @@ import re
 import textwrap
 from collections import Counter
 
+_RUN, _INIT = "runAll", "initialState"  # the port's own methods: every paragraph in order; the VALUE clauses
 _WORD = re.compile(r"[A-Za-z_$][\w$]*")
 # one scan: an apostrophe in a comment opens no literal, and a `//` in a literal no comment
 _SKIP = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
@@ -120,7 +121,7 @@ def _never_return(methods: dict[str, tuple[int, int, str, str]]) -> set[str]:
 
 def cut_unreachable(java: str) -> str:
     methods = _methods(java)
-    run = methods.get("runAll")
+    run = methods.get(_RUN)
     if run is None:
         return java
     lines = run[3].splitlines(keepends=True)
@@ -256,7 +257,7 @@ def drop_round_trips(java: str) -> str:
     spans: dict[str, tuple[int, int]] = {}
     for name, (start, end, _mods, _body) in _methods(java).items():
         spans[name] = (java.count("\n", 0, start), java.count("\n", 0, end))
-    init = spans.get("initialState", (0, -1))
+    init = spans.get(_INIT, (0, -1))
 
     def sync(i: int, kind: str) -> bool:
         return any(a <= i <= b for n, (a, b) in spans.items() if n.startswith(f"{kind}_"))

@@ -384,3 +384,28 @@ def test_haskell_calls_out():
 
     # ReDoS check
     assert_redos_immune(pattern, "a " + " " * 50000 + "(", timeout_sec=2.0)
+
+
+def test_haskell_calls_out_unapplied_and_operator_calls():
+    """CALL-HS-016..020: calls written without an argument after the name."""
+    from gitgalaxy.standards.language_standards.languages.haskell import DEFINITION
+
+    shield = DEFINITION["rules"]["_calls_out_pre_shield"]
+    pattern = DEFINITION["rules"]["calls_out"]
+
+    def calls(source):
+        return {next(g for g in m if g) for m in pattern.findall(shield(source))}
+
+    assert "go" in calls("run a b = a `go` b")
+    assert "elem" in calls("f x ys\n  | x `elem` ys = 1")
+    assert {"go", "other"} <= calls("run n = n & go & other")
+    assert "act" in calls("run n = do act")
+    assert "act" in calls("run n = do\n  r <- act\n  pure r")
+    # a value the caller was handed, a definition, a fixity line and a lens are no calls
+    assert "op" not in calls("run x op = x `op` 1")
+    assert "plus" not in calls("  where a `plus` b = a")
+    assert "cons" not in calls("infixr 5 `cons`")
+    assert "f" not in calls("run f n = n & f")
+    assert "field" not in calls("run n = n & field .~ 1")
+    assert "act" not in calls("run act = do\n  act")
+    assert "z" not in calls("run n = do\n  let y = 1\n      z = y\n  pure z")

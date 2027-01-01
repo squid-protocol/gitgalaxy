@@ -1038,12 +1038,12 @@
 <rect class="stripe" x="16" y="1578" width="750" height="44"/>
 <text class="lang-label" x="20" y="1603.5">kotlin</text>
 <rect class="bar-track" x="174" y="1583" width="88" height="34" rx="2"/>
-<rect x="174" y="1583" width="55.8" height="10" rx="2" fill="#6b6f7b"/>
+<rect x="174" y="1583" width="55.5" height="10" rx="2" fill="#6b6f7b"/>
 <text class="bar-value-label" x="218.0" y="1591">246*</text>
-<rect x="174" y="1595" width="55.8" height="10" rx="2" fill="#6b6f7b"/>
+<rect x="174" y="1595" width="55.5" height="10" rx="2" fill="#6b6f7b"/>
 <text class="bar-value-label" x="218.0" y="1603">246*</text>
 <rect x="174" y="1607" width="88.0" height="10" rx="2" fill="#6b6f7b"/>
-<text class="bar-value-label" x="218.0" y="1615">388*</text>
+<text class="bar-value-label" x="218.0" y="1615">390*</text>
 <text class="tool" x="171" y="1591">GG</text>
 <text class="tool" x="171" y="1603">TS</text>
 <text class="tool" x="171" y="1615">CT</text>
@@ -1052,8 +1052,8 @@
 <text class="bar-value-label" x="344.0" y="1591">195/246*</text>
 <rect x="300" y="1595" width="69.8" height="10" rx="2" fill="#cd9000"/>
 <text class="bar-value-label" x="344.0" y="1603">195/246*</text>
-<rect x="300" y="1607" width="39.2" height="10" rx="2" fill="#c93636"/>
-<text class="bar-value-label" x="344.0" y="1615">173/388*</text>
+<rect x="300" y="1607" width="39.0" height="10" rx="2" fill="#c93636"/>
+<text class="bar-value-label" x="344.0" y="1615">173/390*</text>
 <text class="tool" x="297" y="1591">GG</text>
 <text class="tool" x="297" y="1603">TS</text>
 <text class="tool" x="297" y="1615">CT</text>

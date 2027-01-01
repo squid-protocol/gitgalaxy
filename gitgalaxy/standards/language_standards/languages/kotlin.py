@@ -572,6 +572,17 @@ DEFINITION: dict[str, Any] = {
             r"|reduceOrNull|reduceIndexed|runningFold|runningReduce|scan|associateBy|associateWith|associateTo|groupingBy|partition"
             r"|sumOf|maxOf|minOf|maxByOrNull|minByOrNull|firstNotNullOf|takeWhile|dropWhile)"
             r"(?:<[^<>\n]{1,60}>)?[ \t]*[({]|\.(?:average|sum)\(\)"
+            # #12207: the `To`, indexed, right-hand and `OrNull` siblings
+            r"|\.(?:mapKeysTo|mapValuesTo|mapIndexedTo|mapIndexedNotNullTo|filterNotTo|filterNotNullTo|filterIsInstanceTo"
+            r"|filterIndexedTo|flatMapIndexedTo|associateByTo|associateWithTo|groupByTo|foldTo|foldRightIndexed|reduceTo"
+            r"|reduceRight|reduceRightOrNull|reduceRightIndexed|reduceRightIndexedOrNull|reduceIndexedOrNull|scanIndexed"
+            r"|runningFoldIndexed|runningReduceIndexed|onEachIndexed|maxWith|maxWithOrNull|minWith|minWithOrNull|maxOfOrNull"
+            r"|minOfOrNull|maxOfWith|minOfWith|maxOfWithOrNull|minOfWithOrNull|firstNotNullOfOrNull|sumBy|sumByDouble|aggregate"
+            r"|aggregateTo|zipWithNext|takeLastWhile|dropLastWhile)(?:<[^<>\n]{1,60}>)?[ \t]*[({]"
+            r"|\.(?:maxOrNull|minOrNull|eachCount)\(\)"
+            # a search or count is a site with a function (`first()` is an element access)
+            r"|\.(?:count|first|firstOrNull|last|lastOrNull|single|singleOrNull|indexOfFirst|indexOfLast|findLast|distinctBy"
+            r"|maxBy|minBy)(?:[ \t]*\{|\([ \t]*(?:\{|[\w.]{0,60}::))"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a `kotlin.math` / `Math` / `StrictMath` member but the utilities (abs, round,

@@ -5,7 +5,8 @@
     python tests/tools/coverage_map.py build --data .coverage --out .engine_test_map.json
     python tests/tools/coverage_map.py select gitgalaxy/core/prism.py [--map .engine_test_map.json]
 
-`build` reads coverage.py's SQLite data (stdlib sqlite3, no coverage import) and records, for each `gitgalaxy/**.py`
+`build` reads coverage.py's SQLite data (stdlib sqlite3, no coverage import) from one run, or from each part of a
+split run (`--data part1 part2 ...`, their union), and records, for each `gitgalaxy/**.py`
 file, the test files whose own tests executed one of its lines, plus `always`: the test files that read the engine tree
 (a glob over it), which no execution trace can attribute to one module.
 
@@ -65,7 +66,8 @@ def engine_tree_readers(root: Path = REPO_ROOT) -> list[str]:
     return out
 
 
-def build(data: Path, root: Path = REPO_ROOT) -> dict:
+def _executed(data: Path) -> set[tuple[str, str]]:
+    """(source path, context) for each file a context executed. Ids are local to one database, so resolve them here."""
     con = sqlite3.connect(f"file:{data}?mode=ro", uri=True)
     try:
         files = dict(con.execute("select id, path from file"))
@@ -77,14 +79,20 @@ def build(data: Path, root: Path = REPO_ROOT) -> dict:
                 pairs.update(con.execute(f"select distinct file_id, context_id from {table}"))  # noqa: S608
     finally:
         con.close()
+    return {(files[fid], ctxs.get(cid, "")) for fid, cid in pairs}
+
+
+def build(data: Path | list[Path], root: Path = REPO_ROOT) -> dict:
+    """The map from one data file, or the union of the parts of a split run. A missing or unreadable file raises."""
     modules: dict[str, set[str]] = {}
-    for fid, cid in pairs:
-        rel = _rel(files[fid], root)
-        if not (rel.startswith("gitgalaxy/") and rel.endswith(".py")):
-            continue
-        modules.setdefault(rel, set())
-        if (t := test_file_of(ctxs.get(cid, ""))) is not None:
-            modules[rel].add(t)
+    for part in [data] if isinstance(data, Path) else data:
+        for path, context in _executed(part):
+            rel = _rel(path, root)
+            if not (rel.startswith("gitgalaxy/") and rel.endswith(".py")):
+                continue
+            modules.setdefault(rel, set())
+            if (t := test_file_of(context)) is not None:
+                modules[rel].add(t)
     known = sorted({t for ts in modules.values() for t in ts})
     return {
         "version": VERSION,
@@ -146,7 +154,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
-    b.add_argument("--data", type=Path, default=REPO_ROOT / ".coverage")
+    b.add_argument("--data", type=Path, nargs="+", default=[REPO_ROOT / ".coverage"])
     b.add_argument("--out", type=Path, default=DEFAULT_MAP)
     s = sub.add_parser("select")
     s.add_argument("files", nargs="+")

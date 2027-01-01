@@ -1,7 +1,8 @@
 name: Engine Coverage Map
 
 # #6278 item 5: one instrumented run of the suite per night (and on dispatch) records which test file executed which
-# gitgalaxy/ module (tests/tools/coverage_map.py) and saves the map under `engine-test-map-<run id>`. The Smoke
+# gitgalaxy/ module (tests/tools/coverage_map.py) and saves the map under `engine-test-map-<run id>`. The run is split
+# into parts (#12813: as one job it reached 165 of its 180 minutes); a last job merges their data into the map. The Smoke
 # workflow's `suite-plan` restores the newest one and, for a PR that changes only mapped engine modules, runs just
 # the tests that covered them. Its own workflow so coverage's overhead never reaches the nightly's per-test times or
 # suite-time budget. Schedule and dispatch only, so no PR waits on it.
@@ -18,12 +19,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  map:
-    name: build the engine coverage map
+  part:
+    name: coverage map part ${{ matrix.group }}
     runs-on: ubuntu-latest
-    # #10723: worst run 82.5 min (62.8k tests under coverage; 41-58 min the week before), so 120 was 1.5x. A hung
-    # test is already cut by pytest's --timeout.
-    timeout-minutes: 180
+    # #12813: a quarter of the worst whole run (164 min of pytest, 2027-01-01) is about 41 min. A hung test is already cut
+    # by pytest's --timeout.
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false  # a re-run of one failed part then completes the map
+      matrix:
+        group: [1, 2, 3, 4]  # keep equal to the split count below (test_coverage_map.py)
     env:
       PYTHONUTF8: "1"
       GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
@@ -51,18 +56,55 @@ jobs:
           tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
           tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
 
-      # the suite as Smoke runs it (the same marks and the one ignore), under coverage with a context per test.
-      # A failing test does not stop the map: what it executed before failing is still what covers the module.
-      - name: Run the suite under coverage
+      # the suite as Smoke runs it (the same marks and the one ignore), under coverage with a context per test, split by
+      # `.test_durations`. A failing test does not stop the map: what it executed before failing is still what covers the
+      # module. A run that left no data fails at the `mv`, so no map is built from only some of the parts.
+      - name: Run this part of the suite under coverage
+        env:
+          GROUP: ${{ matrix.group }}
         run: |
           pytest tests/ -n auto -q --timeout=900 --cov=gitgalaxy --cov-context=test --cov-report= \
+            --splits 4 --splitting-algorithm least_duration --group "$GROUP" \
             -m "not golden_crucible and not redos_sweep" --ignore=tests/cobol_mainframe/test_evidence_components.py || echo "::warning::some tests failed; the map is built from the run anyway"
+          mv .coverage "coverage-part-$GROUP.sqlite"
+
+      - name: Upload this part's coverage data
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-part-${{ matrix.group }}
+          path: coverage-part-${{ matrix.group }}.sqlite
+          if-no-files-found: error
+          overwrite: true  # a re-run of the part replaces its first attempt
+          retention-days: 1
+
+  map:
+    name: merge the coverage map
+    needs: part  # any failed part publishes nothing: Smoke keeps the older map, and runs in full once it is 3 days old
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 #
+        with:
+          python-version: "3.12"
+
+      - name: Download the parts' coverage data
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-part-*
+          merge-multiple: true
 
       - name: Build the map
         shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           mkdir -p engine-map-cache
-          python3 tests/tools/coverage_map.py build --data .coverage --out engine-map-cache/engine_test_map.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tests/tools/coverage_map.py build --data coverage-part-*.sqlite --out engine-map-cache/engine_test_map.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Cache the coverage map
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

@@ -135,10 +135,10 @@ def test_the_runtime_copies_the_members_and_refuses_what_it_does_not_model(tmp_p
         JAVA.read_text(encoding="utf-8").replace("package __PACKAGE__.cobolrt.job;", "")
     )
     (tmp_path / "Probe.java").write_text(PROBE)
-    flags = ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8"]
-    subprocess.run(["javac", "-d", ".", "IebUtil.java", "Probe.java"], cwd=tmp_path, check=True, timeout=60)
-    got = subprocess.run(["java", *flags, "-cp", ".", "Probe"], cwd=tmp_path, check=True, timeout=60,
-                         capture_output=True, encoding="utf-8")  # fmt: skip
+    javac = ["javac", "-encoding", "UTF-8", "-d", ".", "IebUtil.java", "Probe.java"]
+    subprocess.run(javac, cwd=tmp_path, check=True, timeout=60)
+    java = ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", ".", "Probe"]
+    got = subprocess.run(java, cwd=tmp_path, check=True, timeout=60, capture_output=True, encoding="utf-8")
     assert got.stdout.split("\n")[:-1] == [
         "false",
         "refused",

@@ -68,7 +68,7 @@ def test_lombok_hides_the_bytes_it_keeps():
 @pytest.mark.parametrize(
     ("item", "why"),
     [
-        (("PCB", None, "POINTER", 27, 4), "PCB has no PICTURE or width (POINTER / COMP-1 / COMP-2)"),
+        (("RATIO", None, "COMP-1", 27, 4), "RATIO has no PICTURE or width (POINTER / COMP-1 / COMP-2)"),
         (("ROW", "X(2)", None, 27, 4, 2), "ROW is an OCCURS table"),
         (("AGAIN", "X(4)", None, 23, 4), "AGAIN overlaps the item before it (REDEFINES)"),
     ],
@@ -142,12 +142,8 @@ RECORD_BODY = """
 RECORD_OUT = ["AB  |42|5.25|-123.45|-2|-1.20", "20 21 22"]  # a Java record keeps no bytes: FILLER becomes spaces
 
 
-@pytest.mark.skipif(shutil.which("javac") is None, reason="needs a JDK (javac)")
-@pytest.mark.parametrize(
-    ("style", "body", "expected"), [("class", CLASS_BODY, CLASS_OUT), ("record", RECORD_BODY, RECORD_OUT)]
-)
-def test_the_generated_codec_runs(tmp_path, style, body, expected):
-    java, target = _dto(data_classes="plain", dto_style=style)
+def _run(tmp_path, java, target, body):
+    """The lines `body` prints, compiled with the generated class."""
     files = {
         "entity/vsam/CobolRecords.java": RepositoryForge({}, {}, "com.x", target).records_source(needed=True),
         "dto/contract/PWsArea.java": java,
@@ -163,4 +159,61 @@ def test_the_generated_codec_runs(tmp_path, style, body, expected):
     assert built.returncode == 0, built.stderr
     cmd = ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(out), "com.x.dto.contract.Main"]
     ran = subprocess.run(cmd, capture_output=True, check=True)  # noqa: S603
-    assert ran.stdout.decode("utf-8").splitlines() == expected
+    return ran.stdout.decode("utf-8").splitlines()
+
+
+POINTERS = [
+    ("KEY", "X(2)", None, 0, 2),
+    ("PCB-1", None, "POINTER", 2, 4),
+    ("COUNT", "9(3)", None, 6, 3),
+    ("PCB-2", None, "POINTER", 9, 4),
+]
+POINTER_BODY = """
+        byte[] narrow = HexFormatHolder.parse("4b31" + "00000000" + "303037" + "0012abcd");
+        byte[] wide = HexFormatHolder.parse("4b31" + "0000000000000000" + "303037" + "000000000012abcd");
+        PWsArea a = PWsArea.fromRecord(narrow, CS);
+        System.out.println(@KEY@ + " " + @PCB1@ + " " + @COUNT@ + " " + @PCB2@ + " " + moved(narrow, a.toRecord(CS)).isEmpty());
+        a = PWsArea.fromRecord(wide, CS, 8);
+        System.out.println(@KEY@ + " " + @PCB1@ + " " + @COUNT@ + " " + @PCB2@ + " " + moved(wide, a.toRecord(CS, 8)).isEmpty());
+        a = PWsArea.fromRecord("K1".getBytes(CS), CS, 8);
+        System.out.println(@PCB1@ + " " + @PCB2@ + " " + a.toRecord(CS, 8).length);
+        a = PWsArea.fromRecord(new byte[13], CS);
+        System.out.println(hex(a.toRecord(CS, 8)).substring(4));
+"""
+POINTER_OUT = [
+    "K1 null 7 0012ABCD true",
+    "K1 null 7 000000000012ABCD true",
+    "null null 21",
+    "0000000000000000" + "303030" + "0000000000000000",  # read at 4 bytes, written at 8: by value, not the bytes kept
+]
+
+
+def _pointer_body(style):
+    """The accessors as `style` names them."""
+    body = POINTER_BODY.replace("HexFormatHolder.parse(", "java.util.HexFormat.of().parseHex(")
+    for mark, name in {"KEY": "key", "PCB1": "pcb1", "COUNT": "count", "PCB2": "pcb2"}.items():
+        call = f"a.{name}()" if style == "record" else f"a.get{name[0].upper()}{name[1:]}()"
+        body = body.replace(f"@{mark}@", call)
+    return body
+
+
+@pytest.mark.skipif(shutil.which("javac") is None, reason="needs a JDK (javac)")
+@pytest.mark.parametrize("style", ["class", "record"])
+def test_a_pointer_has_the_width_the_caller_names(tmp_path, style):
+    """IBM's POINTER is 4 bytes (LP(32)), a 64-bit compiler's 8: every item after it moves."""
+    java, target = _dto(POINTERS, 13, data_classes="plain", dto_style=style)
+    assert _run(tmp_path, java, target, _pointer_body(style)) == POINTER_OUT
+
+
+def test_a_pointer_writes_no_facade_conversion():
+    java, _ = _dto(POINTERS, 13)
+    assert "toCommarea" not in java
+
+
+@pytest.mark.skipif(shutil.which("javac") is None, reason="needs a JDK (javac)")
+@pytest.mark.parametrize(
+    ("style", "body", "expected"), [("class", CLASS_BODY, CLASS_OUT), ("record", RECORD_BODY, RECORD_OUT)]
+)
+def test_the_generated_codec_runs(tmp_path, style, body, expected):
+    java, target = _dto(data_classes="plain", dto_style=style)
+    assert _run(tmp_path, java, target, body) == expected

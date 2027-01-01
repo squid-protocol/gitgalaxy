@@ -1,7 +1,7 @@
 {
   "cases": {
     "genapp-lgupdb01": {
-      "case": "9c6dcc579559cc7c",
+      "case": "32a85175d44ac41b",
       "java": "c3cab3583366d3d8",
       "shared": [],
       "result": "PROVED (22 scenarios through runTask; 22 through the facade, 22 entered by a facade method)",

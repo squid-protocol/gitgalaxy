@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-cbstm03a": {
-      "case": "067af36fb6ec7340",
+      "case": "49a64012719428b6",
       "java": "896dd9089e3b77b2",
       "shared": [
         "carddemo-batch",

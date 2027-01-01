@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-useradd": {
-      "case": "e5f5ad637d9d8457",
+      "case": "5ad182f25f3adc38",
       "java": "ab8901284c3d9200",
       "shared": [
         "carddemo-online"

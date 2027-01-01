@@ -1,8 +1,14 @@
 """#10708: which code outside functions C#, Kotlin and Dart keep as the module's."""
 
+import sys
+from pathlib import Path
+
 import pytest
 
 from gitgalaxy.core.member_module_text import module_text
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _timing import assert_scales_linearly  # noqa: E402
 
 KEPT = [
     ("csharp", "class A {\n  int v = F();\n}", "F()"),
@@ -40,3 +46,20 @@ def test_code_that_runs_outside_functions_is_kept(lang, source, call):
 @pytest.mark.parametrize("lang, source", DROPPED)
 def test_declarations_and_missed_function_bodies_are_blanked(lang, source):
     assert "F()" not in module_text(source, source, lang)
+
+
+@pytest.mark.parametrize(
+    ("lang", "line"),
+    [
+        ("kotlin", "val a = f(x) +\n"),
+        ("csharp", "int P => f(x);\n"),
+        ("dart", "final a = f(x);\n"),
+    ],
+)
+def test_the_reader_is_linear(lang: str, line: str):
+    # Blank runs and one long chain of members are the shapes a backward look or a backtracking regex squares on.
+    def work(n: int) -> None:
+        source = line * n + "\n" * (n * 20) + "=>" + " " * (n * 20)
+        module_text(source, source, lang)
+
+    assert_scales_linearly(work, 2000, 16000, what=lang)

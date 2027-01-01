@@ -16,12 +16,12 @@ _OPEN = {"(": ")", "[": "]", "{": "}"}
 _TYPE_WORD = re.compile(r"\b(?:class|struct|interface|record|object|enum|namespace|mixin|extension)\b")
 _MEMBER_WORD = re.compile(r"\b(?:val|var|fun)\b|=")
 _ASSIGN = re.compile(r"(?<![=!<>+\-*/%&|^~?])=(?![=>])")
-_ARROW_PROPERTY = re.compile(r"(?<=[\w\]\s])=>")
+_ARROW_PROPERTY = re.compile("=>")
 _ACCESSOR = re.compile(r"\b(?:get|set|init|add|remove)\b\s*(?=\{|=>)")
 _KT_ACCESSOR = re.compile(r"\b(?:get|set)\s*\(")
 _KT_BLOCK = re.compile(r"\s*(?::\s*[\w.<>?, ]+?)?\s*\{")
 _KT_DELEGATE = re.compile(r"\bby\b")
-_KT_CONTINUES = re.compile(r"[=.+\-*/&|:]\s*$")
+_KT_CONTINUES = tuple("=.+-*/&|:")
 _KT_CONTINUATION = re.compile(r"\s*(?:\?\.|\?:|\.|&&|\|\||else\b)")
 _KT_TYPE_HEAD = re.compile(r"\b(?:class|object)\b[ \t]*(?:\w+)?[ \t]*(?:<[^<>(){}]*>)?[ \t]*")
 _KT_CONSTRUCTOR = re.compile(r"(?:(?:private|internal|protected|public)\s+)?(?:constructor\s*)?(?=\()")
@@ -110,7 +110,7 @@ def _expression_end(safe: str, start: int, lang: str) -> int:
             return i
         if char == "\n" and lang == "kotlin" and seen:
             line = safe[safe.rfind("\n", 0, i) + 1 : i]
-            if not (_KT_CONTINUES.search(line) or _KT_CONTINUATION.match(safe, i)):
+            if not (line.rstrip().endswith(_KT_CONTINUES) or _KT_CONTINUATION.match(safe, i)):
                 return i
         seen = seen or not char.isspace()
         i += 1
@@ -119,10 +119,11 @@ def _expression_end(safe: str, start: int, lang: str) -> int:
 
 def _kotlin_spans(safe: str, member: bytearray) -> list[tuple[int, int]]:
     """Delegates, accessor blocks and superclass constructor calls."""
-    spans = []
-    for found in _KT_DELEGATE.finditer(safe):
-        if member[found.start()] and re.search(r"\b(?:val|var)\b", _head(safe, found.start(), "kotlin")):
-            spans.append((found.end(), _expression_end(safe, found.end(), "kotlin")))
+    spans = [
+        (found.end(), _expression_end(safe, found.end(), "kotlin"))
+        for found in _KT_DELEGATE.finditer(safe)
+        if member[found.start()] and re.search(r"\b(?:val|var)\b", _head(safe, found.start(), "kotlin"))
+    ]
     for found in _KT_ACCESSOR.finditer(safe):
         if not member[found.start()] or re.search(r"\bfun\b", _head(safe, found.start(), "kotlin")):
             continue
@@ -152,8 +153,10 @@ def _csharp_spans(safe: str, member: bytearray, bodies: dict[int, int]) -> list[
     """Accessors, expression-bodied properties and top-level statements."""
     spans = []
     for found in _ARROW_PROPERTY.finditer(safe):
-        before = safe[: found.start()].rstrip()
-        if member[found.start()] and before and (before[-1].isalnum() or before[-1] in "_]"):
+        last = found.start() - 1
+        while last >= 0 and safe[last].isspace():
+            last -= 1
+        if member[found.start()] and last >= 0 and (safe[last].isalnum() or safe[last] in "_]"):
             spans.append((found.end(), _expression_end(safe, found.end(), "csharp")))
     for opener, end in bodies.items():
         head = _head(safe, opener, "csharp").rstrip()
@@ -171,15 +174,17 @@ def _csharp_spans(safe: str, member: bytearray, bodies: dict[int, int]) -> list[
             else:
                 i = _group_end(safe, i) if safe[i] in _OPEN else i + 1
     start = i = 0
+    first = ""  # the statement's first character that is not blank
     while i < len(safe):
+        first = first or safe[i].strip()
         if safe[i] in "([":
             i = _group_end(safe, i)
             continue
-        if safe[i] in ";{}" or (safe[i] == "\n" and safe[start:i].lstrip().startswith("#")):
+        if safe[i] in ";{}" or (safe[i] == "\n" and first == "#"):
             end = _group_end(safe, i) if safe[i] == "{" else i + 1
-            if not _CS_DECLARATION.match(safe, start) and not safe[start:i].lstrip().startswith("#"):
+            if first != "#" and not _CS_DECLARATION.match(safe, start):
                 spans.append((start, end))
-            start = i = end
+            start, i, first = end, end, ""
             continue
         i += 1
     return spans
@@ -193,7 +198,8 @@ def module_text(text: str, safe: str, lang: str) -> str:
     member, bodies = _member_positions(safe)
     spans = []
     for found in _ASSIGN.finditer(safe):
-        if member[found.start()]:
+        kept = spans[-1][1] if spans else 0  # an `=` inside a kept expression is already kept
+        if member[found.start()] and found.start() >= kept:
             head = _head(safe, found.start(), lang)
             if not re.search(r"\bfun\b|\)\s*:", head):
                 spans.append((found.end(), _expression_end(safe, found.end(), lang)))

@@ -179,11 +179,11 @@
       "c/doom/p_mobj.c": 521,
       "c/doom/r_bsp.c": 232,
       "c/doom/w_wad.c": 226,
-      "c/doom/z_zone.c": 191
+      "c/doom/z_zone.c": 189
     },
     "c/micropython": {
       "c/micropython/compile.c": 764,
-      "c/micropython/emitnative.c": 335,
+      "c/micropython/emitnative.c": 333,
       "c/micropython/gc.c": 424,
       "c/micropython/objtype.c": 278,
       "c/micropython/vfs.c": 141,
@@ -465,7 +465,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/codegen.c": 4479,
-      "cobol/gnucobol_internals/fileio.c": 4676,
+      "cobol/gnucobol_internals/fileio.c": 4674,
       "cobol/gnucobol_internals/numeric.c": 1012,
       "cobol/gnucobol_internals/parser.y": 5818,
       "cobol/gnucobol_internals/scanner.l": 1092
@@ -721,7 +721,7 @@
     },
     "go/core": {
       "go/core/main.go": 113,
-      "go/core/mgc.go": 326,
+      "go/core/mgc.go": 322,
       "go/core/proc.go": 1589,
       "go/core/server.go": 644,
       "go/core/syscall_linux.go": 353,
@@ -1594,7 +1594,7 @@
       "rust/bevy/bevy_ecs_table.rs": 7,
       "rust/bevy/bevy_ecs_world.rs": 56,
       "rust/bevy/bevy_reflect_path.rs": 5,
-      "rust/bevy/bevy_schedule_graph.rs": 53
+      "rust/bevy/bevy_schedule_graph.rs": 51
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/rotation.rs": 13

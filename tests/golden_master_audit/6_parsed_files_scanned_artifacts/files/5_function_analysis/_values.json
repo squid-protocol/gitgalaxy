@@ -841517,8 +841517,8 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
+          "Deadline Frontier Depth": 0,
+          "Deadline Status": "absent",
           "End Line": 3926,
           "Function Name": "from_world",
           "Has Header Comment": 1,

@@ -13,6 +13,13 @@ pytest.importorskip("tree_sitter_language_pack")
 
 from gitgalaxy.tools.cobol_to_java.det import program as P  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def _emitted_as_is(monkeypatch: pytest.MonkeyPatch) -> None:
+    """What the emitter writes, before `lean` (#10900) drops the items a small program never reads."""
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-lean")
+
+
 STUB = """package com.example.service;
 
 public class DemoService {

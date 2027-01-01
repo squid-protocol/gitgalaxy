@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false  # a re-run of one failed part then completes the map
       matrix:
-        group: [1, 2, 3, 4]  # keep equal to --splits below (test_coverage_map.py)
+        group: [1, 2, 3, 4]  # keep equal to the split count below (test_coverage_map.py)
     env:
       PYTHONUTF8: "1"
       GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"

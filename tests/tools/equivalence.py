@@ -602,7 +602,9 @@ def run_cobol(
         shutil.rmtree(work / "dliout", ignore_errors=True)
         (work / "dliout").mkdir()
     else:
-        (src / "EQDRIVER.cbl").write_text(cobol_driver(case["program"], run_parm(case, fault), case.get("parm_pad", 0)), encoding="ascii")
+        (src / "EQDRIVER.cbl").write_text(
+            cobol_driver(case["program"], run_parm(case, fault), case.get("parm_pad", 0)), encoding="ascii"
+        )
     for stub in ("ggabend.c", "ggfault.c", "ggdisplay.c"):
         shutil.copy(FAULTS_DIR / stub, src / stub)
     mq = equivalence_mq.state(case, fault or {})  # #11412: a fault run may state its own queues / planned MQI faults

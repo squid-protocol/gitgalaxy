@@ -59,6 +59,9 @@ A lowered DFSORT step may say `"assume": {"outrec_over_lrecl": N}` (#10497, owne
 builds more bytes than the JCL's SORTOUT `LRECL=N`, a case IBM states no outcome for (ICE043A reason 9 covers a shorter
 OUTREC, register F4). The step is then run as built, reports `assumed`, and the job is NEVER `proven`. Only on the last step
 of its JCL job, and no later step may read what it wrote. A job-level `corpus` may sit beside program steps of that corpus.
+A program step may say `"assume": {"parm_tail_spaces": N}` (#12139, owner 2026-12-31, register X99): the program reads
+N bytes of a shorter `parm`, and the bytes past it are ASSUMED to be spaces. Only the programs in `PARM_TAIL_RULED`
+(BDLDRPT); the step reports `assumed` and the job is NEVER `proven`.
 The oracle is GnuCOBOL plus our stub, not z/OS; the JCL that wires the steps is the case's `feeds`, not a read job.
 An IDCAMS cluster DD fed by an indexed output starts loaded (CardDemo's TRANSACT KSDS from POSTTRAN); a `"path": NAME` DD is
 an output only, the records read through that path in alternate-key order (#8881). The catalog lives for one step, so the

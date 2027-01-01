@@ -384,7 +384,7 @@ class UniversalManifestSlicer:
                 ecosystem = "pypi"
                 with open_source(manifest_path) as f:
                     for line in f:
-                        line = line.strip()
+                        line = re.split(r"\s#", line, maxsplit=1)[0].strip()  # `sdk==2.1  # proxy password: ...`
                         if line and not line.startswith("#"):
                             clean_name = re.split(r"[=><~]", line)[0].strip()
                             # Get version if explicitly defined, else 'latest'

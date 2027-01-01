@@ -162,7 +162,7 @@ two). A live survivor holding one is unaccounted and keeps its program at L4 -- 
   its mutant leaves the sample, while `account` walks only the entry's `survived`. So a gap entry whose mutant the run
   no longer carries was read by nothing, and five cases sat at L5 holding 78 such entries -- the port moved, the
   mutation site changed id, and a named weakness went quiet instead of being closed.
-* **Ruling: no L6 rung.** An L6 of "L5 plus every gap closed" was proposed and **declined**: 147 of 164 cases would
+* **Ruling: no L6 rung** (that L6; section 14 has a different one)**.** An L6 of "L5 plus every gap closed" was proposed and **declined**: 147 of 164 cases would
   have had it free on day one, it restates what L5 already claims rather than raising the bar, and a third of the
   entries it would flag are closed gaps nobody deleted. A rung needs a distinct, independently-earned condition --
   the same test the issue itself applied against L7-L10.
@@ -196,3 +196,24 @@ What changed is that nothing records it. Like L0-L4 and S0-S4 it is read at repo
 * A translator change that indents a line, or adds one like it, re-keys its mutant. The nightly carries an
   `equivalent` / `unreachable` verdict to the new id only when the file, method, operator and line before / after are
   the same and it is the only such site in both ports (`det_mutation.carried`). Anything else stays unstated.
+
+### 14. L5 is a sample, L6 is every mutant (owner, 2026-12-31; tried on COACTUPC)
+"Mutants accounted for" read as all of them. On 2026-12-31, 34 of CardDemo's 42 L5 programs were sampled; COACTUPC had 135 of
+14,088 mutants run, in 47 of its 452 units of code (a method, or a class's fields).
+* **L6:** every mutant in scope was run, and every survivor is accounted for.
+* **L5:** the same for a random sample that follows the code: of every unit, 10% of its mutants, at least 5, all of them in a
+  unit with 5 or fewer (`det_mutation.py run CASE --density 0.1`). A flat number was rejected: it bounds the share of
+  holes, not how many a large program holds, and it can leave a method out.
+* **What L5 says.** A hole is a survivor that is not accounted for. With none found, and every reason right, there is under a 5%
+  chance that 29 or more are left in the port, whatever its size. It never says there are none.
+* **The sample must be fresh.** A sample that found a hole is spent once the case is fixed against it: earn L5 on a new `--seed`.
+* **The reasons are checked too.** A second reader who has not seen the first one's reasoning checks the survivors a person or
+  model explained; a wrong reason hides a hole (3 of 24 were wrong in the 2026-11-01 audit).
+* **Always name the sample:** `L5, 2,304 of 14,088`, never "all mutants". An L5 from the old sampler (about 150 mutants, taken in
+  turn from each kind of mutation) is reported as "L5 (old rule)"; it is not dropped to L4.
+* **In the reports** (`det_mutation.summary`): `l6` is every mutant run, `old_rule` an L5 from the older sampler. Programs on the
+  old rule are the L4-L5 queue (#11193); each leaves it with a run at `--density 0.1`. All 34 of CardDemo's sampled programs
+  are short of the rule, including the 14 that ran 10% or more: every one has a method with too few.
+* **The trial (COACTUPC, 2026-12-31, seed 1)** kept the density. 2,304 of 14,088 run: 1,054 killed, 1,228 survived, 22 did not
+  compile. At least 129 survivors are real holes that the old sample of 135 had not shown, so COACTUPC is not at L5. Three
+  `timeout` verdicts counted as kills were the runner stalling: prove a `timeout` alone before believing it.

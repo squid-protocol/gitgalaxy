@@ -126,7 +126,10 @@ def test_an_item_only_copied_out_of_its_bytes_and_back_goes():
 
 
 def test_an_item_set_by_the_program_is_still_copied_back():
-    java = _class(_SYNC + _method("main", "unseen = 4L;", "pack_area();", "ports.call(area);", "unpack_area();", "ports.show(seen);"))
+    java = _class(
+        _SYNC
+        + _method("main", "unseen = 4L;", "pack_area();", "ports.call(area);", "unpack_area();", "ports.show(seen);")
+    )
     assert LEAN.apply(java) == java
 
 

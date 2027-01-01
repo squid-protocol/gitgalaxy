@@ -242,7 +242,9 @@ def drop_dead_items(java: str) -> str:
 
 
 _COPY = r"(?:Cobol\.(?:text|num)|DetCics\.areaText)\((Field\.\w+\([^()]*\)), CS\)(?:\.longValue\(\))?"
-_BACK = r"(?:Cobol\.(?:putText|putBinary|store)|DetCics\.areaPut)\((Field\.\w+\([^()]*\)), {name}(?:, false)?(?:, CS)?\)"
+_BACK = (
+    r"(?:Cobol\.(?:putText|putBinary|store)|DetCics\.areaPut)\((Field\.\w+\([^()]*\)), {name}(?:, false)?(?:, CS)?\)"
+)
 
 
 def drop_round_trips(java: str) -> str:

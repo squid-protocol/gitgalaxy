@@ -545,6 +545,18 @@
         "MAIN=2"
       ],
       "note": "IBM (6.4 LR, SC27-8713-03, Basic PERFORM statement) says a recursive PERFORM can cause unpredictable results, so there is no expected z/OS answer to state. A z/OS run that prints the oracle's lines in order MATCHES register C20; any other output, a loop or an abend DIFFERS. The recursion here ends (N is 2 on the nested entry); CardDemo's endless one (a failed close of the reply or error queue) is not probed."
+    },
+    "x99-short-parm-tail": {
+      "entries": [
+        "X99"
+      ],
+      "compile_options": "default",
+      "question": "Run with PARM='DAILY' on the EXEC statement: do the 3 bytes past the 5 bytes of the PARM, which an 8-byte LINKAGE item reads, hold spaces?",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P21.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       LINKAGE SECTION.\n       01 LS-PARM.\n          05 LS-LEN PIC S9(4) COMP.\n          05 LS-TEXT PIC X(8).\n       PROCEDURE DIVISION USING LS-PARM.\n       MAIN-PARA.\n           DISPLAY \"LEN=\" LS-LEN\n           IF LS-TEXT(6:3) = SPACES\n               DISPLAY \"TAIL=SPACES\"\n           ELSE\n               DISPLAY \"TAIL=OTHER\"\n           END-IF\n           STOP RUN.\n",
+      "oracle_expected": [
+        "rc=1"
+      ],
+      "note": "Expected z/OS (the assumption, IBM states none): LEN=+0005 and TAIL=SPACES, which MATCHES register X99 for that run only; TAIL=OTHER DIFFERS. GnuCOBOL cobc -x refuses USING on a main program, so the oracle leg is rc=1: state the verdict when recording."
     }
   }
 }

@@ -6,14 +6,13 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 389 | 549,093 | supported 85.4%, known gap 0.1%, out of contract 0.2%, untested 14.3% |
+| calls | 389 | 549,093 | supported 85.5%, out of contract 0.2%, untested 14.3% |
 | imports | 147 | 43,885 | supported 97.5%, known gap 0.1%, untested 2.4% |
 
 ![perl](perl.svg)
 
 ## Next in the priority order
 
-- calls: #10707: CALL-PL-018 (`call:super+in-sub`) (0.4% of its calls, score 0.002)
 - imports: #11127: IMP-PL-046 (`import:use+base`) (0.1% of its imports, score 0.001)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-sub+multiline`, `call:qualified`, `call:chained-method+in-sub` and 2 more) (9.2% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:require+bareword+in-eval+in-phaser`, `import:no+in-phaser+pragma+string-arg`, `import:use+in-phaser` and 2 more) (0.6% of its imports, score 0.000)
@@ -22,7 +21,6 @@
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:super+in-sub` | 660 | 12 | Known gap | CALL-PL-018 |
 | `import:use+base` | 52 | 1 | Known gap | IMP-PL-046 |
 
 ## Most-written untested shapes (most repositories first)

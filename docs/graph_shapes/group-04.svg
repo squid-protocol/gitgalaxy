@@ -91,13 +91,12 @@
 <text class="small" x="304.4" y="68.0">Partly supported</text>
 <rect x="413.6" y="59.0" width="10.0" height="10.0" rx="2" fill="#3568c0"></rect>
 <text class="small" x="427.6" y="68.0">Supported</text>
-<text class="head" x="20" y="96">Calls: 389 shapes, 549,093 uses. Supported 85.4%, partly 0.0%, known gap 0.1%, untested 14.3%</text>
+<text class="head" x="20" y="96">Calls: 389 shapes, 549,093 uses. Supported 85.5%, partly 0.0%, known gap 0.0%, untested 14.3%</text>
 <rect x="64.0" y="104.0" width="125.6" height="16.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 78,552 of 549,093 uses (14.3%), 356 shapes</title></rect>
 <text class="small" x="68.0" y="116.0">14.3%</text>
 <rect x="191.6" y="104.0" width="0.5" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 865 of 549,093 uses (0.2%), 2 shapes</title></rect>
-<rect x="193.0" y="104.0" width="0.5" height="16.0" rx="0" fill="#c93636"><title>Known gap: 660 of 549,093 uses (0.1%), 1 shapes</title></rect>
-<rect x="194.1" y="104.0" width="759.9" height="16.0" rx="0" fill="#3568c0"><title>Supported: 469,016 of 549,093 uses (85.4%), 30 shapes</title></rect>
-<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">85.4%</text>
+<rect x="193.0" y="104.0" width="761.0" height="16.0" rx="0" fill="#3568c0"><title>Supported: 469,676 of 549,093 uses (85.5%), 31 shapes</title></rect>
+<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">85.5%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="257.0" y2="257.0"/>
@@ -171,7 +170,7 @@
 <rect x="688.4" y="210.5" width="9.2" height="71.5" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:chained-method+multiline: 724 uses in 10 repos (bare-name-call); Untested</title></rect>
 <rect x="699.6" y="211.4" width="9.2" height="70.6" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:class-method+in-sub+multiline: 666 uses in 16 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="710.7" y="211.5" width="9.2" height="70.5" rx="2" fill="#3568c0"><title>call:bareword+in-sub: 662 uses in 14 repos (other-call-shape); Supported; CALL-PL-003, CALL-PL-004, CALL-PL-044</title></rect>
-<rect x="721.9" y="211.5" width="9.2" height="70.5" rx="2" fill="#c93636"><title>call:super+in-sub: 660 uses in 12 repos (scoped-call); Known gap; CALL-PL-018</title></rect>
+<rect x="721.9" y="211.5" width="9.2" height="70.5" rx="2" fill="#3568c0"><title>call:super+in-sub: 660 uses in 12 repos (scoped-call); Supported; CALL-PL-018, CALL-PL-048</title></rect>
 <rect x="733.0" y="211.5" width="9.2" height="70.5" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:expression-method+in-sub+no-parens: 659 uses in 13 repos (other-call-shape); Untested</title></rect>
 <rect x="744.1" y="211.7" width="9.2" height="70.3" rx="2" fill="#3568c0"><title>call:method+in-closure+in-sub: 650 uses in 14 repos (receiver-qualified-call); Supported; CALL-PL-037</title></rect>
 <rect x="755.3" y="213.5" width="9.2" height="68.5" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:amp-deref: 552 uses in 8 repos (bare-name-call); Untested</title></rect>

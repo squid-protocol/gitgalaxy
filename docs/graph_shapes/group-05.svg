@@ -163,13 +163,11 @@
 <text class="small" x="304.4" y="68.0">Partly supported</text>
 <rect x="413.6" y="59.0" width="10.0" height="10.0" rx="2" fill="#3568c0"></rect>
 <text class="small" x="427.6" y="68.0">Supported</text>
-<text class="head" x="20" y="96">Calls: 12 shapes, 243,439 uses. Supported 61.8%, partly 22.3%, known gap 0.0%, untested 15.8%</text>
+<text class="head" x="20" y="96">Calls: 12 shapes, 243,439 uses. Supported 84.2%, partly 0.0%, known gap 0.0%, untested 15.8%</text>
 <rect x="64.0" y="104.0" width="139.3" height="16.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 38,572 of 243,439 uses (15.8%), 7 shapes</title></rect>
 <text class="small" x="68.0" y="116.0">15.8%</text>
-<rect x="205.3" y="104.0" width="197.3" height="16.0" rx="0" fill="#cd9000"><title>Partly supported: 54,390 of 243,439 uses (22.3%), 1 shapes</title></rect>
-<text class="seg" x="209.3" y="116.0">22.3%</text>
-<rect x="404.6" y="104.0" width="549.4" height="16.0" rx="0" fill="#3568c0"><title>Supported: 150,477 of 243,439 uses (61.8%), 4 shapes</title></rect>
-<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">61.8%</text>
+<rect x="205.3" y="104.0" width="748.7" height="16.0" rx="0" fill="#3568c0"><title>Supported: 204,867 of 243,439 uses (84.2%), 5 shapes</title></rect>
+<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">84.2%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
@@ -183,7 +181,7 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
 <rect x="64.0" y="132.9" width="42.6" height="149.1" rx="2" fill="#3568c0"><title>call:name+in-lambda: 93,027 uses in 6 repos (other-call-shape); Supported; CALL-SC-006</title></rect>
-<rect x="108.6" y="139.9" width="42.6" height="142.1" rx="2" fill="#cd9000"><title>call:name+in-define: 54,390 uses in 6 repos (other-call-shape); Partly supported; CALL-SC-001, CALL-SC-002, CALL-SC-003, CALL-SC-005, CALL-SC-008, CALL-SC-010, CALL-SC-011</title></rect>
+<rect x="108.6" y="139.9" width="42.6" height="142.1" rx="2" fill="#3568c0"><title>call:name+in-define: 54,390 uses in 6 repos (other-call-shape); Supported; CALL-SC-001, CALL-SC-002, CALL-SC-003, CALL-SC-005, CALL-SC-008, CALL-SC-010, CALL-SC-011, CALL-SC-019</title></rect>
 <rect x="153.2" y="141.3" width="42.6" height="140.7" rx="2" fill="#3568c0"><title>call:name: 48,872 uses in 11 repos (other-call-shape); Supported; CALL-SC-004</title></rect>
 <rect x="197.8" y="154.4" width="42.6" height="127.6" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda+multiline: 17,984 uses in 6 repos (other-call-shape); Untested</title></rect>
 <rect x="242.4" y="164.3" width="42.6" height="117.7" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 8,350 uses in 8 repos (other-call-shape); Untested</title></rect>

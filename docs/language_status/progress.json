@@ -1,5 +1,5 @@
 {
- "commit": "4e07d20d9",
+ "commit": "1c324351c",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 188,
+    "entries": 189,
     "refused": 75
    },
    "rows": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "81 multi-step job cases (16 forged from JCL)",
+     "have": "83 multi-step job cases (16 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -608,12 +608,26 @@
       "region": 1,
       "system": {
        "assumed": {
+        "BDLDADD": {
+         "cases": [
+          "estate-job-bdldadd"
+         ],
+         "issue": "#12139",
+         "register": "X99"
+        },
         "BDLDCHK": {
          "cases": [
           "estate-job-bdldchk"
          ],
          "issue": "#12139",
          "register": "X92"
+        },
+        "BDLDPRCJ": {
+         "cases": [
+          "estate-job-bdldprcj"
+         ],
+         "issue": "#12139",
+         "register": "X99"
         },
         "BDLDUT2": {
          "cases": [
@@ -648,6 +662,7 @@
        },
        "denominator": "operating",
        "job_cases": [
+        "BDLDADD",
         "BDLDCHK",
         "BDLDCKJ",
         "BDLDGDG",
@@ -655,6 +670,7 @@
         "BDLDNITE",
         "BDLDOUT",
         "BDLDOVR",
+        "BDLDPRCJ",
         "BDLDSET",
         "BDLDSYS",
         "BDLDUT2",
@@ -1433,7 +1449,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T04:39:04Z",
+  "as_of": "2027-01-01T04:50:42Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1786,16 +1802,16 @@
     "total": 21
    },
    {
-    "closed": 8,
+    "closed": 9,
     "number": 50,
-    "open": 51,
+    "open": 50,
     "title": "Vocabulary Depth \ud83d\udcda \u2014 Do Keyword Rules Find Every Form Their Contracts Name?",
     "total": 59
    }
   ],
   "sweep": {
-   "closed": 145,
-   "open": 11,
+   "closed": 146,
+   "open": 10,
    "total": 156
   },
   "title_counts": {
@@ -2684,12 +2700,26 @@
    "estate-crucible": {
     "system": {
      "assumed": {
+      "BDLDADD": {
+       "cases": [
+        "estate-job-bdldadd"
+       ],
+       "issue": "#12139",
+       "register": "X99"
+      },
       "BDLDCHK": {
        "cases": [
         "estate-job-bdldchk"
        ],
        "issue": "#12139",
        "register": "X92"
+      },
+      "BDLDPRCJ": {
+       "cases": [
+        "estate-job-bdldprcj"
+       ],
+       "issue": "#12139",
+       "register": "X99"
       },
       "BDLDUT2": {
        "cases": [
@@ -2724,6 +2754,7 @@
      },
      "denominator": "operating",
      "job_cases": [
+      "BDLDADD",
       "BDLDCHK",
       "BDLDCKJ",
       "BDLDGDG",
@@ -2731,6 +2762,7 @@
       "BDLDNITE",
       "BDLDOUT",
       "BDLDOVR",
+      "BDLDPRCJ",
       "BDLDSET",
       "BDLDSYS",
       "BDLDUT2",

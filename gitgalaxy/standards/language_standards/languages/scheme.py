@@ -761,6 +761,13 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": None,
         # 37. inline_asm
         "inline_asm": None,
+        # serialization_parsing (#12594): Racket's json and xml libraries and racket/fasl, and Guile's / SSAX's SXML
+        # reader and writer, in application position.
+        "serialization_parsing": re.compile(
+            _HEAD + r"(?:read-json|write-json|jsexpr->(?:string|bytes)|(?:string|bytes)->jsexpr"
+            r"|read-xml(?:/document|/element)?|write-xml(?:/content)?|write-xexpr|string->xexpr|xexpr->string"
+            r"|(?:ssax:)?xml->sxml|sxml->xml|s-exp->fasl|fasl->s-exp)" + _END
+        ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(

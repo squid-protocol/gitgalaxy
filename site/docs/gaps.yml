@@ -53,12 +53,6 @@ auth_middleware:
     yaml: "Kubernetes RoleBinding"
   absent: [acs, ada, agc_assembly, assembly, bms, csd, css, dockerfile, easytrieve, embedded_python, fortran, glsl, hlo, livecode, lua, m4, makefile, markdown, matlab, mlir, rexx, sqlite, yacc, zscript]
 serialization_parsing:
-  missing:
-    abap: "CALL TRANSFORMATION"
-    apex: "JSON.serialize"
-    groovy: "JsonSlurper"
-    scheme: "Racket read-json"
-    tcl: "json::json2dict"
   unchecked:
     batch: "Is for /f \"delims=,\" %%a in (x.csv) CSV parsing?"
     yaml: "Do GitHub Actions ${{ fromJSON(x) }} or Helm toYaml count?"

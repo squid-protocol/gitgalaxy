@@ -222,7 +222,7 @@
     "| crypto | 19 | 11 | 0 | `python/twisted/transport.py` |",
     "| ipc | 1497 | 300 | 0 | `livecode/livecode/arithmetic.lcb` |",
     "| time | 1242 | 283 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",
-    "| serialization | 612 | 161 | 0 | `lua/cosmopolitan/calls.lua` |",
+    "| serialization | 626 | 169 | 0 | `lua/cosmopolitan/calls.lua` |",
     "| regex | 4132 | 322 | 0 | `perl/exiftool/ExifTool.pm` |",
     "| events | 3605 | 513 | 1 | `m4/curl/configure.ac` |",
     "| tests | 6866 | 508 | 2 | `cobol/gnucobol_internals/syn_misc.at` |",

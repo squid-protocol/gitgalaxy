@@ -285,7 +285,18 @@ DEFINITION: dict[str, Any] = {
             + r"{1,31}[ \t]*(?:TITLE[ \t]*\([^()\n]{0,64}\)[ \t]*)?;"
             + r"|\bEXEC\s+SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b"
             # #12170: EXEC CICS LOAD PROGRAM brings a module into storage, FETCH's CICS form.
-            + r"|\bEXEC\s+CICS\s+LOAD\b",
+            + r"|\bEXEC\s+CICS\s+LOAD\b"
+            # #12189: an abend ends the task (ruling 2026-12-29); the TSO / REXX service interfaces and ISPF SELECT run the
+            # command they are handed, and a Db2 administrative procedure runs a command, utility or job.
+            + r"|\bEXEC\s+CICS\s+ABEND\b|"
+            + _L
+            + r"CALL[ \t]+(?:CEE3ABD|CEE3AB2|IKJEFTSR|IRXJCL|IRXEXEC)"
+            + _R
+            + r"|"
+            + _L
+            + r"CALL[ \t]+ISPLINK[ \t]*\([ \t]*'SELECT[ \t]{0,8}'"
+            + r"|\bEXEC\s+SQL\s+CALL\s+SYSPROC\s*\.\s*(?:ADMIN_CMD|DSNUTIL[SUV]|ADMIN_TASK_ADD|ADMIN_JOB_SUBMIT"
+            + r"|ADMIN_COMMAND_(?:UNIX|DB2|DSN|MVS))\b",
             re.I,
         ),
         # io (#2841): PL/I's record I/O statements name their file in a FILE( option --

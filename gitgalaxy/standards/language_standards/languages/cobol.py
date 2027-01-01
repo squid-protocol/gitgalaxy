@@ -575,6 +575,11 @@ DEFINITION: dict[str, Any] = {
             # #12170: PERFORM SHUTDOWN ends the region and SET TASK PURGE ends another task.
             # Owner ruling 2026-12-29, over #2485: an abend ends the task or process, so it is high-risk as well as an abort.
             r"|\bEXEC\s+CICS\s+ABEND\b|\bCALL\s+['\"](?:CEE3ABD|CEE3AB2|ILBOABN0)['\"]"
+            # #12189: the TSO / REXX service interfaces and the UNIX spawn / exec callable services run the command or
+            # program they are handed; a Db2 administrative procedure runs a command, utility or job.
+            r"|\bCALL\s+['\"](?:IKJEFTSR|IRXJCL|IRXEXEC|BPX[14](?:SPN|EXC))['\"]"
+            r"|\bEXEC\s+SQL\s+CALL\s+SYSPROC\s*\.\s*(?:ADMIN_CMD|DSNUTIL[SUV]|ADMIN_TASK_ADD|ADMIN_JOB_SUBMIT"
+            r"|ADMIN_COMMAND_(?:UNIX|DB2|DSN|MVS))\b"
             r"|\bEXEC\s+CICS\s+PERFORM\s+SHUTDOWN\b|\bEXEC\s+CICS\s+SET\s+TASK\s*\([^()\n]{1,40}\)\s*(?:FORCE)?PURGE\b",
             re.I,
         ),

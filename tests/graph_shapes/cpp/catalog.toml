@@ -371,12 +371,75 @@ id = "CALL-CPP-019"
 kind = "call"
 title = "call in a global variable's initialiser"
 shape = "call:name"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.cpp:<module> -> motor.cpp:compute"]
-observed = []
 [case.files]
 "motor.hpp" = "#pragma once\nstruct Motor {\n    void run(int a, int b);\n};\nint compute(int a);\nnamespace drv { int spin(int a, int b); }\n"
 "motor.cpp" = "#include \"motor.hpp\"\nvoid Motor::run(int a, int b) {}\nint compute(int a) { return a; }\nnamespace drv { int spin(int a, int b) { return a; } }\n"
 "alpha.cpp" = "struct Alpha {\n    void run(int a, int b) {}\n};\nnamespace other { int spin(int a, int b) { return b; } }\n"
 "main.cpp" = "#include \"motor.hpp\"\nint total = compute(1);\n"
+
+[[case]]
+id = "CALL-CPP-020"
+kind = "call"
+title = "template member call with explicit arguments"
+shape = "call:selector+dot+in-fn+template"
+status = "supported"
+expect = ["main.cpp:go -> motor.hpp:get"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    int run(int a);\n    template <class T> T get(int a) { return T(a); }\n};\nextern Motor motor;\nint compute(int a, int b);\ntemplate <class T> T twice(T a) { return a + a; }\nnamespace drv { int spin(int a); }\n"
+"motor.cpp" = "#include \"motor.hpp\"\nMotor motor;\nint Motor::run(int a) { return a; }\nint compute(int a, int b) { return a + b; }\nnamespace drv { int spin(int a) { return a; } }\n"
+"alpha.cpp" = "struct Alpha {\n    int run(int a) { return a; }\n    template <class T> T get(int a) { return T(a); }\n};\nnamespace other { int spin(int a) { return a; } }\n"
+"main.cpp" = "#include \"motor.hpp\"\nvoid go(Motor& m) {\n    m.get<int>(1);\n}\n"
+
+[[case]]
+id = "CALL-CPP-021"
+kind = "call"
+title = "member call in a global variable's initialiser"
+shape = "call:selector+dot"
+status = "supported"
+expect = ["main.cpp:<module> -> motor.cpp:Motor::run"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    int run(int a);\n    template <class T> T get(int a) { return T(a); }\n};\nextern Motor motor;\nint compute(int a, int b);\ntemplate <class T> T twice(T a) { return a + a; }\nnamespace drv { int spin(int a); }\n"
+"motor.cpp" = "#include \"motor.hpp\"\nMotor motor;\nint Motor::run(int a) { return a; }\nint compute(int a, int b) { return a + b; }\nnamespace drv { int spin(int a) { return a; } }\n"
+"alpha.cpp" = "struct Alpha {\n    int run(int a) { return a; }\n    template <class T> T get(int a) { return T(a); }\n};\nnamespace other { int spin(int a) { return a; } }\n"
+"main.cpp" = "#include \"motor.hpp\"\nint total = motor.run(1);\n"
+
+[[case]]
+id = "CALL-CPP-022"
+kind = "call"
+title = "namespace-qualified call in a global variable's initialiser"
+shape = "call:qualified"
+status = "supported"
+expect = ["main.cpp:<module> -> motor.cpp:spin"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    int run(int a);\n    template <class T> T get(int a) { return T(a); }\n};\nextern Motor motor;\nint compute(int a, int b);\ntemplate <class T> T twice(T a) { return a + a; }\nnamespace drv { int spin(int a); }\n"
+"motor.cpp" = "#include \"motor.hpp\"\nMotor motor;\nint Motor::run(int a) { return a; }\nint compute(int a, int b) { return a + b; }\nnamespace drv { int spin(int a) { return a; } }\n"
+"alpha.cpp" = "struct Alpha {\n    int run(int a) { return a; }\n    template <class T> T get(int a) { return T(a); }\n};\nnamespace other { int spin(int a) { return a; } }\n"
+"main.cpp" = "#include \"motor.hpp\"\nint total = drv::spin(1);\n"
+
+[[case]]
+id = "CALL-CPP-023"
+kind = "call"
+title = "call over two lines in a global variable's initialiser"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["main.cpp:<module> -> motor.cpp:compute"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    int run(int a);\n    template <class T> T get(int a) { return T(a); }\n};\nextern Motor motor;\nint compute(int a, int b);\ntemplate <class T> T twice(T a) { return a + a; }\nnamespace drv { int spin(int a); }\n"
+"motor.cpp" = "#include \"motor.hpp\"\nMotor motor;\nint Motor::run(int a) { return a; }\nint compute(int a, int b) { return a + b; }\nnamespace drv { int spin(int a) { return a; } }\n"
+"alpha.cpp" = "struct Alpha {\n    int run(int a) { return a; }\n    template <class T> T get(int a) { return T(a); }\n};\nnamespace other { int spin(int a) { return a; } }\n"
+"main.cpp" = "#include \"motor.hpp\"\nint total = compute(1,\n                    2);\n"
+
+[[case]]
+id = "CALL-CPP-024"
+kind = "call"
+title = "template call with explicit arguments in a global variable's initialiser"
+shape = "call:name+template"
+status = "supported"
+expect = ["main.cpp:<module> -> motor.hpp:twice"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    int run(int a);\n    template <class T> T get(int a) { return T(a); }\n};\nextern Motor motor;\nint compute(int a, int b);\ntemplate <class T> T twice(T a) { return a + a; }\nnamespace drv { int spin(int a); }\n"
+"motor.cpp" = "#include \"motor.hpp\"\nMotor motor;\nint Motor::run(int a) { return a; }\nint compute(int a, int b) { return a + b; }\nnamespace drv { int spin(int a) { return a; } }\n"
+"alpha.cpp" = "struct Alpha {\n    int run(int a) { return a; }\n    template <class T> T get(int a) { return T(a); }\n};\nnamespace other { int spin(int a) { return a; } }\n"
+"main.cpp" = "#include \"motor.hpp\"\nint total = twice<int>(1);\n"

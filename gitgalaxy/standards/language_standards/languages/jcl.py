@@ -187,7 +187,11 @@ DEFINITION: dict[str, Any] = {
             r"|\bPGM=(?:IKJEFT01|IKJEFT1[AB]|BPXBATCH|BPXBATSL|BPXBATA[28]|AOPBATCH|IRXJCL|SDSF)\b"
             r"|(?<![^\n])[ \t]*BIND[ \t]+(?:PACKAGE|PLAN)[ \t]*\("
             # #12170: ICKDSF INIT erases a whole volume.
-            r"|(?<![^\n])[ \t]*(?P<verb>INIT)[ \t]+(?:UNIT|UNITADDRESS|DDNAME|FILE|DEVADDR)[ \t]*\(",
+            r"|(?<![^\n])[ \t]*(?P<verb>INIT(?=[ \t]+(?:UNIT|UNITADDRESS|DDNAME|FILE|DEVADDR)[ \t]*\()"
+            # #12189: IEHPROGM SCRATCH VTOC erases every data set on a volume.
+            r"|SCRATCH(?=[ \t]+VTOC(?![\w$#@])))"
+            # #12189: SQL in a step's in-stream data that drops a whole store.
+            r"|(?<![^\n])[ \t]*DROP[ \t]+DATABASE[ \t]+[\w$#@\"]",
             re.I | re.M,
         ),
         # #3010: keep the BIND branch's hits only inside a DD */DD DATA

@@ -6,7 +6,7 @@ Point GitGalaxy at a repository and it finds the functions, the calls between th
 
 ## Try it
 
-GitGalaxy needs Python 3.11 or newer. It is free for noncommercial use. A company can evaluate it free for 30 days, and then needs a commercial license.
+GitGalaxy needs Python 3.11 or newer. It is free for noncommercial use. Companies need a commercial license. To arrange a trial, email [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
 
 ```bash
 pip install gitgalaxy

@@ -368,6 +368,23 @@ public final class CobolRecords {
         return i < 0 ? c : pairs.charAt(i ^ 1);
     }
 
+    /** #10900: a POINTER as the hexadecimal digits of its bytes, or null for NULL (zeros). It means something only to a
+     *  program of the same address space; here it is carried, never followed. */
+    public static String pointer(byte[] rec, int offset, int length) {
+        String hex = java.util.HexFormat.of().withUpperCase().formatHex(rec, offset, offset + length);
+        return hex.chars().allMatch(c -> c == '0') ? null : hex;
+    }
+
+    /** #10900: null, blank or "NULL" as zeros; else as many hexadecimal digits as the pointer has. */
+    public static void putPointer(byte[] rec, int offset, int length, String value) {
+        boolean isNull = value == null || value.isBlank() || "NULL".equals(value.strip());
+        byte[] address = isNull ? new byte[length] : java.util.HexFormat.of().parseHex(value.strip());
+        if (address.length != length) {
+            throw new IllegalArgumentException("the pointer " + value + " is not " + length + " bytes");
+        }
+        System.arraycopy(address, 0, rec, offset, length);
+    }
+
     public static BigDecimal zoned(byte[] rec, int offset, int length, int scale, Charset text) {
         String s = new String(rec, offset, length, text);
         if (s.length() != length) {  // #3831: a multi-byte character is no zoned digit

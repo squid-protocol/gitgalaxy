@@ -1323,7 +1323,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 1,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 0
     },
@@ -1336,13 +1336,13 @@
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": 0,
       "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": 0,
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": 0,
-      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 1,
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 0,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": 0,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 0,
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 38,
+      "csharp/roslyn/CSharpCompilation.cs": 33,
       "csharp/roslyn/CSharpSyntaxTree.cs": 4,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
       "csharp/roslyn/LanguageParser.cs": 12,
@@ -1448,7 +1448,7 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 0
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 61,
+      "dart/flutter/editable_text.dart": 60,
       "dart/flutter/events.dart": 44,
       "dart/flutter/framework.dart": 7,
       "dart/flutter/navigator.dart": 43,

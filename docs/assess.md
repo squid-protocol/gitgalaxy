@@ -29,8 +29,8 @@ with the network cut and checks `tool_version`. Run it by hand from Actions with
 (`pip wheel "gitgalaxy[translator]" -w wheels/`), copy them across, and install with
 `pip install --no-index --find-links wheels/ "gitgalaxy[translator]"`.
 
-GitGalaxy is licensed under PolyForm Noncommercial 1.0.0. A company can evaluate it free
-for 30 days. After that, set the `GITGALAXY_LICENSE_KEY` your license came with.
+GitGalaxy is licensed under PolyForm Noncommercial 1.0.0. Companies need a commercial
+license. To get one, or to arrange a trial, email joe@gitgalaxy.io. Set the `GITGALAXY_LICENSE_KEY` your license came with.
 
 ## Run
 

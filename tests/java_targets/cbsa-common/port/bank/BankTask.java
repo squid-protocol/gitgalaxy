@@ -65,13 +65,13 @@ public final class BankTask {
             D request = layout.read(area);
             try {
                 rules.accept(new BankTask(task, program, () -> {
-                    layout.update(request, area);
+                    layout.write(request, area);
                     commarea.toCaller();
                 }), request);
             } catch (Ended ended) {
                 // the program gave up control
             }
-            layout.update(request, area);
+            layout.write(request, area);
         });
         if (!task.ended()) {
             commarea.toCaller();

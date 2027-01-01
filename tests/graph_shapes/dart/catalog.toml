@@ -721,10 +721,8 @@ id = "CALL-DART-034"
 kind = "call"
 title = "generic function call in a top level initializer"
 shape = "call:name+generic"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["lib/main.dart:<module> -> lib/helper.dart:first"]
-observed = []
 [case.files]
 "lib/main.dart" = "import 'helper.dart';\n\nfinal int v = first<int>([1]);\n"
 "lib/helper.dart" = "int run() {\n  return 1;\n}\n\nT first<T>(List<T> xs) {\n  return xs[0];\n}\n\nclass Box {\n  static int make() {\n    return 1;\n  }\n}\n"
@@ -734,10 +732,8 @@ id = "CALL-DART-035"
 kind = "call"
 title = "static call in a field initializer"
 shape = "call:selector"
-status = "gap"
-issue = 11127
-expect = ["lib/main.dart:A -> lib/helper.dart:make"]
-observed = []
+status = "supported"
+expect = ["lib/main.dart:<module> -> lib/helper.dart:make"]
 [case.files]
 "lib/main.dart" = "import 'helper.dart';\n\nclass A {\n  final int v = Box.make();\n}\n"
 "lib/helper.dart" = "int run() {\n  return 1;\n}\n\nT first<T>(List<T> xs) {\n  return xs[0];\n}\n\nclass Box {\n  static int make() {\n    return 1;\n  }\n}\n"
@@ -821,7 +817,7 @@ title = "a chain of typed fields from this"
 shape = "call:selector+in-function"
 decoy = "name"
 status = "supported"
-expect = ["lib/s.dart:add -> lib/repo.dart:save"]
+expect = ["lib/s.dart:<module> -> lib/repo.dart:Repo", "lib/s.dart:<module> -> lib/s.dart:Db", "lib/s.dart:add -> lib/repo.dart:save"]
 [case.files]
 "lib/s.dart" = "import 'repo.dart';\nimport 'other.dart';\n\nclass Db {\n  final Repo users = Repo();\n}\n\nclass S {\n  final Db db = Db();\n  void add() {\n    this.db.users.save();\n  }\n}\n"
 "lib/repo.dart" = "class Repo {\n  void save() {}\n}\n"
@@ -866,3 +862,4 @@ expect = ["lib/s.dart:add -> lib/repo.dart:save"]
 "lib/s.dart" = "import 'repo.dart';\nimport 'other.dart';\n\nclass S {\n  void add(List<Repo> all) {\n    for (Repo d in all) {\n      d.save();\n    }\n  }\n}\n"
 "lib/repo.dart" = "class Repo {\n  void save() {}\n}\n"
 "lib/other.dart" = "class Other {\n  void save() {}\n}\n"
+

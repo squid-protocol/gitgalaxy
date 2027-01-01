@@ -2,7 +2,7 @@
   "cases": {
     "cbsa-bnk1dac": {
       "case": "cda43319bca81beb",
-      "java": "ce1be4d1eafcda2d",
+      "java": "859bb1fdf99bafaa",
       "shared": [
         "cbsa-common"
       ],
@@ -11,7 +11,7 @@
     },
     "cbsa-bnk1dac-generated": {
       "case": "b85a69ca7fff6225",
-      "java": "ce1be4d1eafcda2d",
+      "java": "859bb1fdf99bafaa",
       "shared": [
         "cbsa-common"
       ],

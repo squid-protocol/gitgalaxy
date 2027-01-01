@@ -1,5 +1,5 @@
 {
- "commit": "a988e6f51",
+ "commit": "55556477a",
  "components": {
   "capabilities": {
    "groups": [
@@ -971,11 +971,11 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 9376,
-     "closed": 39,
-     "closed_caught": 8071,
-     "closed_survived": 6852,
-     "equivalent": 7564,
-     "l5": 39,
+     "closed": 40,
+     "closed_caught": 8133,
+     "closed_survived": 6911,
+     "equivalent": 7609,
+     "l5": 40,
      "l6": 8,
      "measured": 42,
      "mutants": 89352,
@@ -986,7 +986,7 @@
      "sampled": 17920,
      "sampled_pct": 20.1,
      "survived": 8073,
-     "unreachable": 724
+     "unreachable": 733
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1126,11 +1126,11 @@
    },
    "total": {
     "caught": 20396,
-    "closed": 47,
-    "closed_caught": 9022,
-    "closed_survived": 8005,
-    "equivalent": 15325,
-    "l5": 47,
+    "closed": 48,
+    "closed_caught": 9084,
+    "closed_survived": 8064,
+    "equivalent": 15370,
+    "l5": 48,
     "l6": 16,
     "measured": 92,
     "mutants": 155350,
@@ -1141,7 +1141,7 @@
     "sampled": 44912,
     "sampled_pct": 28.9,
     "survived": 23553,
-    "unreachable": 2076
+    "unreachable": 2085
    }
   },
   "mutation": {
@@ -1457,7 +1457,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T10:28:37Z",
+  "as_of": "2027-01-01T12:03:46Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1883,15 +1883,15 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 39,
+    "l5": 40,
     "l6": 8,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 3,
-     "L5": 31,
+     "L4": 2,
+     "L5": 32,
      "L6": 8
     },
     "netted": {
@@ -2872,15 +2872,15 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 47,
+   "l5": 48,
    "l6": 16,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 106,
-    "L5": 31,
+    "L4": 105,
+    "L5": 32,
     "L6": 16
    },
    "netted": {

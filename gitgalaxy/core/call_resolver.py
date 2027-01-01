@@ -630,6 +630,41 @@ _BUILTIN_INSTANCE_METHODS_RUBY = frozenset(
 _BUILTIN_INSTANCE_METHODS_GO = frozenset(
     {"Close", "Error", "String", "Lock", "Unlock", "RLock", "RUnlock", "Load", "Store", "Next", "Err"}
 )
+# #11127 (CALL-RS-083): the Iterator, Option and Result adapters. A chain writes them on a value the scan cannot type,
+# so on a call result they draw nothing (an ambiguous link is still a link); on a named receiver they are demoted like
+# the other std names. Not `get` / `insert` / `next` / `parse`: real repos call their own by those names too.
+_RUST_CHAIN_ADAPTERS = frozenset(
+    {
+        "collect",
+        "sum",
+        "product",
+        "count",
+        "map",
+        "filter",
+        "filter_map",
+        "flat_map",
+        "fold",
+        "try_fold",
+        "enumerate",
+        "zip",
+        "rev",
+        "copied",
+        "cloned",
+        "peekable",
+        "take_while",
+        "skip_while",
+        "position",
+        "partition",
+        "max_by_key",
+        "min_by_key",
+        "map_err",
+        "map_or",
+        "map_or_else",
+        "and_then",
+        "ok_or",
+        "ok_or_else",
+    }
+)
 _BUILTIN_INSTANCE_METHODS_RUST = frozenset(
     {
         "len",
@@ -662,6 +697,7 @@ _BUILTIN_INSTANCE_METHODS_RUST = frozenset(
         "starts_with",
         "ends_with",
         "trim",
+        *_RUST_CHAIN_ADAPTERS,
     }
 )
 _BUILTIN_INSTANCE_METHODS_CPP = frozenset(
@@ -3876,6 +3912,13 @@ def _resolve_one(
         if step in ("file", "import"):
             return step, d
         return "none", None
+    if (
+        caller.lang == "rust"
+        and qualifier == "<expr>"
+        and bucket.defs
+        and _leaf(bucket.defs[0].name)[0] in _RUST_CHAIN_ADAPTERS
+    ):
+        return "none", None  # #11127: `xs.iter().copied().collect::<Vec<u32>>()` is std's, not a repo `collect`
     cset = bucket.methods
     step, d = _ladder(cset, caller, True, cache)
     if (

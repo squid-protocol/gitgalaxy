@@ -3279,7 +3279,7 @@
       "php/guzzle/Middleware.php": 5.578,
       "php/guzzle/Pool.php": 5.546,
       "php/guzzle/RequestException.php": 4.961,
-      "php/guzzle/StreamHandler.php": 7.695
+      "php/guzzle/StreamHandler.php": 7.693
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 6.035,

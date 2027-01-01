@@ -2773,7 +2773,7 @@
       "php/guzzle/Middleware.php": "f16cae2983d5",
       "php/guzzle/Pool.php": "1123e88f9a1d",
       "php/guzzle/RequestException.php": "fc2a2fecd584",
-      "php/guzzle/StreamHandler.php": "ef7e55e8433a",
+      "php/guzzle/StreamHandler.php": "804e344f2209",
       "php/laravel_core/Application.php": "68299fdbb4e5",
       "php/laravel_core/BladeCompiler.php": "55694ec49033",
       "php/laravel_core/Collection.php": "9f8455fbdd29",

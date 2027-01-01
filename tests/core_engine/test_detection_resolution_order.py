@@ -53,17 +53,23 @@ _EXPECTED_CLAIMANTS: dict[str, list[tuple[str, str]]] = {
     ".cshtml": [("csharp", "-"), ("html", "-")],
     ".ddl": [("sqlite", "-"), ("postgresql", "D"), ("db2_sql", "D")],
     ".dml": [("sqlite", "-"), ("postgresql", "D"), ("db2_sql", "D")],
+    # #11125: PHP is the sole claimant of the Drupal suffixes and owns them only on content, like `.rev`.
+    ".engine": [("php", "D")],
     ".fs": [("fsharp", "D")],
     ".h": [("c", "-"), ("objective-c", "D")],
     ".i": [("assembly", "D")],
     ".inc": [("cpp", "-"), ("c", "-"), ("php", "D"), ("fortran", "D"), ("assembly", "D")],
+    ".install": [("php", "D")],
     ".m": [("matlab", "D"), ("objective-c", "D")],
     ".mac": [("hlasm", "D"), ("easytrieve", "D")],
     ".map": [("bms", "D")],
+    ".module": [("php", "D")],
+    ".profile": [("php", "D")],
     ".py": [("python", "D"), ("embedded_python", "D")],
     # #5624: LiveCode owns `.rev` only on content (build counters share it); sole claimant, so not order-critical.
     ".rev": [("livecode", "D")],
     ".sql": [("sqlite", "-"), ("postgresql", "D"), ("db2_sql", "D")],
+    ".theme": [("php", "D")],
     ".y": [("c", "-"), ("yacc", "D")],
 }
 

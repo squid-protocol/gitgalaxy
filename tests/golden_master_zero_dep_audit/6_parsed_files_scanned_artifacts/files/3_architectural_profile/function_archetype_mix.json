@@ -6070,10 +6070,10 @@
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 2,
         "Compute Cores": 23,
-        "Many-Argument Workhorses": 66,
+        "Many-Argument Workhorses": 65,
         "Parameter Forwarders": 14,
         "State Mutators": 55,
-        "Type Conversions": 38
+        "Type Conversions": 39
       },
       "go/core/server.go": {
         "Compute Cores": 39,
@@ -13760,11 +13760,11 @@
       },
       "rust/wasmtime/wasmtime_isle_parser.rs": {
         "Branch-Dense Kernels": 13,
-        "Callbacks & Closures": 12,
+        "Callbacks & Closures": 13,
         "Compute Cores": 5,
         "Defensive Guards": 4,
         "Generic / Templated Code": 15,
-        "Many-Argument Workhorses": 4,
+        "Many-Argument Workhorses": 3,
         "State Mutators": 3,
         "Type Conversions": 2
       },

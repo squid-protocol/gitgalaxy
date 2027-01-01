@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 5.608,
       "assembly/cosmopolitan/ape.S": 5.163,
-      "assembly/cosmopolitan/loader.c": 6.083,
+      "assembly/cosmopolitan/loader.c": 6.074,
       "assembly/cosmopolitan/notice.inc": 0.0,
       "assembly/cosmopolitan/start.S": 4.885
     },
@@ -531,7 +531,7 @@
       "c/cpython/Makefile.pre.in": 7.538,
       "c/cpython/ceval.c": 6.042,
       "c/cpython/compile.c": 4.496,
-      "c/cpython/dictobject.c": 9.853,
+      "c/cpython/dictobject.c": 9.856,
       "c/cpython/frameobject.c": 6.59,
       "c/cpython/gc.c": 6.339,
       "c/cpython/object.c": 6.672,
@@ -550,7 +550,7 @@
       "c/doom/r_bsp.c": 8.152,
       "c/doom/r_defs.h": 3.795,
       "c/doom/w_wad.c": 6.241,
-      "c/doom/z_zone.c": 6.537
+      "c/doom/z_zone.c": 6.546
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": 4.962
@@ -558,8 +558,8 @@
     "c/micropython": {
       "c/micropython/compile.c": 6.223,
       "c/micropython/compile.h": 5.668,
-      "c/micropython/emitnative.c": 7.334,
-      "c/micropython/gc.c": 7.024,
+      "c/micropython/emitnative.c": 7.341,
+      "c/micropython/gc.c": 7.029,
       "c/micropython/gc.h": 4.779,
       "c/micropython/modmachine.c": 6.599,
       "c/micropython/modmachine.h": 5.147,
@@ -1171,8 +1171,8 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 8.436,
-      "cobol/gnucobol_internals/fileio.c": 8.238,
+      "cobol/gnucobol_internals/codegen.c": 8.435,
+      "cobol/gnucobol_internals/fileio.c": 8.241,
       "cobol/gnucobol_internals/numeric.c": 6.171,
       "cobol/gnucobol_internals/parser.y": 8.885,
       "cobol/gnucobol_internals/scanner.l": 8.936,
@@ -1530,7 +1530,7 @@
     },
     "dockerfile/moby/builder/remotecontext/git": {
       "dockerfile/moby/builder/remotecontext/git/gitutils.go": 6.31,
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 6.348
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 6.329
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 3.571,
@@ -1539,7 +1539,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 6.415,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 7.413,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.663,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.665,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 6.178,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 5.356,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 4.123
@@ -1744,16 +1744,16 @@
     },
     "go/core": {
       "go/core/PATENTS": 0.0,
-      "go/core/main.go": 8.504,
-      "go/core/mgc.go": 5.997,
+      "go/core/main.go": 8.506,
+      "go/core/mgc.go": 6.999,
       "go/core/mutex.go": 4.351,
-      "go/core/proc.go": 7.931,
-      "go/core/server.go": 7.012,
+      "go/core/proc.go": 7.969,
+      "go/core/server.go": 6.893,
       "go/core/syscall_linux.go": 7.131,
       "go/core/value.go": 8.519
     },
     "go/go_runtime_rand": {
-      "go/go_runtime_rand/rand.go": 7.948
+      "go/go_runtime_rand/rand.go": 7.936
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 4.58,
@@ -3188,7 +3188,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 7.044,
-      "objective-c/worldwideweb/HText.c": 6.574,
+      "objective-c/worldwideweb/HText.c": 6.575,
       "objective-c/worldwideweb/HyperManager.m": 6.568,
       "objective-c/worldwideweb/HyperText.h": 6.361,
       "objective-c/worldwideweb/HyperText.m": 7.6,
@@ -4041,7 +4041,7 @@
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0.0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 5.672
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 5.683
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 4.459,
@@ -4066,10 +4066,10 @@
       "rust/bevy/bevy_ecs_macros.rs": 8.979,
       "rust/bevy/bevy_ecs_query.rs": 6.762,
       "rust/bevy/bevy_ecs_table.rs": 6.638,
-      "rust/bevy/bevy_ecs_world.rs": 6.855,
+      "rust/bevy/bevy_ecs_world.rs": 6.681,
       "rust/bevy/bevy_reflect_path.rs": 6.462,
       "rust/bevy/bevy_render_phase.rs": 6.303,
-      "rust/bevy/bevy_schedule_graph.rs": 6.065
+      "rust/bevy/bevy_schedule_graph.rs": 6.066
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0.0,
@@ -4082,7 +4082,7 @@
       "rust/holylang/compile.rs": 7.373,
       "rust/holylang/error.rs": 3.701,
       "rust/holylang/main.rs": 6.631,
-      "rust/holylang/parser.rs": 7.752,
+      "rust/holylang/parser.rs": 8.917,
       "rust/holylang/semantic.rs": 8.759,
       "rust/holylang/transpiler.rs": 7.493
     },
@@ -4101,7 +4101,7 @@
       "rust/syn/LICENSE-APACHE": 0.0,
       "rust/syn/bigint.rs": 5.722,
       "rust/syn/buffer.rs": 6.443,
-      "rust/syn/classify.rs": 6.508,
+      "rust/syn/classify.rs": 6.538,
       "rust/syn/custom_keyword.rs": 6.032,
       "rust/syn/custom_punctuation.rs": 5.361,
       "rust/syn/data.rs": 8.896,
@@ -4129,7 +4129,7 @@
       "rust/wasmtime/wasmtime_component_macro.rs": 8.117,
       "rust/wasmtime/wasmtime_instance.rs": 6.509,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 6.863,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 8.462,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 8.51,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 5.705
     },
     "scala": {

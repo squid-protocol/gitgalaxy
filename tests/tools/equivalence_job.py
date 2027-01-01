@@ -123,7 +123,7 @@ A job that builds a Db2 schema with DSNTIAD (GenApp GENADB2; `assumed` too) is o
 `equivalence_dsntiad.py`): the tables, keys, privileges and rows the generated Spring job leaves, against Db2's own.
 A job that sends a data set with the batch FTP client (CardDemo FTPJCLS; `assumed` too) is one `"ftp"` step (#10493,
 `equivalence_ftp.py`): the file the generated Spring job leaves on a test FTP server, byte for byte.
-IEBUPDTE, IEBPTPCH, IEBCOMPR and IEBCOPY steps of one JCL job (BDLDUT3, BDLDUT2; `assumed` too) are one `"ieb"` step (#12139,
+IEBUPDTE, IEBPTPCH and IEBCOMPR steps of one JCL job (BDLDUT3; `assumed` too) are one `"ieb"` step (#12139,
 `equivalence_iebutil.py`), with the job's IEFBR14 steps and a SORT that IBM ends with ICE222A (register X97, F4): the
 model's members, print, data sets and return codes against the generated Spring job's.
 """

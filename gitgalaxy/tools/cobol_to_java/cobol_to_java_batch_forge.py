@@ -661,7 +661,7 @@ class BatchForge:
                     # an estate program is refused the one DD when it opens it (`_dds`), not the step
                     if not st.key or (st.runner and over == "SYSTSIN"):
                         st.refused = (
-                            f"its {over} overrides a procedure's in-stream deck, and which is read is not known"
+                            f"its {over} overrides a procedure's in-stream deck with a source that is not carried"
                         )
                 self._assume(unit, s["ordinal"], st)
                 st.concat_refused = self._concat_refusal(st)

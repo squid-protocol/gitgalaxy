@@ -5475,9 +5475,9 @@ class GalaxyIR:
         Nested procedures are not listed (job_dds does not flatten them as one level).
 
         A call override that is not in-stream and names another source for a procedure's deck: DUMMY is mutually
-        exclusive with `*` / DATA and nullifies it, so the deck is not listed. DSNAME, SYSOUT, PATH, SUBSYS or a
-        temporary: the deck is listed with `overridden` (the override's row kind), `not_kept` and no body, as which of
-        the two the step reads is not established (DSNAME may be coded with `*`). Only the first DD of a
+        exclusive with `*` / DATA and nullifies it, so the deck is not listed. DSNAME, SYSOUT, PATH, SUBSYS, a
+        temporary or a qualified in-stream override whose body is not kept (`DD_STAR`): the deck is listed with `overridden` (the override's row kind), `not_kept` and no body: the
+        procedure's cards are not what the step is known to read (DSNAME may be coded with `*`). Only the first DD of a
         concatenation is replaced."""
         out: list[dict] = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
@@ -5529,7 +5529,7 @@ class GalaxyIR:
                                     "proc_step": proc_step, "dd": r.dd_name, "line": r.line,
                                     "body": body, "lines": len(body.splitlines()),
                                     **({"not_kept": True} if r.instream is None else {})})  # fmt: skip
-                    elif step is not None and step.proc and r.kind in (*_DD_KINDS, "DD_DISP"):
+                    elif step is not None and step.proc and r.kind in (*_DD_KINDS, "DD_DISP", "DD_STAR"):
                         at = applied.get(id(r), r.step_name) or ""
                         key_ = (step.step_ordinal, at.upper(), (r.dd_name or "").upper())
                         if key_ in seen or at.upper() == (step.step_name or "").upper():
@@ -5537,7 +5537,7 @@ class GalaxyIR:
                         seen.add(key_)
                         # bare `SYSOUT=` nullifies only a SYSOUT; DISP alone and an unnamed mark replace nothing
                         named = (r.kind == "SYSOUT" and r.name != "NULLSYSOUT") or (r.kind == "UNCARRIED" and r.name)
-                        if r.kind in ("DD", "DUMMY", "TEMP") or named:  # UNCARRIED named: PATH=, SUBSYS=
+                        if r.kind in ("DD", "DUMMY", "TEMP", "DD_STAR") or named:  # UNCARRIED named: PATH=, SUBSYS=
                             replaced[key_] = r.kind
                 kept = []
                 for d in out[job_start:]:

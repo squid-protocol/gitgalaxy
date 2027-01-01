@@ -114,3 +114,10 @@ def test_a_later_concatenated_deck_stays(tmp_path):
     steps = "//S1       EXEC PGM=POSTIT\n//INFILE   DD DSN=A.B,DISP=SHR\n//         DD *\n OLD CARD\n/*\n"
     _, decks = _read(tmp_path, _inline(steps, "//S1.INFILE DD DUMMY\n"))
     assert [(d["dd"], d["body"]) for d in decks] == [("INFILE", " OLD CARD\n")]
+
+
+def test_an_override_whose_body_is_not_kept_does_not_leave_the_old_deck(tmp_path):
+    st, decks = _read(tmp_path, _inline(_proc("POSTIT", "INFILE"), "//S1.INFILE DD *,LRECL=100\nNEW\n/*\n"))
+    assert [(d["dd"], d["body"], d["overridden"]) for d in decks] == [("INFILE", "", "DD_STAR")]
+    dds = BatchForge._dds(st)
+    assert 'Dd.unbindable("INFILE"' in dds and "OLD CARD" not in dds

@@ -61,13 +61,13 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _strict_harness import assert_redos_immune_all  # type: ignore
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from family_planted_runner import run_snippet  # type: ignore
 
 
 def _rule(lang, signal="high_risk_execution"):
@@ -531,7 +531,11 @@ def test_high_risk_execution_forms_12189(lang):
 )
 def test_high_risk_execution_restore_full_needs_its_adrdssu_step(program, dd, command, expected):
     jcl = f"//J JOB\n//S1 EXEC PGM={program}\n//{dd} DD *\n  {command}\n/*\n"
-    assert run_snippet("jcl", "high_risk_execution", jcl) == expected
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(jcl, "jcl")
+    equations = StructuralExtractor("jcl", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=jcl
+    )["equations"]
+    assert equations.get("high_risk_execution", 0) == expected
 
 
 def test_high_risk_execution_markdown_has_no_rule():

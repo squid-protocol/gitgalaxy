@@ -4225,7 +4225,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4235,8 +4235,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4267,7 +4269,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -4545,9 +4547,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -4578,7 +4583,7 @@
      "covered": 0,
      "total": 0
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4588,8 +4593,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4620,7 +4627,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -4777,9 +4784,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -4810,7 +4820,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4820,8 +4830,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4852,7 +4864,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -5009,9 +5021,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5042,7 +5057,7 @@
      "covered": 11,
      "total": 11
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "2100-LOG-STATUS:75:false"
     ],
@@ -5064,8 +5079,10 @@
      "live": 6
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -5096,7 +5113,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -5253,9 +5270,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5286,7 +5306,7 @@
      "covered": 12,
      "total": 12
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -5296,8 +5316,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -5328,7 +5350,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -5485,9 +5507,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5518,7 +5543,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -5528,8 +5553,10 @@
      "live": 5
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -5560,7 +5587,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -5717,9 +5744,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5750,7 +5780,7 @@
      "covered": 5,
      "total": 5
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0000-MAIN:32:true"
     ],
@@ -5772,8 +5802,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -5804,7 +5836,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -5961,9 +5993,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5994,7 +6029,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -6004,8 +6039,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6036,7 +6073,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -6193,9 +6230,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -6226,7 +6266,7 @@
      "covered": 13,
      "total": 13
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0000-MAIN:34:true"
     ],
@@ -6248,8 +6288,10 @@
      "live": 6
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6280,7 +6322,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -6437,9 +6479,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -6470,7 +6515,7 @@
      "covered": 12,
      "total": 12
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -6480,8 +6525,10 @@
      "live": 6
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6512,7 +6559,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -6669,9 +6716,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -6702,7 +6752,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -6712,8 +6762,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6744,7 +6796,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -6901,9 +6953,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -6934,7 +6989,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -6944,8 +6999,10 @@
      "live": 5
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6976,7 +7033,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -7133,9 +7190,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -7166,7 +7226,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7176,8 +7236,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -7208,7 +7270,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -7365,9 +7427,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -7398,7 +7463,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7408,8 +7473,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -7440,7 +7507,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -7597,9 +7664,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -7630,7 +7700,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1000-TOO-LONG:42:true",
      "2000-TOO-SHORT:51:true"
@@ -7662,8 +7732,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -7694,7 +7766,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -7851,9 +7923,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -7884,7 +7959,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7894,8 +7969,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -7926,7 +8003,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -8083,9 +8160,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8116,7 +8196,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8126,8 +8206,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8158,7 +8240,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -8315,9 +8397,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8348,7 +8433,7 @@
      "covered": 0,
      "total": 0
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8358,8 +8443,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8390,7 +8477,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -8547,9 +8634,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8580,7 +8670,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8590,8 +8680,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8633,7 +8725,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -8790,9 +8882,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8823,7 +8918,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8833,8 +8928,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8865,7 +8962,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -9022,9 +9119,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9055,7 +9155,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9065,8 +9165,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9097,7 +9199,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -9254,9 +9356,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9287,7 +9392,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9297,8 +9402,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9329,7 +9436,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -9486,9 +9593,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9519,7 +9629,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9529,8 +9639,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9561,7 +9673,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -9718,9 +9830,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9751,7 +9866,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9761,8 +9876,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9793,7 +9910,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -9950,9 +10067,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9983,7 +10103,7 @@
      "covered": 14,
      "total": 14
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9993,8 +10113,10 @@
      "live": 5
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10025,7 +10147,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -10182,9 +10304,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10215,7 +10340,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -10225,8 +10350,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10257,7 +10384,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -10414,9 +10541,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10447,7 +10577,7 @@
      "covered": 10,
      "total": 10
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -10457,8 +10587,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10489,7 +10621,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -10646,9 +10778,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10679,7 +10814,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -10689,8 +10824,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10721,7 +10858,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -10878,9 +11015,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10911,7 +11051,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -10921,8 +11061,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10953,7 +11095,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -11110,9 +11252,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -11143,7 +11288,7 @@
      "covered": 5,
      "total": 5
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "2000-RUN:paragraph",
      "1000-REGISTER:63:false",
@@ -11199,8 +11344,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -11231,7 +11378,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -11388,9 +11535,12 @@
     "paragraphs_unrun": 1,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -11421,7 +11571,7 @@
      "covered": 5,
      "total": 5
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "2000-RUN:paragraph",
      "1000-REGISTER:62:false",
@@ -11477,8 +11627,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -11509,7 +11661,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -11666,9 +11818,12 @@
     "paragraphs_unrun": 1,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -11699,7 +11854,7 @@
      "covered": 1,
      "total": 1
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0000-MAIN:29:false",
      "0000-MAIN:39:false",
@@ -11741,8 +11896,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -11773,7 +11930,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -11930,9 +12087,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -11963,7 +12123,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -11973,8 +12133,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12005,7 +12167,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -12162,9 +12324,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12195,7 +12360,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -12205,8 +12370,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12237,7 +12404,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -12394,9 +12561,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12427,7 +12597,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -12437,8 +12607,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12469,7 +12641,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -12626,9 +12798,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12659,7 +12834,7 @@
      "covered": 15,
      "total": 15
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "2000-PUT-BROKEN:102:false"
     ],
@@ -12681,8 +12856,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12713,7 +12890,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -12870,9 +13047,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12903,7 +13083,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -12913,8 +13093,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12945,7 +13127,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -13102,9 +13284,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13135,7 +13320,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -13145,8 +13330,10 @@
      "live": 5
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -13177,7 +13364,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -13334,9 +13521,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13367,7 +13557,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -13377,8 +13567,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -13409,7 +13601,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -13566,9 +13758,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13599,7 +13794,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -13609,8 +13804,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -13641,7 +13838,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -13798,9 +13995,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13831,7 +14031,7 @@
      "covered": 14,
      "total": 14
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -13841,8 +14041,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -13873,7 +14075,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -14030,9 +14232,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -14063,7 +14268,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -14073,8 +14278,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -14105,7 +14312,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -14262,9 +14469,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -14295,7 +14505,7 @@
      "covered": 10,
      "total": 10
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -14305,8 +14515,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -14337,7 +14549,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -14494,9 +14706,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -14527,7 +14742,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -14537,8 +14752,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -14569,7 +14786,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -14726,9 +14943,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -14759,7 +14979,7 @@
      "covered": 3,
      "total": 3
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1000-SET:paragraph",
      "2000-TO-BUFFER:paragraph",
@@ -14902,8 +15122,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -14934,7 +15156,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -15091,9 +15313,12 @@
     "paragraphs_unrun": 4,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -15124,7 +15349,7 @@
      "covered": 5,
      "total": 5
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1000-GET:paragraph",
      "2000-PROP:paragraph",
@@ -15189,8 +15414,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -15221,7 +15448,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -15378,9 +15605,12 @@
     "paragraphs_unrun": 2,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -15411,7 +15641,7 @@
      "covered": 10,
      "total": 10
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -15421,8 +15651,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -15453,7 +15685,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -15610,9 +15842,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -15643,7 +15878,7 @@
      "covered": 10,
      "total": 10
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -15653,8 +15888,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -15685,7 +15922,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -15842,9 +16079,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -15875,7 +16115,7 @@
      "covered": 5,
      "total": 5
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1000-SET:paragraph",
      "2000-PUT:paragraph",
@@ -15960,8 +16200,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -15992,7 +16234,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -16149,9 +16391,12 @@
     "paragraphs_unrun": 2,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -16182,7 +16427,7 @@
      "covered": 3,
      "total": 3
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1000-SET:paragraph",
      "2000-INQ:paragraph",
@@ -16267,8 +16512,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -16299,7 +16546,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -16456,9 +16703,12 @@
     "paragraphs_unrun": 2,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -16489,7 +16739,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -16499,8 +16749,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -16531,7 +16783,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -16688,9 +16940,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -16721,7 +16976,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -16731,8 +16986,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -16763,7 +17020,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -16920,9 +17177,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -16953,7 +17213,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -16963,8 +17223,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -16995,7 +17257,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -17152,9 +17414,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -17185,7 +17450,7 @@
      "covered": 10,
      "total": 10
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -17195,8 +17460,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -17227,7 +17494,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -17384,9 +17651,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -17417,7 +17687,7 @@
      "covered": 5,
      "total": 5
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0000-MAIN:51:false"
     ],
@@ -17439,8 +17709,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -17471,7 +17743,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -17628,9 +17900,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -17661,7 +17936,7 @@
      "covered": 9,
      "total": 9
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "1000-PUT-SEGMENTS:68:false"
     ],
@@ -17683,8 +17958,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -17715,7 +17992,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -17872,9 +18149,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -17905,7 +18185,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -17915,8 +18195,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -17947,7 +18229,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -18104,9 +18386,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -18137,7 +18422,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -18147,8 +18432,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -18179,7 +18466,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -18336,9 +18623,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -18369,7 +18659,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -18379,8 +18669,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -18411,7 +18703,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -18568,9 +18860,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -18601,7 +18896,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -18611,8 +18906,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -18643,7 +18940,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -18800,9 +19097,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -18833,7 +19133,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -18843,8 +19143,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -18875,7 +19177,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -19032,9 +19334,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -19065,7 +19370,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -19075,8 +19380,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -19107,7 +19414,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)",
@@ -19264,9 +19571,12 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -19329,7 +19639,7 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 0,
+   "L4": 62,
    "L5": 0,
    "L6": 0
   },
@@ -19338,13 +19648,13 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 0,
+   "L4": 62,
    "L5": 0,
    "L6": 0
   },
   "holes": 0,
-  "levels_stale": 0,
-  "levels_stale_survey": 0,
+  "levels_stale": 62,
+  "levels_stale_survey": 62,
   "programs": 62,
   "records_current": 0,
   "refused_whole": 0,
@@ -19354,7 +19664,9 @@
   "with_record": 0
  },
  "survey_translator": {
-  "current": true,
-  "fingerprint": "ed1b9de5dda71046386556318da7651bac69ae41d087c8296c49be5b2e95547b"
+  "current": false,
+  "fingerprint": "ed1b9de5dda71046386556318da7651bac69ae41d087c8296c49be5b2e95547b",
+  "now": "c176ddf31136581ebe6405492d7d3a57e9fa2eb16b280d11f89324cd61a18c68",
+  "why": "the translator changed since the survey ran"
  }
 }

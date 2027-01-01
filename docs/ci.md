@@ -556,3 +556,15 @@ again on the new main. A member that clashes with another waits for the next gro
 Two labels are the bot's exits. A member whose change does not apply, or whose bless failed twice, gets `golden:needs-fix` and
 a comment, and the others go on. If the bless moved something no member showed, the group's PR opens as a draft with
 `golden:needs-fix` and lists the difference with the nearest member. Rules and code: `tests/tools/golden_group.py`.
+
+Three values are computed over the whole graph, so they can move in other files than a member's check showed once main has
+changed. They do not stop a group while their cause moved in the same snapshot, and the group's PR says how many there were:
+
+| Value | Cause |
+|---|---|
+| Map position | a file's structural magnitude |
+| PageRank | a fan-in, fan-out or calls-out entry |
+| Unreferenced-functions ratio | the unreferenced-functions count |
+
+A member's `rosetta:rebless-owed` goes on the group's PR too, so `rosetta-audit` warns there as it did on the member. The
+keyword-rosetta companion is still owed: until it merges, the audit on main is red.

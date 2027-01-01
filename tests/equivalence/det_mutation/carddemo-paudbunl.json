@@ -13,7 +13,7 @@
   "out_of_scope": 0,
   "chosen": 110,
   "coverage": "proven on 16 runs, covering 10/10 paragraphs and 22/22 branches",
-  "mutant_seconds": 6418,
+  "mutant_seconds": 6142,
   "counts": {
    "killed": 44,
    "timeout": 2,
@@ -659,7 +659,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "4ca18d11b906267080d44645f94df1ae1f887433e51c5b23328ad94300798886",
    "oracle": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
-   "survivors": "7f0e59fb61ef8f063dd16004d7f241d2c06be6123b07cd2483e5d0044d0a2092"
+   "survivors": "5f13b7dc5012f41eb87f30b8ff6cade18b30ccea671faf1183d4492f88d1bb20"
   },
   "components": {
    "generator": {

@@ -1257,21 +1257,21 @@
       "crystal/SOURCES.md": 0.0
     },
     "crystal/crystal_stdlib_http": {
-      "crystal/crystal_stdlib_http/client.cr": -0.728,
+      "crystal/crystal_stdlib_http/client.cr": -0.894,
       "crystal/crystal_stdlib_http/client_response.cr": -0.463,
-      "crystal/crystal_stdlib_http/common.cr": -0.984,
-      "crystal/crystal_stdlib_http/content.cr": 0.591,
+      "crystal/crystal_stdlib_http/common.cr": -1.016,
+      "crystal/crystal_stdlib_http/content.cr": 1.008,
       "crystal/crystal_stdlib_http/cookie.cr": -0.874,
       "crystal/crystal_stdlib_http/cookies.cr": 0.639,
       "crystal/crystal_stdlib_http/formdata.cr": 1.031,
       "crystal/crystal_stdlib_http/formdata_builder.cr": -0.203,
       "crystal/crystal_stdlib_http/formdata_parser.cr": 0.204,
       "crystal/crystal_stdlib_http/formdata_part.cr": -0.263,
-      "crystal/crystal_stdlib_http/headers.cr": -1.517,
+      "crystal/crystal_stdlib_http/headers.cr": -1.557,
       "crystal/crystal_stdlib_http/log.cr": -0.512,
       "crystal/crystal_stdlib_http/params.cr": 0.0,
-      "crystal/crystal_stdlib_http/request.cr": -0.027,
-      "crystal/crystal_stdlib_http/server.cr": 0.27,
+      "crystal/crystal_stdlib_http/request.cr": 0.04,
+      "crystal/crystal_stdlib_http/server.cr": -0.067,
       "crystal/crystal_stdlib_http/server_context.cr": -0.418,
       "crystal/crystal_stdlib_http/server_handler.cr": -0.363,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": -1.023
@@ -2059,7 +2059,7 @@
       "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": 0.181
     },
     "groovy/spock_specs": {
-      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": -0.42,
+      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": -0.635,
       "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": -0.023,
       "groovy/spock_specs/org_spockframework_datapipes_DataPipesIteratorSpec.groovy": -0.341,
       "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": -0.532,
@@ -3149,19 +3149,19 @@
       "objective-c/SOURCES.md": 0.0
     },
     "objective-c/afnetworking": {
-      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": -1.069,
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": -0.993,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 0.138,
-      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": -0.154,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": -0.623,
-      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": -0.901,
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 0.735,
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 0.179,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": -0.863,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 0.356,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 0.484,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": -1.044,
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": -0.999,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 1.394,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": -0.459,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 0.785,
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 0.656,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 0.363,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": -0.467,
       "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": -0.473,
       "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 0.53
     },
@@ -3182,7 +3182,7 @@
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 0.336,
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": 0.0,
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": 0.851,
-      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": -0.135,
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 0.148,
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": -0.198,
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 0.214
     },
@@ -4163,12 +4163,12 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 0.73,
-      "scala/kafka/KafkaApis.scala": 0.458,
-      "scala/kafka/KafkaRaftManager.scala": 0.167,
-      "scala/kafka/LogManager.scala": 0.406,
-      "scala/kafka/Partition.scala": 0.536,
-      "scala/kafka/ReplicaManager.scala": 0.238,
-      "scala/kafka/SocketServer.scala": -0.122
+      "scala/kafka/KafkaApis.scala": 0.27,
+      "scala/kafka/KafkaRaftManager.scala": 0.306,
+      "scala/kafka/LogManager.scala": 0.201,
+      "scala/kafka/Partition.scala": 0.42,
+      "scala/kafka/ReplicaManager.scala": 0.106,
+      "scala/kafka/SocketServer.scala": -0.214
     },
     "scheme": {
       "scheme/SOURCES.md": 0.0

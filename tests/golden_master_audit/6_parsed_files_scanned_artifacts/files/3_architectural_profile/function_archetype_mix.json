@@ -4217,13 +4217,14 @@
     "crystal/crystal_stdlib_http": {
       "crystal/crystal_stdlib_http/client.cr": {
         "Branch-Dense Kernels": 4,
-        "Callbacks & Closures": 14,
+        "Callbacks & Closures": 13,
         "Compute Cores": 2,
         "Defensive Guards": 8,
         "Encapsulated Accessors": 10,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 5
+        "Parameter Forwarders": 5,
+        "Type Conversions": 1
       },
       "crystal/crystal_stdlib_http/client_response.cr": {
         "Branch-Dense Kernels": 2,
@@ -4234,22 +4235,21 @@
       },
       "crystal/crystal_stdlib_http/common.cr": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 7,
+        "Callbacks & Closures": 6,
         "Compute Cores": 3,
         "Defensive Guards": 1,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 5,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 2,
-        "Type Conversions": 3
+        "Type Conversions": 5
       },
       "crystal/crystal_stdlib_http/content.cr": {
-        "Branch-Dense Kernels": 1,
         "Compute Cores": 3,
-        "Encapsulated Accessors": 5,
+        "Encapsulated Accessors": 3,
         "Interface Declarations": 13,
-        "Many-Argument Workhorses": 6,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 1,
-        "Type Conversions": 1
+        "Type Conversions": 6
       },
       "crystal/crystal_stdlib_http/cookie.cr": {
         "Branch-Dense Kernels": 5,
@@ -4288,7 +4288,7 @@
         "Defensive Guards": 1
       },
       "crystal/crystal_stdlib_http/headers.cr": {
-        "Branch-Dense Kernels": 3,
+        "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 11,
         "Compute Cores": 5,
         "Defensive Guards": 4,
@@ -4296,7 +4296,8 @@
         "Generic / Templated Code": 6,
         "Interface Declarations": 5,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 14
+        "Parameter Forwarders": 14,
+        "Type Conversions": 1
       },
       "crystal/crystal_stdlib_http/log.cr": {
         "Callbacks & Closures": 1
@@ -4309,9 +4310,9 @@
         "Encapsulated Accessors": 3,
         "Generic / Templated Code": 2,
         "Interface Declarations": 15,
-        "Many-Argument Workhorses": 4,
+        "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 2,
-        "Type Conversions": 3
+        "Type Conversions": 4
       },
       "crystal/crystal_stdlib_http/server.cr": {
         "Callbacks & Closures": 3,
@@ -4319,9 +4320,10 @@
         "Defensive Guards": 6,
         "Encapsulated Accessors": 2,
         "Generic / Templated Code": 2,
-        "Interface Declarations": 13,
+        "Interface Declarations": 12,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 2
+        "Parameter Forwarders": 2,
+        "Type Conversions": 1
       },
       "crystal/crystal_stdlib_http/server_context.cr": {
         "Parameter Forwarders": 1
@@ -6930,7 +6932,8 @@
     },
     "groovy/spock_specs": {
       "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": {
-        "Test Methods": 10
+        "Test Methods": 9,
+        "Type Conversions": 1
       },
       "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": {
         "Test Methods": 3
@@ -10224,11 +10227,11 @@
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": {
         "Callbacks & Closures": 1,
         "Compute Cores": 2,
-        "Defensive Guards": 1,
         "Generic / Templated Code": 7,
-        "Interface Declarations": 4,
-        "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 3
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 3,
+        "Type Conversions": 3
       },
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": {
         "Branch-Dense Kernels": 1,
@@ -10240,43 +10243,43 @@
         "Type Conversions": 4
       },
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": {
-        "Compute Cores": 4,
+        "Compute Cores": 3,
         "Generic / Templated Code": 1,
         "Interface Declarations": 4,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 2,
-        "Type Conversions": 6
+        "Type Conversions": 7
       },
       "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": {
-        "Branch-Dense Kernels": 2,
-        "Compute Cores": 7,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 6,
         "Defensive Guards": 9,
-        "Interface Declarations": 14,
+        "Interface Declarations": 12,
         "Many-Argument Workhorses": 7,
         "Parameter Forwarders": 16,
-        "State Mutators": 35,
-        "Type Conversions": 8
+        "State Mutators": 25,
+        "Type Conversions": 22
       },
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 4,
-        "Defensive Guards": 2,
-        "Generic / Templated Code": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
         "Interface Declarations": 16,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 11,
-        "State Mutators": 7,
-        "Type Conversions": 7
+        "State Mutators": 1,
+        "Type Conversions": 18
       },
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 3,
+        "Compute Cores": 2,
         "Defensive Guards": 9,
         "Generic / Templated Code": 2,
-        "Interface Declarations": 11,
+        "Interface Declarations": 6,
         "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 9,
-        "State Mutators": 43
+        "State Mutators": 41,
+        "Type Conversions": 8
       },
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": {
         "Compute Cores": 2,
@@ -10324,9 +10327,7 @@
       },
       "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": {
         "Compute Cores": 2,
-        "Many-Argument Workhorses": 1,
-        "State Mutators": 2,
-        "Type Conversions": 2
+        "Type Conversions": 5
       },
       "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": {
         "Compute Cores": 1,
@@ -10380,7 +10381,7 @@
         "Type Conversions": 1
       },
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": {
-        "Parameter Forwarders": 1
+        "Type Conversions": 1
       },
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": {
         "Branch-Dense Kernels": 1,
@@ -10398,10 +10399,10 @@
       },
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": {
         "Compute Cores": 5,
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 2,
         "State Mutators": 1,
-        "Type Conversions": 7
+        "Type Conversions": 8
       },
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": {
         "Interface Declarations": 1
@@ -13855,67 +13856,69 @@
       },
       "scala/kafka/KafkaApis.scala": {
         "Branch-Dense Kernels": 4,
-        "Callbacks & Closures": 62,
+        "Callbacks & Closures": 59,
         "Compute Cores": 7,
         "Defensive Guards": 4,
         "Encapsulated Accessors": 5,
         "Generic / Templated Code": 18,
-        "Many-Argument Workhorses": 14,
-        "Parameter Forwarders": 4,
+        "Many-Argument Workhorses": 15,
+        "Parameter Forwarders": 3,
         "State Mutators": 14,
-        "Type Conversions": 4
+        "Type Conversions": 7
       },
       "scala/kafka/KafkaRaftManager.scala": {
         "Callbacks & Closures": 2,
-        "Encapsulated Accessors": 6,
+        "Encapsulated Accessors": 5,
         "Generic / Templated Code": 2,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 1
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
       },
       "scala/kafka/LogManager.scala": {
-        "Callbacks & Closures": 27,
+        "Callbacks & Closures": 25,
         "Compute Cores": 1,
         "Defensive Guards": 7,
         "Encapsulated Accessors": 6,
-        "Generic / Templated Code": 14,
+        "Generic / Templated Code": 13,
         "Many-Argument Workhorses": 3,
         "State Mutators": 13,
-        "Type Conversions": 4
+        "Type Conversions": 7
       },
       "scala/kafka/Partition.scala": {
         "Branch-Dense Kernels": 8,
-        "Callbacks & Closures": 40,
+        "Callbacks & Closures": 39,
         "Compute Cores": 2,
         "Defensive Guards": 3,
         "Encapsulated Accessors": 5,
         "Generic / Templated Code": 8,
         "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 1,
-        "State Mutators": 24,
-        "Type Conversions": 2
+        "State Mutators": 23,
+        "Type Conversions": 4
       },
       "scala/kafka/ReplicaManager.scala": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 38,
+        "Callbacks & Closures": 37,
         "Compute Cores": 4,
         "Defensive Guards": 3,
         "Encapsulated Accessors": 10,
-        "Generic / Templated Code": 24,
+        "Generic / Templated Code": 23,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 9,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 2,
-        "State Mutators": 13
+        "State Mutators": 13,
+        "Type Conversions": 1
       },
       "scala/kafka/SocketServer.scala": {
         "Branch-Dense Kernels": 3,
-        "Callbacks & Closures": 29,
+        "Callbacks & Closures": 28,
         "Defensive Guards": 16,
-        "Encapsulated Accessors": 22,
+        "Encapsulated Accessors": 21,
         "Generic / Templated Code": 11,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 1,
         "State Mutators": 17,
-        "Type Conversions": 3
+        "Type Conversions": 5
       }
     },
     "scheme": {

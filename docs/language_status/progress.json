@@ -1,5 +1,5 @@
 {
- "commit": "1bae8412b",
+ "commit": "efe116f45",
  "components": {
   "capabilities": {
    "groups": [
@@ -962,23 +962,23 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8555,
-     "closed": 40,
-     "closed_caught": 8461,
-     "closed_survived": 7004,
-     "equivalent": 7467,
-     "l5": 40,
+     "caught": 9609,
+     "closed": 41,
+     "closed_caught": 8430,
+     "closed_survived": 7064,
+     "equivalent": 7530,
+     "l5": 41,
      "l6": 8,
      "measured": 42,
      "mutants": 89181,
-     "old_rule": 32,
+     "old_rule": 30,
      "programs": 44,
-     "raw_pct": 54.7,
-     "ready": 1,
-     "sampled": 16093,
-     "sampled_pct": 18.0,
-     "survived": 7099,
-     "unreachable": 709
+     "raw_pct": 54.1,
+     "ready": 0,
+     "sampled": 18242,
+     "sampled_pct": 20.5,
+     "survived": 8167,
+     "unreachable": 721
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1117,23 +1117,23 @@
     }
    },
    "total": {
-    "caught": 19575,
-    "closed": 48,
-    "closed_caught": 9412,
-    "closed_survived": 8157,
-    "equivalent": 15228,
-    "l5": 48,
+    "caught": 20629,
+    "closed": 49,
+    "closed_caught": 9381,
+    "closed_survived": 8217,
+    "equivalent": 15291,
+    "l5": 49,
     "l6": 16,
     "measured": 92,
     "mutants": 155179,
-    "old_rule": 32,
+    "old_rule": 30,
     "programs": 158,
-    "raw_pct": 46.4,
-    "ready": 1,
-    "sampled": 43085,
-    "sampled_pct": 27.8,
-    "survived": 22579,
-    "unreachable": 2061
+    "raw_pct": 46.6,
+    "ready": 0,
+    "sampled": 45234,
+    "sampled_pct": 29.1,
+    "survived": 23647,
+    "unreachable": 2073
    }
   },
   "mutation": {
@@ -1449,7 +1449,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T04:55:04Z",
+  "as_of": "2027-01-01T06:16:56Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1875,15 +1875,15 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 40,
+    "l5": 41,
     "l6": 8,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 2,
-     "L5": 32,
+     "L4": 1,
+     "L5": 33,
      "L6": 8
     },
     "netted": {
@@ -2856,15 +2856,15 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 48,
+   "l5": 49,
    "l6": 16,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 105,
-    "L5": 32,
+    "L4": 104,
+    "L5": 33,
     "L6": 16
    },
    "netted": {

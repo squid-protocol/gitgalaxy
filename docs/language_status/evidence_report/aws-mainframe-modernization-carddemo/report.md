@@ -45,8 +45,8 @@ Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f
 | L1 | 0 | 0 |
 | L2 | 0 | 0 |
 | L3 | 0 | 0 |
-| L4 | 3 | 3 |
-| L5 | 31 | 31 |
+| L4 | 2 | 2 |
+| L5 | 32 | 32 |
 | L6 | 8 | 8 |
 
 - stale (`*`, last measured): 42 of 44 programs; the rest are current
@@ -105,6 +105,7 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 | app/app-authorization-ims-db2-mq/cbl/COPAUS1C.cbl | L5* | 193/193 | 0 | carddemo-copaus1c | equal | 42 | stale | 15/15 (100.0%) | 50/50 (100.0%) | 50/50 (100.0%) | 58% | raw 58% (92/158 caught; 161 of 3390 mutants, seed 0, old rule); every survivor accounted for (66) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 5/7 |
 | app/app-authorization-ims-db2-mq/cbl/COPAUS2C.cbl | L5* | 56/56 | 0 | carddemo-copaus2c | equal | 0 | not measured | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 66% | raw 66% (99/149 caught; 150 of 1089 mutants, seed 0, old rule); every survivor accounted for (50) (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | 1/3 |
 | app/app-authorization-ims-db2-mq/cbl/PAUDBLOD.CBL | L5* | 88/88 | 0 | carddemo-paudblod | equal | None | none | 16/16 (100.0%) | 33/34 (97.1%) | 33/33 (100.0%) | 60% | raw 60% (234/393 caught; 401 of 581 mutants, seed 0, old rule); every survivor accounted for (159) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | — |
+| app/app-authorization-ims-db2-mq/cbl/PAUDBUNL.CBL | L5* | 73/73 | 0 | carddemo-paudbunl | equal | None | none | 10/10 (100.0%) | 22/22 (100.0%) | 22/22 (100.0%) | 45% | raw 45% (46/103 caught; 110 of 515 mutants, seed 1); every survivor accounted for (57) (recorded generator differ from the tree; the port's bytes are checked by refresh) | — |
 | app/app-transaction-type-db2/cbl/COBTUPDT.cbl | L5* | 58/58 | 0 | carddemo-cobtupdt | equal | None | none | 9/9 (100.0%) | 17/20 (85.0%) | 17/17 (100.0%) | 80% | raw 80% (115/144 caught; 150 of 258 mutants, seed 0, old rule); every survivor accounted for (29) (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | — |
 | app/app-transaction-type-db2/cbl/COTRTLIC.cbl | L5* | 632/632 | 0 | carddemo-cotrtlic | equal | 71 | none | 59/59 (100.0%) | 218/230 (94.8%) | 218/218 (100.0%) | 75% | raw 75% (111/148 caught; 150 of 5140 mutants, seed 0, old rule); every survivor accounted for (37) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 5/6 |
 | app/app-transaction-type-db2/cbl/COTRTUPC.cbl | L5* | 436/436 | 0 | carddemo-cotrtupc | equal | 58 | none | 63/63 (100.0%) | 140/166 (84.3%) | 140/140 (100.0%) | 64% | raw 64% (95/149 caught; 150 of 3177 mutants, seed 0, old rule); every survivor accounted for (54) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 7/8 |
@@ -131,7 +132,6 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 | app/cbl/COTRN02C.cbl | L5* | 300/300 | 0 | carddemo-tranadd | equal | 80 | stale | 18/18 (100.0%) | 72/75 (96.0%) | 72/72 (100.0%) | 70% | raw 70% (115/165 caught; 166 of 2756 mutants, seed 0, old rule); every survivor accounted for (50) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 4/9 |
 | app/cbl/COUSR00C.cbl | L5* | 288/288 | 0 | carddemo-userlist | equal | 75 | stale | 16/16 (100.0%) | 95/100 (95.0%) | 95/95 (100.0%) | 75% | raw 75% (100/134 caught; 134 of 2957 mutants, seed 0, old rule); every survivor accounted for (34) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 4/8 |
 | app/app-authorization-ims-db2-mq/cbl/DBUNLDGS.CBL | L4* | 67/67 | 0 | carddemo-dbunldgs | equal | None | none | 14/14 (100.0%) | 18/18 (100.0%) | 18/18 (100.0%) | 52% (stale) | stale (case moved), last measured: raw 52% (62/119 caught; 127 of 526 mutants, seed 2); 24 of 57 survivors unaccounted | — |
-| app/app-authorization-ims-db2-mq/cbl/PAUDBUNL.CBL | L4* | 73/73 | 0 | carddemo-paudbunl | equal | None | none | 10/10 (100.0%) | 22/22 (100.0%) | 22/22 (100.0%) | 45% | raw 45% (46/103 caught; 110 of 515 mutants, seed 1); 8 of 57 survivors unaccounted (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh) | — |
 | app/cbl/COACTUPC.cbl | L4* | 1415/1415 | 0 | carddemo-acctupdate | equal | 529 | none | 95/95 (100.0%) | 377/397 (95.0%) | 377/377 (100.0%) | 52% | raw 52% (1179/2282 caught; 2304 of 14088 mutants, seed 1); 1087 of 1103 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 7/11 |
 | app/cbl/CBEXPORT.cbl | L0 | 217/224 | 7 | — | — | — | — | not measured | not measured | not measured | — | not measured (no det_mutation/ entry) | — |
 | app/cbl/CBIMPORT.cbl | L0 | 172/175 | 3 | — | — | — | — | not measured | not measured | not measured | — | not measured (no det_mutation/ entry) | — |
@@ -540,6 +540,24 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
   - stated infeasible branch outcome (reviewed claim, family G): 3100-INSERT-CHILD-SEG:310:true (IF) -- `IF PAUT-PCB-STATUS NOT EQUAL TO SPACES AND 'II'` (310) has no END-IF of its own: it sits inside `IF PAUT-PCB-STATUS = SPACES` (309) and runs right after `PERFORM 3200-INSERT-IMS-CALL`. 3200 returns only with the status blank or 'II' (its own test at 3200 sends any other status to 9999-ABEND, which GOBACKs), so the status read at 310 is never outside blank / 'II' and the ROOT GU CALL FAIL arm cannot run; a failed root GU (not blank) skips 309's body altogether.
 - **Det-port mutation:** raw 60% (234/393 caught; 401 of 581 mutants, seed 0, old rule); every survivor accounted for (159) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
+
+### app/app-authorization-ims-db2-mq/cbl/PAUDBUNL.CBL -- L5*
+
+- **Stale level:** L5 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
+
+- **Executed equivalent** on the batch runs of carddemo-paudbunl against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** every mutant of the det port run, not a sample, and every survivor accounted for
+- **Translation:** 73/73 statements, 0 holes; whole: yes
+- **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
+  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.CURRENTDATA=YES [no effect; found at samples/proc/BLDCIDB2.prc:149]; db2.bind.ISOLATION=CS [no effect; found at samples/proc/BLDCIDB2.prc:148]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; db2.precompile.PARM=HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST [no effect; found at samples/proc/BLDCIDB2.prc:47]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; found at samples/proc/BUILDONL.prc:40]
+- **Executed equivalence** (carddemo-paudbunl, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
+  - evidence record: none (— scenarios in case.json)
+- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 10/10 (100.0%), branch outcomes 22/22 (100.0%) raw, 22/22 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
+- **Oracle backing:** no EXEC CICS command
+- **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
+  - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
+- **Det-port mutation:** raw 45% (46/103 caught; 110 of 515 mutants, seed 1); every survivor accounted for (57) (recorded generator differ from the tree; the port's bytes are checked by refresh)
+- **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### app/app-transaction-type-db2/cbl/COBTUPDT.cbl -- L5*
 
@@ -1338,24 +1356,6 @@ From `tests/equivalence/estate_options/aws-mainframe-modernization-carddemo.json
 - **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
   - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
 - **Det-port mutation:** stale (case moved), last measured: raw 52% (62/119 caught; 127 of 526 mutants, seed 2); 24 of 57 survivors unaccounted
-- **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
-
-### app/app-authorization-ims-db2-mq/cbl/PAUDBUNL.CBL -- L4*
-
-- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
-
-- **Executed equivalent** on the batch runs of carddemo-paudbunl against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (46/103 caught; 110 of 515 mutants, seed 1); 8 of 57 survivors unaccounted (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh))
-- **Translation:** 73/73 statements, 0 holes; whole: yes
-- **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
-  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.CURRENTDATA=YES [no effect; found at samples/proc/BLDCIDB2.prc:149]; db2.bind.ISOLATION=CS [no effect; found at samples/proc/BLDCIDB2.prc:148]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; db2.precompile.PARM=HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST [no effect; found at samples/proc/BLDCIDB2.prc:47]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; found at samples/proc/BUILDONL.prc:40]
-- **Executed equivalence** (carddemo-paudbunl, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record: none (— scenarios in case.json)
-- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 10/10 (100.0%), branch outcomes 22/22 (100.0%) raw, 22/22 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
-- **Oracle backing:** no EXEC CICS command
-- **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
-  - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 45% (46/103 caught; 110 of 515 mutants, seed 1); 8 of 57 survivors unaccounted (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### app/cbl/COACTUPC.cbl -- L4*

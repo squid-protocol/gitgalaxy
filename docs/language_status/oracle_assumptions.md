@@ -207,7 +207,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X90 | JCL | SUM FIELDS over ZD writes a positive sum of two or more records as printable digits; without EQUALS the step stops by name when the kept record would matter | ASSUMED | yes, BDLD BDLDUTIL (estate-crucible level app, JCL steps only) |
 | X91 | JCL | when a later lowered sort states no length for its input, the length an earlier copy or sort step of the job used for that data set is taken | ASSUMED | yes, BDLD BDLDUTIL (estate-crucible level app, JCL steps only) |
 | X92 | JCL | a JOB RESTART=(step,checkid) is forged as a restart at the start of that step, only when its program is a sort | ASSUMED | yes, BDLD BDLDCHK (estate-crucible level app, JCL only) |
-| X93 | JCL | an IEBCOPY COPY / SELECT step no later step reads ends RC 0 with no member written | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_iebcopy_12139.py) |
+| X93 | JCL | an IEBCOPY COPY / SELECT / EXCLUDE step copies LIBRARY(MEMBER) files; with no input library it writes nothing | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_iebcopy_12139.py) |
 | X94 | JCL | LISTCAT / PRINT write no listing; LISTCAT / PRINT / ALTER not-found codes are assumed | ASSUMED | no |
 | X95 | JCL | a dataset no DCB, FD or cluster gives a length takes the LRECL of an IEBGENER copy of it in the estate | ASSUMED | yes (estate-crucible BDLDUT2 JNK030, PROD.BDLD.XREFIN); no oracle run of the job |
 | X96 | JCL | DFSORT writes the first LRECL bytes of a longer INREC / OUTREC record | ASSUMED | yes (estate-crucible BDLDUT3 SRT020: 41-byte INREC IFTHEN record, LRECL=40); no oracle run of the step |
@@ -7037,14 +7037,18 @@ that the health estate's own `CUSTOMER` table behaves the same.
   `SYSCKEOV` DD with no `CHKPT=` takes no checkpoint.
 - **To verify on z/OS:** restart the job from its checkpoint and compare the sort output with a run from the step's start.
 
-### X93. A generated IEBCOPY step copies no member — ASSUMED
-- **What.** In a generated JCL job, an IEBCOPY step whose SYSIN is only `COPY OUTDD=,INDD=` and `SELECT` /
-  `EXCLUDE MEMBER=` statements ends RC 0, logs "not run", and writes no member (#12139, BDLDUT2). It stays unmodelled
-  when a later step of the same job names the output library, and with a PARM or any other statement. A job whose
-  IEBCOPY steps are all assumed this way is generated; before, IEBCOPY marked it as a build job.
-- **Not proven.** No oracle runs it. A later job that reads the output library finds no member.
-- **IBM (document).** z/OS DFSMSdfp Utilities (SC23-6864), IEBCOPY.
-- **Declared difference.** z/OS copies the load modules; the generated job does not.
+### X93. A generated IEBCOPY step copies member files — ASSUMED
+- **What.** In a generated JCL job, an IEBCOPY step whose SYSIN is `COPY OUTDD=,INDD=` and `SELECT MEMBER=` /
+  `EXCLUDE MEMBER=` statements copies each member, a file `LIBRARY(MEMBER)`, from the input library to the output one,
+  RC 0 (#12139, BDLDUT2). It stays unmodelled when a later step of the same job names the output library, and with a
+  PARM or any other statement or operand (replace, rename, a list of input DDs).
+- **Input library not there.** When the datasets hold neither the library nor a member of it (a load library: the
+  programs are Java classes), the step writes nothing, logs "not run" and ends RC 0.
+- **Refused at run time.** A selected member the library lacks, a library with no member, and a member the output
+  library already holds: IBM's return code for them is not confirmed here.
+- **Not proven.** No oracle or z/OS run. Aliases, directory entries, load-module relocation and SYSPRINT are not modelled.
+- **IBM (document).** z/OS DFSMSdfp Utilities (SC23-6864), IEBCOPY: COPY and SELECT copy the named members, and a
+  selected member does not replace an identically named member of the output data set unless replace is specified.
 
 ### X94. IDCAMS LISTCAT / PRINT write no listing, and their not-found codes — ASSUMED
 - **What.** `ALTER name NEWNAME(new)` renames a cluster's catalog entry. `LISTCAT ENTRIES(name)` and

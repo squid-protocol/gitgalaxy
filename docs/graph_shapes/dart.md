@@ -6,23 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 144 | 2,076,461 | supported 86.5%, known gap 0.3%, untested 13.2% |
+| calls | 144 | 2,076,461 | supported 86.8%, untested 13.2% |
 | imports | 38 | 115,322 | supported 99.3%, untested 0.7% |
 
 ![dart](dart.svg)
 
 ## Next in the priority order
 
-- calls: #11127: CALL-DART-034, CALL-DART-035 (`call:selector`, `call:name+generic`) (3.3% of its calls, score 0.046)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:cascade+in-closure`, `call:cascade+in-closure+multiline`, `call:cascade+in-function+multiline` and 2 more) (6.3% of its calls, score 0.005)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:cascade+in-closure`, `call:cascade+in-closure+multiline`, `call:cascade+in-function+multiline` and 2 more) (6.3% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:part-of+sdk`, `import:import+as+combinator+sdk`, `import:import+as+combinator+package` and 2 more) (6.5% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:selector` | 4,723 | 4 | Known gap | CALL-DART-035 |
-| `call:name+generic` | 1,593 | 4 | Known gap | CALL-DART-034 |
 
 ## Most-written untested shapes (most repositories first)
 

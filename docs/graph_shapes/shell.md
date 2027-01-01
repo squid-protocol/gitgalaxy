@@ -13,8 +13,8 @@
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dynamic+in-pipeline`, `call:path`, `call:dynamic+in-list` and 2 more) (6.6% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) (37.2% of its imports, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dynamic+in-pipeline`, `call:path`, `call:dynamic+in-list` and 2 more) (6.6% of its calls, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 

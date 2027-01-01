@@ -6,16 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 124 | 3,555,897 | supported 87.6%, partly supported 2.8%, known gap 1.0%, untested 8.5% |
+| calls | 124 | 3,555,897 | supported 89.2%, partly supported 2.8%, untested 8.0% |
 | imports | 5 | 218,721 | supported 100%, untested 0.0% |
 
 ![csharp](csharp.svg)
 
 ## Next in the priority order
 
-- calls: #10708: CALL-CS-026, CALL-CS-027 (`call:new`, `call:selector+in-accessor`) (4.8% of its calls, score 0.131)
 - calls: #11127: CALL-CS-025 (`call:other+in-method`) (1.4% of its calls, score 0.040)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:new+in-method+type-args`, `call:selector` and 2 more) (11.0% of its calls, score 0.034)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:new+in-method+type-args`, `call:new+in-method+multiline` and 2 more) (10.7% of its calls, score 0.007)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:using+alias+global`) (0.3% of its imports, score 0.000)
 
 ## Known gaps by uses
@@ -23,8 +22,6 @@
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:other+in-method` | 101,222 | 20 | Partly supported | CALL-CS-019, CALL-CS-020, CALL-CS-021, CALL-CS-022, CALL-CS-023, CALL-CS-025 |
-| `call:new` | 19,833 | 18 | Known gap | CALL-CS-027 |
-| `call:selector+in-accessor` | 17,308 | 15 | Known gap | CALL-CS-026 |
 
 ## Most-written untested shapes (most repositories first)
 
@@ -32,7 +29,6 @@
 |---|---:|---:|---|
 | `call:new+in-method+type-args` | 39,544 | 17 | constructor-call |
 | `call:name` | 17,706 | 17 | bare-name-call |
-| `call:selector` | 17,717 | 15 | receiver-qualified-call |
 | `call:new+in-method+multiline` | 14,413 | 14 | constructor-call |
 | `call:name+in-accessor` | 10,875 | 13 | bare-name-call |
 | `call:new+type-args` | 10,709 | 13 | constructor-call |
@@ -50,6 +46,7 @@
 | `call:chained+in-ctor` | 819 | 10 | chained-call |
 | `call:other+in-lambda` | 7,674 | 9 | bare-name-call |
 | `call:other+in-ctor` | 1,317 | 9 | receiver-qualified-call |
+| `call:chained+in-method+multiline` | 10,424 | 8 | chained-call |
 
 Catalog shapes not seen in the mined sources: 1.
 

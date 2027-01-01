@@ -1,5 +1,5 @@
 {
- "commit": "7ab99000e",
+ "commit": "cee7259c3",
  "components": {
   "capabilities": {
    "groups": [
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 239
+    "of": 240
    }
   },
   "cics": {
@@ -472,7 +472,7 @@
      "MATCHED": 6
     },
     "IEB": {
-     "ASSUMED": 2
+     "ASSUMED": 3
     },
     "LE": {
      "ASSUMED": 11,
@@ -507,9 +507,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 239,
+   "rules": 240,
    "status": {
-    "ASSUMED": 89,
+    "ASSUMED": 90,
     "DIFFERS": 29,
     "MATCHED": 107,
     "REFUSED": 14
@@ -1459,15 +1459,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T19:27:55Z",
+  "as_of": "2027-01-01T21:22:13Z",
   "core": {
    "closed": 315,
    "open": 58,
    "total": 373
   },
   "core_last_window": {
-   "closed": 11,
-   "net_closed": -43,
+   "closed": 10,
+   "net_closed": -44,
    "opened": 54
   },
   "core_milestone": {

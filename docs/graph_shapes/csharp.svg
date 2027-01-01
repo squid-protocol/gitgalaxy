@@ -23,13 +23,12 @@
 <text class="small" x="304.4" y="68.0">Partly supported</text>
 <rect x="413.6" y="59.0" width="10.0" height="10.0" rx="2" fill="#3568c0"></rect>
 <text class="small" x="427.6" y="68.0">Supported</text>
-<text class="head" x="20" y="96">Calls: 124 shapes, 3,555,897 uses. Supported 87.6%, partly 2.8%, known gap 1.0%, untested 8.5%</text>
-<rect x="64.0" y="104.0" width="73.5" height="16.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 301,093 of 3,555,897 uses (8.5%), 105 shapes</title></rect>
-<text class="small" x="68.0" y="116.0">8.5%</text>
-<rect x="139.5" y="104.0" width="7.3" height="16.0" rx="0" fill="#c93636"><title>Known gap: 37,141 of 3,555,897 uses (1.0%), 2 shapes</title></rect>
-<rect x="148.8" y="104.0" width="23.4" height="16.0" rx="0" fill="#cd9000"><title>Partly supported: 101,222 of 3,555,897 uses (2.8%), 1 shapes</title></rect>
-<rect x="174.2" y="104.0" width="779.8" height="16.0" rx="0" fill="#3568c0"><title>Supported: 3,116,441 of 3,555,897 uses (87.6%), 16 shapes</title></rect>
-<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">87.6%</text>
+<text class="head" x="20" y="96">Calls: 124 shapes, 3,555,897 uses. Supported 89.2%, partly 2.8%, known gap 0.0%, untested 8.0%</text>
+<rect x="64.0" y="104.0" width="69.1" height="16.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 283,376 of 3,555,897 uses (8.0%), 104 shapes</title></rect>
+<text class="small" x="68.0" y="116.0">8.0%</text>
+<rect x="135.1" y="104.0" width="23.4" height="16.0" rx="0" fill="#cd9000"><title>Partly supported: 101,222 of 3,555,897 uses (2.8%), 1 shapes</title></rect>
+<rect x="160.5" y="104.0" width="793.5" height="16.0" rx="0" fill="#3568c0"><title>Supported: 3,171,299 of 3,555,897 uses (89.2%), 19 shapes</title></rect>
+<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">89.2%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="260.6" y2="260.6"/>
@@ -61,10 +60,10 @@
 <rect x="197.8" y="189.4" width="9.2" height="92.6" rx="2" fill="#3568c0"><title>call:name+in-lambda: 20,873 uses in 11 repos (bare-name-call); Supported; CALL-CS-011</title></rect>
 <rect x="209.0" y="189.7" width="9.2" height="92.3" rx="2" fill="#3568c0"><title>call:name+in-method+type-args: 20,355 uses in 10 repos (bare-name-call); Supported; CALL-CS-009</title></rect>
 <rect x="220.1" y="189.9" width="9.2" height="92.1" rx="2" fill="#3568c0"><title>call:new+in-ctor: 19,878 uses in 19 repos (constructor-call); Supported; CALL-CS-024</title></rect>
-<rect x="231.2" y="189.9" width="9.2" height="92.1" rx="2" fill="#c93636"><title>call:new: 19,833 uses in 18 repos (constructor-call); Known gap; CALL-CS-027</title></rect>
-<rect x="242.4" y="191.0" width="9.2" height="91.0" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:selector: 17,717 uses in 15 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="231.2" y="189.9" width="9.2" height="92.1" rx="2" fill="#3568c0"><title>call:new: 19,833 uses in 18 repos (constructor-call); Supported; CALL-CS-027</title></rect>
+<rect x="242.4" y="191.0" width="9.2" height="91.0" rx="2" fill="#3568c0"><title>call:selector: 17,717 uses in 15 repos (receiver-qualified-call); Supported; CALL-CS-033</title></rect>
 <rect x="253.6" y="191.0" width="9.2" height="91.0" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:name: 17,706 uses in 17 repos (bare-name-call); Untested</title></rect>
-<rect x="264.7" y="191.2" width="9.2" height="90.8" rx="2" fill="#c93636"><title>call:selector+in-accessor: 17,308 uses in 15 repos (receiver-qualified-call); Known gap; CALL-CS-026</title></rect>
+<rect x="264.7" y="191.2" width="9.2" height="90.8" rx="2" fill="#3568c0"><title>call:selector+in-accessor: 17,308 uses in 15 repos (receiver-qualified-call); Supported; CALL-CS-026</title></rect>
 <rect x="275.9" y="191.2" width="9.2" height="90.8" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-local-fn: 17,202 uses in 7 repos (bare-name-call); Untested</title></rect>
 <rect x="287.0" y="192.3" width="9.2" height="89.7" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-lambda: 15,419 uses in 12 repos (constructor-call); Untested</title></rect>
 <rect x="298.1" y="192.7" width="9.2" height="89.3" rx="2" fill="#3568c0"><title>call:this+in-method: 14,709 uses in 11 repos (self-receiver-call); Supported; CALL-CS-003</title></rect>

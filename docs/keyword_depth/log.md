@@ -144,4 +144,6 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-30 | `sync_locks` | hidden | gemini-4-neon-high | 40/40 (100%) | 13/40 (32%) | cd44a16b91 | e8c16b3c526c569d2d326b90032c2ebfcf65127424fe9c26a762bd51bf2b49d3 | 12527 |
 | 2026-12-30 | `sync_locks` | hidden | gemini-4-neon-high | 50/50 (100%) | 17/50 (34%) | eb0a27d8ac | 9e1a46abec56bf181606855b8ae0b2a0f891481b594de8ea59121283caa65198 | 12533 |
 | 2026-12-30 | `time_date_logic` | hidden | gemini-4-neon-high | 57/59 (96%) | 33/59 (55%) | c6457af70e | d0bd2ea89f2c81d46080fef896ec9a8edca268f171187e62c33a205951d08bfe | 12560 |
+| 2026-12-31 | `io` | first | gemini-4-neon-high | 34/50 (68%) | - | 79c686a9a8 | e6aefbde8690da6593d3098f042112e3a8b932f657eaf1d54950d4f9f876b86b | - |
+| 2026-12-31 | `io` | hidden | gemini-4-neon-high | 47/47 (100%) | 38/47 (80%) | 0a1dd8e87c | 7f59b6b3d38d7f68ad8ff5edb449ded82a66b4099a685ae06feed5edfcad1fb5 | - |
 | 2026-12-31 | `panics_and_aborts` | hidden | gemini-4-neon-high | 68/72 (94%) | 47/72 (65%) | 618488af6c | 16bc543b88ec1e8916a5ee4e9c9d33b934af6780f693676842fee7bcea94c048 | 12675 |

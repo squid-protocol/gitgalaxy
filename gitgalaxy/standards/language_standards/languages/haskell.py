@@ -56,10 +56,153 @@ _HS_BACKTICK_OP = re.compile(
 )
 
 
-def _hs_backtick_ops(text: str) -> str:
+def _hs_backtick_ops(text: str, bound: frozenset[str] = frozenset()) -> str:
     """#6454: a backtick operator (`a `catch` h e`, `x `M.elem` ys`) becomes a plain operator before the literal shield,
-    which would blank it to the same `""` as a string. The head after it then follows an operator."""
-    return _HS_BACKTICK_OP.sub(" + ", text) if "`" in text else text
+    which would blank it to the same `""` as a string. The head after it then follows an operator.
+
+    #10714: the operator is itself a call (CALL-HS-017 / 018), so a lowercase one stays, written prefix with a stand-in
+    argument (` + go 0 + `). Not one: a constructor, a name the block binds, a fixity declaration, or the operator a
+    clause defines (`x `plus` y = ..`)."""
+    if "`" not in text:
+        return text
+    lines = text.split("\n")
+    for at, line in enumerate(lines):
+        if "`" not in line:
+            continue
+
+        def prefix_form(m: Any, line: str = line, at: int = at) -> str:
+            name = m.group(0).strip("` \t")
+            defines = _HS_OPERATOR_HEAD.fullmatch(line, 0, m.start()) and (
+                _HS_CLAUSE_MARK.search(line, m.end()) or _hs_guards_follow(lines, at)
+            )
+            last = name.rsplit(".", 1)[-1]
+            if (
+                not (last[:1].islower() or last[:1] == "_")
+                or name in bound
+                or line.lstrip(" \t").startswith("infix")
+                or defines
+            ):
+                return " + "
+            return " + " + name + " 0 + "
+
+        lines[at] = _HS_BACKTICK_OP.sub(prefix_form, line)
+    return "\n".join(lines)
+
+
+_HS_LOWER_NAME = (
+    "(?:[" + CAPITAL + "][" + ID_CONTINUE + "']{0,80}\\.){0,4}[" + SMALL + "][" + ID_CONTINUE + "']{0,120}+"
+)
+# a clause's `=` or guard `|`
+_HS_CLAUSE_MARK = re.compile(_HS_DEF_EQ + "|(?<![|!#$%&*+./<=>?@^~:-])\\|(?![|!#$%&*+./<=>?@^~:\\]-])")
+# the left operand of an operator a clause defines: one pattern, first on its line
+_HS_OPERATOR_HEAD = re.compile(
+    "[ \t]*(?:(?:let|where)[ \t]+)?(?:["
+    + SMALL
+    + CAPITAL
+    + "]["
+    + ID_CONTINUE
+    + "']{0,120}+|\\([^()\n]{0,120}\\)|\\[[^\\]\n]{0,120}\\])[ \t]*"
+)
+# what ends the part of a line that binds names: its first definition `=`, `<-` or `->`
+_HS_BINDS_UP_TO = re.compile(_HS_DEF_EQ + "|<-|->")
+_HS_GUARD_BIND = re.compile(r"[|,]([^\n|,=<]{0,120}?)<-")
+_HS_LAMBDA_ARGS = re.compile(r"\\([^\n\\>]{0,120}?)->")
+# a backtick operator on a line with `->` is used there, not bound
+_HS_WORD = re.compile("(?<![" + ID_CONTINUE + "'.`])[" + SMALL + "][" + ID_CONTINUE + "']*")
+
+
+def _hs_bound_names(text: str) -> frozenset[str]:
+    """#10714: the names a block binds (parameters, `let` / `where` names, `<-` binders, lambda and alternative
+    patterns). One of them named bare is a local value, never a call of a repo function of the same name. It
+    over-collects (a guard's words), which only loses an edge."""
+    names: set[str] = set()
+    lines = text.split("\n")
+    for at, line in enumerate(lines):
+        if "::" not in line:
+            mark = _HS_BINDS_UP_TO.search(line)
+            # a clause head whose guards follow on their own lines (`f eq i` then `| .. = ..`)
+            if not mark and line[:1].islower() and _hs_guards_follow(lines, at):
+                names.update(_HS_WORD.findall(line))
+            if mark:
+                # a guard uses names: a `|` line binds only what its `<-` takes
+                guard = _HS_CLAUSE_MARK.search(line, 0, mark.start())
+                names.update(_HS_WORD.findall(line, 0, guard.start() if guard else mark.start()))
+            for pattern_guard in _HS_GUARD_BIND.findall(line):
+                names.update(_HS_WORD.findall(pattern_guard))
+        if "\\" in line:
+            for args in _HS_LAMBDA_ARGS.findall(line):
+                names.update(_HS_WORD.findall(args))
+    return frozenset(names)
+
+
+# #10714 (CALL-HS-016): `x & f` is `f x`, as `f $ x` is. Only a bare operand: `x & field .~ v` applies no `field`,
+# and `x & f y` is already read by the juxtaposition rule.
+_HS_REVERSE_APPLIED = re.compile(
+    "(?<![!#$%&*+./<=>?@\\\\^|~:-])&[ \t]+("
+    + _HS_LOWER_NAME
+    + ")(?=[ \t]*(?:$|[)\\],]|&(?![!#$%*+./<=>?@^|~:&-])|<&>|>>|where\\b))",
+    re.M,
+)
+_HS_DO = re.compile("(?<![" + ID_CONTINUE + "'.])m?do(?![" + ID_CONTINUE + "'])[ \t]*")
+# a `do` statement that is one name, bare or bound (`act`, `r <- act`)
+_HS_BARE_ACTION = re.compile("(?:[^\n<]{0,120}<-[ \t]*)?(" + _HS_LOWER_NAME + ")[ \t]*$")
+
+
+def _hs_action_ends(lines: list[str]) -> list[tuple[int, int, str]]:
+    """#10714 (CALL-HS-019 / 020): `(line, end column, name)` of each `do` statement that is one name, which runs that
+    action. A statement starts at its block's column; a deeper line under it makes it no bare name."""
+    found: list[tuple[int, int, str]] = []
+    columns: list[int] = []  # the open `do` blocks' statement columns
+    opening = False  # a `do` ended its line: the next line sets the column
+    below = 0  # indent of the next non-blank line
+    indents = [len(line) - len(line.lstrip(" \t")) for line in lines]
+    follows = [0] * len(lines)
+    for at in range(len(lines) - 1, -1, -1):
+        follows[at] = below
+        if lines[at].strip():
+            below = indents[at]
+    for at, line in enumerate(lines):
+        if not line.strip():
+            continue
+        indent = indents[at]
+        while columns and columns[-1] > indent:
+            columns.pop()
+        statements = []
+        if opening:
+            columns.append(indent)
+            opening = False
+        if columns and columns[-1] == indent:
+            statements.append(indent)
+        for m in _HS_DO.finditer(line):
+            if m.end() >= len(line.rstrip()):
+                opening = True
+            elif line[m.end()] != "{":
+                columns.append(m.end())
+                statements.append(m.end())
+        if statements:
+            column = statements[-1]
+            action = _HS_BARE_ACTION.match(line, column)
+            if action and follows[at] <= column:
+                found.append((at, action.end(1), action.group(1)))
+    return found
+
+
+def _hs_apply_bare(text: str, bound: frozenset[str]) -> str:
+    """#10714: give a function applied with no written argument (`x & f`, a `do` action) a stand-in `0`, so the
+    juxtaposition rule reads it as the head it is."""
+
+    def reverse_applied(m: Any) -> str:
+        return m.group(0) if m.group(1) in bound or m.group(1) in _HS_NOT_ATOM else m.group(0) + " 0"
+
+    if "&" in text:
+        text = _HS_REVERSE_APPLIED.sub(reverse_applied, text)
+    if "do" not in text:
+        return text
+    lines = text.split("\n")
+    for at, end, name in _hs_action_ends(lines):
+        if name not in bound and name not in _HS_NOT_ATOM:
+            lines[at] = lines[at][:end] + " 0" + lines[at][end:]
+    return "\n".join(lines)
 
 
 _HS_BARE_HEAD = re.compile(
@@ -570,7 +713,9 @@ def _hs_mark_continued_args(text: str) -> str:
 
 def _hs_calls_out_pre_shield(text: str) -> str:
     """Module-level, not a lambda: spawn-start pool workers pickle each language's rules (#3913, #7852)."""
-    return _hs_mask_primes(_hs_mark_continued_args(_hs_backtick_ops(_hs_join_continuations(text))))
+    bound = _hs_bound_names(text)
+    text = _hs_mark_continued_args(_hs_backtick_ops(_hs_join_continuations(text), bound))
+    return _hs_mask_primes(_hs_apply_bare(text, bound))
 
 
 # #10128: `when` / `unless` are functions, so the name after one is its first argument, not a head.

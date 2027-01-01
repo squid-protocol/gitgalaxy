@@ -1,5 +1,5 @@
 {
- "commit": "cee7259c3",
+ "commit": "9c3dd9223",
  "components": {
   "capabilities": {
    "groups": [
@@ -972,7 +972,7 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 9214,
+     "caught": 9203,
      "closed": 38,
      "closed_caught": 7774,
      "closed_survived": 6696,
@@ -983,11 +983,11 @@
      "mutants": 89352,
      "old_rule": 23,
      "programs": 44,
-     "raw_pct": 53.6,
+     "raw_pct": 53.5,
      "ready": 1,
      "sampled": 17663,
      "sampled_pct": 19.8,
-     "survived": 7978,
+     "survived": 7988,
      "unreachable": 744
     },
     "cics-async-api-credit-card-application-example": {
@@ -1127,7 +1127,7 @@
     }
    },
    "total": {
-    "caught": 20234,
+    "caught": 20223,
     "closed": 46,
     "closed_caught": 8725,
     "closed_survived": 7849,
@@ -1142,7 +1142,7 @@
     "ready": 1,
     "sampled": 44655,
     "sampled_pct": 28.7,
-    "survived": 23458,
+    "survived": 23468,
     "unreachable": 2096
    }
   },
@@ -1459,7 +1459,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T21:22:13Z",
+  "as_of": "2027-01-01T22:11:59Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1498,8 +1498,8 @@
   },
   "infra": {
    "closed": 606,
-   "open": 34,
-   "total": 640
+   "open": 35,
+   "total": 641
   },
   "measured": true,
   "milestones": [
@@ -1793,9 +1793,9 @@
    {
     "closed": 25,
     "number": 47,
-    "open": 2,
+    "open": 10,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
-    "total": 27
+    "total": 35
    },
    {
     "closed": 2,
@@ -1821,13 +1821,13 @@
   ],
   "sweep": {
    "closed": 146,
-   "open": 10,
-   "total": 156
+   "open": 17,
+   "total": 163
   },
   "title_counts": {
    "cics": {
     "closed": 154,
-    "total": 163
+    "total": 164
    },
    "cobol": {
     "closed": 166,

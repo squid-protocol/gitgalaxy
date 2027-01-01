@@ -27,10 +27,9 @@
 <text class="head" x="557.0" y="86">Imports</text>
 <text class="small" x="20" y="104">c</text>
 <rect x="130.0" y="92.0" width="0.5" height="14.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 654 of 15,779,801 uses (0.0%), 1 shapes</title></rect>
-<rect x="130.0" y="92.0" width="10.2" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 479,433 of 15,779,801 uses (3.0%), 6 shapes</title></rect>
-<rect x="142.3" y="92.0" width="0.5" height="14.0" rx="0" fill="#cd9000"><title>Partly supported: 11,998 of 15,779,801 uses (0.1%), 1 shapes</title></rect>
-<rect x="142.6" y="92.0" width="388.4" height="14.0" rx="0" fill="#3568c0"><title>Supported: 15,287,716 of 15,779,801 uses (96.9%), 12 shapes</title></rect>
-<text class="seg" x="527.0" y="102.0" text-anchor="end" style="fill:#ffffff">96.9%</text>
+<rect x="130.0" y="92.0" width="8.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 411,142 of 15,779,801 uses (2.6%), 5 shapes</title></rect>
+<rect x="140.5" y="92.0" width="390.5" height="14.0" rx="0" fill="#3568c0"><title>Supported: 15,368,005 of 15,779,801 uses (97.4%), 14 shapes</title></rect>
+<text class="seg" x="527.0" y="102.0" text-anchor="end" style="fill:#ffffff">97.4%</text>
 <rect x="557.0" y="92.0" width="401.0" height="14.0" rx="0" fill="#3568c0"><title>Supported: 1,357,604 of 1,357,604 uses (100%), 3 shapes</title></rect>
 <text class="seg" x="954.0" y="102.0" text-anchor="end" style="fill:#ffffff">100%</text>
 <text class="small" x="20" y="124">cpp</text>

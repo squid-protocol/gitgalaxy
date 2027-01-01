@@ -368,6 +368,17 @@ DEFINITION: dict[str, Any] = {
             r"|UInt64|Float16|Float32|Float64|BigInt|BigFloat|Char|String|Symbol)\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![\w.])(?:Base\.)?(?:codeunits|transcode|unsafe_string)\(|\b(?:Vector|Array)\{UInt8(?:,[ \t]*1)?\}\([ \t]*(?!undef\b)[^\s)]"
+            # #12203: the other conversion functions and constructors, the broadcast spelling (`Int.(xs)`), a reinterpretation
+            # (also of safety_bypasses), and the truncating `x % UInt8`.
+            r"|(?<![\w.])(?:float|signed|unsigned|big|widen|oftype|reinterpret|collect|bytes2hex|hex2bytes|Bool|Int128|UInt128"
+            r"|Complex|ComplexF32|ComplexF64|Rational|Tuple)(?:\{[^{}\n]{1,40}\})?\.?\((?!\))"
+            r"|\b(?:parse|tryparse|convert|trunc|round|floor|ceil|Int|Int32|Int64|UInt8|Float32|Float64|String|Symbol)\.\("
+            r"|%[ \t]*U?Int(?:8|16|32|64|128)?\b(?![({])"
+            # An empty or `undef` collection constructor builds; one given a value converts it. A `=>` pair is a literal.
+            r"|(?<![\w.])Set(?:\{[^{}\n]{1,40}\})?\((?!\))"
+            r"|\b(?:Vector|Matrix|Array)\{(?!UInt8)[^{}\n]{1,40}\}\((?![^()\n]{0,60}::)[ \t]*(?!undef\b)[^\s)]"
+            # `string(x)` and `repr(x)` of one value; several arguments concatenate, and `::` marks a method definition.
+            r"|(?<![\w.])(?<!function )(?:string|repr)\.?\((?=(?:[^(),:\n]|:(?!:)|\([^()\n]{0,40}\)){1,80}\))"
         ),
         "panics_and_aborts": re.compile(r"(?<![@\w])(?:error|throw|rethrow|exit|quit)\("),
         # #12170: any delay, not only a literal one; a timer (ruling 2026-12-11: also concurrency's) and a timed wait

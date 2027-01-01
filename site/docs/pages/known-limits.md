@@ -35,16 +35,24 @@ Copied-in code is skipped as well. The scan leaves out folders such as `vendor/`
 
 ## Secrets that can reach a report
 
-From v2.14.2, GitGalaxy writes `[REDACTED]` in place of the secrets it recognizes. These can still get through:
+From v2.14.2, GitGalaxy writes `[REDACTED]` in place of the secrets it recognizes. No tool can recognize every password a person might write down, so treat this as a safety net. v2.14.3 recognizes many more: passwords in sentences and example commands, and those defined in an ignored `.env` or a settings file the scan does not read.
 
+We test this with made-up secrets. For v2.14.3, a separate AI agent that had not seen the rules wrote a set of 163, and we scored it once. In real scans, 9 of them could be read in some output, against 15 with v2.14.2. Most never reach an output in any version, so we also ran the rules over the full text of every file: 27 stayed readable, against 69. The set was made to be hard, so this is not the rate to expect in your code. These can still get through:
+
+- A plain word in a sentence, such as "the password is" followed by an ordinary English word. Hiding it would mean hiding ordinary words everywhere.
+- A password in a comment or a command with nothing near it that says what it is.
 - A password with nothing near it that says so, such as a bare value passed to a `CALL`, or an SQL `INSERT` that does not name its columns.
 - A folder or file whose name is a password. Tokens with a known format are hidden in names too.
 - A password that could be a name in the code, such as `Harbor9Kite`, if a function, file or import also has that name. It is still hidden in comments and other text.
 - Files the COBOL translator writes. They hold the program's own literals.
-- Lines `gitgalaxy logs search` prints. It shows the log as it is.
+- Lines `gitgalaxy logs search` prints or saves to a file. It shows the log as it is.
+- Personal data, such as a card number or a social security number in a comment.
+- A password that only another file defines, in the output of `change`, `evolution` and `check apis`. These commands look at one text at a time.
 - Reports and databases that v2.14.1 or earlier made. Delete them.
 
-It can also hide text that only looks like a secret. So share a report only with people who may read the code, and replace a real secret even if the report hides it.
+**Hidden does not mean reported.** `check secrets` and `scan --fail-on-secrets` report fewer kinds of secret than the reports hide. A build can pass while a password is hidden in its report.
+
+The scan can also hide text that only looks like a secret. So share a report only with people who may read the code, and replace a real secret even if the report hides it.
 
 ## Measurements are not predictions
 

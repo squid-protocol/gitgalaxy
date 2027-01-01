@@ -34685,7 +34685,7 @@
    },
    "branch": {
     "added_after_run": 1,
-    "case_set_sha256": "184eec85dc451e36fb8602e4f52fd546e7c4240752e92cfab84785cffa891ffd",
+    "case_set_sha256": "ee57ceeea80d5429bee9bb45d45be1b9582a0a31081f13ff2db41b816fb12901",
     "classes": {
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
@@ -34706,19 +34706,19 @@
      "P8_layout": "pass"
     },
     "extra": 0,
-    "hits": 44,
+    "hits": 42,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 8,
     "precision": 1.0,
     "precision_ci": [
-     0.92,
+     0.916,
      1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
     "recall_ci": [
-     0.92,
+     0.916,
      1.0
     ],
     "score": 1.0,

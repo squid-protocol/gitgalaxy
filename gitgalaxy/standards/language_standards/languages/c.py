@@ -371,7 +371,12 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and jumps. EXCLUDES exit/abort (Error Exits).
-        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?"),
+        # #12183: a `#if` / `#else` directive, a `_Generic` `default:` association (it follows a comma) and a
+        # `for` with no condition are not sites. A `_Generic` `default:` alone on its line still counts.
+        "branch": re.compile(
+            r"(?<!#)(?<!#[ \t])(?<!#[ \t]{2})(?<!#[ \t]{3})(?<!#[ \t]{4})"
+            r"\b(if|else|switch|case|default(?<!,default)(?<!, default)(?<!,\ndefault)|for(?![ \t]*\([^;()\n]{0,200};[ \t]*;)|while|do)\b|\?"
+        ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks. Bounded negation [^)]* to prevent ReDoS on massive param lists.

@@ -389,7 +389,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. EXCLUDES panic!/throw (Error Exits).
-        "branch": re.compile(r"(?<!r#)(?<!')\b(if|else|match|for|while|loop)\b|(?<=[a-zA-Z0-9_)\]}])\?(?!Sized\b)"),
+        "branch": re.compile(r"(?<!r#)(?<!')\b(if|else|match|for|while)\b|(?<=[a-zA-Z0-9_)\]}])\?(?!Sized\b)"),
         # #8868: `||` after `(`, `,`, `=` or `move` is a no-argument closure and `&&T` / `|&&x|` are reference forms, not
         # booleans: an operator counts when an operand ends right before it.
         "short_circuit": re.compile(r"(?:\b(?!move\b)\w+|[)\]?\"'])\s*(?:&&|\|\|)"),

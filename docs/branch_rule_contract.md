@@ -134,6 +134,24 @@ constant (`const ?Type X`). The ternary, `?:`, `??` and `??=` still count. Limit
 `?` (`? string $x`) or two or more blanks after the return `:` still counts. Pins: `ABSENCE_COUNTS` in
 `tests/extraction/languages/test_branch_contract_2822.py`.
 
+## Safe navigation, compile-time selection and unconditional loops are not decisions (#12183)
+
+Owner ruling, 2026-12-31. None of the three is a site. Safe navigation (`a?.b`) is null propagation inside one
+expression; compile-time selection (`#if`, `if constexpr`, `_Generic`) is settled before the program runs; an
+unconditional loop (`for (;;)`, `loop {}`) asks nothing. A loop with a written condition still counts, `while (true)`
+included, and so does the `if` inside an unconditional loop.
+
+| Language | Not counted | Still counted (open) |
+|---|---|---|
+| C | `#if` / `#else` (up to four blanks after `#`), `_Generic` `default:` after a comma, `for` with no condition | a `_Generic` `default:` alone on its line |
+| C++ | nothing yet | `#if`, `if constexpr`, `if consteval`, `_Generic`, `for (;;)` |
+| Go | `for {`, `for ; ; {`, `for i := 0; ; i++ {` | nothing known |
+| Rust | `loop {` | `#[cfg]` was never counted; no open form known |
+| TypeScript, Apex, C#, PHP | `?.` | TypeScript `x?:` / `m?()` and conditional types |
+
+Also open: C# `#if` and `for (;;)`, Objective-C `#if` and `for (;;)`, Swift `#if`, and `for (;;)` in the other
+languages that spell it (Java, JavaScript, PHP, TypeScript).
+
 ## Deliberate duals and deferred residue
 
 - **Value-selection operators stay dual.** `?:`/`??`/`orelse`/kotlin `?:` are

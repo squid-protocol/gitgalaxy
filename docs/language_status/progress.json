@@ -1,5 +1,5 @@
 {
- "commit": "d924aa4e5",
+ "commit": "281d97b48",
  "components": {
   "capabilities": {
    "groups": [
@@ -973,22 +973,22 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 9214,
-     "closed": 40,
-     "closed_caught": 7971,
-     "closed_survived": 6816,
-     "equivalent": 7657,
-     "l5": 40,
+     "closed": 38,
+     "closed_caught": 7774,
+     "closed_survived": 6696,
+     "equivalent": 7754,
+     "l5": 38,
      "l6": 8,
      "measured": 42,
      "mutants": 89352,
-     "old_rule": 25,
+     "old_rule": 23,
      "programs": 44,
      "raw_pct": 53.6,
-     "ready": 0,
+     "ready": 1,
      "sampled": 17663,
      "sampled_pct": 19.8,
      "survived": 7978,
-     "unreachable": 740
+     "unreachable": 744
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1128,22 +1128,22 @@
    },
    "total": {
     "caught": 20234,
-    "closed": 48,
-    "closed_caught": 8922,
-    "closed_survived": 7969,
-    "equivalent": 15418,
-    "l5": 48,
+    "closed": 46,
+    "closed_caught": 8725,
+    "closed_survived": 7849,
+    "equivalent": 15515,
+    "l5": 46,
     "l6": 16,
     "measured": 92,
     "mutants": 155350,
-    "old_rule": 25,
+    "old_rule": 23,
     "programs": 158,
     "raw_pct": 46.3,
-    "ready": 0,
+    "ready": 1,
     "sampled": 44655,
     "sampled_pct": 28.7,
     "survived": 23458,
-    "unreachable": 2092
+    "unreachable": 2096
    }
   },
   "mutation": {
@@ -1459,15 +1459,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T17:26:16Z",
+  "as_of": "2027-01-01T19:20:10Z",
   "core": {
    "closed": 315,
    "open": 58,
    "total": 373
   },
   "core_last_window": {
-   "closed": 12,
-   "net_closed": -42,
+   "closed": 11,
+   "net_closed": -43,
    "opened": 54
   },
   "core_milestone": {
@@ -1885,15 +1885,15 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 40,
+    "l5": 38,
     "l6": 8,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 2,
-     "L5": 32,
+     "L4": 4,
+     "L5": 30,
      "L6": 8
     },
     "netted": {
@@ -2876,15 +2876,15 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 48,
+   "l5": 46,
    "l6": 16,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 105,
-    "L5": 32,
+    "L4": 107,
+    "L5": 30,
     "L6": 16
    },
    "netted": {

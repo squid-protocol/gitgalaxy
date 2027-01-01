@@ -28,8 +28,8 @@
 <rect x="937.9" y="84.0" width="149.5" height="25.6" fill="#6b6f7b"/>
 <rect x="1089.4" y="84.0" width="37.5" height="25.6" fill="#c93636"/>
 <rect x="1128.9" y="84.0" width="142.3" height="25.6" fill="#cd9000"/>
-<rect x="1273.2" y="84.0" width="334.7" height="25.6" fill="#199e70"/>
-<rect x="1609.9" y="84.0" width="512.1" height="25.6" fill="#3568c0"/>
+<rect x="1273.2" y="84.0" width="337.6" height="25.6" fill="#199e70"/>
+<rect x="1612.8" y="84.0" width="509.2" height="25.6" fill="#3568c0"/>
 <path d="M475.9 109.6V116.0L475.9 125.6V132.0" fill="none" stroke="#2b2f3a" stroke-width="3.2"/>
 <text text-anchor="middle" x="475.9" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">1,284</text>
 <text text-anchor="middle" x="475.9" y="173.6" font-size="16.8" fill="#c3c2b7">not tested yet</text>
@@ -43,12 +43,12 @@
 <path d="M1200.0 109.6V116.0L1210.6 125.6V132.0" fill="none" stroke="#cd9000" stroke-width="3.2"/>
 <text text-anchor="middle" x="1210.6" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">201</text>
 <text text-anchor="middle" x="1210.6" y="173.6" font-size="16.8" fill="#c3c2b7">50-79%</text>
-<path d="M1440.6 109.6V116.0L1440.6 125.6V132.0" fill="none" stroke="#199e70" stroke-width="3.2"/>
-<text text-anchor="middle" x="1440.6" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">469</text>
-<text text-anchor="middle" x="1440.6" y="173.6" font-size="16.8" fill="#c3c2b7">80-97%</text>
-<path d="M1866.0 109.6V116.0L1866.0 125.6V132.0" fill="none" stroke="#3568c0" stroke-width="3.2"/>
-<text text-anchor="middle" x="1866.0" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">716</text>
-<text text-anchor="middle" x="1866.0" y="173.6" font-size="16.8" fill="#c3c2b7">98-100%</text>
+<path d="M1442.0 109.6V116.0L1442.0 125.6V132.0" fill="none" stroke="#199e70" stroke-width="3.2"/>
+<text text-anchor="middle" x="1442.0" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">473</text>
+<text text-anchor="middle" x="1442.0" y="173.6" font-size="16.8" fill="#c3c2b7">80-97%</text>
+<path d="M1867.4 109.6V116.0L1867.4 125.6V132.0" fill="none" stroke="#3568c0" stroke-width="3.2"/>
+<text text-anchor="middle" x="1867.4" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">712</text>
+<text text-anchor="middle" x="1867.4" y="173.6" font-size="16.8" fill="#c3c2b7">98-100%</text>
 <rect x="16" y="214.8" width="30" height="28" fill="#199e70"></rect>
 <text x="31.0" y="226.8" font-size="11" font-weight="400" text-anchor="middle" fill="#0f1117">100</text>
 <text x="31.0" y="238.8" font-size="11" font-weight="700" text-anchor="middle" fill="#0f1117">89</text>
@@ -3729,8 +3729,8 @@
 <rect x="492" y="1293" width="30" height="28" fill="#2b2f3a"><title>cpp / comprehensions: model-judged audit (SOP-005): 6 of 6 sampled lines (one per file) right (95% range on that share 61-100%), 96% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
 <text x="507.0" y="1305" font-size="11" font-weight="700" text-anchor="middle" fill="#8b949e">100</text>
 <text x="507.0" y="1317" font-size="11" font-weight="400" text-anchor="middle" fill="#8b949e">–</text>
-<rect x="524" y="1293" width="30" height="28" fill="#199e70"><title>swift / comprehensions: blind set (SOP-003): 6 of 6 forms found, 1 of 4 lookalikes counted, score 86%; cases by claude-opus, first look 2026-12-29</title></rect>
-<text x="539.0" y="1305" font-size="11" font-weight="700" text-anchor="middle" fill="#0f1117">86</text>
+<rect x="524" y="1293" width="30" height="28" fill="#199e70"><title>swift / comprehensions: blind set (SOP-003): 10 of 10 forms found, 1 of 4 lookalikes counted, score 91%; cases by claude-opus, first look 2027-01-01</title></rect>
+<text x="539.0" y="1305" font-size="11" font-weight="700" text-anchor="middle" fill="#0f1117">91</text>
 <text x="539.0" y="1317" font-size="11" font-weight="400" text-anchor="middle" fill="#0f1117">100</text>
 <rect x="556" y="1293" width="30" height="28" fill="#2b2f3a"><title>ruby / comprehensions: model-judged audit (SOP-005): 13 of 13 sampled lines (one per file) right (95% range on that share 77-100%), 95% after the audit correction; false alarms only, misses not measured; indicative only (under 30 lines or no audit of this language); checked on engine 85b5227109</title></rect>
 <text x="571.0" y="1305" font-size="11" font-weight="700" text-anchor="middle" fill="#8b949e">100</text>

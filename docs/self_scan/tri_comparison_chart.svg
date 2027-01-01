@@ -17,7 +17,7 @@
 </style>
 <rect class="surface" x="0" y="0" width="782" height="2930"/>
 <text class="title" x="16" y="20">GitGalaxy Structural Extraction: Tri-Comparison vs. Tree-sitter and ctags</text>
-<text class="subtitle" x="16" y="36">2026-12-31 &#183; tree-sitter-language-pack 1.29.0 &#183; Universal Ctags 5.9.0 &#183; language-crucible v1.9.0 &#183; source: tests/tools/tri_comparison_chart.py</text>
+<text class="subtitle" x="16" y="36">2027-01-01 &#183; tree-sitter-language-pack 1.29.0 &#183; Universal Ctags 5.9.0 &#183; language-crucible v1.9.0 &#183; source: tests/tools/tri_comparison_chart.py</text>
 <text class="scope-note" x="16" y="52">No tool is ground truth. Found-count panels are unranked raw counts (no winner) -- a shared "how many are real" denominator turned out as</text>
 <text class="scope-note" x="16" y="64">corruptible as any one tool's own noise. Precision is each tool's own claims vs. what another tool corroborated.</text>
 <text class="scope-note" x="16" y="76">Bar groups vary 1-3 by language's tool coverage -- order is always GitGalaxy, tree-sitter, ctags. css/html class panels are out of scope by</text>
@@ -1038,12 +1038,12 @@
 <rect class="stripe" x="16" y="1578" width="750" height="44"/>
 <text class="lang-label" x="20" y="1603.5">kotlin</text>
 <rect class="bar-track" x="174" y="1583" width="88" height="34" rx="2"/>
-<rect x="174" y="1583" width="55.5" height="10" rx="2" fill="#6b6f7b"/>
+<rect x="174" y="1583" width="55.8" height="10" rx="2" fill="#6b6f7b"/>
 <text class="bar-value-label" x="218.0" y="1591">246*</text>
-<rect x="174" y="1595" width="55.5" height="10" rx="2" fill="#6b6f7b"/>
+<rect x="174" y="1595" width="55.8" height="10" rx="2" fill="#6b6f7b"/>
 <text class="bar-value-label" x="218.0" y="1603">246*</text>
 <rect x="174" y="1607" width="88.0" height="10" rx="2" fill="#6b6f7b"/>
-<text class="bar-value-label" x="218.0" y="1615">390*</text>
+<text class="bar-value-label" x="218.0" y="1615">388*</text>
 <text class="tool" x="171" y="1591">GG</text>
 <text class="tool" x="171" y="1603">TS</text>
 <text class="tool" x="171" y="1615">CT</text>
@@ -1052,8 +1052,8 @@
 <text class="bar-value-label" x="344.0" y="1591">195/246*</text>
 <rect x="300" y="1595" width="69.8" height="10" rx="2" fill="#cd9000"/>
 <text class="bar-value-label" x="344.0" y="1603">195/246*</text>
-<rect x="300" y="1607" width="39.0" height="10" rx="2" fill="#c93636"/>
-<text class="bar-value-label" x="344.0" y="1615">173/390*</text>
+<rect x="300" y="1607" width="39.2" height="10" rx="2" fill="#c93636"/>
+<text class="bar-value-label" x="344.0" y="1615">173/388*</text>
 <text class="tool" x="297" y="1591">GG</text>
 <text class="tool" x="297" y="1603">TS</text>
 <text class="tool" x="297" y="1615">CT</text>

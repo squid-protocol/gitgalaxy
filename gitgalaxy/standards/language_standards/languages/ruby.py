@@ -447,8 +447,7 @@ DEFINITION: dict[str, Any] = {
             r"\bThread\.(?:new|start|fork)\b|\bRactor\.new\b|\bFiber\.(?:new|schedule)\b|\bAsync[ \t]*(?:\(|\{|do\b)|\.await\b"
             r"|\bConcurrent::(?:Future|Promises?|ScheduledTask|TimerTask|dataflow)\b|\bParallel\.(?:each|map|flat_map|each_with_index)\b"
             r"|\.perform_(?:later|async|in|at)\b|(?:[eE]xecutor|[pP]ool)\w{0,20}\.post\b|\.each[ \t]*\([ \t]*&:join\b"
-            r"|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)\.join\b(?![ \t]*\(|[ \t]+['\"\d])|"
-            + _TIMER_CALLS
+            r"|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)\.join\b(?![ \t]*\(|[ \t]+['\"\d])|" + _TIMER_CALLS
         ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(

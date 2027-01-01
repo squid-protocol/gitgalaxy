@@ -10,7 +10,7 @@ Context: unclassified
 | Functions | not measured | | | | |
 | Call links | 99.9% precision / 97% recall | 736 calls | tree-sitter | tree-sitter call nodes (which names a function calls) | `tests/call_graph_accuracy_baseline.json` |
 | Imports | 100% precision / 99.5% recall | 1,233 imports | tree-sitter | import statements in spockframework/spock | `tests/import_graph_accuracy_baseline.json` |
-| Keywords | decoy test only (34) |  | decoy-test |  | `tests/family_validity_baseline.json` |
+| Keywords | decoy test only (35) |  | decoy-test |  | `tests/family_validity_baseline.json` |
 | Rosetta | 59 of 59 passed, 0 failed | 59 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
 | Answer key | not measured | | | | |
 

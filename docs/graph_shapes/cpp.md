@@ -6,31 +6,19 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 36 | 11,384,048 | supported 94.8%, known gap 2.0%, out of contract 0.3%, untested 2.9% |
+| calls | 36 | 11,384,048 | supported 98.8%, out of contract 0.3%, untested 0.9% |
 | imports | 3 | 613,447 | supported 100% |
 
 ![cpp](cpp.svg)
 
 ## Next in the priority order
 
-- calls: #10708: CALL-CPP-019 (`call:name`) (5.3% of its calls, score 0.246)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:qualified`, `call:selector+dot+in-fn+template`, `call:name+multiline` and 2 more) (16.2% of its calls, score 0.058)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:name` | 228,208 | 57 | Known gap | CALL-CPP-019 |
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+arrow`, `call:qualified+multiline`, `call:selector+arrow+in-fn+template` and 2 more) (10.0% of its calls, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:qualified` | 54,640 | 41 | scoped-call |
-| `call:selector+dot+in-fn+template` | 67,955 | 36 | receiver-qualified-call |
-| `call:name+multiline` | 29,772 | 33 | bare-name-call |
-| `call:name+template` | 8,556 | 32 | bare-name-call |
-| `call:selector+dot` | 64,280 | 31 | receiver-qualified-call |
 | `call:other` | 1,700 | 29 | bare-name-call |
 | `call:other+in-fn+multiline` | 910 | 29 | bare-name-call |
 | `call:selector+arrow` | 53,669 | 28 | receiver-qualified-call |
@@ -46,5 +34,8 @@
 | `call:chained+multiline` | 99 | 15 | bare-name-call |
 | `call:selector+arrow+template` | 369 | 14 | receiver-qualified-call |
 | `call:other+multiline` | 58 | 13 | bare-name-call |
+| `call:selector+dot+template` | 1,385 | 11 | bare-name-call |
+| `call:selector+arrow+multiline+template` | 189 | 5 | chained-call |
+| `call:selector+dot+multiline+template` | 17 | 3 | receiver-qualified-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.

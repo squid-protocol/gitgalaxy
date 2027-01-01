@@ -34,11 +34,10 @@
 <rect x="557.0" y="92.0" width="401.0" height="14.0" rx="0" fill="#3568c0"><title>Supported: 1,357,604 of 1,357,604 uses (100%), 3 shapes</title></rect>
 <text class="seg" x="954.0" y="102.0" text-anchor="end" style="fill:#ffffff">100%</text>
 <text class="small" x="20" y="124">cpp</text>
-<rect x="130.0" y="112.0" width="9.6" height="14.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 328,408 of 11,384,048 uses (2.9%), 23 shapes</title></rect>
-<rect x="141.6" y="112.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 31,474 of 11,384,048 uses (0.3%), 1 shapes</title></rect>
-<rect x="142.7" y="112.0" width="6.1" height="14.0" rx="0" fill="#c93636"><title>Known gap: 228,208 of 11,384,048 uses (2.0%), 1 shapes</title></rect>
-<rect x="150.8" y="112.0" width="380.2" height="14.0" rx="0" fill="#3568c0"><title>Supported: 10,795,958 of 11,384,048 uses (94.8%), 11 shapes</title></rect>
-<text class="seg" x="527.0" y="122.0" text-anchor="end" style="fill:#ffffff">94.8%</text>
+<rect x="130.0" y="112.0" width="1.7" height="14.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 103,205 of 11,384,048 uses (0.9%), 18 shapes</title></rect>
+<rect x="133.7" y="112.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 31,474 of 11,384,048 uses (0.3%), 1 shapes</title></rect>
+<rect x="134.8" y="112.0" width="396.2" height="14.0" rx="0" fill="#3568c0"><title>Supported: 11,249,369 of 11,384,048 uses (98.8%), 17 shapes</title></rect>
+<text class="seg" x="527.0" y="122.0" text-anchor="end" style="fill:#ffffff">98.8%</text>
 <rect x="557.0" y="112.0" width="401.0" height="14.0" rx="0" fill="#3568c0"><title>Supported: 613,447 of 613,447 uses (100%), 3 shapes</title></rect>
 <text class="seg" x="954.0" y="122.0" text-anchor="end" style="fill:#ffffff">100%</text>
 <text class="small" x="20" y="144">python</text>

@@ -23,12 +23,11 @@
 <text class="small" x="304.4" y="68.0">Partly supported</text>
 <rect x="413.6" y="59.0" width="10.0" height="10.0" rx="2" fill="#3568c0"></rect>
 <text class="small" x="427.6" y="68.0">Supported</text>
-<text class="head" x="20" y="96">Calls: 36 shapes, 11,384,048 uses. Supported 94.8%, partly 0.0%, known gap 2.0%, untested 2.9%</text>
-<rect x="64.0" y="104.0" width="23.7" height="16.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 328,408 of 11,384,048 uses (2.9%), 23 shapes</title></rect>
-<rect x="89.7" y="104.0" width="0.5" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 31,474 of 11,384,048 uses (0.3%), 1 shapes</title></rect>
-<rect x="92.2" y="104.0" width="15.9" height="16.0" rx="0" fill="#c93636"><title>Known gap: 228,208 of 11,384,048 uses (2.0%), 1 shapes</title></rect>
-<rect x="110.1" y="104.0" width="843.9" height="16.0" rx="0" fill="#3568c0"><title>Supported: 10,795,958 of 11,384,048 uses (94.8%), 11 shapes</title></rect>
-<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">94.8%</text>
+<text class="head" x="20" y="96">Calls: 36 shapes, 11,384,048 uses. Supported 98.8%, partly 0.0%, known gap 0.0%, untested 0.9%</text>
+<rect x="64.0" y="104.0" width="6.1" height="16.0" rx="0" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>Untested: 103,205 of 11,384,048 uses (0.9%), 18 shapes</title></rect>
+<rect x="72.1" y="104.0" width="0.5" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 31,474 of 11,384,048 uses (0.3%), 1 shapes</title></rect>
+<rect x="74.6" y="104.0" width="879.4" height="16.0" rx="0" fill="#3568c0"><title>Supported: 11,249,369 of 11,384,048 uses (98.8%), 17 shapes</title></rect>
+<text class="seg" x="950.0" y="116.0" text-anchor="end" style="fill:#ffffff">98.8%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="260.6" y2="260.6"/>
@@ -51,19 +50,19 @@
 <rect x="138.3" y="153.9" width="22.8" height="128.1" rx="2" fill="#3568c0"><title>call:qualified+in-fn: 948,047 uses in 70 repos (scoped-call); Supported; CALL-CPP-004</title></rect>
 <rect x="163.1" y="161.8" width="22.8" height="120.2" rx="2" fill="#3568c0"><title>call:name+in-fn+multiline: 404,672 uses in 63 repos (bare-name-call); Supported; CALL-CPP-002</title></rect>
 <rect x="187.9" y="162.3" width="22.8" height="119.7" rx="2" fill="#3568c0"><title>call:name+in-fn+template: 384,577 uses in 62 repos (bare-name-call); Supported; CALL-CPP-005</title></rect>
-<rect x="212.7" y="167.2" width="22.8" height="114.8" rx="2" fill="#c93636"><title>call:name: 228,208 uses in 57 repos (bare-name-call); Known gap; CALL-CPP-019</title></rect>
+<rect x="212.7" y="167.2" width="22.8" height="114.8" rx="2" fill="#3568c0"><title>call:name: 228,208 uses in 57 repos (bare-name-call); Supported; CALL-CPP-019</title></rect>
 <rect x="237.4" y="171.8" width="22.8" height="110.2" rx="2" fill="#3568c0"><title>call:qualified+in-fn+multiline: 139,135 uses in 48 repos (scoped-call); Supported; CALL-CPP-016</title></rect>
 <rect x="262.2" y="172.5" width="22.8" height="109.5" rx="2" fill="#3568c0"><title>call:selector+dot+in-fn+multiline: 128,662 uses in 51 repos (receiver-qualified-call); Supported; CALL-CPP-014</title></rect>
 <rect x="287.0" y="178.2" width="22.8" height="103.8" rx="2" fill="#3568c0"><title>call:selector+arrow+in-fn+multiline: 69,821 uses in 46 repos (receiver-qualified-call); Supported; CALL-CPP-015</title></rect>
-<rect x="311.8" y="178.5" width="22.8" height="103.5" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:selector+dot+in-fn+template: 67,955 uses in 36 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="336.6" y="179.0" width="22.8" height="103.0" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:selector+dot: 64,280 uses in 31 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="361.3" y="180.5" width="22.8" height="101.5" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:qualified: 54,640 uses in 41 repos (scoped-call); Untested</title></rect>
+<rect x="311.8" y="178.5" width="22.8" height="103.5" rx="2" fill="#3568c0"><title>call:selector+dot+in-fn+template: 67,955 uses in 36 repos (receiver-qualified-call); Supported; CALL-CPP-020</title></rect>
+<rect x="336.6" y="179.0" width="22.8" height="103.0" rx="2" fill="#3568c0"><title>call:selector+dot: 64,280 uses in 31 repos (receiver-qualified-call); Supported; CALL-CPP-021</title></rect>
+<rect x="361.3" y="180.5" width="22.8" height="101.5" rx="2" fill="#3568c0"><title>call:qualified: 54,640 uses in 41 repos (scoped-call); Supported; CALL-CPP-022</title></rect>
 <rect x="386.1" y="180.6" width="22.8" height="101.4" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:selector+arrow: 53,669 uses in 28 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="410.9" y="185.6" width="22.8" height="96.4" rx="2" fill="#6b6f7b"><title>call:other+in-fn: 31,474 uses in 53 repos (bare-name-call); Out of contract; CALL-CPP-008</title></rect>
-<rect x="435.7" y="186.1" width="22.8" height="95.9" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 29,772 uses in 33 repos (bare-name-call); Untested</title></rect>
+<rect x="435.7" y="186.1" width="22.8" height="95.9" rx="2" fill="#3568c0"><title>call:name+multiline: 29,772 uses in 33 repos (bare-name-call); Supported; CALL-CPP-023</title></rect>
 <rect x="460.4" y="186.8" width="22.8" height="95.2" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:selector+arrow+in-fn+template: 27,575 uses in 25 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="485.2" y="187.4" width="22.8" height="94.6" rx="2" fill="#3568c0"><title>call:name+in-fn+multiline+template: 25,917 uses in 40 repos (bare-name-call); Supported; CALL-CPP-017</title></rect>
-<rect x="510.0" y="197.7" width="22.8" height="84.3" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:name+template: 8,556 uses in 32 repos (bare-name-call); Untested</title></rect>
+<rect x="510.0" y="197.7" width="22.8" height="84.3" rx="2" fill="#3568c0"><title>call:name+template: 8,556 uses in 32 repos (bare-name-call); Supported; CALL-CPP-024</title></rect>
 <rect x="534.8" y="197.7" width="22.8" height="84.3" rx="2" fill="#3568c0"><title>call:chained+in-fn: 8,552 uses in 39 repos (bare-name-call); Supported; CALL-CPP-018</title></rect>
 <rect x="559.6" y="199.4" width="22.8" height="82.6" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+multiline: 7,137 uses in 25 repos (scoped-call); Untested</title></rect>
 <rect x="584.3" y="205.8" width="22.8" height="76.2" rx="2" fill="#2b2f3a" stroke="#6b6f7b" stroke-width="1"><title>call:selector+dot+in-fn+multiline+template: 3,585 uses in 19 repos (receiver-qualified-call); Untested</title></rect>

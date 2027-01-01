@@ -92,7 +92,7 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
 }
 
 
-# (estate, job) the owner allowed S2 credit on its assumption (2026-12-23). The credit is a count of its own, "assumed",
+# (estate, job) the owner allowed S2 credit on its assumption (2026-12-23; the Batch Badlands five 2027-01-01, #12139). The credit is a count of its own, "assumed",
 # beside the proven jobs: never in `proven_jobs`, the ground for S3 or S4 only as "assumed" there too. Any other assumed job has no credit.
 ASSUMED_CREDIT: frozenset[tuple[str, str]] = frozenset(
     {
@@ -102,6 +102,11 @@ ASSUMED_CREDIT: frozenset[tuple[str, str]] = frozenset(
         ("aws-mainframe-modernization-carddemo", "TXT2PDF1"),
         ("cics-banking-sample-application-cbsa", "BTCHSQL"),
         ("cics-genapp", "GENADB2"),
+        ("estate-crucible", "BDLDADD"),
+        ("estate-crucible", "BDLDCHK"),
+        ("estate-crucible", "BDLDPRCJ"),
+        ("estate-crucible", "BDLDRST"),
+        ("estate-crucible", "BDLDUT3"),
         ("example-health-apis", "HCZMDB2"),
     }
 )

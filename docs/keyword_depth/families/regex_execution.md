@@ -21,7 +21,9 @@ Group taxonomy: not yet fixed (V1).
 
 | language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| abap | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | ada | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4~ | 6/6 | 0/3 | 13 | 9 | 15 | 7 | 0 |
 | cpp | 1 | V4~ | 10/10 | 0/2 | 14 | 12 | 20 | 6 | 0 |
@@ -35,6 +37,7 @@ Group taxonomy: not yet fixed (V1).
 | erlang | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | go | 1 | V4~ | 8/9 | 0/3 | 14 | 12 | 19 | 7 | 1 |
+| groovy | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | java | 1 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
@@ -57,9 +60,11 @@ Group taxonomy: not yet fixed (V1).
 | ruby | 1 | V4~ | 10/10 | 1/4 | 14 | 14 | 20 | 8 | 1 |
 | rust | 1 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
 | scala | 3 | V4~ | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 1 |
+| scheme | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
+| tcl | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V4~ | 9/9 | 1/4 | 13 | 13 | 18 | 8 | 1 |
 
 432 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/regex_execution.json`.

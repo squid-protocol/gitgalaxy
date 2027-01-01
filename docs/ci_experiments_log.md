@@ -39,6 +39,24 @@ not an entry. Newest first within each section.
 
 ---
 
+## 2027-01-01 The engine coverage map outgrew one job (#12813)
+
+### Split the instrumented run into four parts and merge their data — `open PR`
+
+- **Hypothesis:** one instrumented run of the whole suite on one runner keeps growing with the suite, and coverage's
+  per-test tracer makes it grow faster. Raising the cap again (120 to 180 in #10723) only delays the next red report.
+- **Change:** four `pytest-split` parts, each under `--cov-context=test`, then a stdlib job that unions their
+  coverage.py databases into the same map under the same cache key. A failed part publishes no map.
+- **Measurement (suite step of nine runs, 2026-12-25 to 2027-01-01):** 83, 78, 108, 113, 103, 78, 79, 124 and
+  164 min. The 164 min night was a 165 min job under a 180 min cap (1.1x; the cap report read 125.8 min, 1.4x, while it
+  was still running). Tests passed under coverage went from 86.5k (12-30) to 90.3k (01-01).
+  Split, dispatched on the branch (run 53168751998, one sample): parts of 50.5, 42.6, 39.7 and 29.3 min, all green,
+  162 runner-minutes in total; the slowest is 2.4x under its 120 min cap.
+- **Cost:** about the same slot-minutes plus three more job setups and a merge job of about a minute, once a night;
+  four concurrent slots instead of one. No pull request runs it.
+- **Follow-up:** six CPU-time and linearity tests fail under the tracer every night and one of them runs to the
+  900 s timeout. Skipping or loosening them under coverage touches the ReDoS guards, so it is not done here.
+
 ## 2027-01-01 Generated Java seeding runs generated everything twice (#12728)
 
 ### A checkout that is its own base generates each path once — `open PR`

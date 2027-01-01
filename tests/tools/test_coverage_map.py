@@ -5,6 +5,9 @@ import sqlite3
 import sys
 from pathlib import Path
 
+import pytest
+import yaml
+
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import coverage_map as cm  # noqa: E402
@@ -60,6 +63,58 @@ def test_build_maps_each_engine_module_to_the_test_files_that_ran_it(tmp_path):
             "gitgalaxy/consts.py": [],
         }
         assert m["tests"] == 2
+
+
+def test_build_unions_the_parts_of_a_split_run(tmp_path):
+    tree(tmp_path, ["tests/a/test_one.py", "tests/b/test_two.py"])
+    first, second = tmp_path / "coverage-part-1.sqlite", tmp_path / "coverage-part-2.sqlite"
+    # the parts number their files and contexts alike: id 1 is a different module and test in each
+    make_data(
+        first,
+        [
+            ("gitgalaxy/a.py", "tests/a/test_one.py::test_p|run"),
+            ("gitgalaxy/shared.py", "tests/a/test_one.py::test_p|run"),
+            ("gitgalaxy/consts.py", ""),  # import time only, in both parts
+            ("gitgalaxy/late.py", ""),  # import time only here, run by a test in the other part
+        ],
+    )
+    make_data(
+        second,
+        [
+            ("gitgalaxy/b.py", "tests/b/test_two.py::test_q|run"),
+            ("gitgalaxy/shared.py", "tests/b/test_two.py::test_q|run"),
+            ("gitgalaxy/consts.py", ""),
+            ("gitgalaxy/late.py", "tests/b/test_two.py::test_q|run"),
+        ],
+        "arc",
+    )
+    m = cm.build([first, second], tmp_path)
+    assert m["modules"] == {
+        "gitgalaxy/a.py": ["tests/a/test_one.py"],
+        "gitgalaxy/b.py": ["tests/b/test_two.py"],
+        "gitgalaxy/consts.py": [],
+        "gitgalaxy/late.py": ["tests/b/test_two.py"],
+        "gitgalaxy/shared.py": ["tests/a/test_one.py", "tests/b/test_two.py"],
+    }
+    assert m["tests"] == 2
+    assert cm.build([second, first], tmp_path)["modules"] == m["modules"]  # order of the parts does not matter
+
+
+def test_build_refuses_a_missing_part(tmp_path):
+    first = tmp_path / "coverage-part-1.sqlite"
+    make_data(first, [("gitgalaxy/a.py", "tests/a/test_one.py::test_p|run")])
+    with pytest.raises(sqlite3.OperationalError):
+        cm.build([first, tmp_path / "coverage-part-2.sqlite"], tmp_path)
+
+
+def test_the_build_command_takes_several_data_files(tmp_path, monkeypatch):
+    parts = [tmp_path / "coverage-part-1.sqlite", tmp_path / "coverage-part-2.sqlite"]
+    for i, part in enumerate(parts):
+        make_data(part, [(f"gitgalaxy/m{i}.py", "")])
+    out = tmp_path / "map.json"
+    monkeypatch.setattr(sys, "argv", ["coverage_map.py", "build", "--data", *map(str, parts), "--out", str(out)])
+    assert cm.main() == 0
+    assert sorted(cm.load(out)["modules"]) == ["gitgalaxy/m0.py", "gitgalaxy/m1.py"]
 
 
 def test_the_engine_tree_readers_are_always_run(tmp_path):
@@ -156,7 +211,25 @@ def test_the_map_workflow_is_nightly_only_and_builds_the_default_map():
     assert "schedule:" in head and "workflow_dispatch:" in head
     assert "pull_request" not in head  # no PR waits on an instrumented run
     assert "--cov=gitgalaxy --cov-context=test" in MAP_WORKFLOW
-    assert "coverage_map.py build --data .coverage --out engine-map-cache/engine_test_map.json" in MAP_WORKFLOW
+    assert "coverage_map.py build --data coverage-part-*.sqlite --out engine-map-cache/engine_test_map.json" in (
+        MAP_WORKFLOW
+    )
+
+
+def test_every_part_of_the_split_run_reaches_the_map():
+    jobs = yaml.safe_load(MAP_WORKFLOW)["jobs"]
+    part, merge = jobs["part"], jobs["map"]
+    groups = part["strategy"]["matrix"]["group"]
+    run = next(s["run"] for s in part["steps"] if "--cov=gitgalaxy" in s.get("run", ""))
+    assert groups == list(range(1, len(groups) + 1)) and f"--splits {len(groups)} " in run
+    assert '--group "$GROUP"' in run and 'mv .coverage "coverage-part-$GROUP.sqlite"' in run
+    upload = next(s["with"] for s in part["steps"] if "upload-artifact" in s.get("uses", ""))
+    assert upload["name"] == "coverage-part-${{ matrix.group }}" and upload["if-no-files-found"] == "error"
+    assert upload["path"] == "coverage-part-${{ matrix.group }}.sqlite"
+    download = next(s["with"] for s in merge["steps"] if "download-artifact" in s.get("uses", ""))
+    assert download["pattern"] == "coverage-part-*" and download["merge-multiple"] is True
+    # a failed part must publish nothing: the merge needs every part and has no `if` that would let it run anyway
+    assert merge["needs"] == "part" and "if" not in merge
 
 
 def test_smoke_restores_what_the_map_workflow_saves():

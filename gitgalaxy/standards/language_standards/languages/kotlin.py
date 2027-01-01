@@ -38,6 +38,14 @@ from .java import (
     _SWING_WIDGETS,
 )
 
+# #12197: timer calls are both thread_sleeps and concurrency (ruling 2026-12-11), so both rules read this one list.
+_TIMER_CALLS = (
+    r"(?<!fun )\b(?:postDelayed|postAtTime|sendMessageDelayed|sendEmptyMessageDelayed|sendMessageAtTime"
+    r"|sendEmptyMessageAtTime)[ \t]*\(|\bobject[ \t]*:[ \t]*CountDownTimer[ \t]*\(|(?<![\w.])(?<!fun )ticker[ \t]*\("
+    r"|\.(?:setExact|setExactAndAllowWhileIdle|setAndAllowWhileIdle|setInexactRepeating|setAlarmClock)[ \t]*\("
+    r"|\b(?:Observable|Flowable|Single|Maybe|Completable|Flux|Mono)\.(?:timer|interval)[ \t]*\("
+)
+
 # An extension function's receiver type and its dot, shared by `args` and
 # `func_start`. #3608: the receiver can be generic (`Collection<CodeBlock>.`,
 # `Map<K, List<V>>.`) and nullable (`String?.`); the argument list uses the
@@ -467,8 +475,9 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w.])(?<!fun )(?:thread|Thread)[ \t]*[({]|\bThread\.(?:startVirtualThread|ofVirtual|ofPlatform)\b"
             r"|\.(?:submit|execute)[ \t]*\{|(?:[eE]xecutor|[pP]ool)\w{0,20}\.(?:submit|execute)[ \t]*\("
             r"|\.(?:invokeAll|invokeAny|schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
-            r"|\bCompletableFuture\.(?:(?:run|supply)Async|allOf|anyOf)\b|(?<![\w.])(?:fixedRateTimer|timer)[ \t]*\(|(?<![\w.])select[ \t]*(?:<[^<>\n]{1,80}>[ \t]*)?\{|\.parallelStream[ \t]*\("
-            r"|(?:(?:[tT]hread|[wW]orker|[jJ]ob)\w{0,20}|\b(?:t|th|thr)\d?)\.(?:start|join)[ \t]*\([ \t]*\)"
+            r"|\bCompletableFuture\.(?:(?:run|supply)Async|allOf|anyOf)\b|(?<![\w.])(?:fixedRateTimer|timer)[ \t]*\(|(?<![\w.])select[ \t]*(?:<[^<>\n]{1,80}>[ \t]*)?\{|\.parallelStream[ \t]*\(|"
+            + _TIMER_CALLS
+            + r"|(?:(?:[tT]hread|[wW]orker|[jJ]ob)\w{0,20}|\b(?:t|th|thr)\d?)\.(?:start|join)[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
@@ -566,6 +575,17 @@ DEFINITION: dict[str, Any] = {
             r"|reduceOrNull|reduceIndexed|runningFold|runningReduce|scan|associateBy|associateWith|associateTo|groupingBy|partition"
             r"|sumOf|maxOf|minOf|maxByOrNull|minByOrNull|firstNotNullOf|takeWhile|dropWhile)"
             r"(?:<[^<>\n]{1,60}>)?[ \t]*[({]|\.(?:average|sum)\(\)"
+            # #12207: the `To`, indexed, right-hand and `OrNull` siblings
+            r"|\.(?:mapKeysTo|mapValuesTo|mapIndexedTo|mapIndexedNotNullTo|filterNotTo|filterNotNullTo|filterIsInstanceTo"
+            r"|filterIndexedTo|flatMapIndexedTo|associateByTo|associateWithTo|groupByTo|foldTo|foldRightIndexed|reduceTo"
+            r"|reduceRight|reduceRightOrNull|reduceRightIndexed|reduceRightIndexedOrNull|reduceIndexedOrNull|scanIndexed"
+            r"|runningFoldIndexed|runningReduceIndexed|onEachIndexed|maxWith|maxWithOrNull|minWith|minWithOrNull|maxOfOrNull"
+            r"|minOfOrNull|maxOfWith|minOfWith|maxOfWithOrNull|minOfWithOrNull|firstNotNullOfOrNull|sumBy|sumByDouble|aggregate"
+            r"|aggregateTo|zipWithNext|takeLastWhile|dropLastWhile)(?:<[^<>\n]{1,60}>)?[ \t]*[({]"
+            r"|\.(?:maxOrNull|minOrNull|eachCount)\(\)"
+            # a search or count is a site with a function (`first()` is an element access)
+            r"|\.(?:count|first|firstOrNull|last|lastOrNull|single|singleOrNull|indexOfFirst|indexOfLast|findLast|distinctBy"
+            r"|maxBy|minBy)(?:[ \t]*\{|\([ \t]*(?:\{|[\w.]{0,60}::))"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a `kotlin.math` / `Math` / `StrictMath` member but the utilities (abs, round,
@@ -755,10 +775,17 @@ DEFINITION: dict[str, Any] = {
         # The timed forms of java.util.concurrent, as java counts them, and kotlin.concurrent's timers.
         "thread_sleeps": re.compile(
             r"(?<![.\w])(?<!fun )delay[ \t]*\(|\bThread\.sleep\b|\bTimeUnit\.[A-Z_]+\.sleep[ \t]*\("
-            r"|\.(?:await|awaitTermination|tryAcquire|tryLock|poll|offer|waitFor)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){1,200}?,"
-            r"[ \t]*(?:\w+\.)?(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
-            r"|\bLockSupport\.park(?:Nanos|Until)[ \t]*\(|\.join[ \t]*\([ \t]*\d"
-            r"|\.(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\((?!\))"
+            r"|\.(?:await|awaitTermination|tryAcquire|tryLock|poll|offer|waitFor|get|delay)[ \t]*\("
+            r"(?:[^()\n;]|\([^()\n]{0,80}\)){1,200}?,"
+            r"[ \t]*(?:\w+\.)?(?:TimeUnit\.[A-Z_]+|unit|(?:NANO|MICRO|MILLI)?SECONDS|MINUTES|HOURS|DAYS)[ \t]*\)"
+            r"|\bLockSupport\.park(?:Nanos|Until)[ \t]*\(|\.(?:join|wait)[ \t]*\([ \t]*(?:\d|\w{0,30}[tT]imeout\w{0,30}[ \t]*\))"
+            # #12197: the limit of a coroutine or a block, Android's and Reactor's sleeps and deferrals
+            r"|(?<![\w.])(?<!fun )(?:withTimeout|withTimeoutOrNull)[ \t]*(?:<[^<>\n]{1,80}>[ \t]*)?\("
+            r"|(?<![\w.])(?<!fun )onTimeout[ \t]*\([ \t]*[\w]|\bSystemClock\.sleep[ \t]*\(|(?<![.\w])(?<!fun )sleep[ \t]*\([ \t]*\d"
+            r"|\.(?:awaitNanos|awaitUntil|timedJoin|timedWait)[ \t]*\(|\.delay(?:Element|Elements|Subscription)[ \t]*\("
+            r"|\bMono\.delay[ \t]*\(|\.(?:block|blockFirst|blockLast)[ \t]*\([ \t]*Duration\.|"
+            + _TIMER_CALLS
+            + r"|\.(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\((?!\))"
             r"|(?<![.\w])(?<!fun )(?:fixedRateTimer[ \t]*\(|timer[ \t]*\([^()\n]{0,120}?\bperiod[ \t]*=)"
         ),
         # 43. bitwise_ops (Bitwise Operations)

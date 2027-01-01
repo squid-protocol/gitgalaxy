@@ -1,13 +1,12 @@
 # Security Policy
 
 ## Supported Versions
-We actively monitor and patch security vulnerabilities in the current major release branch.
+Only the latest release gets security fixes. When an advisory affects older releases, it says so.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| Latest v2.x release | ✅ Supported |
-| Older v2.x releases | ❌ Upgrade to the latest |
-| < v2.0  | ❌ End of Life     |
+| Version | Supported |
+|---|---|
+| Latest release | ✅ Gets security fixes |
+| Anything older | ❌ Upgrade to the latest |
 
 ## Secrets in your code
 

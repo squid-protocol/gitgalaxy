@@ -139,6 +139,10 @@ DEFINITION: dict[str, Any] = {
             + r"|"
             + _STMT_START
             + r"(?:SUBMIT|SUB|OSHELL|CONSOLE[ \t]+(?:SYSCMD|SSCMD)\()"
+            # #12189: CALL runs a load module, EXEC another CLIST or exec, TSOEXEC an authorized command.
+            + r"|"
+            + _STMT_START
+            + r"(?:CALL|EXEC|EX|TSOEXEC)[ \t]+(?!=)[^ \t\n]"
             + r"|"
             + _ISPF
             + r"SELECT[ \t]+(?:PGM|CMD)\(",

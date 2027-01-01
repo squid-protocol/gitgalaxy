@@ -2180,6 +2180,23 @@ class Gen:
     def eib(self, name: str) -> str:
         return self.field_expr(E.Ref(name, ["DFHEIBLK"]))
 
+    def set_eib(self, name: str, value: str | E.Ref) -> str:
+        """CICS setting a field of the EIB: to a Java number or text, or to an item (EIBAID, from DFHAID). Typed (proto
+        `eib`, #12842), EIBRESP and EIBRESP2 take the int as it is: a response code is never past their PICTURE."""
+        to = E.Ref(name, ["DFHEIBLK"])
+        if isinstance(value, E.Ref):
+            return self.move(value, to)
+        typed = self.lift(to)
+        if typed is None:
+            if self.resolve(to).category == "NUMERIC":
+                return f"Cobol.store({self.eib(name)}, BigDecimal.valueOf({value}), false, CS);"
+            return f"Cobol.move({value}, {self.eib(name)}, CS);"
+        if typed[0] == "X":
+            return f"{typed[1]} = Cobol.fit({value}, {typed[2].size});"
+        if name in ("EIBRESP", "EIBRESP2"):
+            return f"{typed[1]} = {value};"
+        return self.store_into(to, f"BigDecimal.valueOf({value})", False)
+
     # ---- values -----------------------------------------------------------------------------------------------------
     def const(self, v: Decimal) -> str:
         key = str(v)

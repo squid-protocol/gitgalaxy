@@ -15,14 +15,14 @@ import com.gitgalaxy.modernized.batch.Sysout;
 import com.gitgalaxy.modernized.entity.vsam.AccountRecord;
 import com.gitgalaxy.modernized.entity.vsam.CardXrefRecord;
 import com.gitgalaxy.modernized.entity.vsam.CobolRecords;
-import com.gitgalaxy.modernized.entity.vsam.FdDiscgrpRec;
-import com.gitgalaxy.modernized.entity.vsam.FdDiscgrpRecKey;
-import com.gitgalaxy.modernized.entity.vsam.FdTranCatBalRecord;
+import com.gitgalaxy.modernized.entity.vsam.DisGroupRecord;
+import com.gitgalaxy.modernized.entity.vsam.DisGroupRecordKey;
+import com.gitgalaxy.modernized.entity.vsam.TranCatBalRecord;
 import com.gitgalaxy.modernized.entity.vsam.TranRecord;
 import com.gitgalaxy.modernized.repository.vsam.AccountRecordRepository;
 import com.gitgalaxy.modernized.repository.vsam.CardXrefRecordRepository;
-import com.gitgalaxy.modernized.repository.vsam.FdDiscgrpRecRepository;
-import com.gitgalaxy.modernized.repository.vsam.FdTranCatBalRecordRepository;
+import com.gitgalaxy.modernized.repository.vsam.DisGroupRecordRepository;
+import com.gitgalaxy.modernized.repository.vsam.TranCatBalRecordRepository;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
@@ -63,8 +63,8 @@ public class Cbact04cService {
 
     private final AccountRecordRepository accountRecordRepository;
     private final CardXrefRecordRepository cardXrefRecordRepository;
-    private final FdDiscgrpRecRepository fdDiscgrpRecRepository;
-    private final FdTranCatBalRecordRepository fdTranCatBalRecordRepository;
+    private final DisGroupRecordRepository disGroupRecordRepository;
+    private final TranCatBalRecordRepository tranCatBalRecordRepository;
     private final DatasetResolver datasets;
     private final CobolFiles files;
 
@@ -73,13 +73,13 @@ public class Cbact04cService {
 
     public Cbact04cService(AccountRecordRepository accountRecordRepository,
                            CardXrefRecordRepository cardXrefRecordRepository,
-                           FdDiscgrpRecRepository fdDiscgrpRecRepository,
-                           FdTranCatBalRecordRepository fdTranCatBalRecordRepository, DatasetResolver datasets,
+                           DisGroupRecordRepository disGroupRecordRepository,
+                           TranCatBalRecordRepository tranCatBalRecordRepository, DatasetResolver datasets,
                            CobolFiles files) {
         this.accountRecordRepository = accountRecordRepository;
         this.cardXrefRecordRepository = cardXrefRecordRepository;
-        this.fdDiscgrpRecRepository = fdDiscgrpRecRepository;
-        this.fdTranCatBalRecordRepository = fdTranCatBalRecordRepository;
+        this.disGroupRecordRepository = disGroupRecordRepository;
+        this.tranCatBalRecordRepository = tranCatBalRecordRepository;
         this.datasets = datasets;
         this.files = files;
     }
@@ -96,14 +96,14 @@ public class Cbact04cService {
         return cardXrefRecordRepository.findById(key);
     }
 
-    public Optional<FdDiscgrpRec> readDiscgrpFile(FdDiscgrpRecKey key) {
-        return fdDiscgrpRecRepository.findById(key);
+    public Optional<DisGroupRecord> readDiscgrpFile(DisGroupRecordKey key) {
+        return disGroupRecordRepository.findById(key);
     }
 
     /** TCATBAL-FILE read sequentially: a KSDS returns its records in key order (TRANCAT-ACCT-ID, TYPE, CD). */
-    public List<FdTranCatBalRecord> readAllTcatbalFile() {
-        return fdTranCatBalRecordRepository.findAll(
-                Sort.by("id.fdTrancatAcctId", "id.fdTrancatTypeCd", "id.fdTrancatCd"));
+    public List<TranCatBalRecord> readAllTcatbalFile() {
+        return tranCatBalRecordRepository.findAll(
+                Sort.by("id.trancatAcctId", "id.trancatTypeCd", "id.trancatCd"));
     }
 
     /** The batch entry: job INTCALC step STEP15 (app/jcl/INTCALC.jcl:22), PARM='2022071800'. */
@@ -118,7 +118,7 @@ public class Cbact04cService {
         check(files.open("DISCGRP"), "ERROR OPENING DALY REJECTS FILE");                // 0200-DISCGRP-OPEN
         check(files.open("ACCTFILE"), "ERROR OPENING ACCOUNT MASTER FILE");             // 0300-ACCTFILE-OPEN
         check(files.open("TRANSACT", transact, false), "ERROR OPENING TRANSACTION FILE");  // 0400-TRANFILE-OPEN
-        List<FdTranCatBalRecord> balances = readAllTcatbalFile();                        // TCATBAL-FILE
+        List<TranCatBalRecord> balances = readAllTcatbalFile();                        // TCATBAL-FILE
         OutputStream tranFile;
         try {
             Files.createDirectories(transact.getParent());
@@ -144,7 +144,7 @@ public class Cbact04cService {
         return 0;
     }
 
-    private void run(Iterator<FdTranCatBalRecord> cursor, String parmDate, OutputStream tranFile) {
+    private void run(Iterator<TranCatBalRecord> cursor, String parmDate, OutputStream tranFile) {
         Long lastAcctNum = null;                         // WS-LAST-ACCT-NUM
         boolean firstTime = true;                        // WS-FIRST-TIME
         BigDecimal totalInt = BigDecimal.ZERO;           // WS-TOTAL-INT      S9(09)V99
@@ -152,17 +152,17 @@ public class Cbact04cService {
         AccountRecord account = null;                    // ACCOUNT-RECORD
         CardXrefRecord xref = null;                      // CARD-XREF-RECORD
         while (true) {
-            CobolFiles.Read<FdTranCatBalRecord> next = files.readNext("TCATBALF", cursor);  // 1000-TCATBALF-GET-NEXT
+            CobolFiles.Read<TranCatBalRecord> next = files.readNext("TCATBALF", cursor);  // 1000-TCATBALF-GET-NEXT
             if ("10".equals(next.status())) {
                 break;                                   // APPL-EOF: END-OF-FILE = 'Y'
             }
             check(next.status(), "ERROR READING TRANSACTION CATEGORY FILE");
-            FdTranCatBalRecord tcat = next.record();
+            TranCatBalRecord tcat = next.record();
             Sysout.display(new String(tcat.toRecord(TEXT), TEXT));  // DISPLAY TRAN-CAT-BAL-RECORD
-            long acctId = tcat.getId().getFdTrancatAcctId();
-            String typeCd = tcat.getId().getFdTrancatTypeCd();
-            int catCd = tcat.getId().getFdTrancatCd();
-            BigDecimal tranCatBal = CobolRecords.zoned(data(tcat.getFdFdTranCatData(), 33), 0, 11, 2, TEXT);
+            long acctId = tcat.getId().getTrancatAcctId();
+            String typeCd = tcat.getId().getTrancatTypeCd();
+            int catCd = tcat.getId().getTrancatCd();
+            BigDecimal tranCatBal = tcat.getTranCatBal();
             if (lastAcctNum == null || acctId != lastAcctNum) {
                 if (!firstTime) {
                     updateAccount(account, totalInt);    // 1050-UPDATE-ACCOUNT
@@ -217,8 +217,8 @@ public class Cbact04cService {
 
     /** 1200-GET-INTEREST-RATE: the disclosure group's rate, else the DEFAULT group's (status 23). */
     private BigDecimal interestRate(String groupId, String typeCd, int catCd) {
-        CobolFiles.Read<FdDiscgrpRec> group = files.read("DISCGRP",
-                () -> fdDiscgrpRecRepository.findById(discKey(groupId, typeCd, catCd)));
+        CobolFiles.Read<DisGroupRecord> group = files.read("DISCGRP",
+                () -> disGroupRecordRepository.findById(discKey(groupId, typeCd, catCd)));
         if (group.status().startsWith("2")) {            // INVALID KEY: any class-2 status
             Sysout.display("DISCLOSURE GROUP RECORD MISSING");
             Sysout.display("TRY WITH DEFAULT GROUP CODE");
@@ -227,17 +227,17 @@ public class Cbact04cService {
             check(group.status(), "ERROR READING DISCLOSURE GROUP FILE");  // '00' OR '23' is APPL-AOK
         }
         if ("23".equals(group.status())) {               // 1200-A-GET-DEFAULT-INT-RATE
-            group = files.read("DISCGRP", () -> fdDiscgrpRecRepository.findById(discKey("DEFAULT", typeCd, catCd)));
+            group = files.read("DISCGRP", () -> disGroupRecordRepository.findById(discKey("DEFAULT", typeCd, catCd)));
             check(group.status(), "ERROR READING DEFAULT DISCLOSURE GROUP");
         }
-        return CobolRecords.zoned(data(group.record().getFdDiscgrpData(), 34), 0, 6, 2, TEXT);  // DIS-INT-RATE S9(04)V99
+        return group.record().getDisIntRate();
     }
 
-    private static FdDiscgrpRecKey discKey(String groupId, String typeCd, int catCd) {
-        FdDiscgrpRecKey k = new FdDiscgrpRecKey();
-        k.setFdDisAcctGroupId(String.format(Locale.ROOT, "%-10s", groupId));   // X(10), as the record holds it
-        k.setFdDisTranTypeCd(typeCd);
-        k.setFdDisTranCatCd(catCd);
+    private static DisGroupRecordKey discKey(String groupId, String typeCd, int catCd) {
+        DisGroupRecordKey k = new DisGroupRecordKey();
+        k.setDisAcctGroupId(String.format(Locale.ROOT, "%-10s", groupId));   // X(10), as the record holds it
+        k.setDisTranTypeCd(typeCd);
+        k.setDisTranCatCd(catCd);
         return k;
     }
 
@@ -273,11 +273,6 @@ public class Cbact04cService {
     private static BigDecimal pic(BigDecimal v, int intDigits, int scale) {
         BigDecimal t = v.setScale(scale, RoundingMode.DOWN);
         return t.remainder(BigDecimal.TEN.pow(intDigits)).setScale(scale, RoundingMode.DOWN);
-    }
-
-    /** An entity's data field back as the record bytes it was cut from (padded to its width). */
-    private static byte[] data(String field, int width) {
-        return String.format(Locale.ROOT, "%-" + width + "s", field == null ? "" : field).getBytes(TEXT);
     }
 
     /** A FILE STATUS the program treats as an error ("00" is APPL-AOK): the DISPLAYs, 9910-DISPLAY-IO-STATUS

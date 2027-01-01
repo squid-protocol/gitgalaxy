@@ -1,0 +1,38 @@
+{
+ "corpus": "estate-crucible",
+ "program": "BDLDDB2",
+ "program_source": "estate/apps/BDLD/cobol/BDLDDB2.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDRST",
+ "step": "LOAD020",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SORTED": {
+   "input": "@generate",
+   "organization": "sequential",
+   "reclen": 40,
+   "generate": {
+    "copybook": "estate/apps/BDLD/cobol/BDLDDB2.cbl",
+    "record": "SORTED-REC",
+    "records": 40,
+    "seed": 7065
+   }
+  }
+ },
+ "db2": {
+  "ddl": [
+   "@case/BDLDSUM.ddl"
+  ],
+  "include_dirs": [
+   "estate/apps/BDLD/dclgen"
+  ],
+  "compare": [
+   "PROD.BDLD_SUMMARY"
+  ],
+  "compare_sql": true
+ },
+ "notes": "estate-crucible Batch Badlands (#12139, BDLD): the est-bdld-bdlddb2 case as BDLDRST's step LOAD020 (the job case estate-job-bdldrst needs the step to be its own JCL job's). Same program, DD, table and made-up SORTED records; BDLDRST's LOAD020 reads the cataloged PROD.BDLD.SORTED and has no COND. The oracle is GnuCOBOL with Db2 for Linux, not z/OS."
+}

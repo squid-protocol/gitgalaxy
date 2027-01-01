@@ -421,11 +421,23 @@ _C_CONVERSION = re.compile(
 )
 # C++: C's calls, plain or `std::`, and the ones that are only the library's when written `std::`
 _CPP_STD_CONVERSION = re.compile(
-    r"^(?:::)?std::(?:sto(?:i|l|ll|ul|ull|f|d|ld)|to_w?string|(?:from|to)_chars|to_integer)$"
+    r"^(?:::)?std::(?:sto(?:i|l|ll|ul|ull|f|d|ld)|to_w?string|(?:from|to)_chars|to_integer|to_underlying|as_(?:writable_)?bytes"
+    r"|ranges::to)$"
 )
+# #12203: `std::string(x)` / `std::string{x}`, one argument
+_CPP_STRING_TYPE = re.compile(r"^(?:::)?std::(?:w|u8|u16|u32)?string(?:_view)?$")
 _JS_CONVERSION = re.compile(r"^(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))$")
-# Rust: `x.into()` / `s.parse()` (no argument), the digit and bit/byte methods, and the `T::from..(` constructors
-_RUST_NO_ARGUMENT_CONVERSIONS = frozenset({"into", "try_into", "parse"})
+# Rust: `x.into()` / `s.parse()` / `x.to_string()` (no argument), the digit and bit/byte methods, the `T::from..(`
+# constructors, `transmute`, the downcasts, and a conversion passed as a function (`.map(String::from)`)
+_RUST_NO_ARGUMENT_CONVERSIONS = frozenset(
+    "into try_into parse to_string to_string_lossy to_str to_owned to_vec to_path_buf into_string into_vec "
+    "into_boxed_slice into_boxed_str cast cast_mut cast_const".split()
+)
+_RUST_NAMED_CONVERSION = re.compile(r"^(?:transmute(?:_copy)?|downcast(?:_\w+)?)$")
+_RUST_TRAIT_CALL = re.compile(r"(?:\b(?:ToString|ToOwned|String|str)|\])>?::(?:to_string|to_owned|to_vec)$")
+_RUST_REFERENCE_CONVERSIONS = frozenset(
+    {"to_string", "to_owned", "to_vec", "into", "try_into", "from", "try_from", "from_str"}
+)
 _RUST_METHOD_CONVERSION = re.compile(r"^(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)$")
 _RUST_PATH_CONVERSION = re.compile(
     r"^(?:from|try_from|from_str|from_str_radix|from_utf8(?:_lossy)?(?:_unchecked)?(?:_mut)?|from_utf16(?:_lossy)?"
@@ -433,7 +445,10 @@ _RUST_PATH_CONVERSION = re.compile(
 )
 # a macro's arguments are an opaque token tree, so the calls in one are read from its text
 _RUST_CONVERSION_IN_MACRO = re.compile(
-    r"\.\s*(?:into|try_into|parse)(?:::<[^()\n]{0,80}>)?\s*\(\s*\)|\.\s*(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)\s*\("
+    r"\.\s*(?:into|try_into|parse|to_string|to_string_lossy|to_str|to_owned|to_vec|to_path_buf|into_string|into_vec"
+    r"|into_boxed_slice|into_boxed_str|cast|cast_mut|cast_const)(?:::<[^()\n]{0,80}>)?\s*\(\s*\)"
+    r"|\.\s*(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)\s*\("
+    r"|(?:\btransmute(?:_copy)?|(?:\.\s*|::)downcast\w{0,30})(?:::<[^()\n]{0,80}>)?\s*\("
     r"|::\s*(?:from|try_from|from_str|from_str_radix|from_utf8\w{0,20}|from_utf16\w{0,8}|from_u32\w{0,10}|from_digit"
     r"|from_(?:be|le|ne)_bytes|from_bits)(?:::<[^()\n]{0,80}>)?\s*\("
 )
@@ -1408,15 +1423,21 @@ def _rust_conversion(node) -> str | None:
         fn = fn.child_by_field_name("function")
     if fn is None:
         return None
+    if fn.type == "identifier":
+        name = _text(fn)
+        return name if name.startswith("transmute") and _RUST_NAMED_CONVERSION.match(name) else None
     if fn.type == "field_expression":
         name = _text(fn.child_by_field_name("field"))
+        if _RUST_NAMED_CONVERSION.match(name):
+            return name
         if name in _RUST_NO_ARGUMENT_CONVERSIONS:
             args = node.child_by_field_name("arguments")
             return name if args is not None and not args.named_child_count else None
         return name if _RUST_METHOD_CONVERSION.match(name) else None
     if fn.type == "scoped_identifier":
         name = _text(fn.child_by_field_name("name"))
-        return name if _RUST_PATH_CONVERSION.match(name) else None
+        named = _RUST_PATH_CONVERSION.match(name) or _RUST_NAMED_CONVERSION.match(name)
+        return name if named or _RUST_TRAIT_CALL.search(_text(fn)) else None
     return None
 
 
@@ -1439,6 +1460,14 @@ def _cast_site(lang: str, node) -> str | None:
     if lang == "csharp" and t == "invocation_expression":
         name = _callee(node)
         return name if _CSHARP_CONVERSION.search(name) else None
+    if lang == "rust" and t == "scoped_identifier" and node.parent is not None and node.parent.type == "arguments":
+        name = _text(node.child_by_field_name("name"))
+        return name if name in _RUST_REFERENCE_CONVERSIONS else None
+    if lang == "cpp" and t in ("call_expression", "compound_literal_expression"):
+        head = node.child_by_field_name("function" if t == "call_expression" else "type")
+        args = node.child_by_field_name("arguments" if t == "call_expression" else "value")
+        if head is not None and _CPP_STRING_TYPE.match("".join(_text(head).split())):
+            return "string" if args is not None and args.named_child_count == 1 else None
     if lang == "typescript" and t == "as_expression":
         return None if any(c.type == "const" for c in node.children) else "as"
     if lang == "rust" and t == "call_expression":

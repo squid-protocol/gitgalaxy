@@ -8093,11 +8093,11 @@
       },
       "Directory Group Magnitude": 700.56,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Closure-Heavy Files": "11.1%",
+        "Closure-Heavy Files": "3.7%",
         "Closure/Test-Heavy Files": "51.9%",
         "Const/Guard-Heavy Files": "3.7%",
         "Guard/Const-Heavy Files": "3.7%",
-        "Mixed Snippets": "14.8%",
+        "Mixed Snippets": "22.2%",
         "State Mutators-Led Files": "3.7%",
         "Static: Literature & Documentation": "7.4%",
         "Unclassified": "3.7%"

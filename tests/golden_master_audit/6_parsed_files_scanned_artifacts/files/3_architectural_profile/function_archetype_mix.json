@@ -4876,13 +4876,13 @@
         "Branch-Dense Kernels": 20,
         "Callbacks & Closures": 7,
         "Compute Cores": 5,
-        "Defensive Guards": 62,
-        "Encapsulated Accessors": 43,
+        "Defensive Guards": 61,
+        "Encapsulated Accessors": 41,
         "Generic / Templated Code": 2,
         "Interface Declarations": 13,
         "Many-Argument Workhorses": 30,
         "State Mutators": 21,
-        "Type Conversions": 3
+        "Type Conversions": 6
       },
       "dart/flutter/events.dart": {
         "Annotated / Decorated Methods": 54,
@@ -5411,11 +5411,11 @@
         "Parameter Forwarders": 11
       },
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": {
-        "Callbacks & Closures": 1,
         "Compute Cores": 1,
         "Encapsulated Accessors": 1,
         "Interface Declarations": 1,
-        "Parameter Forwarders": 4
+        "Parameter Forwarders": 4,
+        "Type Conversions": 1
       },
       "elixir/phoenix_framework/code_reloader_proxy.ex": {
         "Branch-Dense Kernels": 1,
@@ -5626,12 +5626,12 @@
       "erlang/cowboy_http_server/cowboy_http3.erl": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 5,
-        "Compute Cores": 14,
+        "Compute Cores": 13,
         "Defensive Guards": 14,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 9,
         "Parameter Forwarders": 8,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "erlang/cowboy_http_server/cowboy_loop.erl": {
         "Annotated / Decorated Methods": 5,
@@ -5703,7 +5703,8 @@
         "Compute Cores": 6,
         "Defensive Guards": 7,
         "Many-Argument Workhorses": 2,
-        "Parameter Forwarders": 5
+        "Parameter Forwarders": 4,
+        "Type Conversions": 1
       },
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": {
         "Annotated / Decorated Methods": 1,
@@ -9537,10 +9538,10 @@
         "Type Conversions": 1
       },
       "lua/pandoc/bytestring-reader.lua": {
-        "Compute Cores": 1
+        "Type Conversions": 1
       },
       "lua/pandoc/bytestring.lua": {
-        "Compute Cores": 1
+        "Type Conversions": 1
       },
       "lua/pandoc/count_words.lua": {
         "Callbacks & Closures": 4,
@@ -9981,31 +9982,33 @@
       "nim/nim_stdlib/asyncfile.nim": {
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 6,
-        "Compute Cores": 5,
+        "Compute Cores": 4,
         "Defensive Guards": 1,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 2,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "nim/nim_stdlib/asyncfutures.nim": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 3,
         "Callbacks & Closures": 6,
-        "Compute Cores": 8,
+        "Compute Cores": 5,
         "Defensive Guards": 8,
         "Generic / Templated Code": 9,
         "Interface Declarations": 2,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 10
+        "Parameter Forwarders": 7,
+        "Type Conversions": 6
       },
       "nim/nim_stdlib/asynchttpserver.nim": {
-        "Annotated / Decorated Methods": 7,
+        "Annotated / Decorated Methods": 5,
         "Branch-Dense Kernels": 3,
         "Compute Cores": 2,
         "Defensive Guards": 2,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 2,
-        "Parameter Forwarders": 6
+        "Parameter Forwarders": 5,
+        "Type Conversions": 3
       },
       "nim/nim_stdlib/asyncmacro.nim": {
         "Annotated / Decorated Methods": 3,
@@ -10018,12 +10021,12 @@
       "nim/nim_stdlib/asyncnet.nim": {
         "Annotated / Decorated Methods": 5,
         "Callbacks & Closures": 1,
-        "Compute Cores": 8,
+        "Compute Cores": 7,
         "Defensive Guards": 8,
         "Interface Declarations": 8,
         "Many-Argument Workhorses": 8,
         "Parameter Forwarders": 9,
-        "Type Conversions": 3
+        "Type Conversions": 4
       },
       "nim/nim_stdlib/asyncstreams.nim": {
         "Callbacks & Closures": 1,
@@ -10035,22 +10038,21 @@
       "nim/nim_stdlib/base64.nim": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 2,
+        "Compute Cores": 1,
         "Defensive Guards": 1,
         "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 5,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "nim/nim_stdlib/bitops.nim": {
         "Annotated / Decorated Methods": 34,
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 1,
-        "Defensive Guards": 10,
-        "Generic / Templated Code": 7,
-        "Parameter Forwarders": 2,
+        "Defensive Guards": 8,
+        "Generic / Templated Code": 6,
+        "Parameter Forwarders": 1,
         "Test Methods": 24,
-        "Type Conversions": 3
+        "Type Conversions": 8
       },
       "nim/nim_stdlib/browsers.nim": {
         "Compute Cores": 1,
@@ -10072,20 +10074,20 @@
       "nim/nim_stdlib/collections_critbits.nim": {
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 1,
         "Defensive Guards": 15,
         "Generic / Templated Code": 8,
         "Parameter Forwarders": 1,
-        "Test Methods": 5
+        "Test Methods": 5,
+        "Type Conversions": 1
       },
       "nim/nim_stdlib/collections_deques.nim": {
-        "Annotated / Decorated Methods": 7,
+        "Annotated / Decorated Methods": 5,
         "Branch-Dense Kernels": 2,
         "Compute Cores": 5,
-        "Defensive Guards": 18,
-        "Generic / Templated Code": 6,
+        "Defensive Guards": 19,
+        "Generic / Templated Code": 3,
         "Parameter Forwarders": 3,
-        "Type Conversions": 5
+        "Type Conversions": 9
       },
       "nim/nim_stdlib/collections_hashcommon.nim": {
         "Annotated / Decorated Methods": 5,
@@ -10106,8 +10108,9 @@
       },
       "nim/nim_stdlib/collections_lists.nim": {
         "Annotated / Decorated Methods": 2,
-        "Defensive Guards": 35,
-        "Generic / Templated Code": 13
+        "Defensive Guards": 33,
+        "Generic / Templated Code": 13,
+        "Type Conversions": 2
       },
       "nim/nim_stdlib/collections_rtarrays.nim": {
         "Generic / Templated Code": 1,
@@ -10119,10 +10122,11 @@
         "Branch-Dense Kernels": 3,
         "Callbacks & Closures": 11,
         "Compute Cores": 4,
-        "Defensive Guards": 24,
+        "Defensive Guards": 23,
         "Generic / Templated Code": 5,
         "Many-Argument Workhorses": 5,
-        "Parameter Forwarders": 1
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
       },
       "nim/nim_stdlib/collections_setimpl.nim": {
         "Annotated / Decorated Methods": 2,
@@ -10132,11 +10136,10 @@
         "Parameter Forwarders": 2
       },
       "nim/nim_stdlib/collections_sets.nim": {
-        "Callbacks & Closures": 1,
-        "Compute Cores": 2,
-        "Defensive Guards": 34,
-        "Generic / Templated Code": 15,
-        "Many-Argument Workhorses": 1
+        "Compute Cores": 1,
+        "Defensive Guards": 26,
+        "Generic / Templated Code": 14,
+        "Type Conversions": 12
       },
       "nim/nim_stdlib/collections_sharedlist.nim": {
         "Callbacks & Closures": 1,
@@ -10146,12 +10149,11 @@
       },
       "nim/nim_stdlib/collections_sharedtables.nim": {
         "Annotated / Decorated Methods": 1,
-        "Compute Cores": 1,
         "Defensive Guards": 2,
         "Generic / Templated Code": 6,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 6,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "nim/nim_stdlib/collections_tableimpl.nim": {
         "Annotated / Decorated Methods": 9,
@@ -10164,15 +10166,15 @@
         "Annotated / Decorated Methods": 3,
         "Branch-Dense Kernels": 2,
         "Defensive Guards": 6,
-        "Parameter Forwarders": 5,
-        "Type Conversions": 2
+        "Parameter Forwarders": 3,
+        "Type Conversions": 4
       },
       "nim/nim_stdlib/complex.nim": {
-        "Compute Cores": 3,
-        "Defensive Guards": 1,
+        "Compute Cores": 2,
         "Generic / Templated Code": 52,
         "Many-Argument Workhorses": 2,
-        "Parameter Forwarders": 11
+        "Parameter Forwarders": 11,
+        "Type Conversions": 2
       },
       "nim/nim_stdlib/concurrency_atomics.nim": {
         "Annotated / Decorated Methods": 2,

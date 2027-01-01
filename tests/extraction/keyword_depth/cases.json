@@ -57910,8 +57910,7 @@
   "group": "conversion",
   "form": "std::to_underlying call",
   "expected": 1,
-  "code": "auto code = std::to_underlying(status_enum);",
-  "xfail": true
+  "code": "auto code = std::to_underlying(status_enum);"
  },
  {
   "id": "cpp-explicit_casts-first-09",

@@ -43,7 +43,7 @@ def test_anything_else_is_refused(step: dict, case: dict, why: str):
         eq_job._check_parm_assume(step, case)
 
 
-@pytest.mark.parametrize(("job", "parm"), [("BDLDADD", "DAILY"), ("BDLDPRCJ", "MONTHLY")])
+@pytest.mark.parametrize(("job", "parm"), [("BDLDADD", "DAILY"), ("BDLDPRCJ", "MONTHLY"), ("BDLDRST", "MONTHLY")])
 def test_the_job_case_is_listed_assumed_never_proven(job: str, parm: str):
     path = REPO / "tests" / "equivalence" / "jobs" / f"estate-job-{job.lower()}.json"
     case = json.loads(path.read_text(encoding="utf-8"))

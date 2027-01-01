@@ -874,8 +874,16 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"\bas\s+(?:(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char)\b|\*(?:const|mut)\b)"
             # #11123: a conversion call is a cast too. `.into()` / `.parse()` take no argument (`x.parse(input)` is a type's own);
-            # `.to_string()` / `.into_iter()` are not read.
-            r"|\.[ \t]*(?:into|try_into|parse)(?:" + _RUST_TURBOFISH + r")?[ \t]*\([ \t]*\)"
+            # `.into_iter()` is not read. #12203 (ruling 2026-12-28): value-to-text and borrowed-to-owned calls
+            # (`.to_string()`, `.to_owned()`, `.to_vec()`) and the pointer `.cast()` / `.cast_mut()` / `.cast_const()`.
+            r"|\.[ \t]*(?:into|try_into|parse|to_string|to_string_lossy|to_str|to_owned|to_vec|to_path_buf|into_string|into_vec"
+            r"|into_boxed_(?:slice|str)|cast|cast_mut|cast_const)(?:" + _RUST_TURBOFISH + r")?[ \t]*\([ \t]*\)"
+            # #12203: `transmute` (a `safety_bypasses` site too) and the `Any` / `Box` downcasts
+            r"|\btransmute(?:_copy)?\b(?<!fn transmute)(?<!fn transmute_copy)(?=[ \t]*(?:::<|\())"
+            r"|(?:\.[ \t]*|::)downcast(?:_\w{1,30})?(?:" + _RUST_TURBOFISH + r"(?=[ \t]*[(),])|(?=[ \t]*\())"
+            # #12203: a conversion passed as a function (`.map(String::from)`), or called by its trait path
+            r"|(?<=[\w>\]])::(?:to_string|to_owned|to_vec|into|try_into|from|try_from|from_str)(?=[ \t]*\))"
+            r"|(?:\b(?:ToString|ToOwned|String|str)|\])>?::(?:to_string|to_owned|to_vec)[ \t]*\("
             r"|::(?:from|try_from|from_str_radix|from_str|from_utf8(?:_lossy)?(?:_unchecked)?(?:_mut)?|from_utf16(?:_lossy)?"
             r"|from_u32(?:_unchecked)?|from_digit|from_(?:be|le|ne)_bytes|from_bits)(?:"
             + _RUST_TURBOFISH

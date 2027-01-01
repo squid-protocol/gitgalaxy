@@ -84,6 +84,20 @@
    ]
   },
   {
+   "id": "5af642a536",
+   "op": "LIT",
+   "line": 74,
+   "before": "\"R1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
+   "after": "\"X1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
+   "verdict": "equivalent",
+   "reason": "The changed byte is in the initial image of FUNC-GU, a function code this program never passes to DL/I or reads.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
    "id": "e3d1067a4f",
    "op": "LIT",
    "line": 76,
@@ -408,6 +422,20 @@
    ]
   },
   {
+   "id": "90f0cd57e2",
+   "op": "DEL",
+   "line": 192,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), f54_FUNC_GN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), f54_FUNC_GN, CS); */",
+   "verdict": "equivalent",
+   "reason": "The deleted put writes FUNC-GN, which the initial storage image already holds from its VALUE clause, and nothing changes it.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
    "id": "f2e9c97e09",
    "op": "LIT",
    "line": 193,
@@ -504,6 +532,32 @@
    ]
   },
   {
+   "id": "f994c64242",
+   "op": "CON",
+   "line": 203,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), f65_PA_AUTH_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 2, false), f65_PA_AUTH_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "f65_PA_AUTH_STATUS always holds exactly 1 characters and putText pads nothing: the 2-byte write copies the same 1 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b4fba51326",
+   "op": "DEL",
+   "line": 204,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f71_PA_APPROVED_AUTH_CNT);",
+   "after": "/* Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f71_PA_APPROVED_AUTH_CNT); */",
+   "verdict": "equivalent",
+   "reason": "PA-APPROVED-AUTH-CNT is only ever the value unpacked from those 2 bytes (or the initial one matching them), so putting it back is an identity.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
    "id": "debef4b9ca",
    "op": "DEL",
    "line": 204,
@@ -591,6 +645,46 @@
    "reason": "IMS-RETURN-CODE is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output.",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "c81f831860",
+   "op": "CON",
+   "line": 218,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), f56_FUNC_GNP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 5, false), f56_FUNC_GNP, CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 20-20 of s_FUNC_CODES that the changed pack of f56_FUNC_GNP reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e243d7dbaa",
+   "op": "DEL",
+   "line": 218,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), f56_FUNC_GNP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), f56_FUNC_GNP, CS); */",
+   "verdict": "equivalent",
+   "reason": "The deleted put writes FUNC-GNP, which the initial storage image already holds from its VALUE clause, and nothing changes it.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
+   "id": "8cc3feda92",
+   "op": "CON",
+   "line": 219,
+   "before": "return Field.alphanumeric(s_FUNC_CODES, 16, 4, false);",
+   "after": "return Field.alphanumeric(s_FUNC_CODES, 16, 5, false);",
+   "verdict": "equivalent",
+   "reason": "The function field grows to 5 bytes at the same offset and DL/I reads only its first 4.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
    ]
   },
   {
@@ -828,6 +922,32 @@
    ]
   },
   {
+   "id": "8dd2f77c5f",
+   "op": "CON",
+   "line": 236,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), f87_PA_AUTH_ID_CODE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 7, false), f87_PA_AUTH_ID_CODE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 62-62 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8f2a882441",
+   "op": "DEL",
+   "line": 236,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), f87_PA_AUTH_ID_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), f87_PA_AUTH_ID_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-ID-CODE is unpacked from these bytes after each GNP, so putting it back is an identity; before the first read the area is not written out.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
    "id": "7ad9a9be88",
    "op": "DEL",
    "line": 237,
@@ -972,6 +1092,18 @@
    ]
   },
   {
+   "id": "d031d93c68",
+   "op": "CON",
+   "line": 245,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), f100_PA_MERCHANT_ZIP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 10, false), f100_PA_MERCHANT_ZIP, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 158-158 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "d4f1f0432a",
    "op": "CON",
    "line": 246,
@@ -979,6 +1111,18 @@
    "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 16, false), f101_PA_TRANSACTION_ID, CS);",
    "verdict": "equivalent",
    "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 173-173 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "51b71752b1",
+   "op": "CON",
+   "line": 247,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), f102_PA_MATCH_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 2, false), f102_PA_MATCH_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 174-174 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -999,6 +1143,18 @@
     "late-failures",
     "later-gn-fails",
     "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "417db2ac3e",
+   "op": "CON",
+   "line": 257,
+   "before": "f82_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), CS);",
+   "after": "f82_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f82_PA_CARD_NUM is read only by putText into 16-byte items, which copy its first 16 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -1050,6 +1206,30 @@
    ]
   },
   {
+   "id": "b79986f522",
+   "op": "CON",
+   "line": 262,
+   "before": "f87_PA_AUTH_ID_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), CS);",
+   "after": "f87_PA_AUTH_ID_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f87_PA_AUTH_ID_CODE is read only by putText into 6-byte items, which copy its first 6 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8804da4662",
+   "op": "CON",
+   "line": 263,
+   "before": "f88_PA_AUTH_RESP_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 62, 2, false), CS);",
+   "after": "f88_PA_AUTH_RESP_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 62, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f88_PA_AUTH_RESP_CODE is read only by putText into 2-byte items, which copy its first 2 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "1f3c0690e5",
    "op": "LIT",
    "line": 265,
@@ -1086,6 +1266,30 @@
    ]
   },
   {
+   "id": "cc3961bb5e",
+   "op": "CON",
+   "line": 275,
+   "before": "f104_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), CS);",
+   "after": "f104_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f104_PA_FRAUD_RPT_DATE is read only by putText into 8-byte items, which copy its first 8 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c87ef86ed4",
+   "op": "CON",
+   "line": 286,
+   "before": "f59_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), CS);",
+   "after": "f59_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 29, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f59_FUNC_ISRT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "fd3e9edaa5",
    "op": "DEL",
    "line": 286,
@@ -1107,6 +1311,18 @@
    "reason": "default arm of the paragraph dispatch switch: every paragraph number the port performs is a case label, so no input reaches it",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "fe044d35c6",
+   "op": "DEL",
+   "line": 304,
+   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_VARIABLES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
    ]
   },
   {
@@ -1191,6 +1407,20 @@
     "late-failures",
     "later-gn-fails",
     "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "086dd4937f",
+   "op": "LIT",
+   "line": 351,
+   "before": "f53_FUNC_GHU = \"GHU \";",
+   "after": "f53_FUNC_GHU = \"XHU \";",
+   "verdict": "equivalent",
+   "reason": "FUNC-GHU is never passed to DL/I or read, so its initial value shows nowhere.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
    ]
   },
   {
@@ -1292,6 +1522,20 @@
    ]
   },
   {
+   "id": "5f2cd11f73",
+   "op": "LIT",
+   "line": 364,
+   "before": "f81_PA_AUTH_ORIG_TIME = \"      \";",
+   "after": "f81_PA_AUTH_ORIG_TIME = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of this detail field is replaced when a GNP reads the whole 200-byte child over the area, and the area is only written out after such a read; on GE nothing is moved or written.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
    "id": "437ff47aa5",
    "op": "LIT",
    "line": 365,
@@ -1325,6 +1569,20 @@
     "late-failures",
     "later-gn-fails",
     "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "780429cdfb",
+   "op": "LIT",
+   "line": 369,
+   "before": "f86_PA_MESSAGE_SOURCE = \"      \";",
+   "after": "f86_PA_MESSAGE_SOURCE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-MESSAGE-SOURCE is replaced when a GNP reads the whole 200-byte child over the area, and the area is only written out after such a read; on GE nothing is moved or written.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
    ]
   },
   {
@@ -1526,6 +1784,20 @@
    ]
   },
   {
+   "id": "4aaac73269",
+   "op": "LIT",
+   "line": 379,
+   "before": "f100_PA_MERCHANT_ZIP = \"         \";",
+   "after": "f100_PA_MERCHANT_ZIP = \"X        \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-MERCHANT-ZIP is replaced when a GNP reads the whole 200-byte child over the area, and the area is only written out after such a read; on GE nothing is moved or written.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
    "id": "3fe9452eb4",
    "op": "LIT",
    "line": 381,
@@ -1559,6 +1831,34 @@
     "late-failures",
     "later-gn-fails",
     "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "7a5547c9f4",
+   "op": "DEL",
+   "line": 389,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "The line is in runProgram, the standalone entry; the job step enters through runBatch, which initialises state itself.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
+   "id": "63148598a5",
+   "op": "DEL",
+   "line": 392,
+   "before": "perform(0, 14);",
+   "after": "/* perform(0, 14); */",
+   "verdict": "unreachable",
+   "reason": "The line is in runProgram, the standalone entry; the job step enters through runBatch, which never calls it.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
    ]
   },
   {
@@ -1820,6 +2120,32 @@
    ]
   },
   {
+   "id": "9d23638f3f",
+   "op": "CON",
+   "line": 464,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "equivalent",
+   "reason": "line 464 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  },
+  {
+   "id": "afe8627e28",
+   "op": "CON",
+   "line": 472,
+   "before": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 0, false, false, CS);",
+   "after": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "Only the stored value of CURRENT-YYDDD changes, and it is never read, displayed or written.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
    "id": "4bce64c741",
    "op": "CON",
    "line": 475,
@@ -1841,6 +2167,20 @@
    "reason": "Paragraph 13 (9999-ABEND) always throws Goback, so the THRU bound after it is never consulted.",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "c462d32f6b",
+   "op": "CON",
+   "line": 502,
+   "before": "return 3;",
+   "after": "return 4;",
+   "verdict": "equivalent",
+   "reason": "p2 is only the end paragraph of perform(1,2), which returns on reaching it without using its returned number.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
    ]
   },
   {
@@ -2012,6 +2352,20 @@
    ]
   },
   {
+   "id": "54d730e981",
+   "op": "CON",
+   "line": 666,
+   "before": "return 9;",
+   "after": "return 10;",
+   "verdict": "equivalent",
+   "reason": "p8 is only the end paragraph of perform(7,8), which returns on reaching it without using its returned number.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
    "id": "2889f6520c",
    "op": "DEL",
    "line": 673,
@@ -2045,6 +2399,34 @@
     "late-failures",
     "later-gn-fails",
     "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "5437a95473",
+   "op": "CON",
+   "line": 698,
+   "before": "return 11;",
+   "after": "return 12;",
+   "verdict": "equivalent",
+   "reason": "p10 is only the end paragraph of perform(9,10), which returns on reaching it without using its returned number.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
+   ]
+  },
+  {
+   "id": "231ee0e98a",
+   "op": "CON",
+   "line": 723,
+   "before": "return 13;",
+   "after": "return 14;",
+   "verdict": "equivalent",
+   "reason": "p12 is only the end paragraph of perform(11,12), which returns on reaching it without using its returned number.",
+   "tried": [
+    "approved-count-root",
+    "child-gnp-late-error",
+    "first-gnp-ge"
    ]
   },
   {

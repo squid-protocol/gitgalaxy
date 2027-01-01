@@ -19,8 +19,7 @@ import org.springframework.stereotype.Service;
 public class UpdcustService {
 
     private static final AreaLayout<UpdcustDfhcommarea> LAYOUT = AreaLayout.of(UpdcustDfhcommarea.class,
-            UpdcustDfhcommarea::new, "commEye:4", "commScode:6", "commCustno:10", "commName:60", "commAddr:160",
-            "commDob:#8", "commCreditScore:#3", "commCsReviewDate:#8", "commUpdSuccess:1", "commUpdFailCd:1");
+            UpdcustDfhcommarea::new, UpdcustDfhcommarea::fromRecord, UpdcustDfhcommarea::toRecord);
 
     /** Up to the address: a caller may leave out the rest, which only the reply uses. */
     private static final int REQUEST_WIDTH = 240;

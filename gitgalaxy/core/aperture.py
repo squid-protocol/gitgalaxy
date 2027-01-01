@@ -18,6 +18,7 @@ from typing import Any, TypedDict
 from gitgalaxy.core.dense_source import has_dense_definitions, is_dense_source
 from gitgalaxy.core.model_magic import MODEL_EXTENSIONS, sniff_model_format
 from gitgalaxy.core.source_text import _RDW_SAMPLE, decode_bytes, open_source, rdw_framing
+from gitgalaxy.security.password_files import READ_ENV_FILES, is_password_file
 from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 
 RDW_READ = _RDW_SAMPLE + 1  # one byte past the sniff's sample, so a longer file reads as cut
@@ -898,6 +899,8 @@ class ApertureFilter:
         if secrets_exact or (secrets_ext and not _is_public_key_material(path_obj)):
             reason = f"CRITICAL LEAK (Exposed Secret: '{path_obj.name}')"
             return False, size_bytes, reason
+        if is_password_file(path_obj.name) and not self.config.get(READ_ENV_FILES):
+            return False, size_bytes, "Not opened (password file; --read-env-files reads it)"
 
         # --- Gate 1.2: Model Weight Shunt ---
         # #4138: the extension only nominates a candidate; the header has to prove

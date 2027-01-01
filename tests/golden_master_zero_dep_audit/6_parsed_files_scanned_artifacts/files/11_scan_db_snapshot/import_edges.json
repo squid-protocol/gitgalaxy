@@ -5437,9 +5437,6 @@
       ]
     },
     "rust/bevy": {
-      "rust/bevy/bevy_ecs_macros.rs": [
-        "fcall:rust/bevy/bevy_ecs_world.rs"
-      ],
       "rust/bevy/bevy_ecs_query.rs": [
         "fcall:rust/bevy/bevy_ecs_world.rs"
       ]

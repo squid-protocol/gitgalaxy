@@ -336,6 +336,8 @@
     "cut",
     "loadCommarea",
     "restoreCommarea",
+    "areaText",
+    "areaPut",
     "eibCalen",
     "paragraph",
     "resolveCondition",
@@ -702,13 +704,15 @@
   {
    "id": "IEB",
    "prefix": "IEB",
-   "title": "IEBPTPCH and IEBCOMPR steps (job harness)",
+   "title": "IEBPTPCH, IEBCOMPR and IEBCOPY steps (job harness)",
    "files": [
     "job/IebUtil.java"
    ],
    "done": true,
-   "about": "The record handling of IEBPTPCH PRINT TYPORG=PO and IEBCOMPR, ASSUMED (register X97), checked by tests/cobol_mainframe/test_batch_iebutil_12139.py. The batch forge runs it (JclSteps.iebptpch / iebcompr).",
+   "about": "The record handling of IEBPTPCH PRINT TYPORG=PO and IEBCOMPR (register X97) and IEBCOPY's member copy (register X93), both ASSUMED, checked by tests/cobol_mainframe/test_batch_iebutil_12139.py and test_batch_iebcopy_12139.py. The batch forge runs it (JclSteps.iebptpch / iebcompr / iebcopy).",
    "plumbing": [
+    "member",
+    "members",
     "records"
    ]
   }
@@ -5954,6 +5958,22 @@
    "options": [],
    "register": [
     "X97"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IEB-COPY",
+   "family": "IEB",
+   "title": "IEBCOPY COPY with SELECT or EXCLUDE: member files copied to the output library, none replaced",
+   "methods": [
+    "copy"
+   ],
+   "ibm": null,
+   "ibm_note": "DFSMSdfp Utilities (SC23-6864), IEBCOPY. ASSUMED: a member is a file; no input library means nothing is written; a missing or already held member is refused.",
+   "options": [],
+   "register": [
+    "X93"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

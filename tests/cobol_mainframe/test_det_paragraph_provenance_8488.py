@@ -2,7 +2,8 @@
 
 The class: paragraph -> method provenance (`stats["paragraph_methods"]`) is complete for every input shape det accepts.
 A paragraph has its own method and `/** NAME. */` Javadoc, or (structured style, PERFORMed once, #10911) a `// NAME`
-marker inside the method it maps to. The shapes: dispatch / structured style, GO TO programs, PERFORM THRU, sections,
+marker inside the method it maps to, or (structured style, no path reaches it, #10900) it is in
+`stats["unreached_paragraphs"]` and named in `runAll`'s comment. The shapes: dispatch / structured style, GO TO programs, PERFORM THRU, sections,
 `*-EXIT` stubs, reserved-word names and a real CardDemo program.
 """
 
@@ -97,6 +98,15 @@ def _inlined(java: str, pmap: dict[str, str]) -> set[str]:
     return set(pmap) - own
 
 
+def _unreached(res: P.Result) -> set[str]:
+    """The paragraphs left out, after checking that the Java names each one."""
+    gone = res.stats.get("unreached_paragraphs", [])
+    notes = re.findall(r"^ +//   (.*)$", _method_body(res.java, "runAll"), re.M) if gone else []
+    assert set(gone) <= set(", ".join(notes).replace(",,", ",").split(", ")), gone
+    assert not set(gone) & set(res.stats["paragraph_methods"])
+    return set(gone)
+
+
 @pytest.mark.parametrize("style", ["structured", "dispatch"])
 @pytest.mark.parametrize("shape", sorted(SHAPES))
 def test_every_paragraph_has_a_method_or_a_marker_in_one(tmp_path: Path, shape: str, style: str) -> None:
@@ -105,7 +115,9 @@ def test_every_paragraph_has_a_method_or_a_marker_in_one(tmp_path: Path, shape: 
     pmap = res.stats["paragraph_methods"]
     # the map holds the real paragraphs; a section header may or may not be one, but no real paragraph is lost
     real = [n for n in expected if not n.endswith("-SEC")]
-    assert set(real) <= set(pmap)
+    gone = _unreached(res)
+    assert set(real) <= set(pmap) | gone
+    assert style == "structured" or not gone
     inlined = _inlined(res.java, pmap)
     assert style == "structured" or not inlined
     for meth in pmap.values():
@@ -117,7 +129,7 @@ def test_the_map_names_the_same_paragraphs_in_both_styles(tmp_path: Path, shape:
     body, _ = SHAPES[shape]
     _, s = _translate(tmp_path, body, "structured")
     _, d = _translate(tmp_path, body, "dispatch")
-    assert list(s.stats["paragraph_methods"]) == list(d.stats["paragraph_methods"])
+    assert {*s.stats["paragraph_methods"], *_unreached(s)} == set(d.stats["paragraph_methods"])
 
 
 def test_structured_javadoc_pairs_back_to_cobol(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -150,5 +162,5 @@ def test_carddemo_program_keeps_every_paragraph(name: str) -> None:
     pmap = res.stats["paragraph_methods"]
     declared = [p.name for p in parse_cobol_paragraphs(cbl)]
     assert declared
-    assert set(declared) <= set(pmap), "a COBOL paragraph has no method (dropped)"
+    assert set(declared) <= set(pmap) | _unreached(res), "a COBOL paragraph has no method (dropped)"
     _inlined(res.java, pmap)

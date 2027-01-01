@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -92,8 +92,13 @@ def _field_lines(layout: dict) -> tuple[list[str], bool]:
     return lines, requires_list
 
 
-def _laid_out(layout: dict, dbcs_page: str | None) -> tuple[list, str | None]:
-    """(fields, None) when a codec can lay the record out exactly, else ([], why not): see commarea_codec."""
+def _is_pointer(f: Any) -> bool:
+    return not f.pic and (f.usage or "").upper() == "POINTER"
+
+
+def _laid_out(layout: dict, dbcs_page: str | None, pointers: bool = False) -> tuple[list, str | None]:
+    """(fields, None) when a codec can lay the record out exactly, else ([], why not): see commarea_codec. `pointers`:
+    the codec has a form for a POINTER (record_codec)."""
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_repository_forge import RepositoryForge, _codec_kind
 
     width = layout.get("bytes")
@@ -108,6 +113,8 @@ def _laid_out(layout: dict, dbcs_page: str | None) -> tuple[list, str | None]:
     end = 0
     for f in sorted(fields, key=lambda f: f.offset if f.offset is not None else -1):
         kind = _codec_kind(f) if f.offset is not None and f.bytes else None
+        if pointers and _is_pointer(f) and f.offset is not None and f.bytes:
+            kind = "pointer"
         if f.occurs:
             return [], f"{f.cobol} is an OCCURS table"
         if kind is None:
@@ -125,10 +132,12 @@ def record_codec(cls: str, layout: dict, records: str, dbcs_page: str | None = N
     _codec): the object keeps the bytes it was read from, so a field nobody changed is written back as it came, whatever
     it held. Every DTO whose layout can be laid out exactly has them; another says why not. They are no COMMAREA
     conversion: a facade converts by toCommarea / fromCommarea (commarea_codec), which the runtime looks up by name.
-    A Java record cannot keep the bytes beside its components: it is read and written by value alone."""
+    A Java record cannot keep the bytes beside its components: it is read and written by value alone.
+    A POINTER is IBM's 4 bytes (LP(32)). A program compiled for 64 bits, as GnuCOBOL compiles the reference runs, lays it
+    out in 8 and every item after it further on: a class with a POINTER has both methods with that width as well."""
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_repository_forge import _codec_get, _codec_put
 
-    fields, why = _laid_out(layout, dbcs_page)
+    fields, why = _laid_out(layout, dbcs_page, pointers=True)
     if why:
         return lambda _is_record: ["", f"    // No fromRecord / toRecord: {why}."]
     width = layout["bytes"]
@@ -140,53 +149,105 @@ def record_codec(cls: str, layout: dict, records: str, dbcs_page: str | None = N
     def q(code: str) -> str:
         return code.replace("CobolRecords.", f"{records}.")
 
+    pointers = [f for f in fields if _is_pointer(f)]
+    own = pointers[0].bytes if pointers else 0
+
+    def at(offset: int) -> str:
+        """`offset` in the caller's layout: past every POINTER before it, each `wider` bytes wider than IBM's."""
+        before = sum(p.offset < offset for p in pointers)
+        return f"{offset}" + (f" + {before} * wider" if before else "")
+
+    def get(f: Any, rec: str) -> str:
+        if _is_pointer(f):
+            return f"{records}.pointer({rec}, {at(f.offset)}, pointerBytes)"
+        return q(_codec_get(replace(f, offset=at(f.offset)), dbcs_page, rec))
+
+    def put(f: Any) -> str:
+        if _is_pointer(f):
+            return f"{records}.putPointer(rec, {at(f.offset)}, pointerBytes, this.{f.java})"
+        return q(_codec_put(replace(f, offset=at(f.offset)), f"this.{f.java}", dbcs_page))
+
+    size = at(width)
+    wide = ", int pointerBytes" if pointers else ""
+    wider = [f"        int wider = pointerBytes - {own};"] if pointers else []
+
+    def from_record() -> list[str]:
+        out = ["", f"    /** This record from its {width} bytes, each field at its COBOL offset, in the character set `text`. Bytes",
+               "     *  that are missing read as spaces; a number field that holds no number reads as null. */"]  # fmt: skip
+        if pointers:
+            out += [f"    public static {cls} fromRecord(byte[] rec, java.nio.charset.Charset text) {{",
+                    f"        return fromRecord(rec, text, {own});", "    }", "",
+                    "    /** The same, from a program whose pointers are `pointerBytes` wide (8 when compiled for 64 bits). A pointer",
+                    "     *  reads as its hexadecimal digits, and as null when it is NULL or missing. */"]  # fmt: skip
+        out += [f"    public static {cls} fromRecord(byte[] rec, java.nio.charset.Charset text{wide}) {{", *wider,
+                f"        byte[] full = {records}.blank({size}, text);",
+                f"        System.arraycopy(rec, 0, full, 0, Math.min(rec.length, {size}));"]  # fmt: skip
+        for f in pointers:
+            out += [f"        if (rec.length < {at(f.offset)} + pointerBytes) {{",
+                    f"            {records}.putPointer(full, {at(f.offset)}, pointerBytes, null);", "        }"]  # fmt: skip
+        return out
+
+    def to_record(doc: list[str]) -> list[str]:
+        out = ["", *doc]
+        if pointers:
+            out += ["    public byte[] toRecord(java.nio.charset.Charset text) {",
+                    f"        return toRecord(text, {own});", "    }", "",
+                    "    /** The same, for a program whose pointers are `pointerBytes` wide. */"]  # fmt: skip
+        return [*out, f"    public byte[] toRecord(java.nio.charset.Charset text{wide}) {{", *wider]
+
     def methods(is_record: bool) -> list[str]:
         numbers = [f for f in fields if f.jtype != "String"]
-        pad = [f"        byte[] full = {records}.blank({width}, text);",
-               f"        System.arraycopy(rec, 0, full, 0, Math.min(rec.length, {width}));"]  # fmt: skip
-        gets = [q(_codec_get(f, dbcs_page, "full")) for f in fields]
-        puts = [q(_codec_put(f, f"this.{f.java}", dbcs_page)) for f in fields]
-        from_doc = ["", f"    /** This record from its {width} bytes, each field at its COBOL offset, in the character set `text`. Bytes",
-                    "     *  that are missing read as spaces; a number field that holds no number reads as null. */",
-                    f"    public static {cls} fromRecord(byte[] rec, java.nio.charset.Charset text) {{", *pad]  # fmt: skip
+        gets = [get(f, "full") for f in fields]
+        puts = [put(f) for f in fields]
         if is_record:
             return [
-                *from_doc,
+                *from_record(),
                 f"        return new {cls}(",
                 *[f"                {g}," for g in gets[:-1]],
                 f"                {gets[-1]});",
                 "    }",
-                "",
-                f"    /** The {width} bytes of this record; FILLER as spaces, a number that is null as zeros. */",
-                "    public byte[] toRecord(java.nio.charset.Charset text) {",
-                f"        byte[] rec = {records}.blank({width}, text);",
+                *to_record(
+                    [f"    /** The {width} bytes of this record; FILLER as spaces, a number that is null as zeros. */"]
+                ),
+                f"        byte[] rec = {records}.blank({size}, text);",
                 *[f"        {p};" for p in puts],
                 "        return rec;",
                 "    }",
             ]
         hidden = (["    @lombok.Getter(lombok.AccessLevel.NONE)", "    @lombok.Setter(lombok.AccessLevel.NONE)",
                    "    @lombok.EqualsAndHashCode.Exclude", "    @lombok.ToString.Exclude"] if lombok else [])  # fmt: skip
-        store: list[str] = []
-        for f, put in zip(fields, puts, strict=True):
-            read = q(_codec_get(f, dbcs_page, kept))
-            store += [f"        if ({kept} == null || !java.util.Objects.equals(this.{f.java}, {read})) {{",
-                      f"            {put};", "        }"]  # fmt: skip
+        # the bytes kept are of use only to a layout of the same width
+        reads = f"{kept} != null && {kept}.length == {size}" if pointers else f"{kept} != null"
+        fresh = "read == null" if pointers else f"{kept} == null"
+        source = "read" if pointers else kept
+        store: list[str] = [f"        byte[] read = {reads} ? {kept} : null;"] if pointers else []
+        store.append(f"        byte[] rec = {source} != null ? {source}.clone() : {records}.blank({size}, text);")
+        for f, p in zip(fields, puts, strict=True):
+            store += [f"        if ({fresh} || !java.util.Objects.equals(this.{f.java}, {get(f, source)})) {{",
+                      f"            {p};", "        }"]  # fmt: skip
         out = [
             "",
             "    /** The bytes this record was read from: a field that is unchanged is written back as it came. */",
             *hidden,
             f"    private byte[] {kept};",
-            *from_doc,
+            *from_record(),
             f"        {cls} r = new {cls}();",
-            *[f"        r.{f.java} = {g};" for f, g in zip(fields, gets, strict=True)],
-            f"        r.{kept} = full;",
+            f"        r.readRecord(full, text{', pointerBytes' if pointers else ''});",
             "        return r;",
             "    }",
             "",
-            f"    /** The {width} bytes of this record: those it was read from, with each changed field written again. In a new",
-            "     *  one FILLER is spaces and a number that is null is zeros. */",
-            "    public byte[] toRecord(java.nio.charset.Charset text) {",
-            f"        byte[] rec = {kept} != null ? {kept}.clone() : {records}.blank({width}, text);",
+            f"    /** Every field of this object read again from the {width} bytes `full`, as fromRecord reads a new one. */",
+            f"    public void readRecord(byte[] full, java.nio.charset.Charset text{wide}) {{",
+            *wider,
+            *[f"        this.{f.java} = {g};" for f, g in zip(fields, gets, strict=True)],
+            f"        this.{kept} = full.clone();",
+            "    }",
+            *to_record(
+                [
+                    f"    /** The {width} bytes of this record: those it was read from, with each changed field written again. In a new",
+                    "     *  one FILLER is spaces and a number that is null is zeros. */",
+                ]
+            ),
             *store,
             "        return rec;",
             "    }",

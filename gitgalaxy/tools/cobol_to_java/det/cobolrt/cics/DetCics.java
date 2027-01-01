@@ -962,6 +962,23 @@ public final class DetCics {
         st.beyond = cb.length > keep ? Arrays.copyOfRange(cb, keep, cb.length) : null;
     }
 
+    /** A COMMAREA item's text; null where an exact-length COMMAREA ends before the item (a use of it then stops the
+     *  task by name, CommareaBinding.run). */
+    public static String areaText(Field f, Charset cs) {
+        return f.offset() + f.length() > f.storage().bytes.length ? null : Cobol.text(f, cs);
+    }
+
+    /** areaText's other way: the item's text into the COMMAREA's bytes. */
+    public static void areaPut(Field f, String text, Charset cs) {
+        if (text == null) {
+            return;  // never in the area, and never set
+        }
+        if (f.offset() + f.length() > f.storage().bytes.length) {
+            throw new PastFrom("COMMAREA past EIBCALEN (" + f.storage().bytes.length + " bytes): not modelled");
+        }
+        Cobol.putText(f, text, cs);
+    }
+
     /** #4270 (X23): restores `st.bytes` to `whole` after an exact-EIBCALEN task, copying back the EIBCALEN bytes. */
     public static void restoreCommarea(Storage st, byte[] whole) {
         if (st.bytes != whole) {

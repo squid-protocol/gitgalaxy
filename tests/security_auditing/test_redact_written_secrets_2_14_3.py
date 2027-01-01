@@ -125,9 +125,9 @@ def test_sql_rows_are_read_in_linear_time() -> None:
     assert_cpu_below(lambda: find_secrets(hostile, "sql"), 5)
 
 
-def _scan(repo: Path, out: Path) -> str:
+def _scan(repo: Path, out: Path, *more: str) -> str:
     env = {**os.environ, "PYTHONPATH": str(ROOT), "GITGALAXY_LICENSE_KEY": "COMMUNITY_FREE_TIER"}
-    cmd = [sys.executable, "-m", "gitgalaxy.cli", "scan", str(repo), "--output", str(out / "o.json")]
+    cmd = [sys.executable, "-m", "gitgalaxy.cli", "scan", str(repo), "--output", str(out / "o.json"), *more]
     done = subprocess.run(cmd, capture_output=True, encoding="utf-8", env=env, check=True)
     blobs = (p.read_bytes().decode("utf-8", "replace") for p in out.rglob("*") if p.is_file())
     return "\n".join((done.stdout, done.stderr, *blobs))
@@ -152,7 +152,7 @@ def test_a_scan_hides_the_passwords_of_files_it_does_not_read(tmp_path: Path) ->
     for args in (["init", "-q"], ["add", "."], ["commit", "-qm", "x"]):
         subprocess.run([*git, *args], check=True, capture_output=True)
     (repo / "local.cfg").write_text(f"[db]\n{PW} = {uncommitted}\n")
-    written = _scan(repo, out)
+    written = _scan(repo, out, "--read-env-files")
     assert "Staging falls back to" in written  # the comments are there, without their passwords
     assert [name for name in (ignored, unsupported, uncommitted) if name in written] == []
 

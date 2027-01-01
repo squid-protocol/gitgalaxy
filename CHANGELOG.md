@@ -1,15 +1,18 @@
 # Changelog
 
-## v2.14.3 (unreleased)
+## v2.14.3 (2027-01-01)
 
 A security release. After v2.14.2, seven AI agents tried to get made-up passwords past the redaction, and some got through. Upgrade, then delete the reports and databases older versions made. [Known limits](https://gitgalaxy.io/docs/accuracy/known-limits/) lists what can still get through.
 
 - **Security: passwords people write in words are hidden.** Examples are "log in as admin with password ...", `ops / ...`, a table of logins, and an example command such as `sqlcmd -P ...`. So are passwords passed to a login call or compared in code, about 50 more token formats, session cookies, password hashes, and more mainframe logon statements.
-- **Security: passwords defined in files the scan does not read are hidden too.** A comment that repeats a password from an ignored `.env`, an `.ini` or a notebook used to show it. The scan now reads such small settings files only to learn what to hide. They still do not appear in the results.
+- **Security: a scan no longer opens password files.** Earlier versions opened `.env`, `.netrc`, `.pypirc` and similar files during a scan. Now they stay closed unless you add `--read-env-files`, and a test fails if any part of a scan opens one. **This can let a build pass that used to fail:** `scan --fail-on-secrets` no longer looks inside files such as `.env.staging`. `gitgalaxy check secrets` still does.
+- **Security: passwords defined in settings files the scan leaves out are hidden too.** A comment that repeats a password from an `.ini` or a notebook used to show it. The scan now reads such small files only to learn what to hide. With `--read-env-files` it does the same for password files and for settings files Git ignores.
 - **Security: code no longer ends up in a function's description.** In Python, Ruby, MATLAB and Elixir, a function that started with a `#` or `%` comment had the lines of code after it stored as its description.
 - **Security: `activity` hides secrets, and a comment after a package in `requirements.txt` no longer reaches the SBOM.**
 - **Fixed: ordinary text that was hidden by mistake**, such as `USING DB2`, `INTERVAL(90)` and `base32-encoded`.
-- **Unchanged: what fails a build.** `check secrets` and `scan --fail-on-secrets` report the same secrets as in v2.14.2.
+- **Unchanged: which kinds of secret fail a build.** `check secrets` and `scan --fail-on-secrets` recognize the same ones as v2.14.2.
+- **Changed: counts and scores can differ from v2.14.2 on the same code.** Rules were corrected for several kinds of keyword and call, in many languages.
+- **Changed: without a license key, a scan no longer waits five seconds.** It prints a two-line notice and runs.
 
 ## v2.14.2 (2026-12-31)
 

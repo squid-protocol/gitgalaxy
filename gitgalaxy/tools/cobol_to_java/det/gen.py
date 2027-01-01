@@ -322,6 +322,11 @@ class Gen:
         self.copy_dirs: list = []
         self.engine: EngineCopies | None = None  # #4528: the estate's declared code pages
         self.lifted: dict[int, str] = {}  # id(item) -> "X" (a String of its length) | "BIN" (a long) -- B3
+        self.dto_classes = False  # proto `classes`: a DTO converts by its own readRecord / toRecord
+        self.records: list[L.Item] = []  # the program's 01 / 77 levels
+        self.trunc_opt = False  # TRUNC(OPT): a binary item stops on a value past its PICTURE
+        self.typed_initialize = False  # proto `carry`: INITIALIZE sets typed items by assignment
+        self.area: L.Item | None = None  # proto `linkage`: DFHCOMMAREA, when its text items are typed fields
         self.violations: set[str] = set()  # lifted items used through their bytes: this translation is discarded
         # typed groups: a group holding lifted items keeps its bytes for whole-group uses -- packed from the typed
         # fields before one, unpacked into them after a write (gen.statement) -- instead of being a violation
@@ -3349,11 +3354,16 @@ class Gen:
         if lo:
             return [self.move(E.Fig("SPACES" if lo[0] == "X" else "ZEROS"), ref)]
         it = self.resolve(ref)
+        plain = self.typed_initialize and replacing is None and self._initialize_apart(it, ref)
+        typed = self.lifted
+        if plain:
+            self.lifted = {}  # (the group's own bytes, for its untyped items: nothing to pack or unpack)
         self._init_bytes += 1  # walked to its elementary items below: a float among them is set to zero
         try:
             base = self.value_field(ref)
         finally:
             self._init_bytes -= 1
+            self.lifted = typed
         out = []
 
         def walk(x: L.Item, redef: bool, shift: str) -> None:
@@ -3377,6 +3387,9 @@ class Gen:
                     rel = x.offset - it.offset
                     out.append(f"Cobol.moveFigurative(Figurative.LOW_VALUES, Field.group({base}.storage(), "
                                f"{base}.offset() + {rel}, {x.size}), CS);")  # fmt: skip
+                return
+            if plain and id(x) in self.lifted:
+                out.append(self.move(E.Fig("SPACES" if self.lifted[id(x)] == "X" else "ZEROS"), E.Ref(x.name)))
                 return
             out.append(self._init_one(x, base, it, replacing=replacing))
 
@@ -3412,6 +3425,46 @@ class Gen:
 
         walk(it, False, "")
         return [x for x in out if x]
+
+    def _initialize_apart(self, it: L.Item, ref: E.Ref) -> bool:
+        """Proto `carry` (#10900): whether INITIALIZE of the group `it` may set its typed items by assignment and only its
+        other items' bytes. Each is its own item's value either way; what rules it out is a typed item whose bytes another
+        view shares (a variant family, or a REDEFINES alias, whose uses are synced through the group), or a typed item of
+        another layout over the group's bytes: its value would be stale, and the next pack would write it back."""
+        inside = list(it.walk())
+        if self._typed_over(it):
+            return False
+        return (
+            bool(it.children)
+            and not ref.subscripts
+            and ref.refmod is None
+            and any(id(x) in self.lifted for x in inside)
+            and self._family_of(it) is None
+            and not any(id(x) in self.alias_of for x in inside)
+            and not {id(g) for g in self.alias_of.values()} & {id(x) for x in inside}
+        )
+
+    def _typed_over(self, it: L.Item) -> bool:
+        """Whether a typed item INITIALIZE of `it` does not set lies over `it`'s bytes: under a REDEFINES inside it, in a
+        layout beside it that redefines it (or that it redefines), or in an 01 level sharing its record's storage."""
+        rec = it.record or it
+        name = rec.name.upper()
+        for r in self.records:
+            if r is not rec and (r.redefines or "").upper() == name:
+                return True
+        if rec.redefines:
+            return True
+        own: set[int] = set()
+        todo = [it]
+        while todo:
+            x = todo.pop()
+            own.add(id(x))
+            todo += [c for c in x.children if not c.redefines]
+        lo, hi = it.offset, it.offset + it.size * it.occurs
+        return any(
+            id(x) in self.lifted and id(x) not in own and x.offset < hi and x.offset + x.size * x.occurs > lo
+            for x in rec.walk()
+        )
 
     def _init_one(self, x: L.Item, base: str, top: L.Item, extra: int = 0, replacing: dict | None = None) -> str:
         if replacing is not None and _replacing_category(x) not in replacing:

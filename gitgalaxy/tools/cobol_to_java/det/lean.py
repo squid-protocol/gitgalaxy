@@ -161,9 +161,9 @@ def drop_uncalled(java: str) -> str:
         if uses[m.group(1)] != 2:
             continue
         body = re.search(rf"^        @Override\n        public [\w.<>\[\]]+ {m.group(1)}\([^)]*\) \{{", java, re.M)
-        end = _close(java, body.end()) if body else None
-        if body and end is not None:
-            cuts += [(m.start(), m.end()), (body.start(), end + 1)]
+        close = _close(java, body.end()) if body else None
+        if body and close is not None:
+            cuts += [(m.start(), m.end()), (body.start(), close + 1)]
     for start, end in sorted(cuts, reverse=True):
         while java[end : end + 1] == "\n":
             end += 1
@@ -233,7 +233,7 @@ def drop_dead_items(java: str) -> str:
             if lines[head].rstrip().endswith(";"):
                 break
             head += 1
-    out = []
+    out: list[str] = []
     for i, ln in enumerate(lines):
         if i in dead:
             while out and re.match(r"^    //", out[-1]) and re.match(r"^    private ", ln):
@@ -275,8 +275,9 @@ def drop_round_trips(java: str) -> str:
                 continue
             out = re.fullmatch(rf"\s+{name} = {_COPY};\s*", bare[i])
             back = re.fullmatch(rf"\s+{_BACK.format(name=name)};\s*", bare[i])
-            if (out and sync(i, "unpack")) or (back and sync(i, "pack")):
-                views.add((out or back).group(1))
+            found = out if out and sync(i, "unpack") else back if back and sync(i, "pack") else None
+            if found:
+                views.add(found.group(1))
             elif not (init[0] <= i <= init[1] and re.fullmatch(rf"\s+{name} = [^;]*;\s*", bare[i])):
                 break
             mine.add(i)

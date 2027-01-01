@@ -336,6 +336,8 @@
     "cut",
     "loadCommarea",
     "restoreCommarea",
+    "areaText",
+    "areaPut",
     "eibCalen",
     "paragraph",
     "resolveCondition",

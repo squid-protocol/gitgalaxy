@@ -323,7 +323,10 @@ DEFINITION: dict[str, Any] = {
         # 33. dependency_injection
         "dependency_injection": None,
         # 34. macros
-        "macros": None,
+        # #12600: a Sass mixin definition, `@mixin name` (`=name` in the indented syntax). `@include` is a use, not a directive.
+        "macros": re.compile(
+            r"(?:^|(?<=[{};]))[ \t]*@mixin[ \t]+(?=[\w\\-])|^=(?=[A-Za-z_-][\w-]{0,100}[ \t]*(?:\(|$))", re.M
+        ),
         # 35. pointers
         "pointers": None,
         # 36. memory_alloc

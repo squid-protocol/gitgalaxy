@@ -268,6 +268,10 @@ DEFINITION: dict[str, Any] = {
             r"\b(RUPT|TIME1|TIME2|KEYRUPT|UPRUPT|DOWNRUPT|RADAR|OPTIC|HANDRUPT|ERRUPT)\b",
             re.I,
         ),
+        # time_date_logic (#12596): an operand naming the mission clock, the TIME2,TIME1 counter pair (10 ms ticks).
+        # TIME3-TIME6 are countdown timers that request interrupts, not the clock (timers are not time_date_logic,
+        # ruling 2026-12-28). A column-1 `TIME1` is a label, not a use.
+        "time_date_logic": re.compile(r"(?<=[ \t])TIME[12](?![^ \t\r\n#+-])", re.I),
         # 33. dependency_injection
         "dependency_injection": None,
         # 34. macros (Preprocessor Directives / Macros)

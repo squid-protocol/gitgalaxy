@@ -493,6 +493,14 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![^\n])[ \t]*delete[ \t]+(?:as[ \t]+(?:user|system)[ \t]+)?[a-z_(\[]",
             re.I,
         ),  # #2878 C6: emptyRecycleBin is high_risk_execution\'s
+        # #12595: java's arms that Apex has: `Pattern.compile` / `matches`, a Matcher's `find()` / `lookingAt()` / `matches()`, and
+        # the String / Matcher methods that take a regular expression. Built and run are two sites (owner Q3, 2026-12-02).
+        "regex_execution": re.compile(
+            r"\.[ \t]*(?:replaceAll|replaceFirst|split|lookingAt)[ \t]*\("
+            r"|\.[ \t]*find[ \t]*\([ \t]*\)"
+            r"|\bPattern\.(?:compile|matches)\b|(?<![\w.])[a-z_]\w*\.matches\([ \t]*\)",
+            re.I,
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b", re.I),
         # 48. listeners (Event Listeners / Observers) Triggers listening for events.

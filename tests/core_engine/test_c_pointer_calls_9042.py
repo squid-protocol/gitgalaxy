@@ -8,6 +8,7 @@ from _timing import assert_scales_linearly
 from gitgalaxy.core.c_pointer_calls import (
     _FIRST_DECLARATOR,
     _OPENS_LIST,
+    PAREN_QUALIFIER,
     VARIABLE_QUALIFIER,
     mark_variable_calls,
 )
@@ -135,3 +136,52 @@ def test_the_pass_is_linear():
 )
 def test_the_patterns_are_linear(pattern, attack):
     assert_scales_linearly(lambda n: pattern.search(attack(n)), 5000, 80000, what=pattern.pattern[:40])
+
+
+# #11127: `(cb)(x)` calls `cb`, and reads the same as the cast `(T)(x)`
+
+
+def _sites(code: str, other: str = NAMESAKE):
+    parsed = [
+        {"path": path, "lang_id": "c", "functions": _units(text), "classes": []}
+        for path, text in (("caller.c", code), ("other.c", other))
+    ]
+    sites, _ = resolve_calls(parsed, [])
+    return [(s["src_name"], s["callee"], s["kind"], s["step"], s["dst_path"]) for s in sites if s["callee"] == "cb"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    ["  (cb)(x);\n", "  return ( cb ) (x);\n", "  x = 1 + (cb)(x);\n", "  (void)(cb)(x);\n", "  if (x) (cb)(x);\n"],
+)
+def test_a_parenthesised_name_is_a_call_of_the_function(body):
+    code = "static void cb(int x) {}\nint run(int x) {\n" + body + "}\n"
+    assert _sites(code) == [("run", "cb", "call", "file", "caller.c")]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        # a pointer variable or parameter of the name
+        "static void cb(int x) {}\nvoid run(void (*cb)(int)) {\n  (cb)(1);\n}\n",
+        "static void cb(int x) {}\nvoid run(int x) {\n  void (*cb)(int) = pick();\n  (cb)(x);\n}\n",
+        "static void (*cb)(int);\nvoid run(int x) {\n  (cb)(x);\n}\n",
+        # a declaration, an operand, and text that is not code
+        "static void cb(int x) {}\nvoid run(int x) {\n  x = sizeof (cb)(x);\n}\n",
+        'static void cb(int x) {}\nvoid run(int x) {\n  /* (cb)(x); */\n  log("(cb)(x)");\n}\n',
+        # nothing says a function in an unrelated file is meant: a cast records no row, not even an external one
+        "void run(int x) {\n  x = (cb)(x);\n}\n",
+    ],
+)
+def test_a_parenthesised_name_that_is_not_the_function_records_nothing(code):
+    assert _sites(code) == []
+
+
+def test_a_parenthesised_declarator_is_no_call():
+    (unit,) = _units("void run(int x) {\n  int (cb)(int);\n  char *(cb)(int);\n}\n")
+    assert PAREN_QUALIFIER not in (unit.get("references_qualifiers") or {}).get("cb", [])
+
+
+def test_a_name_also_passed_as_a_value_keeps_both():
+    code = "static void cb(int x) {}\nvoid run(int x) {\n  (cb)(x);\n  set(x, cb);\n}\n"
+    assert sorted(kind for _, _, kind, _, _ in _sites(code)) == ["call", "reference"]

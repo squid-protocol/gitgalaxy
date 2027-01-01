@@ -1,6 +1,6 @@
 # Changelog
 
-## v2.14.3 (unreleased)
+## v2.14.3 (2027-01-01)
 
 A security release. After v2.14.2, seven AI agents tried to get made-up passwords past the redaction, and some got through. Upgrade, then delete the reports and databases older versions made. [Known limits](https://gitgalaxy.io/docs/accuracy/known-limits/) lists what can still get through.
 
@@ -11,6 +11,8 @@ A security release. After v2.14.2, seven AI agents tried to get made-up password
 - **Security: `activity` hides secrets, and a comment after a package in `requirements.txt` no longer reaches the SBOM.**
 - **Fixed: ordinary text that was hidden by mistake**, such as `USING DB2`, `INTERVAL(90)` and `base32-encoded`.
 - **Unchanged: which kinds of secret fail a build.** `check secrets` and `scan --fail-on-secrets` recognize the same ones as v2.14.2.
+- **Changed: counts and scores can differ from v2.14.2 on the same code.** Rules were corrected for several kinds of keyword and call, in many languages.
+- **Changed: without a license key, a scan no longer waits five seconds.** It prints a two-line notice and runs.
 
 ## v2.14.2 (2026-12-31)
 

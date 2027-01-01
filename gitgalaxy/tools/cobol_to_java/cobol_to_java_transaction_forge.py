@@ -232,9 +232,15 @@ def record_codec(cls: str, layout: dict, records: str, dbcs_page: str | None = N
             f"    private byte[] {kept};",
             *from_record(),
             f"        {cls} r = new {cls}();",
-            *[f"        r.{f.java} = {g};" for f, g in zip(fields, gets, strict=True)],
-            f"        r.{kept} = full;",
+            f"        r.readRecord(full, text{', pointerBytes' if pointers else ''});",
             "        return r;",
+            "    }",
+            "",
+            f"    /** Every field of this object read again from the {width} bytes `full`, as fromRecord reads a new one. */",
+            f"    public void readRecord(byte[] full, java.nio.charset.Charset text{wide}) {{",
+            *wider,
+            *[f"        this.{f.java} = {g};" for f, g in zip(fields, gets, strict=True)],
+            f"        this.{kept} = full.clone();",
             "    }",
             *to_record(
                 [

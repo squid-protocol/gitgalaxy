@@ -8367,556 +8367,6 @@
    "assumptions": {
     "facts_stated": [],
     "facts_unstated": [],
-    "named_by_commands": [],
-    "reach": "not measured",
-    "source_read": true
-   },
-   "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 97.5,
-    "branches": {
-     "covered": 39,
-     "total": 40
-    },
-    "branches_net": {
-     "covered": 39,
-     "total": 39
-    },
-    "current": false,
-    "infeasible_netted": [
-     "6000-EXIT:paragraph",
-     "6000-DELETE-AUTH-SUMMARY:340:true"
-    ],
-    "infeasible_refuted": [],
-    "infeasible_stated": [
-     {
-      "family": "R",
-      "key": "6000-EXIT:paragraph",
-      "kind": "PARAGRAPH",
-      "outcome": "entered",
-      "reason": "IBM IMS (DL/I Application Programming: DLET, status code DJ): 6000-EXIT is reached only by falling out of 'IF DIBSTAT = SPACES' (340) true, which no run can take: the summary DLET follows a GNP that answered GE/GB, holds nothing, and answers DJ, whose arm PERFORMs 9999-ABEND (GOBACK). See the entry for line 340.",
-      "unit": "6000-EXIT"
-     },
-     {
-      "family": "R",
-      "key": "6000-DELETE-AUTH-SUMMARY:340:true",
-      "kind": "IF",
-      "line": 340,
-      "outcome": "true",
-      "reason": "IBM IMS (DL/I Application Programming: DLET, status code DJ): a DLET must follow a successful Get Hold call, and DJ answers a DLET with none. The only way into 6000-DELETE-AUTH-SUMMARY is the performed-until loop over 3000-FIND-NEXT-AUTH-DTL ending, which is a GNP answering GE or GB (WHEN OTHER abends); a GNP that found nothing holds nothing, so the summary DLET always answers DJ and 'IF DIBSTAT = SPACES' (the ADD 1 TO WS-NO-SUMRY-DELETED arm) cannot run. expiry-abend and debug-expiry-abend show it: both sides answer DJ and abend RC 16.",
-      "unit": "6000-DELETE-AUTH-SUMMARY"
-     }
-    ],
-    "paragraph_net_pct": 100.0,
-    "paragraph_pct": 93.8,
-    "paragraphs": {
-     "covered": 15,
-     "live": 16
-    },
-    "paragraphs_net": {
-     "covered": 15,
-     "live": 15
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness"
-    ],
-    "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "carddemo-cbpaup0c",
-      "case_scenarios": null,
-      "db2": false,
-      "det": {
-       "source": "CI det-sweep ratchet on main",
-       "state": "equal"
-      },
-      "record": {
-       "coverage": {
-        "branches": {
-         "covered": 39,
-         "total": 40
-        },
-        "paragraphs": {
-         "covered": 15,
-         "live": 16
-        },
-        "uncovered_branches": [
-         "line 340 IF true (6000-DELETE-AUTH-SUMMARY)"
-        ]
-       },
-       "db2": false,
-       "facade": null,
-       "fault_runs": 23,
-       "java_failed": false,
-       "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-       "oracle_matches_pin": true,
-       "records_compared": 183,
-       "records_equal": 183,
-       "runs": 24,
-       "runtime_rules": {
-        "assumed": [],
-        "by_calibration": {
-         "uncalibrated": 5
-        },
-        "by_status": {
-         "DIFFERS": 2,
-         "MATCHED": 3
-        },
-        "counts": {
-         "RT-CBL-COMPARE-FIGURATIVE": 46,
-         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 48,
-         "RT-NUM-BINARY-BYTE-ORDER": 50737,
-         "RT-NUM-PACKED-SIGN": 9754,
-         "RT-NUM-TRUNC-BINARY": 1
-        },
-        "differs": [
-         "RT-CBL-MOVE-SAME-ZONED-SHAPE",
-         "RT-NUM-BINARY-BYTE-ORDER"
-        ],
-        "rules": [
-         {
-          "calibration": "uncalibrated",
-          "family": "CBL",
-          "hits": 46,
-          "id": "RT-CBL-COMPARE-FIGURATIVE",
-          "status": "MATCHED",
-          "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
-         },
-         {
-          "calibration": "uncalibrated",
-          "family": "CBL",
-          "hits": 48,
-          "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
-          "status": "DIFFERS",
-          "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
-         },
-         {
-          "calibration": "uncalibrated",
-          "family": "NUM",
-          "hits": 50737,
-          "id": "RT-NUM-BINARY-BYTE-ORDER",
-          "status": "DIFFERS",
-          "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
-         },
-         {
-          "calibration": "uncalibrated",
-          "family": "NUM",
-          "hits": 9754,
-          "id": "RT-NUM-PACKED-SIGN",
-          "status": "MATCHED",
-          "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
-         },
-         {
-          "calibration": "uncalibrated",
-          "family": "NUM",
-          "hits": 1,
-          "id": "RT-NUM-TRUNC-BINARY",
-          "status": "MATCHED",
-          "title": "A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold"
-         }
-        ],
-        "summary": "uses 5 rules; 2 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
-        "total_rules": 5
-       },
-       "scenarios": 1,
-       "scenarios_equal": 1,
-       "stale_inputs": [
-        "harness",
-        "generator"
-       ],
-       "status_at_build": "stale",
-       "verdict": "all equal"
-      },
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "carddemo-cbpaup0c",
-     "case_scenarios": null,
-     "db2": false,
-     "det": {
-      "source": "CI det-sweep ratchet on main",
-      "state": "equal"
-     },
-     "record": {
-      "coverage": {
-       "branches": {
-        "covered": 39,
-        "total": 40
-       },
-       "paragraphs": {
-        "covered": 15,
-        "live": 16
-       },
-       "uncovered_branches": [
-        "line 340 IF true (6000-DELETE-AUTH-SUMMARY)"
-       ]
-      },
-      "db2": false,
-      "facade": null,
-      "fault_runs": 23,
-      "java_failed": false,
-      "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-      "oracle_matches_pin": true,
-      "records_compared": 183,
-      "records_equal": 183,
-      "runs": 24,
-      "runtime_rules": {
-       "assumed": [],
-       "by_calibration": {
-        "uncalibrated": 5
-       },
-       "by_status": {
-        "DIFFERS": 2,
-        "MATCHED": 3
-       },
-       "counts": {
-        "RT-CBL-COMPARE-FIGURATIVE": 46,
-        "RT-CBL-MOVE-SAME-ZONED-SHAPE": 48,
-        "RT-NUM-BINARY-BYTE-ORDER": 50737,
-        "RT-NUM-PACKED-SIGN": 9754,
-        "RT-NUM-TRUNC-BINARY": 1
-       },
-       "differs": [
-        "RT-CBL-MOVE-SAME-ZONED-SHAPE",
-        "RT-NUM-BINARY-BYTE-ORDER"
-       ],
-       "rules": [
-        {
-         "calibration": "uncalibrated",
-         "family": "CBL",
-         "hits": 46,
-         "id": "RT-CBL-COMPARE-FIGURATIVE",
-         "status": "MATCHED",
-         "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
-        },
-        {
-         "calibration": "uncalibrated",
-         "family": "CBL",
-         "hits": 48,
-         "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
-         "status": "DIFFERS",
-         "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
-        },
-        {
-         "calibration": "uncalibrated",
-         "family": "NUM",
-         "hits": 50737,
-         "id": "RT-NUM-BINARY-BYTE-ORDER",
-         "status": "DIFFERS",
-         "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
-        },
-        {
-         "calibration": "uncalibrated",
-         "family": "NUM",
-         "hits": 9754,
-         "id": "RT-NUM-PACKED-SIGN",
-         "status": "MATCHED",
-         "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
-        },
-        {
-         "calibration": "uncalibrated",
-         "family": "NUM",
-         "hits": 1,
-         "id": "RT-NUM-TRUNC-BINARY",
-         "status": "MATCHED",
-         "title": "A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold"
-        }
-       ],
-       "summary": "uses 5 rules; 2 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
-       "total_rules": 5
-      },
-      "scenarios": 1,
-      "scenarios_equal": 1,
-      "stale_inputs": [
-       "harness",
-       "generator"
-      ],
-      "status_at_build": "stale",
-      "verdict": "all equal"
-     },
-     "role": "program"
-    }
-   },
-   "level": "L5",
-   "level_current": false,
-   "mutation": {
-    "accounted": 48,
-    "chosen": 150,
-    "current": true,
-    "det_port": "raw 67% (96/144 caught; 150 of 627 mutants, seed 0, old rule); every survivor accounted for (48); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness"
-    ],
-    "killed": 96,
-    "l5": true,
-    "l6": false,
-    "mutants": 627,
-    "old_rule": true,
-    "orphaned_gaps": [],
-    "score": 0.6667,
-    "stale_inputs": [],
-    "survived": 48,
-    "unaccounted": 0
-   },
-   "next": [
-    "a mutation sample that follows the code, 10% of every method (policy section 14): this L5 rests on the older, flat sample"
-   ],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": "6.3"
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.CURRENTDATA",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:149",
-      "value": "YES"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.ISOLATION",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:148",
-      "value": "CS"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.ccsid.SQLCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DATE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DEC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "15"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DECPT",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "."
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.TIME",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.precompile.PARM",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:47",
-      "value": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "found",
-      "source": "samples/proc/BUILDONL.prc:40",
-      "value": "CICS"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [],
-   "program": "app/app-authorization-ims-db2-mq/cbl/CBPAUP0C.cbl",
-   "residual": {
-    "assumed_or_differs_named": [],
-    "branch_outcomes_unrun": 1,
-    "commands": 0,
-    "commands_backed": 0,
-    "commands_not_backed": [],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 1,
-    "refused": null
-   },
-   "runtime_rules": {
-    "assumed": [],
-    "by_calibration": {
-     "uncalibrated": 5
-    },
-    "by_status": {
-     "DIFFERS": 2,
-     "MATCHED": 3
-    },
-    "counts": {
-     "RT-CBL-COMPARE-FIGURATIVE": 46,
-     "RT-CBL-MOVE-SAME-ZONED-SHAPE": 48,
-     "RT-NUM-BINARY-BYTE-ORDER": 50737,
-     "RT-NUM-PACKED-SIGN": 9754,
-     "RT-NUM-TRUNC-BINARY": 1
-    },
-    "differs": [
-     "RT-CBL-MOVE-SAME-ZONED-SHAPE",
-     "RT-NUM-BINARY-BYTE-ORDER"
-    ],
-    "rules": [
-     {
-      "calibration": "uncalibrated",
-      "family": "CBL",
-      "hits": 46,
-      "id": "RT-CBL-COMPARE-FIGURATIVE",
-      "status": "MATCHED",
-      "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
-     },
-     {
-      "calibration": "uncalibrated",
-      "family": "CBL",
-      "hits": 48,
-      "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
-      "status": "DIFFERS",
-      "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
-     },
-     {
-      "calibration": "uncalibrated",
-      "family": "NUM",
-      "hits": 50737,
-      "id": "RT-NUM-BINARY-BYTE-ORDER",
-      "status": "DIFFERS",
-      "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
-     },
-     {
-      "calibration": "uncalibrated",
-      "family": "NUM",
-      "hits": 9754,
-      "id": "RT-NUM-PACKED-SIGN",
-      "status": "MATCHED",
-      "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
-     },
-     {
-      "calibration": "uncalibrated",
-      "family": "NUM",
-      "hits": 1,
-      "id": "RT-NUM-TRUNC-BINARY",
-      "status": "MATCHED",
-      "title": "A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold"
-     }
-    ],
-    "summary": "uses 5 rules; 2 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
-    "total_rules": 5
-   },
-   "stale_inputs": [
-    "translator",
-    "harness"
-   ],
-   "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
-   "survey_stale": true,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 110,
-    "translated": 110,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [],
-    "facts_unstated": [],
     "named_by_commands": [
      {
       "area": "CICS",
@@ -12076,6 +11526,267 @@
    },
    "coverage": {
     "branch_net_pct": 100.0,
+    "branch_pct": 100.0,
+    "branches": {
+     "covered": 18,
+     "total": 18
+    },
+    "branches_net": {
+     "covered": 18,
+     "total": 18
+    },
+    "current": true,
+    "infeasible_netted": [],
+    "infeasible_refuted": [],
+    "infeasible_stated": [],
+    "paragraph_pct": 100.0,
+    "paragraphs": {
+     "covered": 14,
+     "live": 14
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [],
+    "stale_since": null,
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded"
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "carddemo-dbunldgs",
+      "case_scenarios": null,
+      "db2": false,
+      "det": {
+       "source": "CI det-sweep ratchet on main",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "carddemo-dbunldgs",
+     "case_scenarios": null,
+     "db2": false,
+     "det": {
+      "source": "CI det-sweep ratchet on main",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L5",
+   "level_current": false,
+   "mutation": {
+    "accounted": 57,
+    "chosen": 127,
+    "current": true,
+    "det_port": "raw 52% (62/119 caught; 127 of 526 mutants, seed 2); every survivor accounted for (57) (recorded generator differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator"
+    ],
+    "killed": 62,
+    "l5": true,
+    "l6": false,
+    "mutants": 526,
+    "old_rule": false,
+    "orphaned_gaps": [],
+    "score": 0.521,
+    "stale_inputs": [],
+    "survived": 57,
+    "unaccounted": 0
+   },
+   "next": [
+    "every mutant of the det port run, not a sample, and every survivor accounted for"
+   ],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "6.3"
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.CURRENTDATA",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:149",
+      "value": "YES"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.ISOLATION",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:148",
+      "value": "CS"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.ccsid.SQLCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DATE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DEC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "15"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DECPT",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "."
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.TIME",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.precompile.PARM",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:47",
+      "value": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "found",
+      "source": "samples/proc/BUILDONL.prc:40",
+      "value": "CICS"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [],
+   "program": "app/app-authorization-ims-db2-mq/cbl/DBUNLDGS.CBL",
+   "residual": {
+    "assumed_or_differs_named": [],
+    "branch_outcomes_unrun": 0,
+    "commands": 0,
+    "commands_backed": 0,
+    "commands_not_backed": [],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 0,
+    "refused": null
+   },
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "survey_stale": true,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 67,
+    "translated": 67,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
+    "facts_stated": [],
+    "facts_unstated": [],
+    "named_by_commands": [],
+    "reach": "not measured",
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
     "branch_pct": 97.1,
     "branches": {
      "covered": 33,
@@ -12604,316 +12315,6 @@
     "source_defects": [],
     "statements": 73,
     "translated": 73,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [],
-    "facts_unstated": [],
-    "named_by_commands": [],
-    "reach": "not measured",
-    "source_read": true
-   },
-   "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 85.0,
-    "branches": {
-     "covered": 17,
-     "total": 20
-    },
-    "branches_net": {
-     "covered": 17,
-     "total": 17
-    },
-    "current": false,
-    "infeasible_netted": [
-     "10031-INSERT-DB:151:none",
-     "10032-UPDATE-DB:177:none",
-     "10033-DELETE-DB:207:none"
-    ],
-    "infeasible_refuted": [],
-    "infeasible_stated": [
-     {
-      "family": "R",
-      "key": "10031-INSERT-DB:151:none",
-      "kind": "EVALUATE",
-      "line": 151,
-      "outcome": "none",
-      "reason": "`EVALUATE TRUE` at 151 has no WHEN OTHER and falls through only for a positive SQLCODE that no WHEN names (> 0). The arms are `= ZERO` (152) and `< 0` (154). Db2 answers a single-row statement with host variables only 0, a negative error or, for UPDATE and DELETE, +100 (Db2 SQL Reference, SQLCODE values: +100 is 'no row found'; INSERT ... VALUES raises no +100 and these statements carry no warning-class SQLCODE), so every answer lands in a WHEN. The proof's Db2 is the oracle: its SQLCODE is compared statement by statement (compare_sql) and none of the generated or hand-written runs returns another positive code.",
-      "unit": "10031-INSERT-DB"
-     },
-     {
-      "family": "R",
-      "key": "10032-UPDATE-DB:177:none",
-      "kind": "EVALUATE",
-      "line": 177,
-      "outcome": "none",
-      "reason": "`EVALUATE TRUE` at 177 has no WHEN OTHER and falls through only for a positive SQLCODE that is neither +100 nor negative. The arms are `= ZERO` (178), `= +100` (180) and `< 0` (185). Db2 answers a single-row statement with host variables only 0, a negative error or, for UPDATE and DELETE, +100 (Db2 SQL Reference, SQLCODE values: +100 is 'no row found'; INSERT ... VALUES raises no +100 and these statements carry no warning-class SQLCODE), so every answer lands in a WHEN. The proof's Db2 is the oracle: its SQLCODE is compared statement by statement (compare_sql) and none of the generated or hand-written runs returns another positive code.",
-      "unit": "10032-UPDATE-DB"
-     },
-     {
-      "family": "R",
-      "key": "10033-DELETE-DB:207:none",
-      "kind": "EVALUATE",
-      "line": 207,
-      "outcome": "none",
-      "reason": "`EVALUATE TRUE` at 207 has no WHEN OTHER and falls through only for a positive SQLCODE that is neither +100 nor negative. The arms are `= ZERO` (208), `= +100` (210) and `< 0` (216). Db2 answers a single-row statement with host variables only 0, a negative error or, for UPDATE and DELETE, +100 (Db2 SQL Reference, SQLCODE values: +100 is 'no row found'; INSERT ... VALUES raises no +100 and these statements carry no warning-class SQLCODE), so every answer lands in a WHEN. The proof's Db2 is the oracle: its SQLCODE is compared statement by statement (compare_sql) and none of the generated or hand-written runs returns another positive code.",
-      "unit": "10033-DELETE-DB"
-     }
-    ],
-    "paragraph_pct": 100.0,
-    "paragraphs": {
-     "covered": 9,
-     "live": 9
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness"
-    ],
-    "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "carddemo-cobtupdt",
-      "case_scenarios": null,
-      "db2": true,
-      "det": {
-       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     },
-     {
-      "case": "carddemo-cobtupdt-generated",
-      "case_scenarios": null,
-      "db2": true,
-      "det": {
-       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "carddemo-cobtupdt",
-     "case_scenarios": null,
-     "db2": true,
-     "det": {
-      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L5",
-   "level_current": false,
-   "mutation": {
-    "accounted": 29,
-    "chosen": 150,
-    "current": true,
-    "det_port": "raw 80% (115/144 caught; 150 of 258 mutants, seed 0, old rule); every survivor accounted for (29) (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness",
-     "oracle",
-     "survivors"
-    ],
-    "killed": 115,
-    "l5": true,
-    "l6": false,
-    "mutants": 258,
-    "old_rule": true,
-    "orphaned_gaps": [],
-    "score": 0.7986,
-    "stale_inputs": [],
-    "survived": 29,
-    "unaccounted": 0
-   },
-   "next": [
-    "a mutation sample that follows the code, 10% of every method (policy section 14): this L5 rests on the older, flat sample"
-   ],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": "6.3"
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.CURRENTDATA",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:149",
-      "value": "YES"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.ISOLATION",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:148",
-      "value": "CS"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.ccsid.SQLCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DATE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DEC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "15"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DECPT",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "."
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.TIME",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.precompile.PARM",
-      "provenance": "found",
-      "source": "samples/proc/BLDCIDB2.prc:47",
-      "value": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "found",
-      "source": "samples/proc/BUILDONL.prc:40",
-      "value": "CICS"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [],
-   "program": "app/app-transaction-type-db2/cbl/COBTUPDT.cbl",
-   "residual": {
-    "assumed_or_differs_named": [],
-    "branch_outcomes_unrun": 3,
-    "commands": 0,
-    "commands_backed": 0,
-    "commands_not_backed": [],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 0,
-    "refused": null
-   },
-   "stale_inputs": [
-    "translator",
-    "harness"
-   ],
-   "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
-   "survey_stale": true,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 58,
-    "translated": 58,
     "whole": true
    }
   },
@@ -27341,23 +26742,49 @@
    },
    "coverage": {
     "branch_net_pct": 100.0,
-    "branch_pct": 100.0,
+    "branch_pct": 97.5,
     "branches": {
-     "covered": 18,
-     "total": 18
+     "covered": 39,
+     "total": 40
     },
     "branches_net": {
-     "covered": 18,
-     "total": 18
+     "covered": 39,
+     "total": 39
     },
     "current": false,
-    "infeasible_netted": [],
+    "infeasible_netted": [
+     "6000-EXIT:paragraph",
+     "6000-DELETE-AUTH-SUMMARY:340:true"
+    ],
     "infeasible_refuted": [],
-    "infeasible_stated": [],
-    "paragraph_pct": 100.0,
+    "infeasible_stated": [
+     {
+      "family": "R",
+      "key": "6000-EXIT:paragraph",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "reason": "IBM IMS (DL/I Application Programming: DLET, status code DJ): 6000-EXIT is reached only by falling out of 'IF DIBSTAT = SPACES' (340) true, which no run can take: the summary DLET follows a GNP that answered GE/GB, holds nothing, and answers DJ, whose arm PERFORMs 9999-ABEND (GOBACK). See the entry for line 340.",
+      "unit": "6000-EXIT"
+     },
+     {
+      "family": "R",
+      "key": "6000-DELETE-AUTH-SUMMARY:340:true",
+      "kind": "IF",
+      "line": 340,
+      "outcome": "true",
+      "reason": "IBM IMS (DL/I Application Programming: DLET, status code DJ): a DLET must follow a successful Get Hold call, and DJ answers a DLET with none. The only way into 6000-DELETE-AUTH-SUMMARY is the performed-until loop over 3000-FIND-NEXT-AUTH-DTL ending, which is a GNP answering GE or GB (WHEN OTHER abends); a GNP that found nothing holds nothing, so the summary DLET always answers DJ and 'IF DIBSTAT = SPACES' (the ADD 1 TO WS-NO-SUMRY-DELETED arm) cannot run. expiry-abend and debug-expiry-abend show it: both sides answer DJ and abend RC 16.",
+      "unit": "6000-DELETE-AUTH-SUMMARY"
+     }
+    ],
+    "paragraph_net_pct": 100.0,
+    "paragraph_pct": 93.8,
     "paragraphs": {
-     "covered": 14,
-     "live": 14
+     "covered": 15,
+     "live": 16
+    },
+    "paragraphs_net": {
+     "covered": 15,
+     "live": 15
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
@@ -27370,55 +26797,248 @@
    "equivalence": {
     "cases": [
      {
-      "case": "carddemo-dbunldgs",
+      "case": "carddemo-cbpaup0c",
       "case_scenarios": null,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
        "state": "equal"
       },
-      "record": null,
+      "record": {
+       "coverage": {
+        "branches": {
+         "covered": 39,
+         "total": 40
+        },
+        "paragraphs": {
+         "covered": 15,
+         "live": 16
+        },
+        "uncovered_branches": [
+         "line 340 IF true (6000-DELETE-AUTH-SUMMARY)"
+        ]
+       },
+       "db2": false,
+       "facade": null,
+       "fault_runs": 23,
+       "java_failed": false,
+       "option_differences": [],
+       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_matches_pin": true,
+       "records_compared": 183,
+       "records_equal": 183,
+       "runs": 24,
+       "runtime_rules": {
+        "assumed": [],
+        "by_calibration": {
+         "uncalibrated": 5
+        },
+        "by_status": {
+         "DIFFERS": 2,
+         "MATCHED": 3
+        },
+        "counts": {
+         "RT-CBL-COMPARE-FIGURATIVE": 46,
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 48,
+         "RT-NUM-BINARY-BYTE-ORDER": 50737,
+         "RT-NUM-PACKED-SIGN": 9754,
+         "RT-NUM-TRUNC-BINARY": 1
+        },
+        "differs": [
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "RT-NUM-BINARY-BYTE-ORDER"
+        ],
+        "rules": [
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 46,
+          "id": "RT-CBL-COMPARE-FIGURATIVE",
+          "status": "MATCHED",
+          "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 48,
+          "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+          "status": "DIFFERS",
+          "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 50737,
+          "id": "RT-NUM-BINARY-BYTE-ORDER",
+          "status": "DIFFERS",
+          "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 9754,
+          "id": "RT-NUM-PACKED-SIGN",
+          "status": "MATCHED",
+          "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 1,
+          "id": "RT-NUM-TRUNC-BINARY",
+          "status": "MATCHED",
+          "title": "A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold"
+         }
+        ],
+        "summary": "uses 5 rules; 2 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
+        "total_rules": 5
+       },
+       "scenarios": 1,
+       "scenarios_equal": 1,
+       "stale_inputs": [
+        "harness",
+        "generator"
+       ],
+       "status_at_build": "stale",
+       "verdict": "all equal"
+      },
       "role": "program"
      }
     ],
     "chosen": {
-     "case": "carddemo-dbunldgs",
+     "case": "carddemo-cbpaup0c",
      "case_scenarios": null,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
       "state": "equal"
      },
-     "record": null,
+     "record": {
+      "coverage": {
+       "branches": {
+        "covered": 39,
+        "total": 40
+       },
+       "paragraphs": {
+        "covered": 15,
+        "live": 16
+       },
+       "uncovered_branches": [
+        "line 340 IF true (6000-DELETE-AUTH-SUMMARY)"
+       ]
+      },
+      "db2": false,
+      "facade": null,
+      "fault_runs": 23,
+      "java_failed": false,
+      "option_differences": [],
+      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_matches_pin": true,
+      "records_compared": 183,
+      "records_equal": 183,
+      "runs": 24,
+      "runtime_rules": {
+       "assumed": [],
+       "by_calibration": {
+        "uncalibrated": 5
+       },
+       "by_status": {
+        "DIFFERS": 2,
+        "MATCHED": 3
+       },
+       "counts": {
+        "RT-CBL-COMPARE-FIGURATIVE": 46,
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE": 48,
+        "RT-NUM-BINARY-BYTE-ORDER": 50737,
+        "RT-NUM-PACKED-SIGN": 9754,
+        "RT-NUM-TRUNC-BINARY": 1
+       },
+       "differs": [
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+        "RT-NUM-BINARY-BYTE-ORDER"
+       ],
+       "rules": [
+        {
+         "calibration": "uncalibrated",
+         "family": "CBL",
+         "hits": 46,
+         "id": "RT-CBL-COMPARE-FIGURATIVE",
+         "status": "MATCHED",
+         "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "CBL",
+         "hits": 48,
+         "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "status": "DIFFERS",
+         "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 50737,
+         "id": "RT-NUM-BINARY-BYTE-ORDER",
+         "status": "DIFFERS",
+         "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 9754,
+         "id": "RT-NUM-PACKED-SIGN",
+         "status": "MATCHED",
+         "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 1,
+         "id": "RT-NUM-TRUNC-BINARY",
+         "status": "MATCHED",
+         "title": "A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold"
+        }
+       ],
+       "summary": "uses 5 rules; 2 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
+       "total_rules": 5
+      },
+      "scenarios": 1,
+      "scenarios_equal": 1,
+      "stale_inputs": [
+       "harness",
+       "generator"
+      ],
+      "status_at_build": "stale",
+      "verdict": "all equal"
+     },
      "role": "program"
     }
    },
    "level": "L4",
    "level_current": false,
    "mutation": {
-    "accounted": 33,
-    "chosen": 127,
+    "accounted": 13,
+    "chosen": 130,
     "current": false,
-    "det_port": "stale (case moved), last measured: raw 52% (62/119 caught; 127 of 526 mutants, seed 2); 24 of 57 survivors unaccounted",
+    "det_port": "stale (case moved), last measured: raw 52% (64/123 caught; 130 of 627 mutants, seed 2); 46 of 59 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py)",
     "drifted": [
-     "generator",
      "survivors"
     ],
-    "killed": 62,
+    "killed": 64,
     "l5": false,
     "l6": false,
-    "mutants": 526,
+    "mutants": 627,
     "old_rule": false,
     "orphaned_gaps": [],
-    "score": 0.521,
+    "score": 0.5203,
     "stale_inputs": [
      "case"
     ],
-    "survived": 57,
-    "unaccounted": 24
+    "survived": 59,
+    "unaccounted": 46
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 52% (62/119 caught; 127 of 526 mutants, seed 2); 24 of 57 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 52% (64/123 caught; 130 of 627 mutants, seed 2); 46 of 59 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py))"
    ],
    "options": {
     "assumed": 6,
@@ -27569,10 +27189,384 @@
     ]
    },
    "oracle_backing": [],
-   "program": "app/app-authorization-ims-db2-mq/cbl/DBUNLDGS.CBL",
+   "program": "app/app-authorization-ims-db2-mq/cbl/CBPAUP0C.cbl",
    "residual": {
     "assumed_or_differs_named": [],
-    "branch_outcomes_unrun": 0,
+    "branch_outcomes_unrun": 1,
+    "commands": 0,
+    "commands_backed": 0,
+    "commands_not_backed": [],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 1,
+    "refused": null
+   },
+   "runtime_rules": {
+    "assumed": [],
+    "by_calibration": {
+     "uncalibrated": 5
+    },
+    "by_status": {
+     "DIFFERS": 2,
+     "MATCHED": 3
+    },
+    "counts": {
+     "RT-CBL-COMPARE-FIGURATIVE": 46,
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE": 48,
+     "RT-NUM-BINARY-BYTE-ORDER": 50737,
+     "RT-NUM-PACKED-SIGN": 9754,
+     "RT-NUM-TRUNC-BINARY": 1
+    },
+    "differs": [
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+     "RT-NUM-BINARY-BYTE-ORDER"
+    ],
+    "rules": [
+     {
+      "calibration": "uncalibrated",
+      "family": "CBL",
+      "hits": 46,
+      "id": "RT-CBL-COMPARE-FIGURATIVE",
+      "status": "MATCHED",
+      "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "CBL",
+      "hits": 48,
+      "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+      "status": "DIFFERS",
+      "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 50737,
+      "id": "RT-NUM-BINARY-BYTE-ORDER",
+      "status": "DIFFERS",
+      "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 9754,
+      "id": "RT-NUM-PACKED-SIGN",
+      "status": "MATCHED",
+      "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 1,
+      "id": "RT-NUM-TRUNC-BINARY",
+      "status": "MATCHED",
+      "title": "A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold"
+     }
+    ],
+    "summary": "uses 5 rules; 2 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
+    "total_rules": 5
+   },
+   "stale_inputs": [
+    "translator",
+    "harness"
+   ],
+   "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
+   "survey_stale": true,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 110,
+    "translated": 110,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
+    "facts_stated": [],
+    "facts_unstated": [],
+    "named_by_commands": [],
+    "reach": "not measured",
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
+    "branch_pct": 85.0,
+    "branches": {
+     "covered": 17,
+     "total": 20
+    },
+    "branches_net": {
+     "covered": 17,
+     "total": 17
+    },
+    "current": false,
+    "infeasible_netted": [
+     "10031-INSERT-DB:151:none",
+     "10032-UPDATE-DB:177:none",
+     "10033-DELETE-DB:207:none"
+    ],
+    "infeasible_refuted": [],
+    "infeasible_stated": [
+     {
+      "family": "R",
+      "key": "10031-INSERT-DB:151:none",
+      "kind": "EVALUATE",
+      "line": 151,
+      "outcome": "none",
+      "reason": "`EVALUATE TRUE` at 151 has no WHEN OTHER and falls through only for a positive SQLCODE that no WHEN names (> 0). The arms are `= ZERO` (152) and `< 0` (154). Db2 answers a single-row statement with host variables only 0, a negative error or, for UPDATE and DELETE, +100 (Db2 SQL Reference, SQLCODE values: +100 is 'no row found'; INSERT ... VALUES raises no +100 and these statements carry no warning-class SQLCODE), so every answer lands in a WHEN. The proof's Db2 is the oracle: its SQLCODE is compared statement by statement (compare_sql) and none of the generated or hand-written runs returns another positive code.",
+      "unit": "10031-INSERT-DB"
+     },
+     {
+      "family": "R",
+      "key": "10032-UPDATE-DB:177:none",
+      "kind": "EVALUATE",
+      "line": 177,
+      "outcome": "none",
+      "reason": "`EVALUATE TRUE` at 177 has no WHEN OTHER and falls through only for a positive SQLCODE that is neither +100 nor negative. The arms are `= ZERO` (178), `= +100` (180) and `< 0` (185). Db2 answers a single-row statement with host variables only 0, a negative error or, for UPDATE and DELETE, +100 (Db2 SQL Reference, SQLCODE values: +100 is 'no row found'; INSERT ... VALUES raises no +100 and these statements carry no warning-class SQLCODE), so every answer lands in a WHEN. The proof's Db2 is the oracle: its SQLCODE is compared statement by statement (compare_sql) and none of the generated or hand-written runs returns another positive code.",
+      "unit": "10032-UPDATE-DB"
+     },
+     {
+      "family": "R",
+      "key": "10033-DELETE-DB:207:none",
+      "kind": "EVALUATE",
+      "line": 207,
+      "outcome": "none",
+      "reason": "`EVALUATE TRUE` at 207 has no WHEN OTHER and falls through only for a positive SQLCODE that is neither +100 nor negative. The arms are `= ZERO` (208), `= +100` (210) and `< 0` (216). Db2 answers a single-row statement with host variables only 0, a negative error or, for UPDATE and DELETE, +100 (Db2 SQL Reference, SQLCODE values: +100 is 'no row found'; INSERT ... VALUES raises no +100 and these statements carry no warning-class SQLCODE), so every answer lands in a WHEN. The proof's Db2 is the oracle: its SQLCODE is compared statement by statement (compare_sql) and none of the generated or hand-written runs returns another positive code.",
+      "unit": "10033-DELETE-DB"
+     }
+    ],
+    "paragraph_pct": 100.0,
+    "paragraphs": {
+     "covered": 9,
+     "live": 9
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded"
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "carddemo-cobtupdt",
+      "case_scenarios": null,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     },
+     {
+      "case": "carddemo-cobtupdt-generated",
+      "case_scenarios": null,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "carddemo-cobtupdt",
+     "case_scenarios": null,
+     "db2": true,
+     "det": {
+      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L4",
+   "level_current": false,
+   "mutation": {
+    "accounted": 7,
+    "chosen": 129,
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 51% (62/121 caught; 129 of 429 mutants, seed 2); 52 of 59 survivors unaccounted",
+    "drifted": [
+     "survivors"
+    ],
+    "killed": 62,
+    "l5": false,
+    "l6": false,
+    "mutants": 429,
+    "old_rule": false,
+    "orphaned_gaps": [],
+    "score": 0.5124,
+    "stale_inputs": [
+     "case"
+    ],
+    "survived": 59,
+    "unaccounted": 52
+   },
+   "next": [
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 51% (62/121 caught; 129 of 429 mutants, seed 2); 52 of 59 survivors unaccounted)"
+   ],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "6.3"
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.CURRENTDATA",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:149",
+      "value": "YES"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.ISOLATION",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:148",
+      "value": "CS"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.ccsid.SQLCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DATE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DEC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "15"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DECPT",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "."
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.TIME",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.precompile.PARM",
+      "provenance": "found",
+      "source": "samples/proc/BLDCIDB2.prc:47",
+      "value": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "found",
+      "source": "samples/proc/BUILDONL.prc:40",
+      "value": "CICS"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [],
+   "program": "app/app-transaction-type-db2/cbl/COBTUPDT.cbl",
+   "residual": {
+    "assumed_or_differs_named": [],
+    "branch_outcomes_unrun": 3,
     "commands": 0,
     "commands_backed": 0,
     "commands_not_backed": [],
@@ -27593,8 +27587,8 @@
     "holes": [],
     "refused": null,
     "source_defects": [],
-    "statements": 67,
-    "translated": 67,
+    "statements": 58,
+    "translated": 58,
     "whole": true
    }
   },
@@ -29001,8 +28995,8 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 2,
-   "L5": 32,
+   "L4": 3,
+   "L5": 31,
    "L6": 8
   },
   "histogram_stale": {
@@ -29010,8 +29004,8 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 2,
-   "L5": 32,
+   "L4": 3,
+   "L5": 31,
    "L6": 8
   },
   "histogram_stale_survey": {
@@ -29019,8 +29013,8 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 2,
-   "L5": 32,
+   "L4": 3,
+   "L5": 31,
    "L6": 8
   },
   "holes": 10,

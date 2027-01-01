@@ -218,3 +218,28 @@ def test_proving_siblings_in_another_folder_do_not_vote(tmp_path):
     (tmp_path / "pg" / "f2.sql").write_text(SQL_FN_TAGGED)
     (tmp_path / "other" / "plain.sql").write_text(PLAIN_DDL)
     assert _route_in_dir(tmp_path / "other", "plain.sql") in {"sqlite", "db2_sql"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "SELECT skip('needs 16', 2);\n",
+        "SELECT CASE WHEN x THEN pass()\n  ELSE skip( 'no schema' ) END;\n",
+        "RETURN NEXT skip('later');\n",
+    ],
+)
+def test_postgresql_test_skip_counts_12600(text):
+    assert len(list(PG_RULES["test_skip"].finditer(text))) == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "CREATE FUNCTION skip(n int) RETURNS int LANGUAGE sql AS $$ SELECT n $$;\n",
+        "SELECT todo('later', 1);\n",
+        "SELECT * FROM t OFFSET skip;\n",
+        "SELECT skip_locked();\n",
+    ],
+)
+def test_postgresql_test_skip_ignores_12600(text):
+    assert len(list(PG_RULES["test_skip"].finditer(text))) == 0

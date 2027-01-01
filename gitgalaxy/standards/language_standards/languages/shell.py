@@ -948,9 +948,20 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         "ipc_rpc_bridges": re.compile(r"\b(curl|wget|nc|netcat|ssh|scp|xargs|socat)\b"),
-        # system_config_mutation (#3084): contract-level absence. deferred, see
-        # 3084: sysctl -w/systemctl enable measured 4/256 crucible files, one
-        # inside a string literal (#2899 FP shape) -- not worth owning yet.
-        "system_config_mutation": None,
+        # system_config_mutation (#12598): persistent host and service settings, in command position. start, stop,
+        # restart and status change no configuration; a bare `sysctl key` reads.
+        "system_config_mutation": re.compile(
+            _CMDPOS
+            + r"(?:sysctl(?:[ \t]+-[A-Za-z-]+){0,4}?[ \t]+(?:-w|-p|-f|--write|--load|--system|[\w./]{1,80}(?==))"
+            r"|systemctl(?:[ \t]+--?[\w=.-]+){0,4}[ \t]+(?:enable|disable|reenable|mask|unmask|set-default|set-property|preset(?:-all)?|edit|revert|add-wants|add-requires|link)"
+            r"|update-rc\.d(?![ \t]+-n\b)(?=[ \t])"
+            r"|chkconfig(?=[^\n;&|]{0,200}?(?:--add|--del|[ \t](?:on|off|reset)\b))"
+            r"|update-alternatives(?=[^\n;&|]{0,200}?--(?:install|set|remove|remove-all|auto|config)\b)"
+            r"|(?:hostnamectl|timedatectl|localectl)(?:[ \t]+--?[\w=.-]+){0,3}[ \t]+set-[a-z0-9-]+"
+            r"|defaults(?:[ \t]+-[A-Za-z]+){0,2}[ \t]+(?:write|delete|rename|import)"
+            r"|firewall-cmd(?=[^\n;&|]{0,200}?--permanent\b)(?=[^\n;&|]{0,200}?--(?:add|remove|set|new|delete|change)-))"
+            + r"(?![\w-])",
+            re.M,
+        ),
     },
 }

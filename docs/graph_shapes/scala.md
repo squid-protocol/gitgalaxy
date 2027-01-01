@@ -6,23 +6,21 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 87 | 113,323 | supported 67.2%, known gap 0.6%, untested 32.2% |
+| calls | 87 | 113,323 | supported 67.6%, known gap 0.1%, untested 32.2% |
 | imports | 5 | 7,187 | supported 100%, untested 0.0% |
 
 ![scala](scala.svg)
 
 ## Next in the priority order
 
-- calls: #10714: CALL-SCA-008 (`call:infix+in-method`) (2.2% of its calls, score 0.001)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-body`, `call:new+in-body`, `call:selector+in-body` and 2 more) (23.5% of its calls, score 0.000)
 - calls: #10707: CALL-SCA-003 (`call:super+in-method`) (0.8% of its calls, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-body`, `call:new+in-body`, `call:selector+in-body` and 2 more) (23.5% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:import+given`) (<0.1% of its imports, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:infix+in-method` | 478 | 3 | Known gap | CALL-SCA-008 |
 | `call:super+in-method` | 166 | 2 | Known gap | CALL-SCA-003 |
 
 ## Most-written untested shapes (most repositories first)

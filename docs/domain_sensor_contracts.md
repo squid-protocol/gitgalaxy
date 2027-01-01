@@ -294,6 +294,22 @@ family addition that widens the archetype vector, unlike #3004's dormant-slot ac
   property #3084's filing noted). The retrain owed at merge (batched with #3157's) makes
   the dimension live; `feature_contract_sha` re-pins in the retrain PR, not the signal PR.
 
+## Addendum: `system_config_mutation` rules for cobol, shell, powershell and python (2026-12-31, #12598)
+
+- **Decision**: corpus rarity no longer defers a cell. The construct exists in the language, so `None` read as "this code
+  does not do that". This replaces the v1 rollout note above for these four.
+- **cobol**: `EXEC CICS SET <resource>` (not `SET TASK`, which is process control), SPI `CREATE` / `DISCARD`, and the
+  `CSD` verbs that change the CSD. `INQUIRE`, `DOCUMENT CREATE`, `CSD LOCK` / `UNLOCK` do not count.
+- **shell**: command position only: `sysctl` writes and loads, `systemctl` unit-file and default verbs, `update-rc.d`,
+  `chkconfig`, `update-alternatives`, `hostnamectl` / `timedatectl` / `localectl set-*`, `defaults`, and
+  `firewall-cmd --permanent`. Starting or stopping a service does not count.
+- **powershell**: service, firewall-rule and registry cmdlets (item cmdlets only when the line names a registry path),
+  `reg`, `sc.exe`, `netsh`, `setx`, and machine or user environment variables.
+- **python**: the `winreg` calls that change the registry.
+- **Known misses**: a powershell registry path held in a variable or piped in, an aliased `winreg` import, pywin32, and
+  other host tools (`launchctl`, `ufw`).
+- **Still deferred**: csharp, db2_sql and tcl (#12598). The CICS verb list was not checked against IBM's manual.
+
 ## Addendum: `serialization_parsing` scope (#12209)
 
 - **Sentence** (unchanged): *A call that encodes to or decodes from a structured interchange format -- JSON, XML, YAML,

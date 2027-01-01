@@ -1098,10 +1098,14 @@ DEFINITION: dict[str, Any] = {
             # #12170: ALLOCATE opens a session to a remote system and CONVERSE CONVID talks over one.
             r"|\bEXEC\s+CICS\s+ALLOCATE\s+(?:SYSID|SESSION|PARTNER)\b|\bEXEC\s+CICS\s+(?:CONVERSE|SEND)\s+(?:CONVID|SESSION)\b|\bEXEC\s+CICS\s+CONNECT\s+PROCESS\b"
         ),
-        # system_config_mutation (#3084): contract-level absence. deferred, see
-        # 3084: EXEC CICS SET mutates running-CICS resource state (same intent
-        # family as DFHCSDUP); adjudication owed before owning it.
-        "system_config_mutation": None,
+        # system_config_mutation (#12598): the CICS system programming commands that change a region's resources --
+        # SET <resource>, CREATE <resource>, DISCARD and the CSD updates. SET TASK is the process-control rules';
+        # INQUIRE and the CSD browse commands only read; DOCUMENT CREATE is not `EXEC CICS CREATE`.
+        "system_config_mutation": re.compile(
+            r"\bEXEC\s+CICS\s+(?:SET\s+(?!TASK\b)[A-Z][A-Z0-9]*|CREATE\s+[A-Z][A-Z0-9]*|DISCARD\s+[A-Z][A-Z0-9]*"
+            r"|CSD\s+(?:ADD|ALTER|APPEND|COPY|DEFINE|DELETE|INSTALL|REMOVE|RENAME|USERDEFINE))\b",
+            re.I,
+        ),
         # 50. calls_out (Information Flow / Call Graph)
         # Replaces the generic `name(` regex which falsely captured intrinsics/subscripts.
         # Captures explicit subroutine execution and cross-module linkages.

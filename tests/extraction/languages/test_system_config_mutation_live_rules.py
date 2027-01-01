@@ -59,6 +59,30 @@ LIVE = {
         2,
         "* a comment about DEFINE TRANSACTION\n",
     ),
+    "cobol": (
+        "a.cbl",
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P1.\n       PROCEDURE DIVISION.\n           EXEC CICS SET FILE('F') CLOSED END-EXEC.\n           EXEC CICS SET\n               TDQUEUE('Q') DISABLED END-EXEC.\n           EXEC CICS CREATE PROGRAM('P') ATTRIBUTES(A) END-EXEC.\n           EXEC CICS DISCARD TRANSACTION('T') END-EXEC.\n           EXEC CICS CSD DEFINE FILE('F') GROUP('G') END-EXEC.\n           EXEC CICS CSD INSTALL GROUP('G') END-EXEC.\n           GOBACK.\n",
+        6,
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P1.\n       PROCEDURE DIVISION.\n           EXEC CICS SET TASK PRIORITY(1) END-EXEC.\n           EXEC CICS INQUIRE FILE('F') END-EXEC.\n           EXEC CICS DOCUMENT CREATE DOCTOKEN(T) END-EXEC.\n           EXEC CICS CSD INQUIREGROUP GROUP('G') END-EXEC.\n           DISPLAY 'EXEC CICS SET FILE(X) CLOSED'.\n      * EXEC CICS CREATE PROGRAM('P')\n           GOBACK.\n",
+    ),
+    "shell": (
+        "a.sh",
+        "#!/bin/sh\nsudo sysctl -w net.ipv4.ip_forward=1\nsysctl -p\nsysctl vm.swappiness=10\nsystemctl --now enable nginx\nsystemctl daemon-reload && systemctl mask foo\nupdate-rc.d ssh defaults\nchkconfig httpd on\nupdate-alternatives --set editor /usr/bin/vim\nhostnamectl set-hostname web1\ntimedatectl set-timezone UTC\ndefaults write com.apple.dock autohide -bool true\nfirewall-cmd --permanent --add-port=80/tcp\nsysctl -f /etc/s.conf\nsystemctl revert nginx\n",
+        14,
+        "#!/bin/sh\nsysctl net.ipv4.ip_forward\nsysctl -a\nsystemctl start nginx\nsystemctl restart nginx\nsystemctl is-enabled nginx\nsystemctl status nginx\nchkconfig --list\nupdate-alternatives --display editor\ndefaults read com.apple.dock\nfirewall-cmd --permanent --list-all\necho 'run systemctl enable nginx'\n# sysctl -w a=1\nenable_thing=1\n",
+    ),
+    "powershell": (
+        "a.ps1",
+        "New-Service -Name s -BinaryPathName x.exe\nSet-Service -Name s -StartupType Automatic\nSet-ItemProperty -Path 'HKLM:\\SOFTWARE\\A' -Name n -Value 1\nRemove-Item -Path HKCU:\\Software\\A\nreg add HKLM\\SOFTWARE\\A /v n /d 1\nsc.exe \\\\srv config s start= auto\nnetsh advfirewall set allprofiles state on\nsetx FOO bar /M\nNew-NetFirewallRule -DisplayName d\n[Environment]::SetEnvironmentVariable('A', 'b', 'Machine')\n[Microsoft.Win32.Registry]::SetValue('HKEY_CURRENT_USER\\A', 'n', 1)\nreg unload HKLM\\T\n",
+        12,
+        "Get-Service -Name s\nStart-Service s\nGet-ItemProperty -Path 'HKLM:\\SOFTWARE\\A'\nSet-ItemProperty -Path .\\a.txt -Name n -Value 1\nNew-Item -ItemType Directory -Path C:\\tmp\\x\nreg query HKLM\\SOFTWARE\nsc.exe query s\nsc out.txt 'x'\nnetsh wlan show profiles\n[Environment]::SetEnvironmentVariable('A', 'b', 'Process')\nWrite-Host 'New-Service is not run'\n# reg add HKLM\\A\nfunction Set-Service { }\n",
+    ),
+    "python": (
+        "a.py",
+        "import winreg\nfrom winreg import SetValueEx\nk = winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, 'a')\nwinreg.SetValueEx(k, 'n', 0, winreg.REG_SZ, 'v')\nSetValueEx(k, 'm', 0, 1, 'v')\nwinreg.DeleteValue(k, 'n')\nwinreg.DeleteKey(k, 's')\n",
+        5,
+        "import os\nimport winreg\nfrom winreg import SetValueEx\nk = winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'a')\nwinreg.QueryValueEx(k, 'n')\nwinreg.SaveKey(k, 'f')\nos.environ['A'] = 'b'\nos.chmod('a', 0o600)\nx = 'winreg.SetValueEx(k)'  # winreg.DeleteKey(k, 's')\nobj.SetValueEx(1)\n",
+    ),
 }
 
 
@@ -98,7 +122,7 @@ def test_planted_mutation_fires_through_a_real_scan(scans, language):
     name, _, minimum, _ = LIVE[language]
     lang, count = scans[0][name]
     assert lang == language
-    assert count >= minimum
+    assert count == minimum
 
 
 @pytest.mark.parametrize("language", sorted(LIVE))

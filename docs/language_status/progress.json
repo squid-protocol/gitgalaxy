@@ -1,5 +1,5 @@
 {
- "commit": "efe116f45",
+ "commit": "96b19b773",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "83 multi-step job cases (16 forged from JCL)",
+     "have": "84 multi-step job cases (16 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -629,6 +629,13 @@
          "issue": "#12139",
          "register": "X99"
         },
+        "BDLDRST": {
+         "cases": [
+          "estate-job-bdldrst"
+         ],
+         "issue": "#12139",
+         "register": "X99"
+        },
         "BDLDUT2": {
          "cases": [
           "estate-job-bdldut2"
@@ -671,6 +678,7 @@
         "BDLDOUT",
         "BDLDOVR",
         "BDLDPRCJ",
+        "BDLDRST",
         "BDLDSET",
         "BDLDSYS",
         "BDLDUT2",
@@ -1449,7 +1457,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T06:16:56Z",
+  "as_of": "2027-01-01T06:47:25Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -2721,6 +2729,13 @@
        "issue": "#12139",
        "register": "X99"
       },
+      "BDLDRST": {
+       "cases": [
+        "estate-job-bdldrst"
+       ],
+       "issue": "#12139",
+       "register": "X99"
+      },
       "BDLDUT2": {
        "cases": [
         "estate-job-bdldut2"
@@ -2763,6 +2778,7 @@
       "BDLDOUT",
       "BDLDOVR",
       "BDLDPRCJ",
+      "BDLDRST",
       "BDLDSET",
       "BDLDSYS",
       "BDLDUT2",

@@ -213,7 +213,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X96 | JCL | DFSORT writes the first LRECL bytes of a longer INREC / OUTREC record | ASSUMED | yes (estate-crucible BDLDUT3 SRT020: 41-byte INREC IFTHEN record, LRECL=40); no oracle run of the step |
 | X97 | JCL | a generated job loads members (IEBUPDTE), prints them (IEBPTPCH) and compares two data sets (IEBCOMPR); no IBM run here confirms the bytes or return codes | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_iebutil_12139.py) |
 | X98 | JCL | a generated job runs a report ICETOOL step as one program; no IBM run here confirms the report bytes or the step return code | ASSUMED | no (fixture tests/cobol_mainframe/test_icetool_report_12139.py; BDLD BDLDUT3 step ICE010's shape) |
-| X99 | JCL | BDLDRPT moves 8 bytes of a shorter PARM ('DAILY'); the job cases assume the bytes past the PARM's length are spaces (owner, 2026-12-31, #12139); never proven | ASSUMED | yes (BDLD BDLDRPT: jobs BDLDADD and BDLDPRCJ) |
+| X99 | JCL | BDLDRPT moves 8 bytes of a shorter PARM ('DAILY'); the job cases assume the bytes past the PARM's length are spaces (owner, 2026-12-31, #12139); never proven | ASSUMED | yes (BDLD BDLDRPT: jobs BDLDADD, BDLDPRCJ and BDLDRST) |
 | L1 | LE | CEEDAYS: numeric (YYYY MM DD in any order, YYYY DDD) and MMM date pictures read as their span, 2509 / 2521 injected only; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container; CardDemo maps sent after MAPFAIL) |
@@ -7101,8 +7101,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
 
 ### X99. The bytes of a job PARM area past its length are spaces — ASSUMED
 - **What.** BDLDRPT tests only `LS-PARM-LEN > 0` and then moves `LS-PARM-TEXT`, `PIC X(8)`, to the report line. BDLDADD
-  passes `PARM='DAILY'` (5 bytes) and BDLDPRCJ `PARM='MONTHLY'` (7 bytes), so the move reads 3 bytes and 1 byte past the
-  parameter.
+  passes `PARM='DAILY'` (5 bytes) BDLDPRCJ and BDLDRST (restarted at LOAD020) `PARM='MONTHLY'` (7 bytes), so the move reads 3
+  bytes or 1 byte past the parameter.
 - **IBM.** Enterprise COBOL for z/OS 6.4 Programming Guide, "Accessing main program parameters under z/OS": the program
   receives a halfword length followed by the PARM text. z/OS MVS JCL Reference, EXEC PARM parameter. Neither states what
   the storage past that length holds.

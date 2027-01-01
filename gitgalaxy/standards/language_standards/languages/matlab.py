@@ -445,7 +445,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.\w@])startat[ \t]*\(" + _ML_TIMER_START + r"|\bjava\.lang\.Thread\.sleep[ \t]*\("
         ),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"\b(?:bitand|bitor|bitxor|bitcmp|bitshift|bitset|bitget)\b"),
+        "bitwise_ops": re.compile(r"\b(?:bitand|bitor|bitxor|bitcmp|bitshift|bitsll|bitsrl|bitsra|bitset|bitget)\b"),
         # sync_locks: Managing parallel data queues and thread pooling barriers.
         "sync_locks": re.compile(
             r"\b(?:labBarrier|labSend|labReceive|labBroadcast|spmdBarrier|spmdSend|spmdReceive|spmdBroadcast)\b"

@@ -23,6 +23,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed se
 | 2026-12-29 | hidden | gemini-4-neon-high | 319/329 (96%) | 279/329 (84%) | 12484 |
 | 2026-12-30 | first | gemini-4-neon-high | 11/19 (57%) | - | 12566 |
 | 2026-12-30 | first | gemini-4-neon-high | 77/93 (82%) | - | 12604 |
+| 2027-01-01 | first | claude-haiku-5-5 | 19/19 (100%) | - | - |
 
 ## Cells
 
@@ -44,7 +45,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed se
 | dart | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | db2_sql | 2 | V3 | - | - | 17 | 4 | 5 | 16 | 0 |
 | elixir | 3 | V4~ | 6/6 | 1/3 | 10 | 9 | 12 | 7 | 1 |
-| embedded_python | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| embedded_python | 3 | V3 | - | - | 14 | 0 | 10 | 4 | 1 |
 | erlang | 3 | V4~ | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 0 |
 | fortran | 3 | V3 | - | - | 18 | 4 | 10 | 12 | 0 |
 | fsharp | 3 | V4~ | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 0 |
@@ -58,7 +59,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed se
 | kotlin | 1 | V4 | 6/6 | 0/4 | 11 | 10 | 13 | 8 | 0 |
 | livecode | 3 | V4~ | 4/4 | 0/3 | 8 | 7 | 8 | 7 | 0 |
 | lua | 3 | V4~ | 6/6 | 0/3 | 10 | 9 | 12 | 7 | 0 |
-| matlab | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
+| matlab | 3 | V3 | - | - | 17 | 4 | 9 | 12 | 0 |
 | nim | 3 | V4~ | 5/5 | 0/4 | 10 | 9 | 11 | 8 | 0 |
 | objective-c | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | ocaml | 3 | V4~ | 6/6 | 0/4 | 11 | 10 | 13 | 8 | 0 |
@@ -413,4 +414,4 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-bitwise_ops-first-14` | first | string | bitwise symbols inside string literal | left alone |
 
 
-974 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/bitwise_ops.json`.
+1,001 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/bitwise_ops.json`.

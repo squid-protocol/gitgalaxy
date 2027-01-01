@@ -1,5 +1,5 @@
 {
- "commit": "62a4fe26f",
+ "commit": "3d1b208f2",
  "components": {
   "capabilities": {
    "groups": [
@@ -651,6 +651,7 @@
          "register": "X97"
         }
        },
+       "assumed_from_s1": 5,
        "chain_proven": [
         "BDLDCKJ",
         "BDLDGDG",
@@ -720,6 +721,7 @@
         "wired_both": 15
        },
        "s2_without_s1": [],
+       "s3_assumed": 5,
        "wired_jobs": [
         "BDLDADD",
         "BDLDCHK",
@@ -971,11 +973,11 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 9214,
-     "closed": 39,
-     "closed_caught": 7905,
-     "closed_survived": 6752,
-     "equivalent": 7648,
-     "l5": 39,
+     "closed": 40,
+     "closed_caught": 7971,
+     "closed_survived": 6816,
+     "equivalent": 7657,
+     "l5": 40,
      "l6": 8,
      "measured": 42,
      "mutants": 89352,
@@ -986,7 +988,7 @@
      "sampled": 17663,
      "sampled_pct": 19.8,
      "survived": 7978,
-     "unreachable": 739
+     "unreachable": 740
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1126,11 +1128,11 @@
    },
    "total": {
     "caught": 20234,
-    "closed": 47,
-    "closed_caught": 8856,
-    "closed_survived": 7905,
-    "equivalent": 15409,
-    "l5": 47,
+    "closed": 48,
+    "closed_caught": 8922,
+    "closed_survived": 7969,
+    "equivalent": 15418,
+    "l5": 48,
     "l6": 16,
     "measured": 92,
     "mutants": 155350,
@@ -1141,7 +1143,7 @@
     "sampled": 44655,
     "sampled_pct": 28.7,
     "survived": 23458,
-    "unreachable": 2091
+    "unreachable": 2092
    }
   },
   "mutation": {
@@ -1457,15 +1459,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T15:46:23Z",
+  "as_of": "2027-01-01T16:56:35Z",
   "core": {
    "closed": 315,
    "open": 58,
    "total": 373
   },
   "core_last_window": {
-   "closed": 13,
-   "net_closed": -41,
+   "closed": 12,
+   "net_closed": -42,
    "opened": 54
   },
   "core_milestone": {
@@ -1883,15 +1885,15 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 39,
+    "l5": 40,
     "l6": 8,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 3,
-     "L5": 31,
+     "L4": 2,
+     "L5": 32,
      "L6": 8
     },
     "netted": {
@@ -2751,6 +2753,7 @@
        "register": "X97"
       }
      },
+     "assumed_from_s1": 5,
      "chain_proven": [
       "BDLDCKJ",
       "BDLDGDG",
@@ -2820,6 +2823,7 @@
       "wired_both": 15
      },
      "s2_without_s1": [],
+     "s3_assumed": 5,
      "wired_jobs": [
       "BDLDADD",
       "BDLDCHK",
@@ -2872,15 +2876,15 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 47,
+   "l5": 48,
    "l6": 16,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 106,
-    "L5": 31,
+    "L4": 105,
+    "L5": 32,
     "L6": 16
    },
    "netted": {

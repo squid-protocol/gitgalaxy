@@ -31,7 +31,34 @@ _FIELD = re.compile(r"^    private final Field (\w+) = Field\.\w+\((s_\w+), .*\)
 _STORAGE = re.compile(r"^    private final Storage (s_\w+) = .*;\n", re.M)
 # calls that read their arguments and compute: dropping one drops nothing else
 _PURE = frozenset(
-    ["valueOf", "binary", "packed", "zoned", "fit", "text", "displayNumber", "repeat", "toString", "longValue", "intValue", "now", "getYear", "getDayOfYear", "getHour", "getMinute", "getSecond", "asktime", "transid", "termid", "taskNumber", "resp", "resp2", "calen", "fixedBytes", "BigDecimal"]
+    [
+        "valueOf",
+        "binary",
+        "packed",
+        "zoned",
+        "fit",
+        "text",
+        "displayNumber",
+        "repeat",
+        "toString",
+        "longValue",
+        "intValue",
+        "now",
+        "getYear",
+        "getDayOfYear",
+        "getHour",
+        "getMinute",
+        "getSecond",
+        "asktime",
+        "transid",
+        "termid",
+        "taskNumber",
+        "resp",
+        "resp2",
+        "calen",
+        "fixedBytes",
+        "BigDecimal",
+    ]
 )
 _ENDS = re.compile(r"^ {8}(?:if \(true\) )?throw ")
 
@@ -186,25 +213,22 @@ def drop_dead_items(java: str) -> str:
             sets = [i for i in where.get(name, []) if i != at]
             if not sets:
                 dead.add(at)
-            elif whole and _only_stored(java, lines, fields, where):
+            elif whole and _only_stored(lines, fields, where):
                 dead.update([at, *sets])
     for m in _STORAGE.finditer(java):
         name = m.group(1)
         others = [i for i in where.get(name, []) if i not in dead]
-        if name not in views and len(others) <= 2:
-            if all(
-                re.match(rf"    private final Storage {name} =|\s+System\.arraycopy\(IMAGE_{name}\b", lines[i])
-                for i in others
-            ):
-                dead.update(others)
-                head = next(
-                    (i for i in where.get(f"IMAGE_{name}", []) if lines[i].startswith("    private static final")), None
-                )
-                while head is not None:  # (an image is a declaration of several lines)
-                    dead.add(head)
-                    if lines[head].rstrip().endswith(";"):
-                        break
-                    head += 1
+        fill = re.compile(rf"    private final Storage {name} =|\s+System\.arraycopy\(IMAGE_{name}\b")
+        if name in views or len(others) > 2 or not all(fill.match(lines[i]) for i in others):
+            continue
+        dead.update(others)
+        image = where.get(f"IMAGE_{name}", [])
+        head = next((i for i in image if lines[i].startswith("    private static final")), None)
+        while head is not None:  # (an image is a declaration of several lines)
+            dead.add(head)
+            if lines[head].rstrip().endswith(";"):
+                break
+            head += 1
     out = []
     for i, ln in enumerate(lines):
         if i in dead:
@@ -215,7 +239,7 @@ def drop_dead_items(java: str) -> str:
     return "".join(out)
 
 
-def _only_stored(java: str, lines: list[str], fields: list[tuple[str, int]], where: dict[str, list[int]]) -> bool:
+def _only_stored(lines: list[str], fields: list[tuple[str, int]], where: dict[str, list[int]]) -> bool:
     """Every view of one storage is only ever stored into, with a value that only computes."""
     for name, at in fields:
         for i in where.get(name, []):

@@ -139,6 +139,14 @@ def test_cobol_all_branch_hyphenated_word_boundaries():
         ("telemetry", "       DISPLAY 'HELLO'.\n"),
         # Time/date read is not a thread sleep
         ("thread_sleeps", "       MOVE FUNCTION CURRENT-DATE TO WS-DT.\n"),
+        ("system_config_mutation", "       SET WS-FILE-CLOSED TO TRUE.\n"),
+        ("system_config_mutation", "       EXEC CICS SET TASK PRIORITY(1) END-EXEC.\n"),
+        ("system_config_mutation", "       EXEC CICS INQUIRE FILE('ACCT') END-EXEC.\n"),
+        ("system_config_mutation", "       EXEC CICS DOCUMENT CREATE DOCTOKEN(WS-T) END-EXEC.\n"),
+        ("system_config_mutation", "       EXEC CICS CSD INQUIREGROUP GROUP('G') END-EXEC.\n"),
+        ("system_config_mutation", "       EXEC CICS CSD LOCK GROUP('G') END-EXEC.\n"),
+        ("system_config_mutation", "       EXEC SQL SET CURRENT SQLID = 'PROD' END-EXEC.\n"),
+        ("system_config_mutation", "       DISPLAY 'EXEC CICS SET FILE(X) CLOSED'.\n"),
     ],
 )
 def test_cobol_cross_family_negative_controls(family: str, negative_src: str):

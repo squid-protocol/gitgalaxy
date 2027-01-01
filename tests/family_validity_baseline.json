@@ -7719,6 +7719,17 @@
     "string_comment_boundary": null,
     "string_counts": false
    },
+   "system_config_mutation": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-spec",
+    "ident_boundary": null,
+    "inline_comment": null,
+    "keyword": "EXEC CICS SET",
+    "protocol": "SOP-002-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
    "telemetry": {
     "block_comment": null,
     "comment": "pass",

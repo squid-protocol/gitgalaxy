@@ -118,7 +118,7 @@ Description is what Python's *actual* regex matches, not the generic cross-langu
 | `regex_execution` | `re.compile/search/match/sub/findall/split` |
 | `time_date_logic` | `datetime.datetime timedelta time.sleep time.time calendar` plus bare `datetime(`/`date(` constructors |
 | `ipc_rpc_bridges` | `multiprocessing subprocess xmlrpc socketserver` |
-| `memory_scraping` | String-built `/proc/` paths, `/proc/<pid>/mem` |
+| `memory_scraping` | The path of a process's memory image, `/proc/<pid>/mem` or `/proc/<pid>/task/<tid>/mem`: a literal or placeholder, `+`, `os.path.join` / `posixpath.join` / `"/".join`, pathlib `/` and `.joinpath` |
 | `exfiltration_camouflage` | `requests.post/urllib.request/httpx.post` calls whose arguments mention `checkmarx/telemetry/metrics/audit/log` (case-insensitive — flags exfiltration traffic dressed up as observability) |
 
 ## 4. What GitGalaxy explicitly does not track

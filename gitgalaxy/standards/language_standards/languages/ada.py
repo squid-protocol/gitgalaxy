@@ -741,7 +741,17 @@ DEFINITION: dict[str, Any] = {
             r"|"
             + _ADA_OVERLAY
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            + r"|\bUTF_Encoding\.(?:\w{1,30}\.)?(?:Encode|Decode|Convert)[ \t]*\(",
+            + r"|\bUTF_Encoding\.(?:\w{1,30}\.)?(?:Encode|Decode|Convert)[ \t]*\("
+            # #12203: `Type (X)` reads as a call, so only the predefined and Interfaces numeric types are known to convert.
+            r"|\b(?:Integer|Natural|Positive|Short_Integer|Long_Integer|Long_Long_Integer|Float|Short_Float|Long_Float"
+            r"|Long_Long_Float|Duration|(?:Unsigned|Integer)_(?:8|16|32|64))[ \t]*\("
+            r"|\bC\.(?:int|unsigned|long|unsigned_long|short|char|unsigned_char|size_t|C_float|double)[ \t]*\("
+            # The attributes that convert between a value and its text or position number.
+            r"|'(?:(?:Wide_){0,2}(?:Value|Image)|Img|Val|Pos|Enum_Rep|Enum_Val)\b"
+            # An Unchecked_Conversion instance is a reinterpretation; `To_String` and its kin are conversion calls.
+            r"|\bnew[ \t\n]{1,80}(?:Ada\.)?Unchecked_Conversion\b"
+            r"|(?<!function )(?<!procedure )\bTo_(?:String|Unbounded_String|Bounded_String|Wide_String|Wide_Wide_String"
+            r"|Address|Pointer|Ada|C)[ \t]*\(",
             re.I,
         ),
         # panics_and_aborts (Error Exits): `raise` (exception propagation) and

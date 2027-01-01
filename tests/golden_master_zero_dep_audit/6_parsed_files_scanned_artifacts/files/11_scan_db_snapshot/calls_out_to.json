@@ -206930,6 +206930,7 @@
     "scala/cobrix_scala": {
       "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": {
         "create@135": [
+          "zip",
           "map"
         ],
         "foreach@146": [
@@ -208998,6 +208999,7 @@
           "newGauge",
           "get",
           "Map",
+          "until",
           "logRecoveryThreadName"
         ],
         "addLogToBeDeleted@324": [
@@ -209391,7 +209393,8 @@
         "removeLogRecoveryMetrics@576": [
           "debug",
           "removeMetric",
-          "Map"
+          "Map",
+          "until"
         ],
         "removeOfflineLogs@250": [
           "collect",
@@ -210984,6 +210987,7 @@
           "synchronized",
           "normalised",
           "ArrayBuffer",
+          "until",
           "newProcessor",
           "nextProcessorId",
           "addProcessor",
@@ -211086,7 +211090,9 @@
           "debug",
           "closeSocket"
         ],
-        "compare@536": [],
+        "compare@536": [
+          "compare"
+        ],
         "configure@1638": [
           "maxConnections",
           "updateConnectionRateQuota",

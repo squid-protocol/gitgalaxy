@@ -13,9 +13,10 @@ fingerprint of the case, the fingerprint of the Java (the target's own and its `
 day. `{"not_a_target": "<why>"}` marks a directory that no case proves by itself, `"skipped": {CASE: WHY}` a case of the
 same program the target is not meant to pass.
 
-A case is current when both fingerprints still match. `--base` fails only on a target whose Java this pull request changes:
-prove it again. A pull request that changes a case gets a notice, not a failure; the nightly issue keeps it in view. Not
-fingerprinted: the harness, the oracle and the cobolrt, which `evidence.py` tracks for the rule-based ports."""
+A case is current when both fingerprints still match; its `evidence.json`, a result, is in neither. `--base` fails only on
+a target whose Java this pull request changes: prove it again. A pull request that changes a case gets a notice, not a
+failure; the nightly issue keeps it in view. Not fingerprinted: the harness, the oracle and the cobolrt, which
+`evidence.py` tracks for the rule-based ports."""
 
 from __future__ import annotations
 
@@ -39,7 +40,8 @@ TARGETS = REPO / "tests" / "java_targets"
 RECORD = "proof.json"
 TITLE = "Java targets: proof out of date"
 LABEL = "area:translator"
-NOT_COMPARED = {"LICENSE", "NOTICE", "README.md"}  # files of a case that no run reads
+# files of a case that no run reads; evidence.json is what a run wrote, so renewing it changes no input
+NOT_COMPARED = {"LICENSE", "NOTICE", "README.md", "evidence.json"}
 
 
 def _digest(parts: list[tuple[str, bytes]]) -> str:

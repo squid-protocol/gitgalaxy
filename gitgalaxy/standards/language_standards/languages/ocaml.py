@@ -252,8 +252,11 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:output_string|output_char|output_bytes|(?:Printf\.)?fprintf)[ \t]+(?:stdout|stderr)\b|(?<![\w.'])e?printf(?=[ \t]+\")"
         ),
         "explicit_casts": re.compile(
-            r"\b(?:int_of_\w+|float_of_\w+|string_of_\w+|bool_of_string|char_of_int|Int\.(?:of_string|to_string)"
-            r"|Float\.(?:of_int|to_int|of_string)|Int64\.of_\w+|Int32\.of_\w+|Obj\.magic|truncate)\b"
+            r"\b(?:int_of_\w+|float_of_\w+|string_of_\w+|bool_of_string(?:_opt)?|char_of_int|Int\.(?:of_string(?:_opt)?|to_string)"
+            r"|Float\.(?:of_int|to_int|of_string(?:_opt)?)|Int64\.of_\w+|Int32\.of_\w+|Obj\.magic|truncate)\b"
+            # #12203: the standard modules' other `of_`/`to_` conversions, character codes, and a `:>` coercion.
+            r"|\b(?:Bool|Char|Int|Int32|Int64|Nativeint|Float)\.(?:of|to)_(?:bool|char|int|int32|int64|nativeint|float|string)(?:_opt)?\b"
+            r"|\bChar\.(?:code|chr)\b|\b(?:Array|List|Seq|String|Bytes|Hashtbl)\.(?:of|to)_(?:list|array|seq)\b|:>"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|\b(?:Bytes\.(?:unsafe_)?(?:of|to)_string|String\.(?:of|to)_bytes)\b"
         ),

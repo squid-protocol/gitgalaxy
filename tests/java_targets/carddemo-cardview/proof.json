@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-cardview": {
-      "case": "4bb9ea64e61bc652",
+      "case": "5c47550d81053dfd",
       "java": "393c62ea56c3ecea",
       "shared": [
         "carddemo-online"

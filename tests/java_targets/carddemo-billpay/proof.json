@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-billpay": {
-      "case": "a3354b148ad49d35",
+      "case": "54a57d628c3366ff",
       "java": "57803b847d2ecda3",
       "shared": [
         "carddemo-online"
@@ -10,7 +10,7 @@
       "proved": "2026-12-31"
     },
     "carddemo-billpay-generated": {
-      "case": "e0d9559d33a6fd10",
+      "case": "c36abbbb49d82515",
       "java": "57803b847d2ecda3",
       "shared": [
         "carddemo-online"

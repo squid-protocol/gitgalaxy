@@ -315,6 +315,8 @@ paths:
 * **The detector's per-unit passes see no file-level declarations:** a rule needing them takes a lookup built from the
   whole file (the golden `fan_in` diff catches it). `_module_text` blanks a line-leading `class Name` header before the
   per-language module pass, so a type-body pass accepts `class` with no name (#11856, #12009).
+  A module-level text filter that relies on brace scope must not read that satellite-blanked output (a function the
+  slicer cut short leaves its body at file scope): check it on real corpus files, not only fixtures (#12737).
 * **Narrowing a signal rule can leave a file with zero signals, and the Zero-Density Threshold then drops it** from the
   scan; the language-crucible golden did not show it, doom-rosetta did. Check for newly excluded files (#11873).
 * **A module-level call unit is mostly blank space:** time the language's `_calls_out_rewrite` on it, or a file hits the
@@ -364,6 +366,8 @@ paths:
   run (#12140).
 * **`test_committed_fidelity_table_is_fresh_against_the_corpus` fails when keyword-rosetta main is ahead of the table's
   `corpus_sha`:** check at that commit before reading it as your drift (#12115).
+  It also fails on pristine main once keyword-rosetta main has moved past the committed table: run
+  `fidelity_table.py --check --corpus <dir>` on a `git archive` export of `origin/main` first (#12715, #12734).
 * **Tree-sitter grammar gaps in parser cells:** nim ends some routines at the doc comment (per-function count 0: drop them
   from the match); `tree-sitter-language-pack` 1.21.0 cannot parse a PowerShell `-Option A, B` (write `A,B`; 1.24.0 can)
   (#12088). Solidity splits an assembly `let a, b := g()` into a `yul_variable_declaration` (`let a,`) and a

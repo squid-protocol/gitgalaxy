@@ -74,6 +74,14 @@ def test_a_changed_data_file_of_the_case_counts_and_its_licence_does_not(tree):
     assert "the case changed" in tree.stale()["view"][0]
 
 
+def test_renewed_evidence_of_the_case_does_not_make_a_target_stale(tree):
+    """evidence.json is what a run of the rule-based port wrote (#12727: renewing it flagged three targets just proved)."""
+    (tree.cases / "view" / "evidence.json").write_text('{"at": "2026-12-30"}', encoding="utf-8")
+    tree.prove()
+    (tree.cases / "view" / "evidence.json").write_text('{"at": "2026-12-31"}', encoding="utf-8")
+    assert tree.stale() == {}
+
+
 @pytest.mark.parametrize("edited", ["view", "lib"])
 def test_java_of_the_target_or_of_its_shared_classes_makes_it_stale(tree, edited):
     tree.prove()

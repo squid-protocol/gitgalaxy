@@ -386,6 +386,19 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:unbox|downcast|upcast|box)\b|:\?>|:>"
             r"|\b(?:int|int8|int16|int32|int64|uint8|uint16|uint32|uint64|float|float32|double|single|decimal|byte|sbyte|char|nativeint|unativeint|bigint)[ \t]*\("
             r"|\bUnsafe\.As\b|\bMemoryMarshal\.(?:Cast|AsBytes|Read)\b|\bNativePtr\.(?:ofNativeInt|ofVoidPtr)\b"
+            # #12203: a conversion function applied without parentheses (`int x`, `string n`) or piped to (`|> int`). After
+            # `:` or `of`, or before a postfix type name (`int list`), the word is a type and not a call.
+            r"|(?<![\w'.:`<])(?<!: )(?<!of )(?:int|int16|int32|int64|uint16|uint32|uint64|float|float32|double|single|decimal|byte|sbyte|char|string|bigint)"
+            r"[ \t]+(?!(?:list|option|voption|array|seq|ref|lazy|set|when|and|with|then|else|in|of|is|as|or)\b)(?=[\w\"$@(])"
+            r"|(?:\|>|>>|<<|<\||\b(?:List|Seq|Array)\.map)[ \t]*(?:int|int64|float|decimal|byte|char|string)\b(?![ \t]*[.(\[<])"
+            r"|\benum<[^<>\n]{1,60}>"
+            # #12203: collection conversions, .NET parse and Convert calls, and ToString().
+            r"|\b(?:List|Seq|Array|Set|Map)\.(?:toList|toArray|toSeq|ofList|ofArray|ofSeq)\b"
+            r"|\b(?:Int16|Int32|Int64|UInt16|UInt32|UInt64|Byte|Char|Single|Double|Decimal|Boolean|DateTime|DateTimeOffset|TimeSpan|Guid|Enum|Version)"
+            r"\.(?:Try)?Parse(?:Exact)?\b"
+            r"|\bConvert\.(?:To\w{1,30}|FromBase64\w{0,20}|ChangeType)\b"
+            # `override this.ToString() =` defines the method.
+            r"|(?<!override this)(?<!override x)(?<!member this)(?<!member x)\.ToString[ \t]*\([ \t]*\)"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|" + DOTNET_BYTES_TEXT
         ),

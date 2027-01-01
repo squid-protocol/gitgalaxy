@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-readcard": {
-      "case": "a1b228fcec0deaf1",
+      "case": "d0e2462360734b69",
       "java": "787a028f5fdb3fdc",
       "shared": [
         "carddemo-batch"

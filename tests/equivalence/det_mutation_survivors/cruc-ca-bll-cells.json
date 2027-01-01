@@ -895,8 +895,8 @@
    "line": 255,
    "before": "caBack = ca::toCaller;",
    "after": "/* caBack = ca::toCaller; */",
-   "verdict": "harness-gap",
-   "reason": "CABLL never references DFHCOMMAREA, so the deleted copy-back only re-writes the entry's own area into the Java caller's object (a short value comes back space padded). plain_entry scenarios do compare that object (#9630), and both attacks ('A' and 'LNK1') survived: trailing spaces are the same PIC X(4) value. No COBOL behaviour is left to compare; only the Java object's padding moves.",
+   "verdict": "equivalent",
+   "reason": "CABLL never references DFHCOMMAREA, so the deleted copy-back only re-writes the entry's own area into the Java caller's object (a short value comes back space padded). plain_entry scenarios do compare that object (#9630), and both attacks ('A' and 'LNK1') survived: trailing spaces are the same PIC X(4) value. No COBOL behaviour changes; only the space padding in the Java caller's object moves. Owner ruling 2026-12-31 (#11664): equivalent, this mutant only.",
    "tried": [
     "commarea-entry",
     "dto-entry-text",

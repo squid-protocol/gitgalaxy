@@ -30,6 +30,90 @@ from .._shared_patterns import (
 )
 from .._tree_and_bytes import ARGS, CHARSET, SETID_CALL
 
+# #12226 memory_scraping: another process's memory image through procfs (`/proc/<pid>/mem`, or one thread's
+# `/proc/<pid>/task/<tid>/mem`, proc(5)), counted where the path is written or put together. The construction forms are
+# the Python ones: a literal or placeholder path, `+`, `os.path.join` / `posixpath.join` / `"/".join([...])`, and the
+# pathlib classes with `/` or `.joinpath`. A base or pid bound to a name on another line needs dataflow and is not seen.
+_PM_Q = "['\"]"
+_PM_LIT = r"(?:[rRbBfF]{1,2})?" + _PM_Q  # a literal's opening, prefix included
+_PM_OWN = r"(?:thread-)?self"  # the process's own image is not another's
+# a pid or tid written inside a literal: digits, an f-string / `.format` field, a `%` conversion
+_PM_HOLE = r"(?:\{[^}\n]{0,80}\}|%(?:\(\w{1,40}\))?[sdiu])"
+_PM_FIELD = r"(?:\d+|" + _PM_HOLE + r")"
+# a pid or tid as an expression joined with `+`: an f-string field, or a name, attribute, call or subscript
+_PM_VALUE = (
+    r"(?:[fF]" + _PM_Q + r"\{[^}\n]{1,80}\}" + _PM_Q + r"|\w[\w.]{0,80}"
+    r"(?:\((?:[^()\n]|\([^()\n]{0,40}\)){0,60}\)|\[[^\[\]\n]{0,40}\])?)"
+)
+# `"/proc/" + pid`, or a whole literal that is one process's directory, with its `%` / `.format` arguments
+_PM_PIDDIR = (
+    r"(?:"
+    + _PM_LIT
+    + r"/proc/"
+    + _PM_Q
+    + r"\s{0,40}\+\s{0,40}"
+    + _PM_VALUE
+    + r"|"
+    + _PM_LIT
+    + r"/proc/"
+    + _PM_FIELD
+    + r"(?:/task/"
+    + _PM_FIELD
+    + r")?/?"
+    + _PM_Q
+    + r"(?:\s{0,40}%\s{0,40}(?:\([^()\n]{0,80}\)|"
+    + _PM_VALUE
+    + r")|\.format\((?:[^()\n]|\([^()\n]{0,40}\)){0,80}\))?)"
+)
+_PM_MEM = _PM_LIT + r"/?mem" + _PM_Q
+# one argument or `/` operand that is not the caller's own directory
+_PM_ARG = (
+    r"(?!\s{0,40}" + _PM_LIT + _PM_OWN + r"(?:/|" + _PM_Q + r"))"
+    r"(?:[^(),/\n\[\]]|\((?:[^()\n]|\([^()\n]{0,40}\)){0,60}\)|\[[^\[\]\n]{0,40}\]){1,80}"
+)
+# between two segments: `,`, `/`, `) /` after `Path(...)`, or `.joinpath(`
+_PM_SEP = r"\s{0,40}(?:,|/|\)\s{0,40}/|\)\s{0,40}\.joinpath\()\s{0,40}"
+_PM_TASK = r"(?:" + _PM_LIT + r"task" + _PM_Q + _PM_SEP + _PM_ARG + _PM_SEP + r")?"
+# `"/proc"`, or `"/", "proc"` / `"", "proc"`
+_PM_ROOT = (
+    r"(?:" + _PM_LIT + r"/proc/?" + _PM_Q + r"|" + _PM_LIT + r"/?" + _PM_Q + _PM_SEP + _PM_LIT + r"proc" + _PM_Q + r")"
+)
+_PY_MEMORY_SCRAPING = (
+    # the path in one literal
+    r"/proc/(?:(?!self/)(?:\w+|" + _PM_HOLE + r")/task/(?:\w+|" + _PM_HOLE + r")|\w+|" + _PM_HOLE + r")/mem\b"
+    # `+`
+    r"|"
+    + _PM_PIDDIR
+    + r"(?:\s{0,40}\+\s{0,40}"
+    + _PM_LIT
+    + r"/task/"
+    + _PM_Q
+    + r"\s{0,40}\+\s{0,40}"
+    + _PM_VALUE
+    + r")?"
+    r"\s{0,40}\+\s{0,40}" + _PM_LIT + r"(?:/task/" + _PM_FIELD + r")?/mem\b"
+    # a process directory built in the literal, then joined with `mem`
+    r"|(?:\bjoin|Path)[ \t]{0,8}\(\s{0,40}"
+    + _PM_PIDDIR
+    + r"\s{0,40}(?:,|\)\s{0,40}/|\)\s{0,40}\.joinpath\()\s{0,40}"
+    + _PM_MEM
+    # segment by segment from `/proc`: a pid (and perhaps `task`, tid) then `mem`, or the two in one f-string
+    + r"|(?:\bjoin[ \t]{0,8}\(\s{0,40}(?:[\[(]\s{0,40})?|\b(?:Pure)?(?:Posix)?Path[ \t]{0,8}\(\s{0,40})"
+    + _PM_ROOT
+    + _PM_SEP
+    + r"(?:"
+    + _PM_ARG
+    + _PM_SEP
+    + _PM_TASK
+    + _PM_MEM
+    + r"|"
+    + _PM_LIT
+    + _PM_FIELD
+    + r"/mem"
+    + _PM_Q
+    + r")"
+)
+
 # #8863: a comprehension's `for` is followed by a target list and `in` (`for x in`, `for a, b in`); the
 # word `for` in a log string or comment between brackets is not one.
 _COMP_FOR = r"for[ \t]+[\w.,()*\[\] \t]{1,60}?[ \t]+in\b"
@@ -1116,17 +1200,7 @@ DEFINITION: dict[str, Any] = {
         # or subprocess (their owners').
         "system_config_mutation": None,
         # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
-        "memory_scraping": re.compile(
-            r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|\w+|f?['\"]\{[^}]*\}['\"])\s*\+\s*['\"]/mem\b"
-            r"|/proc/(?:\w+|\{[^}]*\}|%[sd])/mem\b"
-            # #12170: the same path put together by `os.path.join` or pathlib; a process's own image (`self`) is not another's
-            r"|\bjoin[ \t]*\(\s{0,40}['\"]/proc/?['\"]\s{0,40},(?!\s{0,40}['\"]self['\"])\s{0,40}(?:[^(),\n]|\([^()\n]{0,60}\)){1,80},"
-            r"\s{0,40}['\"]mem['\"]"
-            r"|\bjoin[ \t]*\(\s{0,40}[fF]['\"]/proc/\{[^}\n]{1,60}\}/?['\"]\s{0,40},\s{0,40}['\"]mem['\"]"
-            r"|\b(?:Pure)?(?:Posix)?Path[ \t]*\([ \t]*['\"]/proc/?['\"][ \t]*(?:\)[ \t]*/|,|\)\.joinpath\()(?![ \t]*['\"]self['\"])"
-            r"[ \t]*(?:[^(),/\n]|\([^()\n]{0,60}\)){1,80}[/,][ \t]*['\"]mem['\"]"
-            r"|\bPath[ \t]*\([ \t]*[fF]['\"]/proc/\{[^}\n]{1,60}\}/?['\"][ \t]*\)[ \t]*/[ \t]*['\"]mem['\"]"
-        ),
+        "memory_scraping": re.compile(_PY_MEMORY_SCRAPING),
         "exfiltration_camouflage": re.compile(
             r"(?:\b(?:requests\.(?:post|put|patch)|urllib\.request\.(?:urlopen|Request)|httpx\.(?:post|put|patch))"
             # #12170: a bare `urlopen`, a session's post, an opener's `open`; http.client's `request("POST", ..)` below

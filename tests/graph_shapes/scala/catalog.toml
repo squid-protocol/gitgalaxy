@@ -178,10 +178,8 @@ id = "CALL-SCA-008"
 kind = "call"
 title = "infix call of a method"
 shape = "call:infix+in-method"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["Main.scala:go -> Main.scala:plus"]
-observed = []
 [case.files]
 "Main.scala" = "class Main {\n  def plus(x: Int): Int = x\n  def go(): Int = { this plus 1 }\n}\n"
 
@@ -456,3 +454,26 @@ expect = ["S.scala:add -> Text.scala:shout"]
 "Text.scala" = "object Text {\n  implicit class Loud(val s: String) {\n    def shout(): Unit = {}\n  }\n}\n"
 "Other.scala" = "class Other {\n  def shout(): Unit = {}\n}\n"
 "S.scala" = "import Text._\nclass S {\n  def add(s: String): Unit = s.shout()\n}\n"
+
+[[case]]
+id = "CALL-SCA-025"
+kind = "call"
+title = "chained infix calls with a call result and a literal operand"
+shape = "call:infix+in-method"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:make", "Main.scala:go -> Main.scala:plus", "Main.scala:go -> Main.scala:times"]
+[case.files]
+"Main.scala" = "class Main {\n  def plus(x: Int): Main = this\n  def times(x: Int): Main = this\n  def make(): Main = this\n  def go(): Main = make() plus 1 times 2\n}\n"
+
+[[case]]
+id = "CALL-SCA-026"
+kind = "call"
+title = "infix on a library receiver, a pattern, a type and a postfix position draw no edge"
+shape = "call:infix+in-method"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Repo.scala" = "class Repo {\n  def append(x: Int): Int = x\n  def Or(x: Int): Int = x\n}\n"
+"Other.scala" = "class Other {\n  def append(x: Int): Int = x\n}\n"
+"Main.scala" = "class Main {\n  def go(sb: StringBuilder, v: Any): Unit = {\n    sb append 1\n    v match { case a append b => () }\n    val t: Int Or String = null\n    val w = v append\n  }\n}\n"

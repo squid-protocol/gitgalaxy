@@ -24,7 +24,7 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 | estate | program | steps | outcome |
 |---|---|---:|---|
 | CardDemo | IDCAMS | 65 | runs (lowered or modelled) |
-| CardDemo | IDCAMS | 1 | uses the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of), which the IDCAMS model refuses (the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of)) |
+| CardDemo | IDCAMS | 1 | uses the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of), which the IDCAMS model refuses (an IDCAMS LISTCAT other than 'X') |
 | CardDemo | IEBGENER | 8 | runs (lowered or modelled) |
 | CardDemo | IEBGENER | 5 | leaves the symbol &X unsubstituted in STEP |
 | CardDemo | IEBGENER | 3 | copies in-stream data, and its SYSUT2 is not one plain named data set |
@@ -51,4 +51,4 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 | 36 | leaves the symbol &X unsubstituted in STEP |
 | 8 | the JOB statement codes TYPRUN=SCAN, and the generated job always runs its steps (SCAN checks the JCL and runs nothing; HOLD and JCLHOLD delay the job) |
 | 3 | its SYSIN is a dataset of control statements (not read) |
-| 1 | uses the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of), which the IDCAMS model refuses (the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of)) |
+| 1 | uses the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of), which the IDCAMS model refuses (an IDCAMS LISTCAT other than 'X') |

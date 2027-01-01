@@ -27546,7 +27546,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 21,
       "last_seen_examples": [
         {
@@ -27610,7 +27610,7 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -27672,7 +27672,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -27736,7 +27736,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -27768,7 +27768,7 @@
       "investigated_at": "2026-10-24T08:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -27798,7 +27798,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -27836,7 +27836,7 @@
       ],
       "metric": "inner-named-function_definition",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. Read in KafkaApis.scala:2345 (inside nested `def eligible`), Partition.scala:103 (inside an anonymous listener's override) and PersonSpec.scala:8 (inside nested `def person`): the calls belong to the inner named method, not the outer one (C8)."
     },
@@ -27854,7 +27854,7 @@
       "investigated_at": "2026-10-24T13:50:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 49,
       "last_seen_examples": [
         {
@@ -27916,7 +27916,7 @@
       "investigated_at": "2026-10-24T08:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 44,
       "last_seen_examples": [
         {
@@ -27980,7 +27980,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28012,7 +28012,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28042,7 +28042,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -28088,7 +28088,7 @@
       ],
       "metric": "not-a-call-in-ts:infix_expression<block",
       "status": "unvalidated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": null
     },
@@ -28104,7 +28104,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28118,7 +28118,7 @@
       ],
       "metric": "not-a-call-in-ts:infix_expression<function_definition",
       "status": "unvalidated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": null
     },
@@ -28134,7 +28134,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28148,7 +28148,7 @@
       ],
       "metric": "not-a-call-in-ts:infix_expression<val_definition",
       "status": "unvalidated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": null
     },
@@ -28164,7 +28164,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28194,7 +28194,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28224,7 +28224,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-18T02:57:27Z",
+      "last_reconciled_at": "2027-01-01T10:14:15Z",
       "last_seen_count": 27,
       "last_seen_examples": [
         {
@@ -28270,7 +28270,7 @@
       ],
       "metric": "outside-ts-function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 27 sit after a `def` with no braces (SerializersSpec foreach, KafkaApis eligible, LogManager cleaner, Partition numDelayedDelete/partitionId/markFailed, ReplicaManager producerIdCount): the engine's unit runs on past the expression into the following class-level vals, classes and test blocks, and takes their calls."
     },
@@ -35343,9 +35343,7 @@
       },
       "scala": {
         "fn:bare-name-call": 1,
-        "fp:nested-named-function": 4,
-        "fp:not-a-call-in-ts": 11,
-        "fp:outside-ts-function": 27
+        "fp:not-a-call-in-ts": 4
       },
       "scheme": {
         "fn:?": 454,

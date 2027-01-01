@@ -390,7 +390,9 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"\b(ffi\.cast|tonumber|tostring)\b"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            r"|(?:\bstring\.byte[ \t]*\([^(),\n]{1,60},|:byte[ \t]*\()[ \t]*1[ \t]*,[ \t]*(?:-1|#[\w.]{1,40})[ \t]*\)|\bstring\.char[ \t]*\([ \t]*(?:table\.)?unpack[ \t]*\("
+            r"|(?:\bstring\.byte[ \t]*\([^(),\n]{1,60},|:byte[ \t]*\()[ \t]*1[ \t]*,[ \t]*(?:-1|#[\w.]{1,40})[ \t]*\)|\b(?:string|utf8)\.char[ \t]*\("
+            # #12203: a float with an integer value to an integer; `math.floor` rounds and is not a site
+            r"|\bmath\.tointeger[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #2898: `assert` removed -- safety's token (its rule already counts it).

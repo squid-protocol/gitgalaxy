@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-userdel": {
-      "case": "320c2313ae4c8c5c",
+      "case": "709a95bf2d521c6d",
       "java": "4764ac32f28a01e6",
       "shared": [
         "carddemo-online"

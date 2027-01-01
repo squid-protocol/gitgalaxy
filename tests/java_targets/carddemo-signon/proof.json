@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-signon": {
-      "case": "ef7f0ffe065696fd",
+      "case": "9ef792093001ce96",
       "java": "b4e6db5c10bbadd0",
       "shared": [
         "carddemo-online"
@@ -10,7 +10,7 @@
       "proved": "2026-12-31"
     },
     "carddemo-signon-generated": {
-      "case": "51f808efbb102cf5",
+      "case": "37eccac64d8101b6",
       "java": "b4e6db5c10bbadd0",
       "shared": [
         "carddemo-online"

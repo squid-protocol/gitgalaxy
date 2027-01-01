@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-adminmenu": {
-      "case": "c7812e736a1e47c4",
+      "case": "dcc00f316dab93e4",
       "java": "ca5031da70eef943",
       "shared": [
         "carddemo-online"
@@ -10,7 +10,7 @@
       "proved": "2026-12-31"
     },
     "carddemo-adminmenu-generated": {
-      "case": "829f67923ffe71bb",
+      "case": "fa8c9e5be1e87c0a",
       "java": "ca5031da70eef943",
       "shared": [
         "carddemo-online"

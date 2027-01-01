@@ -26,7 +26,7 @@
     "tests/equivalence/carddemo-menu/**"
    ],
    "files": 1,
-   "sha256": "67b69b0277169d2da00a78b145c481e073158c959cd6dc63c161746dd8f6b8ae"
+   "sha256": "4d5e5999b9e5acdf90892b896d319e257f571f03ef5ade8803b3d4c08f8c2999"
   },
   "harness": {
    "paths": [
@@ -59,10 +59,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "3d04ce241000c49de3d9cfb5d5354d47807db721cf42e4a99925cbea528bc6c7",
+   "sha256": "426972948accd8a83d20e1c2de7fe165fe1b31691163198114d0abd8accbf59a",
    "components": {
-    "harness:cics": "d4edfa7326d4817e8a67bcb6899289769048d55ddcaa9c2515269a9ac2000075",
-    "harness:core": "3fa1ca44f95dbd58b49a983ad6ce27a74b696da1cd4b98496c95358b6ef4d500"
+    "harness:cics": "13c5c1855096612fceb0865ae0c79d622562f2dd985587c8b351af86ad699470",
+    "harness:core": "39a01949d68223a52dcbd16116aa22b156d5970c002b53e7073076415686363f"
    }
   },
   "oracle": {
@@ -79,25 +79,25 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 62,
-   "sha256": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
+   "sha256": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
    "components": {
-    "oracle:cics-stub": "ae4f3d5f35c8b8464c7c5681bffea0c4e305378d22ebf955f790fdc1d0b4e14e",
+    "oracle:cics-stub": "f19470c69ff93c734e51e5f1774117eed935a9c3da183e64ebfcf126c47ec708",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
-    "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
+    "oracle:le": "f943de893ff1325ecfd8245d2835c7735edbe6b4f7f7d4598e9dadcbbeb95a5f"
    }
   },
   "generator": {
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 202,
-   "sha256": "97e8f6c590615fa4253020b1af2a61131d17e50f82ef773513687d1e2fc85cfa",
+   "files": 205,
+   "sha256": "3157936eb1034cb1adb2c128f43a5b228f0b473b0d0387b646502c445864f4d1",
    "components": {
-    "generator:core": "7fe473f2814a38919ab055456b4555aa44e12ff13fe1072cf0ed9431d5e76a8b",
+    "generator:core": "4feff120790490d3b9097a779a8242f27594c2c9cc0171de0ac6e9dbf229b18d",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "18d30a0123111e21951d9a721662d6861f77c677ed0bc1b6bb66a00e00cd2e6d",
+    "generator:det/cics": "e89e3feda8ec7eb4364be6b4d97a22b03a8232535efca7ada29cae74dbbb6256",
     "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
-    "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
+    "generator:det/cics_conditions": "189b6337c7666bd6c7972769dc91687ecac1a5cded158148ea75dc0757161343",
     "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
     "generator:det/cics_counters": "d1bd4ea1023a3e6cfe2184ad2611b4a6da3ceddfb7f5e4366bb8f7f843cb4e43",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
@@ -105,7 +105,7 @@
     "generator:det/cics_program": "d674b680e2e1b561abf033f94185aa329f104f997165a318aece2ccbc1080feb",
     "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
-    "generator:det/cics_system": "344f650a04a1cd4e037531aad0a5f5959b437c902de446bc1b4dd8e85baf81cf",
+    "generator:det/cics_system": "aec911e7a8d032de61ea9127d27fdbfe94d9df94806a7b8c50bafe4681351f2d",
     "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
     "generator:det/cics_terminal": "a1aa4a046e2f0ea4514695b7cd88caaae9c6a20c02a4621dd373c8834eb30d99",
     "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
@@ -202,15 +202,15 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "03603b2f8a82fa19eb0aef1239f4d3cace0dbfa3c4d0e985fe851c80c860d953"
+   "sha256": "0e78a0e950efcd7a3826913d29749b188cc3ad5b1c6aaaa71b3b02c51828c6cb"
   },
-  "digest": "4c3b6c5f3bf35523708804864f672d5136fefd10d54341f7b66e18ba936f4511"
+  "digest": "a45ff716d4090c99e2a67e49af40ea70a41f8b42c00461868fe1d6f1048e20db"
  },
  "proof": {
-  "at": "2026-12-26T16:18:08Z",
+  "at": "2027-01-01T17:41:28Z",
   "verdict": "proven",
-  "runs": 20,
-  "fault_runs": 3,
+  "runs": 22,
+  "fault_runs": 4,
   "environments": null,
   "outputs": {
    "first-entry": {
@@ -378,6 +378,24 @@
      "RECEIVE-MAP",
      "XCTL"
     ]
+   },
+   "pf2-invalid-key-every-field-sent-back": {
+    "equal": 3,
+    "records": 3,
+    "commands": [
+     "RECEIVE-MAP",
+     "RETURN",
+     "SEND-MAP"
+    ]
+   },
+   "pf3-xctl-to-signon-fails": {
+    "equal": 3,
+    "records": 3,
+    "commands": [
+     "ABEND",
+     "RECEIVE-MAP",
+     "XCTL"
+    ]
    }
   },
   "return_code_equal": null,
@@ -386,8 +404,8 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 20,
-   "passed": 20,
+   "runs": 22,
+   "passed": 22,
    "entry_points": [
     "handleLink (bytes)",
     "handleTransaction"
@@ -395,8 +413,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "23e1b401dcaa6b77e544bfaec2e2800c802d3ef9+uncommitted",
-  "inputs_digest": "4c3b6c5f3bf35523708804864f672d5136fefd10d54341f7b66e18ba936f4511"
+  "harness_commit": "cdaeeeee42e44308d41b8d1eb1792804c14e9989+uncommitted",
+  "inputs_digest": "a45ff716d4090c99e2a67e49af40ea70a41f8b42c00461868fe1d6f1048e20db"
  },
  "coverage": {
   "paragraphs": {
@@ -438,7 +456,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "4c3b6c5f3bf35523708804864f672d5136fefd10d54341f7b66e18ba936f4511"
+  "inputs_digest": "a45ff716d4090c99e2a67e49af40ea70a41f8b42c00461868fe1d6f1048e20db"
  },
  "reach": {
   "entry_points": [
@@ -591,7 +609,7 @@
    },
    {
     "path": "tests/equivalence/cics/ggcics_spec.h",
-    "sha256": "aa6505059802d175891fa5cbeb4e70258a82607cc17b396c95e1ec770fb10551"
+    "sha256": "120aa0f2ac2a450d3cba94162be1fe7ce6f52fd591f830c7244953503298578d"
    },
    {
     "path": "tests/equivalence/cics/ggcics_storage.c",
@@ -647,7 +665,7 @@
    },
    {
     "path": "tests/equivalence/db2/ggsql.c",
-    "sha256": "82bfa8dcf8076e187b8144f261d2f01476c571710f94ae1429ef1a2dee9819a5"
+    "sha256": "216bbdf3a259f531f653e2d405ef61b1c4b12e3bf9a44fd0131a807e6f863e63"
    },
    {
     "path": "tests/equivalence/db2/ggsqlrun.c",
@@ -727,11 +745,11 @@
    },
    {
     "path": "tests/equivalence/ims/ggdli.c",
-    "sha256": "5fd303bc5d189d054ad368e97948ccbb8fe6eb6ec404ff927a00dfe22dbbb435"
+    "sha256": "87092634627d235b98bfc9dcb30bc7c3205ea19d5038d88237c56ce76174d34e"
    },
    {
     "path": "tests/equivalence/le/ceedays.c",
-    "sha256": "09952dd244910c1f2c11d2346def8a3e69a1acf11c629468d7738a6da3fd0fac"
+    "sha256": "82df1bcd08c1ec3ecfdde82f1cc1d77674b9fdf4565999824f96b7bc9c79e117"
    },
    {
     "path": "tests/equivalence/le/ceeloct.c",

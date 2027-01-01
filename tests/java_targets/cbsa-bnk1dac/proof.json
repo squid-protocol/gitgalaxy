@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "cbsa-bnk1dac": {
+      "case": "cda43319bca81beb",
+      "java": "ce1be4d1eafcda2d",
+      "shared": [
+        "cbsa-common"
+      ],
+      "result": "PROVED (30 scenarios through runTask; 30 through the facade, 30 entered by a facade method)",
+      "proved": "2027-01-01"
+    },
+    "cbsa-bnk1dac-generated": {
+      "case": "b85a69ca7fff6225",
+      "java": "ce1be4d1eafcda2d",
+      "shared": [
+        "cbsa-common"
+      ],
+      "result": "PROVED (52 scenarios through runTask; 52 through the facade, 52 entered by a facade method)",
+      "proved": "2027-01-01"
+    }
+  }
+}

@@ -2391,7 +2391,7 @@
       "javascript/jquery/ajax.js": 5.546,
       "javascript/jquery/buildFragment.js": 4.077,
       "javascript/jquery/core.js": 7.345,
-      "javascript/jquery/css.js": 6.688,
+      "javascript/jquery/css.js": 6.672,
       "javascript/jquery/deferred.js": 6.42,
       "javascript/jquery/event.js": 6.495,
       "javascript/jquery/tokenize.js": 5.086
@@ -2417,7 +2417,7 @@
       "javascript/react_error_codes/extract-errors.js": 6.604
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 5.243,
+      "javascript/threejs/BufferGeometry.js": 5.078,
       "javascript/threejs/Editor.js": 7.291,
       "javascript/threejs/GLTFLoader.js": 5.66,
       "javascript/threejs/Matrix4.js": 5.903,
@@ -4063,10 +4063,10 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
-      "rust/bevy/bevy_ecs_macros.rs": 8.979,
-      "rust/bevy/bevy_ecs_query.rs": 6.762,
+      "rust/bevy/bevy_ecs_macros.rs": 8.975,
+      "rust/bevy/bevy_ecs_query.rs": 6.757,
       "rust/bevy/bevy_ecs_table.rs": 6.638,
-      "rust/bevy/bevy_ecs_world.rs": 6.855,
+      "rust/bevy/bevy_ecs_world.rs": 6.849,
       "rust/bevy/bevy_reflect_path.rs": 6.462,
       "rust/bevy/bevy_render_phase.rs": 6.303,
       "rust/bevy/bevy_schedule_graph.rs": 6.065
@@ -4078,21 +4078,21 @@
       "rust/bevy_asset_examples/rotation.rs": 5.742
     },
     "rust/holylang": {
-      "rust/holylang/ast.rs": 4.793,
+      "rust/holylang/ast.rs": 4.869,
       "rust/holylang/compile.rs": 7.373,
       "rust/holylang/error.rs": 3.701,
       "rust/holylang/main.rs": 6.631,
-      "rust/holylang/parser.rs": 7.752,
-      "rust/holylang/semantic.rs": 8.759,
+      "rust/holylang/parser.rs": 7.743,
+      "rust/holylang/semantic.rs": 8.752,
       "rust/holylang/transpiler.rs": 7.493
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
       "rust/serde/serde_core_de_impls.rs": 5.323,
-      "rust/serde/serde_core_de_mod.rs": 5.21,
+      "rust/serde/serde_core_de_mod.rs": 5.201,
       "rust/serde/serde_core_macros.rs": 2.629,
-      "rust/serde/serde_derive_de.rs": 4.766,
+      "rust/serde/serde_derive_de.rs": 4.762,
       "rust/serde/serde_internals_ast.rs": 6.234,
       "rust/serde/serde_internals_attr.rs": 6.894,
       "rust/serde/test_annotations.rs": 5.944
@@ -4115,7 +4115,7 @@
       "rust/tokio/config.rs": 6.294,
       "rust/tokio/fuzz.rs": 3.614,
       "rust/tokio/interval.rs": 6.589,
-      "rust/tokio/lib.rs": 6.472,
+      "rust/tokio/lib.rs": 6.497,
       "rust/tokio/maybe_done.rs": 4.949,
       "rust/tokio/tests.rs": 6.924,
       "rust/tokio/tokio_mpsc_bounded.rs": 6.077,
@@ -4123,14 +4123,14 @@
       "rust/tokio/tokio_udp.rs": 6.035
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": 6.595
+      "rust/tokio_util_rand/rand.rs": 6.599
     },
     "rust/wasmtime": {
-      "rust/wasmtime/wasmtime_component_macro.rs": 8.117,
+      "rust/wasmtime/wasmtime_component_macro.rs": 8.116,
       "rust/wasmtime/wasmtime_instance.rs": 6.509,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 6.863,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 6.862,
       "rust/wasmtime/wasmtime_isle_parser.rs": 8.462,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.705
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.703
     },
     "scala": {
       "scala/SOURCES.md": 0.0
@@ -4891,7 +4891,7 @@
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
       "typescript/vscode/async.ts": 7.872,
-      "typescript/vscode/codeEditorWidget.ts": 7.277,
+      "typescript/vscode/codeEditorWidget.ts": 7.24,
       "typescript/vscode/eslint.config.js": 2.31,
       "typescript/vscode/extHost.api.impl.ts": 11.194,
       "typescript/vscode/gulpfile.vscode.ts": 8.96,

@@ -170,6 +170,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 - An ROR mutant in an AID if-chain affects every later key (PF21's also sends PF24 to PFK09): try those keys before
   stating it `equivalent` (#12545).
 - An injected fault that fired on neither side is `refused` (no information), not `port-differs`; one that fired on one side only is still `port-differs` (#10984, #9630).
+- A mutant that reads the second file status byte as the first is killed only by a fault status whose second digit is 0
+  and first is not (`30`, not `35`) (#12775).
 - A name is new, lowercase kebab-case (#9467). `"aid": null` is rejected, so a mutant that differs only on a null AID
   cannot be killed.
 - A fault's command is hyphenated (`RECEIVE-MAP`) and needs `map`; it takes no MAPFAIL. A fault needs an IBM RESP2 value,

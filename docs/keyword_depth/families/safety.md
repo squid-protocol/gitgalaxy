@@ -23,6 +23,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | 2026-12-29 | hidden | gemini-4-neon-high | 261/343 (76%) | 144/343 (41%) | 12484 |
 | 2026-12-30 | hidden | gemini-4-neon-high | 42/50 (84%) | 30/50 (60%) | 12611 |
 | 2026-12-30 | hidden | gemini-4-neon-high | 47/57 (82%) | 27/57 (47%) | 12640 |
+| 2027-01-01 | hidden | gemini-4-neon-high | 6/10 (60%) | 5/10 (50%) | 12781 |
 
 ## Cells
 
@@ -58,7 +59,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | hlasm | 2 | V4~ | 7/10 | 0/3 | 14 | 13 | 20 | 7 | 6 |
 | html | 3 | V4~ | 5/6 | 0/3 | 14 | 9 | 16 | 7 | 3 |
 | java | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 2 |
-| javascript | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 3 |
+| javascript | 1 | V4 | 6/10 | 0/4 | 14 | 14 | 18 | 10 | 4 |
 | jcl | 2 | V4~ | 4/8 | 0/4 | 27 | 24 | 36 | 15 | 14 |
 | julia | 3 | V4~ | 7/8 | 0/4 | 13 | 12 | 17 | 8 | 1 |
 | kotlin | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
@@ -97,8 +98,8 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| abort | 1 | . | . | . | . | . | 1 | . | . | . | . | 1 |
-| absence | . | 1 | 1 | 1 | . | 1 | 1 | 2 | . | 3 | 1 | 2 |
+| abort | 1 | . | . | . | . | 1 | 1 | . | . | . | . | 1 |
+| absence | . | 1 | 1 | 1 | . | 2 | 1 | 2 | . | 3 | 1 | 2 |
 | annotation | . | . | 1 | . | 1 | . | . | . | . | . | 1 | . |
 | assert | 2 | 3 | . | . | . | . | 1 | 2 | . | . | . | 2 |
 | assertion | . | . | 2 | . | 2 | 1 | . | . | 2 | . | 3 | . |
@@ -111,17 +112,17 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | clamp | . | 2 | . | . | . | . | 2 | . | . | 1 | . | . |
 | cleanup | 2 | . | . | 2 | . | . | . | 1 | . | 1 | . | 2 |
 | coalesce | . | . | . | . | . | . | 1 | 1 | . | . | . | 1 |
-| comparison | . | . | . | . | . | 1 | . | . | . | . | . | . |
+| comparison | . | . | . | . | . | 2 | . | . | . | . | . | . |
 | concurrency | 2 | . | . | 2 | . | . | . | . | . | . | . | . |
-| constructor | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| constructor | . | . | . | . | . | 1 | . | . | . | 1 | . | . |
 | ctor | . | . | . | . | . | . | . | . | . | 1 | . | . |
 | default | . | . | . | . | . | . | . | . | . | 1 | . | . |
 | dig | . | . | . | . | . | . | . | . | . | 1 | . | . |
-| fallback | . | 2 | 5 | 1 | 3 | 1 | 2 | 1 | 1 | 2 | 3 | 1 |
-| guard | 2 | 1 | 2 | 4 | 2 | 1 | 2 | 1 | 2 | 1 | 3 | 2 |
-| handler | 3 | 3 | 2 | 2 | 3 | 2 | 3 | 3 | 2 | 3 | 3 | 2 |
+| fallback | . | 2 | 5 | 1 | 3 | 2 | 2 | 1 | 1 | 2 | 3 | 1 |
+| guard | 2 | 1 | 2 | 4 | 2 | 3 | 2 | 1 | 2 | 1 | 3 | 2 |
+| handler | 3 | 3 | 2 | 2 | 3 | 3 | 3 | 3 | 2 | 3 | 3 | 2 |
 | harden | 1 | . | . | . | . | . | . | 1 | . | 1 | . | . |
-| hardening | 2 | . | 3 | 4 | 4 | 1 | . | 2 | 3 | 1 | 4 | . |
+| hardening | 2 | . | 3 | 4 | 4 | 3 | . | 2 | 3 | 1 | 4 | . |
 | identifier | . | . | . | . | 1 | . | . | . | . | . | . | . |
 | narrow | . | 1 | . | . | . | . | . | . | . | . | . | . |
 | nullsafe | . | . | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
@@ -137,12 +138,12 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | result | . | . | . | . | . | . | 1 | . | . | . | . | . |
 | safecast | . | 1 | . | . | . | . | 1 | . | . | . | . | 1 |
 | string | 2 | . | . | . | . | . | . | . | . | . | . | . |
-| test | . | 2 | 1 | . | 2 | 1 | 2 | 2 | 1 | 2 | . | 2 |
+| test | . | 2 | 1 | . | 2 | 2 | 2 | 2 | 1 | 2 | . | 2 |
 | throw | . | 1 | 1 | . | 1 | . | . | 1 | . | . | . | . |
 | type | . | 2 | . | . | . | . | 2 | . | . | . | 1 | . |
 | validate | 2 | 2 | . | . | . | . | 1 | 2 | . | 1 | . | 1 |
-| validation | . | . | 4 | 6 | 6 | 2 | . | . | 6 | . | 3 | . |
-| watchdog | 2 | . | 1 | 1 | . | 1 | 1 | 2 | 3 | 2 | . | . |
+| validation | . | . | 4 | 6 | 6 | 3 | . | . | 6 | . | 3 | . |
+| watchdog | 2 | . | 1 | 1 | . | 3 | 1 | 2 | 3 | 2 | . | . |
 
 ## Forms
 
@@ -323,12 +324,26 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-safety-first-06` | first | handler | Promise catch handler | counted |
 | `javascript-safety-first-07` | first | handler | process uncaughtException handler | counted |
 | `javascript-safety-first-08` | first | watchdog | AbortSignal.timeout watchdog | missed |
-| `javascript-safety-first-09` | first | hardening | Object.freeze immutability hardening | missed |
-| `javascript-safety-first-10` | first | validation | Zod safeParse validation | missed |
+| `javascript-safety-first-09` | first | hardening | Object.freeze immutability hardening | left alone (ruled: owner ruling 2026-12-02 (safety contract Q9): Object.freeze is immutability_locks' alone, not a safety site) |
+| `javascript-safety-first-10` | first | validation | Zod safeParse validation | counted |
 | `javascript-safety-first-11` | first | comparison | typeof and strict equality | left alone |
 | `javascript-safety-first-12` | first | test | assert.equal test assertion | left alone |
 | `javascript-safety-first-13` | first | panic | throw error statement | left alone |
 | `javascript-safety-first-14` | first | bypass | disabled TLS verification | left alone |
+| `javascript-safety-holdout-01` | holdout | guard | try catch block | counted |
+| `javascript-safety-holdout-02` | holdout | absence | optional chaining operator | counted |
+| `javascript-safety-holdout-03` | holdout | fallback | nullish coalescing operator | counted |
+| `javascript-safety-holdout-04` | holdout | hardening | strict mode directive | missed |
+| `javascript-safety-holdout-05` | holdout | handler | promise catch handler | counted |
+| `javascript-safety-holdout-06` | holdout | guard | Promise.allSettled guard | missed |
+| `javascript-safety-holdout-07` | holdout | watchdog | uncaughtException listener | counted |
+| `javascript-safety-holdout-08` | holdout | watchdog | AbortSignal timeout watchdog | missed |
+| `javascript-safety-holdout-09` | holdout | hardening | Object.freeze hardening | left alone (ruled: owner ruling 2026-12-02 (safety contract Q9): Object.freeze is immutability_locks' alone, not a safety site) |
+| `javascript-safety-holdout-10` | holdout | validation | zod safeParse validation | counted |
+| `javascript-safety-holdout-11` | holdout | test | test assert.equal call | left alone |
+| `javascript-safety-holdout-12` | holdout | comparison | typeof and strict equality | left alone |
+| `javascript-safety-holdout-13` | holdout | abort | throw error statement | left alone |
+| `javascript-safety-holdout-14` | holdout | constructor | error constructor call | left alone |
 
 ### kotlin
 

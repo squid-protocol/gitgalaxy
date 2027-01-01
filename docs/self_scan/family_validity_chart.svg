@@ -23,32 +23,32 @@
 </style>
 <rect class="surface" x="0" y="0" width="2140" height="2414"/>
 <text x="16.0" y="36.0" font-size="28.0" fill="#f0efec" font-weight="700">Keyword families: how much is checked, and how well</text>
-<text x="16.0" y="64.0" font-size="18.0" fill="#c3c2b7">2,915 rules, one keyword family in one language each. Color is the score, the lower of recall and precision.</text>
-<rect x="16.0" y="84.0" width="912.1" height="25.6" fill="#2b2f3a"/>
-<rect x="930.1" y="84.0" width="149.9" height="25.6" fill="#6b6f7b"/>
-<rect x="1081.9" y="84.0" width="37.8" height="25.6" fill="#c93636"/>
-<rect x="1121.7" y="84.0" width="143.4" height="25.6" fill="#cd9000"/>
-<rect x="1267.1" y="84.0" width="337.2" height="25.6" fill="#199e70"/>
-<rect x="1606.2" y="84.0" width="515.8" height="25.6" fill="#3568c0"/>
-<path d="M472.0 109.6V116.0L472.0 125.6V132.0" fill="none" stroke="#2b2f3a" stroke-width="3.2"/>
-<text text-anchor="middle" x="472.0" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">1,264</text>
-<text text-anchor="middle" x="472.0" y="173.6" font-size="16.8" fill="#c3c2b7">not tested yet</text>
-<path d="M1005.0 109.6V116.0L982.9 125.6V132.0" fill="none" stroke="#6b6f7b" stroke-width="3.2"/>
-<text text-anchor="middle" x="982.9" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">210</text>
-<text text-anchor="middle" x="982.9" y="173.6" font-size="16.8" fill="#c3c2b7">decoy test</text>
-<text text-anchor="middle" x="982.9" y="194.4" font-size="16.8" fill="#c3c2b7">only, no score</text>
-<path d="M1100.8 109.6V116.0L1113.0 125.6V132.0" fill="none" stroke="#c93636" stroke-width="3.2"/>
-<text text-anchor="middle" x="1113.0" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">55</text>
-<text text-anchor="middle" x="1113.0" y="173.6" font-size="16.8" fill="#c3c2b7">under 50%</text>
-<path d="M1193.4 109.6V116.0L1203.4 125.6V132.0" fill="none" stroke="#cd9000" stroke-width="3.2"/>
-<text text-anchor="middle" x="1203.4" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">201</text>
-<text text-anchor="middle" x="1203.4" y="173.6" font-size="16.8" fill="#c3c2b7">50-79%</text>
-<path d="M1435.6 109.6V116.0L1435.6 125.6V132.0" fill="none" stroke="#199e70" stroke-width="3.2"/>
-<text text-anchor="middle" x="1435.6" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">469</text>
-<text text-anchor="middle" x="1435.6" y="173.6" font-size="16.8" fill="#c3c2b7">80-97%</text>
-<path d="M1864.1 109.6V116.0L1864.1 125.6V132.0" fill="none" stroke="#3568c0" stroke-width="3.2"/>
-<text text-anchor="middle" x="1864.1" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">716</text>
-<text text-anchor="middle" x="1864.1" y="173.6" font-size="16.8" fill="#c3c2b7">98-100%</text>
+<text x="16.0" y="64.0" font-size="18.0" fill="#c3c2b7">2,918 rules, one keyword family in one language each. Color is the score, the lower of recall and precision.</text>
+<rect x="16.0" y="84.0" width="913.3" height="25.6" fill="#2b2f3a"/>
+<rect x="931.3" y="84.0" width="149.7" height="25.6" fill="#6b6f7b"/>
+<rect x="1083.0" y="84.0" width="37.7" height="25.6" fill="#c93636"/>
+<rect x="1122.7" y="84.0" width="143.2" height="25.6" fill="#cd9000"/>
+<rect x="1267.9" y="84.0" width="336.8" height="25.6" fill="#199e70"/>
+<rect x="1606.8" y="84.0" width="515.2" height="25.6" fill="#3568c0"/>
+<path d="M472.6 109.6V116.0L472.6 125.6V132.0" fill="none" stroke="#2b2f3a" stroke-width="3.2"/>
+<text text-anchor="middle" x="472.6" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">1,267</text>
+<text text-anchor="middle" x="472.6" y="173.6" font-size="16.8" fill="#c3c2b7">not tested yet</text>
+<path d="M1006.2 109.6V116.0L983.9 125.6V132.0" fill="none" stroke="#6b6f7b" stroke-width="3.2"/>
+<text text-anchor="middle" x="983.9" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">210</text>
+<text text-anchor="middle" x="983.9" y="173.6" font-size="16.8" fill="#c3c2b7">decoy test</text>
+<text text-anchor="middle" x="983.9" y="194.4" font-size="16.8" fill="#c3c2b7">only, no score</text>
+<path d="M1101.9 109.6V116.0L1114.0 125.6V132.0" fill="none" stroke="#c93636" stroke-width="3.2"/>
+<text text-anchor="middle" x="1114.0" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">55</text>
+<text text-anchor="middle" x="1114.0" y="173.6" font-size="16.8" fill="#c3c2b7">under 50%</text>
+<path d="M1194.3 109.6V116.0L1204.4 125.6V132.0" fill="none" stroke="#cd9000" stroke-width="3.2"/>
+<text text-anchor="middle" x="1204.4" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">201</text>
+<text text-anchor="middle" x="1204.4" y="173.6" font-size="16.8" fill="#c3c2b7">50-79%</text>
+<path d="M1436.3 109.6V116.0L1436.3 125.6V132.0" fill="none" stroke="#199e70" stroke-width="3.2"/>
+<text text-anchor="middle" x="1436.3" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">469</text>
+<text text-anchor="middle" x="1436.3" y="173.6" font-size="16.8" fill="#c3c2b7">80-97%</text>
+<path d="M1864.4 109.6V116.0L1864.4 125.6V132.0" fill="none" stroke="#3568c0" stroke-width="3.2"/>
+<text text-anchor="middle" x="1864.4" y="152.8" font-size="22.4" fill="#f0efec" font-weight="700">716</text>
+<text text-anchor="middle" x="1864.4" y="173.6" font-size="16.8" fill="#c3c2b7">98-100%</text>
 <rect x="16" y="214.8" width="30" height="28" fill="#199e70"></rect>
 <text x="31.0" y="226.8" font-size="11" font-weight="400" text-anchor="middle" fill="#0f1117">100</text>
 <text x="31.0" y="238.8" font-size="11" font-weight="700" text-anchor="middle" fill="#0f1117">89</text>
@@ -4290,6 +4290,7 @@
 <text x="507.0" y="1557" font-size="11" font-weight="400" text-anchor="middle" fill="#8b949e">–</text>
 <rect x="844" y="1533" width="30" height="28" fill="#2b2f3a"/>
 <rect x="876" y="1533" width="30" height="28" fill="#2b2f3a"/>
+<rect x="940" y="1533" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1004" y="1533" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1068" y="1533" width="30" height="28" fill="#3568c0"><title>objective-c / inline_asm: blind set (SOP-003): 6 of 6 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text x="1083.0" y="1545" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">100</text>
@@ -5365,6 +5366,7 @@
 <text x="827.0" y="1887" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">100</text>
 <rect x="844" y="1863" width="30" height="28" fill="#2b2f3a"/>
 <rect x="876" y="1863" width="30" height="28" fill="#2b2f3a"/>
+<rect x="908" y="1863" width="30" height="28" fill="#2b2f3a"/>
 <rect x="940" y="1863" width="30" height="28" fill="#2b2f3a"/>
 <rect x="972" y="1863" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1004" y="1863" width="30" height="28" fill="#2b2f3a"/>
@@ -5384,6 +5386,7 @@
 <rect x="1420" y="1863" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1452" y="1863" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1484" y="1863" width="30" height="28" fill="#2b2f3a"/>
+<rect x="1516" y="1863" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1548" y="1863" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1580" y="1863" width="30" height="28" fill="#2b2f3a"/>
 <rect x="1612" y="1863" width="30" height="28" fill="#2b2f3a"/>

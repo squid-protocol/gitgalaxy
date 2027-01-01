@@ -15,30 +15,30 @@
 <defs><pattern id="na" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="11" height="11" fill="#12141a"/><path d="M0 11L11 0" stroke="#3b3f4a" stroke-width="1"/></pattern></defs>
 <rect class="surface" x="0" y="0" width="1274" height="1014"/>
 <text class="title" x="16" y="26">Keyword vocabulary depth: how far each rule has been taken</text>
-<text class="subtitle" x="16" y="45">1,801 cells (one family in one language that has a rule for it) in 45 families. A cell shows the highest rung with evidence, not a claim of correctness.</text>
-<rect x="16.0" y="60.0" width="122.1" height="16.0" fill="#6b6a64"/>
-<rect x="140.1" y="60.0" width="207.0" height="16.0" fill="#c98500"/>
-<rect x="349.1" y="60.0" width="30.4" height="16.0" fill="#d55181"/>
-<rect x="381.5" y="60.0" width="31.1" height="16.0" fill="#9085e9"/>
-<rect x="414.6" y="60.0" width="836.6" height="16.0" fill="#199e70"/>
+<text class="subtitle" x="16" y="45">1,804 cells (one family in one language that has a rule for it) in 45 families. A cell shows the highest rung with evidence, not a claim of correctness.</text>
+<rect x="16.0" y="60.0" width="122.6" height="16.0" fill="#6b6a64"/>
+<rect x="140.6" y="60.0" width="206.6" height="16.0" fill="#c98500"/>
+<rect x="349.2" y="60.0" width="31.7" height="16.0" fill="#d55181"/>
+<rect x="383.0" y="60.0" width="31.0" height="16.0" fill="#9085e9"/>
+<rect x="416.0" y="60.0" width="835.2" height="16.0" fill="#199e70"/>
 <rect x="1253.2" y="60.0" width="2.8" height="16.0" fill="#2f5e9e"/>
-<path d="M77.1 76.0V80.0L77.1 86.0V90.0" fill="none" stroke="#6b6a64" stroke-width="2.0"/>
-<text text-anchor="middle" x="77.1" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">180</text>
-<text text-anchor="middle" x="77.1" y="116.0" font-size="10.5" fill="#c3c2b7">V0 rule only</text>
-<path d="M243.6 76.0V80.0L243.6 86.0V90.0" fill="none" stroke="#c98500" stroke-width="2.0"/>
-<text text-anchor="middle" x="243.6" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">303</text>
-<text text-anchor="middle" x="243.6" y="116.0" font-size="10.5" fill="#c3c2b7">V1 taxonomy fixed</text>
-<path d="M364.3 76.0V80.0L344.7 86.0V90.0" fill="none" stroke="#d55181" stroke-width="2.0"/>
-<text text-anchor="middle" x="344.7" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">47</text>
-<text text-anchor="middle" x="344.7" y="116.0" font-size="10.5" fill="#c3c2b7">V2</text>
-<text text-anchor="middle" x="344.7" y="129.0" font-size="10.5" fill="#c3c2b7">inventoried</text>
-<path d="M397.0 76.0V80.0L416.7 86.0V90.0" fill="none" stroke="#9085e9" stroke-width="2.0"/>
-<text text-anchor="middle" x="416.7" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">48</text>
-<text text-anchor="middle" x="416.7" y="116.0" font-size="10.5" fill="#c3c2b7">V3 blind</text>
-<text text-anchor="middle" x="416.7" y="129.0" font-size="10.5" fill="#c3c2b7">first set</text>
-<path d="M832.9 76.0V80.0L832.9 86.0V90.0" fill="none" stroke="#199e70" stroke-width="2.0"/>
-<text text-anchor="middle" x="832.9" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">1,216</text>
-<text text-anchor="middle" x="832.9" y="116.0" font-size="10.5" fill="#c3c2b7">V4 hidden set, first look</text>
+<path d="M77.3 76.0V80.0L77.3 86.0V90.0" fill="none" stroke="#6b6a64" stroke-width="2.0"/>
+<text text-anchor="middle" x="77.3" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">181</text>
+<text text-anchor="middle" x="77.3" y="116.0" font-size="10.5" fill="#c3c2b7">V0 rule only</text>
+<path d="M243.9 76.0V80.0L243.9 86.0V90.0" fill="none" stroke="#c98500" stroke-width="2.0"/>
+<text text-anchor="middle" x="243.9" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">303</text>
+<text text-anchor="middle" x="243.9" y="116.0" font-size="10.5" fill="#c3c2b7">V1 taxonomy fixed</text>
+<path d="M365.1 76.0V80.0L345.8 86.0V90.0" fill="none" stroke="#d55181" stroke-width="2.0"/>
+<text text-anchor="middle" x="345.8" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">49</text>
+<text text-anchor="middle" x="345.8" y="116.0" font-size="10.5" fill="#c3c2b7">V2</text>
+<text text-anchor="middle" x="345.8" y="129.0" font-size="10.5" fill="#c3c2b7">inventoried</text>
+<path d="M398.5 76.0V80.0L417.8 86.0V90.0" fill="none" stroke="#9085e9" stroke-width="2.0"/>
+<text text-anchor="middle" x="417.8" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">48</text>
+<text text-anchor="middle" x="417.8" y="116.0" font-size="10.5" fill="#c3c2b7">V3 blind</text>
+<text text-anchor="middle" x="417.8" y="129.0" font-size="10.5" fill="#c3c2b7">first set</text>
+<path d="M833.6 76.0V80.0L833.6 86.0V90.0" fill="none" stroke="#199e70" stroke-width="2.0"/>
+<text text-anchor="middle" x="833.6" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">1,216</text>
+<text text-anchor="middle" x="833.6" y="116.0" font-size="10.5" fill="#c3c2b7">V4 hidden set, first look</text>
 <path d="M1254.6 76.0V80.0L1150.0 86.0V90.0" fill="none" stroke="#2f5e9e" stroke-width="2.0"/>
 <text text-anchor="middle" x="1150.0" y="103.0" font-size="14.0" fill="#f0efec" font-weight="700">7</text>
 <text text-anchor="middle" x="1150.0" y="116.0" font-size="10.5" fill="#c3c2b7">V5 reviewed</text>
@@ -51,7 +51,7 @@
 <text x="34.0" y="173.0" font-size="10.0" fill="#c3c2b7">Gold corner: the cell reached its rung without one</text>
 <text x="34.0" y="186.0" font-size="10.0" fill="#c3c2b7">below it.</text>
 <g transform="translate(326.5 149.0) scale(1)"><rect width="12" height="12" fill="url(#na)"/></g>
-<text x="344.5" y="159.0" font-size="11.0" fill="#f0efec" font-weight="700">No rule: 1,349</text>
+<text x="344.5" y="159.0" font-size="11.0" fill="#f0efec" font-weight="700">No rule: 1,346</text>
 <text x="344.5" y="173.0" font-size="10.0" fill="#c3c2b7">The language has no rule for the family.</text>
 <g transform="translate(637.0 149.0) scale(1)"><g transform="translate(-2.0 1)"><path class="pm" d="M2.6 2.6L8.4 8.4M8.4 2.6L2.6 8.4" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g><g transform="translate(4.5 1)"><path class="pm" d="M2.6 5.9L4.7 8.4L8.4 2.6" fill="none" stroke="#a8d8b0" stroke-width="1.2" pointer-events="none"/></g></g>
 <text x="655.0" y="159.0" font-size="11.0" fill="#f0efec" font-weight="700">Predicted (SOP-007): 144 x, 114 check</text>
@@ -1651,7 +1651,7 @@
 <rect x="796" y="768" width="11" height="11" fill="url(#na)"/>
 <rect x="808" y="768" width="11" height="11" fill="url(#na)"/>
 <rect x="820" y="768" width="11" height="11" fill="url(#na)"/>
-<rect x="832" y="768" width="11" height="11" fill="url(#na)"/>
+<rect x="832" y="768" width="11" height="11" fill="#6b6a64"><title>inline_asm / nim: V0</title></rect>
 <rect x="856" y="768" width="11" height="11" fill="url(#na)"/>
 <rect x="868" y="768" width="11" height="11" fill="#6b6a64"><title>inline_asm / perl: V0</title></rect>
 <rect x="880" y="768" width="11" height="11" fill="url(#na)"/>
@@ -2423,7 +2423,7 @@
 <path class="pm" d="M606.6 924.6L612.4 930.4M612.4 924.6L606.6 930.4" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/>
 <rect x="616" y="922" width="11" height="11" fill="#d55181"><title>test_skip / embedded_python: V2</title></rect>
 <rect x="628" y="922" width="11" height="11" fill="#d55181"><title>test_skip / erlang: V2</title></rect>
-<rect x="640" y="922" width="11" height="11" fill="url(#na)"/>
+<rect x="640" y="922" width="11" height="11" fill="#d55181"><title>test_skip / fortran: V2</title></rect>
 <rect x="652" y="922" width="11" height="11" fill="#d55181"><title>test_skip / fsharp: V2; predicted likely bad (76% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title></rect>
 <path class="pm" d="M654.6 924.6L660.4 930.4M660.4 924.6L654.6 930.4" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/>
 <rect x="664" y="922" width="11" height="11" fill="url(#na)"/>
@@ -2450,7 +2450,7 @@
 <path class="pm" d="M858.6 924.6L864.4 930.4M864.4 924.6L858.6 930.4" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/>
 <rect x="868" y="922" width="11" height="11" fill="#d55181"><title>test_skip / perl: V2; predicted likely bad (69% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title></rect>
 <path class="pm" d="M870.6 924.6L876.4 930.4M876.4 924.6L870.6 930.4" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/>
-<rect x="880" y="922" width="11" height="11" fill="url(#na)"/>
+<rect x="880" y="922" width="11" height="11" fill="#d55181"><title>test_skip / postgresql: V2</title></rect>
 <rect x="892" y="922" width="11" height="11" fill="#d55181"><title>test_skip / powershell: V2</title></rect>
 <rect x="904" y="922" width="11" height="11" fill="#d55181"><title>test_skip / r: V2</title></rect>
 <rect x="928" y="922" width="11" height="11" fill="#d55181"><title>test_skip / scheme: V2</title></rect>

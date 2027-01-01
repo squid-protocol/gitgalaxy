@@ -1331,16 +1331,16 @@
 <text class="n" x="342" y="1311">n=529 imports</text>
 <text class="n" x="342" y="1323">repos 1 · files 234</text>
 </g>
-<g><title>scala callee names: precision 98.9% of 3,507, recall 100.0% of 3,466 (raw 98.8% / 100.0%; 3 shapes without a verdict)</title>
+<g><title>scala callee names: precision 99.9% of 3,480, recall 100.0% of 3,477</title>
 <text class="pr" x="458" y="1310.5">Precision</text>
 <rect class="track" x="504" y="1303" width="110" height="8" rx="2"/>
-<rect x="504" y="1303" width="108.8" height="8" rx="2" fill="#3568c0"/>
-<text class="val" x="619" y="1311">98.9%*</text>
+<rect x="504" y="1303" width="109.9" height="8" rx="2" fill="#3568c0"/>
+<text class="val" x="619" y="1311">99.9%</text>
 <text class="pr" x="458" y="1322.5">Recall</text>
 <rect class="track" x="504" y="1315" width="110" height="8" rx="2"/>
 <rect x="504" y="1315" width="110.0" height="8" rx="2" fill="#3568c0"/>
 <text class="val" x="619" y="1323">100.0%</text>
-<text class="n" x="662" y="1311">n=3,466 calls</text>
+<text class="n" x="662" y="1311">n=3,477 calls</text>
 <text class="n" x="662" y="1323">functions 575</text>
 </g>
 <text class="none" x="778" y="1316.0">not measured</text>

@@ -136,7 +136,7 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # Includes select/case and range-based loops. EXCLUDES panic (Error Exits).
         # #12183: a `for` with no condition (`for {`, `for ; ; {`, `for i := 0; ; i++ {`) is not a site.
-        "branch": re.compile(r"\b(if|else|switch|case|default|for(?![ \t]*(?:\{|[^;{\n]{0,200};[ \t]*;))|select)\b"),
+        "branch": re.compile(r"\b(if|else|switch|case|default|for(?![ \t]*\{|[^;{\n]{0,200};[ \t]*;)|select)\b"),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks for functions and methods. Bounded generics [^\]]* and params [^)]*.

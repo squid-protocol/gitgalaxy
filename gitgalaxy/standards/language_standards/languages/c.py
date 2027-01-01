@@ -375,7 +375,7 @@ DEFINITION: dict[str, Any] = {
         # `for` with no condition are not sites. A `_Generic` `default:` alone on its line still counts.
         "branch": re.compile(
             r"(?<!#)(?<!#[ \t])(?<!#[ \t]{2})(?<!#[ \t]{3})(?<!#[ \t]{4})"
-            r"\b(if|else|switch|case|default(?<!,default)(?<!, default)(?<!,\ndefault)|for(?![ \t]*\([^;()\n]{0,200};[ \t]*;)|while|do)\b|\?"
+            r"\b(if|else|switch|case|default(?<!,default)(?<!, default)(?<!,\ndefault)|for(?![ \t]*\([^;()\n]{0,80};[ \t]*;)|while|do)\b|\?"
         ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)

@@ -46,7 +46,8 @@ closing morals, dates as YYYY-MM-DD.
   records an evidence level. Do not write that a program is "proven": the reference run is GnuCOBOL, not z/OS
   (`.claude/rules/mainframe-evidence-policy.md`).
 - **The license is stated before the install.** The first paragraph says the tool is free for noncommercial use.
-  The Quickstart says that no key is needed, gives the 30-day company evaluation, and says what a commercial key does.
+  The Quickstart says that no key is needed, says that companies need a commercial license and can email
+  to arrange a trial, and says what a commercial key does. Do not state a free trial or its length (owner, 2027-01-01).
 - **Language counts.** Use the registry's two numbers (read down to the function, and recognized). A test pins both.
   If another count appears (the 73 code languages with signal contracts), say what it counts.
 
@@ -54,7 +55,7 @@ closing morals, dates as YYYY-MM-DD.
 
 1. **Hero**: name, a headline that states the problem it solves (owner, 2026-12-31), a bold line with language breadth
    and current speed (the language count is test-pinned to the registry and the speed is the latest batch average in the
-   first tile), a short description that ends with the license and the free 30-day company evaluation, three stat tiles (average scan
+   first tile), a short description that ends with the license and how a company arranges a trial, three stat tiles (average scan
    rate, languages, install dependencies), the nav row.
 2. **Quickstart**: install, `gitgalaxy scan`, `--llm-only`, the Python floor, a short excerpt of a
    published brief with its link, the other modes.

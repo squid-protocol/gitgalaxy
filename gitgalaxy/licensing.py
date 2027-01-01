@@ -98,17 +98,15 @@ def _validate_offline_key(license_key: str) -> str:
 
 FREE_TIER_KEY = "COMMUNITY_FREE_TIER"  # optional since the wait was removed; still accepted, so old setups keep working
 CONTACT = "joe@gitgalaxy.io"
-TERMS = (
-    f"GitGalaxy: free for noncommercial use. Companies: free for 30 days, then a license.\nPricing and keys: {CONTACT}"
-)
+TERMS = f"GitGalaxy: free for noncommercial use. Companies need a license.\nTrials, pricing and keys: {CONTACT}"
 
 
 def enforce_licensing_guard(_tool_name: str = ""):
     """
     Prints the license terms to stderr, unless a valid commercial key is set.
 
-    It never waits, blocks or sends anything, and it does not time the 30-day evaluation: that is a term, not a check
-    (owner, 2026-12-31). The callers pass their tool name; the notice is the same for every tool, so it is unused.
+    It never waits, blocks or sends anything (owner, 2026-12-31). The callers pass their tool name;
+    the notice is the same for every tool, so it is unused.
     """
     # --- ZERO-DEPENDENCY .ENV LOADER ---
     # Python doesn't read .env files natively. This parses it manually

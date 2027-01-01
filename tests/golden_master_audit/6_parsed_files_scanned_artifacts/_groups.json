@@ -3305,7 +3305,7 @@
       "Average Risk Exposures": {
         "API Exposure": "3.13%",
         "Cognitive Load Exposure": "11.09%",
-        "Commented Logic Exposure": "13.95%",
+        "Commented Logic Exposure": "12.75%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "15.94%",
         "Error & Exception Exposure": "43.82%",
@@ -3349,7 +3349,7 @@
       "Average Risk Exposures": {
         "API Exposure": "7.5%",
         "Cognitive Load Exposure": "3.26%",
-        "Commented Logic Exposure": "14.44%",
+        "Commented Logic Exposure": "8.03%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "35.0%",
         "Error & Exception Exposure": "24.89%",
@@ -3390,7 +3390,7 @@
       "Average Risk Exposures": {
         "API Exposure": "3.95%",
         "Cognitive Load Exposure": "18.98%",
-        "Commented Logic Exposure": "15.26%",
+        "Commented Logic Exposure": "14.23%",
         "Concurrency Exposure": "4.45%",
         "Documentation Exposure": "51.42%",
         "Error & Exception Exposure": "36.6%",
@@ -3855,7 +3855,7 @@
       "Average Risk Exposures": {
         "API Exposure": "3.12%",
         "Cognitive Load Exposure": "24.96%",
-        "Commented Logic Exposure": "17.18%",
+        "Commented Logic Exposure": "17.14%",
         "Concurrency Exposure": "9.16%",
         "Documentation Exposure": "43.97%",
         "Error & Exception Exposure": "46.54%",

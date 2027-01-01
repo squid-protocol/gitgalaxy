@@ -26,12 +26,12 @@
         "re-created": 0
       },
       "csharp": {
-        "absent": 576,
+        "absent": 569,
         "absent_io_exposed": 15,
         "carried": 18,
         "dropped": 1,
         "dropped_at_depth_1": 1,
-        "entry_points_total": 605,
+        "entry_points_total": 598,
         "partial": 10,
         "re-created": 0
       },
@@ -133,13 +133,13 @@
       "Functions in 'unsupported_languages' were not analysed. They are not entry points here, and nothing is known about their deadlines."
     ],
     "Counts": {
-      "absent": 13185,
+      "absent": 13178,
       "absent_io_exposed": 2913,
       "carried": 570,
       "carried_to_external_boundary": 39,
       "dropped": 2,
       "dropped_at_depth_1": 1,
-      "entry_points_total": 13779,
+      "entry_points_total": 13772,
       "partial": 21,
       "re-created": 1,
       "work_budget_exhausted": false

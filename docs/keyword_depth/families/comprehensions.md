@@ -19,7 +19,7 @@ Group taxonomy: fixed 2027-01-01 by claude-sonnet-5-6 (#12207).
 |---|---|---|---|---|---|
 | 2026-12-29 | hidden | claude-opus | 77/79 (97%) | 53/79 (67%) | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 51/54 (94%) | 30/54 (55%) | 12484 |
-| 2027-01-01 | hidden | claude-opus | 50/50 (100%) | 45/50 (90%) | - |
+| 2027-01-01 | hidden | claude-opus | 50/50 (100%) | 45/50 (90%) | 12827 |
 
 ## Cells
 

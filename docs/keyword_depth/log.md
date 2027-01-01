@@ -147,5 +147,5 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-31 | `io` | first | gemini-4-neon-high | 34/50 (68%) | - | 79c686a9a8 | e6aefbde8690da6593d3098f042112e3a8b932f657eaf1d54950d4f9f876b86b | - |
 | 2026-12-31 | `io` | hidden | gemini-4-neon-high | 47/47 (100%) | 38/47 (80%) | 0a1dd8e87c | 7f59b6b3d38d7f68ad8ff5edb449ded82a66b4099a685ae06feed5edfcad1fb5 | - |
 | 2026-12-31 | `panics_and_aborts` | hidden | gemini-4-neon-high | 68/72 (94%) | 47/72 (65%) | 618488af6c | 16bc543b88ec1e8916a5ee4e9c9d33b934af6780f693676842fee7bcea94c048 | 12675 |
-| 2027-01-01 | `comprehensions` | hidden | claude-opus | 50/50 (100%) | 45/50 (90%) | 5dafb20a51 | 5150714b86b0ba3f5ce3e85c67881a4925bc49a88652b81c13daa94c03c1de34 | - |
+| 2027-01-01 | `comprehensions` | hidden | claude-opus | 50/50 (100%) | 45/50 (90%) | 5dafb20a51 | 5150714b86b0ba3f5ce3e85c67881a4925bc49a88652b81c13daa94c03c1de34 | 12827 |
 | 2027-01-01 | `safety` | hidden | gemini-4-neon-high | 6/10 (60%) | 5/10 (50%) | 78b79a31b8 | a697bb141044a0b511eb5af40ff426d8040c922da183325d4a4134da1b1cc5c4 | 12781 |

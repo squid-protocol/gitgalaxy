@@ -81,6 +81,29 @@ def test_the_sample_spreads_over_the_operators_and_is_repeatable():
     assert mu.sample(ms, None, 0) == ms
 
 
+def _units(sizes):
+    ops = ("CON", "DEL")
+    return [
+        mu.Mutant(f"{u}{i}", "x.java", i, ops[i % 2], "a", "b", offset=i) for u, n in sizes.items() for i in range(n)
+    ]
+
+
+def test_a_sample_by_code_takes_a_share_of_every_method_and_all_of_a_small_one():
+    sizes = {"a": 200, "b": 31, "c": 5, "d": 1}
+    ms = _units(sizes)
+    picked = mu.sample_by_code(ms, lambda m: m.id[0], 0.1, 5, seed=3)
+    assert {u: sum(m.id[0] == u for m in picked) for u in sizes} == {"a": 20, "b": 5, "c": 5, "d": 1}
+    assert picked == mu.sample_by_code(ms, lambda m: m.id[0], 0.1, 5, seed=3)
+    assert picked != mu.sample_by_code(ms, lambda m: m.id[0], 0.1, 5, seed=4)
+    assert mu.sample_by_code(ms, lambda m: m.id[0], 1, 1, seed=3) == sorted(ms, key=lambda m: (m.file, m.offset, m.op))
+
+
+@pytest.mark.parametrize(("density", "floor"), [(0, 5), (1.1, 5), (0.1, 0)])
+def test_a_sample_by_code_that_would_skip_a_method_is_refused(density, floor):
+    with pytest.raises(ValueError, match="density"):
+        mu.sample_by_code([], str, density, floor, 0)
+
+
 def test_the_runs_that_killed_a_mutant_are_named_for_each_kind():
     batch = {"environments": [{"ok": True}], "faults": [{"name": "dup", "ok": False}, {"name": "eof", "ok": True}]}
     assert mu.killers(batch) == ["dup"]  # only a fault run saw it
@@ -530,3 +553,24 @@ def test_crucible_verdict_tells_survived_stillborn_killed_and_timeout_apart():
     assert mc.verdict(1, broken) == ("stillborn", [])
     hit = {"cells": {"java-ported/s2": {"status": "fail"}, "java-ported/s1": {"status": "pass"}}}
     assert mc.verdict(1, hit) == ("killed", ["s2"])
+
+
+@pytest.mark.parametrize(
+    ("run", "l5", "l6", "old_rule"),
+    [
+        ({"chosen": 100, "mutants": 100}, True, True, False),  # every mutant: L6
+        ({"chosen": 16, "mutants": 100, "sampling": {"density": 0.1, "floor": 5}}, True, False, False),
+        ({"chosen": 16, "mutants": 100, "sampling": {"density": 0.05, "floor": 5}}, True, False, True),  # too thin
+        ({"chosen": 16, "mutants": 100}, True, False, True),  # the older sampler: no record of what it followed
+        ({"chosen": 100, "mutants": 100, "survived": 1}, False, False, False),  # a hole is a hole at any sample
+    ],
+)
+def test_l6_is_every_mutant_and_an_older_sample_is_named(run, l5, l6, old_rule):
+    import det_mutation as dm
+
+    n = run.pop("survived", 0)
+    left = [{"id": "aa", "op": "LIT", "file": "x", "line": 1, "before": "a", "after": "b"}] * n
+    entry = {"counts": {"killed": run["chosen"] - n, "survived": n}, "killed": [], "survived": left, **run}
+    s = dm.summary("no-such-case", entry, {})
+    assert (s["l5"], s["l6"], s["old_rule"]) == (l5, l6, old_rule)
+    assert ("old rule" in dm.describe(s)) == (l5 and old_rule)

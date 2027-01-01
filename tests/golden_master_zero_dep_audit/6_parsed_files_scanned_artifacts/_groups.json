@@ -9482,7 +9482,7 @@
         "Commented Logic Exposure": "15.06%",
         "Concurrency Exposure": "29.07%",
         "Documentation Exposure": "20.53%",
-        "Error & Exception Exposure": "63.25%",
+        "Error & Exception Exposure": "63.29%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",

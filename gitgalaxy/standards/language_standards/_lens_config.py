@@ -83,6 +83,12 @@ LENS_CONFIG: LensConfig = {
         ".i",
         # #5624: a `.rev` is LiveCode only on content (build counters share it).
         ".rev",
+        # #11125: generic suffixes Drupal also uses; PHP needs `<?php` to claim them.
+        ".install",
+        ".profile",
+        ".module",
+        ".engine",
+        ".theme",
     },
     "PROSE_ANCHORS": {
         "README",

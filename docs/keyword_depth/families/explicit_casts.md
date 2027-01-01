@@ -40,7 +40,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | cobol | 2 | V4~ | 7/9 | 0/4 | 28 | 27 | 39 | 16 | 5 |
 | cpp | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 2 |
 | crystal | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4 | 6/10 | 0/4 | 10 | 14 | 17 | 7 | 3 |
+| csharp | 1 | V4 | 6/10 | 0/4 | 10 | 14 | 17 | 7 | 0 |
 | dart | 3 | V4~ | 7/9 | 0/4 | 14 | 13 | 19 | 8 | 1 |
 | db2_sql | 2 | V4~ | 7/8 | 0/3 | 14 | 11 | 18 | 7 | 1 |
 | elixir | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -53,7 +53,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | haskell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V3~ | - | - | 14 | 0 | 10 | 4 | 3 |
 | hlasm | 2 | V4~ | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
-| java | 1 | V4 | 5/10 | 0/4 | 11 | 14 | 19 | 6 | 5 |
+| java | 1 | V4 | 5/10 | 0/4 | 11 | 14 | 19 | 6 | 2 |
 | javascript | 1 | V4 | 6/10 | 0/4 | 8 | 14 | 15 | 7 | 0 |
 | julia | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V4 | 4/10 | 0/4 | 12 | 14 | 18 | 8 | 2 |
@@ -174,7 +174,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 |---|---|---|---|---|
 | `java-explicit_casts-first-01` | first | cast | primitive cast expression | counted |
 | `java-explicit_casts-first-02` | first | cast | reference downcast expression | counted |
-| `java-explicit_casts-first-03` | first | cast | Class.cast dynamic cast | missed |
+| `java-explicit_casts-first-03` | first | cast | Class.cast dynamic cast | counted |
 | `java-explicit_casts-first-04` | first | conversion | Number.doubleValue conversion | missed |
 | `java-explicit_casts-first-05` | first | conversion | String.valueOf conversion | counted |
 | `java-explicit_casts-first-06` | first | conversion | Long.valueOf numeric boxing | counted |

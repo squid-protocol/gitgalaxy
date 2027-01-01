@@ -566,3 +566,8 @@ def test_go_listeners_channel_types_are_not_registrations_10699(src):
 )
 def test_go_listeners_registrations_count_10699(src):
     assert LANGUAGE_DEFINITIONS["go"]["rules"]["listeners"].search(src)
+
+
+@pytest.mark.parametrize("code", ['import "C"', "h := cgo.NewHandle(v)", 'import "runtime/cgo"'])
+def test_go_cgo_interop_is_not_reflection_11125(code):
+    assert not GO_RULES["reflection_metaprogramming"].search(code), code

@@ -108,7 +108,8 @@ _CSHARP_FUNCTION_POINTER = (
 
 # #11123: a conversion call is an explicit cast (owner Q1, 2026-12-02, first ruled on Java). The BCL's static conversion
 # API: `Convert`, `BitConverter`, `Parse` / `TryParse` of the value types, the `From*` factories of the date and time
-# types, `Enum.ToObject`, the `char` code-point conversions, and LINQ `Cast<T>()`. An instance `x.ToString()` is not one.
+# types, `Enum.ToObject`, the `char` code-point conversions, and LINQ `Cast<T>()`. Instance conversions are
+# `_CSHARP_INSTANCE_CONVERSIONS`.
 _CSHARP_PARSED_TYPES = (
     "sbyte|byte|short|ushort|int|uint|long|ulong|nint|nuint|char|float|double|decimal|bool|"
     "SByte|Byte|Int16|UInt16|Int32|UInt32|Int64|UInt64|Int128|UInt128|IntPtr|UIntPtr|Half|Single|Double|Decimal|Boolean|Char|"
@@ -123,6 +124,20 @@ _CSHARP_CONVERSION_CALL = (
     r"|Enum\.ToObject"
     r"|(?:char|Char)\.(?:ConvertToUtf32|ConvertFromUtf32|GetNumericValue)"
     rf")[ \t]*\(|\.Cast[ \t]*{_CSHARP_ARGUMENTS}[ \t]*\("
+)
+
+
+# #12203 (owner ruling 2026-12-28): the reinterpretations (`Unsafe.As`, `MemoryMarshal.Cast`; safety_bypasses sites too), value to
+# text (`x.ToString()`, with a format argument too), the collection conversions (LINQ, EF Core `Async`, immutable and frozen),
+# `decimal.ToInt32`, `new decimal(x)` and `new string(chars)`. `new string('-', 40)` repeats a character and converts nothing;
+# `new string(` consumes only the `(`, so a conversion inside it still counts.
+_CSHARP_INSTANCE_CONVERSIONS = (
+    rf"\b(?:Unsafe\.(?:As|BitCast)|MemoryMarshal\.(?:Cast|AsBytes))(?:[ \t]*{_CSHARP_ARGUMENTS})?[ \t]*\("
+    r"|\.[ \t]*To(?:String|CharArray|(?:List|Array|Dictionary|HashSet|Lookup)(?:Async)?|(?:Immutable|Frozen)\w{0,20})"
+    rf"(?:[ \t]*{_CSHARP_ARGUMENTS})?[ \t]*\("
+    r"|(?<![\w.])(?:System\.)?(?:decimal|Decimal)\.To(?:S?Byte|U?Int(?:16|32|64)|Single|Double|OACurrency)[ \t]*\("
+    r"|\bnew[ \t]+(?:decimal|Decimal)[ \t]*\((?![ \t]*\))"
+    r"""|\bnew[ \t]+(?:string|String)[ \t]*\((?=[ \t]*[^ \t'")\n](?:[^(),\n]|\((?:[^()\n]|\([^()\n]{0,40}\)){0,60}\)){0,80}\))"""
 )
 
 
@@ -768,8 +783,9 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic Emit. A `using` import and a bare `Emit` name are not a call (#8862).
         # #12170: calls, not a type name; `Marshal.` moved to `safety_bypasses` (owner ruling 2026-12-26).
+        # #11125: `[DllImport]` / `[LibraryImport]` declare a foreign function: `ipc_rpc_bridges` (ruling 2026-12-29).
         "reflection_metaprogramming": re.compile(
-            r"\b(?:DllImport|LibraryImport)\b|\bActivator\.\w|\bnew[ \t]+DynamicMethod\b|\.Emit(?:Call)?\(|\.GetILGenerator\(|\.Define(?:Method|Type|Field|Property|Constructor|Dynamic\w{1,10}|EnumBuilder)\w{0,10}[ \t]*\("
+            r"\bActivator\.\w|\bnew[ \t]+DynamicMethod\b|\.Emit(?:Call)?\(|\.GetILGenerator\(|\.Define(?:Method|Type|Field|Property|Constructor|Dynamic\w{1,10}|EnumBuilder)\w{0,10}[ \t]*\("
             r"|\bAssembly\.Get(?:ExecutingAssembly|EntryAssembly|CallingAssembly|Assembly|Types?|ExportedTypes|ReferencedAssemblies|CustomAttributes?)[ \t]*\(|\.(?:GetType|GetMethods?|GetProperties|GetFields?|GetConstructors?|GetInterfaces?|GetCustomAttributes?|GetGenericArguments|GetGenericTypeDefinition|GetRuntime\w{1,12}"
             r"|MakeGenericType|MakeGenericMethod|IsAssignableFrom|IsSubclassOf|IsInstanceOfType|CreateDelegate|InvokeMember|IsDefined)[ \t]*(?:<[^<>()\n]{1,60}>)?[ \t]*\("
             r"|(?:\b\w{0,30}[tT]ype|typeof\([^()\n]{1,60}\)|GetType\(\))\??\.(?:GetProperty|GetMembers?)[ \t]*\(|\.GetTypeInfo\(\)|\b\w{0,30}(?:[mM]ethod|[cC]tor|[cC]onstructor|MethodInfo|\bmi)\??\.Invoke[ \t]*\("
@@ -954,6 +970,9 @@ DEFINITION: dict[str, Any] = {
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             + r"|"
             + DOTNET_BYTES_TEXT
+            # #12203: instance conversions, reinterpretations and constructors
+            + r"|"
+            + _CSHARP_INSTANCE_CONVERSIONS
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/FailFast/Environment.Exit)
         "panics_and_aborts": re.compile(

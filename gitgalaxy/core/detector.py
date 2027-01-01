@@ -15630,8 +15630,10 @@ class StructuralExtractor:
         elif self._call_lang() in C_MODULE_LANGS:
             text = c_module_text(text, self._build_brace_safe_stream(text, self.primary_lang_id))
         elif self._call_lang() in DECL_MODULE_LANGS:
-            safe = self._build_brace_safe_stream(text, self.primary_lang_id)
-            text = decl_module_text(text, safe, self._call_lang())
+            # C++ reads the whole file by brace scope: a function the slicer cut short would leave its body at file scope
+            source = code if self._call_lang() == "cpp" else text
+            safe = self._build_brace_safe_stream(source, self.primary_lang_id)
+            text = decl_module_text(source, safe, self._call_lang())
         if not text.strip():
             return None
         loc = sum(1 for line in text.splitlines() if line.strip())

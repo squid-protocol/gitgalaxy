@@ -41,7 +41,10 @@ caveats of docs/language_status/oracle_assumptions.md. Each program gets the hig
                                killed is *orphaned* -- no run still measures it -- and also keeps the program at
                                L4 until it is deleted (the gap really closed) or re-triaged against today's port
                                (owner, 2026-12-21, #11662; tests/tools/l5_gap_report.py lists them). None
-                               refuted; the raw score is a column whatever the level
+                               refuted; the raw score is a column whatever the level. The sample follows the code
+                               (evidence policy section 14, owner 2026-12-31); a program whose L5 rests on the older,
+                               flat sample keeps it, marked "old rule", until it is re-measured
+  L6 + every mutant            L5, and the run judged every mutant in scope, not a sample
 
 #11407 (owner, 2026-12-18): an estate in ESTATE_LEVEL_CAPS has a shorter ladder. The estate-crucible Open World level
 apps (cics_census.ESTATE_CRUCIBLE_APPS, surveyed by `cics_census.py survey --baseline --estate-crucible DIR`) end at L4:
@@ -132,7 +135,7 @@ CORPORA = REPO / "tests" / "cobol_mainframe" / "corpora.json"
 DEFAULT_BARS = {"paragraphs": 100.0, "branches": 100.0}  # owner decision on #4601: strict
 # #4602: an owner-reviewed per-case list of infeasible branch outcomes, which the bars will be taken net of once it lands
 MUTATION = "det_mutation.py (#4628): a fresh entry, every survivor of the seeded sample accounted for"  # the L5 hook
-LEVELS = ["L0", "L1", "L2", "L3", "L4", "L5"]
+LEVELS = ["L0", "L1", "L2", "L3", "L4", "L5", "L6"]
 
 # #4514 (the whole-migration epic): each part adds a section here when it is built; until then, not measured.
 NOT_MEASURED = [
@@ -657,7 +660,12 @@ def level_of(p: dict[str, Any], bars: dict[str, float]) -> tuple[str, list[str]]
         return "L3", [f"branch coverage >= {bars['branches']} net ({why})"]
     mut = p.get("mutation") or {}
     if mut.get("l5"):  # L5 slides like L0-L4: a run that went stale keeps its level, marked stale (owner 2026-12-28)
-        return "L5", []
+        if mut.get("l6"):
+            return "L6", []
+        if mut.get("old_rule"):
+            return "L5", ["a mutation sample that follows the code, 10% of every method (policy section 14): this L5 rests "
+                          "on the older, flat sample"]  # fmt: skip
+        return "L5", ["every mutant of the det port run, not a sample, and every survivor accounted for"]
     why = mut.get("det_port") or "not measured"
     return "L4", [f"every surviving mutant of the det port accounted for (#4628, det_mutation.py: {why})"]
 
@@ -724,6 +732,8 @@ def mutation_of(case: dict[str, Any] | None, program: str, cache: dict[str, Any]
             "score": s["score"] if s else None,
             "current": bool(s and s["current"]),
             "l5": bool(s and s["l5"]),
+            "l6": bool(s and s["l6"]),
+            "old_rule": bool(s and s["l5"] and s["old_rule"]),
             **(
                 {
                     k: s[k]
@@ -950,7 +960,7 @@ def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[s
     # L5 rests on the latest det mutation run too: a stale one keeps L5, shown stale until the nightly re-measures it
     # (owner 2026-12-28; as L2-L4 rest on a stale coverage measurement, #4730). Only a run that finds an unaccounted
     # survivor takes the program below L5.
-    if lvl == "L5" and mut and not mut.get("current"):
+    if lvl in ("L5", "L6") and mut and not mut.get("current"):
         stale_in = [*stale_in, *(f"det_mutation:{i}" for i in (mut.get("stale_inputs") or ["unknown"]) if i)]
     # #4863: L1 and above rest on the translation survey, so when the translator moved since it ran they are stale too
     # (L0, the inventory, does not read the translator). Counted apart from the coverage staleness: `survey_stale`.
@@ -1207,6 +1217,12 @@ def level_table(bars: dict[str, float]) -> list[dict[str, str]]:
             "entry (#4628), which slides like L0-L4: an entry gone stale (the case, corpus, survivors list or det "
             "port moved since it ran) keeps the level, shown stale, until the nightly re-measures it (owner, "
             "2026-12-28); generator, harness and oracle drift is recorded, not staling, #5862)",
+        },
+        {
+            "level": "L6",
+            "name": "every mutant accounted for",
+            "condition": "L5, and the run judged every mutant in scope instead of a sample (evidence policy section 14, "
+            "owner 2026-12-31)",
         },
     ]
 
@@ -1917,8 +1933,8 @@ def render_index(reports: list[dict[str, Any]]) -> str:
                 )
                 + " |"
             )
-        tot = {lv: sum(r["summary"]["histogram"][lv] for r in rs) for lv in LEVELS}
-        tot_stale = {lv: sum(stale_counts(r["summary"])[lv] for r in rs) for lv in LEVELS}
+        tot = {lv: sum(r["summary"]["histogram"].get(lv, 0) for r in rs) for lv in LEVELS}
+        tot_stale = {lv: sum(stale_counts(r["summary"]).get(lv, 0) for r in rs) for lv in LEVELS}
         out.append(
             f"| total | {sum(r['summary']['programs'] for r in rs)} | "
             + " | ".join(cell(tot[lv], tot_stale[lv]) for lv in LEVELS)

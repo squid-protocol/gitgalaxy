@@ -437,10 +437,8 @@ id = "CALL-CS-026"
 kind = "call"
 title = "member call in a property accessor"
 shape = "call:selector+in-accessor"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["Main.cs:<module> -> Motor.cs:Run"]
-observed = []
 [case.files]
 "Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
 "Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
@@ -451,10 +449,8 @@ id = "CALL-CS-027"
 kind = "call"
 title = "object creation in a field initialiser"
 shape = "call:new"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["Main.cs:<module> -> Motor.cs:Motor"]
-observed = []
 [case.files]
 "Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
 "Main.cs" = "public class App\n{\n    private Motor motor = new Motor();\n}\n"
@@ -525,3 +521,14 @@ expect = []
 "Db.cs" = "using Lib;\npublic class Db {\n  public Store Users { get; set; }\n}\n"
 "Repo.cs" = "public class Repo {\n  public string Save(string u) { return u; }\n}\n"
 "Other.cs" = "public class Other {\n  public string Save(string u) { return u; }\n}\n"
+
+[[case]]
+id = "CALL-CS-033"
+kind = "call"
+title = "calls in top-level statements"
+shape = "call:selector"
+status = "supported"
+expect = ["Program.cs:<module> -> Motor.cs:Motor", "Program.cs:<module> -> Motor.cs:Run"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Program.cs" = "using System;\n\nvar motor = new Motor();\nmotor.Run();\n"

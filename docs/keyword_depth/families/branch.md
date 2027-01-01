@@ -10,6 +10,7 @@ Owner rulings:
 
 - 2026-12-29 (#12170): JCL COND= decides whether a step runs and is a site, beside safety or safety_bypasses.
 - 2026-12-29 (#12170): a loop jump (break, continue, next, last, ITERATE) chooses no path itself and is not a site; the condition that guards it is.
+- 2026-12-31 (#12183): safe navigation (?.), compile-time selection (#if, if constexpr, _Generic) and unconditional loops (for (;;), loop {) are not sites; a loop with a written condition, including while (true), is.
 
 Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 
@@ -34,7 +35,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 | agc_assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V4~ | 7/7 | 0/4 | 11 | 11 | 14 | 8 | 0 |
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V4 | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 1 |
+| c | 1 | V4 | 6/6 | 0/4 | 10 | 10 | 12 | 8 | 0 |
 | clist | 2 | V4~ | 5/5 | 1/3 | 9 | 8 | 10 | 7 | 2 |
 | cobol | 2 | V4~ | 7/7 | 0/4 | 25 | 25 | 34 | 16 | 1 |
 | cpp | 1 | V4 | 8/8 | 0/4 | 11 | 12 | 15 | 8 | 1 |
@@ -50,7 +51,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 | erlang | 3 | V4~ | 3/5 | 0/3 | 10 | 8 | 11 | 7 | 4 |
 | fortran | 3 | V4~ | 8/8 | 0/4 | 11 | 12 | 15 | 8 | 0 |
 | fsharp | 3 | V4~ | 7/7 | 1/4 | 9 | 11 | 12 | 8 | 1 |
-| go | 1 | V4 | 7/7 | 0/4 | 11 | 11 | 14 | 8 | 1 |
+| go | 1 | V4 | 7/7 | 0/4 | 11 | 11 | 14 | 8 | 0 |
 | groovy | 3 | V4~ | 8/8 | 0/4 | 12 | 12 | 16 | 8 | 0 |
 | haskell | 3 | V4~ | 4/5 | 0/4 | 9 | 9 | 10 | 8 | 2 |
 | hcl | 3 | V4~ | 5/5 | 0/4 | 9 | 9 | 10 | 8 | 0 |
@@ -78,7 +79,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 | r | 3 | V4~ | 6/7 | 0/4 | 9 | 11 | 12 | 8 | 1 |
 | rexx | 2 | V4~ | 6/6 | 0/3 | 10 | 9 | 12 | 7 | 0 |
 | ruby | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
-| rust | 1 | V4 | 7/7 | 0/4 | 12 | 11 | 15 | 8 | 1 |
+| rust | 1 | V4 | 7/7 | 0/4 | 12 | 11 | 15 | 8 | 0 |
 | scala | 3 | V4~ | 7/7 | 0/4 | 10 | 11 | 13 | 8 | 0 |
 | scheme | 3 | V4~ | 9/9 | 0/4 | 13 | 13 | 18 | 8 | 0 |
 | shell | 3 | V4~ | 7/9 | 0/4 | 14 | 13 | 19 | 8 | 4 |
@@ -132,7 +133,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-branch-first-06` | first | ternary | ternary conditional operator | counted |
 | `c-branch-first-07` | first | conditional | preprocessor conditional | left alone |
 | `c-branch-first-08` | first | conditional | logical and operator | left alone |
-| `c-branch-first-09` | first | multiway | compile-time _Generic selection | false hit |
+| `c-branch-first-09` | first | multiway | compile-time _Generic selection | left alone |
 | `c-branch-first-10` | first | conditional | unconditional goto jump | left alone |
 | `c-branch-holdout-01` | holdout | conditional | if statement | counted |
 | `c-branch-holdout-02` | holdout | loop | while loop | counted |
@@ -215,7 +216,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-branch-first-05` | first | loop | three-clause for loop | counted |
 | `go-branch-first-06` | first | loop | condition-only for loop | counted |
 | `go-branch-first-07` | first | loop | for range loop | counted |
-| `go-branch-first-08` | first | loop | unconditional infinite for loop | false hit |
+| `go-branch-first-08` | first | loop | unconditional infinite for loop | left alone |
 | `go-branch-first-09` | first | conditional | boolean and with negation | left alone |
 | `go-branch-first-10` | first | conditional | unconditional return statement | left alone |
 | `go-branch-first-11` | first | conditional | branch keywords in string literal | left alone |
@@ -421,7 +422,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-branch-first-06` | first | loop | while loop | counted |
 | `rust-branch-first-07` | first | loop | while let loop | counted |
 | `rust-branch-first-08` | first | propagation | try question-mark operator | counted |
-| `rust-branch-first-09` | first | loop | unconditional loop keyword | false hit |
+| `rust-branch-first-09` | first | loop | unconditional loop keyword | left alone |
 | `rust-branch-first-10` | first | value_selection | option unwrap_or call | left alone |
 | `rust-branch-first-11` | first | propagation | unsized trait bound | left alone |
 | `rust-branch-first-12` | first | conditional | compile-time cfg attribute | left alone |

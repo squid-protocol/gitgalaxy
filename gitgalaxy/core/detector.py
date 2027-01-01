@@ -10215,6 +10215,7 @@ class StructuralExtractor:
         # 2. Harvest Below (Python docstrings, MATLAB help, Ruby =begin)
         if lang_id in ("python", "embedded_python", "matlab", "ruby", "elixir"):
             in_below_doc = False
+            line_mark = ""  # `#` or `%`: a comment made of single lines ends at the first line without it
             for j in range(i + 1, min(len(self.raw_content_lines), i + 10)):
                 nxt = self.raw_content_lines[j].strip()
                 if not nxt:
@@ -10229,6 +10230,7 @@ class StructuralExtractor:
                     if nxt.startswith(('"""', "'''", "%", "#", "=begin")):
                         doc_buffer.append(nxt)
                         in_below_doc = True
+                        line_mark = nxt[0] if nxt[0] in "#%" and not nxt.startswith("%{") else ""
                         # Single-line docstring: opens AND closes on the same
                         # line (e.g. """Summary."""). len(nxt) > 3 excludes a
                         # bare 3-char opening marker with nothing else on it.
@@ -10236,9 +10238,11 @@ class StructuralExtractor:
                             break
                     else:
                         break
+                elif line_mark and not nxt.startswith(line_mark):
+                    break  # code: it is no description, and it may hold a password
                 else:
                     doc_buffer.append(nxt)
-                    if nxt.endswith('"""') or nxt.endswith("'''") or nxt == "=end":
+                    if nxt.endswith('"""') or nxt.endswith("'''") or nxt in ("=end", "%}"):
                         break
 
         # This text goes into the brief and the databases, so a secret in it is replaced first (#12620).

@@ -4082,7 +4082,7 @@
       "rust/holylang/compile.rs": "Mixed Snippets",
       "rust/holylang/error.rs": "Generic/Annotation-Heavy Files",
       "rust/holylang/main.rs": "Mixed Snippets",
-      "rust/holylang/parser.rs": "Pointer/Const-Heavy Files",
+      "rust/holylang/parser.rs": "Pointer/Const-Heavy Modules",
       "rust/holylang/semantic.rs": "Pointer/Const-Heavy Modules",
       "rust/holylang/transpiler.rs": "Pointer/Const-Heavy Modules"
     },

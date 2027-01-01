@@ -13,6 +13,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from family_planted_runner import run_snippet  # noqa: E402
 
+from gitgalaxy.core.yield_topology import _NON_BLOCKING_SLEEP_BY_LANG
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
 # a function around each line, as the scan sees one
 WRAP = {
     "ruby": ("def f\n  ", "\nend\n"),
@@ -182,3 +185,18 @@ def test_a_neighbour_without_a_limit_stays_silent(lang, line):
 def test_a_timer_call_is_also_concurrency(lang, line):
     assert _hits(lang, "thread_sleeps", line) == 1
     assert _hits(lang, "concurrency", line) >= 1
+
+
+# calls that schedule and return at once, so they hold no lock while the time passes (#12434)
+NON_BLOCKING = {
+    **TIMER_SAMPLES,
+    "ruby": [*TIMER_SAMPLES["ruby"], "Job.perform_in(5, 1)", "Job.set(wait: 5.minutes).perform_later"],
+    "php": [*TIMER_SAMPLES["php"], "$job->delay(now()->addMinutes(5));", "Queue::later(5, $job);"],
+}
+
+
+@pytest.mark.parametrize("lang,line", [(g, s) for g, lines in NON_BLOCKING.items() for s in lines])
+def test_a_scheduled_call_is_not_a_blocking_sleep(lang, line):
+    rule = LANGUAGE_DEFINITIONS[lang]["rules"]["thread_sleeps"]
+    assert rule.search(line)
+    assert not rule.search(_NON_BLOCKING_SLEEP_BY_LANG[lang].sub(" ", line))

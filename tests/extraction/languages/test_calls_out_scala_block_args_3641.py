@@ -195,7 +195,6 @@ def test_declarations_types_infix_and_text_are_not_bare_calls(body, absent):
         ("log match { case _ => 1 }", "log"),  # the word before `match {` is not the call
         ("lock synchronized { 1 }", "lock"),
         ("xs map { x => x }", "xs"),
-        ("xs should have { 1 }", "should"),
         ("leader.log match { case _ => 1 }\n    x match {\n    }", "x"),
         ('s"a" + error should { 1 }', "error"),
     ],

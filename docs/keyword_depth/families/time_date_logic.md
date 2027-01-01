@@ -33,6 +33,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
 | acs | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | ada | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| agc_assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
 | clist | 2 | V4~ | 5/5 | 0/4 | 8 | 9 | 9 | 8 | 0 |
@@ -43,6 +44,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | dart | 3 | V4~ | 6/7 | 0/4 | 14 | 11 | 17 | 8 | 1 |
 | db2_sql | 2 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | dockerfile | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| easytrieve | 2 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | elixir | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | embedded_python | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | erlang | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |

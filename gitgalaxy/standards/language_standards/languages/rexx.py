@@ -336,7 +336,14 @@ DEFINITION: dict[str, Any] = {
             + _L
             + r"BPXWUNIX[ \t]*\(|"
             + _L
-            + r"ADDRESS[ \t]+['\"]?(?:SH|BASH|SYSTEM|CMD|CONSOLE)['\"]?[ \t]+['\"\w(]"
+            + r"ADDRESS[ \t]+['\"]?(?:SH|BASH|SYSTEM|CMD|CONSOLE|(?:LINK|ATTCH)(?:MVS|PGM))['\"]?[ \t]+['\"\w(]"
+            # #12189: BPXWUNIX called as a subroutine, and the spawn / exec services of ADDRESS SYSCALL.
+            + r"|"
+            + _L
+            + r"CALL[ \t]+['\"]?BPXWUNIX"
+            + _R
+            + r"|"
+            + _host("SYSCALL", "spawn|exec|execmf")
             + r"|"
             + _host("TSO|MVS", "SUBMIT|SUB|OSHELL")
             + r"|"

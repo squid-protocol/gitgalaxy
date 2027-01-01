@@ -25,7 +25,7 @@ the engine reports these facts and nothing has checked them yet.
 
 | language | measured | context | Detection | Functions | Call links | Imports | Keywords | Rosetta | Answer key |
 |---|---|---|---|---|---|---|---|---|---|
-| [ada](ada.md) | 6 of 7 stats | unclassified | 100% recall / 100% precision | 100% recall / 99.3% precision | 100% precision / 99.3% recall | 100% precision / 90.5% recall | 5 of 56 families: 3 98-100, 2 80-97; 31 more decoy-tested only | 59 of 59 passed, 0 failed | not measured |
+| [ada](ada.md) | 6 of 7 stats | unclassified | 100% recall / 100% precision | 100% recall / 99.3% precision | 100% precision / 99.3% recall | 100% precision / 90.5% recall | 5 of 56 families: 3 98-100, 2 80-97; 32 more decoy-tested only | 59 of 59 passed, 0 failed | not measured |
 | [apex](apex.md) | 5 of 7 stats | unclassified | 100% recall / 100% precision | 90.8% recall / 80.5% precision | 98.4% precision / 94.8% recall | not measured | 4 of 51 families: 3 98-100, 1 80-97; 29 more decoy-tested only | 59 of 59 passed, 0 failed | not measured |
 | [c](c.md) | 6 of 7 stats | modern-tooled | 100% recall / 100% precision | 100% recall / 99.5% precision | 100% precision / 57.9% recall | 100% precision / 100% recall | 19 of 57 families: 10 98-100, 8 80-97, 1 50-79; 25 more decoy-tested only | 59 of 59 passed, 0 failed | not measured |
 | [cpp](cpp.md) | 6 of 7 stats | unclassified | 100% recall / 100% precision | 100% recall / 100% precision | 99.3% precision / 60.9% recall | 100% precision / 100% recall | 18 of 59 families: 14 98-100, 4 80-97; 29 more decoy-tested only | 59 of 59 passed, 0 failed | not measured |

@@ -30,7 +30,9 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 
 | language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| abap | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | ada | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4 | 2/2 | 0/4 | 20 | 6 | 14 | 12 | 2 |
 | cobol | 2 | V4~ | 10/10 | 0/3 | 28 | 27 | 40 | 15 | 0 |
 | cpp | 1 | V4 | 2/2 | 0/4 | 20 | 6 | 14 | 12 | 1 |
@@ -45,6 +47,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | fortran | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | go | 1 | V4 | family | - | 14 | 28 | 30 | 12 | 0 |
+| groovy | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V4~ | 6/6 | 0/3 | 11 | 9 | 13 | 7 | 0 |
@@ -69,10 +72,12 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | ruby | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | rust | 1 | V4 | family | - | 20 | 19 | 23 | 16 | 0 |
 | scala | 3 | V4~ | 6/7 | 0/4 | 13 | 11 | 16 | 8 | 1 |
+| scheme | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
+| tcl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
 | zig | 3 | V4~ | 4/4 | 0/3 | 11 | 7 | 11 | 7 | 0 |
 

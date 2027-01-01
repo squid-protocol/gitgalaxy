@@ -57444,8 +57444,7 @@
   "group": "cast",
   "form": "Class.cast dynamic cast",
   "expected": 1,
-  "code": "PaymentEvent payment = PaymentEvent.class.cast(rawEvent);",
-  "xfail": true
+  "code": "PaymentEvent payment = PaymentEvent.class.cast(rawEvent);"
  },
  {
   "id": "java-explicit_casts-first-04",
@@ -69087,5 +69086,1376 @@
   "form": "Logger critical fatal message",
   "expected": 0,
   "code": "logger.critical(\"fatal error syncing offline queue for \\(accountId)\")"
+ },
+ {
+  "id": "hlasm-io-first-01",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "QSAM GET macro",
+  "expected": 1,
+  "code": "READLOOP GET   CUSTDCB,CUSTREC\n         CLI   CUSTTYPE,C'A'"
+ },
+ {
+  "id": "hlasm-io-first-02",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "QSAM PUT macro",
+  "expected": 1,
+  "code": "         LA    R3,OUTREC\n         PUT   OUTDCB,(R3)"
+ },
+ {
+  "id": "hlasm-io-first-03",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "QSAM PUTX update macro",
+  "expected": 1,
+  "code": "         MVC   ACCTSTAT,=C'PAID'\n         PUTX  ACCTDCB"
+ },
+ {
+  "id": "hlasm-io-first-04",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "BSAM READ macro",
+  "expected": 1,
+  "code": "         READ  INDECB,SF,BLKDCB,INBUF,'S'"
+ },
+ {
+  "id": "hlasm-io-first-05",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "BSAM WRITE macro",
+  "expected": 1,
+  "code": "         WRITE OUTDECB,SF,LOGDCB,OUTBUF,L'OUTBUF"
+ },
+ {
+  "id": "hlasm-io-first-06",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "device",
+  "form": "EXCP channel program I/O",
+  "expected": 1,
+  "code": "         EXCP  TAPEIOB\n         WAIT  ECB=TAPEECB"
+ },
+ {
+  "id": "hlasm-io-first-07",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "stdin",
+  "form": "TSO TGET terminal input",
+  "expected": 1,
+  "code": "         TGET  USERIN,L'USERIN,EDIT\n         LTR   R15,R15\n         BNZ   TERMERR"
+ },
+ {
+  "id": "hlasm-io-first-08",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "USS BPX1RED file read",
+  "expected": 1,
+  "code": "         LA    R1,INBUF\n         ST    R1,BUFA\n         CALL  BPX1RED,(FD,BUFA,ALET,RLEN,RVAL,RC,RSN),VL"
+ },
+ {
+  "id": "hlasm-io-first-09",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "USS BPX1WRT file write",
+  "expected": 1,
+  "code": "         CALL  BPX1WRT,(FD,OUTA,ALET,WLEN,RVAL,RC,RSN),VL\n         ICM   R15,15,RVAL\n         BM    WRITERR"
+ },
+ {
+  "id": "hlasm-io-first-10",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "socket",
+  "form": "EZASMI TCP/IP socket receive",
+  "expected": 1,
+  "code": "         EZASMI TYPE=RECV,S=FD,NBYTE=LEN,BUF=RBUF,ERRNO=ERR,RETCODE=RC"
+ },
+ {
+  "id": "hlasm-io-first-11",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "console",
+  "form": "WTO console message",
+  "expected": 0,
+  "code": "         WTO   'CUSTLOAD: INVALID RECORD COUNT',ROUTCDE=11"
+ },
+ {
+  "id": "hlasm-io-first-12",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "cleanup",
+  "form": "CLOSE dataset macro",
+  "expected": 0,
+  "code": "         CLOSE (CUSTDCB)"
+ },
+ {
+  "id": "hlasm-io-first-13",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "memory",
+  "form": "MVC memory copy",
+  "expected": 0,
+  "code": "         MVC   OUTBUF(80),INBUF"
+ },
+ {
+  "id": "hlasm-io-first-14",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "first",
+  "group": "alloc",
+  "form": "DYNALLOC dataset allocation",
+  "expected": 0,
+  "code": "         LA    R1,ALOCRBP\n         DYNALLOC\n         LTR   R15,R15"
+ },
+ {
+  "id": "rexx-io-first-01",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "TSO EXECIO DISKR file read",
+  "expected": 1,
+  "code": "address TSO \"EXECIO 100 DISKR INFILE (STEM CUST.\"\nif rc \\= 0 then exit rc"
+ },
+ {
+  "id": "rexx-io-first-02",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "TSO EXECIO DISKW file write",
+  "expected": 1,
+  "code": "address TSO \"EXECIO\" out.0 \"DISKW OUTFILE (STEM OUT.\""
+ },
+ {
+  "id": "rexx-io-first-03",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "LINEIN stream line read",
+  "expected": 1,
+  "code": "rec = linein(\"customers.csv\")\nparse var rec acct_id \",\" balance"
+ },
+ {
+  "id": "rexx-io-first-04",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "LINEOUT stream line write",
+  "expected": 1,
+  "code": "if lineout(\"report.txt\", summary_line) \\= 0 then\n  exit 8"
+ },
+ {
+  "id": "rexx-io-first-05",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "CHARIN binary stream read",
+  "expected": 1,
+  "code": "hdr = charin(binpath, 1, 128)"
+ },
+ {
+  "id": "rexx-io-first-06",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "CHAROUT binary stream write",
+  "expected": 1,
+  "code": "call charout outpath, raw_bytes"
+ },
+ {
+  "id": "rexx-io-first-07",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "stdin",
+  "form": "PARSE EXTERNAL terminal input",
+  "expected": 1,
+  "code": "parse external target_env\ntarget_env = strip(translate(target_env))"
+ },
+ {
+  "id": "rexx-io-first-08",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "SYSCALL read file descriptor",
+  "expected": 1,
+  "code": "address SYSCALL \"read\" fd \"chunk 4096\""
+ },
+ {
+  "id": "rexx-io-first-09",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "ISPF LMGET member read",
+  "expected": 1,
+  "code": "address ISPEXEC \"LMGET DATAID(\"did\") MODE(INVAR) DATALOC(LINE) DATALEN(LEN) MAXLEN(80)\""
+ },
+ {
+  "id": "rexx-io-first-10",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "socket",
+  "form": "RXSOCKET RECV socket read",
+  "expected": 1,
+  "code": "parse value socket(\"RECV\", sockid, 4096) with rc bytes payload"
+ },
+ {
+  "id": "rexx-io-first-11",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "console",
+  "form": "SAY console output",
+  "expected": 0,
+  "code": "say \"Processed\" total_count \"records with rc=\" || rc"
+ },
+ {
+  "id": "rexx-io-first-12",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "cleanup",
+  "form": "STREAM CLOSE file close",
+  "expected": 0,
+  "code": "call stream \"customers.csv\", \"C\", \"CLOSE\""
+ },
+ {
+  "id": "rexx-io-first-13",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "alloc",
+  "form": "TSO ALLOC dataset allocation",
+  "expected": 0,
+  "code": "address TSO \"ALLOC FI(INDD) DA('PROD.CUST.DATA') SHR REUSE\""
+ },
+ {
+  "id": "rexx-io-first-14",
+  "lang": "rexx",
+  "family": "io",
+  "set": "first",
+  "group": "delete",
+  "form": "TSO DELETE dataset removal",
+  "expected": 0,
+  "code": "address TSO \"DELETE 'PROD.TEMP.WORK'\""
+ },
+ {
+  "id": "clist-io-first-01",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "GETFILE sequential file read",
+  "expected": 1,
+  "code": "GETFILE INFILE\nSET &CUSTID = &SUBSTR(1:8,&INFILE)"
+ },
+ {
+  "id": "clist-io-first-02",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "PUTFILE sequential file write",
+  "expected": 1,
+  "code": "SET &OUTFILE = &STR(&CUSTID &STATUS)\nPUTFILE OUTFILE"
+ },
+ {
+  "id": "clist-io-first-03",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "stdin",
+  "form": "READ terminal input",
+  "expected": 1,
+  "code": "READ ACCTNUM ACTION\nIF &ACCTNUM = &STR() THEN EXIT CODE(4)"
+ },
+ {
+  "id": "clist-io-first-04",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "IDCAMS REPRO dataset copy",
+  "expected": 1,
+  "code": "REPRO INFILE(CUSTSRC) OUTFILE(CUSTBAK)\nIF &LASTCC NE 0 THEN EXIT CODE(&LASTCC)"
+ },
+ {
+  "id": "clist-io-first-05",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "IDCAMS EXPORT dataset",
+  "expected": 1,
+  "code": "EXPORT 'PROD.VSAM.CUST' OUTFILE(EXPDATA) TEMPORARY"
+ },
+ {
+  "id": "clist-io-first-06",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "IDCAMS IMPORT dataset",
+  "expected": 1,
+  "code": "IMPORT INFILE(EXPDATA) OUTDATASET('PROD.VSAM.CUST')"
+ },
+ {
+  "id": "clist-io-first-07",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "TSO OPUT dataset to UNIX file",
+  "expected": 1,
+  "code": "OPUT 'PROD.CONF.PARM' '/etc/app/parm.conf' TEXT"
+ },
+ {
+  "id": "clist-io-first-08",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "TSO OGET UNIX file to dataset",
+  "expected": 1,
+  "code": "OGET '/var/app/inbound.txt' 'PROD.APP.INBOUND' TEXT"
+ },
+ {
+  "id": "clist-io-first-09",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "network",
+  "form": "TSO TRANSMIT dataset send",
+  "expected": 1,
+  "code": "TRANSMIT NYC1.OPS DA('PROD.DAILY.RPT') NONOTIFY"
+ },
+ {
+  "id": "clist-io-first-10",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "ISPF LMGET member read",
+  "expected": 1,
+  "code": "ISPEXEC LMGET DATAID(&INID) MODE(INVAR) DATALOC(REC) DATALEN(RLEN) MAXLEN(80)"
+ },
+ {
+  "id": "clist-io-first-11",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "console",
+  "form": "WRITE terminal message",
+  "expected": 0,
+  "code": "WRITE PROCESSING COMPLETE FOR &CUSTID RC=&LASTCC"
+ },
+ {
+  "id": "clist-io-first-12",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "cleanup",
+  "form": "CLOSFILE file close",
+  "expected": 0,
+  "code": "CLOSFILE INFILE"
+ },
+ {
+  "id": "clist-io-first-13",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "alloc",
+  "form": "ALLOCATE dataset allocation",
+  "expected": 0,
+  "code": "ALLOCATE FILE(INFILE) DATASET('PROD.CUST.MASTER') SHR REUSE"
+ },
+ {
+  "id": "clist-io-first-14",
+  "lang": "clist",
+  "family": "io",
+  "set": "first",
+  "group": "delete",
+  "form": "DELETE dataset removal",
+  "expected": 0,
+  "code": "DELETE 'PROD.TEMP.STAGE'"
+ },
+ {
+  "id": "db2_sql-io-first-01",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "Db2 LOAD utility",
+  "expected": 1,
+  "code": "LOAD DATA INDDN SYSREC00 RESUME YES INTO TABLE APP.CUSTOMERS"
+ },
+ {
+  "id": "db2_sql-io-first-02",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "Db2 UNLOAD utility",
+  "expected": 1,
+  "code": "UNLOAD TABLESPACE APPDB.CUSTTS UNLDDN SYSREC00"
+ },
+ {
+  "id": "db2_sql-io-first-03",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "Db2 EXPORT to file",
+  "expected": 1,
+  "code": "EXPORT TO '/data/accounts.del' OF DEL\nSELECT ACCT_ID, BALANCE FROM APP.ACCOUNTS;"
+ },
+ {
+  "id": "db2_sql-io-first-04",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "Db2 IMPORT from file",
+  "expected": 1,
+  "code": "IMPORT FROM '/data/accounts.del' OF DEL\nINSERT INTO APP.ACCOUNTS;"
+ },
+ {
+  "id": "db2_sql-io-first-05",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "EXTERNAL table file write",
+  "expected": 1,
+  "code": "INSERT INTO EXTERNAL '/data/extract.csv'\n  USING (DELIMITER ',')\nSELECT CUST_ID, STATUS FROM APP.CUSTOMERS;"
+ },
+ {
+  "id": "db2_sql-io-first-06",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "UTL_FILE.GET_LINE file read",
+  "expected": 1,
+  "code": "CALL UTL_FILE.GET_LINE(v_in_handle, v_rec);"
+ },
+ {
+  "id": "db2_sql-io-first-07",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "UTL_FILE.PUT_LINE file write",
+  "expected": 1,
+  "code": "CALL UTL_FILE.PUT_LINE(v_out_handle, v_cust_id || ',' || v_status);"
+ },
+ {
+  "id": "db2_sql-io-first-08",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "http",
+  "form": "SYSTOOLS.HTTPGETCLOB HTTP GET",
+  "expected": 1,
+  "code": "SET v_json = SYSTOOLS.HTTPGETCLOB('https://api.example.com/fx', NULL);"
+ },
+ {
+  "id": "db2_sql-io-first-09",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "queue",
+  "form": "DB2MQ.MQSEND MQ message send",
+  "expected": 1,
+  "code": "SET v_rc = DB2MQ.MQSEND('PAYMENTS.SVC', 'STD.POLICY', v_payload);"
+ },
+ {
+  "id": "db2_sql-io-first-10",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "mail",
+  "form": "UTL_MAIL.SEND email transmit",
+  "expected": 1,
+  "code": "CALL UTL_MAIL.SEND('etl@corp.example', 'ops@corp.example', NULL, NULL, 'Batch Done', v_msg);"
+ },
+ {
+  "id": "db2_sql-io-first-11",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "dml",
+  "form": "Ordinary INSERT into table",
+  "expected": 0,
+  "code": "INSERT INTO APP.ORDERS (ORDER_ID, CUST_ID, TOTAL)\nVALUES (v_oid, v_cid, v_amt);"
+ },
+ {
+  "id": "db2_sql-io-first-12",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "console",
+  "form": "DBMS_OUTPUT.PUT_LINE console print",
+  "expected": 0,
+  "code": "CALL DBMS_OUTPUT.PUT_LINE('Loaded rows: ' || CHAR(v_cnt));"
+ },
+ {
+  "id": "db2_sql-io-first-13",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "cleanup",
+  "form": "UTL_FILE.FCLOSE file close",
+  "expected": 0,
+  "code": "CALL UTL_FILE.FCLOSE(v_file_handle);"
+ },
+ {
+  "id": "db2_sql-io-first-14",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "first",
+  "group": "declare",
+  "form": "DECLARE CURSOR definition",
+  "expected": 0,
+  "code": "DECLARE cur_orders CURSOR FOR\nSELECT ORDER_ID, TOTAL FROM APP.ORDERS;"
+ },
+ {
+  "id": "easytrieve-io-first-01",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "GET sequential file read",
+  "expected": 1,
+  "code": "GET CUSTFILE\nIF EOF CUSTFILE\n  STOP\nEND-IF"
+ },
+ {
+  "id": "easytrieve-io-first-02",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "PUT sequential file write",
+  "expected": 1,
+  "code": "PUT OUTFILE FROM CUSTFILE"
+ },
+ {
+  "id": "easytrieve-io-first-03",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "READ keyed VSAM file read",
+  "expected": 1,
+  "code": "READ ACCTVSAM KEY WS-ACCT-KEY STATUS\nIF ACCTVSAM:FILE-STATUS NE 0\n  WS-ERR-CNT = WS-ERR-CNT + 1\nEND-IF"
+ },
+ {
+  "id": "easytrieve-io-first-04",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "WRITE keyed VSAM update",
+  "expected": 1,
+  "code": "WRITE ACCTVSAM UPDATE FROM WS-ACCT-REC STATUS"
+ },
+ {
+  "id": "easytrieve-io-first-05",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "report",
+  "form": "PRINT report output",
+  "expected": 1,
+  "code": "IF CUST-BAL > 5000\n  PRINT HIGHBAL-RPT\nEND-IF"
+ },
+ {
+  "id": "easytrieve-io-first-06",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "JOB INPUT automatic file read",
+  "expected": 1,
+  "code": "JOB INPUT CUSTFILE\n  WS-TOTAL = WS-TOTAL + CUST-AMT"
+ },
+ {
+  "id": "easytrieve-io-first-07",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "SQL SELECT database read",
+  "expected": 1,
+  "code": "SQL SELECT CUST_NAME INTO :WS-NAME FROM APP.CUSTOMERS WHERE CUST_ID = :WS-ID"
+ },
+ {
+  "id": "easytrieve-io-first-08",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "SQL INSERT database write",
+  "expected": 1,
+  "code": "SQL INSERT INTO APP.AUDIT_LOG (CUST_ID, AMT) VALUES (:WS-ID, :WS-AMT)"
+ },
+ {
+  "id": "easytrieve-io-first-09",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "SQL FETCH cursor row read",
+  "expected": 1,
+  "code": "SQL FETCH CUSTCSR INTO :WS-CUST-ID, :WS-BAL"
+ },
+ {
+  "id": "easytrieve-io-first-10",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "DLI IMS database read",
+  "expected": 1,
+  "code": "DLI CUSTPCB 'GU  ' CUSTSEG WS-CUST-SSA"
+ },
+ {
+  "id": "easytrieve-io-first-11",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "console",
+  "form": "DISPLAY console diagnostic output",
+  "expected": 0,
+  "code": "DISPLAY 'PROCESSED=' WS-CNT ' ERRORS=' WS-ERR"
+ },
+ {
+  "id": "easytrieve-io-first-12",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "cleanup",
+  "form": "CLOSE file statement",
+  "expected": 0,
+  "code": "CLOSE CUSTFILE"
+ },
+ {
+  "id": "easytrieve-io-first-13",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "memory",
+  "form": "SEARCH in-storage table lookup",
+  "expected": 0,
+  "code": "SEARCH RATE-TBL WITH CUST-CODE GIVING WS-RATE"
+ },
+ {
+  "id": "easytrieve-io-first-14",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "first",
+  "group": "call",
+  "form": "CALL external subprogram",
+  "expected": 0,
+  "code": "CALL 'CUSTVAL' USING (WS-CUST-REC WS-RC)"
+ },
+ {
+  "id": "hlasm-io-holdout-01",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "QSAM GET macro",
+  "expected": 1,
+  "code": "         GET   CUSTDCB,CUSTREC"
+ },
+ {
+  "id": "hlasm-io-holdout-02",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "QSAM PUT macro",
+  "expected": 1,
+  "code": "WRTREC   PUT   RPTDCB,RPTLINE"
+ },
+ {
+  "id": "hlasm-io-holdout-03",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "QSAM PUTX update macro",
+  "expected": 1,
+  "code": "         PUTX  ACCTDCB"
+ },
+ {
+  "id": "hlasm-io-holdout-04",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "BSAM READ macro",
+  "expected": 1,
+  "code": "         READ  PDSDECB,SF,LIBDCB,BLKBUF,'S'"
+ },
+ {
+  "id": "hlasm-io-holdout-05",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "BSAM WRITE macro",
+  "expected": 1,
+  "code": "         WRITE LOGDECB,SF,ARCHDCB,OUTBUF,'S'"
+ },
+ {
+  "id": "hlasm-io-holdout-06",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "device",
+  "form": "EXCP channel I/O macro",
+  "expected": 1,
+  "code": "         EXCP  TAPEIOB"
+ },
+ {
+  "id": "hlasm-io-holdout-07",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "terminal",
+  "form": "TSO TGET terminal input",
+  "expected": 1,
+  "code": "         TGET  USERCMD,80\n         LTR   R15,R15"
+ },
+ {
+  "id": "hlasm-io-holdout-08",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "EZASMI socket receive",
+  "expected": 1,
+  "code": "         EZASMI TYPE=RECV,S=CLISOCK,NBYTE=MSGLEN,BUF=INBUF,RETCODE=RC"
+ },
+ {
+  "id": "hlasm-io-holdout-09",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "EZASMI socket send",
+  "expected": 1,
+  "code": "         EZASMI TYPE=SEND,S=CLISOCK,NBYTE=OUTLEN,BUF=OUTBUF,RETCODE=RC"
+ },
+ {
+  "id": "hlasm-io-holdout-10",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "cics",
+  "form": "EXEC CICS READ file",
+  "expected": 1,
+  "code": "         EXEC  CICS READ FILE('ORDMAST') INTO(ORDREC) RIDFLD(ORDKEY)"
+ },
+ {
+  "id": "hlasm-io-holdout-11",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "CLOSE file macro",
+  "expected": 0,
+  "code": "         CLOSE (CUSTDCB)"
+ },
+ {
+  "id": "hlasm-io-holdout-12",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "console",
+  "form": "WTO console message",
+  "expected": 0,
+  "code": "         WTO   'DAILY BATCH RECONCILIATION COMPLETE',ROUTCDE=(11)"
+ },
+ {
+  "id": "hlasm-io-holdout-13",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "allocation",
+  "form": "GETMAIN storage allocation",
+  "expected": 0,
+  "code": "         GETMAIN RU,LV=8192,LOC=ANY"
+ },
+ {
+  "id": "hlasm-io-holdout-14",
+  "lang": "hlasm",
+  "family": "io",
+  "set": "holdout",
+  "group": "call",
+  "form": "LINK program transfer",
+  "expected": 0,
+  "code": "         LINK  EP=LOADCALC,PARAM=(PARMAREA),VL=1"
+ },
+ {
+  "id": "rexx-io-holdout-01",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "TSO EXECIO DISKR",
+  "expected": 1,
+  "code": "ADDRESS MVS \"EXECIO * DISKR CUSTDD (STEM cust.\""
+ },
+ {
+  "id": "rexx-io-holdout-02",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "TSO EXECIO DISKW",
+  "expected": 1,
+  "code": "ADDRESS MVS \"EXECIO\" out.0 \"DISKW RPTDD (STEM out.\""
+ },
+ {
+  "id": "rexx-io-holdout-03",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "LINEIN stream read",
+  "expected": 1,
+  "code": "rec = LINEIN(\"accounts.dat\")"
+ },
+ {
+  "id": "rexx-io-holdout-04",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "LINEOUT stream write",
+  "expected": 1,
+  "code": "IF LINEOUT(\"ledger.out\", entry) > 0 THEN rc = 8"
+ },
+ {
+  "id": "rexx-io-holdout-05",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "CHARIN byte read",
+  "expected": 1,
+  "code": "hdr = CHARIN(\"batch.bin\", 1, 128)"
+ },
+ {
+  "id": "rexx-io-holdout-06",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "CHAROUT byte write",
+  "expected": 1,
+  "code": "leftover = CHAROUT(\"export.bin\", chunk)"
+ },
+ {
+  "id": "rexx-io-holdout-07",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "terminal",
+  "form": "PARSE EXTERNAL stdin read",
+  "expected": 1,
+  "code": "PARSE EXTERNAL reply_code"
+ },
+ {
+  "id": "rexx-io-holdout-08",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "SYSCALL UNIX file read",
+  "expected": 1,
+  "code": "ADDRESS SYSCALL \"read\" fd \"rawbuf\" 4096"
+ },
+ {
+  "id": "rexx-io-holdout-09",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "ISPF LMGET record read",
+  "expected": 1,
+  "code": "ADDRESS ISPEXEC \"LMGET DATAID(\"did\") MODE(INVAR) DATALOC(src) DATALEN(slen) MAXLEN(80)\""
+ },
+ {
+  "id": "rexx-io-holdout-10",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "REXX SOCKET receive",
+  "expected": 1,
+  "code": "res = SOCKET('RECV', sockfd, 2048)"
+ },
+ {
+  "id": "rexx-io-holdout-11",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "console",
+  "form": "SAY console output",
+  "expected": 0,
+  "code": "SAY \"Loaded\" total \"entries, rc=\" rc"
+ },
+ {
+  "id": "rexx-io-holdout-12",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "STREAM CLOSE call",
+  "expected": 0,
+  "code": "status = STREAM(\"accounts.dat\", \"C\", \"CLOSE\")",
+  "xfail": true
+ },
+ {
+  "id": "rexx-io-holdout-13",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "allocation",
+  "form": "TSO ALLOC dataset",
+  "expected": 0,
+  "code": "ADDRESS TSO \"ALLOC FI(CUSTDD) DA('PROD.CUST.MASTER') SHR REUSE\""
+ },
+ {
+  "id": "rexx-io-holdout-14",
+  "lang": "rexx",
+  "family": "io",
+  "set": "holdout",
+  "group": "memory",
+  "form": "PARSE VAR in-memory parse",
+  "expected": 0,
+  "code": "PARSE VAR raw_rec acct_id 11 branch_cd 15 amount ."
+ },
+ {
+  "id": "clist-io-holdout-01",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "GETFILE statement",
+  "expected": 1,
+  "code": "GETFILE INDD"
+ },
+ {
+  "id": "clist-io-holdout-02",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "PUTFILE statement",
+  "expected": 1,
+  "code": "IF &LASTCC = 0 THEN PUTFILE OUTDD"
+ },
+ {
+  "id": "clist-io-holdout-03",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "terminal",
+  "form": "READ terminal input",
+  "expected": 1,
+  "code": "READ USRACCT"
+ },
+ {
+  "id": "clist-io-holdout-04",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "TSO OGET command",
+  "expected": 1,
+  "code": "OGET '/u/batch/orders.txt' 'PROD.ORD.INPUT' TEXT"
+ },
+ {
+  "id": "clist-io-holdout-05",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "TSO OPUT command",
+  "expected": 1,
+  "code": "OPUT 'PROD.ORD.SUMMARY' '/u/batch/summary.txt' TEXT"
+ },
+ {
+  "id": "clist-io-holdout-06",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "TSO OCOPY command",
+  "expected": 1,
+  "code": "OCOPY INDD(SRCFILE) OUTDD(HFSFILE) TEXT"
+ },
+ {
+  "id": "clist-io-holdout-07",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "bulk",
+  "form": "IDCAMS REPRO command",
+  "expected": 1,
+  "code": "REPRO INFILE(OLDMAST) OUTFILE(NEWMAST)"
+ },
+ {
+  "id": "clist-io-holdout-08",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "ISPEXEC LMGET command",
+  "expected": 1,
+  "code": "ISPEXEC LMGET DATAID(&DATAID) MODE(INVAR) DATALOC(LINE) DATALEN(LEN) MAXLEN(80)"
+ },
+ {
+  "id": "clist-io-holdout-09",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "ISPEXEC LMPUT command",
+  "expected": 1,
+  "code": "ISPEXEC LMPUT DATAID(&DATAID) MODE(INVAR) DATALOC(OUTLINE) DATALEN(80)"
+ },
+ {
+  "id": "clist-io-holdout-10",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "CLOSFILE statement",
+  "expected": 0,
+  "code": "CLOSFILE INDD"
+ },
+ {
+  "id": "clist-io-holdout-11",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "console",
+  "form": "WRITE terminal output",
+  "expected": 0,
+  "code": "WRITE TOTAL RECORDS VALIDATED: &RECCNT"
+ },
+ {
+  "id": "clist-io-holdout-12",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "allocation",
+  "form": "TSO ALLOCATE command",
+  "expected": 0,
+  "code": "ALLOCATE FILE(INDD) DATASET('PROD.ACCT.MASTER') SHR REUSE"
+ },
+ {
+  "id": "clist-io-holdout-13",
+  "lang": "clist",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "TSO DELETE dataset",
+  "expected": 0,
+  "code": "DELETE 'PROD.WORK.STAGING'"
+ },
+ {
+  "id": "db2_sql-io-holdout-01",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "bulk",
+  "form": "Db2 LOAD utility",
+  "expected": 1,
+  "code": "LOAD DATA INDDN SYSREC RESUME YES INTO TABLE PROD.CUSTOMERS"
+ },
+ {
+  "id": "db2_sql-io-holdout-02",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "bulk",
+  "form": "Db2 UNLOAD utility",
+  "expected": 1,
+  "code": "UNLOAD DATA FROM TABLE PROD.ORDERS UNLDDN SYSREC"
+ },
+ {
+  "id": "db2_sql-io-holdout-03",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "bulk",
+  "form": "Db2 EXPORT command",
+  "expected": 1,
+  "code": "EXPORT TO '/data/exports/orders.del' OF DEL SELECT ORDER_ID, AMOUNT FROM PROD.ORDERS"
+ },
+ {
+  "id": "db2_sql-io-holdout-04",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "bulk",
+  "form": "Db2 IMPORT command",
+  "expected": 1,
+  "code": "IMPORT FROM '/data/imports/rates.ixf' OF IXF INSERT INTO PROD.FX_RATES"
+ },
+ {
+  "id": "db2_sql-io-holdout-05",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "UTL_FILE.GET_LINE read",
+  "expected": 1,
+  "code": "CALL UTL_FILE.GET_LINE(v_in_handle, v_raw_line);"
+ },
+ {
+  "id": "db2_sql-io-holdout-06",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "UTL_FILE.PUT_LINE write",
+  "expected": 1,
+  "code": "CALL UTL_FILE.PUT_LINE(v_out_handle, v_csv_row);"
+ },
+ {
+  "id": "db2_sql-io-holdout-07",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "SYSTOOLS.HTTPGETCLOB fetch",
+  "expected": 1,
+  "code": "SET v_rates = SYSTOOLS.HTTPGETCLOB('https://fx.internal/v1/rates', NULL);"
+ },
+ {
+  "id": "db2_sql-io-holdout-08",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "SYSTOOLS.HTTPPOSTCLOB post",
+  "expected": 1,
+  "code": "SET v_ack = SYSTOOLS.HTTPPOSTCLOB('https://hooks.internal/notify', NULL, v_body);"
+ },
+ {
+  "id": "db2_sql-io-holdout-09",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "queue",
+  "form": "DB2MQ.MQSEND message",
+  "expected": 1,
+  "code": "SET v_rc = DB2MQ.MQSEND('SETTLE.SVC', 'DEFAULT.POL', v_msg);"
+ },
+ {
+  "id": "db2_sql-io-holdout-10",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "queue",
+  "form": "DB2MQ.MQRECEIVE message",
+  "expected": 1,
+  "code": "SET v_evt = DB2MQ.MQRECEIVE('SETTLE.SVC', 'DEFAULT.POL');"
+ },
+ {
+  "id": "db2_sql-io-holdout-11",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "query",
+  "form": "SELECT INTO query",
+  "expected": 0,
+  "code": "SELECT CUST_NAME, BALANCE INTO v_name, v_bal FROM PROD.ACCOUNTS WHERE ACCT_ID = v_acct_id;"
+ },
+ {
+  "id": "db2_sql-io-holdout-12",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "dml",
+  "form": "INSERT table row",
+  "expected": 0,
+  "code": "INSERT INTO PROD.AUDIT_LOG (EVENT_ID, DETAIL) VALUES (v_evt_id, v_detail);"
+ },
+ {
+  "id": "db2_sql-io-holdout-13",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "console",
+  "form": "DBMS_OUTPUT.PUT_LINE message",
+  "expected": 0,
+  "code": "CALL DBMS_OUTPUT.PUT_LINE('Batch finished with count ' || CHAR(v_cnt));"
+ },
+ {
+  "id": "db2_sql-io-holdout-14",
+  "lang": "db2_sql",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "UTL_FILE.FCLOSE handle",
+  "expected": 0,
+  "code": "CALL UTL_FILE.FCLOSE(v_in_handle);"
+ },
+ {
+  "id": "easytrieve-io-holdout-01",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "GET sequential read",
+  "expected": 1,
+  "code": "GET CUSTFILE STATUS"
+ },
+ {
+  "id": "easytrieve-io-holdout-02",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "READ keyed file",
+  "expected": 1,
+  "code": "READ ACCTMAST KEY WS-ACCT-NO STATUS"
+ },
+ {
+  "id": "easytrieve-io-holdout-03",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "PUT sequential write",
+  "expected": 1,
+  "code": "IF WS-VALID = 'Y'\n  PUT OUTFILE FROM WS-OUT-REC\nEND-IF"
+ },
+ {
+  "id": "easytrieve-io-holdout-04",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "WRITE VSAM update",
+  "expected": 1,
+  "code": "WRITE ACCTMAST UPDATE FROM WS-ACCT-REC STATUS"
+ },
+ {
+  "id": "easytrieve-io-holdout-05",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "report",
+  "form": "PRINT report output",
+  "expected": 1,
+  "code": "PRINT SUMMARY-RPT"
+ },
+ {
+  "id": "easytrieve-io-holdout-06",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "Embedded SQL SELECT",
+  "expected": 1,
+  "code": "SQL SELECT BALANCE INTO :WS-BAL FROM PROD.ACCOUNTS WHERE ACCT_NO = :WS-ACCT-NO"
+ },
+ {
+  "id": "easytrieve-io-holdout-07",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "Embedded SQL FETCH",
+  "expected": 1,
+  "code": "SQL FETCH C_ORDERS INTO :WS-ORD-ID, :WS-TOTAL"
+ },
+ {
+  "id": "easytrieve-io-holdout-08",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "Embedded SQL INSERT",
+  "expected": 1,
+  "code": "SQL INSERT INTO PROD.LEDGER VALUES (:WS-ACCT-NO, :WS-AMT)"
+ },
+ {
+  "id": "easytrieve-io-holdout-09",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "CLOSE file statement",
+  "expected": 0,
+  "code": "CLOSE CUSTFILE"
+ },
+ {
+  "id": "easytrieve-io-holdout-10",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "console",
+  "form": "DISPLAY diagnostic output",
+  "expected": 0,
+  "code": "DISPLAY 'DEBUG PROCESSED COUNT = ' WS-PROC-CNT"
+ },
+ {
+  "id": "easytrieve-io-holdout-11",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "memory",
+  "form": "SEARCH in-storage table",
+  "expected": 0,
+  "code": "SEARCH REGION-TBL WITH WS-REG-CD GIVING WS-REG-NAME"
+ },
+ {
+  "id": "easytrieve-io-holdout-12",
+  "lang": "easytrieve",
+  "family": "io",
+  "set": "holdout",
+  "group": "call",
+  "form": "CALL external program",
+  "expected": 0,
+  "code": "CALL TAXCALC USING (WS-AMOUNT WS-TAX-OUT)"
  }
 ]

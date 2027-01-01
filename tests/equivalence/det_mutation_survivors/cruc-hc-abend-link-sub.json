@@ -520,26 +520,6 @@
    ]
   },
   {
-   "id": "51e10481ed",
-   "op": "CON",
-   "line": 246,
-   "before": "Cobol.move(\"s\", f7_CA_TRAIL.ref(1, Integer.valueOf(1)), CS);",
-   "after": "Cobol.move(\"s\", f7_CA_TRAIL.ref(1, Integer.valueOf(2)), CS);",
-   "verdict": "harness-gap",
-   "reason": "The mutant moves the 's' of CA-TRAIL(1:1) to a 2-byte slice (writes a blank into trail(2:1)); the later x/n/h write hides it except on the path where the abend ends the task (mode Q with no queue). The port copies the COMMAREA back only on RETURN (caBack), so comparing the area there reports the unmutated port (a 23-byte LINK was recorded port-differs): a translator change comes first. A recovered abend is compared (#11664).",
-   "tried": [
-    "count-max",
-    "count-neg",
-    "lb-hex-21",
-    "lb-hex-a-short",
-    "lower-q",
-    "n-empty-item",
-    "n-long-item",
-    "nocommarea",
-    "q-empty-item"
-   ]
-  },
-  {
    "id": "4e152aa9a2",
    "op": "DEL",
    "line": 252,

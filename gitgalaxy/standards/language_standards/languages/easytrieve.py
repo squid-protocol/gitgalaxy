@@ -67,6 +67,8 @@ DEFINITION: dict[str, Any] = {
         "branch": re.compile(r"\b(?:IF|ELSE|END-IF|DO|WHILE|UNTIL|CASE|WHEN|END-CASE)\b", re.I),
         "args": None,
         "structural_boundaries": re.compile(r"\b(?:END-PROC|END-MACRO|END-JOB|RETURN|GOTO|GO[ \t]+TO)\b", re.I),
+        # #12184: `'GET PUT READ WRITE'` is data, not a file operation.
+        "_scope_filters": {"io": "outside_literals"},
         "func_start": re.compile(r"^[ \t]*(?:JOB|PROC|MACRO)[ \t]+([A-Za-z0-9_-]+)", re.I | re.M),
         "class_start": None,
         "safety": None,
@@ -80,7 +82,12 @@ DEFINITION: dict[str, Any] = {
         ),
         "io": re.compile(
             r"(?<![-\w])(?:GET|PUT|READ|WRITE|PRINT)(?![-\w])"
-            r"|^[ \t]*SQL[ \t]+(?:OPEN|FETCH|SELECT|INSERT|UPDATE|DELETE|MERGE|CALL)(?![-\w])",
+            r"|^[ \t]*SQL[ \t]+(?:OPEN|FETCH|SELECT|INSERT|UPDATE|DELETE|MERGE|CALL)(?![-\w])"
+            # An activity's automatic input file (not NULL; SQL input is counted by its SELECT), SORT's
+            # input, a keyed position and an IMS DL/I call.
+            r"|^[ \t]*JOB\b[^\n]{0,80}?(?<![-\w])INPUT[ \t]+(?!(?:NULL|SQL)(?![-\w]))\(?[ \t]*[A-Za-z0-9#@$_]"
+            r"|^[ \t]*SORT[ \t]+[A-Za-z0-9#@$_-]{1,64}[ \t]+TO(?![-\w])"
+            r"|^[ \t]*(?:POINT|DLI)[ \t]+[A-Za-z0-9#@$_]",
             re.I | re.M,
         ),
         "api": None,

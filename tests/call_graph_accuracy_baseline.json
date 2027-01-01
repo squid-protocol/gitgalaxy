@@ -456,16 +456,15 @@
   },
   "solidity": {
     "families": {
-      "fn:bare-name-call": 1,
-      "fp:not-a-call-in-ts": 2
+      "fn:bare-name-call": 1
     },
     "fn": 1,
-    "fp": 2,
+    "fp": 0,
     "matched_functions": 350,
     "parse_failures": 0,
-    "precision_pct": 99.4,
+    "precision_pct": 100.0,
     "recall_pct": 99.7,
-    "tp": 336
+    "tp": 342
   },
   "swift": {
     "families": {

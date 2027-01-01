@@ -38,6 +38,21 @@
    ]
   },
   {
+   "id": "c0c0276c14",
+   "op": "LIT",
+   "line": 63,
+   "before": "\"MDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwICAgICAgICAgICAg\",",
+   "after": "\"XDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Only byte 0 of the initial CUSTOMER-RECORD image changes, and a record is displayed only after a successful READ INTO has replaced all 500 bytes.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
    "id": "95a9b94db9",
    "op": "LIT",
    "line": 64,
@@ -118,6 +133,22 @@
     "read-10-first",
     "read-92-first",
     "read-92-second"
+   ]
+  },
+  {
+   "id": "0d14f21368",
+   "op": "CON",
+   "line": 119,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 9, 25, false), f6_CUST_FIRST_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 9, 26, false), f6_CUST_FIRST_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "CUST-FIRST-NAME holds 25 characters, so a 26-byte destination still takes 25 and the neighbouring middle name is untouched.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
+    "solver-unobservable"
    ]
   },
   {
@@ -264,6 +295,22 @@
    ]
   },
   {
+   "id": "b6b70e3d09",
+   "op": "CON",
+   "line": 144,
+   "before": "f11_CUST_ADDR_LINE_3 = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 184, 50, false), CS);",
+   "after": "f11_CUST_ADDR_LINE_3 = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 184, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "An address line 3 read as 51 characters is cut back to its 50-byte slot whenever the record is packed again.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "ad0fadc2b3",
    "op": "CON",
    "line": 146,
@@ -272,6 +319,22 @@
    "verdict": "equivalent",
    "reason": "f13_CUST_ADDR_COUNTRY_CD is read only by putText into 3-byte items, which copy its first 3 characters: the longer read's extra characters reach nothing (solver-unobservable)",
    "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7bfd981cf3",
+   "op": "CON",
+   "line": 148,
+   "before": "f15_CUST_PHONE_NUM_1 = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 249, 15, false), CS);",
+   "after": "f15_CUST_PHONE_NUM_1 = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 249, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "CUST-PHONE-NUM-1 picks up one extra byte on unpack, which the 15-byte store then discards, and nothing else reads the typed field.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
     "solver-unobservable"
    ]
   },
@@ -322,6 +385,114 @@
    ]
   },
   {
+   "id": "f3b38ebb5f",
+   "op": "CON",
+   "line": 158,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTFILE_STATUS, 0, 1, false), f25_CUSTFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTFILE_STATUS, 0, 2, false), f25_CUSTFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "CUSTFILE-STAT1 is a single character, so widening its two-byte group target at offset 0 writes only that character.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8ce7c35c28",
+   "op": "CON",
+   "line": 159,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTFILE_STATUS, 1, 1, false), f26_CUSTFILE_STAT2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTFILE_STATUS, 1, 2, false), f26_CUSTFILE_STAT2, CS);",
+   "verdict": "equivalent",
+   "reason": "CUSTFILE-STAT2 supplies one character to byte 1 of the status group, whatever width the destination claims.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "693292213b",
+   "op": "CON",
+   "line": 165,
+   "before": "f25_CUSTFILE_STAT1 = Cobol.text(Field.alphanumeric(s_CUSTFILE_STATUS, 0, 1, false), CS);",
+   "after": "f25_CUSTFILE_STAT1 = Cobol.text(Field.alphanumeric(s_CUSTFILE_STATUS, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "CUSTFILE-STAT1 read two wide is only stored back through a one-byte destination, which keeps the first character.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "90c19866cf",
+   "op": "DEL",
+   "line": 171,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f28_IO_STAT1, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f28_IO_STAT1, CS); */",
+   "verdict": "equivalent",
+   "reason": "The group MOVE into IO-STATUS is followed by an unpack, so IO-STAT1 already sits in byte 0 when the skipped store would have run.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "963b4d4ff4",
+   "op": "CON",
+   "line": 171,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f28_IO_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 2, false), f28_IO_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "A one-character IO-STAT1 cannot spill past byte 0, so a width of two leaves the second status byte as it was.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "15b9d9c4eb",
+   "op": "DEL",
+   "line": 172,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f29_IO_STAT2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f29_IO_STAT2, CS); */",
+   "verdict": "equivalent",
+   "reason": "Byte 1 of IO-STATUS was set by the MOVE that the unpack read IO-STAT2 from, so not writing it again changes no byte.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "f577334129",
+   "op": "CON",
+   "line": 172,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f29_IO_STAT2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 2, false), f29_IO_STAT2, CS);",
+   "verdict": "equivalent",
+   "reason": "IO-STAT2 holds one character; declaring two bytes at offset 1 still copies just that one.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
    "id": "a1e714988c",
    "op": "LIT",
    "line": 182,
@@ -345,6 +516,142 @@
    "reason": "pack_f31_TWO_BYTES_ALPHA: bytes 1-1 of s_TWO_BYTES_BINARY the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "93574f19b1",
+   "op": "CON",
+   "line": 184,
+   "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f32_TWO_BYTES_LEFT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), f32_TWO_BYTES_LEFT, CS);",
+   "verdict": "equivalent",
+   "reason": "Writing TWO-BYTES-LEFT at byte 1 is undone by the RIGHT store on the next line, and byte 0 is X'00' from MOVE 0 either way.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "fc2069be22",
+   "op": "CON",
+   "line": 185,
+   "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), f33_TWO_BYTES_RIGHT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 2, false), f33_TWO_BYTES_RIGHT, CS);",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-RIGHT is one character wide, so a longer destination at byte 1 receives nothing extra.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "556a1bb90a",
+   "op": "CON",
+   "line": 191,
+   "before": "f32_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS);",
+   "after": "f32_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Straight after MOVE 0 TO TWO-BYTES-BINARY both bytes are X'00', so LEFT reads the same from either of them.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "849682c6b9",
+   "op": "CON",
+   "line": 191,
+   "before": "f32_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS);",
+   "after": "f32_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "A two-character LEFT is only ever written back through a one-byte slot, which keeps the leading X'00'.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "851ac21bb4",
+   "op": "DEL",
+   "line": 192,
+   "before": "f33_TWO_BYTES_RIGHT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS);",
+   "after": "/* f33_TWO_BYTES_RIGHT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-RIGHT is assigned from IO-STAT2 by the next MOVE before anything reads it.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "9eb92d7990",
+   "op": "CON",
+   "line": 198,
+   "before": "return Cobol.num(Field.zoned(s, 0, 9, 0, false, false, false), CS).intValue();",
+   "after": "return Cobol.num(Field.zoned(s, 0, 9, 1, false, false, false), CS).intValue();",
+   "verdict": "unreachable",
+   "reason": "No READ by key exists in CBCUS01C, so the lookup function whose scale is altered is registered but never invoked.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "e593ba64e5",
+   "op": "CON",
+   "line": 198,
+   "before": "return Cobol.num(Field.zoned(s, 0, 9, 0, false, false, false), CS).intValue();",
+   "after": "return Cobol.num(Field.zoned(s, 0, 10, 0, false, false, false), CS).intValue();",
+   "verdict": "unreachable",
+   "reason": "The nine-byte key decode changed here runs solely on a random READ by CUST-ID, and this program issues none.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "f534b923b7",
+   "op": "CON",
+   "line": 198,
+   "before": "return Cobol.num(Field.zoned(s, 0, 9, 0, false, false, false), CS).intValue();",
+   "after": "return Cobol.num(Field.zoned(s, 1, 9, 0, false, false, false), CS).intValue();",
+   "verdict": "unreachable",
+   "reason": "id_CustomerRecord feeds findById, which only a keyed READ calls; CBCUS01C declares sequential access and only reads the next record.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "3c91f0e381",
+   "op": "DEL",
+   "line": 217,
+   "before": "System.arraycopy(IMAGE_s_FD_CUSTFILE_REC, 0, s_FD_CUSTFILE_REC.bytes, 0, IMAGE_s_FD_CUSTFILE_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FD_CUSTFILE_REC, 0, s_FD_CUSTFILE_REC.bytes, 0, IMAGE_s_FD_CUSTFILE_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "The FD record area is read only after a successful READ has filled it, so its initial image is never seen.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
    ]
   },
   {
@@ -413,6 +720,21 @@
     "read-10-first",
     "read-92-first",
     "read-92-second"
+   ]
+  },
+  {
+   "id": "a73542be0e",
+   "op": "LIT",
+   "line": 230,
+   "before": "f12_CUST_ADDR_STATE_CD = \"  \";",
+   "after": "f12_CUST_ADDR_STATE_CD = \"X \";",
+   "verdict": "equivalent",
+   "reason": "The initial CUST-ADDR-STATE-CD reaches storage only until READ INTO overwrites the record; a failed READ displays no customer.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
    ]
   },
   {
@@ -569,6 +891,83 @@
    ]
   },
   {
+   "id": "5dbf134128",
+   "op": "DEL",
+   "line": 247,
+   "before": "f39_ABCODE = 0L;",
+   "after": "/* f39_ABCODE = 0L; */",
+   "verdict": "equivalent",
+   "reason": "ABCODE is given 999 immediately before CEE3ABD takes it, so its starting value is never used.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "a906011be3",
+   "op": "DEL",
+   "line": 254,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "The standalone entry runProgram is never used by the READCUST step, which starts at runBatch: its reset of WORKING-STORAGE cannot execute in the job.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "3bc40afb19",
+   "op": "CON",
+   "line": 257,
+   "before": "perform(0, 5);",
+   "after": "perform(1, 5);",
+   "verdict": "unreachable",
+   "reason": "The standalone entry runProgram is never used by the READCUST step, which starts at runBatch: a different first paragraph in its range has no effect on the job.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "7f5acbbb06",
+   "op": "CON",
+   "line": 257,
+   "before": "perform(0, 5);",
+   "after": "perform(0, 6);",
+   "verdict": "unreachable",
+   "reason": "The standalone entry runProgram is never used by the READCUST step, which starts at runBatch: the altered end of its PERFORM range is never evaluated.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "981e35a8ad",
+   "op": "DEL",
+   "line": 257,
+   "before": "perform(0, 5);",
+   "after": "/* perform(0, 5); */",
+   "verdict": "unreachable",
+   "reason": "The standalone entry runProgram is never used by the READCUST step, which starts at runBatch: the PERFORM of the whole PROCEDURE DIVISION removed here is never run.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
    "id": "971a1618df",
    "op": "CON",
    "line": 259,
@@ -608,6 +1007,22 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "446a9a7fb3",
+   "op": "CON",
+   "line": 277,
+   "before": "perform(0, 5);",
+   "after": "perform(0, 6);",
+   "verdict": "equivalent",
+   "reason": "The main paragraph ends in GOBACK before control can fall to the end of the range, so a later end paragraph is never consulted.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
+    "flow-plumbing"
    ]
   },
   {
@@ -679,6 +1094,36 @@
    ]
   },
   {
+   "id": "8aa28c0a6d",
+   "op": "DEL",
+   "line": 337,
+   "before": "pack_f24_CUSTFILE_STATUS();",
+   "after": "/* pack_f24_CUSTFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "The MOVE of the READ status replaces both CUSTFILE-STATUS bytes, so packing the previous status first cannot survive.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "3631bbc6e2",
+   "op": "DEL",
+   "line": 338,
+   "before": "pack_f4_CUSTOMER_RECORD();",
+   "after": "/* pack_f4_CUSTOMER_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "Before a READ the typed customer fields equal the bytes they were unpacked from, and a successful READ overwrites the area.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
    "id": "927387e0fa",
    "op": "LIT",
    "line": 338,
@@ -690,6 +1135,51 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "e3dc4a4cf1",
+   "op": "DEL",
+   "line": 351,
+   "before": "pack_f4_CUSTOMER_RECORD();",
+   "after": "/* pack_f4_CUSTOMER_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "The typed fields were unpacked from CUSTOMER-RECORD just above, so packing them back before DISPLAY alters no byte.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "55ba695b3d",
+   "op": "CON",
+   "line": 382,
+   "before": "perform(4, 4);",
+   "after": "perform(4, 5);",
+   "verdict": "equivalent",
+   "reason": "Z-ABEND-PROGRAM ends the run through CEE3ABD, so where its PERFORM range stops never matters.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "8e5e93ef9d",
+   "op": "DEL",
+   "line": 392,
+   "before": "f37_APPL_RESULT = 8L;",
+   "after": "/* f37_APPL_RESULT = 8L; */",
+   "verdict": "equivalent",
+   "reason": "Both arms after OPEN store 0 or 12 in APPL-RESULT before it is tested, so the preliminary 8 is dead.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
    ]
   },
   {
@@ -724,6 +1214,21 @@
     "read-10-first",
     "read-92-first",
     "read-92-second"
+   ]
+  },
+  {
+   "id": "739a76de46",
+   "op": "CON",
+   "line": 423,
+   "before": "return 3;",
+   "after": "return 4;",
+   "verdict": "equivalent",
+   "reason": "0000-CUSTFILE-OPEN is performed alone, and a single-paragraph PERFORM returns when that paragraph ends whatever successor it names.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
    ]
   },
   {
@@ -778,6 +1283,21 @@
    ]
   },
   {
+   "id": "4edbc8fd5b",
+   "op": "CON",
+   "line": 444,
+   "before": "f37_APPL_RESULT = Cobol.binary(v7, 9, true, false, CS);",
+   "after": "f37_APPL_RESULT = Cobol.binary(v7, 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The failed-CLOSE result is the constant 12, which fits unchanged at nine or ten digits of binary precision.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
    "id": "58f3b28153",
    "op": "CON",
    "line": 463,
@@ -792,6 +1312,52 @@
     "read-10-first",
     "read-92-first",
     "read-92-second"
+   ]
+  },
+  {
+   "id": "3aa02089a7",
+   "op": "DEL",
+   "line": 471,
+   "before": "f40_TIMING = 0L;",
+   "after": "/* f40_TIMING = 0L; */",
+   "verdict": "equivalent",
+   "reason": "TIMING already holds zero from initial storage and CEE3ABD is modelled from ABCODE alone.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9",
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "a6e64ebc40",
+   "op": "CON",
+   "line": 476,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "unreachable",
+   "reason": "The return after the CEE3ABD throw in Z-ABEND-PROGRAM can never be executed.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
+   ]
+  },
+  {
+   "id": "d8adb26965",
+   "op": "CON",
+   "line": 484,
+   "before": "Cobol.move(f28_IO_STAT1, f34_IO_STATUS_04.ref(1, Integer.valueOf(1)), CS);",
+   "after": "Cobol.move(f28_IO_STAT1, f34_IO_STATUS_04.ref(1, Integer.valueOf(2)), CS);",
+   "verdict": "equivalent",
+   "reason": "IO-STAT1 moved to a two-byte slice pads byte 2 with a space that the three-digit IO-STATUS-0403 MOVE then overwrites.",
+   "tried": [
+    "custfile-close-status-9",
+    "custfile-first-read-error",
+    "custfile-id-leading-digit",
+    "custfile-open-status-9"
    ]
   },
   {

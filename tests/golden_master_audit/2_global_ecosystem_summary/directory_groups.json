@@ -1336,7 +1336,7 @@
     },
     "cpp/mlir": {
       "avg_exposures": {
-        "api_exposure": 0.23,
+        "api_exposure": 0.15,
         "churn": 0.0,
         "cognitive_load": 19.14,
         "concurrency": 0.0,
@@ -1351,7 +1351,7 @@
         "verification": 35.3
       },
       "file_count": 7,
-      "total_mass": 2668.32
+      "total_mass": 2665.32
     },
     "cpp/powertoys": {
       "avg_exposures": {
@@ -4857,7 +4857,7 @@
         "concurrency": 29.07,
         "dead_code": 15.06,
         "documentation": 20.53,
-        "safety_score": 63.25,
+        "safety_score": 63.29,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -6717,7 +6717,7 @@
         "churn": 0.0,
         "cognitive_load": 8.69,
         "concurrency": 0.0,
-        "dead_code": 31.67,
+        "dead_code": 30.89,
         "documentation": 5.36,
         "safety_score": 56.2,
         "secrets_risk": 0.0,

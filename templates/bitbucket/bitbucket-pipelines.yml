@@ -21,11 +21,11 @@ pipelines:
             script:
               - export GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER"
               - |
-                GG_REF=f674bfffe73180187bc5a3f18b5fd3f2652b1557 GG_SHA256=f3a1ca03e1602dcd7fc05b5d2004712a99d3423c5f7454fa5ecb7e2201bd8a0f # gg-pin:core
+                GG_REF=45db81d8960f58a89c24fe8fc4d01bbef0f85d40 GG_SHA256=d97dd3a8b5f016d05f923962f6ca163b00bd0d5a9456d7e0b8fe58ce9e91f8c2 # gg-pin:core
                 python -c "import sys,urllib.request as u; u.urlretrieve(sys.argv[1], sys.argv[2])" "https://raw.githubusercontent.com/squid-protocol/gitgalaxy/${GG_REF}/templates/requirements/core.txt" /tmp/gg-requirements.txt
                 echo "${GG_SHA256}  /tmp/gg-requirements.txt" | sha256sum -c -
                 pip install --require-hashes -r /tmp/gg-requirements.txt
-              - vault-sentinel .
+              - gitgalaxy check secrets .
 
         - step:
             name: 'X-Ray Inspector'
@@ -34,26 +34,27 @@ pipelines:
             script:
               - export GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER"
               - |
-                GG_REF=f674bfffe73180187bc5a3f18b5fd3f2652b1557 GG_SHA256=f3a1ca03e1602dcd7fc05b5d2004712a99d3423c5f7454fa5ecb7e2201bd8a0f # gg-pin:core
+                GG_REF=45db81d8960f58a89c24fe8fc4d01bbef0f85d40 GG_SHA256=d97dd3a8b5f016d05f923962f6ca163b00bd0d5a9456d7e0b8fe58ce9e91f8c2 # gg-pin:core
                 python -c "import sys,urllib.request as u; u.urlretrieve(sys.argv[1], sys.argv[2])" "https://raw.githubusercontent.com/squid-protocol/gitgalaxy/${GG_REF}/templates/requirements/core.txt" /tmp/gg-requirements.txt
                 echo "${GG_SHA256}  /tmp/gg-requirements.txt" | sha256sum -c -
                 pip install --require-hashes -r /tmp/gg-requirements.txt
-              - xray-inspector .
+              - gitgalaxy check binaries .
 
-        # At this pin (v2.11.0) the gate is named supply-chain-firewall and always passes (#8428, fixed later).
+        # It blocks no import until you list some as BLACKLISTED_IMPORTS in .galaxyscope.yaml.
         - step:
-            name: 'Import Policy Gate (checks nothing at this pin)'
+            name: 'Import Policy Gate'
             caches:
               - pip
             script:
               - export GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER"
               - |
-                GG_REF=f674bfffe73180187bc5a3f18b5fd3f2652b1557 GG_SHA256=f3a1ca03e1602dcd7fc05b5d2004712a99d3423c5f7454fa5ecb7e2201bd8a0f # gg-pin:core
-                python -c "import sys,urllib.request as u; u.urlretrieve(sys.argv[1], sys.argv[2])" "https://raw.githubusercontent.com/squid-protocol/gitgalaxy/${GG_REF}/templates/requirements/core.txt" /tmp/gg-requirements.txt
+                GG_REF=45db81d8960f58a89c24fe8fc4d01bbef0f85d40 GG_SHA256=a1424cbc91df5d30f98cfd0a0df90ded4f80d7cffef2e43b472d70ec42ff6f5d # gg-pin:yaml
+                python -c "import sys,urllib.request as u; u.urlretrieve(sys.argv[1], sys.argv[2])" "https://raw.githubusercontent.com/squid-protocol/gitgalaxy/${GG_REF}/templates/requirements/yaml.txt" /tmp/gg-requirements.txt
                 echo "${GG_SHA256}  /tmp/gg-requirements.txt" | sha256sum -c -
                 pip install --require-hashes -r /tmp/gg-requirements.txt
-              - supply-chain-firewall .
-              - 'echo "WARNING: the v2.11.0 import gate never blocks (#8428). A green step is not a passed check."'
+              - |
+                CONFIG_ARG=""; if [ -f .galaxyscope.yaml ]; then CONFIG_ARG="--config .galaxyscope.yaml"; fi
+                gitgalaxy check imports . $CONFIG_ARG
 
         - step:
             name: 'GalaxyScope Reporting (SARIF Reporting)'
@@ -62,14 +63,14 @@ pipelines:
             script:
               - export GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER"
               - |
-                GG_REF=f674bfffe73180187bc5a3f18b5fd3f2652b1557 GG_SHA256=afe6988fe90e47659a963be73e1c30a28128f0beb4d46977ec7185b4a8e80c7d # gg-pin:full
+                GG_REF=45db81d8960f58a89c24fe8fc4d01bbef0f85d40 GG_SHA256=e58234b01871eacb3856d06d500138bfcc51ac94e257f23c8339e69bb0572cfa # gg-pin:full
                 python -c "import sys,urllib.request as u; u.urlretrieve(sys.argv[1], sys.argv[2])" "https://raw.githubusercontent.com/squid-protocol/gitgalaxy/${GG_REF}/templates/requirements/full.txt" /tmp/gg-requirements.txt
                 echo "${GG_SHA256}  /tmp/gg-requirements.txt" | sha256sum -c -
                 pip install --require-hashes -r /tmp/gg-requirements.txt
               - |
                 # --config is fatal on a missing file: pass it only when the repository has one
                 CONFIG_ARG=""; if [ -f .galaxyscope.yaml ]; then CONFIG_ARG="--config .galaxyscope.yaml"; fi
-                galaxyscope . $CONFIG_ARG --sarif-only --output gitgalaxy-results.json
+                gitgalaxy scan . $CONFIG_ARG --sarif-only --output gitgalaxy-results.json
               # Publishes SARIF results as native Bitbucket Code Insights PR
               # annotations. Requires bitbucket_insights.py (see header note).
               - python bitbucket_insights.py gitgalaxy-results_sarif.json

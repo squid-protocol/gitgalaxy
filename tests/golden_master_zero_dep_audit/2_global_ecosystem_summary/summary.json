@@ -20,15 +20,15 @@
       "Large Core Modules": 659,
       "Many-Argument Workhorses Files": 225,
       "Parameter Forwarders Files": 123,
-      "State Mutators Files": 229,
+      "State Mutators Files": 227,
       "Test Methods Files": 117,
-      "Type Conversions Files": 41
+      "Type Conversions Files": 43
     },
     "repo_composition_archetype": "Config-Heavy Hub-Coupled Monorepo",
     "repo_composition_z": -0.27,
     "total_files": 4650,
     "total_loc": 1189920,
-    "unreferenced_functions_count": 9295,
+    "unreferenced_functions_count": 9294,
     "unreferenced_functions_ratio": 0.1502,
     "verified_files": 4213,
     "volatility_index": 0.0

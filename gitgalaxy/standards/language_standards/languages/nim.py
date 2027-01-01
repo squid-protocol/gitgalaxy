@@ -337,6 +337,9 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             r"\b(?:listen|accept|acceptAddr|bindAddr|bindUnix|serve|runForever)[ \t]*\(|\bnewAsyncHttpServer\b"
         ),
+        # inline_asm (#12600): the opener of Nim's `asm` statement, `asm """..."""` or `asm {.volatile.} "..."`, first on
+        # its line or after a `:`. `{.emit.}` injects C code, not assembly (safety_bypasses).
+        "inline_asm": re.compile(r'(?:^|(?<=:))[ \t]*asm(?=[ \t]*(?:r?"|\{\.))', re.M),
         "test_skip": re.compile(r"^[ \t]*skip\b|\{\.disabled\b", re.M),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Nim specifics) ---
         "auth_middleware": re.compile(

@@ -1651,7 +1651,9 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
             if not name:
                 continue
             bases = [n for b in cls.get("inheritance", []) or [] for n in _parent_names(b)]
-            parents.setdefault((group, _key(name, lang)), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
+            # #11127: a Perl package `My::Child` owns its subs as `Child`, as the lineage spells it
+            named = _leaf(name)[0] if lang == "perl" else name
+            parents.setdefault((group, _key(named, lang)), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
             # #10123: the bases this one class declares, for same-named classes whose leaf rows merge above
             own = f"@{f.get('path')}|{cls.get('qualified_name') or name}"
             parents.setdefault((group, own), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
@@ -2559,7 +2561,8 @@ def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> lis
     if not owner:
         return []
     out = [_key(_leaf(owner)[0], lang)]
-    if lang in ("ruby", "crystal", "swift"):
+    if lang in ("ruby", "crystal", "swift", "perl"):
+        # #11127: Perl's default method order is depth first, left to right
         # #3641, #10123 (Crystal looks up the same way): Ruby's order, depth first as recorded (mixins in lookup order, then the superclass): a mixin's own
         # mixins come before the superclass
         # #10707: Swift writes the superclass first, and its whole chain answers before a protocol's extension
@@ -5218,6 +5221,10 @@ def resolve_calls(
                 options: list[str | None] = list(quals.get(callee) or []) or [None]
                 # #6266: a C++ constructor's bare initializer-list entry is a call only to a base class
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
+                # #10711: Solidity marks `new C(..)` and a constructor-header entry: only these run C's constructor
+                runs_ctor = INIT_LIST_QUALIFIER in options
+                if lang == "solidity" and runs_ctor and len(options) > 1:
+                    options = [q for q in options if q != INIT_LIST_QUALIFIER]  # `new ns.C()` keeps its `ns`
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
                 if kind == "call" and lang in ("javascript", "typescript"):
 
@@ -5744,12 +5751,10 @@ def resolve_calls(
                 cls = None
                 if dst is not None and dst.kind == "class":
                     # A constructor call reaches the class's constructor method.
-                    # #10707: Solidity's `Helper(x)` is otherwise a cast; only a constructor-header entry runs the constructor
-                    ctor = (
-                        None
-                        if lang == "solidity" and not init_only
-                        else _constructor_of(index, dst, lang, imports=imports)
-                    )
+                    # #10711: Solidity's `Helper(x)` / `Point(1)` converts or builds a value: no unit runs
+                    if lang == "solidity" and kind == "call" and not runs_ctor:
+                        continue
+                    ctor = _constructor_of(index, dst, lang, imports=imports)
                     if ctor is not None:
                         cls, dst = dst, ctor
                 if kind == "ctor" and (cls is None or dst is None):

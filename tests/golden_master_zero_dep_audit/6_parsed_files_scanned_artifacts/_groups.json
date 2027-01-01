@@ -2959,7 +2959,7 @@
     },
     "cpp/mlir": {
       "Average Risk Exposures": {
-        "API Exposure": "0.23%",
+        "API Exposure": "0.15%",
         "Cognitive Load Exposure": "19.14%",
         "Commented Logic Exposure": "0.76%",
         "Concurrency Exposure": "0.0%",
@@ -2973,7 +2973,7 @@
         "Testing Exposure": "35.3%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2668.32,
+      "Directory Group Magnitude": 2665.32,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "14.3%",
         "Const/Pointer-Heavy Files": "14.3%",
@@ -9482,7 +9482,7 @@
         "Commented Logic Exposure": "15.06%",
         "Concurrency Exposure": "29.07%",
         "Documentation Exposure": "20.53%",
-        "Error & Exception Exposure": "63.25%",
+        "Error & Exception Exposure": "63.29%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -13139,7 +13139,7 @@
       "Average Risk Exposures": {
         "API Exposure": "4.24%",
         "Cognitive Load Exposure": "8.69%",
-        "Commented Logic Exposure": "31.67%",
+        "Commented Logic Exposure": "30.89%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "5.36%",
         "Error & Exception Exposure": "56.2%",

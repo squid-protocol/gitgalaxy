@@ -953,3 +953,16 @@ def test_csharp_listeners_keeps_real_registrations_10752(line):
 )
 def test_only_a_raise_is_an_events_invoke_10752(line, sites):
     assert len(CSHARP_RULES["events"].findall(line)) == sites
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        '[DllImport("k.dll")] static extern int F();',
+        '[LibraryImport("k.dll")] static partial int F();',
+        "namespace System.Reflection.Metadata;",
+        "Marshal.FreeHGlobal(p);",
+    ],
+)
+def test_csharp_interop_and_namespace_names_are_not_reflection_11125(code):
+    assert not CSHARP_RULES["reflection_metaprogramming"].search(code), code

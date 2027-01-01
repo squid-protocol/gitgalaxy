@@ -79,7 +79,9 @@ DEFINITION: dict[str, Any] = {
     # `internal_discriminator` above or it is not a candidate for these extensions in
     # the Tier-3 lexical scan: a neighbourhood vote cannot confer PHP with no PHP
     # marker, and its broad rules do not outscore rival claimants (C/C++/Fortran/Assembly).
-    "extensions_needing_discriminator": [".inc"],
+    # #11125: `.install`, `.profile`, `.module`, `.engine` and `.theme` are Drupal's PHP suffixes and generic suffixes
+    # elsewhere (debian's `libfoo.install`, a shell `y.profile`), so they need the same proof.
+    "extensions_needing_discriminator": [".inc", ".install", ".profile", ".module", ".engine", ".theme"],
     # #10715: `use function A\B\helper` names a declaration of namespace `A\B`, whatever file or directory
     # holds it (PSR-4 maps classes, not functions). The namespace header (group 1, empty for a global `namespace {` block) is the
     # only evidence, and only a token spelled with the separator is looked up (never a `require` path).
@@ -197,13 +199,12 @@ DEFINITION: dict[str, Any] = {
         # equality/inequality, explicitly SAFE per this language's own
         # `safety` rule above) both still matched via their trailing `==`
         # substring at a shifted offset -- same bug found in javascript.
-        # BUG FIX: the `@` error-suppression check required the next
-        # char to be a letter/underscore, matching `@someFunc()` but
-        # missing PHP's extremely common `@$array['key']`/`@$var`
-        # suppression idiom (silencing "undefined index" notices).
-        # Widened to also allow `$` immediately after `@`.
+        # #11125: `@` counts only where it can be the error-suppression operator (`@$x`, `@$a['k']`, `@f()`,
+        # `@\f()`, `@new`). Not after a word character, `@`, a quote or `/` (emails, `'@media'`, `/@scope/`), and not
+        # an `@NAME@` build placeholder.
         "safety_bypasses": re.compile(
-            r"@(?:[a-zA-Z_\x80-\U0010ffff]|\$)|\b(unserialize|extract|parse_str|phpinfo)\b|error_reporting\s*\(\s*0\s*\)|(?<![=!])==(?!=)|!=(?!=)"
+            r"(?<![\w@'\"/])@(?![a-zA-Z_]\w{0,80}@)(?:\\?[a-zA-Z_\x80-\U0010ffff]|\$)"
+            r"|\b(unserialize|extract|parse_str|phpinfo)\b|error_reporting\s*\(\s*0\s*\)|(?<![=!])==(?!=)|!=(?!=)"
             # #12190: an empty `catch`, and an error or exception handler that does nothing
             r"|\bFFI::cast[ \t]*\("
             r"|\bcatch[ \t\n]{0,40}\([^()]{0,200}\)[ \t\n]{0,40}\{[ \t\n]{0,200}\}"

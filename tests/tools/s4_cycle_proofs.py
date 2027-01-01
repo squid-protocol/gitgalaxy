@@ -13,7 +13,9 @@ A JCL job is credited in a cycle when:
   * data passed between it and an online task: through `feeds` and GDG generations, directly or through other steps;
   * every step of the cycle ran equal, and every online task showed on its screen what the case says it shows (`cics.shows`):
     two sides that both answer "not found" are equal too (a task a message starts states its reply, `cics.replies`);
-  * nothing it read, directly or through other steps, came from a step with an assumed outcome.
+  * nothing it read, directly or through other steps, came from a step with an assumed outcome;
+  * neither it nor anything it read is an `authored` step, our own variant of the estate's JCL: that proves the variant, so it
+    credits no job, not even as assumed.
 
 **S4 (assumed)** (owner ruling 2026-12-23): a job that meets every other condition but is at S3 (assumed), or read, directly or
 through other steps, what a step with an assumed outcome left. It is listed in `assumed_jobs` with the register entries it rests
@@ -132,6 +134,7 @@ def credit(
     # `model_only` / `cobol_only`: the Java side was not compared
     uncompared = {n for n in reads if any((ran.get(n) or {}).get(k) for k in ("model_only", "cobol_only"))}
     weak = uncompared | {n for n in reads if (ran.get(n) or {}).get("assumed")}
+    authored = {str(s["case"]) for s in case["steps"] if s.get("authored")}
     of_job = {n: job for job, steps in jobs.items() for n in steps}
     held = s3_assumed or {}
     forge: dict[str, list[str]] = {}
@@ -160,6 +163,8 @@ def credit(
         after = {n for n in up if up[n] & set(steps)}
         if wrong:
             missing[job] = f"the cycle has a step that is not equal: {', '.join(wrong)}"
+        elif ours := sorted((before | set(steps)) & authored):
+            missing[job] = f"rests on our own variant of the JCL: {', '.join(ours)}"
         elif ((bad := sorted((before | set(steps)) & weak)) or job in held) and not (
             (before | after) & tasks and (on := rests_on(job, bad))
         ):

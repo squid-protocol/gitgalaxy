@@ -1,0 +1,20 @@
+{
+ "kind": "job",
+ "job": "BDLDADD",
+ "corpus": "estate-crucible",
+ "notes": "#12139: job BDLDADD runs proc BDLDPRC: SRT010 (DFSORT SORT FIELDS=(1,10,CH,A), the case of BDLDSET SET010, same deck and record) into &&WORK, then RPT020 (BDLDRPT, PARM='DAILY'). BDLDRPT moves 8 bytes of the 5-byte PARM: the rest is ASSUMED to be spaces (register X99, owner 2026-12-31), so the job is assumed, never proven. The estate ships no data: the sort input is MADE-UP. The oracle is GnuCOBOL, not z/OS. The added DD RPT020.AUDIT (SYSOUT=B) is never opened by BDLDRPT and is not compared.",
+ "steps": [
+  {
+   "case": "est-bdld-sort-bdldset",
+   "job": "BDLDADD"
+  },
+  {
+   "case": "est-bdld-bdldrpt",
+   "job": "BDLDADD",
+   "parm": "DAILY",
+   "assume": {
+    "parm_tail_spaces": 8
+   }
+  }
+ ]
+}

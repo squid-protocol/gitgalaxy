@@ -226340,6 +226340,7 @@
           "_executor"
         ],
         "relay@657": [
+          "onlyGovernance",
           "call",
           "verifyCallResult"
         ],
@@ -226455,7 +226456,8 @@
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": {
         "_update@30": [
-          "_update"
+          "_update",
+          "whenNotPaused"
         ]
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": {
@@ -226584,6 +226586,7 @@
         "_setRoles@49": [],
         "_updateRoles@64": [],
         "grantRoles@207": [
+          "onlyOwner",
           "_grantRoles"
         ],
         "hasAllRoles@245": [
@@ -226605,6 +226608,7 @@
           "_removeRoles"
         ],
         "revokeRoles@213": [
+          "onlyOwner",
           "_removeRoles"
         ],
         "rolesOf@228": []

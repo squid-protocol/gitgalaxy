@@ -242,7 +242,7 @@ _NEXT_TO_A_STRING = [
     ("typescript", "llm_api", 'import OpenAI from "openai";\n'),
     ("java", "decorators", '@SuppressWarnings("x")\nclass A {}\n'),
     ("go", "import", 'import "fmt"\n'),
-    ("go", "reflection_metaprogramming", 'import "C"\n'),
+    ("go", "reflection_metaprogramming", 'm := v.MethodByName("x")\n'),
     ("c", "import", '#include "x.h"\n'),
 ]
 

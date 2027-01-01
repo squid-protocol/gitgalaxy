@@ -859,6 +859,11 @@ DEFINITION: dict[str, Any] = {
             # 2026-12-28), which take no argument
             r"|\.(?:mapTo(?:Obj|Int|Long|Double)|flatMapTo(?:Int|Long|Double)|mapMulti|allMatch|forEachOrdered|takeWhile"
             r"|dropWhile)\(|\.(?:average|sum|summaryStatistics)\(\)"
+            # #12207: the other multi-maps, `forEachRemaining`, a `peek` with an argument, `min` / `max` by a
+            # comparator, a primitive stream's `min` / `max`, and `replaceAll` given a function (not a regex)
+            r"|\.(?:mapMultiTo(?:Int|Long|Double)|forEachRemaining)\(|\.peek\([ \t]*(?=[^)\s])"
+            r"|\.(?:min|max)\([ \t]*(?:Comparator\b|[\w.]{1,60}::)|\.(?:min|max)\(\)[ \t]*\.getAs(?:Int|Long|Double)\("
+            r"|\.replaceAll\([ \t]*(?:[\w.]{1,60}::|(?:\w{1,40}|\([^()\n]{0,60}\))[ \t]*->)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): `Math` / `StrictMath` members but the utilities (abs, round, rint, min, max,

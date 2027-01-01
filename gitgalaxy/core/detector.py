@@ -168,6 +168,7 @@ from gitgalaxy.standards.language_standards._shared_patterns import (
     go_blank_type_args,
     go_file_generics,
     kotlin_infix_calls,
+    scala_infix_calls,
 )
 from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
 from gitgalaxy.standards.language_standards.agc_syntax import unowned_code as agc_unowned_code
@@ -19072,6 +19073,9 @@ class StructuralExtractor:
                 if self.primary_lang_id == "kotlin":
                     # #12187: `a to b` calls `to`; merged by position, so calls keep their written order
                     matches = heapq.merge(matches, kotlin_infix_calls(safe_block), key=lambda hit: hit.start(1))
+                elif self.primary_lang_id == "scala":
+                    # #11127: `this plus 1` calls `plus`
+                    matches = heapq.merge(matches, scala_infix_calls(safe_block), key=lambda hit: hit.start(1))
                 elif self.primary_lang_id == "solidity":
                     # #10714: a modifier applied with no parentheses is run all the same
                     matches = heapq.merge(matches, _solidity_bare_modifiers(safe_block), key=lambda hit: hit.start(1))

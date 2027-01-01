@@ -2,22 +2,6 @@
   "history": [
     {
       "agreement": {
-        "composition_file": 0.9115,
-        "composition_repo": null,
-        "file": null,
-        "function": 0.9237
-      },
-      "date": "2026-11-29",
-      "engine_commit": "aca8826c",
-      "state": {
-        "composition_file": "DEGRADED",
-        "composition_repo": "INVALID",
-        "file": "UNVALIDATED",
-        "function": "DEGRADED"
-      }
-    },
-    {
-      "agreement": {
         "composition_file": 0.9041,
         "composition_repo": null,
         "file": null,
@@ -959,11 +943,27 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2027-01-01",
+      "engine_commit": "170f5340",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.9452,
+      "agreement": 0.9437,
       "eroding": {
         "Annotated / Decorated Methods Files": {
           "files": 132,
@@ -973,7 +973,7 @@
         "Compute Cores Files": {
           "files": 104,
           "mostly_to": "Large Core Modules",
-          "retained": 0.8365
+          "retained": 0.8269
         },
         "Declarative / Non-Code": {
           "files": 779,
@@ -983,12 +983,12 @@
         "Defensive Guards Files": {
           "files": 254,
           "mostly_to": "Large Core Modules",
-          "retained": 0.874
+          "retained": 0.8701
         },
         "Encapsulated Accessors Files": {
           "files": 49,
           "mostly_to": "Large Core Modules",
-          "retained": 0.8163
+          "retained": 0.7959
         },
         "Generic / Templated Code Files": {
           "files": 69,
@@ -1013,7 +1013,12 @@
         "Parameter Forwarders Files": {
           "files": 130,
           "mostly_to": "Large Core Modules",
-          "retained": 0.9154
+          "retained": 0.9
+        },
+        "State Mutators Files": {
+          "files": 210,
+          "mostly_to": "Type Conversions Files",
+          "retained": 0.9762
         },
         "Test Methods Files": {
           "files": 119,
@@ -1027,7 +1032,7 @@
         }
       },
       "files_compared": 3888,
-      "fit_shift": -0.007
+      "fit_shift": -0.01
     },
     "composition_repo": {
       "crucible_label": {
@@ -1037,7 +1042,7 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9365,
+      "agreement": 0.936,
       "eroding": {
         "Annotation/Test-Heavy Files": {
           "files": 345,
@@ -1047,12 +1052,12 @@
         "Closure-Heavy Files": {
           "files": 277,
           "mostly_to": "Spiky Guard/Const-Heavy Files",
-          "retained": 0.8736
+          "retained": 0.87
         },
         "Closure/Test-Heavy Files": {
           "files": 130,
           "mostly_to": "State Mutators-Led Files",
-          "retained": 0.9538
+          "retained": 0.9462
         },
         "Const/Guard-Heavy Files": {
           "files": 123,
@@ -1118,15 +1123,15 @@
       "files_compared": 3888
     },
     "function": {
-      "agreement": 0.9417,
+      "agreement": 0.9406,
       "eroding": {
         "Annotated / Decorated Methods": {
           "functions": 2110,
-          "retained": 0.964
+          "retained": 0.9635
         },
         "Branch-Dense Kernels": {
           "functions": 3169,
-          "retained": 0.9426
+          "retained": 0.9413
         },
         "C Struct Operations": {
           "functions": 205,
@@ -1134,35 +1139,35 @@
         },
         "Callbacks & Closures": {
           "functions": 2193,
-          "retained": 0.9786
+          "retained": 0.9781
         },
         "Compute Cores": {
           "functions": 6086,
-          "retained": 0.8989
+          "retained": 0.8965
         },
         "Defensive Guards": {
           "functions": 6514,
-          "retained": 0.8968
+          "retained": 0.8962
         },
         "Encapsulated Accessors": {
           "functions": 2675,
-          "retained": 0.8864
+          "retained": 0.8845
         },
         "Generic / Templated Code": {
           "functions": 3372,
-          "retained": 0.9609
+          "retained": 0.96
         },
         "Many-Argument Workhorses": {
           "functions": 6652,
-          "retained": 0.9447
+          "retained": 0.9441
         },
         "Parameter Forwarders": {
           "functions": 7337,
-          "retained": 0.9607
+          "retained": 0.9582
         },
         "State Mutators": {
           "functions": 9319,
-          "retained": 0.9084
+          "retained": 0.9079
         },
         "Test Methods": {
           "functions": 1012,
@@ -1170,7 +1175,7 @@
         },
         "Type Conversions": {
           "functions": 2288,
-          "retained": 0.7937
+          "retained": 0.7955
         }
       },
       "functions_compared": 62213
@@ -1179,8 +1184,8 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 0.9997,
-    "engine_commit": "9691b329",
-    "measured_at": "2026-12-31"
+    "engine_commit": "170f5340",
+    "measured_at": "2027-01-01"
   },
   "retrain_issue": null,
   "schema": 1,

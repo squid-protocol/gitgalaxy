@@ -773,3 +773,25 @@ def test_cpp_cast_recall_include_next_and_declarator_guard_9470():
     assert CPP_RULES["import"].search("# include <vector>")
     assert CPP_RULES["_dependency_capture"].search("#include_next <a/b.h>").group(1) == "a/b.h"
     assert CPP_RULES["telemetry"].search('spdlog::info("x");')
+
+
+def test_cpp_webkit_wtf_library_name_is_not_fragile_debt_11125():
+    rule = LANGUAGE_DEFINITIONS["cpp"]["rules"]["fragile_debt"]
+    for code in (
+        "WTF::Vector<int> items;",
+        "#include <wtf/Forward.h>",
+        '#include "wtf/Vector.h"',
+        "namespace WTF {",
+        "using namespace WTF;",
+        "} // namespace WTF",
+    ):
+        assert not rule.search(code), code
+    for comment in ("// WTF is this", "// WTF: why does this work", "// HACK"):
+        assert rule.search(comment), comment
+
+
+def test_c_and_objective_c_share_the_wtf_library_exclusion_11125():
+    for lang in ("c", "objective-c"):
+        rule = LANGUAGE_DEFINITIONS[lang]["rules"]["fragile_debt"]
+        assert not rule.search("#include <wtf/Platform.h>"), lang
+        assert rule.search("/* WTF */"), lang

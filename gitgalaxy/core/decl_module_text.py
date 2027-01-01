@@ -1,6 +1,6 @@
-"""The code a Go, Rust, Swift or Zig file runs outside every function (#10708).
+"""The code a Go, Rust, Swift, Zig or C++ file runs outside every function (#10708).
 
-All three allow only declarations outside a function (plus zig's blocks), and only one part of a declaration runs: the
+All of them allow only declarations outside a function (plus zig's blocks), and only one part of a declaration runs: the
 initialiser. So `module_text` keeps those expressions and blanks everything else (a whitelist: an interface method, a `#[derive(..)]`
 attribute, a tuple struct or a `macro_rules!` pattern all look like calls and are none). C8: a call dropped is better
 than one given a wrong caller.
@@ -18,6 +18,12 @@ than one given a wrong caller.
   `main.swift`'s top-level code). Not read: anything inside a protocol, a computed property, an observer or any other
   block that is not a type's body, and an initialiser or statement that declares a `func` or a type.
 
+* C++: the right side of a `=` declaration at file or `namespace` / `extern "C"` scope (#11127). Not read: a class
+  body (a default member initialiser), a brace or paren initialiser with no `=` (`Motor m(f());` reads like a
+  prototype), a default argument, a `template` / `using` / `typedef` declaration, and an initialiser that writes a
+  lambda (its body does not run here). Nothing is read from a file whose braces do not pair
+  once the directives are gone (`#if` branches that each open a block): a function body could read as file scope.
+
 A call inside a type (`[u8; size()]`) is not read. `safe` is the literal-shielded copy of `text`, index for index;
 newlines are kept. Tcl and Scheme are read by
 `command_module_text.py`. Each file is walked once per declaration, and every pattern is a bounded class run.
@@ -29,9 +35,10 @@ import heapq
 import re
 
 from gitgalaxy.core import command_module_text
+from gitgalaxy.core.c_module_text import _blank, _directive_spans
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
-DECL_MODULE_LANGS = ("go", "rust", "swift", "zig", *command_module_text.COMMAND_MODULE_LANGS)
+DECL_MODULE_LANGS = ("go", "rust", "swift", "zig", "cpp", *command_module_text.COMMAND_MODULE_LANGS)
 
 _NON_NEWLINE = re.compile(r"[^\n]")
 _OPENERS = "([{"
@@ -51,6 +58,72 @@ _RUST_TEMPLATE = re.compile(
 _RUST_FN = re.compile(r"\bfn[ \t\r\n]{1,16}(?:r#)?[" + ID_START + r"]")
 _RUST_NESTED_ITEM = re.compile(r"\b(?:fn|struct|enum|impl|trait|mod|union)\b")
 _RUST_VISIBILITY = re.compile(r"(?:\bpub[ \t]{0,8}\([^()]{0,200}\)|\b(?:pub|default))$")
+
+
+_BRACE = re.compile(r"[{}]")
+_CPP_STOP = re.compile(r"[;{}()\[\]=]")
+_CPP_SCOPE = re.compile(
+    r"(?:\bnamespace\b[" + ID_CONTINUE + r": \t\r\n]{0,200}|\bextern[ \t\r\n]{0,16}\"[^\"\n]{0,8}\"[ \t\r\n]{0,16})$"
+)
+# a statement that declares and never runs what follows its `=`
+_CPP_UNRUN = re.compile(r"(?<![" + ID_CONTINUE + r"])(?:template|using|typedef|concept)(?![" + ID_CONTINUE + r"])")
+_CPP_OPERATOR = re.compile(r"(?<![" + ID_CONTINUE + r"])operator[ \t\r\n]{0,16}$")
+_CPP_LAMBDA = re.compile(r"(?:\A|[(,=?:&|{])[ \t\r\n]{0,64}\[(?!\[)")
+_CPP_NOT_PLAIN = "=<>!+-*/%&|^"
+
+
+def _cpp_value_end(safe: str, start: int) -> int:
+    """Index of the `;` ending the initialiser from `start`, or of the text's end."""
+    i = start
+    while i < len(safe):
+        if safe[i] == ";":
+            return i
+        i = _group_end(safe, i) if safe[i] in _OPENERS else i + 1
+    return i
+
+
+def _braces_pair(safe: str) -> bool:
+    depth = 0
+    for m in _BRACE.finditer(safe):
+        depth += 1 if m.group(0) == "{" else -1
+        if depth < 0:
+            return False
+    return depth == 0
+
+
+def _cpp_spans(safe: str) -> list[tuple[int, int]]:
+    safe = _blank(safe, _directive_spans(safe))
+    if not _braces_pair(safe):
+        return []  # `#if` branches that each open or close a block: no scope can be trusted (C8)
+    spans: list[tuple[int, int]] = []
+    begin = pos = 0
+    unrun = (-1, False)  # one answer per statement: a long template header is searched once
+    while (m := _CPP_STOP.search(safe, pos)) is not None:
+        ch, i = m.group(0), m.start()
+        pos = i + 1
+        if ch in ";}":
+            begin = pos
+        elif ch in "([":
+            pos = _group_end(safe, i)  # a default argument or a subscript
+        elif ch == "{":
+            if not _CPP_SCOPE.search(safe, max(begin, i - 400), i):
+                pos = _group_end(safe, i)  # a class body, or a block no slicer took
+            begin = pos
+        elif (
+            ch == "="
+            and safe[i - 1 : i] not in tuple(_CPP_NOT_PLAIN)
+            and safe[pos : pos + 1] != "="
+            and not _CPP_OPERATOR.search(safe, max(begin, i - 40), i)
+        ):
+            if unrun[0] != begin:
+                unrun = (begin, bool(_CPP_UNRUN.search(safe, begin, i)))
+            if unrun[1]:
+                continue
+            end = _cpp_value_end(safe, pos)
+            if not _CPP_LAMBDA.search(safe[pos:end].strip()):
+                spans.append((pos, end))
+            begin = pos = end + 1
+    return spans
 
 
 def _group_end(safe: str, opener: int) -> int:
@@ -465,7 +538,9 @@ def module_text(text: str, safe: str, lang_id: str) -> str:
     if lang_id == "zig":
         spans, skipped = _zig_spans(safe)
     else:
-        if lang_id == "swift":
+        if lang_id == "cpp":
+            spans = _cpp_spans(safe)
+        elif lang_id == "swift":
             spans = _swift_spans(_swift_safe(text, safe))
         else:
             spans = _go_spans(safe, text) if lang_id == "go" else _rust_spans(safe)

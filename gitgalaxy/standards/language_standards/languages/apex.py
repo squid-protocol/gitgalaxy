@@ -460,7 +460,13 @@ DEFINITION: dict[str, Any] = {
             # #12170: a cast to a generic, array or qualified type (java's #9780), and the conversion calls (ruling 2026-12-28)
             r"|\((?:[A-Z]\w*\.)*[A-Z]\w*(?:<(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>|\[\])\)\s*(?=[a-zA-Z_$(])"
             r"|\((?:[A-Z]\w*\.){1,4}[A-Z]\w*\)\s*(?=[a-zA-Z_$(])"
-            r"|\b(?:String|Integer|Long|Double|Decimal|Boolean|Date|Datetime|Id|Blob)\.valueOf(?:Gmt)?\s*\("
+            r"|\b(?i:String|Integer|Long|Double|Decimal|Boolean|Date|Datetime|Id|Blob)\.(?i:valueOf(?:Gmt)?)\s*\("
+            # #12203: the value methods, a collection built from another (an empty `new List<T>()` builds), text and characters,
+            # and the encodings. `JSON.serialize` / `deserialize` is serialization. Apex names are case-insensitive
+            r"|\.(?i:toString|intValue|longValue|doubleValue)[ \t]*\([ \t]*\)"
+            r"|\b(?i:new)[ \t]+(?i:List|Set|Map)[ \t]*<(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>[ \t]*\((?![ \t]*\))"
+            r"|\b(?i:String\.fromCharArray)[ \t]*\(|\.(?i:getChars|codePointAt)[ \t]*\("
+            r"|\b(?i:EncodingUtil\.(?:base64Encode|base64Decode|convertToHex|convertFromHex))[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution or rollback.
         "panics_and_aborts": re.compile(

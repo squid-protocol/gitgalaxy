@@ -10,7 +10,7 @@ You need Python 3.11 or newer. GitGalaxy installs no other packages.
 pip install gitgalaxy
 ```
 
-It is free for noncommercial use, with no key and no signup. Versions up to 2.14.2 wait five seconds when no key is set. A company can evaluate GitGalaxy free for 30 days. After that, for a commercial key, write to [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
+It is free for noncommercial use, with no key and no signup. Versions up to 2.14.2 wait five seconds when no key is set. Companies need a commercial license. To get one, or to arrange a trial, email [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
 
 ## Scan
 

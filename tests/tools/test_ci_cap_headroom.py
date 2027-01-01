@@ -153,11 +153,15 @@ def test_ports_compile_cap_clears_its_slow_estate_builds():  # #11211: 30.9 min 
     assert chr_.tight({name: (cap, 30.9, cap / 30.9)}) == []
 
 
-def test_coverage_map_cap_clears_the_suite_under_coverage():  # #10723: 82.5 min measured against a 120 min cap
+def test_coverage_map_cap_clears_the_suite_under_coverage():  # #12813: 164 min of pytest as one job, now in parts
     text = (chr_.WORKFLOWS / "engine-coverage-map.yml").read_text(encoding="utf-8")
-    name = "build the engine coverage map"
+    name = "coverage map part ${{ matrix.group }}"
     cap = chr_.literal_caps(text)[name]
-    assert chr_.tight({name: (cap, 82.5, cap / 82.5)}) == []
+    part = 164 / 4 + 5  # a quarter of the worst whole run, plus the part's setup
+    assert chr_.tight({name: (cap, part, cap / part)}) == []
+    assert chr_.cap_for("coverage map part 3", chr_.literal_caps(text)) == (name, cap)
+    # the old job's name must not come back: the report would judge the new cap against its 165 min runs
+    assert chr_.cap_for("build the engine coverage map", chr_.literal_caps(text)) is None
 
 
 # ---- #11163: one stalled run is not a tight cap ---------------------------------------------------

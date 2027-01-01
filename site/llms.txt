@@ -72,6 +72,7 @@ The viewer needs JavaScript. The pages below are plain HTML.
 - [How Apollo 11's Computer Budgeted Its Time](https://gitgalaxy.io/blog/apollo-11/blog/16-math-against-the-clock.html): How a four-second calculation fit a two-second beat.
 - [Landing on the Moon during a Memory Flush](https://gitgalaxy.io/blog/apollo-11/blog/04-program-alarm.html): How the programmers planned for a computer that runs out of room, and how the plan held up when it happened five times during the landing.
 - [The People in the Code](https://gitgalaxy.io/blog/apollo-11/blog/10-the-people-in-the-code.html): The jokes, quotations, doubts and snark the programmers left in the code that had to work.
+- [Two Spacecraft, One Program](https://gitgalaxy.io/blog/apollo-11/blog/11-two-spacecraft-one-program.html): Apollo 11 flew two programs. About half of the code was the same.
 
 ## Blog: DOOM
 

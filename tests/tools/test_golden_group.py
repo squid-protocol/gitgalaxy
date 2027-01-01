@@ -290,13 +290,80 @@ def test_a_workflow_edit_or_a_snapshot_only_change_is_left_out(repo, tmp_path):
 def test_the_group_must_move_exactly_what_the_members_showed():
     members = {1: {"g": {"files/a.py/loc", "total"}}, 2: {"g": {"files/b.py/loc", "total"}}}
     same = {"g": {"files/a.py/loc", "files/b.py/loc", "total"}}
-    assert gg.difference(members, same) == {"unexpected": [], "absent": []}
+    assert gg.difference(members, same) == {"unexpected": [], "absent": [], "knock_on": []}
     assert gg.explain(gg.difference(members, same), members) == ""
     off = gg.difference(members, {"g": {"files/a.py/loc", "files/b.py/calls", "total"}, "doom-x": {"file y"}})
-    assert off == {"unexpected": ["doom-x: file y", "g: files/b.py/calls"], "absent": ["g: files/b.py/loc"]}
+    assert off == {
+        "unexpected": ["doom-x: file y", "g: files/b.py/calls"],
+        "absent": ["g: files/b.py/loc"],
+        "knock_on": [],
+    }
     text = gg.explain(off, members)
     assert "`g: files/b.py/calls` (nearest: #2)" in text
     assert "`doom-x: file y`\n" in text
+
+
+def _at(file, rest):
+    return f"6. Parsed Files (Scanned Artifacts)/d/Files/d/{file}/{rest}"
+
+
+_TOTALS = "2. Global Ecosystem Summary/summary/unreferenced_functions_"
+
+
+@pytest.mark.parametrize(
+    ("here", "there", "cause"),
+    [
+        (
+            _at("Can.php", "2. Topological Coordinates/X"),
+            _at("Emitter.js", "2. Topological Coordinates/Z"),
+            _at("a.c", "3. Architectural Profile/Structural Magnitude"),
+        ),
+        (
+            _at("a.py", "11. Scan DB Snapshot/PageRank/get@1567"),
+            _at("b.c", "11. Scan DB Snapshot/PageRank/end@4"),
+            _at("c.sol", "11. Scan DB Snapshot/Fan In/f@68"),
+        ),
+        (_TOTALS + "ratio", _TOTALS + "ratio", _TOTALS + "count"),
+    ],
+)
+def test_a_whole_graph_value_may_move_elsewhere_only_while_its_cause_moves(here, there, cause):
+    """#12803: the group moved positions in one folder, the member's older record in another."""
+    off = gg.difference({1: {"g": {there, cause}}}, {"g": {here, cause}})
+    assert off["unexpected"] == off["absent"] == []
+    assert off["knock_on"] == ([] if here == there else [f"g: {here}", f"g: {there}"])
+    still = gg.difference({1: {"g": {"x"}}}, {"g": {here, "x"}})
+    assert still["unexpected"] == [f"g: {here}"] and still["knock_on"] == []
+    other = gg.difference({1: {"g": {"x"}, "h": {cause}}}, {"g": {here, "x"}, "h": {cause}})
+    assert other["unexpected"] == [f"g: {here}"], "the cause must move in the same snapshot"
+
+
+def test_a_cause_no_member_showed_still_stops_the_group():
+    size, place = (
+        _at("a.c", x) for x in ("3. Architectural Profile/Structural Magnitude", "2. Topological Coordinates/X")
+    )
+    off = gg.difference({1: {"g": {"x"}}}, {"g": {"x", size, place}})
+    assert off["unexpected"] == [f"g: {size}"] and off["knock_on"] == [f"g: {place}"]
+
+
+def test_the_groups_pr_says_which_whole_graph_values_moved():
+    note = gg.knock_on_note([f"g: {_at('a.c', '2. Topological Coordinates/X')}", f"g: {_TOTALS}ratio"])
+    assert "2 whole-graph value(s)" in note and "map position 1, unreferenced-functions ratio 1" in note
+    member = [{"number": 7, "sha": "1" * 40, "closes": []}]
+    assert note in gg.body(member, "", note) and "and nothing else" not in gg.body(member, "", note)
+    assert gg.knock_on_note([]) == "" and "and nothing else" in gg.body(member, "")
+
+
+@pytest.mark.parametrize("owed", [True, False])
+@pytest.mark.parametrize("problem", ["", "they disagree"])
+def test_a_members_rosetta_label_goes_on_the_group(monkeypatch, tmp_path, owed, problem):
+    """#12803: `rosetta-audit` was red on the group for what #12755's label had declared."""
+    monkeypatch.setattr(rb, "run", lambda *a, **k: "")
+    monkeypatch.setattr(gg, "take_snapshots", lambda *a: [])
+    ran = []
+    run = lambda argv: (ran.append(argv), subprocess.CompletedProcess(argv, 0, "https://x/pull/50", ""))[1]  # noqa: E731
+    members = [{"number": n, "sha": "1" * 40, "closes": [], "rosetta_owed": owed and n == 7} for n in (6, 7)]
+    assert gg.publish({"members": members}, tmp_path, tmp_path, problem, tmp_path, run) == 0
+    assert (["gh", "pr", "edit", "50", "-R", gg.REPO, "--add-label", "rosetta:rebless-owed"] in ran) == owed
 
 
 def test_a_member_with_no_record_is_named(tmp_path):

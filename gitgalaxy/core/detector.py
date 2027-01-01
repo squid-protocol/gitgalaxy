@@ -63,6 +63,8 @@ from gitgalaxy.core.java_arg_types import param_types as java_param_types
 from gitgalaxy.core.java_arg_types import site_arg_types as java_site_arg_types
 from gitgalaxy.core.java_module_text import JAVA_MODULE_LANGS
 from gitgalaxy.core.java_module_text import module_text as java_module_text
+from gitgalaxy.core.member_module_text import MEMBER_MODULE_LANGS
+from gitgalaxy.core.member_module_text import module_text as member_module_text
 from gitgalaxy.core.network_risk_sensor import CASE_INSENSITIVE_IMPORT_LANGS
 from gitgalaxy.core.perl_calls import class_parents as perl_class_parents
 from gitgalaxy.core.perl_calls import indirect_class as perl_indirect_class
@@ -12006,7 +12008,8 @@ class StructuralExtractor:
                         # text filter reads their syntax.
                         # #10707: Solidity too: `contract C is Base(1)` runs Base's constructor outside any function.
                         # #10708: Java / Apex field and static initialisers and Apex accessors; Perl file-level code; Go,
-                        # Rust and Swift declaration initialisers (and Swift's file-level statements).
+                        # Rust and Swift declaration initialisers (and Swift's file-level statements); C#, Kotlin and
+                        # Dart initialisers, accessors and top-level code.
                         if (
                             lang_id in _JS_MODULE_LANGS
                             or lang_id == "solidity"
@@ -12015,6 +12018,7 @@ class StructuralExtractor:
                             or lang_id in PHP_MODULE_LANGS
                             or lang_id in C_MODULE_LANGS
                             or lang_id in DECL_MODULE_LANGS
+                            or lang_id in MEMBER_MODULE_LANGS
                         ):
                             module_sat = self._module_level_unit(code, sats, rules, offset)
                             if module_sat is not None and module_sat["calls_out_to"]:  # only for its edges (#4302)
@@ -15639,6 +15643,9 @@ class StructuralExtractor:
             source = code if self._call_lang() == "cpp" else text
             safe = self._build_brace_safe_stream(source, self.primary_lang_id)
             text = decl_module_text(source, safe, self._call_lang())
+        elif self._call_lang() in MEMBER_MODULE_LANGS:
+            safe = self._build_brace_safe_stream(text, self.primary_lang_id)
+            text = member_module_text(text, safe, self._call_lang())
         if not text.strip():
             return None
         loc = sum(1 for line in text.splitlines() if line.strip())
@@ -17157,6 +17164,7 @@ class StructuralExtractor:
         ),
         "IEHPROGM": (frozenset({"SYSIN"}), frozenset({"SCRATCH", "UNCATLG"})),
         "ICKDSF": (frozenset({"SYSIN"}), frozenset({"INIT"})),
+        "ADRDSSU": (frozenset({"SYSIN"}), frozenset({"RESTORE"})),
         "FTP": (frozenset({"INPUT", "SYSIN"}), frozenset({"GET", "PUT", "MGET", "MPUT", "DELETE", "CLOSE"})),
         "DSNUTILB": (frozenset({"SYSIN"}), frozenset({"LOAD", "UNLOAD", "CHECK"})),
         "CSQUTIL": (frozenset({"SYSIN", "CMDINP"}), frozenset({"DEFINE", "ALTER"})),

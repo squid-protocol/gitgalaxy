@@ -30,6 +30,7 @@
 /.crucible_venvs	tests/tools/crucible_check.py
 /.engine_test_map.json	tests/tools/coverage_map.py
 /.env	tests/security_auditing
+/.env.staging	tests/security_auditing
 /.galaxyscope.yaml	tests/ast_accuracy_audit.py,tests/tools/self_scan.py,tests/tools/tree_sitter_accuracy_audit.py
 /.git	tests/security_auditing,tests/tools/box,tests/tools/pr_gates.py
 /.gitattributes	tests/tools/test_language_costs_union_merge.py
@@ -740,6 +741,7 @@ my-post.md	tests/core_engine
 new.md	tests/tools/graph_shape_priority.py
 node_modules/pkg/README.md	tests/core_engine
 none.md	tests/core_engine
+note.md	tests/tools/golden_group.py
 notes.md	tests/cobol_mainframe,tests/tools/test_activity_sensor.py
 ok.md	tests/tools/test_gate_controls_docs.py
 old.md	tests/tools/graph_shape_priority.py

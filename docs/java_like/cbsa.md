@@ -56,9 +56,9 @@ Neither is about behaviour, and both cost attempts:
 1. **A codec in the COMMAREA classes**, as the record classes have. All three applications need it. **Built on 2027-01-01**:
    `fromRecord`, `toRecord`, and `fieldsWithoutNumber`, which names the number fields that hold no number. The generator could
    already write such a codec (`toCommarea`), but only did so where one program's area is converted into another's, and that one
-   does not keep a number field's odd bytes. In the ten scanned applications 163 of 190 layouts have it. The others are 16 PL/I structures, 7 with a
-   pointer (INQACC and DELACC here) and 4 with a table. UPDCUST and BNK1DAC passed their main cases with it in place of their
-   hand-written layouts, in a trial that is not in the repository. `AreaLayout` stays until pointers are covered.
+   does not keep a number field's odd bytes. In the ten scanned applications 170 of 190 layouts have it. The others are 16 PL/I
+   structures and 4 with a table. A pointer has IBM's 4 bytes unless the caller names another width: the reference runs are
+   compiled for 64 bits, where it has 8. The CBSA targets now use it, and their hand-written layouts are gone: 1,142 lines became 1,054. The tables on this page show the baseline.
 2. **The general helpers as a library** of the generated project: text, amounts, the entry, screens, and the plain CICS commands.
 3. **Create an object or a key in one call**, for records, COMMAREA classes and Db2 rows alike.
 4. **Db2 repositories that use the row classes.** CBSA and GenApp need it.

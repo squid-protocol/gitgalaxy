@@ -189,7 +189,9 @@ DEFINITION: dict[str, Any] = {
             # #12170: ICKDSF INIT erases a whole volume.
             r"|(?<![^\n])[ \t]*(?P<verb>INIT(?=[ \t]+(?:UNIT|UNITADDRESS|DDNAME|FILE|DEVADDR)[ \t]*\()"
             # #12189: IEHPROGM SCRATCH VTOC erases every data set on a volume.
-            r"|SCRATCH(?=[ \t]+VTOC(?![\w$#@])))"
+            r"|SCRATCH(?=[ \t]+VTOC(?![\w$#@]))"
+            # #12189: DFSMSdss RESTORE FULL overwrites a whole volume.
+            r"|RESTORE(?=[ \t]+FULL(?![\w$#@])))"
             # #12189: SQL in a step's in-stream data that drops a whole store.
             r"|(?<![^\n])[ \t]*DROP[ \t]+DATABASE[ \t]+[\w$#@\"]",
             re.I | re.M,

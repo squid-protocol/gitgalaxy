@@ -686,8 +686,11 @@ class Cics(
     def own_codec(self, cls: str, d: Dto) -> list[str] | None:
         """Proto `classes` (#10900): the three conversions of a DTO by its own methods (readRecord / toRecord, which the
         generator writes only for a layout it can lay out exactly), or None: it has none, or its width there is not the
-        port's. A field nobody changed goes back as it came. A POINTER is as wide as the port's storage has it."""
+        port's. A field nobody changed goes back as it came. A POINTER is as wide as the port's storage has it. Under
+        TRUNC(OPT) a class with a binary item keeps the port's code: its load stops on a value past the PICTURE."""
         if not self.g.dto_classes or d.parts:
+            return None
+        if self.g.trunc_opt and any(item_for(x).usage == "BINARY" for x in d.leaves):
             return None
         text = self.gp._file("dto/contract", cls).read_text(encoding="utf-8")
         size = d.record + d.wider if d.record is not None else None

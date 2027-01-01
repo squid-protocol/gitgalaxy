@@ -323,6 +323,7 @@ class Gen:
         self.engine: EngineCopies | None = None  # #4528: the estate's declared code pages
         self.lifted: dict[int, str] = {}  # id(item) -> "X" (a String of its length) | "BIN" (a long) -- B3
         self.dto_classes = False  # proto `classes`: a DTO converts by its own readRecord / toRecord
+        self.trunc_opt = False  # TRUNC(OPT): a binary item stops on a value past its PICTURE
         self.typed_initialize = False  # proto `carry`: INITIALIZE sets typed items by assignment
         self.area: L.Item | None = None  # proto `linkage`: DFHCOMMAREA, when its text items are typed fields
         self.violations: set[str] = set()  # lifted items used through their bytes: this translation is discarded

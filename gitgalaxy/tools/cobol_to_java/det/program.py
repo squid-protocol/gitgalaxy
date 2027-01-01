@@ -1036,9 +1036,9 @@ def used_words(lines: list, records: list) -> set[str]:
 # Prototype switches (java-likeness spike, branch proto/java-like): GITGALAXY_DET_PROTO=variants[,...]. Read at each
 # translation so a survey / det_port run sets them by environment (workers inherit it). A switch that proves out is
 # promoted: on by default where the structured (Java-like) style is asked for, `-name` turns it off.
-_PROMOTED = frozenset({"beans", "inline", "ports"})  # #10911, #10913
+_PROMOTED = frozenset({"beans", "carry", "classes", "inline", "lean", "linkage", "ports"})  # #10900, #10911, #10913
 # Applied only in the structured style: named in any other, a run would silently not build them (#10911: det_port refuses)
-STRUCTURED_ONLY = frozenset({"idioms", "inline", "lean"})
+STRUCTURED_ONLY = frozenset({"classes", "idioms", "inline", "lean"})
 
 
 def proto(name: str, structured: bool = False) -> bool:
@@ -1573,7 +1573,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     unused_items: list[tuple[L.Item, str]] = []  # #10822: typed by declaration only
     if typed:
         gen.sync_groups = groups
-        gen.typed_initialize = groups and proto("carry")
+        gen.typed_initialize = groups and proto("carry", structured)
         gen.screen_digits = SCREEN.screen_moves(proc, records) if groups else set()  # #10822
         gen.zero_unseen = ZERO.unobserved(lines, proc, records)  # #10822: -0 and +0 are alike there
         used = used_words(lines, records)
@@ -1584,7 +1584,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             rc,
             used,
             entered,
-            commarea_record(records, lines) if is_cics and groups and proto("linkage") else None,
+            commarea_record(records, lines) if is_cics and groups and proto("linkage", structured) else None,
         )
         gen.alias_of = redefines_aliases(records, used, gen.lifted)
         # the typed-groups profile only (its score counts them): the other profiles' Java is unchanged
@@ -1601,7 +1601,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                     if id(x) in gen.lifted:  # a typed item's bytes, for a statement that uses them (family released)
                         gen.variant_bytes[id(x)] = gen.factory(x, st, str(x.offset))
         view_members = qualify_view_items(gen)
-    gen.dto_classes = structured and proto("classes")
+    gen.dto_classes = structured and proto("classes", structured=True)
+    gen.trunc_opt = trunc_mode(program, options, engine.page(program) if engine is not None else None) == "OPT"
     gen.alphabets, gen.program_collating = alphabets(lines)
     _pcs_figuratives(records, gen)
     gen.copy_dirs = [program.parent, *copy_dirs, C.COPY]
@@ -2362,8 +2363,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     java = record_views(java, view_forms)  # #10905: a view no statement writes is a record
     if structured and typed:  # #10822: the Java-like profile's camelCase Fields too (P0 / P1 unchanged)
         java = drop_unused_fields(java, set(gen.ids.values()), unused_decls)
-    if structured and proto("lean"):  # unreachable paragraphs, unread items (opt-in)
-        java = LEAN.apply(java)
+    if structured and proto("lean", structured=True):  # #10900: unreachable paragraphs, unread items
+        java, unreached = LEAN.name_unreached(LEAN.apply(java), stats["paragraph_methods"])
+        if unreached:  # #8488: no paragraph goes without a word
+            stats["unreached_paragraphs"] = unreached
+            stats["paragraph_methods"] = {k: v for k, v in stats["paragraph_methods"].items() if k not in unreached}
     unused_typed = sorted(it.name for it, _k in unused_items if unused_decls.get(gen.ids.get(id(it), ""), "\0") in java)
     if unused_typed:
         stats["unused_typed"] = unused_typed

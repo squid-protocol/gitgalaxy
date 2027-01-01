@@ -18,6 +18,7 @@ Public members (the entries the harness and the callers use) are never dropped."
 from __future__ import annotations
 
 import re
+import textwrap
 from collections import Counter
 
 _WORD = re.compile(r"[A-Za-z_$][\w$]*")
@@ -319,3 +320,17 @@ def apply(java: str) -> str:
         if out == java:
             return java
         java = out
+
+
+def name_unreached(java: str, paragraph_methods: dict[str, str]) -> tuple[str, list[str]]:
+    """The paragraphs whose method `apply` dropped, named in a comment at the end of `runAll` (#8488: a reader who looks
+    for a COBOL paragraph learns why it is not here)."""
+    gone = [p for p, m in paragraph_methods.items() if not re.search(rf" {re.escape(m)}\(\) \{{", java)]
+    run = re.search(r"^    private void runAll\(\) \{", java, re.M)
+    end = _close(java, run.end()) if gone and run else None
+    if end is None:
+        return java, gone
+    at = java.rfind("\n", 0, end) + 1
+    lines = textwrap.wrap(", ".join(gone), 100, break_on_hyphens=False, break_long_words=False)
+    note = ["        // COBOL paragraphs that no path reaches, left out:", *[f"        //   {ln}" for ln in lines]]
+    return java[:at] + "\n".join(note) + "\n" + java[at:], gone

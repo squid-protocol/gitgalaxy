@@ -138,3 +138,12 @@ def test_copies_left_empty_go_with_their_calls():
     out = LEAN.apply(java)
     assert "pack_area" not in out
     assert "ports.call(area);" in out
+
+
+def test_a_paragraph_left_out_is_named():
+    members = _method("main", 'throw new StopRun("x");') + _method("exitPara")
+    java = _class(members, run="        main();\n        exitPara();\n")
+    out, gone = LEAN.name_unreached(LEAN.apply(java), {"MAIN": "main", "EXIT-PARA": "exitPara"})
+    assert gone == ["EXIT-PARA"]
+    assert "exitPara" not in out
+    assert "//   EXIT-PARA\n" in out

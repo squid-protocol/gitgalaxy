@@ -69,8 +69,11 @@ def test_structurable_accepts_clean_sections_and_rejects_exit_section(tmp_path: 
     assert P.structurable(proc_exit) is False
 
 
-def test_structured_section_emits_named_methods_without_dispatcher(tmp_path: Path) -> None:
+def test_structured_section_emits_named_methods_without_dispatcher(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Structured mode on a SECTION program emits named void methods and drops the int dispatcher."""
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-lean")  # (#10900: what this checks is the emitter's own shape)
     src = tmp_path / "SECDEMO.cbl"
     src.write_text(SECTION_COBOL, encoding="utf-8")
     res = P.translate(src, [], STUB, "com.example", project=tmp_path, style="structured", typed=True)

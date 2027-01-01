@@ -553,3 +553,24 @@ def test_crucible_verdict_tells_survived_stillborn_killed_and_timeout_apart():
     assert mc.verdict(1, broken) == ("stillborn", [])
     hit = {"cells": {"java-ported/s2": {"status": "fail"}, "java-ported/s1": {"status": "pass"}}}
     assert mc.verdict(1, hit) == ("killed", ["s2"])
+
+
+@pytest.mark.parametrize(
+    ("run", "l5", "l6", "old_rule"),
+    [
+        ({"chosen": 100, "mutants": 100}, True, True, False),  # every mutant: L6
+        ({"chosen": 16, "mutants": 100, "sampling": {"density": 0.1, "floor": 5}}, True, False, False),
+        ({"chosen": 16, "mutants": 100, "sampling": {"density": 0.05, "floor": 5}}, True, False, True),  # too thin
+        ({"chosen": 16, "mutants": 100}, True, False, True),  # the older sampler: no record of what it followed
+        ({"chosen": 100, "mutants": 100, "survived": 1}, False, False, False),  # a hole is a hole at any sample
+    ],
+)
+def test_l6_is_every_mutant_and_an_older_sample_is_named(run, l5, l6, old_rule):
+    import det_mutation as dm
+
+    n = run.pop("survived", 0)
+    left = [{"id": "aa", "op": "LIT", "file": "x", "line": 1, "before": "a", "after": "b"}] * n
+    entry = {"counts": {"killed": run["chosen"] - n, "survived": n}, "killed": [], "survived": left, **run}
+    s = dm.summary("no-such-case", entry, {})
+    assert (s["l5"], s["l6"], s["old_rule"]) == (l5, l6, old_rule)
+    assert ("old rule" in dm.describe(s)) == (l5 and old_rule)

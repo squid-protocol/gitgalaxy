@@ -197,7 +197,7 @@ What changed is that nothing records it. Like L0-L4 and S0-S4 it is read at repo
   `equivalent` / `unreachable` verdict to the new id only when the file, method, operator and line before / after are
   the same and it is the only such site in both ports (`det_mutation.carried`). Anything else stays unstated.
 
-### 14. L5 is a sample, L6 is every mutant (owner, 2026-12-31; the density is on trial with COACTUPC)
+### 14. L5 is a sample, L6 is every mutant (owner, 2026-12-31; tried on COACTUPC)
 "Mutants accounted for" read as all of them. On 2026-12-31, 34 of CardDemo's 42 L5 programs were sampled; COACTUPC had 135 of
 14,088 mutants run, in 47 of its 452 units of code (a method, or a class's fields).
 * **L6:** every mutant in scope was run, and every survivor is accounted for.
@@ -211,4 +211,9 @@ What changed is that nothing records it. Like L0-L4 and S0-S4 it is read at repo
   model explained; a wrong reason hides a hole (3 of 24 were wrong in the 2026-11-01 audit).
 * **Always name the sample:** `L5, 2,304 of 14,088`, never "all mutants". An L5 from the old sampler (about 150 mutants, taken in
   turn from each kind of mutation) is reported as "L5 (old rule)"; it is not dropped to L4.
-* **Not built yet:** the reports still show the old L5, with no L6. They change once the trial has settled the density.
+* **In the reports** (`det_mutation.summary`): `l6` is every mutant run, `old_rule` an L5 from the older sampler. Programs on the
+  old rule are the L4-L5 queue (#11193); each leaves it with a run at `--density 0.1`. All 34 of CardDemo's sampled programs
+  are short of the rule, including the 14 that ran 10% or more: every one has a method with too few.
+* **The trial (COACTUPC, 2026-12-31, seed 1)** kept the density. 2,304 of 14,088 run: 1,054 killed, 1,228 survived, 22 did not
+  compile. At least 129 survivors are real holes that the old sample of 135 had not shown, so COACTUPC is not at L5. Three
+  `timeout` verdicts counted as kills were the runner stalling: prove a `timeout` alone before believing it.

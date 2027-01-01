@@ -437,12 +437,12 @@ def test_each_training_codebase_has_an_s_bar_from_the_report(report):
             drawn += 1
     assert drawn  # the committed estate sizes (tests/fixtures/estate_size.json) give the fixture estates their jobs
     assert not any("S5" in t and "not measured" in t for t in texts if t.startswith("(S"))  # its record is committed
-    # verify 50/50 equal width for the L0-L5 and S0-S5 legend cards
+    # verify 50/50 equal width for the L0-L6 and S0-S5 legend cards
     root = ET.fromstring(svg)
     leg_cards = [
         float(e.get("width", 0))
         for e in root.iter("{http://www.w3.org/2000/svg}rect")
-        if e.get("class") == "card" and float(e.get("height", 0)) == 114.0
+        if e.get("class") == "card" and float(e.get("height", 0)) == 152.0  # three rows: L0-L6
     ]
     assert len(leg_cards) == 2 and leg_cards[0] == leg_cards[1]
 

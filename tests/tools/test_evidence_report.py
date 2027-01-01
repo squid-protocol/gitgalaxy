@@ -168,9 +168,9 @@ def test_the_index_numbers_come_from_the_reports():
     for burned in (True, False):
         rs = [r for r in reps if r["burned"] == burned]
         have |= {str(sum(r["summary"]["programs"] for r in rs))}
-        have |= {str(sum(r["summary"]["histogram"][lv] for r in rs)) for lv in er.LEVELS}
+        have |= {str(sum(r["summary"]["histogram"].get(lv, 0) for r in rs)) for lv in er.LEVELS}
         have |= {
-            str(sum(er.stale_counts(r["summary"])[lv] for r in rs)) for lv in er.LEVELS
+            str(sum(er.stale_counts(r["summary"]).get(lv, 0) for r in rs)) for lv in er.LEVELS
         }  # "(k stale)" cells (#4730)
     missing = set(_NUMBER.findall((er.OUT / "README.md").read_text("utf-8"))) - have
     assert not missing, sorted(missing)
@@ -247,6 +247,9 @@ def test_levels_are_cumulative_and_never_reach_l5_unmeasured(kw, level):
     [
         ({"current": True, "l5": True}, "L5"),
         ({"current": False, "l5": True, "stale_inputs": ["port"]}, "L5"),  # slides like L0-L4: kept, shown stale
+        ({"current": True, "l5": True, "old_rule": True}, "L5"),  # the older sample keeps L5, and is named
+        ({"current": True, "l5": True, "l6": True}, "L6"),  # every mutant was run
+        ({"current": False, "l5": True, "l6": True, "stale_inputs": ["port"]}, "L6"),
         ({"current": True, "l5": False, "unaccounted": 3}, "L4"),  # a fresh run's open survivor takes it down
         ({"current": False, "l5": False, "unaccounted": 3}, "L4"),
         ({"det_port": er.MUTATION}, "L4"),  # never measured
@@ -258,6 +261,7 @@ def test_l5_reads_the_latest_run_and_a_stale_one_keeps_the_level(mutation, level
     p = program()
     p["mutation"] = mutation
     assert er.level_of(p, BARS)[0] == level
+    assert any("older, flat sample" in n for n in er.level_of(p, BARS)[1]) == bool(mutation.get("old_rule"))
 
 
 # ---- #11407: the estate-crucible Open World level apps end at L4 ---------------------------------------------------

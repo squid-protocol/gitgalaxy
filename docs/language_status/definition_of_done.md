@@ -50,9 +50,10 @@ A level marked `*` is **stale**: last measured against an earlier harness or ora
 
 **Decided:** the default promise is **L3** for online (CICS) programs and **L4** for programs the customer marks critical. L2 ships only with explicit customer agreement; L5 on request.
 
-**L5 and L6 (owner 2026-12-31, on trial with COACTUPC):** the L5 sample follows the code: 10% of the mutants of every method, at
-least 5, all of them in a smaller one. A report names the sample beside the level (`L5, 2,304 of 14,088`). The reports still use
-the L5 rule from before this; the rule and what is left are in `.claude/rules/mainframe-evidence-policy.md`, section 14.
+**L5 and L6 (owner 2026-12-31):** the L5 sample follows the code: 10% of the mutants of every method, at least 5, all of them in
+a smaller one. L6 is every mutant. A report names the sample beside the level (`L5, 2,304 of 14,088`). An L5 from the older, flat
+sample keeps its level, marked "old rule", until it is re-measured. The rule is in `.claude/rules/mainframe-evidence-policy.md`,
+section 14.
 
 **System levels** (owner decision 2026-11-21, #8888): a second ladder beside L0-L5, per batch job or online flow, never
 nested in it. A program can be L4 inside a job whose hand-offs break, and a job's chain can be proven while its steps

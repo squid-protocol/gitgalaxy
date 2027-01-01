@@ -72,13 +72,15 @@ def _hs_backtick_ops(text: str, bound: frozenset[str] = frozenset()) -> str:
 
         def prefix_form(m: Any, line: str = line, at: int = at) -> str:
             name = m.group(0).strip("` \t")
+            defines = _HS_OPERATOR_HEAD.fullmatch(line, 0, m.start()) and (
+                _HS_CLAUSE_MARK.search(line, m.end()) or _hs_guards_follow(lines, at)
+            )
             last = name.rsplit(".", 1)[-1]
             if (
                 not (last[:1].islower() or last[:1] == "_")
                 or name in bound
                 or line.lstrip(" \t").startswith("infix")
-                or (not _HS_CLAUSE_MARK.search(line, 0, m.start()) and _HS_CLAUSE_MARK.search(line, m.end()))
-                or _hs_guards_follow(lines, at)
+                or defines
             ):
                 return " + "
             return " + " + name + " 0 + "
@@ -92,11 +94,21 @@ _HS_LOWER_NAME = (
 )
 # a clause's `=` or guard `|`
 _HS_CLAUSE_MARK = re.compile(_HS_DEF_EQ + "|(?<![|!#$%&*+./<=>?@^~:-])\\|(?![|!#$%&*+./<=>?@^~:\\]-])")
+# the left operand of an operator a clause defines: one pattern, first on its line
+_HS_OPERATOR_HEAD = re.compile(
+    "[ \t]*(?:(?:let|where)[ \t]+)?(?:["
+    + SMALL
+    + CAPITAL
+    + "]["
+    + ID_CONTINUE
+    + "']{0,120}+|\\([^()\n]{0,120}\\)|\\[[^\\]\n]{0,120}\\])[ \t]*"
+)
 # what ends the part of a line that binds names: its first definition `=`, `<-` or `->`
 _HS_BINDS_UP_TO = re.compile(_HS_DEF_EQ + "|<-|->")
 _HS_GUARD_BIND = re.compile(r"[|,]([^\n|,=<]{0,120}?)<-")
 _HS_LAMBDA_ARGS = re.compile(r"\\([^\n\\>]{0,120}?)->")
-_HS_WORD = re.compile("(?<![" + ID_CONTINUE + "'.])[" + SMALL + "][" + ID_CONTINUE + "']*")
+# a backtick operator on a line with `->` is used there, not bound
+_HS_WORD = re.compile("(?<![" + ID_CONTINUE + "'.`])[" + SMALL + "][" + ID_CONTINUE + "']*")
 
 
 def _hs_bound_names(text: str) -> frozenset[str]:
@@ -104,9 +116,13 @@ def _hs_bound_names(text: str) -> frozenset[str]:
     patterns). One of them named bare is a local value, never a call of a repo function of the same name. It
     over-collects (a guard's words), which only loses an edge."""
     names: set[str] = set()
-    for line in text.split("\n"):
+    lines = text.split("\n")
+    for at, line in enumerate(lines):
         if "::" not in line:
             mark = _HS_BINDS_UP_TO.search(line)
+            # a clause head whose guards follow on their own lines (`f eq i` then `| .. = ..`)
+            if not mark and line[:1].islower() and _hs_guards_follow(lines, at):
+                names.update(_HS_WORD.findall(line))
             if mark:
                 # a guard uses names: a `|` line binds only what its `<-` takes
                 guard = _HS_CLAUSE_MARK.search(line, 0, mark.start())
@@ -129,7 +145,7 @@ _HS_REVERSE_APPLIED = re.compile(
 )
 _HS_DO = re.compile("(?<![" + ID_CONTINUE + "'.])m?do(?![" + ID_CONTINUE + "'])[ \t]*")
 # a `do` statement that is one name, bare or bound (`act`, `r <- act`)
-_HS_BARE_ACTION = re.compile("(?:[^\n=<]{0,120}<-[ \t]*)?(" + _HS_LOWER_NAME + ")[ \t]*$")
+_HS_BARE_ACTION = re.compile("(?:[^\n<]{0,120}<-[ \t]*)?(" + _HS_LOWER_NAME + ")[ \t]*$")
 
 
 def _hs_action_ends(lines: list[str]) -> list[tuple[int, int, str]]:

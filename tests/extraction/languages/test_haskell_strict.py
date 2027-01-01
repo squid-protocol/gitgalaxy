@@ -409,3 +409,20 @@ def test_haskell_calls_out_unapplied_and_operator_calls():
     assert "field" not in calls("run n = n & field .~ 1")
     assert "act" not in calls("run act = do\n  act")
     assert "z" not in calls("run n = do\n  let y = 1\n      z = y\n  pure z")
+
+
+def test_haskell_calls_out_operator_uses_binds_and_guard_heads():
+    """#11127: a backtick use beside guards or `->` is a call; a guarded head's parameter is not."""
+    from gitgalaxy.standards.language_standards.languages.haskell import DEFINITION
+
+    shield = DEFINITION["rules"]["_calls_out_pre_shield"]
+    pattern = DEFINITION["rules"]["calls_out"]
+
+    def calls(source):
+        return {next(g for g in m if g) for m in pattern.findall(shield(source))}
+
+    assert "elem" in calls('f classes\n  | "cell" `elem` classes = 1')
+    assert "notElem" in calls('g classes = case () of\n  _ | "unnumbered" `notElem` classes -> 1')
+    assert "isInfixOf" in calls('h fp = do\n  if not (".." `isInfixOf` fp) = do\n    pure ()')
+    assert "ask" in calls("run = do\n  XConf { a = b } <- ask\n  pure b")
+    assert "eq" not in calls("roundTripOmit eq i\n  | i `eq` i = i")

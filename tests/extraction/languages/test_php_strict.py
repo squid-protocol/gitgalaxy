@@ -523,3 +523,45 @@ def test_php_calls_out_parenless_new_and_match_ignore():
     assert [m.group(1) for m in pat.finditer("$o = new class { function f() {} };")] == ["f"]
     assert [m.group(1) for m in pat.finditer("$x = match ($v) { 1 => $this->match($v) };")] == ["match"]
     assert_redos_immune(pat, "new " + "A\\" * 5000 + " ", timeout_sec=3.0)
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "abstract class Controller",
+        "class Controller extends Base",
+        "class C\n{",
+        "final readonly class V {",
+        "interface Shape {",
+        "trait Greets",
+        "enum Suit: string",
+        "if ($x) {\n    class Late {}\n}",
+        "function helper($a) {",
+        "function &ref() {",
+    ],
+)
+def test_php_api_public_by_default_10807(src: str):
+    """#10807 / api corollary 3: an unmarked declaration that is public by default counts exactly once."""
+    assert len(list(PHP_RULES["api"].finditer(src))) == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "    function method() {}",
+        "    private function p()",
+        "$x = new class {",
+        "return new class extends Base {};",
+        "$name = Foo::class;",
+        "class of things in a heredoc",
+        "$fn = function ($a) {};",
+    ],
+)
+def test_php_api_public_by_default_negatives_10807(src: str):
+    """Private, local, anonymous and prose forms publish no name."""
+    assert not PHP_RULES["api"].search(src)
+
+
+def test_php_api_public_by_default_is_redos_immune_10807():
+    assert_redos_immune(PHP_RULES["api"], "abstract\n" * 20000 + "@", timeout_sec=3.0)
+    assert_redos_immune(PHP_RULES["api"], "#[Get:D" * 20000, timeout_sec=3.0)

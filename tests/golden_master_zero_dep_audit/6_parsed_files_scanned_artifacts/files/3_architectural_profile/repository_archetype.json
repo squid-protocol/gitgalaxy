@@ -4053,7 +4053,7 @@
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": "Const/Pointer-Heavy Files",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": "Const/Guard-Heavy Files",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": "Closure-Heavy Files",
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": "State Mutators-Led Files",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": "Const/Pointer-Heavy Files",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": "Const/Pointer-Heavy Files",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": "Spiky Guard/Const-Heavy Files"
     },
@@ -4228,7 +4228,7 @@
       "shell/brew/brew.rb": "Spiky Guard/Const-Heavy Files",
       "shell/brew/cask.rb": "Annotation/Test-Heavy Files",
       "shell/brew/download_strategy.rb": "Spiky Guard/Const-Heavy Files",
-      "shell/brew/formula.rb": "Spiky Guard/Const-Heavy Files",
+      "shell/brew/formula.rb": "Annotation/Test-Heavy Files",
       "shell/brew/formula_installer.rb": "State Mutators-Led Files",
       "shell/brew/sandbox.rb": "Mixed Snippets"
     },

@@ -353,6 +353,17 @@ DEFINITION: dict[str, Any] = {
             r"(?:(?:open|abstract|final|override|suspend|inline|tailrec|infix|operator|external|expect|actual|data|sealed|enum|annotation|inner|companion|lateinit|const|value|vararg|@[\w.]+(?:\([^)\n]{0,200}\))?)[ \t\n]+){0,5}"
             r"(?:class|interface|object|fun|val|var|typealias|constructor)\b"
             r"|@(RestController|Controller|Service|Component|RequestMapping|GetMapping|PostMapping|Route)\b"
+            # #10807: public by default (corollary 3): an unmarked top-level declaration, column 0. `private` /
+            # `protected` are not in the stepper; `public` / `internal` belong to the first alternative.
+            r"|^(?:(?:open|abstract|final|sealed|data|enum|annotation|value|inline|suspend|tailrec|infix|operator"
+            r"|external|expect|actual|@[\w.]{1,80}(?:\([^)\n]{0,200}\))?)[ \t\n]{1,40}){0,5}"
+            r"(?:fun(?=[ \t]{0,20}<|[ \t]{1,20}(?!interface\b)[`" + ID_START + r"])"
+            r"|(?:(?:fun[ \t]{1,20})?interface|class|object)[ \t]{1,20}(?:`[^`\n]{1,100}`|["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]{0,200})(?=[ \t]{0,20}(?:[<({:/]|$)|[ \t]{1,20}(?:@|(?:private|internal|protected|public|constructor|where)\b)))",
+            re.M,
         ),
         # 11. flux (State Mutation)
         # CRITICAL FIX: Added re.M so it scans every line, not just the first line of the file!

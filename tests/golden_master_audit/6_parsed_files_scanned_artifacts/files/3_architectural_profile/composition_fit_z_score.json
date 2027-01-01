@@ -3320,8 +3320,8 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": -0.224,
       "php/wordpress/class-wp-query.php": 0.363,
-      "php/wordpress/formatting.php": 1.064,
-      "php/wordpress/functions.php": 0.708,
+      "php/wordpress/formatting.php": 0.942,
+      "php/wordpress/functions.php": 0.607,
       "php/wordpress/license.txt": 0.0,
       "php/wordpress/plugin.php": 1.685,
       "php/wordpress/wp-login.php": 1.858,

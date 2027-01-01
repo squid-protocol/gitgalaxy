@@ -126,6 +126,18 @@ untouched.
 `nim` joined later (#12095): a routine or type exported with `*`. Its first rule counted uses of HTTP library
 types, which corollary 1 excludes. An exported alias (`A* = int`) is not counted: it reads like an exported constant.
 
+`kotlin`, `php` and `ruby` gained their public-by-default declarations later
+([#10807](https://github.com/squid-protocol/gitgalaxy/issues/10807), corollary 3):
+
+| language | what is counted | not counted (open) |
+|---|---|---|
+| `kotlin` | an unmarked `fun`, `class`, `interface` or `object` at column 0 | unmarked members and nested types (indented, so a local one cannot be told apart) |
+| `php` | a named `class`, `interface`, `trait` or `enum` at line start; a `function` at column 0 | an unmarked method or an indented function; a declaration on the `<?php` line |
+| `ruby` | `class Name` or `module Name` at line start | an unmarked instance method; `Name = Class.new` |
+
+Types visible by default in other languages (`scala`, package-private `java`, `csharp` and `swift` `internal`,
+`solidity`, `apex`, `cpp`) are not counted by their `api` rules yet.
+
 ### Verdicts, by finding
 
 **Too narrow — the language's own visibility idiom was invisible (7, the issue's table):**

@@ -329,11 +329,17 @@ def measure(gh: GitHub) -> tuple[dict[str, Any], dict[str, tuple[int, str]]]:
         )
         pulls = list(pool.map(lambda w: gh.runs(w["id"], "pull_request", PR_RUNS, WINDOW_DAYS), flows))
         ids = [r["id"] for runs in (*nightly, *pulls) for r in runs]
-        kinds = dict(zip(ids, pool.map(lambda i: per_kind(gh.jobs(i)), ids), strict=True))
+        jobs = dict(zip(ids, pool.map(gh.jobs, ids), strict=True))
+    kinds = {i: per_kind(got) for i, got in jobs.items()}
     for w, nights, prs in zip(flows, nightly, pulls, strict=True):
         found = {"pull_request": median_kinds([kinds[r["id"]] for r in prs], PR_MIN_WORK)}
         if len(nights) == NIGHTLIES:
-            found["schedule"] = fastest_kinds([kinds[r["id"]] for r in nights])
+            # A job the latest night does not even list (skipped ones are listed) was renamed or removed: the older
+            # nights say nothing about what main runs now (#12837).
+            listed = {kind(j["name"]) for j in jobs[nights[0]["id"]]}
+            found["schedule"] = {
+                k: m for k, m in fastest_kinds([kinds[r["id"]] for r in nights]).items() if k in listed
+            }
             now["latest"] |= {f"{w['name']} / {k}": round(m, 1) for k, m in kinds[nights[0]["id"]].items()}
         for event, by_kind in found.items():  # the nightly comes last: where both ran a job, its time is the one kept
             for k, m in by_kind.items():

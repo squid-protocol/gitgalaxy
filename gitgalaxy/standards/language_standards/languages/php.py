@@ -292,6 +292,16 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*\\)*(?:ApiResource|Route|Get|Post|Put|Delete|Patch)\b[^\]]*\]"
+            # #10807: public by default (corollary 3): a named type has no access modifier, and a function at
+            # column 0 is global. An unmarked method is not counted.
+            r"|^[ \t]*(?:(?:abstract|final|readonly)[ \t\n]{1,40}){0,3}(?:class|interface|trait|enum)[ \t]{1,20}"
+            r"["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]{0,200}(?=[ \t]{0,20}(?:[{:]|$)|[ \t\n]{1,40}(?:extends|implements)\b)"
+            r"|^function[ \t]{1,20}&?[ \t]{0,20}[" + ID_START + r"][" + ID_CONTINUE + r"]{0,200}[ \t]{0,20}\(",
+            re.M,
         ),
         # 11. flux (State Mutation)
         # Mutation of state. Variable reassignments and array mutators.

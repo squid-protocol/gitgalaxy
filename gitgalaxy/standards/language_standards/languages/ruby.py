@@ -317,7 +317,9 @@ DEFINITION: dict[str, Any] = {
         # form the rule could see.
         "api": re.compile(
             r'\b(module_function)\b|^[ \t]*(?:get|post|put|patch|delete|resources?)\s+[:\'"]|'
-            r'^[ \t]*public(?:_class_method)?[ \t]+[:&\'"]',
+            r'^[ \t]*public(?:_class_method)?[ \t]+[:&\'"]|'
+            # #10807: a class or module constant is visible everywhere (corollary 3). `class << self` has no name.
+            r"^[ \t]*(?:class|module)[ \t]+(?:::)?[A-Z]\w{0,200}(?:::[A-Z]\w{0,200}){0,10}(?=[ \t]*(?:[<;#]|$))",
             re.M,
         ),
         # #2774: the ORPHAN-CENSUS EXEMPTION -- see the matching note in

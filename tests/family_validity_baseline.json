@@ -5604,6 +5604,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "explicit_casts": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Integer()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "generics": {
     "block_comment": null,
     "comment": "pass",

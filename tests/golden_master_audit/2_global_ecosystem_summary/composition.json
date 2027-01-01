@@ -191,7 +191,7 @@
     },
     "kotlin": {
       "files": 36,
-      "impact": 740.18,
+      "impact": 786.18,
       "loc": 2659
     },
     "livecode": {
@@ -256,7 +256,7 @@
     },
     "php": {
       "files": 38,
-      "impact": 29358.26,
+      "impact": 29769.26,
       "loc": 28128
     },
     "plaintext": {
@@ -301,7 +301,7 @@
     },
     "ruby": {
       "files": 39,
-      "impact": 3272.48,
+      "impact": 3384.48,
       "loc": 5664
     },
     "rust": {

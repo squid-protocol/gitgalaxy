@@ -12,6 +12,18 @@
  "case": "carddemo-cobtupdt",
  "survivors": [
   {
+   "id": "f04cf84a48",
+   "op": "LIT",
+   "line": 52,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "3e1c803cd6",
    "op": "LIT",
    "line": 60,
@@ -22,6 +34,18 @@
    "tried": [
     "add-after-abend",
     "delete-and-update-late"
+   ]
+  },
+  {
+   "id": "a675047143",
+   "op": "LIT",
+   "line": 60,
+   "before": "\"ICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_DCLTRANSACTION_TYPE lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
    ]
   },
   {
@@ -90,6 +114,72 @@
    ]
   },
   {
+   "id": "0d16eaeda1",
+   "op": "CON",
+   "line": 119,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INF_STATUS, 0, 1, false), f39_WS_INF_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_INF_STATUS, 1, 1, false), f39_WS_INF_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f38 writes STAT1 then STAT2; with STAT1 put at offset 1 the STAT2 put overwrites it, and offset 0 already holds f39's value from the last unpack.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "8b74e52b57",
+   "op": "CON",
+   "line": 119,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INF_STATUS, 0, 1, false), f39_WS_INF_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_INF_STATUS, 0, 2, false), f39_WS_INF_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f38_WS_INF_STATUS: bytes 1-1 of s_WS_INF_STATUS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ab054cffea",
+   "op": "CON",
+   "line": 120,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INF_STATUS, 1, 1, false), f40_WS_INF_STAT2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_INF_STATUS, 1, 2, false), f40_WS_INF_STAT2, CS);",
+   "verdict": "equivalent",
+   "reason": "putText copies at most the one character f40 holds, so a two-byte field at offset 1 receives the same single byte.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "b68886be26",
+   "op": "DEL",
+   "line": 120,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INF_STATUS, 1, 1, false), f40_WS_INF_STAT2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_INF_STATUS, 1, 1, false), f40_WS_INF_STAT2, CS); */",
+   "verdict": "equivalent",
+   "reason": "f40 was unpacked from offset 1, so the storage already holds it; every later file statement moves a two-byte status over the group.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "36a4878060",
+   "op": "CON",
+   "line": 126,
+   "before": "f39_WS_INF_STAT1 = Cobol.text(Field.alphanumeric(s_WS_INF_STATUS, 0, 1, false), CS);",
+   "after": "f39_WS_INF_STAT1 = Cobol.text(Field.alphanumeric(s_WS_INF_STATUS, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f39_WS_INF_STAT1 is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "5073c77ce2",
    "op": "DEL",
    "line": 128,
@@ -129,6 +219,18 @@
    ]
   },
   {
+   "id": "25222ad1ae",
+   "op": "CON",
+   "line": 133,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 1, 2, false), f43_INPUT_REC_NUMBER, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 1, 3, false), f43_INPUT_REC_NUMBER, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f41_WS_INPUT_REC: bytes 3-3 of s_WS_INPUT_REC the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "97fdbf1ccb",
    "op": "DEL",
    "line": 133,
@@ -142,6 +244,20 @@
    ]
   },
   {
+   "id": "dae3466826",
+   "op": "DEL",
+   "line": 134,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 3, 50, false), f44_INPUT_REC_DESC, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 3, 50, false), f44_INPUT_REC_DESC, CS); */",
+   "verdict": "equivalent",
+   "reason": "The field was unpacked from these bytes (or holds their initial spaces), so not putting it back leaves the same storage.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
    "id": "f9e2366e30",
    "op": "DEL",
    "line": 134,
@@ -152,6 +268,20 @@
    "tried": [
     "add-after-abend",
     "delete-and-update-late"
+   ]
+  },
+  {
+   "id": "fb83313efe",
+   "op": "CON",
+   "line": 134,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 3, 50, false), f44_INPUT_REC_DESC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 3, 51, false), f44_INPUT_REC_DESC, CS);",
+   "verdict": "equivalent",
+   "reason": "f44 holds 50 characters and putText copies no more than that, so a 51-byte field writes the same 50 bytes.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
    ]
   },
   {
@@ -233,6 +363,18 @@
    ]
   },
   {
+   "id": "bbd01a210c",
+   "op": "CON",
+   "line": 141,
+   "before": "f43_INPUT_REC_NUMBER = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 1, 2, false), CS);",
+   "after": "f43_INPUT_REC_NUMBER = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 1, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f43_INPUT_REC_NUMBER is read only by putText into 2-byte items, which copy its first 2 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "7bf7131916",
    "op": "DEL",
    "line": 142,
@@ -243,6 +385,32 @@
    "tried": [
     "add-after-abend",
     "delete-and-update-late"
+   ]
+  },
+  {
+   "id": "c12e1ee613",
+   "op": "DEL",
+   "line": 147,
+   "before": "Cobol.putText(Field.alphanumeric(s_WORKING_VARIABLES, 0, 80, false), f35_WS_RETURN_MSG, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WORKING_VARIABLES, 0, 80, false), f35_WS_RETURN_MSG, CS); */",
+   "verdict": "equivalent",
+   "reason": "f35_WS_RETURN_MSG only ever holds spaces and nothing but the pack helpers writes s_WORKING_VARIABLES: its bytes 0-79 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f4f6a4292d",
+   "op": "CON",
+   "line": 148,
+   "before": "return Field.alphanumeric(s_WORKING_VARIABLES, 0, 80, false);",
+   "after": "return Field.alphanumeric(s_WORKING_VARIABLES, 0, 81, false);",
+   "verdict": "equivalent",
+   "reason": "The field is only written by STRING from position 1 with at most 54 characters, which pads nothing, so one more byte of length changes no output.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
    ]
   },
   {
@@ -272,6 +440,176 @@
    ]
   },
   {
+   "id": "f71177b845",
+   "op": "CON",
+   "line": 158,
+   "before": "Cobol.putText(Field.alphanumeric(s_SQLCA, 0, 8, false), f6_SQLCAID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SQLCA, 0, 9, false), f6_SQLCAID, CS);",
+   "verdict": "equivalent",
+   "reason": "f6_SQLCAID always holds exactly 8 characters and putText pads nothing: the 9-byte write copies the same 8 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "cf052bbdce",
+   "op": "CON",
+   "line": 167,
+   "before": "Cobol.putText(Field.alphanumeric(s_SQLCA, 123, 1, false), f18_SQLWARN3, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SQLCA, 123, 2, false), f18_SQLWARN3, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f5_SQLCA: bytes 124-124 of s_SQLCA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "12385f1417",
+   "op": "CON",
+   "line": 168,
+   "before": "Cobol.putText(Field.alphanumeric(s_SQLCA, 124, 1, false), f19_SQLWARN4, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SQLCA, 124, 2, false), f19_SQLWARN4, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f5_SQLCA: bytes 125-125 of s_SQLCA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6731dffec2",
+   "op": "DEL",
+   "line": 168,
+   "before": "Cobol.putText(Field.alphanumeric(s_SQLCA, 124, 1, false), f19_SQLWARN4, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SQLCA, 124, 1, false), f19_SQLWARN4, CS); */",
+   "verdict": "equivalent",
+   "reason": "The port and the COBOL never read this SQLCA warning flag; only SQLCODE is tested or displayed.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "4ba53a47a8",
+   "op": "DEL",
+   "line": 172,
+   "before": "Cobol.putText(Field.alphanumeric(s_SQLCA, 128, 1, false), f23_SQLWARN8, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SQLCA, 128, 1, false), f23_SQLWARN8, CS); */",
+   "verdict": "equivalent",
+   "reason": "The port and the COBOL never read this SQLCA warning flag; only SQLCODE is tested or displayed.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "bab80c6a71",
+   "op": "DEL",
+   "line": 174,
+   "before": "Cobol.putText(Field.alphanumeric(s_SQLCA, 130, 1, false), f25_SQLWARNA, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SQLCA, 130, 1, false), f25_SQLWARNA, CS); */",
+   "verdict": "equivalent",
+   "reason": "The port and the COBOL never read this SQLCA warning flag; only SQLCODE is tested or displayed.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "f007dda121",
+   "op": "CON",
+   "line": 174,
+   "before": "Cobol.putText(Field.alphanumeric(s_SQLCA, 130, 1, false), f25_SQLWARNA, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SQLCA, 130, 2, false), f25_SQLWARNA, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f5_SQLCA: bytes 131-131 of s_SQLCA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0a434f848c",
+   "op": "CON",
+   "line": 181,
+   "before": "f6_SQLCAID = Cobol.text(Field.alphanumeric(s_SQLCA, 0, 8, false), CS);",
+   "after": "f6_SQLCAID = Cobol.text(Field.alphanumeric(s_SQLCA, 1, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The unpacked SQLCA field is never read by the program; it is only packed back into SQLCA bytes nothing reads, and SQLCODE at offset 12 is packed after it.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "9452508580",
+   "op": "CON",
+   "line": 181,
+   "before": "f6_SQLCAID = Cobol.text(Field.alphanumeric(s_SQLCA, 0, 8, false), CS);",
+   "after": "f6_SQLCAID = Cobol.text(Field.alphanumeric(s_SQLCA, 0, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f6_SQLCAID is read only by putText into 8-byte items, which copy its first 8 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "41a5d3bed0",
+   "op": "CON",
+   "line": 182,
+   "before": "f7_SQLCABC = Cobol.num(Field.binary(s_SQLCA, 8, 9, 0, true, true), CS).longValue();",
+   "after": "f7_SQLCABC = Cobol.num(Field.binary(s_SQLCA, 9, 9, 0, true, true), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "The unpacked SQLCA field is never read by the program; it is only packed back into SQLCA bytes nothing reads, and SQLCODE at offset 12 is packed after it.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "d52b6ce031",
+   "op": "CON",
+   "line": 191,
+   "before": "f19_SQLWARN4 = Cobol.text(Field.alphanumeric(s_SQLCA, 124, 1, false), CS);",
+   "after": "f19_SQLWARN4 = Cobol.text(Field.alphanumeric(s_SQLCA, 124, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f19_SQLWARN4 is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e9dc844fa0",
+   "op": "CON",
+   "line": 195,
+   "before": "f23_SQLWARN8 = Cobol.text(Field.alphanumeric(s_SQLCA, 128, 1, false), CS);",
+   "after": "f23_SQLWARN8 = Cobol.text(Field.alphanumeric(s_SQLCA, 129, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The unpacked SQLCA field is never read by the program; it is only packed back into SQLCA bytes nothing reads, and SQLCODE at offset 12 is packed after it.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "0d14b0aff9",
+   "op": "DEL",
+   "line": 198,
+   "before": "f26_SQLSTATE = Cobol.text(Field.alphanumeric(s_SQLCA, 131, 5, false), CS);",
+   "after": "/* f26_SQLSTATE = Cobol.text(Field.alphanumeric(s_SQLCA, 131, 5, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The unpacked SQLCA field is never read by the program; it is only packed back into SQLCA bytes nothing reads, and SQLCODE at offset 12 is packed after it.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
    "id": "b7a500e4e0",
    "op": "LIT",
    "line": 198,
@@ -282,6 +620,146 @@
    "tried": [
     "add-after-abend",
     "delete-and-update-late"
+   ]
+  },
+  {
+   "id": "05b8d61f13",
+   "op": "DEL",
+   "line": 203,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 1, 2, false), f43_INPUT_REC_NUMBER, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 1, 2, false), f43_INPUT_REC_NUMBER, CS); */",
+   "verdict": "equivalent",
+   "reason": "f43 was unpacked from bytes 1-2 (or holds their initial spaces), so not putting it back leaves the same storage.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "b34a380682",
+   "op": "CON",
+   "line": 203,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 1, 2, false), f43_INPUT_REC_NUMBER, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 1, 3, false), f43_INPUT_REC_NUMBER, CS);",
+   "verdict": "equivalent",
+   "reason": "f43_INPUT_REC_NUMBER always holds exactly 2 characters and putText pads nothing: the 3-byte write copies the same 2 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "12265d3d48",
+   "op": "CON",
+   "line": 209,
+   "before": "f43_INPUT_REC_NUMBER = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 1, 2, false), CS);",
+   "after": "f43_INPUT_REC_NUMBER = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 2, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f43_INPUT_REC_NUMBER() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "41bfe909cf",
+   "op": "DEL",
+   "line": 209,
+   "before": "f43_INPUT_REC_NUMBER = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 1, 2, false), CS);",
+   "after": "/* f43_INPUT_REC_NUMBER = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 1, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f43_INPUT_REC_NUMBER() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "b6653fec89",
+   "op": "CON",
+   "line": 209,
+   "before": "f43_INPUT_REC_NUMBER = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 1, 2, false), CS);",
+   "after": "f43_INPUT_REC_NUMBER = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 1, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f43_INPUT_REC_NUMBER() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "180e78611f",
+   "op": "CON",
+   "line": 214,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 3, 50, false), f44_INPUT_REC_DESC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 3, 51, false), f44_INPUT_REC_DESC, CS);",
+   "verdict": "equivalent",
+   "reason": "f44 holds 50 characters and putText copies no more than that, so a 51-byte field writes the same 50 bytes.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "deb75e8499",
+   "op": "DEL",
+   "line": 214,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 3, 50, false), f44_INPUT_REC_DESC, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_INPUT_REC, 3, 50, false), f44_INPUT_REC_DESC, CS); */",
+   "verdict": "equivalent",
+   "reason": "The field was unpacked from these bytes (or holds their initial spaces), so not putting it back leaves the same storage.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "5b93532b51",
+   "op": "DEL",
+   "line": 220,
+   "before": "f44_INPUT_REC_DESC = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 3, 50, false), CS);",
+   "after": "/* f44_INPUT_REC_DESC = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 3, 50, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f44_INPUT_REC_DESC() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "b97463570e",
+   "op": "CON",
+   "line": 220,
+   "before": "f44_INPUT_REC_DESC = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 3, 50, false), CS);",
+   "after": "f44_INPUT_REC_DESC = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 3, 51, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f44_INPUT_REC_DESC() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bccc6ac476",
+   "op": "CON",
+   "line": 220,
+   "before": "f44_INPUT_REC_DESC = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 3, 50, false), CS);",
+   "after": "f44_INPUT_REC_DESC = Cobol.text(Field.alphanumeric(s_WS_INPUT_REC, 4, 50, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f44_INPUT_REC_DESC() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e9b0d33606",
+   "op": "LIT",
+   "line": 249,
+   "before": "f6_SQLCAID = \"        \";",
+   "after": "f6_SQLCAID = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of an SQLCA field the program never reads; only SQLCODE is tested or displayed.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
    ]
   },
   {
@@ -298,6 +776,90 @@
    ]
   },
   {
+   "id": "5e258f5090",
+   "op": "LIT",
+   "line": 259,
+   "before": "f19_SQLWARN4 = \" \";",
+   "after": "f19_SQLWARN4 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial value of an SQLCA field the program never reads; only SQLCODE is tested or displayed.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "85422d6fd5",
+   "op": "LIT",
+   "line": 262,
+   "before": "f22_SQLWARN7 = \" \";",
+   "after": "f22_SQLWARN7 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial value of an SQLCA field the program never reads; only SQLCODE is tested or displayed.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "76881335f3",
+   "op": "LIT",
+   "line": 265,
+   "before": "f25_SQLWARNA = \" \";",
+   "after": "f25_SQLWARNA = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial value of an SQLCA field the program never reads; only SQLCODE is tested or displayed.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "b543499e75",
+   "op": "DEL",
+   "line": 283,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "The line is in runProgram, the entry for a run with no JCL step; COBTUPDT runs only as a batch step (job MNTTRDB2), which enters through runBatch.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "7fd0afb1d9",
+   "op": "CON",
+   "line": 286,
+   "before": "perform(0, 8);",
+   "after": "perform(0, 9);",
+   "verdict": "unreachable",
+   "reason": "The line is in runProgram, the entry for a run with no JCL step; COBTUPDT runs only as a batch step (job MNTTRDB2), which enters through runBatch.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "e4aaafbb42",
+   "op": "CON",
+   "line": 286,
+   "before": "perform(0, 8);",
+   "after": "perform(1, 8);",
+   "verdict": "unreachable",
+   "reason": "The line is in runProgram, the entry for a run with no JCL step; COBTUPDT runs only as a batch step (job MNTTRDB2), which enters through runBatch.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
    "id": "9ef1819d13",
    "op": "ROR",
    "line": 305,
@@ -308,6 +870,32 @@
    "tried": [
     "add-after-abend",
     "delete-and-update-late"
+   ]
+  },
+  {
+   "id": "c916511245",
+   "op": "CON",
+   "line": 307,
+   "before": "perform(0, 8);",
+   "after": "perform(0, 9);",
+   "verdict": "equivalent",
+   "reason": "Paragraph 8 is the last one: with thru 9 the run after it raises Goback where the original returns to the end of the program (line 307) or to an unconditional Goback (line 368).",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "522015106b",
+   "op": "CON",
+   "line": 319,
+   "before": "protected int paragraphCount() { return 9; }",
+   "after": "protected int paragraphCount() { return 10; }",
+   "verdict": "equivalent",
+   "reason": "`next == 9` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 8 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {
@@ -350,6 +938,20 @@
    ]
   },
   {
+   "id": "55f4176a91",
+   "op": "CON",
+   "line": 368,
+   "before": "perform(8, 8);",
+   "after": "perform(8, 9);",
+   "verdict": "equivalent",
+   "reason": "Paragraph 8 is the last one: with thru 9 the run after it raises Goback where the original returns to the end of the program (line 307) or to an unconditional Goback (line 368).",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
    "id": "465e829162",
    "op": "CON",
    "line": 384,
@@ -360,6 +962,20 @@
    "tried": [
     "add-after-abend",
     "delete-and-update-late"
+   ]
+  },
+  {
+   "id": "3b89e98455",
+   "op": "DEL",
+   "line": 385,
+   "before": "unpack_f38_WS_INF_STATUS();",
+   "after": "/* unpack_f38_WS_INF_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "f39 and f40 are read only by the OPEN test in 0001-OPEN-FILES; every later pack of them is followed by a file status moved over the whole group.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
    ]
   },
   {
@@ -386,6 +1002,104 @@
    "tried": [
     "add-after-abend",
     "delete-and-update-late"
+   ]
+  },
+  {
+   "id": "8b3f17e5a8",
+   "op": "ROR",
+   "line": 449,
+   "before": "} else if ((f8_SQLCODE < 0L)) {",
+   "after": "} else if ((f8_SQLCODE <= 0L)) {",
+   "verdict": "equivalent",
+   "reason": "The branch is reached only after SQLCODE = 0 was tested false, so <= 0 and < 0 select the same values.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "a1b8ff6935",
+   "op": "CON",
+   "line": 457,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "equivalent",
+   "reason": "The paragraph is only performed on its own (from = thru), and perform returns at thru without using the value the paragraph returns.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "50a3a992f8",
+   "op": "ROR",
+   "line": 482,
+   "before": "} else if ((f8_SQLCODE < 0L)) {",
+   "after": "} else if ((f8_SQLCODE <= 0L)) {",
+   "verdict": "equivalent",
+   "reason": "The branch is reached only after SQLCODE = 0 was tested false, so <= 0 and < 0 select the same values.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "a5acbe5c4b",
+   "op": "ROR",
+   "line": 514,
+   "before": "} else if ((f8_SQLCODE < 0L)) {",
+   "after": "} else if ((f8_SQLCODE <= 0L)) {",
+   "verdict": "equivalent",
+   "reason": "The branch is reached only after SQLCODE = 0 was tested false, so <= 0 and < 0 select the same values.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "f28f06be43",
+   "op": "CON",
+   "line": 522,
+   "before": "return 7;",
+   "after": "return 8;",
+   "verdict": "equivalent",
+   "reason": "The paragraph is only performed on its own (from = thru), and perform returns at thru without using the value the paragraph returns.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "c05316bd6a",
+   "op": "DEL",
+   "line": 538,
+   "before": "pack_f38_WS_INF_STATUS();",
+   "after": "/* pack_f38_WS_INF_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "The CLOSE status is moved over both bytes of WS-INF-STATUS right after, so what the pack wrote first is never seen.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
+   ]
+  },
+  {
+   "id": "b5d8ad2ebe",
+   "op": "DEL",
+   "line": 541,
+   "before": "unpack_f38_WS_INF_STATUS();",
+   "after": "/* unpack_f38_WS_INF_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "Nothing reads WS-INF-STAT1 or WS-INF-STAT2 after the CLOSE.",
+   "tried": [
+    "close-unopened",
+    "open-attributes",
+    "read-error-once"
    ]
   }
  ]

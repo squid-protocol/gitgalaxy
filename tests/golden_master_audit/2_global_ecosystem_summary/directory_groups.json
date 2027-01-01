@@ -3863,7 +3863,7 @@
     },
     "kotlin/okhttp": {
       "avg_exposures": {
-        "api_exposure": 0.54,
+        "api_exposure": 1.74,
         "churn": 0.0,
         "cognitive_load": 7.16,
         "concurrency": 0.0,
@@ -3878,16 +3878,16 @@
         "verification": 13.1
       },
       "file_count": 7,
-      "total_mass": 236.66
+      "total_mass": 241.66
     },
     "kotlin/retrofit_kotlin": {
       "avg_exposures": {
-        "api_exposure": 0.33,
+        "api_exposure": 2.06,
         "churn": 0.0,
         "cognitive_load": 7.75,
         "concurrency": 21.82,
         "dead_code": 0.0,
-        "documentation": 90.44,
+        "documentation": 89.64,
         "safety_score": 25.44,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -3897,11 +3897,11 @@
         "verification": 2.21
       },
       "file_count": 17,
-      "total_mass": 327.0
+      "total_mass": 347.0
     },
     "kotlin/spring_boot_kotlin": {
       "avg_exposures": {
-        "api_exposure": 0.34,
+        "api_exposure": 3.14,
         "churn": 0.0,
         "cognitive_load": 0.0,
         "concurrency": 0.0,
@@ -3916,7 +3916,7 @@
         "verification": 2.16
       },
       "file_count": 15,
-      "total_mass": 188.68
+      "total_mass": 209.68
     },
     "livecode": {
       "avg_exposures": {
@@ -4851,7 +4851,7 @@
     },
     "php/guzzle": {
       "avg_exposures": {
-        "api_exposure": 3.68,
+        "api_exposure": 4.13,
         "churn": 0.0,
         "cognitive_load": 39.57,
         "concurrency": 29.07,
@@ -4866,11 +4866,11 @@
         "verification": 24.26
       },
       "file_count": 7,
-      "total_mass": 1883.02
+      "total_mass": 1890.02
     },
     "php/laravel_core": {
       "avg_exposures": {
-        "api_exposure": 6.8,
+        "api_exposure": 6.88,
         "churn": 0.0,
         "cognitive_load": 29.93,
         "concurrency": 0.0,
@@ -4885,11 +4885,11 @@
         "verification": 50.61
       },
       "file_count": 8,
-      "total_mass": 4411.2
+      "total_mass": 4418.2
     },
     "php/laravel_validation_rules": {
       "avg_exposures": {
-        "api_exposure": 2.05,
+        "api_exposure": 2.5,
         "churn": 0.0,
         "cognitive_load": 7.17,
         "concurrency": 0.0,
@@ -4904,11 +4904,11 @@
         "verification": 1.19
       },
       "file_count": 2,
-      "total_mass": 22.88
+      "total_mass": 23.88
     },
     "php/magento2": {
       "avg_exposures": {
-        "api_exposure": 3.74,
+        "api_exposure": 4.22,
         "churn": 0.0,
         "cognitive_load": 27.58,
         "concurrency": 0.0,
@@ -4923,11 +4923,11 @@
         "verification": 31.2
       },
       "file_count": 8,
-      "total_mass": 3994.0
+      "total_mass": 4001.0
     },
     "php/symfony": {
       "avg_exposures": {
-        "api_exposure": 5.38,
+        "api_exposure": 5.61,
         "churn": 0.0,
         "cognitive_load": 53.14,
         "concurrency": 0.0,
@@ -4942,7 +4942,7 @@
         "verification": 46.79
       },
       "file_count": 7,
-      "total_mass": 5023.02
+      "total_mass": 5030.02
     },
     "php/symfony_emoji_data": {
       "avg_exposures": {
@@ -4965,7 +4965,7 @@
     },
     "php/wordpress": {
       "avg_exposures": {
-        "api_exposure": 1.18,
+        "api_exposure": 5.8,
         "churn": 0.0,
         "cognitive_load": 27.14,
         "concurrency": 0.0,
@@ -4980,7 +4980,7 @@
         "verification": 31.2
       },
       "file_count": 8,
-      "total_mass": 13434.52
+      "total_mass": 13802.52
     },
     "plaintext": {
       "avg_exposures": {
@@ -6029,7 +6029,7 @@
     },
     "ruby/homebrew_ruby": {
       "avg_exposures": {
-        "api_exposure": 0.18,
+        "api_exposure": 3.16,
         "churn": 0.0,
         "cognitive_load": 11.97,
         "concurrency": 0.0,
@@ -6044,11 +6044,11 @@
         "verification": 7.44
       },
       "file_count": 13,
-      "total_mass": 294.08
+      "total_mass": 317.08
     },
     "ruby/rails": {
       "avg_exposures": {
-        "api_exposure": 0.0,
+        "api_exposure": 2.32,
         "churn": 0.0,
         "cognitive_load": 45.43,
         "concurrency": 1.97,
@@ -6063,11 +6063,11 @@
         "verification": 40.9
       },
       "file_count": 8,
-      "total_mass": 767.16
+      "total_mass": 782.16
     },
     "ruby/rails_http_token_auth": {
       "avg_exposures": {
-        "api_exposure": 3.61,
+        "api_exposure": 3.98,
         "churn": 0.0,
         "cognitive_load": 25.25,
         "concurrency": 0.0,
@@ -6082,11 +6082,11 @@
         "verification": 0.0
       },
       "file_count": 2,
-      "total_mass": 86.42
+      "total_mass": 88.42
     },
     "ruby/selenium_ruby": {
       "avg_exposures": {
-        "api_exposure": 0.0,
+        "api_exposure": 6.22,
         "churn": 0.0,
         "cognitive_load": 18.86,
         "concurrency": 0.0,
@@ -6101,7 +6101,7 @@
         "verification": 8.84
       },
       "file_count": 12,
-      "total_mass": 321.4
+      "total_mass": 363.4
     },
     "rust": {
       "avg_exposures": {
@@ -6447,7 +6447,7 @@
     },
     "shell/brew": {
       "avg_exposures": {
-        "api_exposure": 4.57,
+        "api_exposure": 7.58,
         "churn": 0.0,
         "cognitive_load": 38.45,
         "concurrency": 0.0,
@@ -6462,7 +6462,7 @@
         "verification": 28.02
       },
       "file_count": 9,
-      "total_mass": 2041.72
+      "total_mass": 2071.72
     },
     "shell/curl": {
       "avg_exposures": {
@@ -6789,7 +6789,7 @@
     },
     "sql/baseline": {
       "avg_exposures": {
-        "api_exposure": 0.0,
+        "api_exposure": 7.46,
         "churn": 0.0,
         "cognitive_load": 38.53,
         "concurrency": 0.0,
@@ -6804,7 +6804,7 @@
         "verification": 80.0
       },
       "file_count": 1,
-      "total_mass": 575.4
+      "total_mass": 589.4
     },
     "sql/mediawiki_mysql": {
       "avg_exposures": {

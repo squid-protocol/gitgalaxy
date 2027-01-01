@@ -60,5 +60,20 @@ def test_a_unit_records_the_infix_name_and_the_block_argument():
     assert sorted(unit["calls_out_to"]) == ["have", "should"]
 
 
+@pytest.mark.parametrize(
+    "line,receivers",
+    [
+        ("a plus b times c", {"plus": ["a"], "times": ["<expr>"]}),
+        ("a plus x.y times c", {"plus": ["a"], "times": ["<expr>"]}),
+        ("a plus b; c times d", {"plus": ["a"], "times": ["c"]}),
+    ],
+)
+def test_a_chained_call_is_on_the_result_not_on_the_operand(line, receivers):
+    source = "object O {\n  def f(a: A, c: C) = {\n    " + line + "\n  }\n}\n"
+    out = StructuralExtractor("scala", LANGUAGE_DEFINITIONS).splice(source, "")
+    unit = next(f for f in out["functions"] if f["name"] == "f")
+    assert unit["calls_out_qualifiers"] == receivers
+
+
 def test_long_chain_scales_linearly():
     assert_scales_linearly(lambda n: scala_infix_calls("a f b\n" * n), 4000, 16000)

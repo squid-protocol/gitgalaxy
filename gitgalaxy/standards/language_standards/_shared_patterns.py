@@ -1181,6 +1181,7 @@ def scala_infix_calls(text: str) -> list[_InfixMatch]:
     """The named infix calls of a literal-shielded Scala unit, in text order."""
     found: list[_InfixMatch] = []
     names: set[int] = set()  # where the accepted infix names start: the word after one is its operand
+    chain_from = -1  # where the last accepted call's right operand starts
     for m in _KOTLIN_INFIX.finditer(text):
         if m.group(1) in _SCALA_NOT_INFIX_NAMES:
             continue
@@ -1216,7 +1217,12 @@ def scala_infix_calls(text: str) -> list[_InfixMatch]:
         if "</" in text[line_start : line_end if line_end >= 0 else len(text)]:
             continue  # XML literal text is prose
         names.add(m.start(1))
-        found.append(_InfixMatch(m, end))
+        # `a f b g c` is `(a f b).g(c)`: `g`'s receiver is the first call's result, never `b`. An operand end of 0
+        # gives the detector no receiver text, so the qualifier is an expression
+        between = text[chain_from : m.start(1)] if chain_from >= line_start else "\n"
+        chained = not any(c in between for c in "\n;{=,") and between.count("(") == between.count(")")
+        chain_from = m.end()
+        found.append(_InfixMatch(m, 0 if chained else end))
     return found
 
 

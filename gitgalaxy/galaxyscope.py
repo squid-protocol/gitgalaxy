@@ -102,6 +102,7 @@ from gitgalaxy.recorders.sarif_recorder import SarifRecorder
 from gitgalaxy.recorders.sbom_recorder import SbomRecorder
 from gitgalaxy.security.ai_appsec_sensor import AIAppSecSensor
 from gitgalaxy.security.dev_agent_firewall import DevAgentFirewall
+from gitgalaxy.security.password_files import READ_ENV_FILES, is_password_file
 from gitgalaxy.security.pipeline_pins import KEY as UNPINNED_INSTALL
 from gitgalaxy.security.pipeline_pins import scan_pipeline
 from gitgalaxy.security.redaction import (
@@ -3793,7 +3794,8 @@ class Orchestrator:
         if parent and self.filter._ignore_verdict(parent, is_dir=True):
             return
         full = self.root / self.disk_paths.get(rel_path, rel_path)
-        if full.is_file() and not full.is_symlink():
+        allowed = self.config.get("APERTURE_CONFIG", {}).get(READ_ENV_FILES) or not is_password_file(rel_path)
+        if allowed and full.is_file() and not full.is_symlink():
             self.gate_manifests.add(rel_path)
 
     def _build_file_census(self):
@@ -5656,12 +5658,24 @@ class Orchestrator:
         return audit
 
     def _learn_from_unscanned(self, redactor: Redactor, records: tuple[Any, ...]) -> None:
-        """Learn the secrets of settings files that the scan leaves out. A scanned script's comment often repeats the password
-        of an ignored `.env` or an unsupported `.ini`. Nothing else of these files is kept, and none becomes a row."""
+        """Learn the secrets of settings files that the scan leaves out, such as an unsupported `.ini`: a scanned script's
+        comment often repeats them. Nothing else of these files is kept, and none becomes a row. Password files such as `.env`,
+        and files git ignores, are opened only with `--read-env-files`."""
+        allowed = bool(self.config.get("APERTURE_CONFIG", {}).get(READ_ENV_FILES))
         excluded = (r for record in records if isinstance(record, list) for r in record if isinstance(r, dict))
         names = {str(r.get("path", "")) for r in excluded}
         names.update(getattr(self, "untracked_files", None) or ())
-        names.update(_ignored_files(self.root))
+        closed = sorted(n for n in names if is_password_file(n))
+        if allowed:
+            names.update(_ignored_files(self.root))
+        else:
+            names.difference_update(closed)
+            if closed:
+                shown = ", ".join(redact_loose(n) for n in closed[:5]) + (" ..." if len(closed) > 5 else "")
+                logger.warning(
+                    f"PASSWORD FILES: {len(closed)} not opened ({shown}). A password that is also in your code may not be "
+                    "recognized, and --fail-on-secrets did not check these files. --read-env-files reads them."
+                )
         root = Path(self.root).resolve()
         left = _UNSCANNED_TOTAL_BYTES
         for name in sorted(n for n in names if _HOLDS_SETTINGS.search(n)):
@@ -5693,9 +5707,13 @@ class Orchestrator:
         redactor = Redactor()
         files = repository_graph or []
         keep = os.environ.get(KEEP_SOURCE_LITERALS) == "1"
+        allowed = bool(self.config.get("APERTURE_CONFIG", {}).get(READ_ENV_FILES))
         for file_data in files:
             found = file_data.get("secret_values")
-            if found is None and not keep:  # an unchanged file of a delta scan: its rows may predate redaction
+            closed = not allowed and is_password_file(file_data.get("path", ""))  # a row by its name only
+            if (
+                found is None and not keep and not closed
+            ):  # an unchanged file of a delta scan: its rows may predate redaction
                 try:
                     path = on_disk(self.root, file_data.get("path", ""))
                     declared = resolve_declared_encoding(file_data["path"], self.config.get("SOURCE_ENCODING"))
@@ -6105,6 +6123,13 @@ def main():
             "virtualenv, and package-manager trees (node_modules, .git, venv, dist, build)."
         ),
     )
+    parser.add_argument(
+        "--read-env-files",
+        action="store_true",
+        default=None,
+        help="Let the scan open password files (.env, .netrc, .pgpass and the like) and settings files git ignores, to learn "
+        "which values to hide in the reports. Off by default: without it the scan does not open them",
+    )
 
     # The real default for each flag above once the YAML merge runs and it's
     # still unset -- kept as one table so adding a new overridable flag means
@@ -6131,6 +6156,7 @@ def main():
         "splicing_speed": False,
         "file_speed": False,
         "include_vendor": False,
+        "read_env_files": False,
     }
 
     args = parser.parse_args()
@@ -6296,6 +6322,8 @@ def main():
             logging.getLogger("GalaxyScope").info(
                 "📦 INCLUDE-VENDOR MODE: scanning vendored/third-party source directories."
             )
+
+        merged_aperture[READ_ENV_FILES] = bool(args.read_env_files)
 
         # ---------------------------------------------------------
         # 3. Assemble the Final Configuration

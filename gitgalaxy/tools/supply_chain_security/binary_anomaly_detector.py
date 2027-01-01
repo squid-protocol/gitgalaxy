@@ -29,6 +29,7 @@ from typing import Any
 
 # Import exclusively from the GitGalaxy Hub
 from gitgalaxy.core.aperture import ApertureFilter
+from gitgalaxy.security.password_files import is_password_file
 from gitgalaxy.security.security_lens import SecurityLens
 from gitgalaxy.standards.config_resolver import ResolvedConfig, path_allowlisted, resolve_config
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -173,6 +174,9 @@ def main():
                 forbidden_blocked += 1
                 anomalies_found += 1
                 continue
+
+            if is_password_file(file):
+                continue  # not opened, as in a scan
 
             # NOTE: We intentionally bypass `evaluate_path_integrity` here.
             # This specific detector must scan actual binaries (.png, .zip, .dll),
@@ -336,6 +340,9 @@ def run_xray_audit(target_path: Path, config: ResolvedConfig | dict[str, Any] | 
             if any(fnmatch.fnmatch(file, p) for p in denylist_patterns) and not is_whitelisted:
                 anomalies_found += 1
                 continue
+
+            if is_password_file(file):
+                continue  # text that is meant to look random; a scan does not open it
 
             try:
                 with open(file_path, "rb") as f:

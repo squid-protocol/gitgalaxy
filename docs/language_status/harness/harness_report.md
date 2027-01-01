@@ -406,7 +406,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 
 ## JCL job streams
 
-- Job cases: 54 (proven 38, assumed 16, failed 0, not measured 0)
+- Job cases: 55 (proven 38, assumed 16, failed 0, not measured 1)
 
 | case | job | steps | status | inputs (gen/ship/fed) | restart |
 |---|---|---|---|---|---|
@@ -439,6 +439,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-reprtest | `REPRTEST` | 2 | proven | 0/1/1 | - |
 | carddemo-job-s4-authorizations | `S4-AUTHORIZATIONS` | 7 | proven | 0/0/7 | - |
 | carddemo-job-s4-billpay | `S4-BILLPAY` | 8 | assumed | 0/3/11 | - |
+| carddemo-job-s4-business-day | `BUSINESS-DAY` | 31 | not_measured | 0/1/39 | - |
 | carddemo-job-s4-first-day | `S4-FIRST-DAY` | 25 | proven | 0/1/31 | - |
 | carddemo-job-s4-transaction-types | `S4-TRANSACTION-TYPES` | 5 | assumed | 0/1/6 | - |
 | carddemo-job-sorttest | `SORTTEST` | 1 | proven | 0/0/0 | - |

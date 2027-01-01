@@ -108,7 +108,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 321
+   "tests": 529
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -1642,7 +1642,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 321
+   "tests": 529
   },
   "carddemo-acctview": {
    "generated": [],
@@ -3503,12 +3503,12 @@
   }
  ],
  "jobs": {
-  "cases": 54,
+  "cases": 55,
   "status_counts": {
    "proven": 38,
    "assumed": 16,
    "failed": 0,
-   "not_measured": 0
+   "not_measured": 1
   },
   "jobs": [
    {
@@ -4064,6 +4064,31 @@
       "covered": 249,
       "total": 254,
       "pct": 98.0
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-s4-business-day",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "BUSINESS-DAY",
+    "steps": 31,
+    "status": "not_measured",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 39
+    },
+    "coverage": {
+     "steps_measured": 14,
+     "paragraphs": {
+      "covered": 196,
+      "live": 196,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 571,
+      "total": 592,
+      "pct": 96.5
      }
     }
    },

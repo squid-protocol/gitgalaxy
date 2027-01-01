@@ -322,6 +322,7 @@ The state of each part of an estate is counted from the code in the "Capability 
 |---|---|
 | [`cobol_to_java_spring_forge.py`](cobol_to_java_spring_forge.py) | JPA entities and DTOs from record layouts |
 | [`cobol_to_java_repository_forge.py`](cobol_to_java_repository_forge.py) | Spring Data repositories for VSAM files |
+| [`cobol_to_java_sequential_forge.py`](cobol_to_java_sequential_forge.py) | Plain record classes for sequential files, tables as lists |
 | [`cobol_to_java_db2_forge.py`](cobol_to_java_db2_forge.py) | JDBC repositories for embedded Db2 |
 | [`cobol_to_java_batch_forge.py`](cobol_to_java_batch_forge.py) | Spring Batch jobs from JCL, and the batch runtime: `CobolFiles` (`FILE STATUS` per I/O statement). `Sysout` (`DISPLAY`), `CobolAbend` and `MainframeClock` ship in every project with a program, CICS-only and CALLed ones too |
 | [`cobol_to_java_transaction_forge.py`](cobol_to_java_transaction_forge.py) | REST endpoints for CICS transactions, and `CicsTask`: a task's commands as calls |

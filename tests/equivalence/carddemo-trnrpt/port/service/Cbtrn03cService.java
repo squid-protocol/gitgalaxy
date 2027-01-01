@@ -12,12 +12,12 @@ import com.gitgalaxy.modernized.batch.Sysout;
 import com.gitgalaxy.modernized.entity.vsam.CardXrefRecord;
 import com.gitgalaxy.modernized.entity.vsam.CobolEdit;
 import com.gitgalaxy.modernized.entity.vsam.CobolRecords;
-import com.gitgalaxy.modernized.entity.vsam.FdTranCatRecord;
-import com.gitgalaxy.modernized.entity.vsam.FdTranCatRecordKey;
-import com.gitgalaxy.modernized.entity.vsam.FdTrantypeRec;
+import com.gitgalaxy.modernized.entity.vsam.TranCatRecord;
+import com.gitgalaxy.modernized.entity.vsam.TranCatRecordKey;
+import com.gitgalaxy.modernized.entity.vsam.TranTypeRecord;
 import com.gitgalaxy.modernized.repository.vsam.CardXrefRecordRepository;
-import com.gitgalaxy.modernized.repository.vsam.FdTranCatRecordRepository;
-import com.gitgalaxy.modernized.repository.vsam.FdTrantypeRecRepository;
+import com.gitgalaxy.modernized.repository.vsam.TranCatRecordRepository;
+import com.gitgalaxy.modernized.repository.vsam.TranTypeRecordRepository;
 import com.gitgalaxy.modernized.util.CobolCompare;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -55,8 +55,8 @@ public class Cbtrn03cService {
     private static final int O_PROC_TS = 304;
 
     private final CardXrefRecordRepository cardXrefRecordRepository;
-    private final FdTranCatRecordRepository fdTranCatRecordRepository;
-    private final FdTrantypeRecRepository fdTrantypeRecRepository;
+    private final TranCatRecordRepository tranCatRecordRepository;
+    private final TranTypeRecordRepository tranTypeRecordRepository;
     private final CobolFiles files;
     private final DatasetResolver datasetResolver;
 
@@ -67,13 +67,13 @@ public class Cbtrn03cService {
     }
 
     /** AWS.M2.CARDDEMO.TRANCATG.VSAM.KSDS as BATCH SELECT TRANCATG-FILE at app/cbl/CBTRN03C.cbl (SELECT TRANCATG-FILE); VSAM defines field testing: open (3 public / 0 private estates). */
-    public Optional<FdTranCatRecord> readTrancatgFile(FdTranCatRecordKey key) {
-        return fdTranCatRecordRepository.findById(key);
+    public Optional<TranCatRecord> readTrancatgFile(TranCatRecordKey key) {
+        return tranCatRecordRepository.findById(key);
     }
 
     /** AWS.M2.CARDDEMO.TRANTYPE.VSAM.KSDS as BATCH SELECT TRANTYPE-FILE at app/cbl/CBTRN03C.cbl (SELECT TRANTYPE-FILE); VSAM defines field testing: open (3 public / 0 private estates). */
-    public Optional<FdTrantypeRec> readTrantypeFile(String key) {
-        return fdTrantypeRecRepository.findById(key);
+    public Optional<TranTypeRecord> readTrantypeFile(String key) {
+        return tranTypeRecordRepository.findById(key);
     }
 
     /** The batch entry (#3622): run by job TRANREPT step STEP10R (app/jcl/TRANREPT.jcl:59).
@@ -388,10 +388,10 @@ public class Cbtrn03cService {
 
         // 1500-B-LOOKUP-TRANTYPE
         private void lookupTranType(String key) {
-            CobolFiles.Read<FdTrantypeRec> r = files.read("TRANTYPE", () -> readTrantypeFile(key));
+            CobolFiles.Read<TranTypeRecord> r = files.read("TRANTYPE", () -> readTrantypeFile(key));
             if ("00".equals(r.status())) {
-                FdTrantypeRec own = FdTrantypeRec.fromRecord(r.record().toRecord(CS), CS);
-                tranTypeDesc = CobolRecords.fit(own.getFdTranData(), 50, CS);
+                TranTypeRecord own = TranTypeRecord.fromRecord(r.record().toRecord(CS), CS);
+                tranTypeDesc = CobolRecords.fit(own.getTranTypeDesc(), 50, CS);
             } else if (r.status().startsWith("2")) {
                 Sysout.display("INVALID TRANSACTION TYPE : ", key);
                 displayIoStatus("23");
@@ -402,13 +402,13 @@ public class Cbtrn03cService {
         // 1500-C-LOOKUP-TRANCATG
         private void lookupTranCatg(String typeCd, String catRaw) {
             BigDecimal cat = CobolRecords.zoned(tran, O_CAT_CD, 4, 0, CS);
-            FdTranCatRecordKey key = new FdTranCatRecordKey();
-            key.setFdTranTypeCd(typeCd);
-            key.setFdTranCatCd(cat == null ? 0 : cat.intValue());
-            CobolFiles.Read<FdTranCatRecord> r = files.read("TRANCATG", () -> readTrancatgFile(key));
+            TranCatRecordKey key = new TranCatRecordKey();
+            key.setTranTypeCd(typeCd);
+            key.setTranCatCd(cat == null ? 0 : cat.intValue());
+            CobolFiles.Read<TranCatRecord> r = files.read("TRANCATG", () -> readTrancatgFile(key));
             if ("00".equals(r.status())) {
-                FdTranCatRecord own = FdTranCatRecord.fromRecord(r.record().toRecord(CS), CS);
-                tranCatTypeDesc = CobolRecords.fit(own.getFdTranCatData(), 50, CS);
+                TranCatRecord own = TranCatRecord.fromRecord(r.record().toRecord(CS), CS);
+                tranCatTypeDesc = CobolRecords.fit(own.getTranCatTypeDesc(), 50, CS);
             } else if (r.status().startsWith("2")) {
                 Sysout.display("INVALID TRAN CATG KEY : ", typeCd, catRaw);
                 displayIoStatus("23");

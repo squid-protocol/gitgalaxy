@@ -22,6 +22,7 @@ Group taxonomy: not yet fixed (V1).
 | language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
 | acs | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| cobol | 2 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | crystal | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | csd | 2 | V4~ | 6/9 | 0/4 | 14 | 13 | 19 | 8 | 6 |
 | elixir | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -33,7 +34,9 @@ Group taxonomy: not yet fixed (V1).
 | nim | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| powershell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | r | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| shell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | zscript | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 
 81 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/system_config_mutation.json`.

@@ -18735,7 +18735,7 @@
     "stale_inputs": [
      "harness"
     ],
-    "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
+    "stale_since": "c70f12fa20432a4414d30a33fea93ef85628c2e3",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -18743,7 +18743,7 @@
     "cases": [
      {
       "case": "carddemo-acctupdate",
-      "case_scenarios": 321,
+      "case_scenarios": 529,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -18755,7 +18755,7 @@
     ],
     "chosen": {
      "case": "carddemo-acctupdate",
-     "case_scenarios": 321,
+     "case_scenarios": 529,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -18770,8 +18770,8 @@
    "mutation": {
     "accounted": 33,
     "chosen": 135,
-    "current": true,
-    "det_port": "raw 75% (101/134 caught; 135 of 14088 mutants, seed 0, old rule); every survivor accounted for (33), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): e56d69dc07 (DFHCOMMAREA past EIBCALEN (COACTUPC reads WS-THIS-PROGCOMMAREA from byte 161): a caller's COMMAREA of 160 bytes (EIBCALEN 160), after a task that was passed the full one) (recorded generator, harness, survivors differ from the tree; the port's bytes are checked by refresh)",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 75% (101/134 caught; 135 of 14088 mutants, seed 0, old rule); every survivor accounted for (33), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): e56d69dc07 (DFHCOMMAREA past EIBCALEN (COACTUPC reads WS-THIS-PROGCOMMAREA from byte 161): a caller's COMMAREA of 160 bytes (EIBCALEN 160), after a task that was passed the full one)",
     "drifted": [
      "generator",
      "harness",
@@ -18784,7 +18784,9 @@
     "old_rule": true,
     "orphaned_gaps": [],
     "score": 0.7537,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 33,
     "unaccounted": 0
    },
@@ -19324,9 +19326,10 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "det_mutation:case"
    ],
-   "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
+   "stale_since": "c70f12fa20432a4414d30a33fea93ef85628c2e3",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],

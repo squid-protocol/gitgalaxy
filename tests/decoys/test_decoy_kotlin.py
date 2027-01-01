@@ -168,8 +168,9 @@ NEGATIVES: list = [
     # non-public visibilities and plain declarations are not the api surface
     ("api", "private class Foo\n"),
     ("api", "private fun x() {}\n"),
-    ("api", "class Foo\n"),
-    ("api", "fun main() {}\n"),
+    # #10807: an unmarked top-level declaration counts; an indented one and a class reference do not
+    ("api", "    fun helper() {}\n"),
+    ("api", "val k = Foo::class\n"),
     # type tests are not casts
     ("explicit_casts", "if (x is Customer) go()\n"),
     ("explicit_casts", "when (x) { is Foo -> 1 }\n"),

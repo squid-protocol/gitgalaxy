@@ -311,3 +311,38 @@ end
 
     payload = "puts" + (" " * 10000) + "("
     assert_redos_immune(calls_out, payload)
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "class AddIndex < ActiveRecord::Migration[5.2]",
+        "module Helpers",
+        "  class A::B",
+        "class Foo; end",
+        "class Foo # the foo",
+    ],
+)
+def test_ruby_api_public_by_default_10807(src: str):
+    """#10807 / api corollary 3: an unmarked declaration that is public by default counts exactly once."""
+    assert len(list(RUBY_RULES["api"].finditer(src))) == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "class << self",
+        "x.class",
+        "# class Foo",
+        "class of things",
+        "klass = Class.new",
+        "def probe(env)",
+    ],
+)
+def test_ruby_api_public_by_default_negatives_10807(src: str):
+    """Private, local, anonymous and prose forms publish no name."""
+    assert not RUBY_RULES["api"].search(src)
+
+
+def test_ruby_api_public_by_default_is_redos_immune_10807():
+    assert_redos_immune(RUBY_RULES["api"], "class " + "A::" * 20000 + "@", timeout_sec=3.0)

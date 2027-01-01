@@ -48,3 +48,41 @@ def test_a_reflection_call_still_counts(lang, text):
 @pytest.mark.parametrize(("lang", "text"), _cases(NOT_SITES))
 def test_a_type_name_or_import_is_not_a_site(lang, text):
     assert not LANGUAGE_DEFINITIONS[lang]["rules"]["reflection_metaprogramming"].search(text)
+
+
+# #11125: a foreign-function form is an `ipc_rpc_bridges` site, not reflection (owner ruling 2026-12-29).
+JNI = (
+    "native int f();",
+    "public native void f(int a) throws IOException;",
+    "private static native long[] f(long handle);",
+    "private native static int f(int a);",
+    "native synchronized void f();",
+    "public native <T> T get(Class<T> type);",
+    "public native Map<String, List<Integer>> f();",
+    "private native void f(int a,\n        int b);",
+    "native void f(@Size(max = 3) int a);",
+    "public native @Nullable String f();",
+    "public static native\n    String f();",
+)
+OTHER_FOREIGN = (
+    ("java", "Linker linker = Linker.nativeLinker();", 0),  # only obtains the linker: the binding call is the site
+    ("java", "var h = Linker.nativeLinker().downcallHandle(addr, descriptor);", 1),
+    ("java", "boolean native_ = isNative(path);", 0),
+    ("kotlin", "external fun f(): Int", 1),
+    ("scala", "@native def f(): Int", 1),
+)
+
+
+@pytest.mark.parametrize("lang", ("java", "groovy"))
+@pytest.mark.parametrize("text", JNI)
+def test_a_jni_declaration_is_one_bridge_and_not_reflection(lang, text):
+    rules = LANGUAGE_DEFINITIONS[lang]["rules"]
+    assert len(list(rules["ipc_rpc_bridges"].finditer(text))) == 1
+    assert not rules["reflection_metaprogramming"].search(text)
+
+
+@pytest.mark.parametrize(("lang", "text", "bridges"), OTHER_FOREIGN)
+def test_other_foreign_forms_are_not_reflection(lang, text, bridges):
+    rules = LANGUAGE_DEFINITIONS[lang]["rules"]
+    assert len(list(rules["ipc_rpc_bridges"].finditer(text))) == bridges
+    assert not rules["reflection_metaprogramming"].search(text)

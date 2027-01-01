@@ -939,10 +939,19 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"(?i)\b(Invoke-Command|Invoke-RestMethod|Invoke-WebRequest|Start-Process|Start-Job|Enter-PSSession)\b"
         ),
-        # system_config_mutation (#3084): contract-level absence. deferred, see
-        # 3084: Set-ItemProperty HKLM:/New-Service/netsh measured 2/124 crucible
-        # files, one a quoted list element (#2899 FP shape) -- not worth owning
-        # yet.
-        "system_config_mutation": None,
+        # system_config_mutation (#12598): service definitions, registry writes (the cmdlets only when the line names a
+        # registry path), `reg` / `sc.exe` / `netsh` / `setx` writes, firewall rules and machine or user environment
+        # variables. Not counted: a registry path held in a variable or piped in. `sc` alone is Set-Content.
+        "system_config_mutation": re.compile(
+            r"(?i)(?<![\w$.-])(?<!function )(?:(?:New|Set|Remove)-Service"
+            r"|(?:New|Set|Remove|Enable|Disable)-NetFirewallRule"
+            r"|(?:Set|New|Remove|Clear|Rename)-Item(?:Property)?(?=[^\n;|]{0,300}?(?:\bHK(?:LM|CU|CR|U|CC):|\bRegistry::|\bHKEY_))"
+            r"|reg(?:\.exe)?[ \t]+(?:add|delete|import|copy|restore|load|unload)"
+            r"|sc\.exe(?:[ \t]+\\\\[\w.$-]{1,80})?[ \t]+(?:create|config|delete|failure|description|sdset)"
+            r"|netsh(?:\.exe)?(?=[ \t][^\n;|]{0,200}?[ \t](?:set|add|delete|reset)\b)"
+            r"|setx(?:\.exe)?(?=[ \t]))(?![\w-])"
+            r"|\[(?:System\.)?Environment\]::SetEnvironmentVariable\((?=[^\n]{0,200}?(?:\bMachine\b|\bUser\b))"
+            r"|\[(?:Microsoft\.Win32\.)?Registry\]::SetValue\("
+        ),
     },
 }

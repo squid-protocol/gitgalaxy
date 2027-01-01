@@ -187,6 +187,35 @@
       ]
      }
     }
+  },
+  {
+   "name": "root-with-auth-status",
+   "why": "#11193: every root in the unload has PA-AUTH-STATUS equal to its first PA-ACCOUNT-STATUS, so a status written to the wrong byte of the GSAM record showed nowhere.",
+   "plan": [],
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "segment": "PAUTSUM0",
+       "like": 0,
+       "fields": {
+         "PA-ACCT-ID": 2,
+         "PA-CUST-ID": 1,
+         "PA-AUTH-STATUS": "A",
+         "PA-CREDIT-LIMIT": 100,
+         "PA-CASH-LIMIT": 100,
+         "PA-CREDIT-BALANCE": 0,
+         "PA-CASH-BALANCE": 0,
+         "PA-APPROVED-AUTH-CNT": 0,
+         "PA-DECLINED-AUTH-CNT": 0,
+         "PA-APPROVED-AUTH-AMT": 0,
+         "PA-DECLINED-AUTH-AMT": 0
+       },
+       "after": 0
+      }
+     ]
+    }
+   }
   }
  ],
  "declared_differences": [

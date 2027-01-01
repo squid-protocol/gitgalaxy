@@ -575,3 +575,53 @@ def test_kotlin_test_framework_imports_count_once_10807(line, expected):
 )
 def test_kotlin_test_annotations_and_backtick_functions_10807(code, expected):
     assert len(_kotlin_test_hits(code)) == expected
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "class MainActivity",
+        "class MainActivity : AppCompatActivity() {",
+        "class Box<T>(val t: T)",
+        "class Foo private constructor(x: Int)",
+        "data class P(val a: Int)",
+        "sealed interface Shape",
+        "fun interface Callback {",
+        "enum class Color {",
+        "annotation class Marker",
+        "object Region {}",
+        "fun receiveEnum(arg: MyEnum) {}",
+        "fun <T> List<T>.second() = this[1]",
+        "suspend fun load()",
+        "fun `two words`() {}",
+        "@Serializable\ndata class A(val x: Int)",
+        "open class Base {",
+    ],
+)
+def test_kotlin_api_public_by_default_10807(src: str):
+    """#10807 / api corollary 3: an unmarked declaration that is public by default counts exactly once."""
+    assert len(list(KOTLIN_RULES["api"].finditer(src))) == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "private class Hidden",
+        "private fun hidden()",
+        "protected fun p()",
+        "    fun local() {}",
+        "    class Nested",
+        "val o = object : Runnable {}",
+        "object : Runnable {",
+        "val k = Foo::class",
+        '@Suppress("x")\nprivate fun f()',
+        "class of things in a raw string",
+    ],
+)
+def test_kotlin_api_public_by_default_negatives_10807(src: str):
+    """Private, local, anonymous and prose forms publish no name."""
+    assert not KOTLIN_RULES["api"].search(src)
+
+
+def test_kotlin_api_public_by_default_is_redos_immune_10807():
+    assert_redos_immune(KOTLIN_RULES["api"], "open " * 20000 + "@", timeout_sec=3.0)

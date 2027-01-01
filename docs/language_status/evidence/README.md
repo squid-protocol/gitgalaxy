@@ -7,7 +7,7 @@ One record per ported program (#4048): docs/language_status/evidence_records.md 
 | program | case | kind | status | why | runs | coverage (para / branch) | mutation (raw / adj) | ported unproven | approved |
 |---|---|---|---|---|---|---|---|---|---|
 | [COACTVWC](carddemo-acctview.md) | carddemo-acctview | cics | proven, unapproved |  | 44 | 32/32 / 61/69 | 113/135 / 113/113 | 0 | - |
-| [COADM01C](carddemo-adminmenu.md) | carddemo-adminmenu | cics | proven, unapproved |  | 38 | 8/8 / 20/26 | 63/95 / 63/63 | 0 | - |
+| [COADM01C](carddemo-adminmenu.md) | carddemo-adminmenu | cics | proven, unapproved |  | 40 | 8/8 / 20/26 | 63/95 / 63/63 | 0 | - |
 | [COBIL00C](carddemo-billpay.md) | carddemo-billpay | cics | proven, unapproved |  | 37 | 16/16 / 46/48 | 66/86 / 66/70 | 0 | - |
 | [COCRDLIC](carddemo-cardlist.md) | carddemo-cardlist | cics | proven, unapproved |  | 62 | 36/36 / 147/149 | 82/94 / 82/82 | 0 | - |
 | [COCRDSLC](carddemo-cardview.md) | carddemo-cardview | cics | proven, unapproved |  | 30 | 30/30 / 69/75 | 60/91 / 60/65 | 0 | - |
@@ -19,7 +19,7 @@ One record per ported program (#4048): docs/language_status/evidence_records.md 
 | [CBTRN01C](carddemo-dailyval.md) | carddemo-dailyval | batch | proven, unapproved |  | 24 | 18/18 / 65/66 | 63/96 / 63/71 | 0 | - |
 | [CSUTLDTC](carddemo-dateutil.md) | carddemo-dateutil | call | proven, unapproved |  | 1 | 2/2 / 8/10 | 197/260 / 197/197 | 0 | - |
 | [CBACT04C](carddemo-intcalc.md) | carddemo-intcalc | batch | proven, unapproved |  | 26 | 22/22 / 85/86 | 70/86 / 70/77 | 0 | - |
-| [COMEN01C](carddemo-menu.md) | carddemo-menu | cics | proven, unapproved |  | 20 | 7/7 / 29/33 | 87/139 / 87/87 | 0 | - |
+| [COMEN01C](carddemo-menu.md) | carddemo-menu | cics | proven, unapproved |  | 22 | 7/7 / 29/33 | 87/139 / 87/87 | 0 | - |
 | [CBTRN02C](carddemo-posttran.md) | carddemo-posttran | batch | proven, unapproved |  | 35 | 26/26 / 95/96 | 76/85 / 76/80 | 0 | - |
 | [CBACT02C](carddemo-readcard.md) | carddemo-readcard | batch | proven, unapproved |  | 7 | 5/5 / 21/22 | 69/83 / 69/73 | 0 | - |
 | [CBCUS01C](carddemo-readcust.md) | carddemo-readcust | batch | proven, unapproved |  | 7 | 5/5 / 21/22 | 63/74 / 63/70 | 0 | - |
@@ -34,7 +34,7 @@ One record per ported program (#4048): docs/language_status/evidence_records.md 
 | [DFSORTST](carddemo-sort-tranrept.md) | carddemo-sort-tranrept | batch | proven, unapproved |  | 2 | 3/3 / 2/2 | - | 0 | - |
 | [COTRN02C](carddemo-tranadd.md) | carddemo-tranadd | cics | proven, unapproved |  | 80 | 18/18 / 72/75 | 70/91 / 70/73 | 0 | - |
 | [COTRN00C](carddemo-tranlist.md) | carddemo-tranlist | cics | proven, unapproved |  | 40 | 16/16 / 96/101 | 66/91 / 66/79 | 0 | - |
-| [COTRN01C](carddemo-tranview.md) | carddemo-tranview | cics | proven, unapproved |  | 29 | 9/9 / 23/24 | 72/100 / 72/72 | 0 | - |
+| [COTRN01C](carddemo-tranview.md) | carddemo-tranview | cics | proven, unapproved |  | 31 | 9/9 / 23/24 | 72/100 / 72/72 | 0 | - |
 | [CBTRN03C](carddemo-trnrpt.md) | carddemo-trnrpt | batch | proven, unapproved |  | 33 | 26/26 / 81/82 | 68/86 / 68/79 | 0 | - |
 | [COUSR01C](carddemo-useradd.md) | carddemo-useradd | cics | proven, unapproved |  | 29 | 9/9 / 20/21 | 63/98 / 63/64 | 0 | - |
 | [COUSR03C](carddemo-userdel.md) | carddemo-userdel | cics | proven, unapproved |  | 40 | 11/11 / 31/32 | 67/87 / 67/67 | 0 | - |

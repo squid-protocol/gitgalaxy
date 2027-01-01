@@ -22,17 +22,19 @@ import textwrap
 from collections import Counter
 
 _RUN, _INIT = "runAll", "initialState"  # the port's own methods: every paragraph in order; the VALUE clauses
+# (`(?<![^\n])` is `^` of re.M: the ReDoS check reads `^` as JavaScript does, after more characters than \n)
 _WORD = re.compile(r"[A-Za-z_$][\w$]*")
 # one scan: an apostrophe in a comment opens no literal, and a `//` in a literal no comment
-_SKIP = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
+# (the closing mark is optional, so that no start of an unclosed one is scanned to the end again and again)
+_SKIP = re.compile(r'/\*(?:[^*]|\*(?!/))*(?:\*/)?|//[^\n]*|"(?:\\.|[^"\\\n])*"?|\'(?:\\.|[^\'\\\n])*\'?', re.S)
 _METHOD = re.compile(
-    r"^(?P<ind> {4}| {8})(?P<mods>(?:@Override\n +)?(?:private |public |static |final )*)(?P<gen><[^>]+> )?"
-    r"(?P<type>[\w.<>\[\], ?]+?) (?P<name>\w+)\((?P<args>[^)]*)\) \{",
+    r"(?<![^\n])(?P<ind> {4}| {8})(?P<mods>(?:@Override\n {4,8})?(?:private |public |static |final ){0,4})(?P<gen><[^>\n]+> )?"
+    r"(?P<type>[\w.][\w.<>\[\], ?]*?) (?P<name>\w+)\((?P<args>[^)\n]*)\) \{",
     re.M,
 )
-_ITEM = re.compile(r"^    private (?:String|BigDecimal|long|int|boolean) (\w+);.*\n", re.M)
-_FIELD = re.compile(r"^    private final Field (\w+) = Field\.\w+\((s_\w+), .*\);.*\n", re.M)
-_STORAGE = re.compile(r"^    private final Storage (s_\w+) = .*;\n", re.M)
+_ITEM = re.compile(r"(?<![^\n])    private (?:String|BigDecimal|long|int|boolean) (\w+);[^\r\n]*\n", re.M)
+_FIELD = re.compile(r"(?<![^\n])    private final Field (\w+) = Field\.\w+\((s_\w+), [^;\r\n]*\);[^\r\n]*\n", re.M)
+_STORAGE = re.compile(r"(?<![^\n])    private final Storage (s_\w+) = [^;\r\n]*;\n", re.M)
 # calls that read their arguments and compute: dropping one drops nothing else
 _PURE = frozenset(
     [
@@ -157,7 +159,7 @@ def drop_uncalled(java: str) -> str:
         if "private" in mods and uses[name] == 1:
             cuts.append((_with_comment(java, start), end))
     # a ports interface's method: its declaration and the adapter's body, and no call
-    for m in re.finditer(r"^        [\w.<>\[\]]+ (\w+)\([^)]*\);\n", java, re.M):
+    for m in re.finditer(r"(?<![^\n])        [\w.<>\[\]]+ (\w+)\([^)\n]*\);\n", java, re.M):
         if uses[m.group(1)] != 2:
             continue
         body = re.search(rf"^        @Override\n        public [\w.<>\[\]]+ {m.group(1)}\([^)]*\) \{{", java, re.M)
@@ -178,7 +180,7 @@ def _pure(expr: str) -> bool:
         and "++" not in bare
         and "--" not in bare
         and "->" not in bare
-        and all(c in _PURE for c in re.findall(r"(\w+)\s*\(", bare))
+        and all(c in _PURE for c in re.findall(r"\b(\w+)\s*\(", bare))
     )
 
 

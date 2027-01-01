@@ -122,7 +122,8 @@ def _notice(monkeypatch, capsys, key, status=None):
 @pytest.mark.parametrize("key", [None, "", "COMMUNITY_FREE_TIER"])
 def test_no_key_and_the_free_key_print_the_same_two_lines(monkeypatch, capsys, key):
     assert _notice(monkeypatch, capsys, key) == TERMS + "\n"
-    assert TERMS.count("\n") == 1 and "free for 30 days" in TERMS
+    assert TERMS.count("\n") == 1 and "Companies need a license" in TERMS
+    assert "days" not in TERMS  # no standing free trial: a company asks for one (owner, 2027-01-01)
 
 
 def test_a_valid_commercial_key_prints_nothing(monkeypatch, capsys):

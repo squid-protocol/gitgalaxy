@@ -31,6 +31,7 @@ from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import house_idioms as HOUSE
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
+from gitgalaxy.tools.cobol_to_java.det import init_calls as INIT_CALLS
 from gitgalaxy.tools.cobol_to_java.det import inline as INLINE
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import lean as LEAN
@@ -1038,7 +1039,7 @@ def used_words(lines: list, records: list) -> set[str]:
 # promoted: on by default where the structured (Java-like) style is asked for, `-name` turns it off.
 _PROMOTED = frozenset({"beans", "carry", "classes", "inline", "lean", "linkage", "ports"})  # #10900, #10911, #10913
 # Applied only in the structured style: named in any other, a run would silently not build them (#10911: det_port refuses)
-STRUCTURED_ONLY = frozenset({"classes", "idioms", "inline", "lean"})
+STRUCTURED_ONLY = frozenset({"classes", "idioms", "initcalls", "inline", "lean"})
 
 
 def proto(name: str, structured: bool = False) -> bool:
@@ -2369,6 +2370,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         if unreached:  # #8488: no paragraph goes without a word
             stats["unreached_paragraphs"] = unreached
             stats["paragraph_methods"] = {k: v for k, v in stats["paragraph_methods"].items() if k not in unreached}
+    if structured and proto("initcalls", structured=True):  # #12841: INITIALIZE of a record as one call
+        java, initialize_calls = INIT_CALLS.apply(java)
+        if initialize_calls:
+            stats["initialize_calls"] = initialize_calls
     unused_typed = sorted(it.name for it, _k in unused_items if unused_decls.get(gen.ids.get(id(it), ""), "\0") in java)
     if unused_typed:
         stats["unused_typed"] = unused_typed

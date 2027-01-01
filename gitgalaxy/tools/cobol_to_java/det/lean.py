@@ -1,0 +1,226 @@
+"""Proto `lean` (#10900): drop what a structured port declares but never uses, as a text pass over the finished Java.
+
+Nothing here changes what the program does. Each rule states why:
+- **Unreachable tail of `runAll`.** A paragraph that cannot return normally (no `return` in it, and a line at its top
+  level is a `throw` or a call to another such paragraph) ends the program, so the calls after it never run. Only a
+  plain `runAll` (its calls in order, no HANDLE exits) is cut.
+- **Private methods nothing calls**, and the methods of a ports interface nothing calls (both declarations).
+- **Dead stores.** A private item assigned but never read: its assignments go when the value is built by calls that
+  only compute (`_PURE`); one assignment that does not qualify keeps the item. A byte `Field` only ever stored into is
+  the same, when no other view of its storage is left and nothing names the storage but its image.
+- **Storages with no view left**: the block, its image and the copy that fills it.
+Repeated until nothing changes: a dropped method may hold the last read of a field.
+
+Public members (the entries the harness and the callers use) are never dropped."""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+
+_WORD = re.compile(r"[A-Za-z_$][\w$]*")
+# one scan: an apostrophe in a comment opens no literal, and a `//` in a literal no comment
+_SKIP = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
+_METHOD = re.compile(
+    r"^(?P<ind> {4}| {8})(?P<mods>(?:@Override\n +)?(?:private |public |static |final )*)(?P<gen><[^>]+> )?"
+    r"(?P<type>[\w.<>\[\], ?]+?) (?P<name>\w+)\((?P<args>[^)]*)\) \{",
+    re.M,
+)
+_ITEM = re.compile(r"^    private (?:String|BigDecimal|long|int|boolean) (\w+);.*\n", re.M)
+_FIELD = re.compile(r"^    private final Field (\w+) = Field\.\w+\((s_\w+), .*\);.*\n", re.M)
+_STORAGE = re.compile(r"^    private final Storage (s_\w+) = .*;\n", re.M)
+# calls that read their arguments and compute: dropping one drops nothing else
+_PURE = frozenset(
+    "valueOf binary packed zoned fit text displayNumber repeat toString longValue intValue now getYear getDayOfYear "
+    "getHour getMinute getSecond asktime transid termid taskNumber resp resp2 calen fixedBytes BigDecimal".split()
+)
+_ENDS = re.compile(r"^ {8}(?:if \(true\) )?throw ")
+
+
+def _bare(java: str) -> str:
+    """The code with its comments and literals blanked (same lines)."""
+
+    def blank(m: re.Match[str]) -> str:
+        t = m.group(0)
+        return "\n" * t.count("\n") if t[0] == "/" else '""'
+
+    return _SKIP.sub(blank, java)
+
+
+def _close(java: str, start: int) -> int | None:
+    from gitgalaxy.tools.cobol_to_java.det.program import _method_end
+
+    return _method_end(java, start)
+
+
+def _methods(java: str) -> dict[str, tuple[int, int, str, str]]:
+    """Each class-level method named once: (start, end, its modifiers, its body)."""
+    found: dict[str, tuple[int, int, str, str]] = {}
+    twice: set[str] = set()
+    for m in _METHOD.finditer(java):
+        if len(m.group("ind")) != 4:
+            continue
+        end = _close(java, m.end())
+        if end is None:
+            continue
+        name = m.group("name")
+        if name in found:
+            twice.add(name)
+        found[name] = (m.start(), end + 1, m.group("mods"), java[m.end() : end])
+    return {k: v for k, v in found.items() if k not in twice}
+
+
+def _never_return(methods: dict[str, tuple[int, int, str, str]]) -> set[str]:
+    out: set[str] = set()
+    bodies = {n: _bare(v[3]) for n, v in methods.items()}
+    while True:
+        more = {
+            n
+            for n, b in bodies.items()
+            if n not in out
+            and not re.search(r"\breturn\b", b)
+            and any(
+                _ENDS.match(ln) or ((c := re.fullmatch(r" {8}(\w+)\(\);\s*", ln)) and c.group(1) in out)
+                for ln in b.splitlines()
+            )
+        }
+        if not more:
+            return out
+        out |= more
+
+
+def cut_unreachable(java: str) -> str:
+    methods = _methods(java)
+    run = methods.get("runAll")
+    if run is None:
+        return java
+    lines = run[3].splitlines(keepends=True)
+    code = [ln for ln in lines if ln.strip()]
+    if not all(re.fullmatch(r" {8}\w+\(\);\n|    ", ln) for ln in code):
+        return java
+    ends = _never_return(methods)
+    for i, ln in enumerate(lines):
+        if ln.strip()[:-3] in ends and any(x.strip() for x in lines[i + 1 :]):
+            body = "".join(lines[: i + 1]) + "    "
+            start = java.index(run[3], run[0])
+            return java[:start] + body + java[start + len(run[3]) :]
+    return java
+
+
+def _with_comment(java: str, start: int) -> int:
+    """The start of the `//` and Javadoc lines directly above the declaration at `start`."""
+    while True:
+        prev = java.rfind("\n", 0, start - 1) + 1
+        line = java[prev:start].strip()
+        if line.startswith("//") or line.startswith("@"):
+            start = prev
+        elif line.endswith("*/"):
+            start = java.rfind("\n", 0, java.rfind("/**", 0, start)) + 1
+        else:
+            return start
+
+
+def drop_uncalled(java: str) -> str:
+    uses = Counter(_WORD.findall(_bare(java)))
+    cuts = []
+    for name, (start, end, mods, _body) in _methods(java).items():
+        if "private" in mods and uses[name] == 1:
+            cuts.append((_with_comment(java, start), end))
+    # a ports interface's method: its declaration and the adapter's body, and no call
+    for m in re.finditer(r"^        [\w.<>\[\]]+ (\w+)\([^)]*\);\n", java, re.M):
+        if uses[m.group(1)] != 2:
+            continue
+        body = re.search(rf"^        @Override\n        public [\w.<>\[\]]+ {m.group(1)}\([^)]*\) \{{", java, re.M)
+        end = _close(java, body.end()) if body else None
+        if body and end is not None:
+            cuts += [(m.start(), m.end()), (body.start(), end + 1)]
+    for start, end in sorted(cuts, reverse=True):
+        while java[end : end + 1] == "\n":
+            end += 1
+        java = java[:start] + java[end:]
+    return java
+
+
+def _pure(expr: str) -> bool:
+    bare = _bare(expr)
+    return "=" not in bare.replace("==", "") and "++" not in bare and "--" not in bare and "->" not in bare and all(
+        c in _PURE for c in re.findall(r"(\w+)\s*\(", bare)
+    )
+
+
+def drop_dead_items(java: str) -> str:
+    lines = java.splitlines(keepends=True)
+    bare = _bare(java).splitlines()
+    where: dict[str, list[int]] = {}
+    for i, ln in enumerate(bare):
+        for w in set(_WORD.findall(ln)):
+            where.setdefault(w, []).append(i)
+    dead: set[int] = set()
+    for m in _ITEM.finditer(java):
+        name = m.group(1)
+        at = java.count("\n", 0, m.start())
+        sets = [i for i in where.get(name, []) if i != at]
+        if all(
+            (a := re.fullmatch(rf"\s+{name} = (.*);\s*", bare[i])) is not None
+            and not re.search(rf"\b{name}\b", a.group(1))
+            and _pure(a.group(1))
+            for i in sets
+        ):
+            dead.update([at, *sets])
+    views: dict[str, list[tuple[str, int]]] = {}
+    for m in _FIELD.finditer(java):
+        views.setdefault(m.group(2), []).append((m.group(1), java.count("\n", 0, m.start())))
+    for store, fields in views.items():
+        decls = {at for _n, at in fields}
+        others = [i for i in where.get(store, []) if i not in decls]
+        plain = [i for i in others if re.match(rf"    private final Storage {store} =|\s+System\.arraycopy\(IMAGE_", lines[i])]
+        whole = len(plain) == len(others)
+        for name, at in fields:
+            sets = [i for i in where.get(name, []) if i != at]
+            if not sets:
+                dead.add(at)
+            elif whole and _only_stored(java, lines, fields, where):
+                dead.update([at, *sets])
+    for m in _STORAGE.finditer(java):
+        name = m.group(1)
+        others = [i for i in where.get(name, []) if i not in dead]
+        if name not in views and len(others) <= 2:
+            if all(re.match(rf"    private final Storage {name} =|\s+System\.arraycopy\(IMAGE_{name}\b", lines[i]) for i in others):
+                dead.update(others)
+                head = next((i for i in where.get(f"IMAGE_{name}", []) if lines[i].startswith("    private static final")), None)
+                while head is not None:  # (an image is a declaration of several lines)
+                    dead.add(head)
+                    if lines[head].rstrip().endswith(";"):
+                        break
+                    head += 1
+    out = []
+    for i, ln in enumerate(lines):
+        if i in dead:
+            while out and re.match(r"^    //", out[-1]) and re.match(r"^    private ", ln):
+                out.pop()  # the item's own comments
+            continue
+        out.append(ln)
+    return "".join(out)
+
+
+def _only_stored(java: str, lines: list[str], fields: list[tuple[str, int]], where: dict[str, list[int]]) -> bool:
+    """Every view of one storage is only ever stored into, with a value that only computes."""
+    for name, at in fields:
+        for i in where.get(name, []):
+            if i == at:
+                continue
+            m = re.fullmatch(
+                rf"\s+(?:Cobol\.store\({name}, (.*), false, CS\)|{name}\.putRaw\((.*)\)|Cobol\.move\((.*), {name}, CS\));\n?",
+                lines[i],
+            )
+            if m is None or re.search(rf"\b{name}\b", args := next(g for g in m.groups() if g)) or not _pure(args):
+                return False
+    return True
+
+
+def apply(java: str) -> str:
+    while True:
+        out = drop_dead_items(drop_uncalled(cut_unreachable(java)))
+        if out == java:
+            return java
+        java = out

@@ -322,6 +322,7 @@ class Gen:
         self.copy_dirs: list = []
         self.engine: EngineCopies | None = None  # #4528: the estate's declared code pages
         self.lifted: dict[int, str] = {}  # id(item) -> "X" (a String of its length) | "BIN" (a long) -- B3
+        self.area: L.Item | None = None  # proto `linkage`: DFHCOMMAREA, when its text items are typed fields
         self.violations: set[str] = set()  # lifted items used through their bytes: this translation is discarded
         # typed groups: a group holding lifted items keeps its bytes for whole-group uses -- packed from the typed
         # fields before one, unpacked into them after a write (gen.statement) -- instead of being a violation

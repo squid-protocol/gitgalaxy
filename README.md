@@ -54,6 +54,11 @@ then gets a commercial key from [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io). Set
 the two-line license notice goes away. Versions up to v2.14.2 wait 5 seconds when no key is set. To skip the wait there,
 set the variable to `COMMUNITY_FREE_TIER`.
 
+> [!IMPORTANT]
+> **If your code or comments contain passwords, a report can too.** GitGalaxy hides the secrets it recognizes, but it
+> cannot recognize every one. Treat a report as being as sensitive as the code it describes.
+> [What we tested, and what gets through](#secrets-in-reports).
+
 The reports are written to the folder you run from. Start with the one ending in
 `_galaxy_llm.md`, the architecture brief. These lines are from the
 [brief for FastAPI](https://github.com/squid-protocol/gitgalaxy-raw-output/blob/main/v2.13.0-cf75554968ac/fastapi/fastapi_galaxy_llm.md)
@@ -715,6 +720,37 @@ separate tool, the opt-in model port runner, calls a model API by design. With
 `--offline` (or `GITGALAXY_OFFLINE=1`) a socket guard refuses every non-local network call, and a test pins that
 behavior. The scan code itself holds no network client, and a test checks that. The optional `tiktoken` extra downloads
 its encoding file the first time it is used.
+
+<a id="secrets-in-reports"></a>
+
+**Secrets in reports.** GitGalaxy cannot guarantee that every password, token or key is removed from its output. It is a
+static analysis tool, and there is no end to the ways a password can be written into code. If you need a guarantee,
+remove secrets with a tool made for that before you scan, and check the reports before you share them. A scan does not
+open `.env` and other password files unless you add `--read-env-files`. The [security policy](SECURITY.md) says what we
+promise and what we do when we find a leak.
+
+<details>
+<summary><strong>What we tested, and what still gets through</strong></summary>
+
+- **Attacks.** In December 2026, 13 AI agents and a model from another vendor tried to get made-up passwords past the
+  redaction. We fixed many of the holes they found.
+- **A blind test.** A separate AI agent that had not seen the rules then wrote 163 made-up secrets, chosen to be hard. In
+  real scans, 9 could still be read in some output, against 15 with v2.14.2. This is not the rate to expect in your code.
+- **Password files.** A required test plants 22 kinds of password file, such as `.env`, `.env.staging` and `.netrc`. It
+  fails if a scan opens one or if any of their contents reach a report.
+
+These can still get through:
+
+- a plain word used as a password, or a password with nothing near it that says what it is;
+- a password that is also the name of a file, a folder or a function;
+- a password from a `.env` file that is repeated in your code or comments;
+- personal data, such as a card number in a comment;
+- the program's own text in files the COBOL translator writes, and log lines that `gitgalaxy logs search` prints or saves.
+
+`gitgalaxy check secrets` and `--fail-on-secrets` report fewer kinds of secret than the reports hide, so a passing build
+does not mean the code holds none. [Known limits](https://gitgalaxy.io/docs/accuracy/known-limits/) has the full list.
+
+</details>
 
 <details>
 <summary><strong>Offline guarantee, command by command</strong></summary>

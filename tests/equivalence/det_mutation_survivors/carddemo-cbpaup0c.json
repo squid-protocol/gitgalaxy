@@ -25,6 +25,23 @@
    ]
   },
   {
+   "id": "2ccb7cf0a8",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"AAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The changed byte is the first of the initial image of PENDING-AUTH-DETAILS. The area is filled by a successful GNP before the program reads or deletes a detail, and a failed GNP abends.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "a8c9ed3a6b",
    "op": "LIT",
    "line": 71,
@@ -114,6 +131,23 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "dda31dcaf7",
+   "op": "CON",
+   "line": 103,
+   "before": "private final Field f86_PGM_PCB_MASK = Field.alphanumeric(s_PGM_PCB_MASK, 0, 1, false);",
+   "after": "private final Field f86_PGM_PCB_MASK = Field.alphanumeric(s_PGM_PCB_MASK, 0, 2, false);",
+   "verdict": "equivalent",
+   "reason": "PGM-PCB-MASK is only named on the PROCEDURE DIVISION USING entry; the program issues EXEC DLI commands and reads DIBSTAT, never the mask, so its declared width changes nothing it does.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
    ]
   },
   {
@@ -256,6 +290,58 @@
    ]
   },
   {
+   "id": "59ed8419f6",
+   "op": "DEL",
+   "line": 161,
+   "before": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 3, 5, false), f35_P_CHKP_FREQ, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PRM_INFO, 3, 5, false), f35_P_CHKP_FREQ, CS); */",
+   "verdict": "equivalent",
+   "reason": "PRM-INFO is packed just before ACCEPT, which replaces all of it, and again before the DISPLAY, when offsets 3-7 already hold the value P-CHKP-FREQ was just unpacked from.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "19f3837f3e",
+   "op": "CON",
+   "line": 162,
+   "before": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 9, 5, false), f37_P_CHKP_DIS_FREQ, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 9, 6, false), f37_P_CHKP_DIS_FREQ, CS);",
+   "verdict": "equivalent",
+   "reason": "f37_P_CHKP_DIS_FREQ always holds exactly 5 characters and putText pads nothing: the 6-byte write copies the same 5 bytes",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug",
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5ecaf7aac7",
+   "op": "DEL",
+   "line": 163,
+   "before": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 15, 1, false), f39_P_DEBUG_FLAG, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PRM_INFO, 15, 1, false), f39_P_DEBUG_FLAG, CS); */",
+   "verdict": "equivalent",
+   "reason": "The debug flag write at offset 15 is overwritten by the ACCEPT of the whole of PRM-INFO, and before the DISPLAY the byte already holds the value the flag was unpacked from.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "9d7cd0e423",
    "op": "DEL",
    "line": 163,
@@ -308,6 +394,23 @@
    ]
   },
   {
+   "id": "25e6eb319f",
+   "op": "DEL",
+   "line": 176,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), f44_PA_AUTH_STATUS, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), f44_PA_AUTH_STATUS, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-STATUS is never modified: offset 15 of the summary already holds the byte it was unpacked from, and no statement builds the summary except from a GN.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "8b05be9dda",
    "op": "CON",
    "line": 176,
@@ -326,6 +429,41 @@
    ]
   },
   {
+   "id": "1fc300c26d",
+   "op": "CON",
+   "line": 177,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f50_PA_APPROVED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 51, 4, 0, true, false), f50_PA_APPROVED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "The approved count is written one byte late in the summary area only. The summary or detail I/O area is an operand only of DL/I calls: a GN/GNP overwrites it, and DLET removes the held segment without storing the area's non-key bytes. The delete test reads the typed count, not the area.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "a8a51bf492",
+   "op": "CON",
+   "line": 178,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f51_PA_DECLINED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 1, true, false), f51_PA_DECLINED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "putBinary writes the raw long into s_PENDING_AUTH_SUMMARY's 2 bytes at offset 52: the field's scale and its digits (4 -> 4, the same byte length) are never read by it",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug",
+    "runtime-identical"
+   ]
+  },
+  {
    "id": "d25511ac37",
    "op": "DEL",
    "line": 178,
@@ -341,6 +479,23 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "da75ca563f",
+   "op": "CON",
+   "line": 178,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f51_PA_DECLINED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 5, 0, true, false), f51_PA_DECLINED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "A five-digit binary declined count runs into the following bytes of the summary I/O area only. The summary is next read by GN or removed by DLET, and neither stores those bytes.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
    ]
   },
   {
@@ -379,6 +534,23 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "3fe0adc491",
+   "op": "CON",
+   "line": 186,
+   "before": "f51_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), CS).longValue();",
+   "after": "f51_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 1, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "The mutant changes the value unpacked into PA-DECLINED-AUTH-CNT. CBPAUP0C only subtracts from that count and packs it back; no IF or DISPLAY reads it.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
    ]
   },
   {
@@ -456,6 +628,24 @@
    ]
   },
   {
+   "id": "59cb9a7109",
+   "op": "CON",
+   "line": 195,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), f63_PA_CARD_EXPIRY_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 5, false), f63_PA_CARD_EXPIRY_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f55_PENDING_AUTH_DETAILS: bytes 44-44 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug",
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "83eee924d7",
    "op": "CON",
    "line": 195,
@@ -507,6 +697,23 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "39066ee1e1",
+   "op": "DEL",
+   "line": 202,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), f73_PA_ACQR_COUNTRY_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), f73_PA_ACQR_COUNTRY_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-ACQR-COUNTRY-CODE is not written back into the detail area, which matters only to the DLET of that segment: DL/I removes the segment and the program issues no REPL.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
    ]
   },
   {
@@ -564,6 +771,23 @@
    ]
   },
   {
+   "id": "b7defa1f44",
+   "op": "CON",
+   "line": 205,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 13, false), f77_PA_MERCHANT_CITY, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 135, 13, false), f77_PA_MERCHANT_CITY, CS);",
+   "verdict": "equivalent",
+   "reason": "The merchant city is written one byte late inside the detail I/O area, well past the 8-byte key. The program only deletes or abandons that segment and never stores its non-key bytes.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "21f02ce421",
    "op": "CON",
    "line": 206,
@@ -600,6 +824,58 @@
    ]
   },
   {
+   "id": "622e206c7e",
+   "op": "DEL",
+   "line": 207,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), f79_PA_MERCHANT_ZIP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), f79_PA_MERCHANT_ZIP, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-ZIP is not re-written into the detail I/O area before DLET; the area already carries what GNP returned and DLET does not store non-key data anyway.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "d480dc39bb",
+   "op": "CON",
+   "line": 209,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), f81_PA_MATCH_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 2, false), f81_PA_MATCH_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f55_PENDING_AUTH_DETAILS: bytes 174-174 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug",
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3e4a2d464c",
+   "op": "CON",
+   "line": 210,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), f82_PA_AUTH_FRAUD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 1, false), f82_PA_AUTH_FRAUD, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-FRAUD is written one byte late, at offset 175, which the fraud report date then overwrites. Offset 174 keeps what GNP returned, in a segment the program only deletes.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "e537f60bc5",
    "op": "DEL",
    "line": 211,
@@ -615,6 +891,24 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "0157d69c56",
+   "op": "CON",
+   "line": 217,
+   "before": "f59_PA_AUTH_ORIG_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 6, false), CS);",
+   "after": "f59_PA_AUTH_ORIG_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f59_PA_AUTH_ORIG_DATE is read only by putText into 6-byte items, which copy its first 6 characters: the longer read's extra characters reach nothing",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug",
+    "solver-unobservable"
    ]
   },
   {
@@ -654,6 +948,41 @@
    ]
   },
   {
+   "id": "192819d46f",
+   "op": "CON",
+   "line": 220,
+   "before": "f62_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), CS);",
+   "after": "f62_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f62_PA_AUTH_TYPE is read only by putText into 4-byte items, which copy its first 4 characters: the longer read's extra characters reach nothing",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug",
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9e42886ac6",
+   "op": "DEL",
+   "line": 228,
+   "before": "f73_PA_ACQR_COUNTRY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), CS);",
+   "after": "/* f73_PA_ACQR_COUNTRY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-ACQR-COUNTRY-CODE is never tested, displayed or moved to another item; not unpacking it only changes what is packed back into the non-key part of the detail segment.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "9809f17183",
    "op": "DEL",
    "line": 229,
@@ -669,6 +998,41 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "cd8f366b67",
+   "op": "CON",
+   "line": 229,
+   "before": "f75_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), CS);",
+   "after": "f75_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 98, 15, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Unpacking PA-MERCHANT-ID one byte late alters only the typed merchant id, which the program carries back into the detail I/O area and never tests, displays or moves elsewhere.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "5dfdd9e77c",
+   "op": "CON",
+   "line": 231,
+   "before": "f77_PA_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 13, false), CS);",
+   "after": "f77_PA_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 14, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f77_PA_MERCHANT_CITY is read only by putText into 13-byte items, which copy its first 13 characters: the longer read's extra characters reach nothing",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug",
+    "solver-unobservable"
    ]
   },
   {
@@ -705,6 +1069,57 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "5b15005366",
+   "op": "DEL",
+   "line": 242,
+   "before": "Cobol.store(Field.zoned(s_WS_VARIABLES, 89, 4, 0, false, false, false), f25_WK_CHKPT_ID_CTR, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_VARIABLES, 89, 4, 0, false, false, false), f25_WK_CHKPT_ID_CTR, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "WK-CHKPT-ID-CTR is VALUE ZEROES and no statement changes it; the initial image of WS-VARIABLES already holds the four zero digits that the deleted store would write.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "e0e66d9326",
+   "op": "CON",
+   "line": 242,
+   "before": "Cobol.store(Field.zoned(s_WS_VARIABLES, 89, 4, 0, false, false, false), f25_WK_CHKPT_ID_CTR, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_VARIABLES, 89, 4, 1, false, false, false), f25_WK_CHKPT_ID_CTR, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WK-CHKPT-ID-CTR is always zero, and zero stored into the four bytes with one decimal place gives the same digits 0000 as with none.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "d34ed33f4c",
+   "op": "LIT",
+   "line": 269,
+   "before": "f2_WS_PGMNAME = \"CBPAUP0C\";",
+   "after": "f2_WS_PGMNAME = \"XBPAUP0C\";",
+   "verdict": "equivalent",
+   "reason": "WS-PGMNAME is declared with a VALUE clause and referenced by no statement of the program, so its content is never seen.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
    ]
   },
   {
@@ -844,6 +1259,23 @@
    ]
   },
   {
+   "id": "970beaec72",
+   "op": "LIT",
+   "line": 297,
+   "before": "f39_P_DEBUG_FLAG = \" \";",
+   "after": "f39_P_DEBUG_FLAG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial debug flag literal is replaced when ACCEPT fills PRM-INFO and the group is unpacked, before any IF DEBUG-ON is reached.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "d633d4a76d",
    "op": "LIT",
    "line": 301,
@@ -978,6 +1410,91 @@
    ]
   },
   {
+   "id": "9830456a2a",
+   "op": "LIT",
+   "line": 319,
+   "before": "f81_PA_MATCH_STATUS = \" \";",
+   "after": "f81_PA_MATCH_STATUS = \"X\";",
+   "verdict": "equivalent",
+   "reason": "PA-MATCH-STATUS is only carried: its initial value reaches the detail I/O area before the first GNP, which overwrites the area, and nothing tests it.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "ff1703bd67",
+   "op": "LIT",
+   "line": 321,
+   "before": "f83_PA_FRAUD_RPT_DATE = \"        \";",
+   "after": "f83_PA_FRAUD_RPT_DATE = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "PA-FRAUD-RPT-DATE is only carried between its typed field and the detail I/O area; a GNP replaces both before the segment is deleted, and nothing reads the initial text.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "1c541e4552",
+   "op": "DEL",
+   "line": 327,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "runProgram is the entry for a CALL of this program. CBPAUP0C is a DL/I BMP started by job CBPAUP0J, which enters through runBatch; no program CALLs it.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "d4ecd5b74b",
+   "op": "DEL",
+   "line": 328,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "The perform stack reset sits in runProgram, the called-program entry; the BMP is started through runBatch and nothing calls CBPAUP0C.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "3acb9530dd",
+   "op": "CON",
+   "line": 330,
+   "before": "perform(0, 16);",
+   "after": "perform(0, 17);",
+   "verdict": "unreachable",
+   "reason": "This THRU bound belongs to runProgram. No program CALLs CBPAUP0C, a BMP whose entry is runBatch.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "a189da5320",
    "op": "CON",
    "line": 330,
@@ -993,21 +1510,6 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
-   ]
-  },
-  {
-   "id": "3f6a87d7c4",
-   "op": "LIT",
-   "line": 481,
-   "before": "f35_P_CHKP_FREQ = \"5    \";",
-   "after": "f35_P_CHKP_FREQ = \"X    \";",
-   "verdict": "case-gap",
-   "reason": "the default frequency X differs from 5 only once the processed count reaches 50,000,000; no committed case data can, only the opt-in tests/cobol_mainframe/test_cbpaup0c_50m_11193.py does",
-   "tried": [
-    "blank-card",
-    "empty-summary-deleted",
-    "no-detail-summary-delete",
-    "thousandth-checkpoint"
    ]
   },
   {
@@ -1028,6 +1530,41 @@
     "freq-one-one",
     "freq-seven-two",
     "freq-three-three"
+   ]
+  },
+  {
+   "id": "60e83cc3a4",
+   "op": "CON",
+   "line": 363,
+   "before": "protected int paragraphCount() { return 17; }",
+   "after": "protected int paragraphCount() { return 18; }",
+   "verdict": "equivalent",
+   "reason": "`next == 17` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 16 is reached only as a PERFORM's thru, which returns before the count is read",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "flow-plumbing",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "f8308cc12d",
+   "op": "CON",
+   "line": 384,
+   "before": "case 16: return p16();",
+   "after": "case 17: return p16();",
+   "verdict": "unreachable",
+   "reason": "Case 16 dispatches 9999-EXIT. Every PERFORM of 9999-ABEND ends at that paragraph and it ends in GOBACK, so control never arrives at 9999-EXIT.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
    ]
   },
   {
@@ -1119,6 +1656,23 @@
    ]
   },
   {
+   "id": "9fd145bce6",
+   "op": "DEL",
+   "line": 464,
+   "before": "pack_f32_PRM_INFO();",
+   "after": "/* pack_f32_PRM_INFO(); */",
+   "verdict": "equivalent",
+   "reason": "The deleted pack precedes the DISPLAY of PRM-INFO: its fields were unpacked from the same bytes just after ACCEPT, so the group already reads the same.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "28ca119f29",
    "op": "LIT",
    "line": 467,
@@ -1159,6 +1713,38 @@
    ]
   },
   {
+   "id": "3f6a87d7c4",
+   "op": "LIT",
+   "line": 481,
+   "before": "f35_P_CHKP_FREQ = \"5    \";",
+   "after": "f35_P_CHKP_FREQ = \"X    \";",
+   "verdict": "case-gap",
+   "reason": "the default frequency X differs from 5 only once the processed count reaches 50,000,000; no committed case data can, only the opt-in tests/cobol_mainframe/test_cbpaup0c_50m_11193.py does",
+   "tried": [
+    "blank-card",
+    "empty-summary-deleted",
+    "no-detail-summary-delete",
+    "thousandth-checkpoint"
+   ]
+  },
+  {
+   "id": "b7c3dfc743",
+   "op": "CON",
+   "line": 499,
+   "before": "return 3;",
+   "after": "return 4;",
+   "verdict": "equivalent",
+   "reason": "This is the value an EXIT paragraph returns as its successor. It is reached only as the THRU end of its PERFORM, which returns before using that number (1000-EXIT).",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "61497b43b7",
    "op": "LIT",
    "line": 519,
@@ -1174,6 +1760,23 @@
    ]
   },
   {
+   "id": "d2efa4cea1",
+   "op": "CON",
+   "line": 519,
+   "before": "f13_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f13_WS_NO_SUMRY_READ).add(t1), 8, true, false, CS);",
+   "after": "f13_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f13_WS_NO_SUMRY_READ).add(t1), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-NO-SUMRY-READ grows by one per summary; eight and nine digit truncation differ only after 100 million summaries, and every use shows eight digits.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "165451666b",
    "op": "BDM",
    "line": 522,
@@ -1184,6 +1787,23 @@
    "tried": [
     "declined-debug-attack",
     "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "4d52a04839",
+   "op": "CON",
+   "line": 542,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "equivalent",
+   "reason": "2000-EXIT is only ever the THRU end of PERFORM 2000, and perform returns when it finishes that paragraph without looking at the successor number.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
    ]
   },
   {
@@ -1269,6 +1889,40 @@
    ]
   },
   {
+   "id": "effdf79706",
+   "op": "CON",
+   "line": 582,
+   "before": "return 7;",
+   "after": "return 8;",
+   "verdict": "equivalent",
+   "reason": "3000-EXIT ends the range PERFORM 3000 THRU 3000-EXIT, so the successor it returns is discarded when the perform returns.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "f8eee2a478",
+   "op": "CON",
+   "line": 601,
+   "before": "f50_PA_APPROVED_AUTH_CNT = Cobol.binary(BigDecimal.valueOf(f50_PA_APPROVED_AUTH_CNT).subtract(t9), 4, true, false, CS);",
+   "after": "f50_PA_APPROVED_AUTH_CNT = Cobol.binary(BigDecimal.valueOf(f50_PA_APPROVED_AUTH_CNT).subtract(t9), 5, true, false, CS);",
+   "verdict": "case-gap",
+   "reason": "a stored PA-APPROVED-AUTH-CNT of 10001, past its S9(4) picture, with one expired approved detail: four digits truncate 10000 to 0 and the summary is deleted, five keep it",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "d85412bbc8",
    "op": "BDM",
    "line": 608,
@@ -1305,6 +1959,74 @@
    ]
   },
   {
+   "id": "2ea228f73b",
+   "op": "CON",
+   "line": 655,
+   "before": "return 11;",
+   "after": "return 12;",
+   "verdict": "equivalent",
+   "reason": "5000-EXIT is reached only as the THRU end of PERFORM 5000 THRU 5000-EXIT; the returned paragraph number is never consulted there.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "f872024973",
+   "op": "DEL",
+   "line": 666,
+   "before": "pack_f41_PENDING_AUTH_SUMMARY();",
+   "after": "/* pack_f41_PENDING_AUTH_SUMMARY(); */",
+   "verdict": "equivalent",
+   "reason": "Skipping the pack before the summary DLET changes only the I/O area of a DLET, which removes the held segment and stores nothing from the area.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "9dcd3b9163",
+   "op": "CON",
+   "line": 679,
+   "before": "perform(15, 15);",
+   "after": "perform(15, 16);",
+   "verdict": "equivalent",
+   "reason": "PERFORM 9999-ABEND cannot reach its THRU end: the paragraph issues GOBACK, so extending the range to 9999-EXIT is never consulted.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "f4997bea2e",
+   "op": "CON",
+   "line": 687,
+   "before": "return 13;",
+   "after": "return 14;",
+   "verdict": "equivalent",
+   "reason": "6000-EXIT is the THRU end of PERFORM 6000; whatever successor it returns is dropped by the perform that ran it.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
    "id": "35f4afa32a",
    "op": "ROR",
    "line": 701,
@@ -1320,6 +2042,92 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "315533da8e",
+   "op": "CON",
+   "line": 711,
+   "before": "perform(15, 15);",
+   "after": "perform(15, 16);",
+   "verdict": "equivalent",
+   "reason": "The failed-checkpoint arm performs 9999-ABEND, which GOBACKs with RC 16, so a longer THRU range never comes into play.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "53094db71f",
+   "op": "CON",
+   "line": 730,
+   "before": "return 16;",
+   "after": "return 17;",
+   "verdict": "unreachable",
+   "reason": "line 730 follows an unconditional `if (true) throw new Goback();`: it is never reached",
+   "tried": [
+    "checkpoint-each-summary",
+    "dead-after-throw",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "f4ca9e930a",
+   "op": "CON",
+   "line": 736,
+   "before": "return 17;",
+   "after": "return 18;",
+   "verdict": "unreachable",
+   "reason": "9999-EXIT is never run: 9999-ABEND before it ends the program with GOBACK on every path.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "dd10ca5b4c",
+   "op": "LIT",
+   "line": 746,
+   "before": "private boolean isErrFlgOn() { return f17_WS_ERR_FLG.equals(\"Y\"); }",
+   "after": "private boolean isErrFlgOn() { return f17_WS_ERR_FLG.equals(\"X\"); }",
+   "verdict": "equivalent",
+   "reason": "WS-ERR-FLG has VALUE N and no statement ever sets it, so comparing it with X is as false as comparing it with Y.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "261c8c2858",
+   "op": "DEL",
+   "line": 260,
+   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
+   "verdict": "harness-gap",
+   "reason": "without the initial image of WS-VARIABLES the CHKP ID loses its RMAD filler: the ID is an argument of EXEC DLI CHKP, which IMS logs for restart, and the DL/I runtime records no checkpoint ID",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
    ]
   }
  ]

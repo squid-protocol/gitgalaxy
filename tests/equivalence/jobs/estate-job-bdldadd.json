@@ -2,7 +2,7 @@
  "kind": "job",
  "job": "BDLDADD",
  "corpus": "estate-crucible",
- "notes": "#12139: job BDLDADD runs proc BDLDPRC: SRT010 (DFSORT SORT FIELDS=(1,10,CH,A), the case of BDLDSET SET010, same deck and record) into &&WORK, then RPT020 (BDLDRPT, PARM='DAILY'). BDLDRPT moves 8 bytes of the 5-byte PARM: the rest is ASSUMED to be spaces (register X99, owner 2026-12-31), so the job is assumed, never proven. The estate ships no data: the sort input is MADE-UP. The oracle is GnuCOBOL, not z/OS. The added DD RPT020.AUDIT (SYSOUT=B) is never opened by BDLDRPT and is not compared.",
+ "notes": "#12139: job BDLDADD runs proc BDLDPRC: SRT010 (DFSORT SORT FIELDS=(1,10,CH,A), the case of BDLDSET SET010, same deck and record) into &&WORK, then RPT020 (BDLDRPT, PARM='DAILY'). BDLDRPT moves 8 bytes of the 5-byte PARM: the rest is ASSUMED to be spaces (register X99, owner 2026-12-31), so the job is assumed, never proven. The estate ships no data: the sort input is MADE-UP. The oracle is GnuCOBOL, not z/OS. The added DD RPT020.AUDIT (SYSOUT=B) is never opened by BDLDRPT and is not compared. S3: one launch of the generated job; SORTIN is staged with the records the reference sort read, &&WORK is compared with the reference SORTOUT and the report is read from the spool.",
  "steps": [
   {
    "case": "est-bdld-sort-bdldset",
@@ -14,6 +14,27 @@
    "parm": "DAILY",
    "assume": {
     "parm_tail_spaces": 8
+   },
+   "forged_job": {
+    "job": "BDLDADD",
+    "step": "ADDQ.RPT020",
+    "config": "BdldaddJobConfig",
+    "dds": "DDS_ADDQ_RPT020",
+    "whole_job": {
+     "starts": {
+      "PROD.BDLD.TRANS": {
+       "step": "est-bdld-sort-bdldset",
+       "dd": "SORTIN"
+      }
+     },
+     "writes": {
+      "ADDQ.SRT010": {
+       "step": "est-bdld-sort-bdldset",
+       "dd": "SORTOUT",
+       "dsn": "&&WORK"
+      }
+     }
+    }
    }
   }
  ]

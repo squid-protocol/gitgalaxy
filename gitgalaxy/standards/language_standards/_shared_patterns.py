@@ -1157,6 +1157,89 @@ CALLS_OUT_SCALA = re.compile(
     r")"
 )
 
+# #11127: Scala's named infix call (`this plus 1`, `xs map f`), Kotlin's reading above with Scala's words: a name
+# between two operands on one line of the literal-shielded text. Left out: a symbolic operator (`a ++ b`), a postfix
+# call, an operand on another line, a case pattern, a type after `:`, and a line with an XML closing tag.
+_SCALA_VALUE_WORDS = frozenset({"false", "null", "super", "this", "true"})
+_SCALA_HARD_WORDS = frozenset(_SCALA_NOT_BARE.split("|")) | {"throw"}
+# soft keywords and modifiers: never the infix name, though each may be an operand
+_SCALA_NOT_INFIX_NAMES = _SCALA_HARD_WORDS | {
+    "as",
+    "end",
+    "infix",
+    "inline",
+    "macro",
+    "opaque",
+    "open",
+    "transparent",
+    "_",
+}
+_SCALA_NOT_RIGHT_WORDS = _SCALA_HARD_WORDS - _SCALA_VALUE_WORDS - {"if", "new"}
+
+
+def _scala_closes_header(text: str, end: int) -> bool:
+    """True when the `)` or `}` before `end` closes an `if` / `while` / `for` header, so a statement starts here."""
+    depth = 0
+    for at in range(end - 1, max(-1, end - 257), -1):
+        if text[at] in ")}":
+            depth += 1
+        elif text[at] in "({":
+            depth -= 1
+            if not depth:
+                words = text[max(0, at - 8) : at].split()
+                return bool(words) and words[-1] in ("if", "while", "for")
+    return False
+
+
+def scala_infix_calls(text: str) -> list[_InfixMatch]:
+    """The named infix calls of a literal-shielded Scala unit, in text order."""
+    found: list[_InfixMatch] = []
+    names: set[int] = set()  # where the accepted infix names start: the word after one is its operand
+    chain_from = -1  # where the last accepted call's right operand starts
+    for m in _KOTLIN_INFIX.finditer(text):
+        if m.group(1) in _SCALA_NOT_INFIX_NAMES:
+            continue
+        right = _KOTLIN_INFIX_RIGHT.match(text, m.end())
+        if not right or right.group(1) in _SCALA_NOT_RIGHT_WORDS:
+            continue
+        end = m.start(1)
+        while end and text[end - 1] in " \t":
+            end -= 1
+        if not end:
+            continue
+        last = text[end - 1]
+        start = end - 1
+        if last.isalnum() or last == "_":
+            while start and end - start < 128 and (text[start - 1].isalnum() or text[start - 1] == "_"):
+                start -= 1
+            word = text[start:end]
+            if word in _SCALA_HARD_WORDS - _SCALA_VALUE_WORDS or (start and text[start - 1] == "@"):
+                continue
+            if start in names:
+                continue  # `a f b g c`: `b` is an operand
+            before = text[max(0, start - 8) : start].rstrip(" \t")
+            if before.endswith(":") and not before.endswith("::"):
+                continue  # `def f: A Or B` names a type
+        elif last not in ')]}"' or (last in ")}" and _scala_closes_header(text, end)):
+            continue
+        line_start = text.rfind("\n", 0, start) + 1
+        line_end = text.find("\n", m.end())
+        head = text[line_start : m.start(1)]
+        case_at = head.rfind("case ")
+        if case_at >= 0 and "=>" not in head[case_at:] and " if " not in head[case_at:]:
+            continue  # `case x Cons y =>` is a pattern; a guard (`if a f b`) is not
+        if "</" in text[line_start : line_end if line_end >= 0 else len(text)]:
+            continue  # XML literal text is prose
+        names.add(m.start(1))
+        # `a f b g c` is `(a f b).g(c)`: `g`'s receiver is the first call's result, never `b`. An operand end of 0
+        # gives the detector no receiver text, so the qualifier is an expression
+        between = text[chain_from : m.start(1)] if chain_from >= line_start else "\n"
+        chained = not any(c in between for c in "\n;{=,") and between.count("(") == between.count(")")
+        chain_from = m.end()
+        found.append(_InfixMatch(m, 0 if chained else end))
+    return found
+
+
 # PHP calls: C-style `name(` plus paren-less constructor calls `new Foo` / `new \Ns\Foo`
 # (excluding anonymous `new class { ... }`). Bare `match(...)` (PHP 8.0 match expression) is
 # excluded while `$obj->match(...)` / `Cls::match(...)` method calls stay captured. Group 1 is

@@ -645,6 +645,12 @@ def test_infix_expression_is_a_call_in_kotlin_unless_bitwise():
     assert got == {"run": {"to", "keep"}}
 
 
+def test_infix_expression_is_a_call_in_scala_unless_symbolic():
+    """#11127: a Scala named infix call is a call of that name; `+` and `++` are left as operators."""
+    got = _calls("scala", "object A {\n  def run() = {\n    a zip b\n    c ++ d\n    e + f\n    keep()\n  }\n}\n")
+    assert got == {"run": {"zip", "keep"}}
+
+
 def _labels(lang: str, src: str, kind: str, callee: str) -> str:
     import tree_sitter_accuracy_audit as audit
 

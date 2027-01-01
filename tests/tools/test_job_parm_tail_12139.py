@@ -53,3 +53,20 @@ def test_the_job_case_is_listed_assumed_never_proven(job: str, parm: str):
     record = json.loads((REPO / "tests" / "fixtures" / "s2_job_proofs.json").read_text(encoding="utf-8"))
     estate = record["estates"]["estate-crucible"]
     assert job not in estate["proven_jobs"] and job in estate["assumed_jobs"]
+
+
+@pytest.mark.parametrize(
+    ("job", "step", "config", "start"),
+    [
+        ("BDLDADD", "ADDQ.RPT020", "BdldaddJobConfig", "PROD.BDLD.TRANS"),
+        ("BDLDPRCJ", "MONTH.RPT020", "BdldprcjJobConfig", "PROD.BDLD.TRANS"),
+        # JOB RESTART=LOAD020: the generated job starts there, so its start is the skipped sort's data set
+        ("BDLDRST", "LOAD020", "BdldrstJobConfig", "PROD.BDLD.SORTED"),
+    ],
+)
+def test_the_job_case_launches_the_generated_job(job: str, step: str, config: str, start: str):
+    path = REPO / "tests" / "equivalence" / "jobs" / f"estate-job-{job.lower()}.json"
+    case = json.loads(path.read_text(encoding="utf-8"))
+    (forged,) = [s["forged_job"] for s in case["steps"] if "forged_job" in s]
+    assert (forged["job"], forged["step"], forged["config"]) == (job, step, config)
+    assert list(forged["whole_job"]["starts"]) == [start] and forged["whole_job"]["writes"]

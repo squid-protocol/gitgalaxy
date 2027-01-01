@@ -174,6 +174,9 @@ fix leaves the mechanism tested in the forms real code uses most.
 - `call_graph_accuracy.py` has no `--lang` option (#11886).
 - A call-resolution change that strips a qualifier needs the same rule in the callee reader of
   `tests/tools/call_graph_accuracy.py`, or `engine_ship_check.py` fails `call-names` (#12659).
+- A new call form or shape in the engine needs the same in that audit's tree-sitter reference (`_callee` /
+  `_is_call_node`), or real calls score as false positives (#12765). For Haskell, a `do` statement's `bind` is also a
+  function node type there (#12761).
 - The selfscan venv's parser pack is older than the CI pin and reports false Zig / Fortran / Tcl / Rust-import failures
   and doom-rosetta callgraph drift: `pip install --target <scratch>/pack -r ci/requirements/treesitter.txt` and put it
   first on `PYTHONPATH` (#11886, #12086).

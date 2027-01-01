@@ -8,6 +8,8 @@ description: "Guidelines and traps to avoid when updating golden masters"
 stay red and ci-gate waits. Once it has `shepherd:merge` and every other check is green, `golden-group.yml` combines it with
 other owed PRs, blesses once on GitHub's runners and merges them together. `golden:needs-fix` means the bless disagreed with
 what the members showed: read the comment, fix the PR it names. A PR that edits a workflow cannot join: bless it as below.
+When it lists only PageRank or ratio entries, check whether main's golden output changed after the member's check ran. If so,
+merge main into the member for a fresh record before looking for an engine bug (#12683).
 
 **CRITICAL INSTRUCTION: Bless only via `tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes`** (both legs, CI-matched venvs). Never run `update_golden_master.py` from a personal venv (py3.12 vs the CI pin gave ~2.9k phantom diffs, #4258).
 
@@ -92,6 +94,9 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * `pr_gates` installs every checkout into one shared mypy venv (`~/.cache/gitgalaxy/mypy-*`): concurrent runs can break
   each other's install. Check `.editable-root` and rerun before suspecting your branch (#11804).
 * After a long gate run, fetch the PR branch again before pushing: another session may have pushed the same fix (#12052).
+  Fetch it before a conflict fix too: the mechanical re-bless can land the same merge meanwhile (#12766).
+* In a worktree, `equivalence_env.py --shell` can point `LANGUAGE_CRUCIBLE_PATH` at a stale checkout under
+  `/home/joe/gitgalaxy`: set it after the eval (#12766).
 * `pr_gates --fast` can crash in the shared `~/.cache/gitgalaxy/mypy-*` venv (`pip install -e` TypeError on a
   distribution with no version): use a private venv with CI's ruff and mypy pins, first on PATH (#12098).
 * The keyword-rosetta path above did not exist on the owner's box on 2026-12-27; the checkout was at
@@ -103,6 +108,9 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * `doom_rosetta_check.py` runs longer than 10 minutes: start it with `bg-job.sh` (#12456).
 * `engine_ship_check.py --bless` refuses uncommitted engine files. Run the pinned `ruff format` before it: a format-only
   engine commit afterwards drops the pass and costs a second run (#12604).
+* A merge of main that changes the engine keeps only PASS results, so recorded SKIPs (the TypeScript / JavaScript call
+  links without `tsc`) are dropped and `--status` says there is no local pass: rerun
+  `engine_ship_check.py --only call-links-typescript call-links-javascript` (#12701).
 * It waits silently on the golden lock (empty log, no CPU): `lslocks | grep golden` shows who holds it (#12633).
 * Its `--bless` reports PASS even when a DOOM summary gets worse (`expected_fails_met` false, more engine-only edges): read
   the summaries in the blessed `tests/golden_doom_rosetta/` files (#12613).

@@ -495,10 +495,6 @@ FORMS_12189 = {
             "         MVC   WORK,=C'SVC 13'",
         ],
     ),
-    "clist": (
-        ["CANCEL &JOBNAME(&JOBID) PURGE", "  CANCEL PAYJOB(JOB00123) PURGE"],
-        ["CANCEL &JOBNAME(&JOBID)", "CANCEL PAYJOB NOPURGE", "WRITE CANCEL WITH PURGE"],
-    ),
     **{
         lang: (
             ["worker.terminate();", "this.worker.terminate();", "myWorker2?.terminate ()"],

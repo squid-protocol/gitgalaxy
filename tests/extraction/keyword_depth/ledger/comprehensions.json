@@ -1,7 +1,21 @@
 {
  "family": "comprehensions",
  "child_issue": 12207,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2027-01-01",
+  "by": "claude-sonnet-5-6 (#12207)",
+  "groups": {
+   "transform": "map and its keyed, indexed and typed forms",
+   "filter": "keep or drop by predicate, type filters, take / drop while",
+   "flatten_map": "flat map",
+   "fold": "reduce, fold, scan",
+   "aggregate": "sum, average, count, min, max over a collection",
+   "search": "find, any, all, first-where, index-where",
+   "for_each": "a call that runs a function per element",
+   "group": "group, partition, key by, collect into a map",
+   "syntax": "comprehension or query expression"
+  }
+ },
  "rounds": [
   {
    "id": "comprehensions-hidden-2026-12-29-core72",
@@ -136,7 +150,113 @@
     ]
    },
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 20 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "comprehensions-hidden-2027-01-01-core-v4",
+   "date": "2027-01-01",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 50,
+   "total": 50,
+   "old_found": 45,
+   "old_total": 50,
+   "pr": 0,
+   "rules_sha": "5dafb20a51",
+   "set_sha256": "5150714b86b0ba3f5ce3e85c67881a4925bc49a88652b81c13daa94c03c1de34",
+   "cells": {
+    "csharp": [
+     10,
+     10,
+     1,
+     4
+    ],
+    "java": [
+     10,
+     10,
+     1,
+     4
+    ],
+    "kotlin": [
+     10,
+     10,
+     2,
+     4
+    ],
+    "rust": [
+     10,
+     10,
+     1,
+     4
+    ],
+    "swift": [
+     10,
+     10,
+     1,
+     4
+    ]
+   },
+   "note": "V3/V4 for the five core languages, cases by a fresh Opus subagent that saw only the brief (the Gemini quota was out). Old rules = d924aa4e51. One look, totals only; 6 of 20 lookalikes counted, old and new alike. The blind first set scored 49/50 found and 4 of 20 lookalikes counted on the old rules."
   }
  ],
- "cells": {}
+ "cells": {
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-01",
+     "by": "claude-sonnet-5-6",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1"
+     ]
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-01",
+     "by": "claude-sonnet-5-6",
+     "authority": [
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/IntStream.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html"
+     ]
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-01",
+     "by": "claude-sonnet-5-6",
+     "authority": [
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/"
+     ]
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-01",
+     "by": "claude-sonnet-5-6",
+     "authority": [
+      "https://doc.rust-lang.org/std/iter/trait.Iterator.html"
+     ]
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-01",
+     "by": "claude-sonnet-5-6",
+     "authority": [
+      "https://developer.apple.com/documentation/swift/sequence"
+     ]
+    }
+   }
+  }
+ }
 }

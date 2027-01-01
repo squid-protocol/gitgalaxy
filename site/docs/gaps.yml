@@ -103,10 +103,8 @@ ipc_rpc_bridges:
 system_config_mutation:
   missing:
     batch: "reg add, sc config"
-    csharp: "Registry.SetValue"
     db2_sql: "ALTER BUFFERPOOL"
     python: "winreg.SetValueEx"
-    tcl: "registry set"
   unchecked:
     abap: "Do profile-parameter changes via function module/class count as standard?"
     apex: "Metadata.Operations.enqueueDeployment"

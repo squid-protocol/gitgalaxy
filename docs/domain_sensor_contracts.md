@@ -307,8 +307,22 @@ family addition that widens the archetype vector, unlike #3004's dormant-slot ac
   `reg`, `sc.exe`, `netsh`, `setx`, and machine or user environment variables.
 - **Known misses**: a powershell registry path held in a variable or piped in, and
   other host tools (`launchctl`, `ufw`).
-- **Still deferred**: csharp, db2_sql, python and tcl (#12598). python is a core keyword-depth language, so its
-  rule needs a blind first set in the same PR. The CICS verb list was not checked against IBM's manual.
+- **Still deferred**: db2_sql and python (#12598). python is a core keyword-depth language, so its rule needs a blind
+  first set in the same PR. The CICS verb list was not checked against IBM's manual.
+
+## Addendum: `system_config_mutation` rules for csharp and tcl (2027-01-01, #12598)
+
+- **csharp**: `Registry.SetValue`, writes on a registry hive, `CreateSubKey` / `DeleteSubKey` / `DeleteSubKeyTree`,
+  `SetValue` / `DeleteValue` on a receiver named for a registry key (`regKey`, `subKey`, `rk`) or chained on
+  `OpenSubKey`, any `SetValue` naming `RegistryValueKind`, `SetEnvironmentVariable` with a `Machine` or `User` target,
+  IIS `ServerManager.CommitChanges`, and `ManagedInstallerClass.InstallHelper`.
+- **tcl**: the core `registry set` and `registry delete` commands, with `-32bit` / `-64bit`. `get`, `keys`, `type`,
+  `values` and `broadcast` do not count.
+- **Known misses**: csharp `key.SetValue` with no value type; `sc`, `reg` or SQL `ALTER SYSTEM` / `sp_configure` held in
+  a string (a process or a query runs it); WMI method calls; P/Invoke service calls. tcl `exec`-run utilities and
+  `twapi` services.
+- **Evidence**: the csharp blind first set (written by Claude Haiku: the Gemini quota was used up) scored 2 of 10 on the
+  first draft of the rule and 4 of 10 after it; 4 of 4 lookalikes did not count. No hidden set has been scored.
 
 ## Addendum: `serialization_parsing` scope (#12209)
 

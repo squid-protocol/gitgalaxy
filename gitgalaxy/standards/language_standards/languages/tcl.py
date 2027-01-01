@@ -649,6 +649,12 @@ DEFINITION: dict[str, Any] = {
             # #12170: introspection of procedures, frames and objects; a class changed after its definition.
             r"|\binfo[ \t]+(?:procs|commands|body|args|default|level|frame|vars|locals|globals|class|object)\b|\boo::(?:objdefine|define)\b"
         ),
+        # system_config_mutation (#12598): the core `registry` command's writes, in command position. `get`, `keys`,
+        # `type`, `values` and `broadcast` change nothing. Not counted: `exec`-run utilities and `twapi` services.
+        "system_config_mutation": re.compile(
+            _TCL_CMD + r"registry[ \t]+(?:-(?:32|64)bit[ \t]+)?(?:set|delete)(?=[ \t])",
+            re.M,
+        ),
         # 24. import (Dependency Inclusions)
         # Package and module loading.
         "import": re.compile(r"^[ \t]*(?:package[ \t]+require|source|load)\b", re.M),

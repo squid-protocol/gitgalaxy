@@ -6,14 +6,13 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 135 | 87,076 | supported 49.5%, partly supported 17.4%, known gap 2.6%, out of contract 1.8%, untested 28.6% |
+| calls | 135 | 87,076 | supported 52.4%, partly supported 17.4%, out of contract 1.8%, untested 28.3% |
 | imports | 24 | 7,166 | supported 97.3%, untested 2.7% |
 
 ![haskell](haskell.svg)
 
 ## Next in the priority order
 
-- calls: #10714: CALL-HS-016, CALL-HS-017, CALL-HS-018, CALL-HS-019 and 1 more (`call:do-action+in-do`, `call:operator-arg`, `call:infix`) (5.6% of its calls, score 0.002)
 - calls: #10713: CALL-HS-024 (`call:name`) (2.0% of its calls, score 0.001)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dollar+in-do`, `call:qualified+in-do`, `call:qualified+in-let` and 2 more) (15.3% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:module+in-cpp+list`, `import:qualified+as+list`, `import:qualified+as+in-cpp` and 2 more) (3.3% of its imports, score 0.000)
@@ -23,9 +22,6 @@
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:name` | 15,177 | 8 | Partly supported | CALL-HS-001, CALL-HS-002, CALL-HS-024, CALL-HS-025 |
-| `call:do-action+in-do` | 1,305 | 7 | Known gap | CALL-HS-019, CALL-HS-020 |
-| `call:operator-arg` | 501 | 6 | Known gap | CALL-HS-014, CALL-HS-015, CALL-HS-016 |
-| `call:infix` | 466 | 6 | Known gap | CALL-HS-017, CALL-HS-018 |
 
 ## Most-written untested shapes (most repositories first)
 

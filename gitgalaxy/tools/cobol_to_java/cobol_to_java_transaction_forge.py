@@ -130,7 +130,7 @@ def record_codec(cls: str, layout: dict, records: str, dbcs_page: str | None = N
 
     fields, why = _laid_out(layout, dbcs_page)
     if why:
-        return lambda is_record: ["", f"    // No fromRecord / toRecord: {why}."]
+        return lambda _is_record: ["", f"    // No fromRecord / toRecord: {why}."]
     width = layout["bytes"]
     taken = {f.java for f in fields}
     kept = "sourceBytes"

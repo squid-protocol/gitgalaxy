@@ -484,12 +484,13 @@ def test_deltas_are_advisory_and_name_the_level_changes(tmp_path, monkeypatch, c
     estate = REPORTS[0].parent.name
     (tmp_path / estate).mkdir()
     rep = json.loads((er.OUT / estate / "report.json").read_text("utf-8"))
-    rep["programs"][0]["level"] = "L5"  # a committed level the repo no longer makes
+    # a level the repo does not make, whether the mutation runs are fetched (then it may be at L5 or L6) or not
+    rep["programs"][0]["level"] = "L0"
     (tmp_path / estate / "report.json").write_text(er.dumps(rep), "utf-8")
     monkeypatch.setattr(er, "OUT", tmp_path)
     assert er.main(["--deltas"]) == 0
     out = capsys.readouterr().out
-    assert "differ from what the repo makes now" in out and rep["programs"][0]["program"] in out and "L5" in out
+    assert "differ from what the repo makes now" in out and f"{rep['programs'][0]['program']} | L0 |" in out
 
 
 # ---- #4730: a stale level is kept, marked, and never current --------------------------------------------------------

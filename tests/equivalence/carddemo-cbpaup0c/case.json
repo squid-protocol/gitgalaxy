@@ -351,6 +351,37 @@
      ]
     }
    }
+  },
+  {
+   "name": "approved-count-past-picture",
+   "sysin": "13 00002 00005 N",
+   "plan": [],
+   "why": "#11193: a stored approved count of 10001, past its S9(4) picture, less one expired approval: four digits truncate 10000 to 0 and the summary is deleted",
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 223,
+       "segment": "PAUTDTL1",
+       "like": 1,
+       "fields": {
+        "PA-AUTH-RESP-CODE": "00",
+        "PA-AUTH-DATE-9C": 76998
+       }
+      },
+      {
+       "after": 223,
+       "segment": "PAUTSUM0",
+       "like": 0,
+       "fields": {
+        "PA-ACCT-ID": 99999999999,
+        "PA-APPROVED-AUTH-CNT": 10001,
+        "PA-DECLINED-AUTH-CNT": 0
+       }
+      }
+     ]
+    }
+   }
   }
  ]
 }

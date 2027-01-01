@@ -61,6 +61,8 @@ def test_the_cbpaup0c_scenarios_each_state_a_card_that_differs():
         "approved-reason-shifted",
         # #11193: a GNP answers a status above GB, on debug-on's card
         "gnp-status-above-gb",
+        # #11193: a stored approved count past its picture, on the base card
+        "approved-count-past-picture",
     }
     assert len({*cards.values(), case["sysin"]}) == 17  # three runs repeat debug-on's card on other data or faults
     # the control-card runs inject no file status, bar the frequency cards (their CHKP drops the position, so a GN

@@ -50,8 +50,16 @@ _NOISE_QUALIFIERS = {"VSAM", "KSDS", "ESDS", "RRDS", "LDS", "CLUSTER", "DATA", "
 
 
 def _signature(layout: dict) -> tuple:
-    return tuple((f.get("name"), f.get("pic"), f.get("usage"), f.get("offset"), f.get("bytes"), f.get("occurs"))
+    return tuple((f.get("name"), f.get("pic"), f.get("usage"), f.get("offset"), f.get("bytes"), f.get("occurs"),
+                  tuple((t["offset"], t["stride"], t["times"]) for t in f.get("tables", [])))
                  for f in layout.get("fields", []))  # fmt: skip
+
+
+def _detail(layout: dict) -> tuple[int, int]:
+    """How finely a layout describes its record: its named fields, then all of them. An FD that holds a balance and the
+    unused bytes after it as one field has as many names as the copybook, and one field less."""
+    fields = layout.get("fields", [])
+    return sum((f.get("name") or "FILLER").upper() != "FILLER" for f in fields), len(fields)
 
 
 def _qualifier(store: dict) -> str:
@@ -682,10 +690,16 @@ class RepositoryForge:
         for u in raw["users"]:
             if u.get("via"):
                 continue  # a path read returns the base record too; the base users decide
-            for rec in u.get("records", []):
-                if rec.get("layout") and rec["layout"].get("fields"):
-                    o = options.setdefault(_signature(rec["layout"]), {"rec": rec, "users": 0})
-                    o["users"] += 1
+            records = [r for r in u.get("records", []) if r.get("layout") and r["layout"].get("fields")]
+            # An area the program reads the file into (or writes it from) and that describes the record more finely than its
+            # FD is the layout that program uses. The FD stays an option for a key only it has as fields.
+            fd = next((r for r in records if not r.get("area")), None)
+            detailed = [
+                r for r in records if r.get("area") and (fd is None or _detail(r["layout"]) > _detail(fd["layout"]))
+            ]
+            for rec in records:
+                o = options.setdefault(_signature(rec["layout"]), {"rec": rec, "users": 0})
+                o["users"] += rec in detailed if detailed else not rec.get("area")
         if not options:
             self.unmapped.append((label, "no program's record layout for it was resolved"))
             return None
@@ -949,12 +963,13 @@ class RepositoryForge:
         return "\n".join(java)
 
     # ---- #3624: the record codec -------------------------------------------------------
-    def _codec(self, st: Store) -> list[str]:
+    def _codec(self, st: Store, stored: bool = True) -> list[str]:
         """`fromRecord(byte[], Charset)` / `toRecord(Charset)`: the entity from and to its fixed-width
         VSAM record (as REPRO unloads it), field by field at the COBOL offsets -- DISPLAY text,
         zoned decimal with its sign overpunched, COMP-3, COMP. `text` is the record's character set
         (ISO-8859-1 for an ASCII transfer, IBM037 on z/OS). A record with an item the codec cannot
-        represent (an OCCURS table, COMP-1 / COMP-2, a PL/I item) gets none, saying why."""
+        represent (an OCCURS table, COMP-1 / COMP-2, a PL/I item) gets none, saying why. `stored` False:
+        a sequential file's record (#10900), which no table keeps."""
         reclen = st.layout.get("bytes")
         why = None
         if not reclen:
@@ -1006,16 +1021,17 @@ class RepositoryForge:
         hidden = (["    @lombok.Getter(lombok.AccessLevel.NONE)", "    @lombok.Setter(lombok.AccessLevel.NONE)",
                    "    @lombok.EqualsAndHashCode.Exclude", "    @lombok.ToString.Exclude"]
                   if self.target.lombok else [])  # fmt: skip
+        kind = "VSAM" if stored else "file"
         return [
             "",
             "    /** #4875: the record bytes this entity was read from, kept beside the typed columns: a field whose",
             "     *  value is unchanged is written back as these bytes, so a value no column type holds (spaces in a",
-            "     *  PIC 9, a non-preferred sign) and FILLER survive the round trip, as the VSAM record keeps them. */",
-            f'    @Column(name = "{column}", length = {reclen})',
+            f"     *  PIC 9, a non-preferred sign) and FILLER survive the round trip, as the {kind} record keeps them. */",
+            *([f'    @Column(name = "{column}", length = {reclen})'] if stored else []),
             *hidden,
             f"    private byte[] {raw};",
             "",
-            f"    /** #3624: this record from its fixed-width VSAM form ({reclen} bytes, as REPRO unloads it), each",
+            f"    /** #3624: this record from its fixed-width {kind} form ({reclen} bytes{', as REPRO unloads it' if stored else ''}), each",
             "     *  field at its COBOL offset; `text` is the record's character set (ISO-8859-1 for an ASCII",
             f"     *  transfer, IBM037 on z/OS). The bytes themselves are kept in {raw} (#4875). */",
             f"    public static {cls} fromRecord(byte[] rec, java.nio.charset.Charset text) {{",
@@ -1023,7 +1039,7 @@ class RepositoryForge:
             "        return r;",
             "    }",
             "",
-            f"    /** #3624: the fixed-width VSAM record of this entity: the bytes it was read from ({raw}), each field",
+            f"    /** #3624: the fixed-width {kind} record of this entity: the bytes it was read from ({raw}), each field",
             "     *  whose value changed since re-encoded; a new entity's FILLER as spaces. */",
             "    public byte[] toRecord(java.nio.charset.Charset text) {",
             *store,

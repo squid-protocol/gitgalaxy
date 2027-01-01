@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-readcust": {
       "case": "2c666effedc54703",
-      "java": "3e6cdcfd7b8b30d2",
+      "java": "eeacb1cfeb106afb",
       "shared": [
         "carddemo-batch"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-readcust-generated": {
       "case": "ee2c95a650945fdd",
-      "java": "3e6cdcfd7b8b30d2",
+      "java": "eeacb1cfeb106afb",
       "shared": [
         "carddemo-batch"
       ],

@@ -50,7 +50,7 @@ def test_a_char_literal_still_hides_its_content(literal):
     [
         ("run r1@(Rectangle x1 y1) r2@(Rectangle x2 y2)\n = and [ r1 ]\n", {"and"}),
         ("run (Rectangle sx sy) (W.RationalRect rx ry)\n = floor sx\n", {"floor"}),
-        ("run opts (Div (a,b)\n          (Header lvl ils : xs)) = do\n  ask\n", set()),
+        ("run opts (Div (a,b)\n          (Header lvl ils : xs)) = do\n  ask\n", {"ask"}),
         ("run x = y\n  where go (Div a)\n          (Header b)\n          = sp a\n", {"sp"}),
     ],
     ids=["as-patterns", "qualified-constructor", "open-bracket", "where-bound"],

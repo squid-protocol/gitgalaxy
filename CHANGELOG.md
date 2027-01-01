@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.14.3 (unreleased)
+
+A security release. After v2.14.2, seven AI agents tried to get made-up passwords past the redaction, and some got through. Upgrade, then delete the reports and databases older versions made. [Known limits](https://gitgalaxy.io/docs/accuracy/known-limits/) lists what can still get through.
+
+- **Security: passwords people write in words are hidden.** Examples are "log in as admin with password ...", `ops / ...`, a table of logins, and an example command such as `sqlcmd -P ...`. So are passwords passed to a login call or compared in code, about 50 more token formats, session cookies, password hashes, and more mainframe logon statements.
+- **Security: passwords defined in files the scan does not read are hidden too.** A comment that repeats a password from an ignored `.env`, an `.ini` or a notebook used to show it. The scan now reads such small settings files only to learn what to hide. They still do not appear in the results.
+- **Security: code no longer ends up in a function's description.** In Python, Ruby, MATLAB and Elixir, a function that started with a `#` or `%` comment had the lines of code after it stored as its description.
+- **Security: `activity` hides secrets, and a comment after a package in `requirements.txt` no longer reaches the SBOM.**
+- **Fixed: ordinary text that was hidden by mistake**, such as `USING DB2`, `INTERVAL(90)` and `base32-encoded`.
+- **Unchanged: what fails a build.** `check secrets` and `scan --fail-on-secrets` report the same secrets as in v2.14.2.
+
 ## v2.14.2 (2026-12-31)
 
 A security release: v2.14.1 and earlier could still write secrets from the scanned code into their reports, databases and scan log. Upgrade, then delete the reports and databases older versions made. The [release page](https://github.com/squid-protocol/gitgalaxy/releases/tag/v2.14.2) has the details, and [Known limits](https://gitgalaxy.io/docs/accuracy/known-limits/) lists what can still get through.

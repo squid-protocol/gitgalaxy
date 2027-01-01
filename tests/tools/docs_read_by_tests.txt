@@ -29,10 +29,11 @@
 /.coverage	tests/tools/coverage_map.py
 /.crucible_venvs	tests/tools/crucible_check.py
 /.engine_test_map.json	tests/tools/coverage_map.py
+/.env	tests/security_auditing
 /.galaxyscope.yaml	tests/ast_accuracy_audit.py,tests/tools/self_scan.py,tests/tools/tree_sitter_accuracy_audit.py
 /.git	tests/security_auditing,tests/tools/box,tests/tools/pr_gates.py
 /.gitattributes	tests/tools/test_language_costs_union_merge.py
-/.gitignore	tests/cobol_mainframe,tests/core_engine,tests/tools/test_evidence_report_single_source.py,tests/tools/test_generated_branch.py
+/.gitignore	tests/cobol_mainframe,tests/core_engine,tests/security_auditing,tests/tools/test_evidence_report_single_source.py,tests/tools/test_generated_branch.py
 /.gitlab-ci.yml	tests/core_engine
 /.mainframe_corpora	tests/cobol_mainframe,tests/core_engine,tests/tools/box,tests/tools/cics_census.py,tests/tools/cics_taint.py,tests/tools/equivalence_forged_spring.py,tests/tools/equivalence_forged_utility.py,tests/tools/era_distribution.py,tests/tools/feature_inventory.py,tests/tools/jcl_reach.py,tests/tools/mainframe_corpus.py,tests/tools/pr_gates.py,tests/tools/preflight.py,tests/tools/s2_job_proofs.py,tests/tools/test_mvs38j_hlasm.py
 /.test_durations	tests/tools/affected_tests.py,tests/tools/test_ci_critical_path_split.py,tests/tools/time_ratchet.py
@@ -121,6 +122,7 @@
 /action.yml	tests/core_engine
 /api_v1	tests/security_auditing
 /api_v2	tests/security_auditing
+/app.ini	tests/security_auditing
 /app.py	tests/core_engine,tests/security_auditing,tests/tools/test_cli_contract.py
 /approved	tests/security_auditing
 /approved_keys	tests/security_auditing
@@ -193,6 +195,7 @@
 /lib	tests/cobol_mainframe,tests/core_engine
 /libdir	tests/cobol_mainframe
 /linked	tests/core_engine
+/local.cfg	tests/security_auditing
 /locked.dat	tests/security_auditing
 /log	tests/tools/test_evolution_scans.py
 /logo.png	tests/core_engine,tests/security_auditing

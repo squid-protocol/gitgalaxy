@@ -211,6 +211,7 @@ _ROWS = [
         rulings=(
             "2026-12-29 (#12170): JCL COND= decides whether a step runs and is a site, beside safety or safety_bypasses.",
             "2026-12-29 (#12170): a loop jump (break, continue, next, last, ITERATE) chooses no path itself and is not a site; the condition that guards it is.",
+            "2026-12-31 (#12183): safe navigation (?.), compile-time selection (#if, if constexpr, _Generic) and unconditional loops (for (;;), loop {) are not sites; a loop with a written condition, including while (true), is.",
         ),
     ),
     _c(

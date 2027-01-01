@@ -106,6 +106,7 @@ from gitgalaxy.security.pipeline_pins import KEY as UNPINNED_INSTALL
 from gitgalaxy.security.pipeline_pins import scan_pipeline
 from gitgalaxy.security.redaction import (
     KEEP_SOURCE_LITERALS,
+    Found,
     Redactor,
     find_secrets,
     guard_logs,
@@ -115,6 +116,7 @@ from gitgalaxy.security.redaction import (
 from gitgalaxy.security.secret_text import has_url_password
 from gitgalaxy.security.security_auditor import SecurityAuditor
 from gitgalaxy.security.security_lens import SecurityLens, detect_disguised_executable
+from gitgalaxy.security.written_secrets import in_secret_file
 from gitgalaxy.standards.analysis_lens import (
     ASSET_MASKS,
     PATH_MODIFIERS,
@@ -187,6 +189,32 @@ def _untracked_files(root: "Path | str") -> list[str]:
         return []
     # .gitgalaxy/ is the engine's own cache dir, created by every run: never the user's uncommitted work.
     return [u for u in out.split("\0") if u and not u.startswith(".gitgalaxy/")]
+
+
+# Files that often hold a password and that a scan leaves out: by extension, or because git ignores them.
+_HOLDS_SETTINGS = re.compile(
+    r"(?:\A|/)(?:\.env[\w.-]*|\.netrc|_netrc|\.pgpass|\.npmrc|\.pypirc|\.my\.cnf|\.htpasswd|credentials|inventory|hosts|secrets?[\w.-]*)\Z"
+    r"|(?:\A|/)\.?secrets?/[^/]+\Z|(?:password|passwd|token|secret|api_?key)\Z"
+    r"|\.(?:env|ini|toml|conf|cfg|cnf|config|properties|ya?ml|json|xml|plist|tfstate|tfvars|ipynb|txt|md|csv|sql|sh|ps1|bat|cmd|service)\Z",
+    re.I,
+)
+_UNSCANNED_FILE_BYTES = 256 * 1024
+_UNSCANNED_TOTAL_BYTES = 16 * 1024 * 1024
+
+
+def _ignored_files(root: "Path | str") -> list[str]:
+    """Files git ignores, such as `.env`, without the contents of ignored folders (empty when not a git repo)."""
+    try:
+        out = subprocess.check_output(  # noqa: S603 -- _GIT_BIN absolute, fixed args
+            [_GIT_BIN, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"],
+            cwd=root,
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=GIT_CALL_TIMEOUT_S,
+        )
+    except (subprocess.SubprocessError, OSError, UnicodeDecodeError):
+        return []
+    return [name for name in out.split("\0") if name and not name.endswith("/")]
 
 
 def _untracked_warning(untracked: list[str]) -> str:
@@ -5627,6 +5655,35 @@ class Orchestrator:
         audit["remote_url"] = redact_loose(audit["remote_url"])  # a CI clone keeps its token in the address
         return audit
 
+    def _learn_from_unscanned(self, redactor: Redactor, records: tuple[Any, ...]) -> None:
+        """Learn the secrets of settings files that the scan leaves out. A scanned script's comment often repeats the password
+        of an ignored `.env` or an unsupported `.ini`. Nothing else of these files is kept, and none becomes a row."""
+        excluded = (r for record in records if isinstance(record, list) for r in record if isinstance(r, dict))
+        names = {str(r.get("path", "")) for r in excluded}
+        names.update(getattr(self, "untracked_files", None) or ())
+        names.update(_ignored_files(self.root))
+        root = Path(self.root).resolve()
+        left = _UNSCANNED_TOTAL_BYTES
+        for name in sorted(n for n in names if _HOLDS_SETTINGS.search(n)):
+            try:
+                path = Path(on_disk(self.root, name))
+                size = path.stat().st_size
+                if not path.is_file() or size > _UNSCANNED_FILE_BYTES or not path.resolve().is_relative_to(root):
+                    continue
+                if size > left:
+                    logger.warning(
+                        "REDACTION: too many unscanned settings files; the secrets of some were not learned."
+                    )
+                    return
+                left -= size
+                declared = resolve_declared_encoding(name, self.config.get("SOURCE_ENCODING"))
+                text = read_source(str(path), declared=declared).text
+                settings = re.search(r"\.(?:ini|toml|conf|cfg|cnf|env|properties)\Z|(?:\A|/)\.env", name, re.I)
+                redactor.learn(find_secrets(text, "ini" if settings else ""))
+                redactor.learn(Found(frozenset(), frozenset(), frozenset(in_secret_file(name, text))))
+            except (OSError, ValueError):
+                continue
+
     def _redact_outputs(self, repository_graph: list[dict[str, Any]] | None, *records: Any) -> Redactor:
         """Take every recognized secret out of what the recorders are about to write.
 
@@ -5654,6 +5711,8 @@ class Orchestrator:
             for file_data in files:
                 file_data.pop("secret_values", None)
             return redactor
+        self._learn_from_unscanned(redactor, records)
+        redactor.settle(files)
         own = (self.network_sensor.dependency_edges, self.call_sites, self.invocation_edges, self.transactions)
         weak = {
             f.get("path"): values_regex(f["secret_values"].weak, bounded=True) for f in files if f.get("secret_values")

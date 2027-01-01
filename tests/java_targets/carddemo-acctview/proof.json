@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-acctview": {
-      "case": "7c74f444e35b0151",
+      "case": "d384b725425e7f43",
       "java": "3234a96f37ba8eb6",
       "shared": [
         "carddemo-online"
@@ -10,7 +10,7 @@
       "proved": "2026-12-31"
     },
     "carddemo-acctview-generated": {
-      "case": "8e7ae533c6d18dab",
+      "case": "dcc07cc60c149e55",
       "java": "3234a96f37ba8eb6",
       "shared": [
         "carddemo-online"

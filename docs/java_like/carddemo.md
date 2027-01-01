@@ -3,7 +3,7 @@
 [GitGalaxy](../../README.md) / [docs](../README.md) / [java_like](README.md) / **carddemo**
 
 26 CardDemo programs, 17 screens and 9 batch programs, written as readable Java from their COBOL. Each target passed the
-same equivalence cases as the rule-based port: 1,548 screen scenarios (each through `runTask` and through the facade),
+same equivalence cases as the rule-based port: 1,756 screen scenarios (each through `runTask` and through the facade),
 162 batch runs and 99 subprogram calls, 51 cases in all. 18 more scenarios have no result to compare with, because the COBOL
 reads outside its table there. The reference side is GnuCOBOL with a CICS stub, not z/OS.
 
@@ -27,7 +27,7 @@ files; the shared classes add 1,456 lines for all screens and 405 for all batch 
 | [COACTVWC](../../tests/java_targets/carddemo-acctview/README.md) | account view | 703 | 2,307 | 235 | 107 scenarios |
 | [COCRDLIC](../../tests/java_targets/carddemo-cardlist/README.md) | card list | 1,093 | 2,686 | 536 | 62 scenarios (16 not judged) |
 | [COCRDSLC](../../tests/java_targets/carddemo-cardview/README.md) | card view | 642 | 1,947 | 203 | 65 scenarios |
-| [COACTUPC](../../tests/java_targets/carddemo-acctupdate/README.md) | account update | 3,368 | 7,216 | 1,181 | 321 scenarios |
+| [COACTUPC](../../tests/java_targets/carddemo-acctupdate/README.md) | account update | 3,368 | 7,216 | 1,181 | 529 scenarios |
 | [COCRDUPC](../../tests/java_targets/carddemo-cardupdate/README.md) | card update | 1,194 | 2,807 | 537 | 59 scenarios |
 | [COTRN00C](../../tests/java_targets/carddemo-tranlist/README.md) | transaction list | 529 | 2,078 | 168 | 42 scenarios |
 | [COTRN01C](../../tests/java_targets/carddemo-tranview/README.md) | transaction view | 231 | 1,192 | 147 | 70 scenarios |

@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-posttran": {
-      "case": "5d08653087a7a402",
+      "case": "2152b4758861e60b",
       "java": "d8482b04c4ad85b4",
       "shared": [
         "carddemo-batch"

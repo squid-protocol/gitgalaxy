@@ -1,7 +1,7 @@
 {
   "cases": {
     "carddemo-report": {
-      "case": "ef4b0222e5b13515",
+      "case": "a1bab255ced45325",
       "java": "bd607830e6aec7d0",
       "shared": [
         "carddemo-online"

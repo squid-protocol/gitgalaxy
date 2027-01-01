@@ -42,6 +42,7 @@ import re
 from typing import Any
 
 from gitgalaxy.core import agc_executive
+from gitgalaxy.core.rule_prefilter import large_text_finditer
 from gitgalaxy.core.scarcity_bounds import _shield_strings_and_comments
 
 TEMPORAL_VERBS: tuple[str, ...] = (
@@ -704,6 +705,10 @@ def extract_go_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
 # ==============================================================================
 
 
+# where a literal or a comment can open; everything between two of these is copied as it stands
+_C_LIKE_SPECIAL = re.compile(r"[/`\"']")
+
+
 def _shield_c_like(code: str, *, backtick: bool = False, rust_lifetimes: bool = False) -> str:
     """Single-pass linear shielder for C/C++/Java/JS/TS/C#/Rust strings and comments."""
     n = len(code)
@@ -785,8 +790,10 @@ def _shield_c_like(code: str, *, backtick: bool = False, rust_lifetimes: bool = 
             out.append("".join("\n" if c == "\n" else " " for c in code[i:j]))
             i = j
             continue
-        out.append(ch)
-        i += 1
+        special = _C_LIKE_SPECIAL.search(code, i + 1)
+        j = special.start() if special else n
+        out.append(code[i:j])
+        i = j
     return "".join(out)
 
 
@@ -1543,18 +1550,18 @@ def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     if not code_stream:
         return []
     shielded = _shield_c_like(code_stream, backtick=True)
-    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+    newlines = [m.start() for m in re.finditer("\n", shielded)]
 
     def line_of(offset: int) -> int:
         return bisect.bisect_left(newlines, offset) + 1
 
-    abort_vars = {m.group(1) for m in _JS_ABORT_DECL.finditer(shielded)}
+    abort_vars = {m.group(1) for m in large_text_finditer(_JS_ABORT_DECL, shielded)}
     events: list[tuple[int, int, dict[str, Any]]] = []
 
     def emit(offset: int, row: dict[str, Any], order: int = 0) -> None:
         events.append((offset, order, row))
 
-    for m in _JS_DEFER.finditer(shielded):
+    for m in large_text_finditer(_JS_DEFER, shielded):
         assigned, fn = m.group(1), m.group(2)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         timing = args[1] if fn in ("setTimeout", "setInterval") and len(args) >= 2 else None
@@ -1564,12 +1571,12 @@ def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
             _make_row("defer", fn, line_of(m.start()), target=target, token=assigned, timing=timing),
         )
 
-    for m in _JS_AWAIT_EVT.finditer(shielded):
+    for m in large_text_finditer(_JS_AWAIT_EVT, shielded):
         fn = m.group(0).rstrip("( \t")
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         emit(m.start(), _make_row("await_event", fn, line_of(m.start()), target=args[0] if args else None))
 
-    for m in _JS_WEBLOCKS.finditer(shielded):
+    for m in large_text_finditer(_JS_WEBLOCKS, shielded):
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         emit(
             m.start(),
@@ -1578,13 +1585,13 @@ def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
             ),
         )
 
-    for m in _JS_MUTEX_CALL.finditer(shielded):
+    for m in large_text_finditer(_JS_MUTEX_CALL, shielded):
         recv, method = m.group(1), m.group(2)
         if _name_has(recv, "mutex", "lock", "sem"):
             detail = "release" if method == "unlock" else "acquire"
             emit(m.start(), _make_row("serialise", f"Mutex.{method}", line_of(m.start()), target=recv, detail=detail))
 
-    for m in _JS_WORKER.finditer(shielded):
+    for m in large_text_finditer(_JS_WORKER, shielded):
         assigned, kind = m.group(1), m.group(2)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         emit(
@@ -1598,16 +1605,16 @@ def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
             ),
         )
 
-    for m in _JS_COLLECT.finditer(shielded):
+    for m in large_text_finditer(_JS_COLLECT, shielded):
         emit(m.start(), _make_row("collect", f"Promise.{m.group(1)}", line_of(m.start())))
 
-    for m in _JS_CLEAR.finditer(shielded):
+    for m in large_text_finditer(_JS_CLEAR, shielded):
         fn = m.group(1)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         tok = args[0] if args else None
         emit(m.start(), _make_row("cancel", fn, line_of(m.start()), target=tok, token=tok))
 
-    for m in _JS_ABORT_CALL.finditer(shielded):
+    for m in large_text_finditer(_JS_ABORT_CALL, shielded):
         recv, method = m.group(1), m.group(2)
         if method == "abort" and (
             recv in abort_vars or _last_segment(recv) in abort_vars or _name_has(recv, "abort", "controller", "ctrl")
@@ -1616,7 +1623,7 @@ def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
         elif method == "terminate" and _name_has(recv, "worker"):
             emit(m.start(), _make_row("cancel", "Worker.terminate", line_of(m.start()), target=recv, token=recv))
 
-    for m in _JS_GUARD.finditer(shielded):
+    for m in large_text_finditer(_JS_GUARD, shielded):
         recv, prop = m.group(1), m.group(2)
         if _name_has(recv, "signal", "abort"):
             src = "AbortSignal.throwIfAborted" if prop.startswith("throwIfAborted") else "AbortSignal.aborted"

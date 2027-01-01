@@ -355,17 +355,18 @@ def test_m4_dependency_capture_does_not_claim_embedded_c_includes():
     embedded = "AC_CHECK_TYPES([sig_atomic_t], [], [], [[#include <signal.h>]])\n\t#include <gmp.h>\n"
     assert not M4_RULES["_dependency_capture"].search(embedded)
 
+
 def test_m4_calls_out_strict():
     """Epic #3264 Phase 3: m4 calls_out extraction and ignore tuning."""
     from _strict_harness import assert_redos_immune
     from gitgalaxy.core.detector import StructuralExtractor
     from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
-    
+
     m4 = LANGUAGE_DEFINITIONS["m4"]
     calls_out = m4["rules"]["calls_out"]
-    
+
     assert calls_out.groups == 1
-    
+
     code = """
 define(`test_m4', `
     ifelse(A, B)
@@ -382,16 +383,51 @@ define(`test_m4', `
     extractor = StructuralExtractor("m4", {"m4": m4})
     res = extractor.splice(code, "")
     calls = res["functions"][0]["calls_out_to"]
-    
+
     assert "probe_dispatch" in calls
     assert "probe_branch" in calls
     assert "probe_io" in calls
     assert "syscmd" in calls
     assert "esyscmd" in calls
-    
+
     assert "ifelse" not in calls
     assert "ifdef" not in calls
     assert "m4_define" not in calls
-    
+
     payload = "ifelse" + (" " * 10000) + "("
     assert_redos_immune(calls_out, payload)
+
+
+@pytest.mark.parametrize(
+    ("src", "hits"),
+    [
+        ("eval(1 << 4)", 1),
+        ("eval($1 >> 2)", 1),
+        ("eval($1 >>> 2)", 1),
+        ("eval($1 & 0xff)", 1),
+        ("eval([$1 | $2])", 1),
+        ("eval(a ^ b)", 1),
+        ("eval(~$1)", 1),
+        ("m4_eval(($1 & 7) + 1)", 1),
+        ("m4_eval(((1) + 2) | 4, 16)", 1),
+        ("eval($1 &\n 3)", 1),
+        ("eval(1 & 2) eval(3 | 4)", 2),
+        ("eval($1 && $2)", 0),
+        ("eval($1 || $2)", 0),
+        ("eval($1 <= 2)", 0),
+        ("eval($1 >= 2)", 0),
+        ("eval(<<$1 + 1>>)", 0),
+        ("eval(1 + 2) | sed s/a/b/", 0),
+        ('eval "$cmd" 2>&1 | tee log', 0),
+        ("as_eval(a | b)", 0),
+        ("test -f x && cat x | wc -l", 0),
+    ],
+)
+def test_m4_bitwise_ops_inside_eval_12600(src, hits):
+    assert len(M4_RULES["bitwise_ops"].findall(src)) == hits
+
+
+def test_m4_bitwise_ops_redos_immunity_12600():
+    rule = M4_RULES["bitwise_ops"]
+    for payload in ("eval(" + "(" * 100000, "eval(" * 20000, "eval(" + "()" * 50000):
+        assert_redos_immune(rule, payload, timeout_sec=3.0)

@@ -725,6 +725,10 @@ def render(prog: dict[str, Any]) -> str:
     notes = []
     if star := assumed_footnote(_sum_system(estates)):
         notes.append(star)
+    # #12139: a level app is in no total, so its starred jobs get their own split
+    for lv in ((comp.get("crucibles") or {}).get("estate_crucible") or {}).get("levels") or []:
+        if own := assumed_footnote(lv.get("system")):
+            notes.append(f"* {lv['name']}, in no total: {own.split('In all: ', 1)[1]}")
     if n_net:
         parts = [f"{net[f]} {lab}" for f, lab in progress_report.NETTED_CLASSES if net.get(f)]
         notes.append(f"Every branch is net of {', '.join(parts)} outcomes, each named in its evidence report.")
@@ -739,7 +743,9 @@ def render(prog: dict[str, Any]) -> str:
         if dt.get("sampled_pct") is not None:  # no run published: the levels are read, the sample is not (L5 floats)
             notes.append(f"{dt['sampled_pct']:.0f}% of the {dt['mutants']:,} possible planted bugs have been run.")
         if dt.get("old_rule"):
-            notes.append(f"{dt['old_rule']} of the L5 programs rest on an older, smaller sample and are being re-measured.")
+            notes.append(
+                f"{dt['old_rule']} of the L5 programs rest on an older, smaller sample and are being re-measured."
+            )
     # the hand-written ports' score, always beside the L5 work so it is never read as the translator's
     m = comp["mutation"]
     notes.append(

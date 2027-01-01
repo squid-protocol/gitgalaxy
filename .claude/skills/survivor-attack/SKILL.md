@@ -221,9 +221,19 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   port then reads `port-differs`: drop that input (#12447).
 - Avoid 0x85 bytes in link-area inputs while `DetCics.commareaIn` does not round-trip them (#9666).
 - `survivor_attack.py screen` fails the baseline Java build on the cruc-pc estate: use `try` (#9255).
+- Before adding a record to a case to kill a survivor, run `det_mutation.py sibling CASE CASE-generated`: the generated
+  sibling may already kill it (#12756).
+- A status byte-offset mutant is killed only by a fault status with a non-zero first and zero second digit, e.g. `30`
+  (#12775).
+- A new CBPAUP0C scenario also goes in `tests/cobol_mainframe/test_equivalence_sysin_override.py`, which pins the
+  scenario names (#12780).
+- Before keeping an "initial value is never read" note, attack it with every input file empty (or no record ever read):
+  DL/I and file faults on later calls do not reach that path (#12809).
 
 **Ledgers.**
 - `det_mutation.py state` adds verdicts and keeps stale ones for mutants that no longer survive: prune them (#11174).
+- Changing an equivalence case stales its record in `det_mutation_outside/`: re-run `det_mutation.py outside CASE MUTANT
+  --test T --work DIR` (CBPAUP0C: ~31 min, 15 GB heap), or the kill stops counting (#12780).
 - `det_mutation.py state` refuses the whole batch if one `equivalent` / `unreachable` / `undefined-by-ibm` reason is
   under 40 characters (`MIN_REASON`, #12458).
 - A sister case's reason is matched by Java text, so it can cross programs (wrong class name, a false "no DFHCOMMAREA"):
@@ -312,6 +322,7 @@ All the inputs of one `try` go into the same run. A record that makes the step A
 aim at paths the run continues through, and use a `fault` for an error path. The kill is kept by copying the record,
 SYSIN or fault from the trial case `try` prints into `tests/equivalence/<case>/case.json`. The `fault` wrapper belongs to
 INPUTS.json only: in `case.json` a `faults` entry holds `plan` / `sysin` / `ims_seed` itself (#12458).
+`try --apply` does not write a batch `ims_seed`-only fault scenario: add it to `case.json` by hand (#12770).
 
 ## What `check` refuses in a PR
 

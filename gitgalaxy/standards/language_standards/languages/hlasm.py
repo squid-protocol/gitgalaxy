@@ -522,13 +522,22 @@ DEFINITION: dict[str, Any] = {
             + r"(?:LOAD|DELETE)[ \t]+(?:EP|EPLOC|DE)="
             + r"|"
             + _STMT
-            # #12170: SPKA sets the PSW storage key (MODESET's key switch); SVC 13 and CALLRTM ABTERM are ABEND's own path.
+            # #12189: LINK, XCTL and ATTACH with an entry-point operand hand control to another load module (also
+            # ipc_rpc_bridges' / concurrency's); the operand may follow others (`XCTL (2,12),EP=`).
+            + r"(?:LINKX?|XCTLX?|ATTACHX?)[ \t]+(?:[^ \t\n]{0,200}?,)?(?:EP|EPLOC|DE)="
+            + r"|"
+            + _STMT
+            # #12189: EX / EXRL run an instruction with a byte changed at run time (also reflection_metaprogramming's).
+            + r"(?:EX|EXRL)[ \t]+[\w@#$]"
+            + r"|"
+            + _STMT
+            # #12170: SPKA sets the PSW storage key (MODESET's key switch); CALLRTM ABTERM is ABEND's own path.
             + r"(?:MODESET|SPKA)"
             + _OPEND
             + r"|"
             + _STMT
-            + r"SVC[ \t]+(?:13|X'0D')"
-            + _OPEND
+            # #12189: any SVC calls the supervisor directly, past the system macros (13 is ABEND's).
+            + r"SVC[ \t]+[\w@#$]"
             + r"|"
             + _macro_with("CALLRTM", "TYPE", "ABTERM|MEMTERM")
             + r"|"

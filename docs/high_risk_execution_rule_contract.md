@@ -265,9 +265,14 @@ handed to a TSO, REXX, UNIX or Db2 service, and a whole-store wipe. "Open" means
 |---|---|---|---|
 | cobol | Enterprise COBOL, CICS API, LE vendor services, TSO/E and z/OS UNIX callable services, Db2 supplied procedures | `STOP RUN`, `ALTER`, `CANCEL`, `EXEC CICS ABEND`; static `CALL` of `CEE3ABD`, `IKJEFTSR`, `IRXJCL`, `IRXEXEC`, `BPX1SPN`/`BPX4SPN`, `BPX1EXC`/`BPX4EXC`; `EXEC SQL CALL SYSPROC.` `ADMIN_CMD`, `DSNUTILS`/`U`/`V`, `ADMIN_TASK_ADD`, `ADMIN_JOB_SUBMIT`, `ADMIN_COMMAND_UNIX`/`DB2`/`DSN`/`MVS` | `CALL data-name`, `CALL 'ISPLINK'` SELECT (service name is in data), `BPX1EXM`, other `BPX` process services, `EXEC CICS LINK`/`XCTL`/`START` (ipc_rpc_bridges owns the tokens; no ruling) |
 | pli | Enterprise PL/I, CICS API, LE vendor services, TSO/E services, ISPF services, Db2 supplied procedures | `EXEC CICS ABEND`; `CALL` of `CEE3ABD`, `CEE3AB2`, `IKJEFTSR`, `IRXJCL`, `IRXEXEC`, `ISPLINK('SELECT ', ...)`; the same `SYSPROC` procedures as cobol | `ISPEXEC`/`ISPLINK` with the service in a variable, `FETCH`/`RELEASE` of a load module, `EXEC CICS LINK`/`XCTL`/`START` |
-| jcl | z/OS JCL, DFSMSdfp utilities, ICKDSF, Db2 SQL in SYSIN | the step and utility forms above; `INIT` (ICKDSF), `SCRATCH VTOC` (IEHPROGM), `DROP DATABASE` | `RESTORE FULL` (DFSMSdss), `DROP TABLESPACE`/`STOGROUP` (#3002 leaves DSN's `DROP` of a tablespace out), `DELETE ... MASK PURGE`, `DELETE ... FORCE`, in-stream TSO commands and zap statements |
+| jcl | z/OS JCL, DFSMSdfp utilities, ICKDSF, Db2 SQL in SYSIN | the step and utility forms above; `INIT` (ICKDSF), `SCRATCH VTOC` (IEHPROGM), `RESTORE FULL` (ADRDSSU), `DROP DATABASE` | the `REST` abbreviation, `DROP TABLESPACE`/`STOGROUP` (#3002 leaves DSN's `DROP` of a tablespace out), `DELETE ... MASK PURGE`, `DELETE ... FORCE`, in-stream TSO commands and zap statements |
 | rexx | TSO/E REXX Reference (host command environments, external functions), z/OS UNIX REXX | `ADDRESS` `SH`, `BASH`, `SYSTEM`, `CMD`, `CONSOLE`, `LINKMVS`, `LINKPGM`, `ATTCHMVS`, `ATTCHPGM`; `BPXWUNIX` as function or `CALL`; `ADDRESS SYSCALL` `spawn`/`exec`/`execmf` | a command built in a variable, `CALL` to a handler that runs a command, `OUTTRAP`-wrapped bare host commands |
 | clist | TSO/E CLISTs (command procedure statements) | `CALL`, `EXEC`, `EX`, `TSOEXEC` at a statement start | `CANCEL ... PURGE`, a command held in a variable |
+
+Assembler and JavaScript forms closed by #12189: hlasm counts `LINK`/`LINKX`/`XCTL`/`XCTLX`/`ATTACH`/`ATTACHX` with
+`EP=`/`EPLOC=`/`DE=` (family b; also `ipc_rpc_bridges`' or `concurrency`'s), `EX`/`EXRL` (family c; also
+`reflection_metaprogramming`'s) and every `SVC` (family e). JavaScript and TypeScript count `terminate()` on a receiver
+whose name ends in `worker`. Open: `SYNCHX`, `EXCP`, `SCHEDULE`, and a worker held under another name.
 
 ## Known limits
 

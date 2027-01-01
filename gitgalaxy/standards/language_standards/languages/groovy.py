@@ -23,6 +23,7 @@ from .java import (
     _JVM_BRIDGE_CALLS,
     _JVM_BYTES_TEXT,
     _JVM_LISTENER_CALLS,
+    _JVM_MEMORY_ALLOC,
     _JVM_RISK_CALLS,
     _JVM_SCIENTIFIC_LIBS,
     _JVM_SERIALIZATION,
@@ -699,7 +700,8 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": None,
         # 36. memory_alloc
-        "memory_alloc": None,
+        # #12600: the JVM's sized-buffer and allocator calls, as java and kotlin, plus Groovy's paren-less `ByteBuffer.allocate n`.
+        "memory_alloc": re.compile(_JVM_MEMORY_ALLOC + r"|\bByteBuffer\.allocate[ \t]+(?!0\b)(?=[\w$])"),
         # 37. inline_asm
         "inline_asm": None,
         # serialization_parsing (#12594): the groovy.json / groovy.xml / groovy.yaml / groovy.toml calls (a slurper or parser
@@ -791,6 +793,13 @@ DEFINITION: dict[str, Any] = {
             # #12170: a guaranteed-teardown region, a connection dropped, a pool stopped, a file or directory removed (java's arms)
             r"|\btry[ \t\n]*\(|\bfinally\b|\.[ \t]*(?:shutdownNow|disconnect|deleteOnExit)[ \t]*\(|\.[ \t]*with(?:Auto)?Closeable[ \t]*[({]"
             r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\bdeleteDir[ \t]*\([ \t]*\)|\bcloseQuietly[ \t]*\("
+        ),
+        # #12595: java's arms, plus the find (`=~`) and match (`==~`) operators, the pattern operator (`~/x/`, `~"x"`: it
+        # builds the Pattern) and the GDK methods given a slashy or pattern argument (a closure argument is no regex).
+        "regex_execution": re.compile(
+            _JAVA_DEFINITION["rules"]["regex_execution"].pattern + r"|(?<![=!<>])==~|(?<![=!<>~])=~"
+            r"|(?<![=~])~(?=/(?![/*=])|\$/|[\"'])"
+            r"|\.[ \t]*(?:find|findAll)[ \t]*\([ \t]*(?=~?/(?![/*])|~[\"'])|\.[ \t]*(?:eachMatch|findGroups)[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b"),

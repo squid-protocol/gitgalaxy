@@ -47,14 +47,19 @@
     "cbsa-job-bankdata",
     "cbsa-job-btchsql",
     "cbsa-job-s4-accounts",
+    "estate-job-bdldadd",
+    "estate-job-bdldchk.forged",
     "estate-job-bdldckj",
     "estate-job-bdldgdg.forged",
     "estate-job-bdldinc.forged",
     "estate-job-bdldnite",
     "estate-job-bdldout",
     "estate-job-bdldovr",
+    "estate-job-bdldprcj",
+    "estate-job-bdldrst",
     "estate-job-bdldset.forged",
     "estate-job-bdldsys",
+    "estate-job-bdldut3.forged",
     "estate-job-bdldutil.forged",
     "genapp-job-genadb2",
     "genapp-job-genavsam (derived)",
@@ -150,7 +155,24 @@
         "BDLDSYS",
         "BDLDUTIL"
       ],
-      "not_proven": {}
+      "not_proven": {},
+      "assumed_jobs": {
+        "BDLDADD": {
+          "register": "X99"
+        },
+        "BDLDCHK": {
+          "register": "X92"
+        },
+        "BDLDPRCJ": {
+          "register": "X99"
+        },
+        "BDLDRST": {
+          "register": "X99"
+        },
+        "BDLDUT3": {
+          "register": "X97"
+        }
+      }
     },
     "example-health-apis": {
       "proven_jobs": [],

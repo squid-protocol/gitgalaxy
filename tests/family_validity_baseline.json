@@ -5171,6 +5171,17 @@
     "string_comment_boundary": null,
     "string_counts": false
    },
+   "serialization_parsing": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "CALL TRANSFORMATION",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
    "ssr_boundaries": {
     "block_comment": null,
     "comment": "pass",
@@ -6396,6 +6407,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "setScale",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "serialization_parsing": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "JSON.serialize()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -13148,6 +13170,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "BigDecimal",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "serialization_parsing": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "JsonOutput.toJson",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -26185,6 +26218,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "sin()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "serialization_parsing": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "json::write object",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

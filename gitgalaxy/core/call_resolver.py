@@ -1651,7 +1651,9 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
             if not name:
                 continue
             bases = [n for b in cls.get("inheritance", []) or [] for n in _parent_names(b)]
-            parents.setdefault((group, _key(name, lang)), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
+            # #11127: a Perl package `My::Child` owns its subs as `Child`, as the lineage spells it
+            named = _leaf(name)[0] if lang == "perl" else name
+            parents.setdefault((group, _key(named, lang)), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
             # #10123: the bases this one class declares, for same-named classes whose leaf rows merge above
             own = f"@{f.get('path')}|{cls.get('qualified_name') or name}"
             parents.setdefault((group, own), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
@@ -2559,7 +2561,8 @@ def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> lis
     if not owner:
         return []
     out = [_key(_leaf(owner)[0], lang)]
-    if lang in ("ruby", "crystal", "swift"):
+    if lang in ("ruby", "crystal", "swift", "perl"):
+        # #11127: Perl's default method order is depth first, left to right
         # #3641, #10123 (Crystal looks up the same way): Ruby's order, depth first as recorded (mixins in lookup order, then the superclass): a mixin's own
         # mixins come before the superclass
         # #10707: Swift writes the superclass first, and its whole chain answers before a protocol's extension

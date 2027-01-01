@@ -20,6 +20,7 @@ Comments, `#;` data and quoted data are never read as imports.
 """
 
 import re
+from collections.abc import Iterator, Mapping
 from itertools import pairwise
 from typing import Any
 
@@ -185,3 +186,139 @@ def scheme_declared_libraries(code: str) -> set[str]:
         if head in ("define-library", "library", "define-module") and isinstance(form[1], list):
             names.append(_library(form[1]))
     return {name for name in names if name}
+
+
+# One step of an import set, read from the local name inwards: ("prefix", p), ("rename", new -> old),
+# ("only", names) or ("except", names).
+_Step = tuple[str, Any]
+
+# Report libraries that a repository does not define: a renamed name of theirs is no call into it.
+_REPORT_LIBRARIES = ("scheme/", "rnrs/")
+
+
+def _pairs(items: list[Any], new_at: int) -> dict[str, str]:
+    """new -> old of the two-name lists in `items`; `new_at` is where the new name stands."""
+    out: dict[str, str] = {}
+    for item in items:
+        if isinstance(item, list) and len(item) >= 2:
+            names = [_symbol(item[0]), _symbol(item[-1])]
+            if all(names):
+                out[names[new_at]] = names[1 - new_at]
+    return out
+
+
+def _names(items: list[Any]) -> frozenset[str]:
+    return frozenset(name for name in map(_symbol, items) if name)
+
+
+_GUILE_PREFIX, _GUILE_SELECT = "#:prefix", "#:select"
+
+
+def _import_sets(spec: Any, steps: list[_Step]) -> Iterator[tuple[str, list[_Step]]]:
+    """(library, steps) of one import set: R7RS / R6RS, Guile `#:select` / `#:prefix`, Racket `require`."""
+    if not isinstance(spec, list):
+        yield str(spec).strip('"'), steps
+        return
+    if not spec:
+        return
+    head = spec[0] if isinstance(spec[0], str) else ""
+    rest = spec[1:]
+    if head in ("only", "except") and rest:
+        yield from _import_sets(rest[0], [*steps, (head, _names(rest[1:]))])
+    elif head == "prefix" and len(rest) == 2:
+        yield from _import_sets(rest[0], [*steps, ("prefix", _symbol(rest[1]))])
+    elif head == "rename" and rest:
+        yield from _import_sets(rest[0], [*steps, ("rename", _pairs(rest[1:], 1))])
+    elif head == "prefix-in" and len(rest) >= 2:
+        for inner in rest[1:]:
+            yield from _import_sets(inner, [*steps, ("prefix", _symbol(rest[0]))])
+    elif head == "rename-in" and rest:
+        yield from _import_sets(rest[0], [*steps, ("rename", _pairs(rest[1:], 1))])
+    elif head == "only-in" and rest:
+        renamed = _pairs(rest[1:], 1)
+        kept = _names(rest[1:]) | frozenset(renamed)
+        yield from _import_sets(rest[0], [*steps, ("only", kept), ("rename", renamed)])
+    elif head == "except-in" and rest:
+        yield from _import_sets(rest[0], [*steps, ("except", _names(rest[1:]))])
+    elif head in ("for", "library") and rest:
+        yield from _import_sets(rest[0], steps)
+    elif head in _REQUIRE_ALL or head == "for-meta":
+        for inner in rest[1 if head == "for-meta" else 0 :]:
+            yield from _import_sets(inner, steps)
+    elif isinstance(spec[0], list):  # Guile: `((a b) #:select ((old . new) c) #:prefix p:)`
+        options = dict(pairwise(rest))  # keyed by keywords as written in the scanned source
+        if _GUILE_PREFIX in options:
+            steps = [*steps, ("prefix", _symbol(options[_GUILE_PREFIX]))]
+        if isinstance(selected := options.get(_GUILE_SELECT), list):
+            renamed = _pairs(selected, 1)
+            steps = [*steps, ("only", _names(selected) | frozenset(renamed)), ("rename", renamed)]
+        yield _library(spec[0]), steps
+    else:
+        yield _library(spec), steps
+
+
+def _original(name: str, steps: list[_Step]) -> str:
+    """What `name` is called in the library the steps import from; "" when the import set does not bind it."""
+    for kind, value in steps:
+        if kind == "prefix":
+            if not value or not name.startswith(value):
+                return ""
+            name = name[len(value) :]
+        elif kind == "rename":
+            if name in value:
+                name = value[name]
+            elif name in value.values():
+                return ""
+        elif (name in value) != (kind == "only"):
+            return ""
+    return name
+
+
+class _Renames(Mapping[str, str]):
+    """Local name -> imported name. A prefix renames names the file never lists, so each is read when asked."""
+
+    def __init__(self, sets: list[list[_Step]], defined: set[str]) -> None:
+        self._sets = sets
+        self._defined = defined
+
+    def __getitem__(self, name: str) -> str:
+        if name and name not in self._defined:
+            found = {original for steps in self._sets if (original := _original(name, steps))} - {name}
+            if len(found) == 1:
+                return found.pop()
+        raise KeyError(name)
+
+    def __iter__(self) -> Iterator[str]:
+        renamed = {new for steps in self._sets for kind, value in steps if kind == "rename" for new in value}
+        return iter(sorted(name for name in renamed if name in self))
+
+    def __len__(self) -> int:
+        return sum(1 for _ in iter(self))
+
+
+def scheme_renames(code: str) -> Mapping[str, str]:
+    """#11127: the names `code` imports under another name (`prefix`, `rename` and their Guile / Racket forms)."""
+    sets: list[list[_Step]] = []
+    defined: set[str] = set()
+    for form in _read(code):
+        if not form or not isinstance(form[0], str) or isinstance(form[0], _String):
+            continue
+        head, args = form[0], form[1:]
+        if head.startswith("define") and head != "define-module" and args:
+            target = args[0]
+            while isinstance(target, list) and target:  # `(define ((curried a) b) ...)`
+                target = target[0]
+            defined.add(_symbol(target))
+            continue
+        if head in ("import", "use-modules", "require"):
+            specs = args
+        elif head == "define-module":
+            specs = [b for a, b in pairwise(args) if a == "#:use-module"]
+        else:
+            continue
+        for spec in specs:
+            for library, steps in _import_sets(spec, []):
+                renaming = any(kind == "prefix" or (kind == "rename" and value) for kind, value in steps)
+                if renaming and not library.startswith(_REPORT_LIBRARIES):
+                    sets.append(steps)
+    return _Renames(sets, defined)

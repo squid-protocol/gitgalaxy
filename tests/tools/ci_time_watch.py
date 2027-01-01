@@ -9,9 +9,10 @@ file, added 2026-12-02, had grown to 60% of the full suite. The suite had a time
 its verdict was `... | tee report.txt || status=$?`, which reads tee's exit code, so the budget never failed.
 
 What it compares with tests/ci_time_baseline.json:
-  * `jobs`: runner-minutes per run of each job kind (the parts of a matrix added up), the median of its latest runs.
-    Nightly runs on main where the workflow has them: they do the same work every night. Otherwise the latest
-    pull-request runs (a workflow deleted from main is not measured, nor the nightlies of a removed schedule) in which the job did real work (over PR_MIN_WORK minutes).
+  * `jobs`: runner-minutes per run of each job kind (the parts of a matrix added up), from its latest runs.
+    Nightly runs on main where the workflow has them: they do the same work every night, so the FASTEST of the latest
+    three is taken (a slow hosted runner stretches every step alike; a real slowdown is in all three). Otherwise the
+    median of the latest pull-request runs (a workflow deleted from main is not measured, nor the nightlies of a removed schedule) in which the job did real work (over PR_MIN_WORK minutes).
   * `test_files`: seconds per test file in the latest nightly full suite (the `test-times-part-*` artifacts).
 
 A finding is a job over JOB_RATIO x its baseline and JOB_SLACK_MIN minutes more, a job not in the baseline that costs over
@@ -51,7 +52,7 @@ CRON = re.compile(r"(?m)^[ \t]*-[ \t]*cron:")
 SELF = "CI time watch"
 SUITE = "GitGalaxy Smoke Tests"
 
-NIGHTLIES = 3  # the median of three: one slow runner or one retried download is not a finding
+NIGHTLIES = 3  # the fastest of three: slow hosted runners or a retried download are not a finding (#12728)
 PR_RUNS = 9
 PR_MIN_WORK = 1.0  # minutes: under this a planned-out job only started and stopped
 WINDOW_DAYS = 10
@@ -117,6 +118,18 @@ def median_kinds(runs: list[dict[str, float]], floor: float = 0.0) -> dict[str, 
             if m > floor:
                 seen[k].append(m)
     return {k: round(statistics.median(v), 1) for k, v in seen.items()}
+
+
+def fastest_kinds(runs: list[dict[str, float]]) -> dict[str, float]:
+    """job kind -> its fastest run that did real work (over PR_MIN_WORK); the fastest of all when none did.
+
+    Nightlies do the same work every night, so what differs is the hosted runner (graph-accuracy: 15-17 min on a fast one,
+    23-24 on a slow one). A run that stopped early must not pass for the fast one."""
+    seen: dict[str, list[float]] = defaultdict(list)
+    for run in runs:
+        for k, m in run.items():
+            seen[k].append(m)
+    return {k: round(min([m for m in v if m > PR_MIN_WORK] or v), 1) for k, v in seen.items()}
 
 
 def per_file(times: list[dict[str, Any]]) -> dict[str, float]:
@@ -320,7 +333,7 @@ def measure(gh: GitHub) -> tuple[dict[str, Any], dict[str, tuple[int, str]]]:
     for w, nights, prs in zip(flows, nightly, pulls, strict=True):
         found = {"pull_request": median_kinds([kinds[r["id"]] for r in prs], PR_MIN_WORK)}
         if len(nights) == NIGHTLIES:
-            found["schedule"] = median_kinds([kinds[r["id"]] for r in nights])
+            found["schedule"] = fastest_kinds([kinds[r["id"]] for r in nights])
             now["latest"] |= {f"{w['name']} / {k}": round(m, 1) for k, m in kinds[nights[0]["id"]].items()}
         for event, by_kind in found.items():  # the nightly comes last: where both ran a job, its time is the one kept
             for k, m in by_kind.items():

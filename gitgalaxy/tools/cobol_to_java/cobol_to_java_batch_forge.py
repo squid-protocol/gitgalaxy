@@ -4128,7 +4128,8 @@ public class JclSteps {
      * steps left (kept per job execution) and this step's DDs, then the step's return code is MAXCC. A DD naming a
      * cluster of the catalog is a VSAM DD; any other DD with a dataset is a sequential file of lines, one record each,
      * padded to the longest line (80 for an empty one). A file of a data set with a stated fixed LRECL
-     * that holds no line ending is records of that length instead (#12139). A sequential dataset the deck changed is written back. A
+     * that holds no line ending is records of that length instead, and one the deck writes that is not there yet or is
+     * empty is written that way too, as a program reads it (#12139). A sequential dataset the deck changed is written back. A
      * command or operand the model does not cover fails the step by name (Idcams.Refused), never a silent success.
      */
     public Tasklet idcams(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
@@ -4221,10 +4222,11 @@ public class JclSteps {
         return out;
     }
 
-    /** #12139: whether the file holds no line ending, so it is not in the line-per-record form. */
+    /** #12139: whether the data set holds no line ending, so it is not in the line-per-record form. One with no file
+     *  yet holds none: what the deck writes to it is the records alone. */
     private static boolean unterminated(Path p) throws IOException {
         if (!Files.isRegularFile(p)) {
-            return false;
+            return Files.notExists(p);
         }
         String all = Files.readString(p, StandardCharsets.ISO_8859_1);
         return all.indexOf('\\n') < 0 && all.indexOf('\\r') < 0;

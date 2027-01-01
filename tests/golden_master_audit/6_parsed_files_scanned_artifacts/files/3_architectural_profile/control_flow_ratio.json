@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": "1.7%",
       "assembly/cosmopolitan/ape.S": "2.3%",
-      "assembly/cosmopolitan/loader.c": "27.9%",
+      "assembly/cosmopolitan/loader.c": "27.4%",
       "assembly/cosmopolitan/notice.inc": "0.0%",
       "assembly/cosmopolitan/start.S": "0.0%"
     },
@@ -550,7 +550,7 @@
       "c/doom/r_bsp.c": "17.8%",
       "c/doom/r_defs.h": "0.0%",
       "c/doom/w_wad.c": "15.2%",
-      "c/doom/z_zone.c": "19.1%"
+      "c/doom/z_zone.c": "18.0%"
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": "0.0%"
@@ -558,16 +558,16 @@
     "c/micropython": {
       "c/micropython/compile.c": "24.3%",
       "c/micropython/compile.h": "0.0%",
-      "c/micropython/emitnative.c": "16.8%",
-      "c/micropython/gc.c": "15.6%",
+      "c/micropython/emitnative.c": "16.7%",
+      "c/micropython/gc.c": "15.4%",
       "c/micropython/gc.h": "0.0%",
       "c/micropython/modmachine.c": "1.1%",
       "c/micropython/modmachine.h": "0.0%",
-      "c/micropython/objtype.c": "20.1%",
+      "c/micropython/objtype.c": "19.8%",
       "c/micropython/objtype.h": "0.0%",
       "c/micropython/vfs.c": "18.1%",
       "c/micropython/vfs.h": "0.0%",
-      "c/micropython/vm.c": "10.3%"
+      "c/micropython/vm.c": "10.2%"
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": "0.0%",
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": "0.0%",
-      "cobol/gnucobol_internals/codegen.c": "28.0%",
-      "cobol/gnucobol_internals/fileio.c": "29.0%",
-      "cobol/gnucobol_internals/numeric.c": "17.7%",
+      "cobol/gnucobol_internals/codegen.c": "27.9%",
+      "cobol/gnucobol_internals/fileio.c": "28.8%",
+      "cobol/gnucobol_internals/numeric.c": "17.6%",
       "cobol/gnucobol_internals/parser.y": "22.0%",
       "cobol/gnucobol_internals/scanner.l": "19.3%",
       "cobol/gnucobol_internals/syn_misc.at": "0.0%"
@@ -1530,7 +1530,7 @@
     },
     "dockerfile/moby/builder/remotecontext/git": {
       "dockerfile/moby/builder/remotecontext/git/gitutils.go": "20.9%",
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": "6.6%"
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": "6.3%"
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": "16.7%",
@@ -1539,7 +1539,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": "15.1%",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "16.5%",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "0.0%",
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "12.1%",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "11.9%",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "8.3%",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "14.3%",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "0.0%"
@@ -1744,16 +1744,16 @@
     },
     "go/core": {
       "go/core/PATENTS": "0.0%",
-      "go/core/main.go": "18.7%",
-      "go/core/mgc.go": "18.3%",
+      "go/core/main.go": "18.3%",
+      "go/core/mgc.go": "18.1%",
       "go/core/mutex.go": "0.0%",
-      "go/core/proc.go": "21.2%",
-      "go/core/server.go": "22.0%",
+      "go/core/proc.go": "20.9%",
+      "go/core/server.go": "21.8%",
       "go/core/syscall_linux.go": "18.1%",
       "go/core/value.go": "27.7%"
     },
     "go/go_runtime_rand": {
-      "go/go_runtime_rand/rand.go": "14.7%"
+      "go/go_runtime_rand/rand.go": "12.9%"
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": "15.6%",
@@ -3188,7 +3188,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": "18.2%",
-      "objective-c/worldwideweb/HText.c": "21.1%",
+      "objective-c/worldwideweb/HText.c": "20.9%",
       "objective-c/worldwideweb/HyperManager.m": "15.7%",
       "objective-c/worldwideweb/HyperText.h": "0.0%",
       "objective-c/worldwideweb/HyperText.m": "19.7%",
@@ -4069,7 +4069,7 @@
       "rust/bevy/bevy_ecs_world.rs": "4.7%",
       "rust/bevy/bevy_reflect_path.rs": "9.8%",
       "rust/bevy/bevy_render_phase.rs": "0.0%",
-      "rust/bevy/bevy_schedule_graph.rs": "9.6%"
+      "rust/bevy/bevy_schedule_graph.rs": "9.1%"
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": "0.0%",
@@ -4082,7 +4082,7 @@
       "rust/holylang/compile.rs": "2.1%",
       "rust/holylang/error.rs": "20.0%",
       "rust/holylang/main.rs": "0.0%",
-      "rust/holylang/parser.rs": "27.0%",
+      "rust/holylang/parser.rs": "26.8%",
       "rust/holylang/semantic.rs": "19.1%",
       "rust/holylang/transpiler.rs": "14.4%"
     },
@@ -4101,7 +4101,7 @@
       "rust/syn/LICENSE-APACHE": "0.0%",
       "rust/syn/bigint.rs": "13.0%",
       "rust/syn/buffer.rs": "13.8%",
-      "rust/syn/classify.rs": "11.0%",
+      "rust/syn/classify.rs": "9.6%",
       "rust/syn/custom_keyword.rs": "9.6%",
       "rust/syn/custom_punctuation.rs": "5.6%",
       "rust/syn/data.rs": "18.4%",
@@ -4129,7 +4129,7 @@
       "rust/wasmtime/wasmtime_component_macro.rs": "0.0%",
       "rust/wasmtime/wasmtime_instance.rs": "8.4%",
       "rust/wasmtime/wasmtime_ir_instructions.rs": "8.1%",
-      "rust/wasmtime/wasmtime_isle_parser.rs": "39.1%",
+      "rust/wasmtime/wasmtime_isle_parser.rs": "39.0%",
       "rust/wasmtime/wasmtime_pulley_interp.rs": "8.9%"
     },
     "scala": {

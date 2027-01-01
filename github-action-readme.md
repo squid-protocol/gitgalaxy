@@ -42,7 +42,7 @@ If you also want GitGalaxy to keep an LLM-readable architecture brief up to date
           fetch-depth: 0 # Required to calculate historical Volatility/Churn
 
       - name: Generate GalaxyScope LLM Brief
-        uses: squid-protocol/gitgalaxy@45db81d8960f58a89c24fe8fc4d01bbef0f85d40 # as the template
+        uses: squid-protocol/gitgalaxy@241c78b6c4af8e54a8e919fdc872322a54575055 # as the template
         with:
           tool: 'scan'
           target: '.'
@@ -119,7 +119,7 @@ Generate a physical-verified CycloneDX SBOM to attach to a release. SBOM generat
 
 ```yaml
       - name: Generate Physical SBOM
-        uses: squid-protocol/gitgalaxy@45db81d8960f58a89c24fe8fc4d01bbef0f85d40 # as the template
+        uses: squid-protocol/gitgalaxy@241c78b6c4af8e54a8e919fdc872322a54575055 # as the template
         with:
           tool: 'scan'
           target: '.'
@@ -137,7 +137,7 @@ Run the AI guardrails (Phase 5) as part of the scan, for a repository with an AI
 
 ```yaml
       - name: AI Guardrail Audit
-        uses: squid-protocol/gitgalaxy@45db81d8960f58a89c24fe8fc4d01bbef0f85d40 # as the template
+        uses: squid-protocol/gitgalaxy@241c78b6c4af8e54a8e919fdc872322a54575055 # as the template
         with:
           tool: 'scan'
           target: '.'
@@ -149,7 +149,7 @@ Automatically audit Pull Requests to ensure developers aren't silently exposing 
 
 ```yaml
       - name: Shadow API Audit
-        uses: squid-protocol/gitgalaxy@45db81d8960f58a89c24fe8fc4d01bbef0f85d40 # as the template
+        uses: squid-protocol/gitgalaxy@241c78b6c4af8e54a8e919fdc872322a54575055 # as the template
         with:
           tool: 'check apis'
           target: '.'

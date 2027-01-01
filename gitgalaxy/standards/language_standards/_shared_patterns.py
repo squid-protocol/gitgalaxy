@@ -1177,6 +1177,20 @@ _SCALA_NOT_INFIX_NAMES = _SCALA_HARD_WORDS | {
 _SCALA_NOT_RIGHT_WORDS = _SCALA_HARD_WORDS - _SCALA_VALUE_WORDS - {"if", "new"}
 
 
+def _scala_closes_header(text: str, end: int) -> bool:
+    """True when the `)` or `}` before `end` closes an `if` / `while` / `for` header, so a statement starts here."""
+    depth = 0
+    for at in range(end - 1, max(-1, end - 257), -1):
+        if text[at] in ")}":
+            depth += 1
+        elif text[at] in "({":
+            depth -= 1
+            if not depth:
+                words = text[max(0, at - 8) : at].split()
+                return bool(words) and words[-1] in ("if", "while", "for")
+    return False
+
+
 def scala_infix_calls(text: str) -> list[_InfixMatch]:
     """The named infix calls of a literal-shielded Scala unit, in text order."""
     found: list[_InfixMatch] = []
@@ -1206,7 +1220,7 @@ def scala_infix_calls(text: str) -> list[_InfixMatch]:
             before = text[max(0, start - 8) : start].rstrip(" \t")
             if before.endswith(":") and not before.endswith("::"):
                 continue  # `def f: A Or B` names a type
-        elif last not in ')]}"':
+        elif last not in ')]}"' or (last in ")}" and _scala_closes_header(text, end)):
             continue
         line_start = text.rfind("\n", 0, start) + 1
         line_end = text.find("\n", m.end())

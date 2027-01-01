@@ -25,6 +25,12 @@ def _names(text):
         ("x :: xs map f", ["map"]),
         ("case Some(x) if x has y =>", ["has"]),
         ("x shouldBe new Foo", ["shouldBe"]),
+        ("if (x) a f b", ["f"]),
+        ("while (go(x)) a f b", ["f"]),
+        ("for (y <- ys) acc add y", ["add"]),
+        ("for { y <- ys } acc add y", ["add"]),
+        ("if (x) (a) f b", ["f"]),
+        ("gif(x) plus 1", ["plus"]),
     ],
 )
 def test_named_infix_is_a_call(text, calls):

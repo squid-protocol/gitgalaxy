@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1804 | 173 | 311 | 49 | 48 | 1216 | 7 | 0 |
+| all waves | 1809 | 173 | 316 | 49 | 48 | 1216 | 7 | 0 |
 | wave 1: core languages | 407 | 0 | 0 | 0 | 13 | 389 | 5 | 0 |
 | wave 2: CICS-estate languages | 172 | 1 | 9 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1225 | 172 | 302 | 48 | 30 | 671 | 2 | 0 |
+| wave 3: the rest | 1230 | 172 | 307 | 48 | 30 | 671 | 2 | 0 |
 
 ## By family, in rank order
 
@@ -39,11 +39,11 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 20 | [`listeners`](families/listeners.md) | #12201 | 53 | 18 | 0 | 0 | 4 | 31 | 0 | 0 | 59/66 (was 13) |
 | 21 | [`explicit_casts`](families/explicit_casts.md) | #12203 | 51 | 0 | 27 | 0 | 1 | 23 | 0 | 0 | 158/226 |
 | 22 | [`ui_framework`](families/ui_framework.md) | #12206 | 51 | 0 | 27 | 0 | 0 | 24 | 0 | 0 | 189/221 |
-| 23 | [`sync_locks`](families/sync_locks.md) | #12202 | 50 | 18 | 0 | 0 | 0 | 32 | 0 | 0 | 90/90 (was 30) |
-| 24 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 0 | 27 | 0 | 0 | 23 | 0 | 0 | 57/59 (was 33) |
-| 25 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 30 | 0 | 0 | 0 | 17 | 0 | 0 | 128/133 (was 83) |
-| 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 0 | 27 | 0 | 0 | 20 | 0 | 0 | 66/68 |
-| 27 | [`serialization_parsing`](families/serialization_parsing.md) | #12209 | 45 | 0 | 24 | 0 | 0 | 21 | 0 | 0 | 72/75 |
+| 23 | [`serialization_parsing`](families/serialization_parsing.md) | #12209 | 50 | 0 | 29 | 0 | 0 | 21 | 0 | 0 | 72/75 |
+| 24 | [`sync_locks`](families/sync_locks.md) | #12202 | 50 | 18 | 0 | 0 | 0 | 32 | 0 | 0 | 90/90 (was 30) |
+| 25 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 0 | 27 | 0 | 0 | 23 | 0 | 0 | 57/59 (was 33) |
+| 26 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 30 | 0 | 0 | 0 | 17 | 0 | 0 | 128/133 (was 83) |
+| 27 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 0 | 27 | 0 | 0 | 20 | 0 | 0 | 66/68 |
 | 28 | [`short_circuit`](families/short_circuit.md) | #12211 | 42 | 24 | 0 | 0 | 0 | 18 | 0 | 0 | 119/120 (was 114) |
 | 29 | [`auth_middleware`](families/auth_middleware.md) | #12214 | 40 | 0 | 19 | 0 | 0 | 21 | 0 | 0 | 115/168 |
 | 30 | [`regex_execution`](families/regex_execution.md) | #12210 | 40 | 23 | 0 | 0 | 0 | 17 | 0 | 0 | 141/143 (was 100) |
@@ -89,11 +89,11 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `listeners` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `explicit_casts` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `ui_framework` | V4~ | V4~ | V4~ | V4 | V4~ | V4 | V4~ | V4 | V4 | V4 | V4~ | V4~ |
+| `serialization_parsing` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `sync_locks` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `time_date_logic` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `comprehensions` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | - |
 | `memory_alloc` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
-| `serialization_parsing` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `short_circuit` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `auth_middleware` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `regex_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |

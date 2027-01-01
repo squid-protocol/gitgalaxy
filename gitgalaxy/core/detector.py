@@ -64,8 +64,10 @@ from gitgalaxy.core.java_arg_types import site_arg_types as java_site_arg_types
 from gitgalaxy.core.java_module_text import JAVA_MODULE_LANGS
 from gitgalaxy.core.java_module_text import module_text as java_module_text
 from gitgalaxy.core.network_risk_sensor import CASE_INSENSITIVE_IMPORT_LANGS
+from gitgalaxy.core.perl_calls import class_parents as perl_class_parents
 from gitgalaxy.core.perl_calls import indirect_class as perl_indirect_class
 from gitgalaxy.core.perl_calls import known_subs as perl_known_subs
+from gitgalaxy.core.perl_calls import super_call as perl_super_call
 from gitgalaxy.core.perl_calls import unwritten_calls as perl_unwritten_calls
 from gitgalaxy.core.perl_module_text import PERL_MODULE_LANGS
 from gitgalaxy.core.perl_module_text import module_text as perl_module_text
@@ -143,6 +145,7 @@ from gitgalaxy.core.rule_prefilter import (
     fold_haystack,
     line_gated_finditer,
 )
+from gitgalaxy.core.scheme_imports import scheme_renames
 from gitgalaxy.core.spatial_correlation import (
     apply_amplifier_correlations,
     apply_dampener_correlations,
@@ -8479,7 +8482,7 @@ class StructuralExtractor:
         self._scan_lang: str = self.primary_lang_id
         self._det_dispatch: dict[int, str] = {}  # #8151: det-port paragraph number -> method
         # #8161 (X5): the file's renamed imports, local name -> imported name (core/import_renames.py)
-        self._name_renames: dict[str, str] = {}
+        self._name_renames: Mapping[str, str] = {}
 
         # #2728: the names this language's own `func_start` can synthesize from a
         # closed keyword alternation rather than capture from source. Empty for
@@ -8695,6 +8698,8 @@ class StructuralExtractor:
             if self.primary_lang_id in RENAME_LANGS
             else {}
         )
+        if self.primary_lang_id == "scheme":
+            self._name_renames = scheme_renames(code_stream)  # #11127: `prefix` / `rename` import sets
 
         # We always extract the metadata first, even for Unparsable Artifacts
         ghost_meta = self._decode_comment_stream(comment_stream)
@@ -9292,6 +9297,8 @@ class StructuralExtractor:
                     classes[-1]["inheritance"] = _swift_class_parents(
                         class_safe_stream, match.end(1), end_idx, "enum" in match.group(0).split()
                     )
+                elif self.primary_lang_id == "perl":
+                    classes[-1]["inheritance"] = perl_class_parents(code_stream[start_idx:end_idx])
                 elif self.primary_lang_id == "solidity" and not inheritance:
                     classes[-1]["inheritance"] = _solidity_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "kotlin" and not inheritance and name != "Anonymous_Class":
@@ -18542,6 +18549,8 @@ class StructuralExtractor:
                             qualifier = CONVERSION_CALL_QUALIFIER
                     if self.primary_lang_id == "perl" and callee == "new" and not qualifier:
                         qualifier = perl_indirect_class(safe, m.end(1))
+                    if self.primary_lang_id == "perl" and perl_super_call(safe, m.start(1)):
+                        qualifier = "super"  # #11127: answered by a parent class
                     if qualifier not in seen:
                         seen.append(qualifier)
             if self.primary_lang_id == "perl":
@@ -19155,6 +19164,8 @@ class StructuralExtractor:
                     )
                     if self.primary_lang_id == "perl" and callee == "new" and not qualifier:
                         qualifier = perl_indirect_class(safe_block, callee_pos + len(callee))  # #11127: `new Helper`
+                    if self.primary_lang_id == "perl" and perl_super_call(safe_block, name_start):
+                        qualifier = "super"  # #11127: answered by a parent class
                     if self.primary_lang_id == "zig" and qualifier:
                         qualifier = _zig_inline_import_qualifier(block, safe_block, name_start) or qualifier
                     # #5628: a bare `leaf(` may reach a different unit of that name, in this file
@@ -19815,7 +19826,7 @@ class StructuralExtractor:
             "calls_out_renames": {
                 c: self._name_renames[c]
                 for c in calls_out
-                if c in self._name_renames and qualifiers_seen.get(c) == [""]
+                if c in self._name_renames and qualifiers_seen.get(c, [""]) == [""]
             },
             "references_qualifiers": reference_quals,
             "calls_out_receiver_types": receiver_types,

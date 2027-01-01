@@ -1081,6 +1081,22 @@
    }
   },
   "estate-crucible": {
+   "BDLDADD": {
+    "estate/apps/BDLD/jcl/BDLDADD.jcl": [
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "ADDQ.SRT010"
+     },
+     {
+      "programs": [
+       "BDLDRPT"
+      ],
+      "step": "ADDQ.RPT020"
+     }
+    ]
+   },
    "BDLDCHK": {
     "estate/apps/BDLD/jcl/BDLDCHK.jcl": [
      {
@@ -1187,6 +1203,22 @@
        "BDLDRPT"
       ],
       "step": "QTR.RPT020"
+     }
+    ]
+   },
+   "BDLDPRCJ": {
+    "estate/apps/BDLD/jcl/BDLDPRCJ.jcl": [
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "MONTH.SRT010"
+     },
+     {
+      "programs": [
+       "BDLDRPT"
+      ],
+      "step": "MONTH.RPT020"
      }
     ]
    },

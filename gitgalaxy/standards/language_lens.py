@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, TypedDict
 
 from gitgalaxy.core.source_text import read_source
+from gitgalaxy.security.password_files import is_password_file
 from gitgalaxy.standards.gitgalaxy_config import EXACT_FILE_MATCH
 from gitgalaxy.standards.language_standards import (
     COMPILED_HANDSHAKE_REGISTRY,
@@ -1495,7 +1496,11 @@ class LanguageDetector:
         candidate_set = set(candidates)
         try:
             siblings = sorted(
-                (c for c in parent_dir.iterdir() if c.is_file() and c.suffix.lower() == ext),
+                (
+                    c
+                    for c in parent_dir.iterdir()
+                    if c.is_file() and c.suffix.lower() == ext and not is_password_file(c.name)
+                ),
                 key=lambda p: p.name,
             )
         except Exception as e:

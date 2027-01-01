@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-31T11:36:45Z, harness `debef0be9ab202fac77aec809cefe292d9ebcd95+uncommitted` |
-| inputs digest | `7a64c63c06ceea119d296d2ed39867997d2e717546e54d662188f1649f697832` |
+| proof | proven at 2027-01-01T11:54:59Z, harness `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e+uncommitted` |
+| inputs digest | `99a25434536fddfd9f085b6714bd4feae09e474409f1780561f71608f6a6ebc0` |
 | port | 1 files `24b6d4456a62d826` |
 | case | 2 files `008f3455b236c9ab` |
 | corpus | cics-banking-sample-application-cbsa @ `417334533178ab6e753cc64b0e0e5cf0b4952704` `7a4c86e6d6688f15` |
@@ -17,11 +17,11 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `8ca112619bacfa8a` |
 | runtime options | `150386a124b56e8e` (cics 5, db2 8, le 3): cics.program_definition.CONCURRENCY=THREADSAFE, cics.program_definition.EXECKEY=USER, cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS('SP,EDF') via the program's CBL card, db2.bind.ACTION=REPLACE, db2.bind.ISOLATION=UR, db2.ccsid.SQLCCSID=NO, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (CICS + SQL on the compile PARM / CBL cards), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `3fb9a52d3da63e71` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=OPT |
-| harness | 27 files `6d89736d11397fce` |
+| harness | 27 files `4ca18d11b9062670` |
 | oracle | 62 files `2e9bf6be3906fadb` |
-| generator | 204 files `8d601cc2501ee84e` |
+| generator | 205 files `9335176ba26672ae` |
 | rules |  `0e78a0e950efcd7a` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:b05809f84611` (matches pin: True) |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:0deca31a3a52` (matches pin: True) |
 | written by | model `claude-sonnet-5-5`, attempt 1 |
 
 ## Proof outputs

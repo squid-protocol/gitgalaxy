@@ -4392,6 +4392,56 @@ class GalaxyIR:
                 )
         return out
 
+    def _record_areas(self, ef: EngineFile, select: str, fd: dict) -> list[dict]:
+        """#10900: the areas of the FD record's length the program READs the file `select` INTO or WRITEs /
+        REWRITEs it FROM: `record`, `file`, `layout` and `area` (`INTO` / `FROM`)."""
+        names = {r.name.upper() for r in ef.records if (r.fd_name or "").upper() == select and r.name}
+        areas: dict[tuple, dict] = {}
+        for m in ef.data_moves:
+            if m.source_refmod or m.target_refmod:
+                continue
+            if m.verb == "READ" and m.source_kind == "file" and (m.source or "").upper() == select:
+                area, how = m.target, "INTO"
+            elif m.verb in ("WRITE", "REWRITE") and m.source_kind == "item" and m.target.upper() in names:
+                area, how = m.source, "FROM"
+            else:
+                continue
+            item, qualifier = _operand_name(area)
+            found = self._find_item(ef, item, qualifier) if item else []
+            if not found:
+                continue
+            owner, it, extension = found[0]
+            layout = self.record_layout(owner, it, extension)
+            if layout.get("bytes") is not None and layout["bytes"] == fd["layout"].get("bytes"):
+                areas.setdefault(
+                    (owner.file_path, it.name),
+                    {"record": it.name, "file": owner.file_path, "layout": layout, "area": how},
+                )
+        return list(areas.values())
+
+    def sequential_files(self) -> list:
+        """#10900: every FILE-CONTROL SELECT of a sequential file with its records, one entry per program and file:
+        `program`, `name` (the SELECT), `assign`, and `records` -- each 01 record of its FD (`record`, `file`,
+        `layout`), then each area of a record's length the program READs it INTO or WRITEs it FROM (`area`)."""
+        out = []
+        for f in sorted(self.files.values(), key=lambda x: x.file_path):
+            for sel in f.file_control:
+                if (sel.organization or "SEQUENTIAL").upper() not in ("SEQUENTIAL", "LINE SEQUENTIAL"):
+                    continue
+                name = sel.select_name.upper()
+                records = [
+                    {"record": r.name, "file": f.file_path, "layout": self.record_layout(f, r)}
+                    for r in f.records
+                    if (r.fd_name or "").upper() == name and r.name
+                ]
+                seen: dict[tuple, dict] = {}
+                for fd in records:
+                    for area in self._record_areas(f, name, fd):
+                        seen.setdefault((area["file"], area["record"]), area)
+                out.append({"program": f.file_path, "name": name, "assign": sel.assign, "line": sel.line,
+                            "records": [*records, *seen.values()]})  # fmt: skip
+        return out
+
     def vsam_stores(self) -> list:
         """Every VSAM data store as one unit, CICS and batch together (#3617).
 
@@ -4578,23 +4628,6 @@ class GalaxyIR:
                         }
                     )
 
-        def areas_of(ef: EngineFile, select: str, fd: dict) -> list[dict]:
-            names = {r.name.upper() for r in ef.records if (r.fd_name or "").upper() == select and r.name}
-            areas: dict[tuple, dict] = {}
-            for m in ef.data_moves:
-                if m.source_refmod or m.target_refmod:
-                    continue
-                if m.verb == "READ" and m.source_kind == "file" and (m.source or "").upper() == select:
-                    area, how = m.target, "INTO"
-                elif m.verb in ("WRITE", "REWRITE") and m.source_kind == "item" and m.target.upper() in names:
-                    area, how = m.source, "FROM"
-                else:
-                    continue
-                rec = record_of(ef, area)
-                if rec and rec["layout"].get("bytes") == fd["layout"].get("bytes") is not None:
-                    areas.setdefault((rec["file"], rec["record"]), {**rec, "area": how})
-            return list(areas.values())
-
         # batch: every keyed SELECT, through the datasets the JCL binds its DD to
         unbound: list[tuple[dict, dict]] = []
         modes: dict[tuple[str, str], set] = {}
@@ -4618,7 +4651,7 @@ class GalaxyIR:
                 "key_offset": v["key_offset"],
                 "key_length": v["key_length"],
                 "alternate_keys": v["alternate_keys"],
-                "records": [rec, *areas_of(f, v["select"].upper(), rec)] if rec else [],
+                "records": [rec, *self._record_areas(f, v["select"].upper(), rec)] if rec else [],
             }
             for ds in v["datasets"] or []:
                 base, via = base_of(ds)

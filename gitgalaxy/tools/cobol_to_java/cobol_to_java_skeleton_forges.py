@@ -30,6 +30,7 @@ from gitgalaxy.tools.cobol_to_java.cobol_to_java_db2_forge import Db2Forge
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_messaging_forge import MessagingForge
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_repository_forge import RepositoryForge
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_screen_forge import ScreenForge
+from gitgalaxy.tools.cobol_to_java.cobol_to_java_sequential_forge import SequentialForge
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_transaction_forge import CicsForge, CicsProgram, load_skeletons
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_uow_forge import UowForge
 from gitgalaxy.tools.cobol_to_java.det import beans
@@ -56,6 +57,8 @@ class SkeletonForges:
         self.db2 = Db2Forge(self.estate, self.skeletons, package, target, self.names, trace=self.trace)  # #3618
         self.screens = ScreenForge(self.skeletons, package, target, self.names, trace=self.trace)  # #3619
         self.messaging = MessagingForge(self.skeletons, self.estate, package, target, trace=self.trace)  # #3620
+        # #10900: after the other classes, so its names never move one an estate already has
+        self.sequential = SequentialForge(self.estate, self.repos, self.names, trace=self.trace)
         self.batch = BatchForge(self.skeletons, self.estate, package, target, trace=self.trace)  # #3622
 
     def sources(self) -> dict[tuple[str, ...], dict[str, str]]:
@@ -76,6 +79,7 @@ class SkeletonForges:
             entities["CobolEdit"] = edit
         out: dict[tuple[str, ...], dict[str, str]] = {
             ("entity", "vsam"): entities,
+            ("entity", "sequential"): self.sequential.sources(),  # #10900
             ("repository", "vsam"): {st.repository: repos.repository_source(st) for st in repos.stores},
             ("dto", "contract"): self.cics.dto_sources(),
             ("base_pkg", "client"): self.calls.client_sources(),

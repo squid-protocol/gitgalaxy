@@ -564,3 +564,4 @@ def test_php_api_public_by_default_negatives_10807(src: str):
 
 def test_php_api_public_by_default_is_redos_immune_10807():
     assert_redos_immune(PHP_RULES["api"], "abstract\n" * 20000 + "@", timeout_sec=3.0)
+    assert_redos_immune(PHP_RULES["api"], "#[Get:D" * 20000, timeout_sec=3.0)

@@ -291,7 +291,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*\\)*(?:ApiResource|Route|Get|Post|Put|Delete|Patch)\b[^\]]*\]"
+            + r"]*\\)*(?:ApiResource|Route|Get|Post|Put|Delete|Patch)\b[^\]]{0,600}\]"
             # #10807: public by default (corollary 3): a named type has no access modifier, and a function at
             # column 0 is global. An unmarked method is not counted.
             r"|^[ \t]*(?:(?:abstract|final|readonly)[ \t\n]{1,40}){0,3}(?:class|interface|trait|enum)[ \t]{1,20}"

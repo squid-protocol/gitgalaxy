@@ -275,6 +275,10 @@ DEFINITION: dict[str, Any] = {
         ),
         "explicit_casts": re.compile(
             r"\b(?:list_to_\w+|\w+_to_list|\w+_to_binary|binary_to_\w+|integer_to_\w+|float_to_\w+)\("
+            # #12203: the number BIFs (`float()` with no argument is a type; a name at the start of a line is a clause head), the
+            # `from_list` / `to_map` family of any module, and `string:to_integer`. `math:floor` returns a float
+            r"|(?<=[^\n\w:?#.'])(?<!-spec )(?<!-callback )(?:erlang:)?(?:float|trunc|round|floor|ceil)\((?![ \t]*\))"
+            r"|\b[a-z]\w*:(?:from_list|to_list|from_map|to_map)\(|\bstring:to_(?:integer|float)\("
         ),
         "panics_and_aborts": re.compile(
             # #12170: also throw, raise and Common Test's fail; `logger:error(` raises nothing and `exit(Pid, R)` ends another process.

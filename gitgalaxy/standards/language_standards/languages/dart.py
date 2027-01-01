@@ -796,7 +796,7 @@ DEFINITION: dict[str, Any] = {
             # #12170 (rulings 2026-12-27 and 2026-12-28): a cast to a lower-case type; text parsed to a number, a boolean or a
             # date; the `to..` conversions; a collection built from another
             r"|\bas[ \t]+(?:int|double|num|bool|dynamic)\b"
-            r"|(?<![\w$.])(?:int|double|num|bool|BigInt|DateTime)\.(?:parse|tryParse)[ \t]*\("
+            r"|(?<![\w$.])(?:int|double|num|bool|BigInt|DateTime|Uri)\.(?:parse|tryParse)[ \t]*\("
             r"|\.to(?:String|Int|Double|List|Set|BigInt)[ \t]*\("
             r"|(?<![\w$.])(?:List|Set|Map|Queue|HashMap|HashSet|LinkedHashMap)"
             + _TYPE_ARGS
@@ -805,7 +805,15 @@ DEFINITION: dict[str, Any] = {
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![\w$])(?:utf8|ascii|latin1|systemEncoding)\.(?:encode|decode)[ \t]*\(|\bUtf8(?:En|De)coder\([^()\n]{0,60}\)\.convert[ \t]*\("
             r"|\.transform[ \t]*\([ \t\r\n]*(?:const[ \t]+)?(?:(?:utf8|ascii|latin1|systemEncoding)\.(?:en|de)coder\b|Utf8(?:En|De)coder\()"
-            r"|\bString\.fromCharCodes[ \t]*\(|\.codeUnits\b"
+            r"|\bString\.fromCharCodes?[ \t]*\(|\.codeUnits\b"
+            # #12203: a code unit, a typed-data copy, an enum by name, a re-typed view, a number rounded to an int or written
+            # in a radix, and the map conversions. `jsonDecode` is serialization and `toStringAsFixed` formats: neither is a site
+            r"|\.(?:codeUnitAt|toRadixString)[ \t]*\(|\.values\.byName[ \t]*\("
+            r"|(?<![\w$.])(?:Ui|I)nt(?:8|16|32|64|8Clamped)List\.fromList[ \t]*\(|(?<![\w$.])Float(?:32|64)List\.fromList[ \t]*\("
+            r"|\.cast" + _TYPE_ARGS + r"[ \t]*\([ \t]*\)|\.(?:round|floor|ceil|truncate|toMap|asMap)[ \t]*\([ \t]*\)"
+            r"|(?<![\w$.])(?:Map|HashMap|LinkedHashMap|SplayTreeMap)"
+            + _TYPE_ARGS
+            + r"\.(?:fromEntries|fromIterables?)[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting context.
         "panics_and_aborts": re.compile(

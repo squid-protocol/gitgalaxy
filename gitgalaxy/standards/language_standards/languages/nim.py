@@ -298,6 +298,15 @@ DEFINITION: dict[str, Any] = {
             r"|toFloat|toBiggestInt)\b|\bcast\["
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|\btoOpenArrayByte[ \t]*\(|\bstring\.fromBytes[ \t]*\("
+            # #12203: the `$` to-string operator (`` proc `$` `` declares it), `x.float` / `x.ord`, and the named conversions
+            # (`x.byte` / `x.char` read like field names and stay open)
+            r"|(?<![\w$`.\])}\"'])\$(?=[A-Za-z_(])"
+            r"|\.(?:u?int(?:8|16|32|64)?|float(?:32|64)?)(?![\w(\[])(?![ \t]*(?::|=(?!=)))"
+            r"|\.(?:chr|ord)\b(?![ \t]*(?::|=(?!=)))|(?<![\w`])(?<!proc )(?<!func )(?:chr|ord)(?=[ \t]*\()"
+            r"|(?:(?<=\.)|\b(?<!proc )(?<!func )(?<!template )(?<!iterator )(?=\w+[ \t]*[(\[]))"
+            r"(?:toSeq|toHashSet|toOrderedSet|toTable|toOrderedTable|toCountTable|toRunes|parseEnum|parseBool"
+            r"|toHex|toOct|toBin|fromHex|fromOct|fromBin)\b"
+            r"|\bseq\[(?:byte|char|uint8)\][ \t]*\("
         ),
         "panics_and_aborts": re.compile(
             # #12170: also the POSIX exits.

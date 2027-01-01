@@ -740,6 +740,7 @@ my-post.md	tests/core_engine
 new.md	tests/tools/graph_shape_priority.py
 node_modules/pkg/README.md	tests/core_engine
 none.md	tests/core_engine
+note.md	tests/tools/golden_group.py
 notes.md	tests/cobol_mainframe,tests/tools/test_activity_sensor.py
 ok.md	tests/tools/test_gate_controls_docs.py
 old.md	tests/tools/graph_shape_priority.py

@@ -2,7 +2,7 @@
   "cases": {
     "cbsa-delacc": {
       "case": "94f3b53bad06b17a",
-      "java": "87d567573bf91bb0",
+      "java": "fe39d040d9287fbb",
       "shared": [
         "cbsa-common"
       ],
@@ -11,7 +11,7 @@
     },
     "cbsa-delacc-generated": {
       "case": "5ee9e780f8600bf2",
-      "java": "87d567573bf91bb0",
+      "java": "fe39d040d9287fbb",
       "shared": [
         "cbsa-common"
       ],

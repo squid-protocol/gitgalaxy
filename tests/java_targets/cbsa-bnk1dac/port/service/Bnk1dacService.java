@@ -27,10 +27,7 @@ public class Bnk1dacService {
     private static final ScreenMap MAP = new ScreenMap(Bnk1daScreen.MAP, Bnk1daScreen.MAPSET, Bnk1daScreen.LAYOUT,
             Bnk1daScreen.class, Bnk1daScreen::fromValues);
     private static final AreaLayout<Bnk1dacWsCommArea> KEPT = AreaLayout.of(Bnk1dacWsCommArea.class,
-            Bnk1dacWsCommArea::new, "wsCommEye:4", "wsCommCustno:10", "wsCommScode:6", "wsCommAccno:#8",
-            "wsCommAccType:8", "wsCommIntRate:#6.2", "wsCommOpened:#8", "wsCommOverdraft:#8", "wsCommLastStmtDt:#8",
-            "wsCommNextStmtDt:#8", "wsCommAvailBal:s12.2", "wsCommActualBal:s12.2", "wsCommSuccess:1",
-            "wsCommFailCd:1", "wsCommDelSuccess:1", "wsCommDelFailCd:1");
+            Bnk1dacWsCommArea::new, Bnk1dacWsCommArea::fromRecord, Bnk1dacWsCommArea::toRecord);
 
     private final Entry entry = new Entry("BNK1DAC", this::runTask);
 

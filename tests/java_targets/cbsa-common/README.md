@@ -15,7 +15,7 @@ and, for `Screen` and `ScreenMap`, parts CBSA has no use for taken out.
 | `bank/ScreenMap.java` | one BMS map: its name, fields and class | yes | boundary |
 | `bank/Entry.java` | runs a program for a caller without a CICS task | yes | boundary |
 | `bank/BankTask.java` | the CICS commands the programs give, and how a service or a screen step is run | partly | boundary |
-| `bank/AreaLayout.java` | reads and writes an object as a fixed-width area; leaves unchanged fields as they came | no | boundary |
+| `bank/AreaLayout.java` | passes the generated classes' own `fromRecord` and `toRecord` to the CICS commands | no | boundary |
 | `bank/Commareas.java` | the areas of the services that other programs call | no | none |
 | `bank/CustomerFile.java`, `bank/FileAnswer.java` | the customer file, and what a file command answers | no | boundary |
 | `bank/Sqlca.java`, `bank/SqlAnswer.java` | the outcome of an SQL statement | no | boundary |

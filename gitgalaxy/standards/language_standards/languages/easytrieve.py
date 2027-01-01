@@ -75,9 +75,14 @@ DEFINITION: dict[str, Any] = {
         "safety_bypasses": None,
         # #12170: a hyphen is a name character (`WS-EXIT-NAME`, `WS-READ-BUF`), so the keywords are guarded against it.
         # Dynamic SQL and whole-store destruction are cobol's EXEC SQL family; SQL OPEN / FETCH / SELECT ... move data.
+        # #12189: the LE abend, TSO/E and z/OS UNIX process services and the Db2 command procedures, as cobol and pli count.
         "high_risk_execution": re.compile(
             r"(?<![-\w])(?:STOP|EXIT)(?![-\w])"
-            r"|^[ \t]*SQL[ \t]+(?:PREPARE|EXECUTE|TRUNCATE|DROP[ \t]+DATABASE)(?![-\w])",
+            r"|(?<![-\w])CALL[ \t]+['\"]?(?:CEE3ABD|CEE3AB2|ILBOABN0|CEESGL|IKJEFTSR|IRXJCL|IRXEXEC"
+            r"|BPX[14](?:SPN|EXC|EXI))(?![-\w])"
+            r"|^[ \t]*SQL[ \t]+(?:PREPARE|EXECUTE|TRUNCATE|DROP[ \t]+DATABASE"
+            r"|CALL[ \t]+SYSPROC[ \t]*\.[ \t]*(?:ADMIN_CMD|DSNUTIL[SUV]|ADMIN_TASK_ADD|ADMIN_JOB_SUBMIT"
+            r"|ADMIN_COMMAND_(?:UNIX|DB2|DSN|MVS)))(?![-\w])",
             re.I | re.M,
         ),
         "io": re.compile(

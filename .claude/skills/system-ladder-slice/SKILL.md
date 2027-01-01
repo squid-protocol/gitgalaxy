@@ -115,6 +115,11 @@ $PY tests/tools/pr_ship.py N      # push, wait for the runs, mark ready, watch; 
   (`test_forged_spring_nightly_8886.py`, #12602).
 - A change to `tests/tools/equivalence_job.py` makes the `affected` step of `pr_gates --fast` run the job and crucible Java
   proofs (54 minutes on 2026-12-30): start it early with `bg-job.sh` (#12617).
+- `equivalence_job.py` is a library with no CLI (running it exits 0 and does nothing): run a job case with
+  `equivalence.py run <job case>` (#12759).
+- A mid-chain Db2 step in a job case needs an equivalence case whose `job` is that JCL job (#12759).
+- A new job case needs `s2_step_accounts.py --write` (`tests/fixtures/s2_job_steps.json`) as well as
+  `s2_job_proofs.py --case` (#12751).
 
 ## S4: a cycle
 

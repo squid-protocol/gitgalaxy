@@ -534,9 +534,18 @@ def test_a_level_app_with_measured_jobs_is_drawn_from_the_record_never_as_not_me
     for lv in measured:
         sy = lv["system"]
         assert sy == report["ladder"]["open_world_system"][s1_wired.LEVEL_ESTATE]["system"]
-        for rung, n in sy["levels"].items():
+        # a job credited on an assumption is recorded at S1 and drawn at the rung it reaches (owner 2026-12-24)
+        from_s1, s2_a, s3_a = (sy.get(k) or 0 for k in ("assumed_from_s1", "s2_assumed", "s3_assumed"))
+        assert from_s1 == s2_a + s3_a and not sy.get("assumed_from_s4")  # a higher assumed rung needs its own shift
+        drawn = dict(sy["levels"])
+        drawn["S1"] -= from_s1
+        drawn["S2"] += s2_a
+        drawn["S3"] += s3_a
+        for rung, n in drawn.items():
             if n:
                 assert any(t.startswith(f"{lv['name']}: {n} job{'s' * (n != 1)} at {rung} (") for t in titles)
+        if from_s1:  # owner 2027-01-01: the footnote gives the level app's proven / assumed split too
+            assert f"{lv['name']}, in no total: " in " ".join(texts)
         assert any(f"{_s_caption(sy)} / {sy['of']} operating" in t for t in texts)
     assert texts.count("S1–S5 not measured yet") == sum(1 for lv in levels if lv["jobs"] and not lv["system"])
 

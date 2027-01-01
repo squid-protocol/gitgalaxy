@@ -23,6 +23,12 @@ from .._shared_patterns import (
 from .._tree_and_bytes import SETID_CALL, SETID_OCTAL
 from .c import _C_MATH_FUNCS, _C_SYNC_CALLS
 
+# #12197: timer calls are both thread_sleeps and concurrency (ruling 2026-12-11), so both rules read this one list.
+_TIMER_CALLS = (
+    r"\bTimer[ \t]*\([ \t]*(?:timeInterval|fire):|\bCFRunLoopTimerCreate(?:WithHandler)?[ \t]*\("
+    r"|\.schedule(?:Repeated)?(?:Async)?Task[ \t]*\("
+)
+
 # Switch `case` patterns (`case .doNotRetryWithError(let err):`, `case let .resumeData(d):`)
 # bind associated values rather than invoking calls (C3); `where` guard expressions keep their calls.
 _SWIFT_CASE_PATTERN = re.compile(
@@ -418,7 +424,8 @@ DEFINITION: dict[str, Any] = {
             # #12170: starting, scheduling or awaiting work, not a type in a signature (`Task<T, Error>`, `Sendable`, `MainActor`)
             r"\b(?:async|await)\b|\bTask(?:\.detached|\.immediate)?[ \t]*(?:\([^()\n]{0,100}\)[ \t]*)?\{|\bwith\w{0,20}TaskGroup[ \t]*\("
             r"|\.addTask(?:UnlessCancelled)?\b|\.asyncAfter[ \t]*\(|\bTimer\.(?:scheduledTimer|publish)[ \t]*\(|\.addOperations?\b"
-            r"|\bThread\.detachNewThread\b|\bThread[ \t]*(?:\{|\([ \t]*block:)|\.concurrentPerform[ \t]*\(|[gG]roup\w{0,20}\.wait[ \t]*\([ \t]*\)"
+            r"|\bThread\.detachNewThread\b|\bThread[ \t]*(?:\{|\([ \t]*block:)|\.concurrentPerform[ \t]*\(|[gG]roup\w{0,20}\.wait[ \t]*\([ \t]*\)|"
+            + _TIMER_CALLS
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `@State`/`@Binding`/`@Environment` are `@`-prefixed --
@@ -677,7 +684,14 @@ DEFINITION: dict[str, Any] = {
             # selector timers. `semaphore.wait()` waits without a limit.
             r"|\bwait[ \t]*\([ \t]*(?:(?:wallT|t)imeout|until):|\bwait[ \t]*\([ \t]*for:[^\n]{0,120}?\btimeout:"
             r"|\.run[ \t]*\([ \t]*(?:mode:[^\n,]{1,40},[ \t]*before|until):|\.schedule[ \t]*\([ \t]*(?:wallD|d)eadline:"
-            r"|\bwaitFor(?:Expectations|Existence)[ \t]*\([ \t]*timeout:|\bafterDelay:"
+            r"|\bwaitFor(?:Expectations|Existence|NonExistence)[ \t]*\([ \t]*(?:withTimeout|timeout):|\bafterDelay:"
+            # #12197: the other calls with a limit or a delay: XCTest's async wait, SpriteKit, Combine, Foundation's and
+            # the C library's timed locks and waits, the run loop
+            r"|\bfulfillment[ \t]*\([ \t]*of:[^\n]{0,120}?\btimeout:|\bwait[ \t]*\([ \t]*forDuration:|\bTimer\.publish[ \t]*\("
+            r"|\.delay[ \t]*\([ \t]*for:|\.timeout[ \t]*\([ \t]*\.(?:seconds|milliseconds|microseconds|nanoseconds)\("
+            r"|\.lock[ \t]*\([ \t]*(?:whenCondition:[^\n,()]{1,40},[ \t]*)?before:|\bCFRunLoopRunInMode[ \t]*\("
+            r"|\b(?:pthread_cond_timedwait(?:_relative_np)?|pthread_mutex_timedlock|sem_timedwait)[ \t]*\(|"
+            + _TIMER_CALLS
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #12200: a spaced binary `&` / `|` needs one operand that is not a Capitalised name (`Codable & Sendable`

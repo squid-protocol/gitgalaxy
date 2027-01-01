@@ -775,6 +775,14 @@ DEFINITION: dict[str, Any] = {
             r"|\bhttp::cleanup\b|\$\{?[\w:]{1,80}\}?[ \t]+destroy\b|\binterp[ \t]+delete\b|\bnamespace[ \t]+delete\b"
             r"|\bthread::(?:mutex|rwmutex|cond)[ \t]+destroy\b|\bfinally[ \t]*\{"
         ),  # #2888/#2843: file delete destroys external state
+        # #12595: `regexp` / `regsub` in command position, and the `-regexp` mode of `switch`, `lsearch` and `array names`.
+        # `string match` is a glob, not a regular expression.
+        "regex_execution": re.compile(
+            r"(?:^|(?<=[\[{;]))[ \t]*(?:::)?(?:regexp|regsub)(?=[ \t]+[^\s=])"
+            r"|\b(?:switch|lsearch)(?:[ \t]+(?:-(?!regexp\b)(?:\w+|-)|\d+)){0,8}[ \t]+-regexp(?![\w-])"
+            r"|\barray[ \t]+names[ \t]+\S{1,80}[ \t]+-regexp(?![\w-])",
+            re.M,
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Internal namespaces and private `_` prefixed procs.
         # #2766: contract-level absence. `namespace eval` defines a namespace

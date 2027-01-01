@@ -44,13 +44,19 @@ categories:
 
           Not a programmer? Start with [Landing on the Moon during a Memory Flush](/blog/apollo-11/blog/04-program-alarm.html). It needs nothing from the other posts.
         groups:  # the ids are linked from the Apollo pages' own series navigation; keep them
+          - {id: start-here, title: Start here, description: "What the series looks at, and how to read it."}
           - {id: track-the-machine, title: The machine, description: "What was the hardware? What could it do? How did it do it?"}
           - {id: track-the-flight, title: The flight, description: "What was the computer trusted to decide, and what did it hand back to people?", pending: "Three more posts on the flight are in draft."}
-          - {id: track-the-record, title: The record, description: "What does the code itself say about how it was made, reused, fixed and signed?", pending: "Four posts, in draft."}
+          - {id: track-the-record, title: The record, description: "What does the code itself say about how it was made, reused, fixed and signed?", pending: "Three more posts on the record are in draft."}
           - {id: track-judged-today, title: Judged today, description: "Which of their methods are still ours?", pending: "Two posts, in draft."}
         outro: |
           The [series introduction](/blog/apollo-11/blog/00-introduction.html) links to every post, drafts included. The code and data behind the series are in [apollo11-analysis](https://github.com/squid-protocol/apollo11-analysis).
         posts:
+          - group: start-here
+            title: Taking Apart the Software That Landed on the Moon
+            url: /blog/apollo-11/blog/00-introduction.html
+            date: 2027-01-01
+            description: "A teardown of the two programs that flew Apollo 11, read three ways."
           - group: track-the-machine
             title: The Fourth Astronaut
             url: /blog/apollo-11/blog/06-the-fourth-astronaut.html
@@ -81,6 +87,11 @@ categories:
             url: /blog/apollo-11/blog/04-program-alarm.html
             date: 2026-12-22
             description: "How the programmers planned for a computer that runs out of room, and how the plan held up when it happened five times during the landing."
+          - group: track-the-record
+            title: The People in the Code
+            url: /blog/apollo-11/blog/10-the-people-in-the-code.html
+            date: 2027-01-01
+            description: "The jokes, quotations, doubts and snark the programmers left in the code that had to work."
       - title: DOOM
         slug: doom
         heading: "DOOM's DNA"

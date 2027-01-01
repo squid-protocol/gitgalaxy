@@ -55,6 +55,7 @@ A cell is red when the weaker of recall and precision is under 0.8 on at least 1
 - leave a surprise unreported: a family that fell, a language that moved that you did not touch, a rosetta cell that shifted
 
 ## Family-oracle traps
+- `family_oracle.py` baseline cells can lag main: measure main yourself before quoting a "before" figure (#12684).
 - `family_oracle.py --update-baseline` / `update_baseline` rewrites EVERY family of the language you pass: to record one
   cell, update a copy and splice that cell (`indent=1, sort_keys=True`), or pinned cells silently become unpinned
   (#11277, #11304, #11310).

@@ -649,8 +649,9 @@ _MAX_START_ALTERNATIVES = 256
 _MAX_START_DISTANCE = 64
 _MAX_CLASS_MEMBERS = 12
 _MAX_BLANK_RUN = 200
-# below this many characters a plain scan is already cheap, and deriving a gate would cost more than it saves
-START_GATE_MIN_CHARS = 16_384
+# Deriving a gate costs about a millisecond a rule, once in each worker process. Below this many characters one file does
+# not earn that back.
+START_GATE_MIN_CHARS = 65_536
 # more candidate positions than one in this many characters: the plain scan is the cheaper one
 _START_DENSITY = 16
 
@@ -839,17 +840,21 @@ def start_gated_finditer(
     return matches
 
 
-@functools.lru_cache(maxsize=None)
-def _gates_of(pattern: "re.Pattern[str]") -> tuple[Gate | None, StartGate | None]:
-    return derive_literal_gate(pattern), build_start_gate(pattern)
+_start_gate_of = functools.lru_cache(maxsize=None)(build_start_gate)
+_literal_gate_of = functools.lru_cache(maxsize=None)(derive_literal_gate)
 
 
 def large_text_finditer(pattern: "re.Pattern[str]", text: str) -> "list[re.Match[str]]":
-    """`list(pattern.finditer(text))`, with the gates applied when `text` is large. For module-level patterns: the
-    gates are derived once per pattern and kept."""
-    if len(text) < START_GATE_MIN_CHARS:
-        return list(pattern.finditer(text))
-    literal_gate, start_gate = _gates_of(pattern)
-    if literal_gate is not None and not literal_gate[1] and not any(lit in text for lit in literal_gate[0]):
-        return []
-    return start_gated_finditer(pattern, start_gate, text) if start_gate else list(pattern.finditer(text))
+    """`list(pattern.finditer(text))`, tried only where a match can begin when `text` is large. The gate is derived
+    once per pattern and kept."""
+    gate = _start_gate_of(pattern) if len(text) >= START_GATE_MIN_CHARS else None
+    return start_gated_finditer(pattern, gate, text) if gate else list(pattern.finditer(text))
+
+
+def large_text_gated_finditer(pattern: "re.Pattern[str]", text: str) -> "list[re.Match[str]]":
+    """`large_text_finditer` behind the required-literal gate, for a pattern whose caller has not tested one."""
+    if len(text) >= START_GATE_MIN_CHARS:
+        literal_gate = _literal_gate_of(pattern)
+        if literal_gate is not None and not literal_gate[1] and not any(lit in text for lit in literal_gate[0]):
+            return []
+    return large_text_finditer(pattern, text)

@@ -11,6 +11,7 @@ from gitgalaxy.core.rule_prefilter import (
     START_GATE_MIN_CHARS,
     build_start_gate,
     large_text_finditer,
+    large_text_gated_finditer,
     start_gated_finditer,
 )
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -79,7 +80,7 @@ def test_the_javascript_rules_that_slowed_down_keep_a_start_gate(name):
 
 def test_a_large_text_is_tried_only_at_candidate_positions(monkeypatch):
     pattern = re.compile(r"\bneedle\b")
-    text = "hay needle needles\n" + "hay stack\n" * START_GATE_MIN_CHARS
+    text = "hay needle needles\n" + "hay stack\n" * (START_GATE_MIN_CHARS // 10)
     seen = []
     real = rule_prefilter.start_gated_finditer
     monkeypatch.setattr(rule_prefilter, "start_gated_finditer", lambda p, g, t: seen.append(p) or real(p, g, t))
@@ -89,10 +90,18 @@ def test_a_large_text_is_tried_only_at_candidate_positions(monkeypatch):
     assert seen == [pattern], "the small text takes the plain scan"
 
 
-@pytest.mark.parametrize("text", ["needle " * 5_000, " " * 40_000 + "needle"])
+@pytest.mark.parametrize("text", ["needle " * 10_000, " " * 70_000 + "needle"])
 def test_a_text_the_gate_cannot_thin_falls_back_to_the_plain_scan(text):
     pattern = re.compile(r"[ \t]*needle")
+    assert len(text) >= START_GATE_MIN_CHARS
     assert _regs(large_text_finditer(pattern, text)) == _regs(pattern.finditer(text))
+
+
+def test_a_large_text_without_a_required_literal_is_not_scanned():
+    text = "hay stack\n" * (START_GATE_MIN_CHARS // 10 + 1)
+    pattern = re.compile(r"\b(\w+)\.lock\(")
+    assert large_text_gated_finditer(pattern, text) == []
+    assert _regs(large_text_gated_finditer(pattern, text + "a.lock(")) == _regs(pattern.finditer(text + "a.lock("))
 
 
 # ------------------------------------------------------------------------------ #12615

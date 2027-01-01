@@ -4214,7 +4214,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4224,8 +4224,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4535,9 +4537,10 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
-   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -8605,7 +8608,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8615,8 +8618,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8805,9 +8810,10 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
-   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "stale_since": "debef0be9ab202fac77aec809cefe292d9ebcd95",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -19455,7 +19461,7 @@
  "survey_translator": {
   "current": false,
   "fingerprint": "4451b8fe8708a5477fd631afde5822a6d2e99b3f1582fa4e0c23977ed99712da",
-  "now": "27fd1a578a7dd39b9fd417e8171d4d591cdc59e02a763fba7e3be4f83cdc7dca",
+  "now": "a63ba60fd7fa1b96fd26f021c25ea77654fca87aa878782b3c34f05d28a31bba",
   "why": "the translator changed since the survey ran"
  }
 }

@@ -1,7 +1,7 @@
 """SOP-002-v1 specification-grade decoy suite for IBM Enterprise COBOL / ISO COBOL-2002 (#8863).
 
 Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
-Covers all 38/38 code-stream keyword families defined in cobol.py through the
+Covers all 39/39 code-stream keyword families defined in cobol.py through the
 real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 """
 
@@ -36,7 +36,7 @@ def _hits(family: str, src: str) -> int:
     return int((res.get("equations") or {}).get(family, 0))
 
 
-# All 38/38 COBOL code-stream families with authentic COBOL positive controls (Req C).
+# All 39/39 COBOL code-stream families with authentic COBOL positive controls (Req C).
 COBOL_FAMILIES: dict[str, str] = {
     "api": "       ENTRY 'MYENTRY'.",
     "auth_middleware": "       EXEC CICS SIGNON USERID(U) END-EXEC.",
@@ -69,6 +69,7 @@ COBOL_FAMILIES: dict[str, str] = {
     "ssr_boundaries": "       EXEC CICS WEB SEND END-EXEC.",
     "state_mutation": "       MOVE 1 TO WS-X.",
     "sync_locks": "       EXEC CICS ENQ RESOURCE(WS-RES) END-EXEC.",
+    "system_config_mutation": "       EXEC CICS SET FILE(WS-F) CLOSED END-EXEC.",
     "telemetry": "       EXEC CICS WRITEQ TD QUEUE('LOG1') FROM(WS-MSG) END-EXEC.",
     "test": "       CALL 'ZUNIT'.",
     "test_skip": "       IGNORE.",

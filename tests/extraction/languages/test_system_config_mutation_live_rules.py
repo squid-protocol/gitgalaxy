@@ -77,12 +77,6 @@ LIVE = {
         12,
         "Get-Service -Name s\nStart-Service s\nGet-ItemProperty -Path 'HKLM:\\SOFTWARE\\A'\nSet-ItemProperty -Path .\\a.txt -Name n -Value 1\nNew-Item -ItemType Directory -Path C:\\tmp\\x\nreg query HKLM\\SOFTWARE\nsc.exe query s\nsc out.txt 'x'\nnetsh wlan show profiles\n[Environment]::SetEnvironmentVariable('A', 'b', 'Process')\nWrite-Host 'New-Service is not run'\n# reg add HKLM\\A\nfunction Set-Service { }\n",
     ),
-    "python": (
-        "a.py",
-        "import winreg\nfrom winreg import SetValueEx\nk = winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, 'a')\nwinreg.SetValueEx(k, 'n', 0, winreg.REG_SZ, 'v')\nSetValueEx(k, 'm', 0, 1, 'v')\nwinreg.DeleteValue(k, 'n')\nwinreg.DeleteKey(k, 's')\n",
-        5,
-        "import os\nimport winreg\nfrom winreg import SetValueEx\nk = winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'a')\nwinreg.QueryValueEx(k, 'n')\nwinreg.SaveKey(k, 'f')\nos.environ['A'] = 'b'\nos.chmod('a', 0o600)\nx = 'winreg.SetValueEx(k)'  # winreg.DeleteKey(k, 's')\nobj.SetValueEx(1)\n",
-    ),
 }
 
 

@@ -1111,14 +1111,10 @@ DEFINITION: dict[str, Any] = {
         ),
         # #12170: the socket sends, the XML-RPC server class, gRPC channels and servers, a ctypes / cffi library load, and os.fork / pipe / mkfifo.
         "ipc_rpc_bridges": re.compile(PY_IPC_BRIDGES),
-        # system_config_mutation (#12598): the stdlib winreg functions that change the registry (SaveKey writes a file,
-        # Open/Query/Enum read); the bare names only for the spellings no ordinary identifier takes. Process-local
-        # os.environ and file modes are not system configuration.
-        "system_config_mutation": re.compile(
-            r"(?<![\w.])_?winreg\.(?:SetValueEx|SetValue|CreateKeyEx|CreateKey|DeleteKeyEx|DeleteKey|DeleteValue|DeleteTree"
-            r"|LoadKey|DisableReflectionKey|EnableReflectionKey)[ \t]*\("
-            r"|(?<![\w.])(?<!def )(?:SetValueEx|CreateKeyEx|DeleteKeyEx)[ \t]*\("
-        ),
+        # system_config_mutation (#3084): contract-level absence. stdlib winreg
+        # exists but crucible incidence is 0; host config is otherwise file I/O
+        # or subprocess (their owners').
+        "system_config_mutation": None,
         # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
         "memory_scraping": re.compile(
             r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|\w+|f?['\"]\{[^}]*\}['\"])\s*\+\s*['\"]/mem\b"

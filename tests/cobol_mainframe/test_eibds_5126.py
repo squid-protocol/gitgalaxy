@@ -84,6 +84,9 @@ class _EibdsCics(_LenCics):
     def __init__(self):
         super().__init__()
         self.g.eib = lambda name: f"EIB({name})"
+        self.g.set_eib = (  # as Gen.set_eib writes a number into the block's bytes
+            lambda name, value: f"Cobol.store(EIB({name}), BigDecimal.valueOf({value}), false, CS);"
+        )
         self.text = lambda t: f"TEXT({t})"
 
 

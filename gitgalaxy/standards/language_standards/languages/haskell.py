@@ -1249,6 +1249,12 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             # #12170: also a pointer reinterpretation, a site of both families (ruling 2026-12-28).
             r"\b(unsafeCoerce|coerce|fromIntegral|realToFrac|floor|ceiling|truncate|round|castPtr|castFunPtr|castForeignPtr|castFunPtrToPtr|castPtrToFunPtr)\b"
+            # #12203: the class conversions, `show` (value to text) and `read` (text to value). Each needs code before it on
+            # the line, so an instance's own method definition is not a use.
+            r"|(?:(?<=\S )|(?<=[(\[]))(?:fromEnum|toEnum|fromInteger|toInteger|toRational|fromRational)(?![\w'])(?![ \t]*(?:::|[,=]))"
+            r"|(?:(?<=\S )|(?<=[(\[]))(?:show|read)(?=[ \t]+(?:[\w\"(\[$]|\.[ \t]|<\$>))|(?:(?<=\. )|(?<=map ))(?:show|read)(?![\w'])(?=[ \t]*(?:\)|$))"
+            r"|(?<![\w'])readMaybe(?![\w'])(?![ \t]*(?:::|[,)]))"
+            r"|\b(?:T|TL|Text|BS|B|BL|LBS|BSL)\.(?:pack|unpack)\b|\b[A-Z]\w{0,20}\.(?:toList|fromList)\b"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![\w'])(?:encodeUtf8(?:Lenient)?|encodeUtf(?:16|32)[LB]E|decodeUtf8(?:With|Lenient)?|decodeUtf(?:16|32)[LB]E|decodeLatin1|decodeASCII)'?(?=[ \t]+(?:[\"\w(\[$.&]|<\$>|<>)|[ \t]*\n[ \t]+[\"(\[])"
             r"|(?:(?<=\. )|(?<=\$ )|(?<=map )|(?<=\())(?:[A-Z]\w{0,20}\.)?(?:encodeUtf8|decodeUtf8)'?(?=[ \t]*(?:\)|$|\n))"

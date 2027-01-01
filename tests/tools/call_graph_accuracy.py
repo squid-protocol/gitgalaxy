@@ -534,6 +534,8 @@ def _callee(node: Any) -> str | None:
     if len(kids) == 3 and kids[1].type == "simple_identifier":  # kotlin `a to b` calls `to` (#12187)
         name = kids[1].text.decode("utf-8", "replace")
         return None if name in ("and", "or", "xor", "shl", "shr", "ushr") else name
+    if len(kids) == 3 and kids[1].type == "identifier":  # scala `0 until n` calls `until` (#11127)
+        return kids[1].text.decode("utf-8", "replace")  # a symbolic operator is an `operator_identifier`
     if node.type in ("application_expression", "infix_expression"):  # f# (see ts_functions)
         return _fs_callee(node)
     if node.type in ("apply", "infix"):
@@ -956,13 +958,14 @@ def _crystal_split(kind: str, callee: str, fn: Any, bodies: list[Any]) -> str | 
 
 
 def _is_call_node(node: Any, lang: str) -> bool:
-    """A node the callee reader is asked about. F# pipes and Kotlin named infix calls are infix nodes; other grammars'
-    infix is no call. A Solidity modifier or base constructor named in a header runs with the function (#10714)."""
+    """A node the callee reader is asked about. F# pipes and Kotlin and Scala named infix calls are infix nodes; other
+    grammars' infix is no call. A Solidity modifier or base constructor named in a header runs with the function
+    (#10714)."""
     if node.type == "implicit_object_call":  # crystal's `&.name` block shorthand only, not `when .name?`
         return node.parent is not None and node.parent.type == "block_argument"
     if lang == "solidity" and node.type == "modifier_invocation":
         return True
-    return node.type in CALL_NODE_TYPES or (lang in ("fsharp", "kotlin") and node.type == "infix_expression")
+    return node.type in CALL_NODE_TYPES or (lang in ("fsharp", "kotlin", "scala") and node.type == "infix_expression")
 
 
 def _base_cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:

@@ -667,7 +667,7 @@
     "assembly/cosmopolitan": {
       "Average Risk Exposures": {
         "API Exposure": "2.58%",
-        "Cognitive Load Exposure": "17.39%",
+        "Cognitive Load Exposure": "17.33%",
         "Commented Logic Exposure": "79.38%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "76.28%",
@@ -680,7 +680,7 @@
         "Testing Exposure": "33.41%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1582.22,
+      "Directory Group Magnitude": 1576.72,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "20.0%",
         "Const/Pointer-Heavy Modules": "20.0%",
@@ -1596,7 +1596,7 @@
     "c/cpython": {
       "Average Risk Exposures": {
         "API Exposure": "15.51%",
-        "Cognitive Load Exposure": "45.14%",
+        "Cognitive Load Exposure": "45.12%",
         "Commented Logic Exposure": "34.05%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "100.0%",
@@ -1609,7 +1609,7 @@
         "Testing Exposure": "80.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 22617.34,
+      "Directory Group Magnitude": 22600.84,
       "Ecosystem Fingerprint (Archetypes)": {
         "Const/Pointer-Heavy Modules": "62.5%",
         "State Mutators-Led Files": "12.5%",
@@ -1630,11 +1630,11 @@
     "c/doom": {
       "Average Risk Exposures": {
         "API Exposure": "28.65%",
-        "Cognitive Load Exposure": "29.94%",
+        "Cognitive Load Exposure": "29.86%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "53.85%",
-        "Error & Exception Exposure": "48.26%",
+        "Error & Exception Exposure": "48.25%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "42.31%",
         "Specification Exposure": "0.0%",
@@ -1643,7 +1643,7 @@
         "Testing Exposure": "31.86%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2816.3,
+      "Directory Group Magnitude": 2810.2,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "15.4%",
         "Const/Guard-Heavy Files": "7.7%",
@@ -1698,7 +1698,7 @@
     "c/micropython": {
       "Average Risk Exposures": {
         "API Exposure": "6.31%",
-        "Cognitive Load Exposure": "25.85%",
+        "Cognitive Load Exposure": "25.77%",
         "Commented Logic Exposure": "23.14%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "58.33%",
@@ -1706,12 +1706,12 @@
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "49.63%",
+        "State Flux Exposure": "49.61%",
         "Tech Debt Exposure": "18.56%",
         "Testing Exposure": "34.68%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 6604.54,
+      "Directory Group Magnitude": 6591.84,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "8.3%",
         "Const/Guard-Heavy Files": "8.3%",
@@ -2745,7 +2745,7 @@
     "cobol/gnucobol_internals": {
       "Average Risk Exposures": {
         "API Exposure": "5.02%",
-        "Cognitive Load Exposure": "56.78%",
+        "Cognitive Load Exposure": "56.76%",
         "Commented Logic Exposure": "10.06%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "70.77%",
@@ -2758,7 +2758,7 @@
         "Testing Exposure": "57.47%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 37065.9,
+      "Directory Group Magnitude": 37036.4,
       "Ecosystem Fingerprint (Archetypes)": {
         "Branchy Pointer/Const-Heavy Files": "14.3%",
         "Const/Pointer-Heavy Modules": "14.3%",
@@ -4102,7 +4102,7 @@
     "dockerfile/moby/builder/remotecontext/git": {
       "Average Risk Exposures": {
         "API Exposure": "3.64%",
-        "Cognitive Load Exposure": "24.72%",
+        "Cognitive Load Exposure": "24.62%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "73.08%",
@@ -4115,7 +4115,7 @@
         "Testing Exposure": "1.24%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 217.02,
+      "Directory Group Magnitude": 215.52,
       "Ecosystem Fingerprint (Archetypes)": {
         "Const/Guard-Heavy Files": "50.0%",
         "Guard/Test-Heavy Files": "50.0%"
@@ -4129,7 +4129,7 @@
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "Average Risk Exposures": {
         "API Exposure": "5.16%",
-        "Cognitive Load Exposure": "19.92%",
+        "Cognitive Load Exposure": "19.91%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "1.34%",
         "Documentation Exposure": "29.05%",
@@ -4142,7 +4142,7 @@
         "Testing Exposure": "1.2%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 728.54,
+      "Directory Group Magnitude": 726.54,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "10.0%",
         "Closure-Heavy Files": "20.0%",
@@ -4838,11 +4838,11 @@
     "go/core": {
       "Average Risk Exposures": {
         "API Exposure": "3.69%",
-        "Cognitive Load Exposure": "38.93%",
+        "Cognitive Load Exposure": "38.81%",
         "Commented Logic Exposure": "36.59%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "28.12%",
-        "Error & Exception Exposure": "53.21%",
+        "Error & Exception Exposure": "53.19%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
@@ -4851,7 +4851,7 @@
         "Testing Exposure": "60.29%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 9910.12,
+      "Directory Group Magnitude": 9880.92,
       "Ecosystem Fingerprint (Archetypes)": {
         "Const/Pointer-Heavy Modules": "37.5%",
         "Pointer/Const-Heavy Modules": "12.5%",
@@ -4874,7 +4874,7 @@
     "go/go_runtime_rand": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "39.58%",
+        "Cognitive Load Exposure": "38.74%",
         "Commented Logic Exposure": "19.45%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "29.41%",
@@ -4887,7 +4887,7 @@
         "Testing Exposure": "80.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 114.3,
+      "Directory Group Magnitude": 111.2,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "100.0%"
       },
@@ -6900,7 +6900,7 @@
         "Commented Logic Exposure": "14.82%",
         "Concurrency Exposure": "16.88%",
         "Documentation Exposure": "87.5%",
-        "Error & Exception Exposure": "67.07%",
+        "Error & Exception Exposure": "67.03%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
@@ -6969,7 +6969,7 @@
         "Commented Logic Exposure": "18.95%",
         "Concurrency Exposure": "17.15%",
         "Documentation Exposure": "91.41%",
-        "Error & Exception Exposure": "48.35%",
+        "Error & Exception Exposure": "48.34%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -7027,7 +7027,7 @@
         "Commented Logic Exposure": "43.03%",
         "Concurrency Exposure": "21.68%",
         "Documentation Exposure": "42.58%",
-        "Error & Exception Exposure": "60.85%",
+        "Error & Exception Exposure": "60.75%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -9164,7 +9164,7 @@
         "Testing Exposure": "67.09%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2603.4,
+      "Directory Group Magnitude": 2601.2,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "16.7%",
         "Const/Guard-Heavy Files": "16.7%",
@@ -11906,11 +11906,11 @@
     "rust/bevy": {
       "Average Risk Exposures": {
         "API Exposure": "5.13%",
-        "Cognitive Load Exposure": "12.12%",
+        "Cognitive Load Exposure": "11.94%",
         "Commented Logic Exposure": "7.74%",
         "Concurrency Exposure": "12.99%",
         "Documentation Exposure": "35.2%",
-        "Error & Exception Exposure": "42.33%",
+        "Error & Exception Exposure": "42.27%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "38.89%",
         "Specification Exposure": "0.0%",
@@ -11919,7 +11919,7 @@
         "Testing Exposure": "27.72%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1673.3,
+      "Directory Group Magnitude": 1667.7,
       "Ecosystem Fingerprint (Archetypes)": {
         "Generic/Annotation-Heavy Files": "44.4%",
         "Guard/Test-Heavy Files": "11.1%",
@@ -11972,7 +11972,7 @@
     "rust/holylang": {
       "Average Risk Exposures": {
         "API Exposure": "6.12%",
-        "Cognitive Load Exposure": "15.19%",
+        "Cognitive Load Exposure": "15.17%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "56.79%",
@@ -11985,12 +11985,11 @@
         "Testing Exposure": "35.62%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1361.56,
+      "Directory Group Magnitude": 1359.86,
       "Ecosystem Fingerprint (Archetypes)": {
         "Generic/Annotation-Heavy Files": "14.3%",
         "Mixed Snippets": "42.9%",
-        "Pointer/Const-Heavy Files": "14.3%",
-        "Pointer/Const-Heavy Modules": "28.6%"
+        "Pointer/Const-Heavy Modules": "42.9%"
       },
       "File Count": 7,
       "Files": [
@@ -12043,7 +12042,7 @@
     "rust/syn": {
       "Average Risk Exposures": {
         "API Exposure": "5.55%",
-        "Cognitive Load Exposure": "21.73%",
+        "Cognitive Load Exposure": "21.58%",
         "Commented Logic Exposure": "15.01%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "60.82%",
@@ -12056,7 +12055,7 @@
         "Testing Exposure": "40.89%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 726.7,
+      "Directory Group Magnitude": 719.6,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "12.5%",
         "Const/Pointer-Heavy Modules": "25.0%",
@@ -12145,7 +12144,7 @@
     "rust/wasmtime": {
       "Average Risk Exposures": {
         "API Exposure": "7.89%",
-        "Cognitive Load Exposure": "9.27%",
+        "Cognitive Load Exposure": "9.26%",
         "Commented Logic Exposure": "23.23%",
         "Concurrency Exposure": "4.02%",
         "Documentation Exposure": "71.42%",
@@ -12158,7 +12157,7 @@
         "Testing Exposure": "64.47%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 4289.16,
+      "Directory Group Magnitude": 4287.76,
       "Ecosystem Fingerprint (Archetypes)": {
         "Const/Pointer-Heavy Modules": "20.0%",
         "Generic/Annotation-Heavy Files": "20.0%",
@@ -14868,7 +14867,7 @@
         "Commented Logic Exposure": "12.98%",
         "Concurrency Exposure": "32.84%",
         "Documentation Exposure": "54.25%",
-        "Error & Exception Exposure": "47.5%",
+        "Error & Exception Exposure": "47.45%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "40.91%",
         "Specification Exposure": "0.0%",

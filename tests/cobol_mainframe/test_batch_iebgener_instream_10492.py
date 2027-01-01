@@ -209,7 +209,8 @@ def test_idcams_reads_a_flat_file_by_its_stated_lrecl(tmp_path):
     forge = _forge(tmp_path, {"LEN": _flat("LEN", FB40, FB40)})
     codes, ds = _run(tmp_path, forge, "LEN", {"T.LEN.FLAT": FLAT})
     assert codes == ["RC=0"]
-    assert (ds / "T.LEN.BACK").read_bytes().split(b"\n") == [FLAT[:40], FLAT[40:], b""]
+    # the new output states LRECL=40 too, so a program reads it: the records alone, no line ending
+    assert (ds / "T.LEN.BACK").read_bytes() == FLAT
 
 
 def test_without_a_stated_lrecl_the_same_bytes_are_one_record_and_the_step_fails(tmp_path):

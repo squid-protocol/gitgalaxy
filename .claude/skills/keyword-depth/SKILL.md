@@ -91,6 +91,10 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
   `cases.json` with ids that continue its numbering (#12442).
 - `keyword_depth.py real` knows only the languages in its `EXTENSIONS`: leave one it lacks (`embedded_python`) out of
   `--langs`, or it raises `KeyError` once that rule has changed (#12442).
+  The same holds for cobol, pli, jcl, rexx and clist: diff their old and new rules over the corpora by script (#12786).
+- A new rule for a family / language pair also needs a ledger entry (a `test_skip` cell needs a form inventory) and,
+  where the language has a decoy suite, a decoy. `pr_gates --fast` misses both: run `tests/decoys` and
+  `tests/tools/test_keyword_depth*.py` for a rule change (#12722).
 - `add` imports every family in an answer file: cut a shared round's `cases.json` down to your family first (#12348).
 - For each case marked `xfail`: leave it as a known gap, or replace the mark with `expected: 0` and a `ruling` naming the owner.
 - Update the contract doc with each ruling, and the results table in the method page.
@@ -106,6 +110,9 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - After any rule change run `python tests/tools/keyword_depth.py unmark`, then `ledger render`: it drops the stale `xfail` marks in `batch/`.
   It reads only the `batch/` files: remove stale `xfail` marks in `tests/extraction/keyword_depth/cases.json` by hand
   (#12611).
+- `unmark` drops stale marks in every family, not only yours: revert the other batch files (#12786).
+- `docs/keyword_depth/matrix.md` conflicts whenever another PR changes a cell or ledger: take either side and run
+  `ledger render`, never hand-merge it (#12677).
 - If the cell has a predicted rating (`keyword_depth.py ledger predictions`), record its score on the old rules under `outcomes` in
   `ledger/predictions.json`, before rendering (SOP-007, `docs/agents/predicted-rating-protocol.md`).
 - Say which model wrote the cases. A hidden set from a different writer than the first set is an extra independence check, not a replacement.

@@ -34,6 +34,7 @@ import sys
 from pathlib import Path
 
 from gitgalaxy.core.source_text import decode_bytes
+from gitgalaxy.security.redaction import redact_tree
 from gitgalaxy.tools.sensors import reach
 
 DAY = 86400
@@ -279,7 +280,7 @@ def run(args: argparse.Namespace) -> int:
                 "gitgalaxy activity: this is a shallow clone; ages and dormancy are read from the history it has",
                 file=sys.stderr,
             )
-        res = build_report(args.repo, args.rev, args.scan_db)
+        res = redact_tree(build_report(args.repo, args.rev, args.scan_db))  # a file name or an address can hold a token
     except (RuntimeError, OSError) as exc:
         print(f"gitgalaxy activity: {exc}", file=sys.stderr)
         return 2

@@ -8,8 +8,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1814 | 185 | 308 | 49 | 49 | 1216 | 7 | 0 |
-| wave 1: core languages | 408 | 0 | 0 | 0 | 14 | 389 | 5 | 0 |
+| all waves | 1814 | 185 | 308 | 49 | 48 | 1217 | 7 | 0 |
+| wave 1: core languages | 408 | 0 | 0 | 0 | 13 | 390 | 5 | 0 |
 | wave 2: CICS-estate languages | 173 | 3 | 8 | 1 | 5 | 156 | 0 | 0 |
 | wave 3: the rest | 1233 | 182 | 300 | 48 | 30 | 671 | 2 | 0 |
 
@@ -20,7 +20,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 1 | [`branch`](families/branch.md) | #12183 | 63 | 0 | 7 | 0 | 1 | 55 | 0 | 0 | 273/296 |
 | 2 | [`cleanup`](families/cleanup.md) | #12188 | 62 | 0 | 9 | 0 | 0 | 53 | 0 | 0 | 230/267 |
 | 3 | [`io`](families/io.md) | #12184 | 62 | 0 | 8 | 0 | 0 | 54 | 0 | 0 | 47/47 (was 38) |
-| 4 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 7 | 0 | 1 | 54 | 0 | 0 | 89/107 (was 57) |
+| 4 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 7 | 0 | 0 | 55 | 0 | 0 | 6/10 (was 5) |
 | 5 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 0 | 11 | 0 | 0 | 50 | 0 | 0 | 344/426 |
 | 6 | [`debug_prints`](families/debug_prints.md) | #12193 | 61 | 0 | 12 | 0 | 0 | 49 | 0 | 0 | 267/308 |
 | 7 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 0 | 5 | 0 | 1 | 55 | 0 | 0 | 297/411 |
@@ -70,7 +70,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `branch` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `cleanup` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `io` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
-| `safety` | V4 | V3 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
+| `safety` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `calls_out` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `debug_prints` | V4 | V4 | V4~ | V4~ | V4~ | V4~ | V4 | V4~ | V4~ | V4~ | V4~ | V4 |
 | `high_risk_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |

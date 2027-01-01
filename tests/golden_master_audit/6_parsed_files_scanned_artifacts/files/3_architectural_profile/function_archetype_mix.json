@@ -6073,10 +6073,10 @@
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 2,
         "Compute Cores": 23,
-        "Many-Argument Workhorses": 66,
+        "Many-Argument Workhorses": 65,
         "Parameter Forwarders": 14,
         "State Mutators": 55,
-        "Type Conversions": 38
+        "Type Conversions": 39
       },
       "go/core/server.go": {
         "Compute Cores": 39,
@@ -13766,11 +13766,11 @@
       },
       "rust/wasmtime/wasmtime_isle_parser.rs": {
         "Branch-Dense Kernels": 13,
-        "Callbacks & Closures": 12,
+        "Callbacks & Closures": 13,
         "Compute Cores": 5,
         "Defensive Guards": 4,
         "Generic / Templated Code": 15,
-        "Many-Argument Workhorses": 4,
+        "Many-Argument Workhorses": 3,
         "State Mutators": 3,
         "Type Conversions": 2
       },
@@ -15566,10 +15566,10 @@
         "Branch-Dense Kernels": 582,
         "Callbacks & Closures": 213,
         "Compute Cores": 603,
-        "Defensive Guards": 161,
+        "Defensive Guards": 162,
         "Encapsulated Accessors": 1,
         "Generic / Templated Code": 32,
-        "Many-Argument Workhorses": 362,
+        "Many-Argument Workhorses": 361,
         "Parameter Forwarders": 280,
         "State Mutators": 113,
         "Type Conversions": 283
@@ -15622,9 +15622,9 @@
       },
       "typescript/vscode/codeEditorWidget.ts": {
         "Branch-Dense Kernels": 6,
-        "Callbacks & Closures": 28,
-        "Compute Cores": 70,
-        "Defensive Guards": 16,
+        "Callbacks & Closures": 27,
+        "Compute Cores": 61,
+        "Defensive Guards": 26,
         "Encapsulated Accessors": 27,
         "Generic / Templated Code": 8,
         "Many-Argument Workhorses": 7,

@@ -12,6 +12,7 @@ import pytest
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import program as P
 
+
 STUB = (
     "package com.example.service;\nimport com.example.cics.CicsTask;\n"
     "public class Prt10906Service {\n    public void runTask(CicsTask task) {}\n}\n"
@@ -60,7 +61,7 @@ KW = {"typed": True, "groups": True, "style": "structured"}
 
 def _translate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str | None) -> str:
     if proto is None:
-        monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+        monkeypatch.setenv("GITGALAXY_DET_PROTO", "-lean")  # (#10900: the emitter's shape)
     else:
         monkeypatch.setenv("GITGALAXY_DET_PROTO", proto)
     src = tmp_path / "PRT10906.cbl"
@@ -193,7 +194,7 @@ def _program(name: str, data: str, proc: str, files: str = "") -> str:
 
 
 def _sql_translate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str | None, whenever: str = "") -> str:
-    monkeypatch.setenv("GITGALAXY_DET_PROTO", proto or "")
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", ",".join(filter(None, [proto, "-lean"])))  # (#10900: the emitter's shape)
     data = (
         "       WORKING-STORAGE SECTION.\n       01 WS-K                  PIC X(10).\n"
         "       01 WS-V                  PIC X(10).\n           EXEC SQL INCLUDE SQLCA END-EXEC.\n"
@@ -268,7 +269,7 @@ def test_a_whenever_test_stays_at_the_call_site(tmp_path: Path, monkeypatch: pyt
 
 
 def _file_translate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str | None) -> str:
-    monkeypatch.setenv("GITGALAXY_DET_PROTO", proto or "")
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", ",".join(filter(None, [proto, "-lean"])))  # (#10900: the emitter's shape)
     files = (
         "           SELECT OUTF ASSIGN TO OUTF ORGANIZATION IS SEQUENTIAL\n               FILE STATUS IS WS-ST.\n"
         "           SELECT KSDS ASSIGN TO KSDS ORGANIZATION IS INDEXED\n               ACCESS MODE IS RANDOM\n"
@@ -378,7 +379,7 @@ COMMANDS = [  # (command, the port it becomes)
 
 
 def _commands(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str | None, resp: str) -> str:
-    monkeypatch.setenv("GITGALAXY_DET_PROTO", proto or "")
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", ",".join(filter(None, [proto, "-lean"])))  # (#10900: the emitter's shape)
     data = (
         "       WORKING-STORAGE SECTION.\n       01 WS-KEY                PIC X(10).\n"
         "       01 WS-REC                PIC X(80).\n       01 WS-APPL               PIC X(8).\n"
@@ -435,7 +436,7 @@ def test_dli_calls_and_exec_dli_are_ports(tmp_path: Path, monkeypatch: pytest.Mo
     ):
         monkeypatch.setenv("GITGALAXY_DET_PROTO", "-ports")
         off = translate(tmp_path, src)
-        monkeypatch.setenv("GITGALAXY_DET_PROTO", "ports")
+        monkeypatch.setenv("GITGALAXY_DET_PROTO", "ports,-lean")
         on = translate(tmp_path, src)
         assert not on.stats["holes"], on.stats["holes"]
         assert "DliPorts" not in off.java

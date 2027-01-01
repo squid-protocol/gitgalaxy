@@ -5409,7 +5409,8 @@
        "scenarios_equal": 36,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -5515,7 +5516,8 @@
       "scenarios_equal": 36,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -6186,7 +6188,8 @@
        "scenarios_equal": 29,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -6262,7 +6265,8 @@
       "scenarios_equal": 29,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -6846,7 +6850,8 @@
        "scenarios_equal": 42,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -6925,7 +6930,8 @@
       "scenarios_equal": 42,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -7506,7 +7512,8 @@
        "scenarios_equal": 40,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -7583,7 +7590,8 @@
       "scenarios_equal": 40,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -8115,7 +8123,8 @@
        "scenarios_equal": 1,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -8160,7 +8169,8 @@
       "scenarios_equal": 1,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -15619,7 +15629,8 @@
        "scenarios_equal": 0,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -15674,7 +15685,8 @@
       "scenarios_equal": 0,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -15971,7 +15983,8 @@
        "scenarios_equal": 0,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -16026,7 +16039,8 @@
       "scenarios_equal": 0,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -16323,7 +16337,8 @@
        "scenarios_equal": 2,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -16378,7 +16393,8 @@
       "scenarios_equal": 2,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -16675,7 +16691,8 @@
        "scenarios_equal": 0,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -16730,7 +16747,8 @@
       "scenarios_equal": 0,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -17027,7 +17045,8 @@
        "scenarios_equal": 0,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -17071,7 +17090,8 @@
       "scenarios_equal": 0,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -17368,7 +17388,8 @@
        "scenarios_equal": 4,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -17423,7 +17444,8 @@
       "scenarios_equal": 4,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -17720,7 +17742,8 @@
        "scenarios_equal": 1,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -17764,7 +17787,8 @@
       "scenarios_equal": 1,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -18212,7 +18236,8 @@
        "scenarios_equal": 44,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -18328,7 +18353,8 @@
       "scenarios_equal": 44,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -19052,7 +19078,8 @@
        "scenarios_equal": 37,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -19169,7 +19196,8 @@
       "scenarios_equal": 37,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -19827,7 +19855,8 @@
        "scenarios_equal": 62,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -19886,7 +19915,8 @@
       "scenarios_equal": 62,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -20640,7 +20670,8 @@
        "scenarios_equal": 30,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -20712,7 +20743,8 @@
       "scenarios_equal": 30,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -22277,7 +22309,8 @@
        "scenarios_equal": 32,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -22349,7 +22382,8 @@
       "scenarios_equal": 32,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -22958,7 +22992,8 @@
        "scenarios_equal": 40,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -23031,7 +23066,8 @@
       "scenarios_equal": 40,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -23625,8 +23661,11 @@
        "runs": 31,
        "scenarios": 31,
        "scenarios_equal": 31,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -23731,8 +23770,11 @@
       "runs": 31,
       "scenarios": 31,
       "scenarios_equal": 31,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -24338,7 +24380,8 @@
        "scenarios_equal": 80,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -24398,7 +24441,8 @@
       "scenarios_equal": 80,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -25051,7 +25095,8 @@
        "scenarios_equal": 75,
        "stale_inputs": [
         "harness",
-        "generator"
+        "generator",
+        "rules"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -25124,7 +25169,8 @@
       "scenarios_equal": 75,
       "stale_inputs": [
        "harness",
-       "generator"
+       "generator",
+       "rules"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -27210,8 +27256,11 @@
        "runs": 40,
        "scenarios": 40,
        "scenarios_equal": 40,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -27325,8 +27374,11 @@
       "runs": 40,
       "scenarios": 40,
       "scenarios_equal": 40,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -27947,8 +27999,11 @@
        "runs": 22,
        "scenarios": 22,
        "scenarios_equal": 22,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -28047,8 +28102,11 @@
       "runs": 22,
       "scenarios": 22,
       "scenarios_equal": 22,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -29009,7 +29067,7 @@
   "levels_stale": 42,
   "levels_stale_survey": 42,
   "programs": 44,
-  "records_current": 5,
+  "records_current": 2,
   "refused_whole": 0,
   "source_unread": 0,
   "translated_whole": 42,
@@ -29019,7 +29077,7 @@
  "survey_translator": {
   "current": false,
   "fingerprint": "ed1b9de5dda71046386556318da7651bac69ae41d087c8296c49be5b2e95547b",
-  "now": "a836e3a07fb594051c68a8bbc955eef41f1f232d546d6a0b4ffe7c4ff540e39f",
+  "now": "7257e3e36cf9c71c2fb503124cf8628a2619cedbc4b5136faecbd184639e95d9",
   "why": "the translator changed since the survey ran"
  }
 }

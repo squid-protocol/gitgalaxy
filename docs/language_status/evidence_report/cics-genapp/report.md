@@ -6,7 +6,7 @@
 
 Translation measured by `cics_census.py survey` at translator commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
-> **Stale survey.** The translation survey ran at commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` and the translator changed since the survey ran: the translator in the tree has fingerprint `a836e3a07fb5`. The 31 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
+> **Stale survey.** The translation survey ran at commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` and the translator changed since the survey ran: the translator in the tree has fingerprint `7257e3e36cf9`. The 31 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
 
 ## How to read this report
 
@@ -386,7 +386,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 - **Executed equivalence** (genapp-lgapol01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (6 scenarios in case.json)
 - **Executed equivalence** (genapp-lgapvs01, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 14/14 scenarios equal, 68/68 records equal, 14 runs (4 fault runs); through its deployed entry points 14/14
+  - evidence record (the case's committed port): stale (stale on harness, generator, rules); its proof: all equal, 14/14 scenarios equal, 68/68 records equal, 14 runs (4 fault runs); through its deployed entry points 14/14
 - **Executed equivalence** (genapp-lgtestp1, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (15 scenarios in case.json)
 - **Executed equivalence** (genapp-lgtestp2, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -852,7 +852,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 - **Executed equivalence** (genapp-lgapol01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (6 scenarios in case.json)
 - **Executed equivalence** (genapp-lgapvs01, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 14/14 scenarios equal, 68/68 records equal, 14 runs (4 fault runs); through its deployed entry points 14/14
+  - evidence record (the case's committed port): stale (stale on harness, generator, rules); its proof: all equal, 14/14 scenarios equal, 68/68 records equal, 14 runs (4 fault runs); through its deployed entry points 14/14
 - **Executed equivalence** (genapp-lgdpdb01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (11 scenarios in case.json)
 - **Executed equivalence** (genapp-lgdpdb01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -880,7 +880,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 - **Executed equivalence** (genapp-lgipol01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (1 scenarios in case.json)
 - **Executed equivalence** (genapp-lgstsq, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 8/8 scenarios equal, 47/47 records equal, 8 runs (0 fault runs); through its deployed entry points 8/8
+  - evidence record (the case's committed port): stale (stale on harness, generator, rules); its proof: all equal, 8/8 scenarios equal, 47/47 records equal, 8 runs (0 fault runs); through its deployed entry points 8/8
 - **Executed equivalence** (genapp-lgtestc1, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (14 scenarios in case.json)
 - **Executed equivalence** (genapp-lgtestp1, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -910,7 +910,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 - **Executed equivalence** (genapp-lgupol01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (24 scenarios in case.json)
 - **Executed equivalence** (genapp-lgupvs01, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 13/13 scenarios equal, 74/74 records equal, 13 runs (5 fault runs); through its deployed entry points 13/13
+  - evidence record (the case's committed port): stale (stale on harness, generator, rules); its proof: all equal, 13/13 scenarios equal, 74/74 records equal, 13 runs (5 fault runs); through its deployed entry points 13/13
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 4/6 (66.7%) raw, 4/4 (100.0%) net of 2 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -1315,7 +1315,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 - **Executed equivalence** (genapp-lgupol01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (24 scenarios in case.json)
 - **Executed equivalence** (genapp-lgupvs01, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 13/13 scenarios equal, 74/74 records equal, 13 runs (5 fault runs); through its deployed entry points 13/13
+  - evidence record (the case's committed port): stale (stale on harness, generator, rules); its proof: all equal, 13/13 scenarios equal, 74/74 records equal, 13 runs (5 fault runs); through its deployed entry points 13/13
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 3/3 (100.0%), branch outcomes 12/13 (92.3%) raw, 12/12 (100.0%) net of 1 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 

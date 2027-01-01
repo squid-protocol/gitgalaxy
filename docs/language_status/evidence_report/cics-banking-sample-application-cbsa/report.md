@@ -6,7 +6,7 @@
 
 Translation measured by `cics_census.py survey` at translator commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
-> **Stale survey.** The translation survey ran at commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` and the translator changed since the survey ran: the translator in the tree has fingerprint `a836e3a07fb5`. The 31 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
+> **Stale survey.** The translation survey ran at commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` and the translator changed since the survey ran: the translator in the tree has fingerprint `7257e3e36cf9`. The 31 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
 
 ## How to read this report
 
@@ -248,7 +248,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Executed equivalence** (cbsa-bnk1uac-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (7 scenarios in case.json)
 - **Executed equivalence** (cbsa-updacc, program, Db2, the case this report judges): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 27/27 scenarios equal, 54/54 records equal, 27 runs (0 fault runs); through its deployed entry points 27/27
+  - evidence record (the case's committed port): stale (stale on harness, generator, rules); its proof: all equal, 27/27 scenarios equal, 54/54 records equal, 27 runs (0 fault runs); through its deployed entry points 27/27
 - **Executed equivalence** (cbsa-updacc-beyond, program, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (17 scenarios in case.json)
 - **Executed equivalence** (cbsa-updacc-faults, program, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))

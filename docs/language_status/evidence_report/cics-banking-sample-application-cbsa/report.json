@@ -7521,10 +7521,10 @@
        "fault_runs": 15,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+       "oracle_image": "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009",
        "oracle_matches_pin": true,
-       "records_compared": 104,
-       "records_equal": 104,
+       "records_compared": 91,
+       "records_equal": 91,
        "runs": 29,
        "runtime_rules": {
         "assumed": [],
@@ -7541,7 +7541,7 @@
          "RT-NUM-BINARY-BYTE-ORDER": 932,
          "RT-NUM-PACKED-SIGN": 786,
          "RT-NUM-TRUNC-BINARY": 2,
-         "RT-NUM-ZONED-OVERPUNCH": 128
+         "RT-NUM-ZONED-OVERPUNCH": 76
         },
         "differs": [
          "RT-CBL-MOVE-SAME-ZONED-SHAPE",
@@ -7591,7 +7591,7 @@
          {
           "calibration": "uncalibrated",
           "family": "NUM",
-          "hits": 128,
+          "hits": 76,
           "id": "RT-NUM-ZONED-OVERPUNCH",
           "status": "MATCHED",
           "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
@@ -7602,8 +7602,11 @@
        },
        "scenarios": 29,
        "scenarios_equal": 29,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -22274,10 +22277,10 @@
        "fault_runs": 15,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+       "oracle_image": "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009",
        "oracle_matches_pin": true,
-       "records_compared": 104,
-       "records_equal": 104,
+       "records_compared": 91,
+       "records_equal": 91,
        "runs": 29,
        "runtime_rules": {
         "assumed": [],
@@ -22294,7 +22297,7 @@
          "RT-NUM-BINARY-BYTE-ORDER": 932,
          "RT-NUM-PACKED-SIGN": 786,
          "RT-NUM-TRUNC-BINARY": 2,
-         "RT-NUM-ZONED-OVERPUNCH": 128
+         "RT-NUM-ZONED-OVERPUNCH": 76
         },
         "differs": [
          "RT-CBL-MOVE-SAME-ZONED-SHAPE",
@@ -22344,7 +22347,7 @@
          {
           "calibration": "uncalibrated",
           "family": "NUM",
-          "hits": 128,
+          "hits": 76,
           "id": "RT-NUM-ZONED-OVERPUNCH",
           "status": "MATCHED",
           "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
@@ -22355,8 +22358,11 @@
        },
        "scenarios": 29,
        "scenarios_equal": 29,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -22409,10 +22415,10 @@
       "fault_runs": 15,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+      "oracle_image": "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009",
       "oracle_matches_pin": true,
-      "records_compared": 104,
-      "records_equal": 104,
+      "records_compared": 91,
+      "records_equal": 91,
       "runs": 29,
       "runtime_rules": {
        "assumed": [],
@@ -22429,7 +22435,7 @@
         "RT-NUM-BINARY-BYTE-ORDER": 932,
         "RT-NUM-PACKED-SIGN": 786,
         "RT-NUM-TRUNC-BINARY": 2,
-        "RT-NUM-ZONED-OVERPUNCH": 128
+        "RT-NUM-ZONED-OVERPUNCH": 76
        },
        "differs": [
         "RT-CBL-MOVE-SAME-ZONED-SHAPE",
@@ -22479,7 +22485,7 @@
         {
          "calibration": "uncalibrated",
          "family": "NUM",
-         "hits": 128,
+         "hits": 76,
          "id": "RT-NUM-ZONED-OVERPUNCH",
          "status": "MATCHED",
          "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
@@ -22490,8 +22496,11 @@
       },
       "scenarios": 29,
       "scenarios_equal": 29,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -22956,7 +22965,7 @@
      "RT-NUM-BINARY-BYTE-ORDER": 932,
      "RT-NUM-PACKED-SIGN": 786,
      "RT-NUM-TRUNC-BINARY": 2,
-     "RT-NUM-ZONED-OVERPUNCH": 128
+     "RT-NUM-ZONED-OVERPUNCH": 76
     },
     "differs": [
      "RT-CBL-MOVE-SAME-ZONED-SHAPE",
@@ -23006,7 +23015,7 @@
      {
       "calibration": "uncalibrated",
       "family": "NUM",
-      "hits": 128,
+      "hits": 76,
       "id": "RT-NUM-ZONED-OVERPUNCH",
       "status": "MATCHED",
       "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
@@ -25692,7 +25701,7 @@
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
   ],
   "corpus_ref": "417334533178ab6e753cc64b0e0e5cf0b4952704",
-  "coverage_from": "det-sweep coverage ledger, freshness at build time",
+  "coverage_from": "det-sweep coverage ledger freshness recomputed now",
   "crucible_baseline_ref": "v0.19.0 (d0e7ebe9)",
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
@@ -25703,10 +25712,11 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
-   "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc"
+   "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc",
+   "sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
-  "record_status_from": "evidence.py status at build time",
+  "record_status_from": "evidence.py status, recomputed now",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
@@ -25717,7 +25727,7 @@
    }
   },
   "translator_commit": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-  "translator_from": "translator fingerprint as stored with the survey"
+  "translator_from": "translator fingerprint compared with the tree now"
  },
  "summary": {
   "cics_programs": 30,
@@ -25753,7 +25763,7 @@
   "levels_stale": 0,
   "levels_stale_survey": 0,
   "programs": 31,
-  "records_current": 2,
+  "records_current": 1,
   "refused_whole": 0,
   "source_unread": 0,
   "translated_whole": 31,

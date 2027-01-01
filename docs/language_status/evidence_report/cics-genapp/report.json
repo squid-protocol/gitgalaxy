@@ -6410,10 +6410,10 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+       "oracle_image": "sha256:070e009ca352537caac076fe50da17124bc257fef946dc2f9d0520b785a6f960",
        "oracle_matches_pin": true,
-       "records_compared": 103,
-       "records_equal": 103,
+       "records_compared": 98,
+       "records_equal": 98,
        "runs": 16,
        "runtime_rules": {
         "assumed": [],
@@ -6482,8 +6482,12 @@
        },
        "scenarios": 16,
        "scenarios_equal": 16,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -6619,10 +6623,10 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+      "oracle_image": "sha256:070e009ca352537caac076fe50da17124bc257fef946dc2f9d0520b785a6f960",
       "oracle_matches_pin": true,
-      "records_compared": 103,
-      "records_equal": 103,
+      "records_compared": 98,
+      "records_equal": 98,
       "runs": 16,
       "runtime_rules": {
        "assumed": [],
@@ -6691,8 +6695,12 @@
       },
       "scenarios": 16,
       "scenarios_equal": 16,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -7840,10 +7848,10 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+       "oracle_image": "sha256:070e009ca352537caac076fe50da17124bc257fef946dc2f9d0520b785a6f960",
        "oracle_matches_pin": true,
-       "records_compared": 103,
-       "records_equal": 103,
+       "records_compared": 98,
+       "records_equal": 98,
        "runs": 16,
        "runtime_rules": {
         "assumed": [],
@@ -7912,8 +7920,12 @@
        },
        "scenarios": 16,
        "scenarios_equal": 16,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -15418,10 +15430,10 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+       "oracle_image": "sha256:070e009ca352537caac076fe50da17124bc257fef946dc2f9d0520b785a6f960",
        "oracle_matches_pin": true,
-       "records_compared": 103,
-       "records_equal": 103,
+       "records_compared": 98,
+       "records_equal": 98,
        "runs": 16,
        "runtime_rules": {
         "assumed": [],
@@ -15490,8 +15502,12 @@
        },
        "scenarios": 16,
        "scenarios_equal": 16,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -16074,10 +16090,10 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+       "oracle_image": "sha256:070e009ca352537caac076fe50da17124bc257fef946dc2f9d0520b785a6f960",
        "oracle_matches_pin": true,
-       "records_compared": 160,
-       "records_equal": 160,
+       "records_compared": 158,
+       "records_equal": 158,
        "runs": 22,
        "runtime_rules": {
         "assumed": [],
@@ -16167,8 +16183,12 @@
        },
        "scenarios": 22,
        "scenarios_equal": 22,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -16260,15 +16280,20 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
-       "records_compared": 74,
-       "records_equal": 74,
+       "records_compared": 68,
+       "records_equal": 68,
        "runs": 13,
        "scenarios": 13,
        "scenarios_equal": 13,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -22134,10 +22159,10 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+       "oracle_image": "sha256:070e009ca352537caac076fe50da17124bc257fef946dc2f9d0520b785a6f960",
        "oracle_matches_pin": true,
-       "records_compared": 160,
-       "records_equal": 160,
+       "records_compared": 158,
+       "records_equal": 158,
        "runs": 22,
        "runtime_rules": {
         "assumed": [],
@@ -22227,8 +22252,12 @@
        },
        "scenarios": 22,
        "scenarios_equal": 22,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -22320,10 +22349,10 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+      "oracle_image": "sha256:070e009ca352537caac076fe50da17124bc257fef946dc2f9d0520b785a6f960",
       "oracle_matches_pin": true,
-      "records_compared": 160,
-      "records_equal": 160,
+      "records_compared": 158,
+      "records_equal": 158,
       "runs": 22,
       "runtime_rules": {
        "assumed": [],
@@ -22413,8 +22442,12 @@
       },
       "scenarios": 22,
       "scenarios_equal": 22,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -23662,10 +23695,10 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+       "oracle_image": "sha256:070e009ca352537caac076fe50da17124bc257fef946dc2f9d0520b785a6f960",
        "oracle_matches_pin": true,
-       "records_compared": 160,
-       "records_equal": 160,
+       "records_compared": 158,
+       "records_equal": 158,
        "runs": 22,
        "runtime_rules": {
         "assumed": [],
@@ -23755,8 +23788,12 @@
        },
        "scenarios": 22,
        "scenarios_equal": 22,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -23848,15 +23885,20 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
-       "records_compared": 74,
-       "records_equal": 74,
+       "records_compared": 68,
+       "records_equal": 68,
        "runs": 13,
        "scenarios": 13,
        "scenarios_equal": 13,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "oracle",
+        "generator",
+        "rules"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -23916,15 +23958,20 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
-      "records_compared": 74,
-      "records_equal": 74,
+      "records_compared": 68,
+      "records_equal": 68,
       "runs": 13,
       "scenarios": 13,
       "scenarios_equal": 13,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "oracle",
+       "generator",
+       "rules"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -24992,7 +25039,7 @@
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
   ],
   "corpus_ref": "f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa",
-  "coverage_from": "det-sweep coverage ledger, freshness at build time",
+  "coverage_from": "det-sweep coverage ledger freshness recomputed now",
   "crucible_baseline_ref": "v0.19.0 (d0e7ebe9)",
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
@@ -25002,11 +25049,13 @@
   },
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
+   "sha256:070e009ca352537caac076fe50da17124bc257fef946dc2f9d0520b785a6f960",
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-   "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88"
+   "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+   "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
-  "record_status_from": "evidence.py status at build time",
+  "record_status_from": "evidence.py status, recomputed now",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
@@ -25017,7 +25066,7 @@
    }
   },
   "translator_commit": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-  "translator_from": "translator fingerprint as stored with the survey"
+  "translator_from": "translator fingerprint compared with the tree now"
  },
  "summary": {
   "cics_programs": 31,
@@ -25053,7 +25102,7 @@
   "levels_stale": 0,
   "levels_stale_survey": 0,
   "programs": 31,
-  "records_current": 6,
+  "records_current": 3,
   "refused_whole": 0,
   "source_unread": 0,
   "translated_whole": 31,

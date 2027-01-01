@@ -4,7 +4,7 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
 The translation survey matches the translator in the tree (translator fingerprint `ed1b9de5dda7`).
 
@@ -54,7 +54,7 @@ The translation survey matches the translator in the tree (translator fingerprin
 
 - programs: 31 (with an EXEC CICS command: 30; source not read: 0)
 - translated whole: 31; refused whole: 0; holes left: 0
-- with an equivalence case: 31; det port equal on its case: 31; with an evidence record: 2; record current at build: 2
+- with an equivalence case: 31; det port equal on its case: 31; with an evidence record: 2; record current at build: 1
 
 ## Options the estate compiles and runs under
 
@@ -121,7 +121,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 | src/base/cobol_src/DBCRFUN.cbl | L4 | 148/148 | 0 | cbsa-dbcrfun | equal | 31 | none | 21/22 (95.5%) | 34/35 (97.1%) | 34/34 (100.0%) | 56% | raw 56% (81/145 caught; 150 of 1621 mutants, seed 0); 52 of 64 survivors unaccounted (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | 5/8 |
 | src/base/cobol_src/DELACC.cbl | L4 | 134/134 | 0 | cbsa-delacc | equal | 11 | none | 19/19 (100.0%) | 13/14 (92.9%) | 13/13 (100.0%) | 46% | raw 46% (66/143 caught; 144 of 1385 mutants, seed 0); 69 of 77 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 3/5 |
 | src/base/cobol_src/DELCUS.cbl | L4 | 140/140 | 0 | cbsa-delcus | equal | 15 | none | 22/22 (100.0%) | 16/16 (100.0%) | 16/16 (100.0%) | 23% (stale) | stale (case moved), last measured: raw 23% (35/149 caught; 150 of 7277 mutants, seed 0); 108 of 114 survivors unaccounted | 4/9 |
-| src/base/cobol_src/INQACC.cbl | L4 | 227/227 | 0 | cbsa-inqacc | equal | 29 | shown equal, unapproved | 24/25 (96.0%) | 24/25 (96.0%) | 24/24 (100.0%) | 49% (stale) | stale (case moved), last measured: raw 49% (62/126 caught; 127 of 2260 mutants, seed 0); 50 of 64 survivors unaccounted | 5/8 |
+| src/base/cobol_src/INQACC.cbl | L4 | 227/227 | 0 | cbsa-inqacc | equal | 29 | stale | 24/25 (96.0%) | 24/25 (96.0%) | 24/24 (100.0%) | 49% (stale) | stale (case moved), last measured: raw 49% (62/126 caught; 127 of 2260 mutants, seed 0); 50 of 64 survivors unaccounted | 5/8 |
 | src/base/cobol_src/INQACCCU.cbl | L4 | 186/186 | 0 | cbsa-inqacccu | equal | 22 | none | 21/22 (95.5%) | 32/33 (97.0%) | 32/32 (100.0%) | 31% | raw 31% (39/127 caught; 128 of 3665 mutants, seed 0); 82 of 88 survivors unaccounted (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh) | 5/8 |
 | src/base/cobol_src/INQCUST.cbl | L4 | 162/162 | 0 | cbsa-inqcust | equal | 32 | none | 24/25 (96.0%) | 44/46 (95.7%) | 44/44 (100.0%) | 48% | raw 48% (63/131 caught; 132 of 2144 mutants, seed 0); 62 of 68 survivors unaccounted | 5/13 |
 | src/base/cobol_src/UPDCUST.cbl | L4 | 64/64 | 0 | cbsa-updcust | equal | 59 | none | 7/7 (100.0%) | 28/28 (100.0%) | 28/28 (100.0%) | 55% | raw 55% (344/631 caught; 650 of 650 mutants, seed 0); 37 of 287 survivors unaccounted, of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): ab6f13f763 (COMM-CUSTNO (UPDCUST COMMAREA, numeric DISPLAY): custno-embedded-spaces: COMM-CUSTNO holds `00000 0001`) | 1/5 |
@@ -326,7 +326,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Executed equivalence** (cbsa-delcus-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (4 scenarios in case.json)
 - **Executed equivalence** (cbsa-inqacc, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record (the case's committed port): shown equal, unapproved; its proof: all equal, 29/29 scenarios equal, 104/104 records equal, 29 runs (15 fault runs); through its deployed entry points 29/29
+  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 29/29 scenarios equal, 91/91 records equal, 29 runs (15 fault runs); through its deployed entry points 29/29
 - **Executed equivalence** (cbsa-inqacc-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (1 scenarios in case.json)
 - **Executed equivalence** (cbsa-inqacccu, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -1182,7 +1182,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
   - `RT-NUM-BINARY-BYTE-ORDER` (932 hits, DIFFERS, uncalibrated)
   - `RT-NUM-PACKED-SIGN` (786 hits, MATCHED, uncalibrated)
   - `RT-NUM-TRUNC-BINARY` (2 hits, MATCHED, uncalibrated)
-  - `RT-NUM-ZONED-OVERPUNCH` (128 hits, MATCHED, uncalibrated)
+  - `RT-NUM-ZONED-OVERPUNCH` (76 hits, MATCHED, uncalibrated)
 - **Executed equivalence** (cbsa-bnk1dac, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (25 scenarios in case.json)
 - **Executed equivalence** (cbsa-bnk1dac-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -1192,7 +1192,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Executed equivalence** (cbsa-bnk1uac-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (7 scenarios in case.json)
 - **Executed equivalence** (cbsa-inqacc, program, Db2, the case this report judges): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record (the case's committed port): shown equal, unapproved; its proof: all equal, 29/29 scenarios equal, 104/104 records equal, 29 runs (15 fault runs); through its deployed entry points 29/29
+  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 29/29 scenarios equal, 91/91 records equal, 29 runs (15 fault runs); through its deployed entry points 29/29
 - **Executed equivalence** (cbsa-inqacc-generated, program, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (1 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 24/25 (96.0%), branch outcomes 24/25 (96.0%) raw, 24/24 (100.0%) net of 2 stated infeasible; unrun paragraphs by name: not recorded
@@ -1433,7 +1433,7 @@ From the spec entries of the commands the programs use, with the register's stat
 - crucible pins: cics `v0.19.0`, estate `v0.12.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
 - oracle base image: `debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251`
-- oracle images the evidence records ran on: `sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88`, `sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc`
+- oracle images the evidence records ran on: `sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88`, `sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc`, `sha256:b05809f84611a4551fa7c98e69a159d33059fd5f05d151737a3df28e614f5009`
 
 Regenerate this report and re-run its proofs:
 

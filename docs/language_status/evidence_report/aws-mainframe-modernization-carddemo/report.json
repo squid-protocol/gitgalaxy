@@ -26619,14 +26619,14 @@
        },
        "db2": false,
        "facade": null,
-       "fault_runs": 23,
+       "fault_runs": 24,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
        "records_compared": 183,
        "records_equal": 183,
-       "runs": 24,
+       "runs": 25,
        "runtime_rules": {
         "assumed": [],
         "by_calibration": {
@@ -26637,10 +26637,10 @@
          "MATCHED": 3
         },
         "counts": {
-         "RT-CBL-COMPARE-FIGURATIVE": 46,
-         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 48,
-         "RT-NUM-BINARY-BYTE-ORDER": 50737,
-         "RT-NUM-PACKED-SIGN": 9754,
+         "RT-CBL-COMPARE-FIGURATIVE": 48,
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 50,
+         "RT-NUM-BINARY-BYTE-ORDER": 50752,
+         "RT-NUM-PACKED-SIGN": 9756,
          "RT-NUM-TRUNC-BINARY": 1
         },
         "differs": [
@@ -26651,7 +26651,7 @@
          {
           "calibration": "uncalibrated",
           "family": "CBL",
-          "hits": 46,
+          "hits": 48,
           "id": "RT-CBL-COMPARE-FIGURATIVE",
           "status": "MATCHED",
           "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
@@ -26659,7 +26659,7 @@
          {
           "calibration": "uncalibrated",
           "family": "CBL",
-          "hits": 48,
+          "hits": 50,
           "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
           "status": "DIFFERS",
           "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
@@ -26667,7 +26667,7 @@
          {
           "calibration": "uncalibrated",
           "family": "NUM",
-          "hits": 50737,
+          "hits": 50752,
           "id": "RT-NUM-BINARY-BYTE-ORDER",
           "status": "DIFFERS",
           "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
@@ -26675,7 +26675,7 @@
          {
           "calibration": "uncalibrated",
           "family": "NUM",
-          "hits": 9754,
+          "hits": 9756,
           "id": "RT-NUM-PACKED-SIGN",
           "status": "MATCHED",
           "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
@@ -26725,14 +26725,14 @@
       },
       "db2": false,
       "facade": null,
-      "fault_runs": 23,
+      "fault_runs": 24,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
       "records_compared": 183,
       "records_equal": 183,
-      "runs": 24,
+      "runs": 25,
       "runtime_rules": {
        "assumed": [],
        "by_calibration": {
@@ -26743,10 +26743,10 @@
         "MATCHED": 3
        },
        "counts": {
-        "RT-CBL-COMPARE-FIGURATIVE": 46,
-        "RT-CBL-MOVE-SAME-ZONED-SHAPE": 48,
-        "RT-NUM-BINARY-BYTE-ORDER": 50737,
-        "RT-NUM-PACKED-SIGN": 9754,
+        "RT-CBL-COMPARE-FIGURATIVE": 48,
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE": 50,
+        "RT-NUM-BINARY-BYTE-ORDER": 50752,
+        "RT-NUM-PACKED-SIGN": 9756,
         "RT-NUM-TRUNC-BINARY": 1
        },
        "differs": [
@@ -26757,7 +26757,7 @@
         {
          "calibration": "uncalibrated",
          "family": "CBL",
-         "hits": 46,
+         "hits": 48,
          "id": "RT-CBL-COMPARE-FIGURATIVE",
          "status": "MATCHED",
          "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
@@ -26765,7 +26765,7 @@
         {
          "calibration": "uncalibrated",
          "family": "CBL",
-         "hits": 48,
+         "hits": 50,
          "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
          "status": "DIFFERS",
          "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
@@ -26773,7 +26773,7 @@
         {
          "calibration": "uncalibrated",
          "family": "NUM",
-         "hits": 50737,
+         "hits": 50752,
          "id": "RT-NUM-BINARY-BYTE-ORDER",
          "status": "DIFFERS",
          "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
@@ -26781,7 +26781,7 @@
         {
          "calibration": "uncalibrated",
          "family": "NUM",
-         "hits": 9754,
+         "hits": 9756,
          "id": "RT-NUM-PACKED-SIGN",
          "status": "MATCHED",
          "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
@@ -26810,10 +26810,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 22,
+    "accounted": 58,
     "chosen": 130,
-    "current": true,
-    "det_port": "raw 52% (64/123 caught; 130 of 627 mutants, seed 2); 37 of 59 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 52% (64/123 caught; 130 of 627 mutants, seed 2); 1 of 59 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py)",
     "drifted": [
      "survivors"
     ],
@@ -26822,14 +26822,18 @@
     "l6": false,
     "mutants": 627,
     "old_rule": false,
-    "orphaned_gaps": [],
+    "orphaned_gaps": [
+     "261c8c2858"
+    ],
     "score": 0.5203,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 59,
-    "unaccounted": 37
+    "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 52% (64/123 caught; 130 of 627 mutants, seed 2); 37 of 59 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 52% (64/123 caught; 130 of 627 mutants, seed 2); 1 of 59 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py))"
    ],
    "options": {
     "assumed": 6,
@@ -27002,10 +27006,10 @@
      "MATCHED": 3
     },
     "counts": {
-     "RT-CBL-COMPARE-FIGURATIVE": 46,
-     "RT-CBL-MOVE-SAME-ZONED-SHAPE": 48,
-     "RT-NUM-BINARY-BYTE-ORDER": 50737,
-     "RT-NUM-PACKED-SIGN": 9754,
+     "RT-CBL-COMPARE-FIGURATIVE": 48,
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE": 50,
+     "RT-NUM-BINARY-BYTE-ORDER": 50752,
+     "RT-NUM-PACKED-SIGN": 9756,
      "RT-NUM-TRUNC-BINARY": 1
     },
     "differs": [
@@ -27016,7 +27020,7 @@
      {
       "calibration": "uncalibrated",
       "family": "CBL",
-      "hits": 46,
+      "hits": 48,
       "id": "RT-CBL-COMPARE-FIGURATIVE",
       "status": "MATCHED",
       "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
@@ -27024,7 +27028,7 @@
      {
       "calibration": "uncalibrated",
       "family": "CBL",
-      "hits": 48,
+      "hits": 50,
       "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
       "status": "DIFFERS",
       "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
@@ -27032,7 +27036,7 @@
      {
       "calibration": "uncalibrated",
       "family": "NUM",
-      "hits": 50737,
+      "hits": 50752,
       "id": "RT-NUM-BINARY-BYTE-ORDER",
       "status": "DIFFERS",
       "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
@@ -27040,7 +27044,7 @@
      {
       "calibration": "uncalibrated",
       "family": "NUM",
-      "hits": 9754,
+      "hits": 9756,
       "id": "RT-NUM-PACKED-SIGN",
       "status": "MATCHED",
       "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
@@ -28429,7 +28433,7 @@
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
   ],
   "corpus_ref": "59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e",
-  "coverage_from": "det-sweep coverage ledger, freshness at build time",
+  "coverage_from": "det-sweep coverage ledger freshness recomputed now",
   "crucible_baseline_ref": "v0.19.0 (d0e7ebe9)",
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
@@ -28444,7 +28448,7 @@
    "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
-  "record_status_from": "evidence.py status at build time",
+  "record_status_from": "evidence.py status, recomputed now",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
@@ -28455,7 +28459,7 @@
    }
   },
   "translator_commit": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-  "translator_from": "translator fingerprint as stored with the survey"
+  "translator_from": "translator fingerprint compared with the tree now"
  },
  "summary": {
   "cics_programs": 25,

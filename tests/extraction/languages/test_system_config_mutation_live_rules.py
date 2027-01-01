@@ -12,8 +12,15 @@ import os
 import sqlite3
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from _timing import assert_scales_linearly  # noqa: E402
+
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 
 # language -> (file name, text that must fire, minimum count, text that must not fire)
 LIVE = {
@@ -77,6 +84,51 @@ LIVE = {
         12,
         "Get-Service -Name s\nStart-Service s\nGet-ItemProperty -Path 'HKLM:\\SOFTWARE\\A'\nSet-ItemProperty -Path .\\a.txt -Name n -Value 1\nNew-Item -ItemType Directory -Path C:\\tmp\\x\nreg query HKLM\\SOFTWARE\nsc.exe query s\nsc out.txt 'x'\nnetsh wlan show profiles\n[Environment]::SetEnvironmentVariable('A', 'b', 'Process')\nWrite-Host 'New-Service is not run'\n# reg add HKLM\\A\nfunction Set-Service { }\n",
     ),
+    "csharp": (
+        "a.cs",
+        "using System;\nusing Microsoft.Win32;\nclass A\n{\n    void F()\n    {\n"
+        '        Registry.SetValue(@"HKEY_CURRENT_USER\\A", "n", 1);\n'
+        '        Microsoft.Win32.Registry.LocalMachine.CreateSubKey(@"SOFTWARE\\A");\n'
+        '        Registry.CurrentUser.DeleteSubKeyTree("A");\n'
+        '        baseKey?.DeleteSubKey("B", false);\n'
+        '        regKey.SetValue("n", "v");\n'
+        '        _registryKey.DeleteValue("n");\n'
+        '        key.SetValue("n", 5, RegistryValueKind.DWord);\n'
+        '        Registry.LocalMachine.OpenSubKey("Run", true)?.DeleteValue("n", false);\n'
+        '        Environment.SetEnvironmentVariable("A", Path.Combine(d, "x"),\n'
+        "            EnvironmentVariableTarget.Machine);\n"
+        "        serverManager.CommitChanges();\n"
+        "        ManagedInstallerClass.InstallHelper(args);\n"
+        "    }\n}\n",
+        11,
+        "using System;\nusing Microsoft.Win32;\nclass A\n{\n    void F()\n    {\n"
+        '        var v = Registry.GetValue("HKEY_CURRENT_USER\\\\A", "n", null);\n'
+        '        var k = Registry.LocalMachine.OpenSubKey("SOFTWARE");\n'
+        "        property.SetValue(target, 1);\n"
+        "        array.SetValue(1, 0);\n"
+        "        monkey.SetValue(1);\n"
+        "        cache.DeleteValue(1);\n"
+        '        Environment.SetEnvironmentVariable("A", "b");\n'
+        '        Environment.SetEnvironmentVariable("A", "b", EnvironmentVariableTarget.Process);\n'
+        "        var t = EnvironmentVariableTarget.Machine;\n"
+        "        transaction.CommitChanges();\n"
+        '        service.Start();\n        Log("Registry.SetValue(x)");\n'
+        '        // Registry.SetValue("k", "n", 1);\n'
+        "    }\n    public RegistryKey CreateSubKey(string name) => null;\n}\n",
+    ),
+    "tcl": (
+        "a.tcl",
+        "package require registry\n"
+        'registry set "HKEY_CURRENT_USER\\\\Software\\\\A" n v sz\n'
+        "registry -64bit delete $key name\n"
+        "if {$x} {registry set $key}\n"
+        "catch { ::registry delete $key }\n"
+        "proc f {k} {\n    set a 1; registry -32bit set $k n $a\n}\n",
+        5,
+        "registry get $key n\nregistry keys $key\nregistry values $key\nregistry type $key n\n"
+        "registry broadcast Environment\nmyregistry set a b\n$registry set a b\nplugin registry set a b\n"
+        'puts "registry set is not run"\n# registry delete $key\nregistry settings\n',
+    ),
 }
 
 
@@ -131,3 +183,19 @@ def test_mutation_text_inside_a_string_literal_does_not_fire(tmp_path):
     """Was a strict xfail (#2899 string-literal shape); crystal's literal shield (batch 2, 2026-11-30) closes it."""
     got = _scan(tmp_path, {"s.cr": 'puts "Dir.cd is not called"\n'})
     assert got["s.cr"][1] == 0
+
+
+@pytest.mark.parametrize(
+    ("language", "unit"),
+    [
+        ("csharp", ".OpenSubKey("),
+        ("csharp", "Environment.SetEnvironmentVariable("),
+        ("csharp", ".SetValue("),
+        ("csharp", "Registry . LocalMachine ? . "),
+        ("tcl", "registry -64bit "),
+        ("tcl", "{ \t\t"),
+    ],
+)
+def test_the_csharp_and_tcl_rules_scale_linearly(language, unit):
+    rule = LANGUAGE_DEFINITIONS[language]["rules"]["system_config_mutation"]
+    assert_scales_linearly(lambda n: rule.findall(unit * n), 4000, 32000, what=f"{language} {unit!r}")

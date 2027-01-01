@@ -41,7 +41,7 @@ LEAVES = [
 def _codec() -> str:
     cics = C.Cics.__new__(C.Cics)
     dto = C.Dto(cls="R", leaves=[C.Leaf(v, j, v.upper(), p, u, o, s, occurs=n) for v, j, p, u, o, s, n in LEAVES])
-    factory = SimpleNamespace()
+    factory = SimpleNamespace(dto_classes=False, trunc_opt=False)
     factory._factory = lambda it, storage, offset: G.Gen._factory(factory, it, storage, offset)
     factory.factory = lambda it, storage, offset: G.Gen.factory(factory, it, storage, offset)
     cics.codecs, cics.gp, cics.g = {}, SimpleNamespace(dto=lambda _cls: dto), factory

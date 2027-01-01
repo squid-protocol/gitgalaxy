@@ -160,9 +160,10 @@ def test_the_real_ranking_is_sorted_and_puts_c_ahead_of_erlang():
     scores = [s["score"] for s in r["slices"]]
     assert scores == sorted(scores, reverse=True) and scores
     assert r["weights"]["c"] > 10 * r["weights"]["erlang"]
-    best = {}
-    for s in r["slices"]:
-        best.setdefault(s["lang"], s["score"])
-    assert best["c"] > best.get("erlang", 0)
+    # C ahead of Erlang is a claim about the real weights and knobs, so put the same gap in both. Their best real
+    # slices cannot say it: once C's gaps are closed (#12826) only a small probe is left, under Erlang's.
+    gap = _lang([_row("call:no-such-shape", 100, 10, "gap")])
+    same = gsp.slices({"languages": {"c": gap, "erlang": gap}}, r["cfg"], r["weights"])
+    assert [s["lang"] for s in same] == ["c", "erlang"]
     assert len({s["id"] for s in r["slices"]}) == len(r["slices"])
     assert "priority.md" in gsc.page_names() and gsc.build()["priority.md"].startswith("# What to fix next")

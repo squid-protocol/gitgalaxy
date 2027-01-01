@@ -107,7 +107,7 @@ public final class CommareaBinding {
     public void run(Runnable body) {
         try {
             body.run();
-        } catch (IndexOutOfBoundsException e) {
+        } catch (IndexOutOfBoundsException | NullPointerException e) {
             if (whole == null) {
                 throw e;
             }

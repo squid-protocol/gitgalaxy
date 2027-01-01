@@ -61,7 +61,7 @@ from typing import Any, NamedTuple
 
 from gitgalaxy.core import overload_types
 from gitgalaxy.core.c_module_text import C_MODULE_LANGS
-from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
+from gitgalaxy.core.c_pointer_calls import PAREN_QUALIFIER, VARIABLE_QUALIFIER
 from gitgalaxy.core.cobol_sections import COBOL_AT
 from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
@@ -630,6 +630,41 @@ _BUILTIN_INSTANCE_METHODS_RUBY = frozenset(
 _BUILTIN_INSTANCE_METHODS_GO = frozenset(
     {"Close", "Error", "String", "Lock", "Unlock", "RLock", "RUnlock", "Load", "Store", "Next", "Err"}
 )
+# #11127 (CALL-RS-083): the Iterator, Option and Result adapters. A chain writes them on a value the scan cannot type,
+# so on a call result they draw nothing (an ambiguous link is still a link); on a named receiver they are demoted like
+# the other std names. Not `get` / `insert` / `next` / `parse`: real repos call their own by those names too.
+_RUST_CHAIN_ADAPTERS = frozenset(
+    {
+        "collect",
+        "sum",
+        "product",
+        "count",
+        "map",
+        "filter",
+        "filter_map",
+        "flat_map",
+        "fold",
+        "try_fold",
+        "enumerate",
+        "zip",
+        "rev",
+        "copied",
+        "cloned",
+        "peekable",
+        "take_while",
+        "skip_while",
+        "position",
+        "partition",
+        "max_by_key",
+        "min_by_key",
+        "map_err",
+        "map_or",
+        "map_or_else",
+        "and_then",
+        "ok_or",
+        "ok_or_else",
+    }
+)
 _BUILTIN_INSTANCE_METHODS_RUST = frozenset(
     {
         "len",
@@ -662,6 +697,7 @@ _BUILTIN_INSTANCE_METHODS_RUST = frozenset(
         "starts_with",
         "ends_with",
         "trim",
+        *_RUST_CHAIN_ADAPTERS,
     }
 )
 _BUILTIN_INSTANCE_METHODS_CPP = frozenset(
@@ -3876,6 +3912,13 @@ def _resolve_one(
         if step in ("file", "import"):
             return step, d
         return "none", None
+    if (
+        caller.lang == "rust"
+        and qualifier == "<expr>"
+        and bucket.defs
+        and _leaf(bucket.defs[0].name)[0] in _RUST_CHAIN_ADAPTERS
+    ):
+        return "none", None  # #11127: `xs.iter().copied().collect::<Vec<u32>>()` is std's, not a repo `collect`
     cset = bucket.methods
     step, d = _ladder(cset, caller, True, cache)
     if (
@@ -4913,7 +4956,14 @@ def resolve_calls(
             # References: a function name used as a value (a callback, `Depends(f)`).
             # Most candidates are variables, so only a confident, scoped link to a
             # function becomes a row (see _REFERENCE_STEPS below).
-            callees += [(r, "reference") for r in func.get("references_to") or []]
+            # #11127: C's `(name)(x)` comes with them: a call if it links like a reference, else it was a cast
+            reference_forms: dict[str, list[str]] = func.get("references_qualifiers") or {}
+            for r in func.get("references_to") or []:
+                forms = reference_forms.get(r) or [""]
+                if forms != [PAREN_QUALIFIER]:
+                    callees.append((r, "reference"))
+                if PAREN_QUALIFIER in forms:
+                    callees.append((r, "paren_call"))
             # #8161 (P3): a C++ construction the text does not write as a call (`T x;`, `make_unique<T>()`):
             # the class's constructor, as its own kind
             ctor_forms = func.get("ctor_forms") or {}
@@ -4946,7 +4996,7 @@ def resolve_calls(
             for mixed in [*(parents.get((group, "+" + lineage[0]), {}) if lineage else ()), *wrapped]:
                 lineage = [*lineage, *(c for c in _lineage(mixed, group, lang, parents) if c not in lineage)]
             decorator_map = func.get("decorated_by_qualifiers") or {}
-            reference_map = func.get("references_qualifiers") or {}
+            reference_map = {r: [q for q in forms if q != PAREN_QUALIFIER] for r, forms in reference_forms.items()}
             # receiver -> its class's lineage, for receivers whose class the scan
             # knows (a factory function's name is not a class, and is ignored)
             # knows. A name the function binds itself with no known class ("")
@@ -5654,10 +5704,13 @@ def resolve_calls(
                     step, dst = next(
                         (("file", d) for d in bucket.defs if (d.path, d.line) == (src_path, line)), (step, dst)
                     )
-                if kind == "reference" and (step not in _REFERENCE_STEPS or dst is None or dst.kind != "function"):
+                by_name = kind in ("reference", "paren_call")
+                if by_name and (step not in _REFERENCE_STEPS or dst is None or dst.kind != "function"):
                     continue  # a variable, a class, or a name the scope cannot see: no row
-                if kind == "reference" and lang == "c" and step == "import" and _imported_definers(bucket, caller) > 1:
+                if by_name and lang == "c" and step == "import" and _imported_definers(bucket, caller) > 1:
                     continue  # #9042: a C table entry two visible files define: which one links is not in the text
+                if kind == "paren_call":
+                    kind = "call"
                 if kind in ("property", "reference") and dst is not None and dst.kind == "function":
                     getter = _property_getter(index, dst, group, lang) if step in ("class", "typed") else None
                     if kind == "reference" and getter is not None:

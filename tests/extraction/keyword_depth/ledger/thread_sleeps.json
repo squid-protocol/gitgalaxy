@@ -1,7 +1,16 @@
 {
  "family": "thread_sleeps",
  "child_issue": 12197,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-31",
+  "by": "churn worker for #12197",
+  "groups": {
+   "sleep": "a call that suspends the current thread or task for a stated time",
+   "timed_wait": "a wait, join, pop, push, select, lock or value read with a time limit argument",
+   "timer": "a call that schedules work after a delay or on a period",
+   "deadline": "a call that puts a time limit on a block or operation"
+  }
+ },
  "rounds": [
   {
    "id": "thread_sleeps-hidden-2026-12-29-r2",
@@ -346,5 +355,139 @@
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 3 of 149 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
- "cells": {}
+ "cells": {
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://docs.ruby-lang.org/en/3.4/Thread/Mutex.html",
+      "https://docs.ruby-lang.org/en/3.4/Thread/SizedQueue.html",
+      "https://docs.ruby-lang.org/en/3.4/Thread/Queue.html",
+      "https://docs.ruby-lang.org/en/3.4/Thread.html",
+      "https://docs.ruby-lang.org/en/3.4/IO.html",
+      "https://docs.ruby-lang.org/en/3.4/Timeout.html",
+      "https://ruby-concurrency.github.io/concurrent-ruby/master/Concurrent/ScheduledTask.html",
+      "https://www.rubydoc.info/gems/eventmachine/EventMachine",
+      "https://api.rubyonrails.org/classes/ActiveJob/Enqueuing.html",
+      "https://github.com/sidekiq/sidekiq/wiki/Scheduled-Jobs"
+     ],
+     "forms": {
+      "sleep": [
+       "Mutex#sleep(timeout)"
+      ],
+      "timed_wait": [
+       "Queue#pop(timeout:)",
+       "SizedQueue#push(timeout:)",
+       "Thread#join(limit)",
+       "IO.select(.., timeout)"
+      ],
+      "timer": [
+       "Concurrent::ScheduledTask.execute",
+       "EventMachine.add_timer",
+       "perform_in / perform_at",
+       "enqueue wait: / wait_until:"
+      ],
+      "deadline": [
+       "Timeout.timeout"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://www.php.net/manual/en/function.sleep.php",
+      "https://www.php.net/manual/en/function.stream-select.php",
+      "https://revolt.run/timers",
+      "https://amphp.org/amp",
+      "https://github.com/walkor/workerman/blob/master/src/Timer.php"
+     ],
+     "forms": {
+      "sleep": [
+       "sleep()",
+       "Amp\\delay()"
+      ],
+      "timed_wait": [
+       "stream_select(.., $seconds)"
+      ],
+      "timer": [
+       "EventLoop::delay()",
+       "EventLoop::repeat()",
+       "Workerman Timer::add()"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-timeout.html",
+      "https://developer.android.com/reference/android/os/Handler",
+      "https://developer.android.com/reference/android/os/SystemClock",
+      "https://developer.android.com/reference/android/os/CountDownTimer",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html",
+      "https://projectreactor.io/docs/core/release/api/reactor/core/publisher/Flux.html"
+     ],
+     "forms": {
+      "sleep": [
+       "SystemClock.sleep()"
+      ],
+      "timed_wait": [
+       "Object.wait(ms)",
+       "Thread.join(ms)",
+       "CountDownLatch.await(n, unit)"
+      ],
+      "timer": [
+       "Handler.postDelayed()",
+       "Handler.postAtTime()",
+       "Handler.sendMessageDelayed()",
+       "CountDownTimer",
+       "Flux.delayElements()"
+      ],
+      "deadline": [
+       "withTimeout()"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "authority": [
+      "https://developer.apple.com/documentation/foundation/timer",
+      "https://developer.apple.com/documentation/dispatch/dispatchqueue",
+      "https://developer.apple.com/documentation/xctest/xctestcase/fulfillment(of:timeout:enforceorder:)",
+      "https://developer.apple.com/documentation/foundation/nslock/lock(before:)",
+      "https://developer.apple.com/documentation/corefoundation/cfrunloopruninmode(_:_:_:)",
+      "https://github.com/apple/swift-nio/blob/main/Sources/NIOCore/EventLoop.swift"
+     ],
+     "forms": {
+      "timed_wait": [
+       "fulfillment(of:timeout:)",
+       "NSLock.lock(before:)",
+       "CFRunLoopRunInMode()"
+      ],
+      "timer": [
+       "Timer.scheduledTimer",
+       "Timer(timeInterval:repeats:block:)",
+       "Timer.publish(every:)",
+       "DispatchQueue.asyncAfter",
+       "EventLoop.scheduleTask(in:)"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

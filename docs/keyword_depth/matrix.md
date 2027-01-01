@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1804 | 181 | 303 | 49 | 48 | 1216 | 7 | 0 |
+| all waves | 1804 | 173 | 311 | 49 | 48 | 1216 | 7 | 0 |
 | wave 1: core languages | 407 | 0 | 0 | 0 | 13 | 389 | 5 | 0 |
-| wave 2: CICS-estate languages | 172 | 2 | 8 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1225 | 179 | 295 | 48 | 30 | 671 | 2 | 0 |
+| wave 2: CICS-estate languages | 172 | 1 | 9 | 1 | 5 | 156 | 0 | 0 |
+| wave 3: the rest | 1225 | 172 | 302 | 48 | 30 | 671 | 2 | 0 |
 
 ## By family, in rank order
 
@@ -31,7 +31,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 12 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 9 | 0 | 0 | 48 | 0 | 0 | 299/315 |
 | 13 | [`telemetry`](families/telemetry.md) | #12194 | 57 | 0 | 12 | 0 | 3 | 42 | 0 | 0 | 163/185 |
 | 14 | [`events`](families/events.md) | #12196 | 56 | 0 | 11 | 0 | 1 | 44 | 0 | 0 | 179/209 |
-| 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 8 | 0 | 0 | 0 | 48 | 0 | 0 | 252/280 |
+| 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 0 | 8 | 0 | 0 | 48 | 0 | 0 | 252/280 |
 | 16 | [`ipc_rpc_bridges`](families/ipc_rpc_bridges.md) | #12204 | 55 | 0 | 29 | 0 | 4 | 15 | 7 | 0 | 176/195 |
 | 17 | [`test`](families/test.md) | #12198 | 55 | 0 | 7 | 0 | 0 | 48 | 0 | 0 | 261/301 |
 | 18 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 0 | 2 | 0 | 10 | 41 | 0 | 0 | 319/329 (was 279) |
@@ -81,7 +81,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `scientific` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `telemetry` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `events` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `thread_sleeps` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
+| `thread_sleeps` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4 | V4 | V4 | V4 | V4~ |
 | `ipc_rpc_bridges` | V5 | V5 | V4 | V5 | V5 | V4 | V4 | V4 | V4 | V4 | V5 | V4 |
 | `test` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `bitwise_ops` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |

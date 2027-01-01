@@ -5957,6 +5957,22 @@
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IEB-COPY",
+   "family": "IEB",
+   "title": "IEBCOPY COPY with SELECT or EXCLUDE: member files copied to the output library, none replaced",
+   "methods": [
+    "copy"
+   ],
+   "ibm": null,
+   "ibm_note": "DFSMSdfp Utilities (SC23-6864), IEBCOPY. ASSUMED: a member is a file; no input library means nothing is written; a missing or already held member is refused.",
+   "options": [],
+   "register": [
+    "X93"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
   }
  ]
 }

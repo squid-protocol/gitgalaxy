@@ -8,10 +8,62 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** #12139: the record handling of IEBPTPCH and IEBCOMPR, as the generated job runs them (ASSUMED, register X97). */
+/** #12139: IEBPTPCH, IEBCOMPR and IEBCOPY as the generated job runs them (ASSUMED, registers X97 and X93). */
 public final class IebUtil {
 
     private IebUtil() {
+    }
+
+    /** One IEBCOPY `COPY` statement: the DD names and its `SELECT` or `EXCLUDE` members (both empty: every member). */
+    public record Copy(String outdd, String indd, List<String> select, List<String> exclude) {
+    }
+
+    /** IEBCOPY `COPY` of one library to another, each member a file `LIBRARY(MEMBER)` beside the library's own file.
+     *  False when the input library is not there at all: nothing is written. A selected member the library lacks, an
+     *  empty library, and a member the output library already holds (z/OS does not replace it; its return code is not
+     *  modelled) are refused before anything is written. */
+    // [rule RT-IEB-COPY]
+    public static boolean copy(Path from, Path to, List<String> select, List<String> exclude) throws IOException {
+        List<String> held = members(from);
+        if (held.isEmpty() && !Files.exists(from)) {
+            return false;
+        }
+        List<String> chosen = new ArrayList<>(select.isEmpty() ? held : select);
+        chosen.removeAll(exclude);
+        if (held.isEmpty() || !held.containsAll(chosen)) {
+            throw new UnsupportedOperationException(from.getFileName() + " lacks a member to copy (" + chosen
+                    + "): IEBCOPY's return code for that is not modelled");
+        }
+        for (String name : chosen) {
+            if (Files.exists(member(to, name))) {
+                throw new UnsupportedOperationException(to.getFileName() + " already holds member " + name
+                        + ", which is not replaced: IEBCOPY's return code for that is not modelled");
+            }
+        }
+        Files.createDirectories(to.toAbsolutePath().getParent());
+        if (!Files.exists(to)) {
+            Files.createFile(to);
+        }
+        for (String name : chosen) {
+            Files.copy(member(from, name), member(to, name));
+        }
+        return true;
+    }
+
+    private static Path member(Path library, String name) {
+        return library.resolveSibling(library.getFileName() + "(" + name + ")");
+    }
+
+    private static List<String> members(Path library) throws IOException {
+        Path folder = library.toAbsolutePath().getParent();
+        if (!Files.isDirectory(folder)) {
+            return List.of();
+        }
+        String stem = library.getFileName() + "(";
+        try (var files = Files.list(folder)) {
+            return files.map(f -> f.getFileName().toString()).filter(f -> f.startsWith(stem) && f.endsWith(")"))
+                    .map(f -> f.substring(stem.length(), f.length() - 1)).sorted().toList();
+        }
     }
 
     /** A data set's records, each `lrecl` bytes: its lines padded with blanks, or, with no line ending in it, fixed

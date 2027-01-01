@@ -140,9 +140,6 @@ _ASSUMED_NOTE = {
     "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
 }
 _IEBCOPY_NOTE = "IEBCOPY library copy not run (ASSUMED, X93): no member of {out} is written"
-# the utility control statements an assumed IEBCOPY step may hold (z/OS DFSMSdfp Utilities, IEBCOPY)
-_IEBCOPY_COPY = re.compile(r"\A\s*COPY\s+OUTDD=([A-Z0-9#@$]+),INDD=([A-Z0-9#@$]+)\s*\Z")
-_IEBCOPY_MEMBERS = re.compile(r"\A\s*(?:SELECT|EXCLUDE)\s+MEMBER=(?:\([A-Z0-9#@$,]+\)|[A-Z0-9#@$]+)\s*\Z")
 _SYSIN = "SYSIN"  # a DD name of the step, not a config key
 _SYMBOLIC_DECK = "has an in-stream deck that holds symbols (not substituted here)"
 _DSNTIAD_NOTE = "DSNTIAD SQL not run (ASSUMED, Q12): no Db2 storage groups, databases or table spaces here"
@@ -209,7 +206,7 @@ class Step:
     txt2pdf: tuple[str, int] | None = None  # X88: the TXT2PDF command (one line) and its input's record length
     ftp: tuple[str, str, int] | None = None  # X89: an FTP step's host, subcommands and record length (0: not stated)
     assumed: str = ""  # #11320: the log line of a step modelled as "RC 0, moves nothing" (ASSUMED, register X87)
-    copies_to: list[str] = field(default_factory=list)  # #12139: the libraries an assumed IEBCOPY would have written
+    copies_to: list[str] = field(default_factory=list)  # #12139: the libraries an assumed IEBCOPY writes
 
     @property
     def hole_kind(self) -> str:
@@ -1169,23 +1166,32 @@ class BatchForge:
         st.assumed = _ASSUMED_NOTE[st.program]
 
     def _iebcopy_step(self, unit: tuple, ordinal: int, st: Step) -> None:
-        """#12139 (register X93, ASSUMED): an IEBCOPY step whose SYSIN is only COPY OUTDD=,INDD= and SELECT / EXCLUDE
-        MEMBER= statements ends RC 0 and writes no member. Any other deck, a PARM, or an output DD that names no data set
-        leaves the step unmodelled."""
+        """#12139 (register X93, ASSUMED): an IEBCOPY step `det.iebutil.library_copies` reads, with no PARM and each of
+        its DDs one data set, copies the members (`IebUtil.copy`) when the input library is among the job's datasets and
+        otherwise writes nothing and logs it. Any other step is left unmodelled."""
+        from gitgalaxy.tools.cobol_to_java.det import iebutil
+
         decks = self._deck(unit, ordinal, st, _SYSIN)
-        if st.symbol_refused or st.parm or len(decks) != 1:
+        if st.symbol_refused or st.parm or len(decks) != 1 or not all(d.get("dd") for d in st.dds):
             return
-        outputs: list[str] = []
-        for line in decks[0].splitlines():
-            card = line[:72]
-            if copy := _IEBCOPY_COPY.match(card):
-                outputs.append(copy.group(1))
-            elif card.strip() and not _IEBCOPY_MEMBERS.match(card):
+        try:
+            copies = iebutil.library_copies(decks[0])
+        except iebutil.Refused:
+            return
+        by_dd = {str(d["dd"]): str(d.get("dsn") or "") for d in st.dds}
+        for out, into, _, _ in copies:
+            dsns = by_dd.get(out, ""), by_dd.get(into, "")
+            if not all(d and not d.endswith(")") for d in dsns) or dsns[0] == dsns[1]:
                 return
-        dsns = [str(d["dsn"]) for d in st.dds if d.get("dd") in outputs and d.get("dsn")]
-        if outputs and len(dsns) == len(set(outputs)):
-            st.assumed = _IEBCOPY_NOTE.format(out=", ".join(dsns))
-            st.copies_to = dsns
+        outputs = list(dict.fromkeys(by_dd[out] for out, _, _, _ in copies))
+        st.assumed = _IEBCOPY_NOTE.format(out=", ".join(outputs))
+        st.copies_to = outputs
+        names = ["java.util.List.of(" + ", ".join(_jstr(n) for n in x) + ")" for c in copies for x in c[2:]]
+        made = ", ".join(
+            f"new {self.package}.cobolrt.job.IebUtil.Copy({_jstr(c[0])}, {_jstr(c[1])}, {names[2 * i]}, {names[2 * i + 1]})"
+            for i, c in enumerate(copies)
+        )
+        st.ieb = f"java.util.List.of({made}), {_jstr(st.assumed)}"
 
     def _iebcopy_read_later(self, st: Step, later: list[Step]) -> None:
         """Withdraw the assumption when a later step of the job names a library the copy would have written."""
@@ -1195,8 +1201,8 @@ class BatchForge:
                 dsn = str(d.get("dsn") or "")
                 referback = dsn.startswith("*.") and step in dsn.split(".")
                 if referback or dsn.partition("(")[0] in st.copies_to:
-                    st.assumed = ""
-                    st.refused = f"copies a library that step {other.jcl} then reads ({dsn}), and no member is copied"
+                    st.assumed, st.ieb = "", None
+                    st.refused = f"copies a library that step {other.jcl} then reads ({dsn}), which is not modelled"
                     return
 
     def _ftp_step(self, unit: tuple, ordinal: int, st: Step) -> None:
@@ -2237,7 +2243,9 @@ class BatchForge:
         if st.program in SDSF and st.operator_commands and not st.refused:
             why = f"SDSF: not issued, no CICS region here: {'; '.join(st.operator_commands)}"
             return f"steps.ended({head}, 0, {_jstr(why)})"
-        if st.assumed:  # #11320: no data effect, RC 0 and the log says what was not done (register X87)
+        if (
+            st.assumed and st.ieb is None
+        ):  # #11320: no data effect, RC 0 and the log says what was not done (register X87)
             return f"steps.ended({head}, 0, {_jstr(st.assumed)})"
         if st.txt2pdf is not None:
             return f"steps.txt2pdf({head}, {consts}, {_jstr(st.txt2pdf[0])}, {st.txt2pdf[1]})"
@@ -3953,6 +3961,25 @@ public class JclSteps {
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
+        });
+    }
+
+    /** IEBCOPY of partitioned data sets (ASSUMED, register X93): RC 0. A copy whose input library is not among the
+     *  datasets writes nothing and logs `absent`. */
+    public Tasklet iebcopy(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            java.util.List<IebUtil.Copy> copies, String absent) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            try {
+                for (IebUtil.Copy c : copies) {
+                    if (!IebUtil.copy(datasets.path(iebDd(dds, c.indd())), datasets.path(iebDd(dds, c.outdd())),
+                            c.select(), c.exclude())) {
+                        LOG.warn("{} ended RC=0: {}", jcl, absent);
+                    }
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return 0;
         });
     }
 

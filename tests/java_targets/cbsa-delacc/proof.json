@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "cbsa-delacc": {
+      "case": "94f3b53bad06b17a",
+      "java": "87d567573bf91bb0",
+      "shared": [
+        "cbsa-common"
+      ],
+      "result": "PROVED (14 scenarios through runTask; 14 through the facade, 14 entered by a facade method)",
+      "proved": "2027-01-01"
+    },
+    "cbsa-delacc-generated": {
+      "case": "5ee9e780f8600bf2",
+      "java": "87d567573bf91bb0",
+      "shared": [
+        "cbsa-common"
+      ],
+      "result": "PROVED (40 scenarios through runTask; 40 through the facade, 40 entered by a facade method)",
+      "proved": "2027-01-01"
+    }
+  }
+}

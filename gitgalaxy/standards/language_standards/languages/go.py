@@ -641,13 +641,14 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
-        # Reflection, CGO, and Unsafe triggers.
+        # Reflection and `go:linkname`.
         # #9820: a reflect.* CALL (`reflect.TypeOf(x)`, `reflect.MakeSlice(..)`, `reflect.TypeFor[T]()`) is the site; the type
         # names `reflect.Type` / `reflect.Value` / `reflect.Kind` in a signature or a `case reflect.Int:` are not. #9821: the
         # calls on a reflect value (`v.NumField()`, `f.SetInt(7)`) are read by core/go_bound_calls.py.
         # #12170: `unsafe.` moved to `safety_bypasses` (owner ruling 2026-12-26); a `reflect.Value`'s own calls count.
+        # #11125: `import "C"` and the `cgo` package are interop, not reflection; a `C.x()` call counts in `ipc_rpc_bridges`.
         "reflection_metaprogramming": re.compile(
-            r'import\s+"C"|\b(?:cgo|go:linkname)\b|\breflect\.[A-Z]\w*[ \t]*[(\[]'
+            r"\bgo:linkname\b|\breflect\.[A-Z]\w*[ \t]*[(\[]"
             r"|\.(?:FieldByName(?:Func)?|FieldByIndex|MethodByName|Implements|NumField|NumMethod|CallSlice|SetMapIndex)[ \t]*\(|(?<!\w)(?:v|fn|rv|rf|\w{1,30}Val(?:ue)?)\.Call[ \t]*\("
             r"|(?<!\w)(?:v|rv|fv|elem|field|\w{1,30}(?:Val|Value|Field|Elem))\.Set(?:String|Int|Uint|Float|Bool|Bytes)?[ \t]*\(|\.Elem\(\)\.Set\w{0,8}[ \t]*\("
         ),

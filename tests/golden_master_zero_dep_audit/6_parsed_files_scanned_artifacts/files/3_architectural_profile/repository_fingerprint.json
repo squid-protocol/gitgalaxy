@@ -52528,24 +52528,24 @@
         "Unreferenced-Heavy Files": 7.322
       },
       "php/guzzle/StreamHandler.php": {
-        "Annotation/Test-Heavy Files": 10.888,
+        "Annotation/Test-Heavy Files": 10.886,
         "Branchy Pointer/Const-Heavy Files": 48.316,
-        "Closure-Heavy Files": 12.446,
-        "Closure/Test-Heavy Files": 12.807,
-        "Const/Guard-Heavy Files": 8.276,
-        "Const/Pointer-Heavy Files": 13.865,
-        "Const/Pointer-Heavy Modules": 7.695,
-        "Generic/Annotation-Heavy Files": 13.091,
-        "Guard/Const-Heavy Files": 16.845,
-        "Guard/Test-Heavy Files": 13.177,
-        "Macro-Heavy Files": 13.305,
-        "Mixed Snippets": 12.697,
-        "Pointer/Const-Heavy Files": 28.834,
+        "Closure-Heavy Files": 12.445,
+        "Closure/Test-Heavy Files": 12.808,
+        "Const/Guard-Heavy Files": 8.274,
+        "Const/Pointer-Heavy Files": 13.866,
+        "Const/Pointer-Heavy Modules": 7.693,
+        "Generic/Annotation-Heavy Files": 13.088,
+        "Guard/Const-Heavy Files": 16.844,
+        "Guard/Test-Heavy Files": 13.175,
+        "Macro-Heavy Files": 13.308,
+        "Mixed Snippets": 12.695,
+        "Pointer/Const-Heavy Files": 28.833,
         "Pointer/Const-Heavy Modules": 15.946,
-        "Spiky Guard/Const-Heavy Files": 7.765,
+        "Spiky Guard/Const-Heavy Files": 7.759,
         "State Mutators-Led Files": 13.215,
         "Uniform Guard/Const-Heavy Files": 96.236,
-        "Unreferenced-Heavy Files": 10.068
+        "Unreferenced-Heavy Files": 10.069
       }
     },
     "php/laravel_core": {

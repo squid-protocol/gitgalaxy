@@ -1019,7 +1019,7 @@ public final class DetCics {
      * its caller first (`caBack`), a level-1 task keeps nothing. Returns the service's own end-of-program exception.
      */
     public static <T extends RuntimeException> T abended(CicsTask task, Runnable caBack, Supplier<T> goback) {
-        if (task.level() > 1) {
+        if (task.callerCommarea()) {
             caBack.run();
         }
         return goback.get();

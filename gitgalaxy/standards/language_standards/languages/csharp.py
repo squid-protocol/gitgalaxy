@@ -768,8 +768,9 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic Emit. A `using` import and a bare `Emit` name are not a call (#8862).
         # #12170: calls, not a type name; `Marshal.` moved to `safety_bypasses` (owner ruling 2026-12-26).
+        # #11125: `[DllImport]` / `[LibraryImport]` declare a foreign function: `ipc_rpc_bridges` (ruling 2026-12-29).
         "reflection_metaprogramming": re.compile(
-            r"\b(?:DllImport|LibraryImport)\b|\bActivator\.\w|\bnew[ \t]+DynamicMethod\b|\.Emit(?:Call)?\(|\.GetILGenerator\(|\.Define(?:Method|Type|Field|Property|Constructor|Dynamic\w{1,10}|EnumBuilder)\w{0,10}[ \t]*\("
+            r"\bActivator\.\w|\bnew[ \t]+DynamicMethod\b|\.Emit(?:Call)?\(|\.GetILGenerator\(|\.Define(?:Method|Type|Field|Property|Constructor|Dynamic\w{1,10}|EnumBuilder)\w{0,10}[ \t]*\("
             r"|\bAssembly\.Get(?:ExecutingAssembly|EntryAssembly|CallingAssembly|Assembly|Types?|ExportedTypes|ReferencedAssemblies|CustomAttributes?)[ \t]*\(|\.(?:GetType|GetMethods?|GetProperties|GetFields?|GetConstructors?|GetInterfaces?|GetCustomAttributes?|GetGenericArguments|GetGenericTypeDefinition|GetRuntime\w{1,12}"
             r"|MakeGenericType|MakeGenericMethod|IsAssignableFrom|IsSubclassOf|IsInstanceOfType|CreateDelegate|InvokeMember|IsDefined)[ \t]*(?:<[^<>()\n]{1,60}>)?[ \t]*\("
             r"|(?:\b\w{0,30}[tT]ype|typeof\([^()\n]{1,60}\)|GetType\(\))\??\.(?:GetProperty|GetMembers?)[ \t]*\(|\.GetTypeInfo\(\)|\b\w{0,30}(?:[mM]ethod|[cC]tor|[cC]onstructor|MethodInfo|\bmi)\??\.Invoke[ \t]*\("

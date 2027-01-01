@@ -77,7 +77,7 @@ Description is what C#'s *actual* regex matches, not the generic cross-language 
 | `generics` | `<Uppercase...>` type-parameter shapes, `where T :` constraint clauses |
 | `comprehensions` | LINQ method-syntax chain (`.Select/.Where/.OrderBy/.GroupBy/.Aggregate/.Any/.All/.ToList/.ToArray/.SelectMany(`) or query-syntax `from x in` |
 | `scientific` | `Math. MathF. Vector2/3/4 Matrix4x4 Random Complex Tensor TensorPrimitives` |
-| `reflection_metaprogramming` | `System.Reflection DllImport LibraryImport MethodInfo Activator Marshal. Emit ILGenerator` |
+| `reflection_metaprogramming` | `Activator. Assembly.Get* GetType() GetMethod() MethodInfo.Invoke Emit ILGenerator Expression.*` (calls; not `DllImport`, `Marshal.` or a namespace name) |
 | `import` / `_dependency_capture` | `using [static] Namespace;` (including `global using`); `_dependency_capture` also resolves alias directives (`using Alias = Target.Namespace;`) to the real target and steps over a closed generic suffix |
 | `ownership` | `<author>`, `Author:`, `Created by` |
 

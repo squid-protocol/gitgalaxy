@@ -2713,18 +2713,6 @@
    ]
   },
   {
-   "id": "1a31e10d45",
-   "op": "LIT",
-   "line": 1126,
-   "before": "DetCics.typed(f104_OPTN001I, f99_OPTN001L, typed8.get(\"OPTN001\"), CS);",
-   "after": "DetCics.typed(f104_OPTN001I, f99_OPTN001L, typed8.get(\"XPTN001\"), CS);",
-   "verdict": "equivalent",
-   "reason": "OPTN001 menu title unpack: typed OPTN001 is unpacked into f104_OPTN001I, but COADM01C is a menu screen where menu option titles are never read by the program",
-   "tried": [
-    "attack-adminmenu-option-empty"
-   ]
-  },
-  {
    "id": "cca75f77c9",
    "op": "ROR",
    "line": 1135,
@@ -2789,18 +2777,6 @@
     "atk-pf8-all-fields",
     "atk-pf9-all-fields",
     "atk-strf-all-fields"
-   ]
-  },
-  {
-   "id": "00f808b4f9",
-   "op": "LIT",
-   "line": 1150,
-   "before": "DetCics.typed(f152_OPTN009I, f147_OPTN009L, typed8.get(\"OPTN009\"), CS);",
-   "after": "DetCics.typed(f152_OPTN009I, f147_OPTN009L, typed8.get(\"XPTN009\"), CS);",
-   "verdict": "equivalent",
-   "reason": "OPTN009 menu title unpack: typed OPTN009 is unpacked into f152_OPTN009I, but COADM01C is a menu screen where menu option titles are never read by the program",
-   "tried": [
-    "attack-adminmenu-option-empty"
    ]
   },
   {

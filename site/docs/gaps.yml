@@ -720,7 +720,6 @@ pointers:
   absent: [acs, apex, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, elixir, erlang, groovy, hcl, hlo, html, javascript, jcl, livecode, m4, makefile, markdown, perl, postgresql, shell, solidity, sqlite, tcl, typescript, yaml, zscript]
 memory_alloc:
   missing:
-    groovy: "ByteBuffer.allocateDirect"
     mlir: "memref.alloc"
   unchecked:
     elixir: "Do :ets.new or :atomics.new(10, []) count as explicit allocation?"
@@ -781,7 +780,6 @@ ui_framework:
   absent: [ada, batch, csd, db2_sql, fortran, glsl, hlo, jcl, m4, makefile, markdown, mlir, postgresql, solidity, sqlite, yacc]
 macros:
   missing:
-    css: "Sass @mixin"
     glsl: "#define, #ifdef"
   unchecked:
     groovy: "macro { }"
@@ -966,7 +964,6 @@ bitwise_ops:
     batch: "SET /A x&y"
     glsl: "&, |, <<"
     hlo: "and, shift-left"
-    m4: "&, |, << in eval"
     mlir: "arith.andi"
   unchecked:
     easytrieve: "AND, OR, XOR in assignment"

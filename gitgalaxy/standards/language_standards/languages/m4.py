@@ -255,7 +255,13 @@ DEFINITION: dict[str, Any] = {
         # Raw sleeps in generated scripts.
         "thread_sleeps": re.compile(r"\b(?:sleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": None,
+        # #12600: `eval` / `m4_eval` is the only place m4 has operators (`<<` `>>` `&` `^` `|` `~`); the shell text around it is not m4's. One site per
+        # expression holding one, as shell's `((`. `^` is xor in GNU m4 1.4 (some other m4s read it as power). `&&`, `||` and an autoconf
+        # `<<...>>` quote (`eval(<<1>>)`) are none.
+        "bitwise_ops": re.compile(
+            r"(?<!\w)(?:m4_)?eval\((?:[^()]|\((?:[^()]|\([^()]{0,40}\)){0,40}\)){0,100}?(?:\([^()]{0,80}?){0,2}?"
+            r"(?:(?<![(,\[<>])(?:<<|>>)(?![ \t]*[),])|\^|~|(?<!&)&(?!&)|(?<!\|)\|(?!\|))"
+        ),
         # 44. sync_locks
         "sync_locks": None,
         # 45. immutability_locks (Immutability (const/readonly/final))

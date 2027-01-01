@@ -23,6 +23,7 @@ from .java import (
     _JVM_BRIDGE_CALLS,
     _JVM_BYTES_TEXT,
     _JVM_LISTENER_CALLS,
+    _JVM_MEMORY_ALLOC,
     _JVM_RISK_CALLS,
     _JVM_SCIENTIFIC_LIBS,
     _JVM_SERIALIZATION,
@@ -699,7 +700,8 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": None,
         # 36. memory_alloc
-        "memory_alloc": None,
+        # #12600: the JVM's sized-buffer and allocator calls, as java and kotlin, plus Groovy's paren-less `ByteBuffer.allocate n`.
+        "memory_alloc": re.compile(_JVM_MEMORY_ALLOC + r"|\bByteBuffer\.allocate[ \t]+(?!0\b)(?=[\w$])"),
         # 37. inline_asm
         "inline_asm": None,
         # serialization_parsing (#12594): the groovy.json / groovy.xml / groovy.yaml / groovy.toml calls (a slurper or parser

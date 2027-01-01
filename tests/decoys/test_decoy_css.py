@@ -36,7 +36,7 @@ def _hits(family: str, src: str) -> int:
     return int((res.get("equations") or {}).get(family, 0))
 
 
-# All 19/19 CSS code-stream families with authentic CSS3 positive controls (Req C).
+# All 20/20 CSS code-stream families with authentic CSS3 positive controls (Req C).
 CSS_FAMILIES: dict[str, str] = {
     "api": ":root { --brand-color: #0055ff; }",
     "branch": "@media (min-width: 600px) { .card { width: 50%; } }",
@@ -47,6 +47,7 @@ CSS_FAMILIES: dict[str, str] = {
     "import": '@import url("theme.css");',
     "io": ".hero { background-image: url('/img/hero.png'); }",
     "listeners": ".box { animation-timeline: scroll(); }",
+    "macros": "@mixin center { margin: auto; }",
     "panics_and_aborts": ".reset { all: unset; }",
     "reflection_metaprogramming": ".a { & & { color: red; } }",
     "safety": ".box { width: clamp(16rem, 50vw, 48rem); }",
@@ -124,3 +125,24 @@ def test_css_all_branch_word_and_call_prefix_boundaries():
 )
 def test_css_cross_family_negative_controls(family: str, negative_src: str):
     assert _hits(family, negative_src) == 0
+
+
+@pytest.mark.parametrize(
+    ("src", "hits"),
+    [
+        ("@mixin center { margin: auto; }", 1),
+        ("  @mixin theme($color, $size: 1px) {", 1),
+        (".a { @mixin b { color: red; } }", 1),
+        ("=center\n  margin: auto\n", 1),
+        ("=theme($color)\n  color: $color\n", 1),
+        ("@mixin a { x: y; } @mixin b { x: y; }", 2),
+        (".a { @include center; }", 0),
+        (".a::after { content: 'use @mixin here'; }", 0),
+        ("@mixins-list { }", 0),
+        ("$total: $a\n== 2\n", 0),
+        ("@media print { .a { color: red; } }", 0),
+    ],
+)
+def test_css_macros_sass_mixin_definitions_12600(src: str, hits: int):
+    # #12600: a Sass mixin definition (SCSS `@mixin`, indented-syntax `=name`), never its `@include`.
+    assert len(LANGUAGE_DEFINITIONS["css"]["rules"]["macros"].findall(src)) == hits

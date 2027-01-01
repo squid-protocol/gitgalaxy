@@ -364,6 +364,8 @@ A translator fix is never a hand edit of a port.
   `system-ladder-slice` skill (#10523, #10793).
 
 **Survivors and CI**
+- Batch and CALL proofs write `proof/coverage.json`, CICS proofs `proof/cobol/coverage.json`: code that reads a proof's
+  coverage file must handle both (#12669).
 - A stricter harness does not re-judge stated survivor claims: re-judge them in the same PR with
   `mutation.py run CASE --only DIR --port <det port>`. Mutant `proof/report.md` files hold NUL bytes: use `grep -a`
   (#10553).

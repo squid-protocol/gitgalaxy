@@ -46,6 +46,8 @@ python tests/tools/bugfix_kit.py setup <worktree>
 2. **Reproduce first.** A failing test or a one-file `gitgalaxy scan <path> --db-only --output
    <scratch>` showing the wrong fact, before touching code. If it does not reproduce on main,
    say so on the issue and stop.
+   A function that "loses writes" may have the wrong extent, not a rule gap or nesting: compare its start and end lines
+   with the source before believing a handoff note's diagnosis (#12698).
 3. **Narrowest root-cause fix**, in engine code only. Not `gitgalaxy/tools/cobol_to_java`,
    not the estate-crucible repo, not a corpus. Fix the layer that produces the wrong fact,
    not a consumer that papers over it.

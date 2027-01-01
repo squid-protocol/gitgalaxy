@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 16
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 237,
+      "cpp/mlir/flatbuffer_export.cc": 241,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 1,
@@ -1246,7 +1246,7 @@
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 5,
       "cpp/powertoys/logger.cpp": 0,
-      "cpp/powertoys/main.cpp": 2,
+      "cpp/powertoys/main.cpp": 3,
       "cpp/powertoys/powertoy_module.h": 0
     },
     "cpp/serenity_ak_siphash_cpu": {
@@ -4063,10 +4063,10 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
-      "rust/bevy/bevy_ecs_macros.rs": 18,
+      "rust/bevy/bevy_ecs_macros.rs": 19,
       "rust/bevy/bevy_ecs_query.rs": 7,
       "rust/bevy/bevy_ecs_table.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 4,
+      "rust/bevy/bevy_ecs_world.rs": 12,
       "rust/bevy/bevy_reflect_path.rs": 6,
       "rust/bevy/bevy_render_phase.rs": 1,
       "rust/bevy/bevy_schedule_graph.rs": 0
@@ -4079,28 +4079,28 @@
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 0,
-      "rust/holylang/compile.rs": 3,
+      "rust/holylang/compile.rs": 4,
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 1,
-      "rust/holylang/semantic.rs": 0,
-      "rust/holylang/transpiler.rs": 0
+      "rust/holylang/parser.rs": 32,
+      "rust/holylang/semantic.rs": 6,
+      "rust/holylang/transpiler.rs": 22
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 63,
+      "rust/serde/serde_core_de_impls.rs": 69,
       "rust/serde/serde_core_de_mod.rs": 8,
       "rust/serde/serde_core_macros.rs": 0,
-      "rust/serde/serde_derive_de.rs": 2,
+      "rust/serde/serde_derive_de.rs": 6,
       "rust/serde/serde_internals_ast.rs": 1,
-      "rust/serde/serde_internals_attr.rs": 38,
-      "rust/serde/test_annotations.rs": 32
+      "rust/serde/serde_internals_attr.rs": 47,
+      "rust/serde/test_annotations.rs": 41
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
       "rust/syn/bigint.rs": 3,
-      "rust/syn/buffer.rs": 8,
+      "rust/syn/buffer.rs": 9,
       "rust/syn/classify.rs": 0,
       "rust/syn/custom_keyword.rs": 0,
       "rust/syn/custom_punctuation.rs": 0,
@@ -4116,10 +4116,10 @@
       "rust/tokio/fuzz.rs": 0,
       "rust/tokio/interval.rs": 1,
       "rust/tokio/lib.rs": 0,
-      "rust/tokio/maybe_done.rs": 1,
+      "rust/tokio/maybe_done.rs": 2,
       "rust/tokio/tests.rs": 16,
       "rust/tokio/tokio_mpsc_bounded.rs": 0,
-      "rust/tokio/tokio_named_pipe.rs": 9,
+      "rust/tokio/tokio_named_pipe.rs": 10,
       "rust/tokio/tokio_udp.rs": 21
     },
     "rust/tokio_util_rand": {
@@ -4128,9 +4128,9 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 5,
       "rust/wasmtime/wasmtime_instance.rs": 5,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 77,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 10,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 298
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 82,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 25,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 303
     },
     "scala": {
       "scala/SOURCES.md": 0

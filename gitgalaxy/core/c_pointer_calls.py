@@ -48,6 +48,9 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 VARIABLE_QUALIFIER = "<var>"
+# #11127: `(name)(x)` calls `name`, and reads the same as the cast `(T)(x)`. The resolver draws a call only when a
+# function of that name is in this file or the one visible definer, and records nothing otherwise.
+PAREN_QUALIFIER = "<paren>"
 
 _ID = "[" + ID_START + "][" + ID_CONTINUE + "]*"
 _NAME = re.compile(_ID)
@@ -136,6 +139,23 @@ _NOT_A_CALL = _NOT_A_TYPE.union(
     {"asm", "__asm__", "offsetof", "__builtin_offsetof", "container_of", "va_start", "va_arg", "va_copy", "va_end"},
 )
 _FUNCTION_MACRO = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(" + _ID + r")\(", re.M)
+
+
+# `(name)(`. Only where an expression or statement starts: after a name or a `*` it declares (`int (f)(void);`,
+# `char *(f)(int)`), and after `if` / `sizeof` it is an operand.
+_PAREN_CALL = re.compile(r"\(\s{0,8}(" + _ID + r")\s{0,8}\)(?=\s{0,80}\()")
+_BEFORE_PAREN_CALL = frozenset(";{}=(!?:|,&+-/<>^%[)")
+_TYPE_WORDS = frozenset(
+    ["void", "int", "char", "short", "long", "signed", "unsigned", "float", "double", "bool", "_Bool"]
+)
+
+
+def _starts_expression(text: str, at: int) -> bool:
+    before = text[max(0, at - 80) : at].rstrip()
+    if not before or before[-1] in _BEFORE_PAREN_CALL:
+        return True
+    words = _NAME.findall(before[-8:])
+    return bool(words) and before.endswith(words[-1]) and words[-1] in ("return", "else", "do")
 
 
 def _blank(match: Any) -> str:
@@ -544,6 +564,40 @@ def _mark_value_references(code: str, text: str, sats: list[Any]) -> None:
             sat["references_qualifiers"] = {n: [""] for n in references}
 
 
+def _mark_parenthesised_calls(code: str, text: str, sats: list[Any]) -> None:
+    """Add each unit's `(name)(` callees to its `references_to`, marked `PAREN_QUALIFIER` (#11127)."""
+    found: list[tuple[Any, int, int, list[str]]] = []
+    for sat in sats:
+        start, end = sat.get("start_idx"), sat.get("end_idx")
+        if not isinstance(start, int) or not isinstance(end, int):
+            continue
+        body = text.find("{", start, end)
+        if body < 0:
+            continue
+        found_here = _PAREN_CALL.finditer(text, body, _body_end(text, body, end))
+        names = dict.fromkeys(m.group(1) for m in found_here if _starts_expression(text, m.start()))
+        if wanted := [n for n in names if n not in _TYPE_WORDS and n not in _NOT_A_CALL]:
+            found.append((sat, start, end, wanted))
+    if not found:
+        return
+    declared, file_scope = _declarations(text, {n for _, _, _, names_ in found for n in names_}, sats)
+    # a function-like macro is what the parentheses keep from expanding; an object-like one names something else
+    hidden = file_scope.union(set(_DEFINE.findall(code)) - set(_FUNCTION_MACRO.findall(code)))
+    for sat, start, end, wanted in found:
+        header = set(_NAME.findall(text, start, text.find("{", start, end))) - {str(sat.get("name") or "")}
+        said = {*(sat.get("calls_out_to") or []), str(sat.get("name") or "")}
+        qualifiers = dict(sat.get("references_qualifiers") or {})
+        for name in wanted:
+            offsets = declared.get(name, [])
+            at = bisect.bisect_left(offsets, start)
+            if name in hidden or name in header or name in said or (at < len(offsets) and offsets[at] < end):
+                continue
+            qualifiers[name] = [*qualifiers.get(name, []), PAREN_QUALIFIER]
+        if qualifiers:
+            sat["references_to"] = list(qualifiers)
+            sat["references_qualifiers"] = qualifiers
+
+
 def _mark_initializer_references(code: str, text: str, sats: list[Any]) -> None:
     """Append the calls-only unit holding the functions the file's initializer tables name (S2)."""
     entries = [e for start, end in _initializer_spans(text) for e in _entry_names(text, start, end)]
@@ -642,6 +696,7 @@ def mark_variable_calls(code: str, sats: list[Any]) -> None:
     if wanted:
         _mark_bare_calls(text, sats, wanted)
     _mark_value_references(code, text, sats)
+    _mark_parenthesised_calls(code, text, sats)
     _mark_initializer_references(code, text, sats)
     _mark_receiver_types(text, sats)
     _mark_struct_definitions(text, sats)

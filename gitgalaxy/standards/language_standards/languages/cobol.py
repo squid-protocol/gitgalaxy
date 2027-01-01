@@ -1102,7 +1102,7 @@ DEFINITION: dict[str, Any] = {
         # SET <resource>, CREATE <resource>, DISCARD and the CSD updates. SET TASK is the process-control rules';
         # INQUIRE and the CSD browse commands only read; DOCUMENT CREATE is not `EXEC CICS CREATE`.
         "system_config_mutation": re.compile(
-            r"\bEXEC\s+CICS\s+(?:SET\s+(?!TASK\b)[A-Z][A-Z0-9]*|CREATE\s+[A-Z][A-Z0-9]*|DISCARD\s+[A-Z][A-Z0-9]*"
+            r"\bEXEC\s+CICS\s+(?:SET\s+(?!TASK\b)\w+|CREATE\s+\w+|DISCARD\s+\w+"
             r"|CSD\s+(?:ADD|ALTER|APPEND|COPY|DEFINE|DELETE|INSTALL|REMOVE|RENAME|USERDEFINE))\b",
             re.I,
         ),

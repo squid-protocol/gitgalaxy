@@ -503,6 +503,41 @@ FORMS_12189 = {
         for lang in ("javascript", "typescript")
     },
 }
+# #12189: `createContextualFragment` parses markup into live nodes, a DOM sink like `innerHTML =`.
+for _lang in ("javascript", "typescript"):
+    FORMS_12189[_lang][0].append("const frag = range.createContextualFragment(html);")
+    FORMS_12189[_lang][1].append("if (range.createContextualFragment) {}")
+FORMS_12189["clist"] = (
+    ["CANCEL &JOBNAME(&JOBID) PURGE", "CANCEL MYJOB", "IF &RC = 0 THEN CANCEL NIGHTJOB(JOB01234) NOPURGE"],
+    ["CANCEL = 1", "CANCEL: +", "WRITE CANCEL THE JOB BY HAND", "SET &CANCEL = YES"],
+)
+FORMS_12189["easytrieve"] = (
+    [
+        "CALL CEE3ABD USING (WS-CODE WS-CLEANUP)",
+        "CALL 'IKJEFTSR' USING (WS-FLAGS WS-CMD)",
+        "CALL BPX1EXC USING (WS-PROGLEN WS-PROG)",
+        "SQL CALL SYSPROC.DSNUTILU (:WS-UID, 'NO', :WS-STMT, :WS-RC)",
+        "SQL CALL SYSPROC.ADMIN_COMMAND_UNIX +",
+    ],
+    ["CALL PAYEXIT USING (WS-REC)", "SQL CALL SYSPROC.WLM_REFRESH (:WS-ENV)", "CALL CEE3ABD-WRAP", "WS-CALL CEE3ABD"],
+)
+FORMS_12189["tcl"] = (
+    [
+        "load /usr/lib/libsqlite3.so Sqlite3",
+        "load $ext_so_path Codec",
+        "load -global -- [file join $dir libfoo[info sharedlibextension]]",
+        "source $plugin_path",
+        "if {$found} { source -encoding utf-8 $opts(hook) }",
+    ],
+    [
+        "source lib.tcl",
+        "source [file join $dir utils.tcl]",
+        "source $dir/utils.tcl",
+        "proc load {path} {",
+        "set msg {load the data}",
+        "$loader load $path",
+    ],
+)
 
 
 @pytest.mark.parametrize("lang", sorted(FORMS_12189))

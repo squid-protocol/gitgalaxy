@@ -845,3 +845,28 @@ def test_fortran_interface_span_scan_is_linear_11125():
 
     for payload in ("interface\n" * 20000, "end interface\n" * 20000, "interface " * 20000):
         assert_cpu_below(lambda p=payload: _fortran_interface_spans(p), 1.0, what="fortran interface span scan")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "@disable\n",
+        "  @Disable\n@test\n",
+        '    if (.not. has_mpi) call skip_test(error, "no MPI")\n',
+    ],
+)
+def test_fortran_test_skip_counts_12600(text):
+    assert len(list(FORTRAN_RULES["test_skip"].finditer(text))) == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "@disabled\n",
+        "call disable(x)\n",
+        "x = skip_test_count\n",
+        "@test\n",
+    ],
+)
+def test_fortran_test_skip_ignores_12600(text):
+    assert len(list(FORTRAN_RULES["test_skip"].finditer(text))) == 0

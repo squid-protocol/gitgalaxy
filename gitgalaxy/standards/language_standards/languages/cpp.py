@@ -15,11 +15,11 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 
 from .._shared_patterns import (
     BLOCK_SYNTAX_TYPE_NAME,
+    C_FAMILY_FRAGILE_DEBT,
     C_MACRO_FUNC_START_GUARD,
     C_MACRO_FUNC_START_SOURCE,
     CALLS_OUT_C_STYLE_GENERIC,
     COMMENTED_STATEMENT_C_FAMILY,
-    GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     bare_math_call,
     commented_keyword_statement,
@@ -88,7 +88,27 @@ _CPP_TYPE_ARG = (
 # #11123: C's conversion calls (optionally `std::`), and the `<string>` / `<charconv>` / `<cstddef>` ones, which need `std::`
 _CPP_CONVERSIONS = (
     r"(?:(?:(?:std)?::)?(?:" + _C_CONVERSIONS + r")"
-    r"|std::(?:sto(?:i|ll|l|ull|ul|f|ld|d)|to_w?string|(?:from|to)_chars|to_integer(?:<[^<>()\n]{0,60}>)?))"
+    r"|std::(?:sto(?:i|ll|l|ull|ul|f|ld|d)|to_w?string|(?:from|to)_chars|to_integer(?:<[^<>()\n]{0,60}>)?"
+    r"|to_underlying|as_(?:writable_)?bytes|ranges::to(?:<(?:[^<>()\n]|<[^<>()\n]{0,60}>){0,80}>)?))"
+)
+
+# #12203: one argument of a call, with no top-level comma (each alternative starts on its own character)
+_CPP_ONE_ARGUMENT = (
+    r"(?:[^()\[\]{},;\"'\n]"
+    r"|\"(?:[^\"\\\n]|\\.){0,200}\"|'(?:[^'\\\n]|\\.){0,8}'"
+    r"|\((?:[^()\n]|\([^()\n]{0,60}\)){0,120}\)|\[[^\[\]\n]{0,80}\]|\{[^{}\n]{0,80}\}){1,120}+"
+)
+# #12203: `std::string(x)` / `std::string{x}` converts x (a literal, a view, a range of chars). Not an empty or two-argument
+# construction, a function type (`std::function<std::string(int)>`), a declarator (`std::string (*f)()`), a `new`, or the
+# body brace after a trailing return type (`-> std::string {`).
+_CPP_STRING_CONSTRUCTION = (
+    r"(?<![\w<])(?<!\w::)(?<!<::)(?<!new )(?<!-> )(?<!->)(?<!operator )std::(?:w|u8|u16|u32)?string(?:_view)?"
+    # the argument is only looked at, so a conversion inside it (`std::string(std::to_string(n))`) is still its own site
+    r"(?:[ \t]?\((?![ \t]*+(?:[*&)]|(?:const|int|char|bool|void|float|double|long|unsigned|size_t)\b))(?="
+    + _CPP_ONE_ARGUMENT
+    + r"\))|\{(?![ \t]*+\})(?="
+    + _CPP_ONE_ARGUMENT
+    + r"\}))"
 )
 
 # #5462: a class-template qualifier segment (`Foo<A, B>::`) in an out-of-line member
@@ -926,7 +946,7 @@ DEFINITION: dict[str, Any] = {
         # 26. planned_debt (Annotated Debt / TODOs)
         "planned_debt": GLOBAL_PLANNED_DEBT,
         # 27. fragile_debt (Acknowledged Hacks / FIXMEs)
-        "fragile_debt": GLOBAL_FRAGILE_DEBT,
+        "fragile_debt": C_FAMILY_FRAGILE_DEBT,
         # 29. spec_exposure (Spec / Audit Traceability)
         # BUG FIX (Rule 14): adjacent unbounded quantifiers with
         # overlapping character sets (`\d+` next to `[^\]]*`) -- the
@@ -1102,6 +1122,10 @@ DEFINITION: dict[str, Any] = {
             # #11123: a conversion call is a cast too: C's (`std::atoi`, `strtol`) and `std::stoi` / `to_string` / `from_chars`.
             # `Parser::atoi(s)` is that class's own.
             r"(?=[:abcmsw])" + _C_CONVERSION_GUARD + r"(?<!\w::)" + _CPP_CONVERSIONS + r"[ \t]*\("
+            # #12203: a string built from one value
+            r"|"
+            + _CPP_STRING_CONSTRUCTION
+            +
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|"
             + _C_ENCODING_CALLS

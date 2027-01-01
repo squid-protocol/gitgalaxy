@@ -5083,6 +5083,17 @@
     "string_comment_boundary": null,
     "string_counts": false
    },
+   "ipc_rpc_bridges": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "CALL DATABASE PROCEDURE",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
    "memory_alloc": {
     "block_comment": null,
     "comment": "pass",
@@ -5156,6 +5167,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "NEW cl_gui_chart_engine()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
+   "serialization_parsing": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "CALL TRANSFORMATION",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
     "string_counts": false
@@ -6385,6 +6407,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "setScale",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "serialization_parsing": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "JSON.serialize()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -8996,9 +9029,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "DllImport",
+    "keyword": "new DynamicMethod",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -10562,7 +10595,7 @@
     "keyword": "GET",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": null,
@@ -11958,6 +11991,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "test_skip": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "@disable",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "thread_sleeps": {
     "block_comment": null,
     "comment": "pass",
@@ -12681,9 +12725,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "cgo",
+    "keyword": "v.SetString()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -13126,6 +13170,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "BigDecimal",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "serialization_parsing": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "JsonOutput.toJson",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -26090,6 +26145,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "ipc_rpc_bridges": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "chan pipe",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "listeners": {
     "block_comment": null,
     "comment": "pass",
@@ -26152,6 +26218,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "sin()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "serialization_parsing": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "json::write object",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

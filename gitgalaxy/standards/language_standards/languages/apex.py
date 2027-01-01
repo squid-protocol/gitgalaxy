@@ -246,6 +246,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bCache\.(?:Org|Session)\.(?:get|put|remove|contains)\s*\(",
             re.I,
         ),
+        # ipc_rpc_bridges (#12597): the SOAP call a generated stub makes. An HTTP `send` is io's.
+        "ipc_rpc_bridges": re.compile(r"\bWebServiceCallout\s*\.\s*(?:invoke|beginInvoke)\s*\(", re.I),
         # 10. api (Public / Exported Surface). Exposed global interfaces, REST resources, and UI hooks.
         "api": re.compile(
             r"\b(global|webservice)\b|@(?:RestResource|HttpGet|HttpPost|HttpPut|HttpDelete|HttpPatch|AuraEnabled|InvocableMethod|RemoteAction)\b",
@@ -435,6 +437,14 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(r"\bnew\s+[a-z_][\w.]{0,100}(?:<[^<>\n]{1,100}>)?\s*\[\s*[\w.]", re.I),
         # 37. inline_asm: Bare Metal.
         "inline_asm": None,
+        # serialization_parsing (#12594): System.JSON's encode / decode / parser / generator calls, the DOM and XML stream
+        # writers' output calls and HttpResponse's XML parse.
+        "serialization_parsing": re.compile(
+            r"(?<![\w.])(?:System\.)?JSON\.(?:serialize|serializePretty|deserialize|deserializeStrict|deserializeUntyped"
+            r"|createParser|createGenerator)\s*\("
+            r"|\.\s*(?:toXmlString|getXmlString|getBodyDocument)\s*\(",
+            re.I,
+        ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics (Structured logs).
         "telemetry": re.compile(

@@ -178,6 +178,22 @@ _JVM_BYTES_TEXT = (
     r"|\.(?:copyFromUtf8|toStringUtf8)[ \t]*\("
 )
 
+# #12203 (owner ruling 2026-12-28: a conversion call is a cast): the reflective cast (`X.class.cast`, `asSubclass`), the static
+# `Arrays/Objects/Boolean/Character.toString(x)`, the collection and array conversions, the BigDecimal / BigInteger conversions and
+# their constructors, the methods also as method references. A declaration has no `.`, so it is not read. NOT read yet: the instance
+# `toString()` and the `xValue()` unboxing family (#12203: two planted expected counts predate the ruling).
+_JAVA_CONVERSION_METHODS = (
+    r"(?:toList|toSet|toMap|toCollection|toConcurrentMap"
+    r"|toUnmodifiable(?:List|Set|Map)|toArray|toCharArray|toByteArray|toLongArray|toBigInteger(?:Exact)?|toBigDecimal"
+    r"|toPlainString|toEngineeringString)"
+)
+_JAVA_INSTANCE_CONVERSIONS = (
+    r"\bclass[ \t]*(?:\.[ \t]*cast[ \t]*\(|::[ \t]*cast\b)|\.[ \t]*asSubclass[ \t]*\("
+    r"|\b(?:Arrays|Objects|Boolean|Character)\.(?:toString|deepToString)[ \t]*\([ \t]*[^ \t)]"
+    r"|\.[ \t]*" + _JAVA_CONVERSION_METHODS + r"[ \t]*\(|::[ \t]*" + _JAVA_CONVERSION_METHODS + r"\b"
+    r"|\bnew[ \t]+(?:java\.math\.)?Big(?:Decimal|Integer)[ \t]*\((?![ \t]*\))"
+)
+
 # #12170: raw memory is `safety_bypasses`' alone (owner ruling 2026-12-26).
 _JVM_UNSAFE_CALLS = r"\bUnsafe\.getUnsafe[ \t]*\(|\b(?:unsafe|UNSAFE|theUnsafe|U)\.[ \t]*(?:get|put|allocate|reallocate|free|copy|set)[A-Z]?\w{0,30}[ \t]*\("
 
@@ -1006,7 +1022,11 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|ZoneId|ZoneOffset|Year|YearMonth|MonthDay"
             r"|DayOfWeek|Month)\.(?:parse|of\w*|from)[ \t]*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            r"|" + _JVM_BYTES_TEXT
+            r"|"
+            + _JVM_BYTES_TEXT
+            # #12203: the conversions written on an instance, as a method reference or as a constructor
+            + r"|"
+            + _JAVA_INSTANCE_CONVERSIONS
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/System.exit/halt)
         # #9766 / #9768: `Runtime.getRuntime().exit(n)` / `.halt(n)` end the process as `System.exit` does. The bare words `halt` and `abort` are not anchored

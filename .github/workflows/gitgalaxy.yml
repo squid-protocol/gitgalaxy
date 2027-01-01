@@ -146,9 +146,9 @@ jobs:
         env:
           GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
         run: |
-          # The install above is the pinned release, from before the scan was renamed `gitgalaxy scan` (#12092).
+          # The install above is the pinned release.
           # galaxy-scan-pr.yml compares its own scan with this SARIF, so both must run the same release.
-          galaxyscope . --config .galaxyscope.yaml --output gitgalaxy-results.json
+          gitgalaxy scan . --config .galaxyscope.yaml --output gitgalaxy-results.json
 
       # #935: GitHub's tool-status page shows per-language scan coverage only
       # for integrated tools like CodeQL, and SARIF has no field to fill it.
@@ -176,7 +176,7 @@ jobs:
       # committed to git history. Publishing it as a build artifact instead
       # gives anyone (a fresh worktree, a coding-agent session without a local
       # `pip install -e .`) a guaranteed-fresh copy without a repo-history cost.
-      # self_scan.py runs `gitgalaxy scan`, which the pinned release lacks, so the checkout replaces it from here on.
+      # The self-scan reads this commit's own engine, so the checkout replaces the pinned release from here on.
       - name: Regenerate Self-Scan DB
         run: |
           tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation --no-deps -e .
@@ -189,9 +189,14 @@ jobs:
           path: docs/self_scan/gitgalaxy_master.db
 
       # --- everything below here REPLACES the old "Commit LLM Brief to Docs" step ---
+      # The scan above is the pinned release's. The published brief is the README's example, so it comes from this checkout.
       - name: Prepare LLM Brief
+        env:
+          GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
         run: |
           mkdir -p docs
+          rm -f ./*_galaxy_llm.md
+          gitgalaxy scan . --config .galaxyscope.yaml --llm-only
           mv *_galaxy_llm.md docs/gitgalaxy_architecture_brief.md
 
       # #4963: published to the `generated` branch (tests/tools/generated_branch.py), not committed to main through an

@@ -121,7 +121,11 @@ def test_workflow_scans_with_a_command_the_pinned_release_has(path):
     pin = re.search(r"^gitgalaxy==(\S+)", (REQS / "full.txt").read_text(), re.M).group(1)
     has_old_name = tuple(int(n) for n in pin.split(".")) <= LAST_RELEASE_WITH_GALAXYSCOPE
     after_install = path.read_text(encoding="utf-8").split("-r templates/requirements/", 1)[1]
-    scans = re.findall(r"^\s*(?:run: )?(galaxyscope|gitgalaxy scan) ", after_install, re.M)
+    # Until a step installs the checkout over it, the job runs the pinned release; after that, the checkout's own commands.
+    pinned, _, checkout = after_install.partition("--no-deps -e .")
+    command = re.compile(r"^\s*(?:run: )?(galaxyscope|gitgalaxy scan) ", re.M)
+    scans = command.findall(pinned)
     assert scans, f"{path.name}: installs the pinned release but never scans with it"
     expected = "galaxyscope" if has_old_name else "gitgalaxy scan"
     assert set(scans) == {expected}, f"{path.name}: the pinned gitgalaxy {pin} needs `{expected}`, found {scans}"
+    assert set(command.findall(checkout)) <= {"gitgalaxy scan"}, f"{path.name}: the checkout has no `galaxyscope`"

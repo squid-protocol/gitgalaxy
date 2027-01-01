@@ -1201,7 +1201,7 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 16,
+      "cpp/NVDA/__init__.py": 17,
       "cpp/NVDA/braille.py": 19,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 16
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 237,
+      "cpp/mlir/flatbuffer_export.cc": 241,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 1,
@@ -1246,7 +1246,7 @@
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 5,
       "cpp/powertoys/logger.cpp": 0,
-      "cpp/powertoys/main.cpp": 2,
+      "cpp/powertoys/main.cpp": 3,
       "cpp/powertoys/powertoy_module.h": 0
     },
     "cpp/serenity_ak_siphash_cpu": {
@@ -1314,18 +1314,18 @@
     },
     "csharp/powershell_commands_utility": {
       "csharp/powershell_commands_utility/LICENSE.txt": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": 11,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": 13,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": 2,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": 2,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": 3,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 10,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 0,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 11,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 1,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 1
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 3
     },
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 0,
@@ -1342,13 +1342,13 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 69,
-      "csharp/roslyn/CSharpSyntaxTree.cs": 8,
-      "csharp/roslyn/DiagnosticAnalyzer.cs": 1,
-      "csharp/roslyn/LanguageParser.cs": 76,
+      "csharp/roslyn/CSharpCompilation.cs": 83,
+      "csharp/roslyn/CSharpSyntaxTree.cs": 10,
+      "csharp/roslyn/DiagnosticAnalyzer.cs": 2,
+      "csharp/roslyn/LanguageParser.cs": 109,
       "csharp/roslyn/License.txt": 0,
-      "csharp/roslyn/MethodCompiler.cs": 57,
-      "csharp/roslyn/Workspace.cs": 1
+      "csharp/roslyn/MethodCompiler.cs": 66,
+      "csharp/roslyn/Workspace.cs": 4
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0,
@@ -1356,14 +1356,14 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 3,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 0,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 0,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 8,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 43,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 7,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 9,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 4,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 0,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 2,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 21
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 3,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 23
     },
     "css": {
       "css/SOURCES.md": 0
@@ -1608,12 +1608,12 @@
       "embedded_python/meow_turtle/diagnostics.py": 0,
       "embedded_python/meow_turtle/logging.py": 1,
       "embedded_python/meow_turtle/meowprotocol.py": 6,
-      "embedded_python/meow_turtle/mpu6050.py": 0,
+      "embedded_python/meow_turtle/mpu6050.py": 3,
       "embedded_python/meow_turtle/ota.py": 2,
       "embedded_python/meow_turtle/pio_programs.py": 0,
-      "embedded_python/meow_turtle/sensors.py": 1,
+      "embedded_python/meow_turtle/sensors.py": 2,
       "embedded_python/meow_turtle/tester.py": 1,
-      "embedded_python/meow_turtle/tsl2591.py": 0,
+      "embedded_python/meow_turtle/tsl2591.py": 2,
       "embedded_python/meow_turtle/vibration_driver.py": 5
     },
     "erlang": {
@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": 5,
       "groovy/spock/SpecParser.java": 1,
-      "groovy/spock/SpecRewriter.java": 10,
+      "groovy/spock/SpecRewriter.java": 11,
       "groovy/spock/SpockTransform.java": 0
     },
     "groovy/spock_core_groovy": {
@@ -2296,7 +2296,7 @@
       "html/jquery_test_fixtures/name.html": 0,
       "html/jquery_test_fixtures/qunit-fixture.html": 0,
       "html/jquery_test_fixtures/table.html": 0,
-      "html/jquery_test_fixtures/trusted-html.html": 0
+      "html/jquery_test_fixtures/trusted-html.html": 1
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0,
@@ -2306,7 +2306,7 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 0,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 0,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 1,
       "html/playwright_dom_fixtures/headings.html": 0,
       "html/playwright_dom_fixtures/historyapi.html": 0,
       "html/playwright_dom_fixtures/overflow-large.html": 0,
@@ -2342,9 +2342,9 @@
       "html/vscode_webviews/LICENSE.txt": 0,
       "html/vscode_webviews/build_builtin_index.html": 0,
       "html/vscode_webviews/github_auth_media_index.html": 0,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 4,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 6,
       "html/vscode_webviews/webview_pre_index.html": 0,
-      "html/vscode_webviews/workbench.html": 0
+      "html/vscode_webviews/workbench.html": 1
     },
     "html/wordpress_blocks": {
       "html/wordpress_blocks/LICENSE.txt": 0,
@@ -2367,14 +2367,14 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 0
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 2,
+      "java/springboot/AutoConfigurationImportSelector.java": 5,
       "java/springboot/Binder.java": 2,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 2,
       "java/springboot/ServletWebServerApplicationContext.java": 0,
-      "java/springboot/SpringApplication.java": 8,
-      "java/springboot/WebMvcAutoConfiguration.java": 1
+      "java/springboot/SpringApplication.java": 15,
+      "java/springboot/WebMvcAutoConfiguration.java": 2
     },
     "javascript": {
       "javascript/SOURCES.md": 0
@@ -2397,7 +2397,7 @@
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 58,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 59,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 0,
@@ -2409,17 +2409,17 @@
       "javascript/react/BabelPlugin.ts": 1,
       "javascript/react/ReactFiberBeginWork.js": 1,
       "javascript/react/ReactFiberWorkLoop.js": 0,
-      "javascript/react/ReactFlightServer.js": 17,
+      "javascript/react/ReactFlightServer.js": 55,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 2
+      "javascript/react/build.js": 3
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 1
+      "javascript/react_error_codes/extract-errors.js": 3
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
       "javascript/threejs/Editor.js": 0,
-      "javascript/threejs/GLTFLoader.js": 5,
+      "javascript/threejs/GLTFLoader.js": 6,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 3,
@@ -3584,8 +3584,8 @@
       "python/cython/CodeGeneration.py": 0,
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 1,
-      "python/cython/MemoryView.pyx": 8,
-      "python/cython/Nodes.py": 32
+      "python/cython/MemoryView.pyx": 11,
+      "python/cython/Nodes.py": 33
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3697,7 +3697,7 @@
       "python/fastapi/tests/test_invalid_sequence_param.py": 0,
       "python/fastapi/tests/test_json_type.py": 1,
       "python/fastapi/tests/test_jsonable_encoder.py": 2,
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 0,
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 2,
       "python/fastapi/tests/test_local_docs.py": 6,
       "python/fastapi/tests/test_multi_body_errors.py": 0,
       "python/fastapi/tests/test_multi_query_errors.py": 0,
@@ -3845,19 +3845,19 @@
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 0,
-      "python/micropython_usb_tls/tls_dtls.py": 0,
+      "python/micropython_usb_tls/tls_dtls.py": 2,
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": 0
     },
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0,
       "python/numpy/__init__.py": 0,
-      "python/numpy/_linalg.py": 8,
+      "python/numpy/_linalg.py": 38,
       "python/numpy/cfuncs.py": 0,
-      "python/numpy/core.py": 41,
-      "python/numpy/crackfortran.py": 75,
+      "python/numpy/core.py": 58,
+      "python/numpy/crackfortran.py": 79,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 2,
-      "python/numpy/genapi.py": 11,
+      "python/numpy/genapi.py": 13,
       "python/numpy/generate_numpy_api.py": 2,
       "python/numpy/generate_ufunc_api.py": 0,
       "python/numpy/generate_umath.py": 2,
@@ -3865,7 +3865,7 @@
       "python/numpy/lapack_litemodule.c": 17,
       "python/numpy/numpy_api.py": 1,
       "python/numpy/symbolic.py": 36,
-      "python/numpy/testutils.py": 0,
+      "python/numpy/testutils.py": 6,
       "python/numpy/ufunc_docstrings.py": 0,
       "python/numpy/verify_c_api_version.py": 1
     },
@@ -3896,9 +3896,9 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": 6,
-      "python/twisted/http.py": 26,
+      "python/twisted/http.py": 29,
       "python/twisted/reflect.py": 7,
-      "python/twisted/transport.py": 8
+      "python/twisted/transport.py": 13
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": 0,
@@ -4063,10 +4063,10 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
-      "rust/bevy/bevy_ecs_macros.rs": 18,
+      "rust/bevy/bevy_ecs_macros.rs": 19,
       "rust/bevy/bevy_ecs_query.rs": 7,
       "rust/bevy/bevy_ecs_table.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 4,
+      "rust/bevy/bevy_ecs_world.rs": 12,
       "rust/bevy/bevy_reflect_path.rs": 6,
       "rust/bevy/bevy_render_phase.rs": 1,
       "rust/bevy/bevy_schedule_graph.rs": 0
@@ -4079,28 +4079,28 @@
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 0,
-      "rust/holylang/compile.rs": 3,
+      "rust/holylang/compile.rs": 4,
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 1,
-      "rust/holylang/semantic.rs": 0,
-      "rust/holylang/transpiler.rs": 0
+      "rust/holylang/parser.rs": 32,
+      "rust/holylang/semantic.rs": 6,
+      "rust/holylang/transpiler.rs": 22
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 63,
+      "rust/serde/serde_core_de_impls.rs": 69,
       "rust/serde/serde_core_de_mod.rs": 8,
       "rust/serde/serde_core_macros.rs": 0,
-      "rust/serde/serde_derive_de.rs": 2,
+      "rust/serde/serde_derive_de.rs": 6,
       "rust/serde/serde_internals_ast.rs": 1,
-      "rust/serde/serde_internals_attr.rs": 38,
-      "rust/serde/test_annotations.rs": 32
+      "rust/serde/serde_internals_attr.rs": 47,
+      "rust/serde/test_annotations.rs": 41
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
       "rust/syn/bigint.rs": 3,
-      "rust/syn/buffer.rs": 8,
+      "rust/syn/buffer.rs": 9,
       "rust/syn/classify.rs": 0,
       "rust/syn/custom_keyword.rs": 0,
       "rust/syn/custom_punctuation.rs": 0,
@@ -4116,10 +4116,10 @@
       "rust/tokio/fuzz.rs": 0,
       "rust/tokio/interval.rs": 1,
       "rust/tokio/lib.rs": 0,
-      "rust/tokio/maybe_done.rs": 1,
+      "rust/tokio/maybe_done.rs": 2,
       "rust/tokio/tests.rs": 16,
       "rust/tokio/tokio_mpsc_bounded.rs": 0,
-      "rust/tokio/tokio_named_pipe.rs": 9,
+      "rust/tokio/tokio_named_pipe.rs": 10,
       "rust/tokio/tokio_udp.rs": 21
     },
     "rust/tokio_util_rand": {
@@ -4128,9 +4128,9 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 5,
       "rust/wasmtime/wasmtime_instance.rs": 5,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 77,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 10,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 298
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 82,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 25,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 303
     },
     "scala": {
       "scala/SOURCES.md": 0
@@ -4835,9 +4835,9 @@
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
-      "typescript/assemblyscript/ast.ts": 11,
-      "typescript/assemblyscript/builtins.ts": 136,
-      "typescript/assemblyscript/compiler.ts": 240,
+      "typescript/assemblyscript/ast.ts": 15,
+      "typescript/assemblyscript/builtins.ts": 137,
+      "typescript/assemblyscript/compiler.ts": 241,
       "typescript/assemblyscript/package.json": 0,
       "typescript/assemblyscript/parser.ts": 23
     },
@@ -4850,7 +4850,7 @@
       "typescript/excalibur_math/math_ray.ts": 0
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 12
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 14
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 3,
@@ -4882,21 +4882,21 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 184,
-      "typescript/typescript_compiler/checker.ts": 1930,
-      "typescript/typescript_compiler/emitter.ts": 255,
+      "typescript/typescript_compiler/checker.ts": 1945,
+      "typescript/typescript_compiler/emitter.ts": 262,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 121,
+      "typescript/typescript_compiler/parser.ts": 124,
       "typescript/typescript_compiler/types.ts": 0
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 11,
       "typescript/vscode/codeEditorWidget.ts": 8,
-      "typescript/vscode/eslint.config.js": 0,
+      "typescript/vscode/eslint.config.js": 1,
       "typescript/vscode/extHost.api.impl.ts": 4,
       "typescript/vscode/gulpfile.vscode.ts": 5,
       "typescript/vscode/instantiationService.ts": 11,
-      "typescript/vscode/ipc.ts": 21,
+      "typescript/vscode/ipc.ts": 23,
       "typescript/vscode/lifecycle.ts": 3,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 0

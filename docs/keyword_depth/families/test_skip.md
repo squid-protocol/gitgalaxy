@@ -40,6 +40,7 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12231.
 | elixir | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
 | embedded_python | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
 | erlang | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
+| fortran | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
 | go | 1 | V4 | family | - | 8 | 8 | 10 | 6 | 0 |
 | groovy | 3 | V4 | 9/9 | 1/4 | 14 | 13 | 19 | 8 | 1 |
@@ -60,6 +61,7 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12231.
 | ocaml | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
 | php | 1 | V4 | family | - | 8 | 8 | 10 | 6 | 0 |
+| postgresql | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |
 | python | 1 | V4 | family | - | 9 | 9 | 12 | 6 | 0 |
 | r | 3 | V2 | - | - | 0 | 0 | 0 | 0 | 0 |

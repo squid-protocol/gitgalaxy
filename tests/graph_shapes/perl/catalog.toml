@@ -345,10 +345,8 @@ id = "CALL-PL-018"
 kind = "call"
 title = "a SUPER call reaches the base method"
 shape = "call:super+in-sub"
-status = "gap"
-issue = 10707
+status = "supported"
 expect = ["lib/Child.pm:help -> lib/Helper.pm:help"]
-observed = []
 [case.files]
 "lib/Child.pm" = "package Child;\nuse parent 'Helper';\nsub help {\n    my ($self) = @_;\n    return $self->SUPER::help();\n}\n1;\n"
 "lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
@@ -1049,3 +1047,14 @@ status = "supported"
 expect = []
 [case.files]
 "main.pl" = "sub run {\n    my $x = helper;\n    return $x;\n}\nsub helper { return 1; }\n"
+
+[[case]]
+id = "CALL-PL-048"
+kind = "call"
+title = "a SUPER call from a package that sets @ISA"
+shape = "call:super+in-sub"
+status = "supported"
+expect = ["lib/Child.pm:help -> lib/Helper.pm:help"]
+[case.files]
+"lib/Child.pm" = "package My::Child;\nour @ISA = qw(My::Helper);\nsub help {\n    return shift->SUPER::help(@_);\n}\n1;\n"
+"lib/Helper.pm" = "package My::Helper;\nsub help { return 1; }\n1;\n"

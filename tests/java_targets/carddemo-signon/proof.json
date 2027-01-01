@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-signon": {
       "case": "ef7f0ffe065696fd",
-      "java": "edb0f516735b0b25",
+      "java": "b4e6db5c10bbadd0",
       "shared": [
         "carddemo-online"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-signon-generated": {
       "case": "51f808efbb102cf5",
-      "java": "edb0f516735b0b25",
+      "java": "b4e6db5c10bbadd0",
       "shared": [
         "carddemo-online"
       ],
@@ -20,7 +20,7 @@
     },
     "carddemo-signon-linked": {
       "case": "653c8468adbfb94c",
-      "java": "edb0f516735b0b25",
+      "java": "b4e6db5c10bbadd0",
       "shared": [
         "carddemo-online"
       ],

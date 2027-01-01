@@ -552,6 +552,20 @@ DEFINITION: dict[str, Any] = {
             r"|copy-file|make-directory\*?|mkdir|tcp-(?:connect|listen|accept)|udp-(?:send|send-to|receive!)|pipe(?=\))"
             r"|query-(?:rows?|exec|list|value|maybe-row|maybe-value))" + _END
         ),
+        # ipc_rpc_bridges (#12597): a native library loaded or a foreign function declared, a socket, and a child process talked to
+        # over pipes. `make-pipe`, places and threads stay in the process.
+        "ipc_rpc_bridges": re.compile(
+            _HEAD
+            + r"(?:(?:ffi-lib|get-ffi-obj|load-shared-object|foreign-procedure|foreign-lambda\*?|dynamic-link|dynamic-func"
+            r"|dynamic-call|load-foreign-library|foreign-library-function|pointer->procedure|load-extension"
+            r"|tcp-connect(?:/enable-break)?|tcp-listen|unix-socket-(?:connect|listen)|udp-send(?:-to)?\*?"
+            r"|subprocess|open-process|open-(?:input-|output-|input-output-)?pipe\*?)(?=[ \t\n]+[^\s)])"
+            r"|udp-open-socket"
+            + _END
+            # `process` is also a common variable name: its command is a string or a form.
+            + r"|process\*?(?:/ports)?(?=[ \t\n]+[\"(])"
+            r"|socket(?=[ \t\n]+(?:PF|AF)_))"
+        ),
         # 10. api (Public / Exported Surface)
         # Module exports defining the public surface.
         "api": re.compile(r"^[ \t]*\([ \t]*(?:export|define-public)(?![^ \t)\]\n\r])", re.M),
@@ -747,6 +761,13 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": None,
         # 37. inline_asm
         "inline_asm": None,
+        # serialization_parsing (#12594): Racket's json and xml libraries and racket/fasl, and Guile's / SSAX's SXML
+        # reader and writer, in application position.
+        "serialization_parsing": re.compile(
+            _HEAD + r"(?:read-json|write-json|jsexpr->(?:string|bytes)|(?:string|bytes)->jsexpr"
+            r"|read-xml(?:/document|/element)?|write-xml(?:/content)?|write-xexpr|string->xexpr|xexpr->string"
+            r"|(?:ssax:)?xml->sxml|sxml->xml|s-exp->fasl|fasl->s-exp)" + _END
+        ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(

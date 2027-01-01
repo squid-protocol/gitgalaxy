@@ -528,6 +528,17 @@ DEFINITION: dict[str, Any] = {
             r"|\bfile[ \t]+(?:exists|mkdir|delete|rename|copy|size|isfile|isdirectory|stat|atime|mtime)\b",
             re.M,
         ),
+        # ipc_rpc_bridges (#12597): a command pipeline, a socket, a shared library or C binding, and a message to another process.
+        # `thread::send` stays in the process; `http::geturl` is io's.
+        "ipc_rpc_bridges": re.compile(
+            _TCL_CMD + r"(?:open[ \t]+(?:\"\||\{\||\||\[[ \t]*list[ \t]+\|)"
+            r"|socket(?![\w:-])(?=[ \t]+[^\s;\]])|chan[ \t]+pipe(?![\w:-])"
+            r"|load(?![\w:-])[ \t]+(?:-(?:global|lazy)[ \t]+){0,2}(?:--[ \t]+)?\"?"
+            r"(?:\$|\[(?:file|info)\b|\{\}[ \t]|[^\s;\[\]{}\"]{0,120}\.(?:so|dll|dylib)\b)"
+            r"|(?:critcl::(?:cproc|ccommand)|ffidl::callout|udp_open)(?![\w:-])"
+            r"|comm::comm[ \t]+send(?![\w:-])|dde[ \t]+(?:execute|poke|request)(?![\w:-]))",
+            re.M,
+        ),
         # 10. api (Public / Exported Surface)
         # Exposing packages or namespace exports.
         "api": re.compile(r"^[ \t]*(?:package[ \t]+provide|namespace[ \t]+export)\b", re.M),
@@ -686,6 +697,16 @@ DEFINITION: dict[str, Any] = {
         "pointers": None,
         "memory_alloc": None,
         "inline_asm": None,
+        # serialization_parsing (#12594): tcllib's json, json::write, yaml, huddle and csv codecs, in command position.
+        "serialization_parsing": re.compile(
+            _TCL_CMD + r"(?:json::(?:many-)?json2dict"
+            r"|json::write[ \t]+(?:object|object-strings|array|array-strings|string)"
+            r"|yaml::(?:yaml2dict|yaml2huddle|dict2yaml|list2yaml|huddle2yaml)"
+            r"|huddle(?:::huddle)?[ \t]+jsondump|huddle::jsondump"
+            r"|csv::(?:split|split2matrix|split2queue|join|joinlist|joinmatrix|read2matrix|read2queue|writematrix|writequeue))"
+            r"(?![\w:-])",
+            re.M,
+        ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(

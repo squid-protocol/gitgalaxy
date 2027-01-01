@@ -44,8 +44,8 @@ are the ground truth):
     eval "$(tests/tools/worktree_env.sh signal-<issue> --corpus 2>/dev/null)"
 
 Batch crucible scans need the Bash sandbox off (mega-repos get reaped) and
-`GITGALAXY_LICENSE_KEY=COMMUNITY_FREE_TIER` (a 5s license delay otherwise skews anything
-timed). `pytest -x` is a trap in this repo: the pre-existing fidelity-freshness failure in
+`GITGALAXY_LICENSE_KEY=COMMUNITY_FREE_TIER` (engines up to v2.14.2 otherwise wait 5s, which skews
+anything timed). `pytest -x` is a trap in this repo: the pre-existing fidelity-freshness failure in
 `tests/core_engine/` aborts the run before `tests/extraction/` ever executes — the #3157
 strict-test failures reached CI precisely because of a local `-x` run. Run the full suite
 without `-x` and triage the tally instead.

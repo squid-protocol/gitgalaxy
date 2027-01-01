@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 0.686
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 0.421,
+      "cpp/mlir/flatbuffer_export.cc": 0.426,
       "cpp/mlir/glob_lit_test.bzl": 0.467,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 1.477,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 0.696,
@@ -1317,15 +1317,15 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": 0.219,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": -0.055,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": 0.061,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": 1.98,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": -0.348,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": 0.071,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 0.409,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": -1.059,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": -1.061,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 1.173,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 0.295,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": -0.348,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": -0.458,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": -1.131
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": -1.14
     },
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 0.0,
@@ -1342,10 +1342,10 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 1.756
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 0.237,
+      "csharp/roslyn/CSharpCompilation.cs": 0.236,
       "csharp/roslyn/CSharpSyntaxTree.cs": -0.709,
-      "csharp/roslyn/DiagnosticAnalyzer.cs": 1.902,
-      "csharp/roslyn/LanguageParser.cs": -0.671,
+      "csharp/roslyn/DiagnosticAnalyzer.cs": 1.31,
+      "csharp/roslyn/LanguageParser.cs": -0.665,
       "csharp/roslyn/License.txt": 0.0,
       "csharp/roslyn/MethodCompiler.cs": -1.37,
       "csharp/roslyn/Workspace.cs": 0.664
@@ -1363,7 +1363,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": -0.236,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 1.134,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 1.092,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 0.362
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 0.063
     },
     "css": {
       "css/SOURCES.md": 0.0
@@ -1608,12 +1608,12 @@
       "embedded_python/meow_turtle/diagnostics.py": -0.335,
       "embedded_python/meow_turtle/logging.py": -0.398,
       "embedded_python/meow_turtle/meowprotocol.py": -0.813,
-      "embedded_python/meow_turtle/mpu6050.py": -0.024,
+      "embedded_python/meow_turtle/mpu6050.py": 0.327,
       "embedded_python/meow_turtle/ota.py": -1.699,
       "embedded_python/meow_turtle/pio_programs.py": -0.306,
       "embedded_python/meow_turtle/sensors.py": -1.337,
       "embedded_python/meow_turtle/tester.py": -0.798,
-      "embedded_python/meow_turtle/tsl2591.py": 0.546,
+      "embedded_python/meow_turtle/tsl2591.py": -0.511,
       "embedded_python/meow_turtle/vibration_driver.py": 0.048
     },
     "erlang": {
@@ -2373,7 +2373,7 @@
       "java/springboot/LICENSE.txt": 0.0,
       "java/springboot/OnClassCondition.java": -1.495,
       "java/springboot/ServletWebServerApplicationContext.java": 0.457,
-      "java/springboot/SpringApplication.java": -0.256,
+      "java/springboot/SpringApplication.java": -0.291,
       "java/springboot/WebMvcAutoConfiguration.java": -0.071
     },
     "javascript": {
@@ -2409,9 +2409,9 @@
       "javascript/react/BabelPlugin.ts": -0.083,
       "javascript/react/ReactFiberBeginWork.js": 0.515,
       "javascript/react/ReactFiberWorkLoop.js": -0.342,
-      "javascript/react/ReactFlightServer.js": -1.489,
+      "javascript/react/ReactFlightServer.js": -1.321,
       "javascript/react/ReactSymbols.js": 6.291,
-      "javascript/react/build.js": -0.999
+      "javascript/react/build.js": -1.005
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": -1.003
@@ -2419,7 +2419,7 @@
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": -0.589,
       "javascript/threejs/Editor.js": 0.254,
-      "javascript/threejs/GLTFLoader.js": -0.733,
+      "javascript/threejs/GLTFLoader.js": -0.716,
       "javascript/threejs/Matrix4.js": -0.668,
       "javascript/threejs/Nodes.js": 0.885,
       "javascript/threejs/WebGLProgram.js": -1.088,
@@ -3845,15 +3845,15 @@
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 0.341,
-      "python/micropython_usb_tls/tls_dtls.py": -0.842,
+      "python/micropython_usb_tls/tls_dtls.py": 0.989,
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": -1.14
     },
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 1.146,
+      "python/numpy/_linalg.py": 1.199,
       "python/numpy/cfuncs.py": 0.424,
-      "python/numpy/core.py": -1.2,
+      "python/numpy/core.py": -1.229,
       "python/numpy/crackfortran.py": -0.802,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 0.742,
@@ -3865,7 +3865,7 @@
       "python/numpy/lapack_litemodule.c": 0.318,
       "python/numpy/numpy_api.py": -0.389,
       "python/numpy/symbolic.py": -1.413,
-      "python/numpy/testutils.py": -0.905,
+      "python/numpy/testutils.py": -1.069,
       "python/numpy/ufunc_docstrings.py": -0.216,
       "python/numpy/verify_c_api_version.py": 1.263
     },
@@ -3898,7 +3898,7 @@
       "python/twisted/defer.py": -0.792,
       "python/twisted/http.py": -1.654,
       "python/twisted/reflect.py": -1.571,
-      "python/twisted/transport.py": -1.36
+      "python/twisted/transport.py": -1.391
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": -0.43,
@@ -4082,9 +4082,9 @@
       "rust/holylang/compile.rs": -0.508,
       "rust/holylang/error.rs": -0.131,
       "rust/holylang/main.rs": 0.686,
-      "rust/holylang/parser.rs": -0.237,
+      "rust/holylang/parser.rs": -0.736,
       "rust/holylang/semantic.rs": -0.047,
-      "rust/holylang/transpiler.rs": -0.613
+      "rust/holylang/transpiler.rs": -1.045
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
@@ -4092,9 +4092,9 @@
       "rust/serde/serde_core_de_impls.rs": 0.801,
       "rust/serde/serde_core_de_mod.rs": -0.141,
       "rust/serde/serde_core_macros.rs": 0.041,
-      "rust/serde/serde_derive_de.rs": -1.51,
+      "rust/serde/serde_derive_de.rs": -1.603,
       "rust/serde/serde_internals_ast.rs": 1.254,
-      "rust/serde/serde_internals_attr.rs": 0.363,
+      "rust/serde/serde_internals_attr.rs": 0.274,
       "rust/serde/test_annotations.rs": 1.233
     },
     "rust/syn": {
@@ -4116,7 +4116,7 @@
       "rust/tokio/fuzz.rs": 0.0,
       "rust/tokio/interval.rs": -0.169,
       "rust/tokio/lib.rs": 2.058,
-      "rust/tokio/maybe_done.rs": -1.336,
+      "rust/tokio/maybe_done.rs": -1.324,
       "rust/tokio/tests.rs": 2.254,
       "rust/tokio/tokio_mpsc_bounded.rs": 0.242,
       "rust/tokio/tokio_named_pipe.rs": -0.116,
@@ -4129,7 +4129,7 @@
       "rust/wasmtime/wasmtime_component_macro.rs": -0.587,
       "rust/wasmtime/wasmtime_instance.rs": 0.099,
       "rust/wasmtime/wasmtime_ir_instructions.rs": -1.342,
-      "rust/wasmtime/wasmtime_isle_parser.rs": -0.343,
+      "rust/wasmtime/wasmtime_isle_parser.rs": -0.359,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 0.32
     },
     "scala": {
@@ -4850,7 +4850,7 @@
       "typescript/excalibur_math/math_ray.ts": -0.328
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 0.423
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 0.516
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 0.481,
@@ -4882,10 +4882,10 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
       "typescript/typescript_compiler/binder.ts": -1.264,
-      "typescript/typescript_compiler/checker.ts": -1.582,
-      "typescript/typescript_compiler/emitter.ts": 0.042,
+      "typescript/typescript_compiler/checker.ts": -1.587,
+      "typescript/typescript_compiler/emitter.ts": 0.037,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": -1.396,
+      "typescript/typescript_compiler/parser.ts": -1.399,
       "typescript/typescript_compiler/types.ts": 1.7
     },
     "typescript/vscode": {
@@ -4896,7 +4896,7 @@
       "typescript/vscode/extHost.api.impl.ts": 0.589,
       "typescript/vscode/gulpfile.vscode.ts": 0.689,
       "typescript/vscode/instantiationService.ts": -2.593,
-      "typescript/vscode/ipc.ts": -1.58,
+      "typescript/vscode/ipc.ts": -1.568,
       "typescript/vscode/lifecycle.ts": -1.967,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 1.362

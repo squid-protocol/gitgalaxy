@@ -48,7 +48,8 @@ def test_multi_line_namespace_is_unchanged():
     ],
 )
 def test_non_definitions_after_an_opener_yield_no_function(src):
-    assert _funcs(src) == {}
+    # `__global_context__` is not a definition: it holds the calls of a file-scope initialiser (#11127).
+    assert set(_funcs(src)) <= {"__global_context__"}
 
 
 def test_long_unterminated_opener_is_linear():

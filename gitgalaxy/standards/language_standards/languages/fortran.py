@@ -615,7 +615,8 @@ DEFINITION: dict[str, Any] = {
         "listeners": None,
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # Framework code that explicitly bypasses verification.
-        "test_skip": None,
+        # #12600: pFUnit's `@disable` (its preprocessor reads it alone on a line) and test-drive's `call skip_test(..)`.
+        "test_skip": re.compile(r"^[ \t]*@disable[ \t\r]*$|\bcall[ \t]+skip_test[ \t]*\(", re.I | re.M),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Fortran Specifics) ---
         # auth_middleware (#3004): contract-level absence. A numerical language:
         # no session, credential or privilege vocabulary; OS identity is outside

@@ -283,8 +283,21 @@ DEFINITION: dict[str, Any] = {
             r"\bFETCH\b(?![ \t]+FIRST\b)"
             r"|\bOPEN[ \t]+" + _ID + r"{1,128}[ \t]*(?:;|USING\b|$)"
             r"|\b(?:IMPORT[ \t]+FROM|EXPORT[ \t]+TO|LOAD[ \t]+FROM)\b"
+            # Utilities that cross the engine's boundary: INGEST, backup / restore, the z/OS LOAD / UNLOAD
+            # control statements and a write to an external table.
+            r"|\bINGEST[ \t]+(?:DATA[ \t]+)?FROM\b"
+            r"|\b(?:BACKUP|RESTORE)[ \t]+(?:DATABASE|DB|SYSTEM)\b"
+            r"|^[ \t]*(?:LOAD[ \t]+DATA|UNLOAD[ \t]+(?:TABLESPACE|DATA|FROM))\b"
+            r"|\bINSERT[ \t]+INTO[ \t]+EXTERNAL\b"
+            # The server-side file and mail modules (FCLOSE / FREMOVE / QUIT close or destroy: not io).
+            r"|\bUTL_FILE[ \t]*\.[ \t]*(?:FOPEN|FOPEN_NCHAR|GET_LINE|GET_LINE_NCHAR|GET_RAW|PUT|PUT_LINE|PUTF"
+            r"|PUT_RAW|PUT_NCHAR|PUT_LINE_NCHAR|PUTF_NCHAR|NEW_LINE|FFLUSH|FSEEK|FCOPY|FRENAME|FGETATTR)\b"
+            r"|\bUTL_MAIL[ \t]*\.[ \t]*SEND[A-Z0-9_]{0,24}\b"
+            r"|\bUTL_SMTP[ \t]*\.[ \t]*(?:OPEN_CONNECTION|HELO|EHLO|MAIL|RCPT|DATA|OPEN_DATA|WRITE_DATA|WRITE_RAW_DATA"
+            r"|COMMAND|COMMAND_REPLIES|AUTH|STARTTLS|VRFY)\b"
             # #12170: the functions that leave the engine -- HTTP requests and MQ queues.
             r"|\b(?:SYSTOOLS|DB2XML)[ \t]*\.[ \t]*HTTP[A-Z]{3,20}[ \t]*\("
+            r"|\bQSYS2[ \t]*\.[ \t]*HTTP_[A-Z_]{3,30}[ \t]*\("
             r"|\bDB2MQ\.MQ(?:SEND|PUBLISH|READ|RECEIVE)[A-Z]{0,8}[ \t]*\(",
             re.I | re.M,
         ),

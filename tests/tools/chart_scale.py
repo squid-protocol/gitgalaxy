@@ -62,27 +62,61 @@ def _wrapped(x: float, y: float, size: float, body: str, width: float) -> tuple[
     return [text(x, y + i * size * 1.3, size, t, SOFT) for i, t in enumerate(lines)], y + len(lines) * size * 1.3
 
 
+def _spread(centers: Sequence[float], widths: Sequence[float], lo: float, hi: float) -> list[float]:
+    """Left edges that keep each label centered on its mark. Labels that would overlap form a group, and the group shares the shift."""
+    groups: list[tuple[float, list[int]]] = []  # (left edge, members)
+    for i in range(len(centers)):
+        members = [i]
+        while True:
+            span = sum(widths[m] for m in members)
+            ideal, offset = 0.0, 0.0
+            for m in members:
+                ideal += centers[m] - widths[m] / 2 - offset
+                offset += widths[m]
+            left = max(lo, min(ideal / len(members), hi - span))
+            if not groups or groups[-1][0] + sum(widths[m] for m in groups[-1][1]) <= left:
+                break
+            members = groups.pop()[1] + members
+        groups.append((left, members))
+    lefts = []
+    for left, members in groups:
+        for m in members:
+            lefts.append(left)
+            left += widths[m]
+    return lefts
+
+
 def counted_bar(
     x: float, y: float, w: float, items: Sequence[tuple[int, str, str]], k: float = 1.0
 ) -> tuple[list[str], float]:
-    """A stacked bar, worst first, over an even row of (count, color, label): the bar's labels are also the color key."""
-    out, total, cx = [], max(sum(n for n, _, _ in items), 1), x
-    for n, color, _label in items:
+    """A stacked bar, worst first. Each (count, color, label) is written under its own segment, joined to it by a line in the
+    segment's color, so the labels are also the color key. A zero draws no segment but keeps its label."""
+    out, total, cx, centers, blocks = [], max(sum(n for n, _, _ in items), 1), x, [], []
+    for n, color, label in items:
         sw = w * n / total
         if n:
             out.append(
                 f'<rect x="{cx:.1f}" y="{y:.1f}" width="{max(sw - 2, 1):.1f}" height="{16 * k:.1f}" fill="{color}"/>'
             )
+        centers.append(cx + max(sw - 2, 0) / 2)
+        blocks.append(textwrap.wrap(label, max(int(sw / (6.2 * k)), 13)))
         cx += sw
-    col, ty = w / len(items), y + 34 * k
-    for i, (n, color, label) in enumerate(items):
-        lx = x + i * col
+    widths = [
+        max(6.2 * k * max(map(len, b)), 8.6 * k * len(f"{n:,}")) + 10 * k
+        for (n, _, _), b in zip(items, blocks, strict=True)
+    ]
+    lefts = _spread(centers, widths, x, x + w)
+    for (n, color, _label), lines, c, left, wide in zip(items, blocks, centers, lefts, widths, strict=True):
+        mid = left + wide / 2
         out.append(
-            f'<rect x="{lx:.1f}" y="{ty - 10 * k:.1f}" width="{12 * k:.1f}" height="{24 * k:.1f}" rx="2" fill="{color}" stroke="{NO_SCORE}" stroke-width="0.5"/>'
+            f'<path d="M{c:.1f} {y + 16 * k:.1f}V{y + 20 * k:.1f}L{mid:.1f} {y + 26 * k:.1f}V{y + 30 * k:.1f}" fill="none" stroke="{color}" stroke-width="{2 * k:.1f}"/>'
         )
-        out.append(text(lx + 18 * k, ty, 14 * k, f"{n:,}", bold=True))
-        out.append(text(lx + 18 * k, ty + 13 * k, 10.5 * k, label, SOFT))
-    return out, ty + 18 * k
+        for j, (body, size, ink, bold) in enumerate(
+            [(f"{n:,}", 14 * k, INK, True), *((line, 10.5 * k, SOFT, False) for line in lines)]
+        ):
+            ty = y + (43 + 13 * j) * k
+            out.append(text(mid, ty, size, body, ink, bold).replace("<text ", '<text text-anchor="middle" ', 1))
+    return out, y + (47 + 13 * max(map(len, blocks))) * k
 
 
 def columns(

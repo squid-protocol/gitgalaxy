@@ -2,7 +2,7 @@
   "cases": {
     "carddemo-report": {
       "case": "ef4b0222e5b13515",
-      "java": "0d6ea59160dc11eb",
+      "java": "bd607830e6aec7d0",
       "shared": [
         "carddemo-online"
       ],
@@ -11,7 +11,7 @@
     },
     "carddemo-report-generated": {
       "case": "7944ccecfb16e314",
-      "java": "0d6ea59160dc11eb",
+      "java": "bd607830e6aec7d0",
       "shared": [
         "carddemo-online"
       ],

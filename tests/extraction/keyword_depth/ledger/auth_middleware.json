@@ -1,7 +1,20 @@
 {
  "family": "auth_middleware",
  "child_issue": 12214,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-31",
+  "by": "churn worker for #12214",
+  "groups": {
+   "signon": "starting an authenticated session: a sign-on or login call",
+   "signoff": "ending an authenticated session: a sign-off or logout call",
+   "verify": "checking a credential: a password, phrase, token or signature verification",
+   "query": "asking whether an identity holds a permission, role or access right",
+   "privilege": "changing the identity or authority code runs under (process identity, impersonation, authorization ID)",
+   "grant": "giving a privilege, role or permission to an identity",
+   "revoke": "taking a privilege, role or permission from an identity",
+   "gate": "registering an authentication or authorization middleware, filter, guard or annotation"
+  }
+ },
  "rounds": [
   {
    "id": "auth_middleware-hidden-2026-12-29-r2",
@@ -166,5 +179,1143 @@
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 73 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
- "cells": {}
+ "cells": {
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://man7.org/linux/man-pages/man3/pam_authenticate.3.html",
+      "https://man7.org/linux/man-pages/man2/setuid.2.html",
+      "https://man7.org/linux/man-pages/man2/access.2.html"
+     ],
+     "forms": {
+      "signon": [
+       "pam_open_session(pamh, 0)",
+       "LogonUser(user, dom, pw, type, prov, &tok)"
+      ],
+      "signoff": [
+       "pam_close_session(pamh, 0)",
+       "RevertToSelf()"
+      ],
+      "verify": [
+       "pam_authenticate(pamh, 0)",
+       "krb5_verify_init_creds(ctx, &creds, NULL, NULL, NULL, NULL)",
+       "gss_accept_sec_context(&min, &ctx, cred, &in, ch, &name, NULL, &out, NULL, NULL, NULL)",
+       "crypto_pwhash_str_verify(hash, pw, len)"
+      ],
+      "query": [
+       "access(path, R_OK)",
+       "geteuid()",
+       "CheckTokenMembership(NULL, sid, &ok)",
+       "pam_acct_mgmt(pamh, 0)"
+      ],
+      "privilege": [
+       "setuid(uid)",
+       "seteuid(uid)",
+       "setgroups(0, NULL)",
+       "initgroups(user, gid)",
+       "ImpersonateLoggedOnUser(tok)"
+      ],
+      "grant": [
+       "PQexec(conn, \"GRANT SELECT ON t TO u\")"
+      ],
+      "revoke": [
+       "PQexec(conn, \"REVOKE SELECT ON t FROM u\")"
+      ]
+     },
+     "not_applicable": {
+      "gate": "C has no auth middleware or annotation form of its own; a server framework's filter registration is that framework's API"
+     },
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "cobol": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://www.ibm.com/docs/en/SSJL4D_6.x/pdf/api-reference_pdf.pdf",
+      "https://www.ibm.com/docs/en/SSEPEK_13.0.0/pdf/db2z_13_sqlrefbook.pdf"
+     ],
+     "forms": {
+      "signon": [
+       "EXEC CICS SIGNON USERID(U) PASSWORD(P) END-EXEC"
+      ],
+      "signoff": [
+       "EXEC CICS SIGNOFF END-EXEC"
+      ],
+      "verify": [
+       "EXEC CICS VERIFY PASSWORD(P) USERID(U) END-EXEC",
+       "EXEC CICS VERIFY PHRASE(P) PHRASELEN(L) USERID(U) END-EXEC",
+       "EXEC CICS CHANGE PASSWORD(P) NEWPASSWORD(N) USERID(U) END-EXEC",
+       "EXEC CICS VERIFY TOKEN(T) TOKENLEN(L) END-EXEC"
+      ],
+      "query": [
+       "EXEC CICS QUERY SECURITY RESTYPE(T) RESID(R) READ(RC) END-EXEC",
+       "CALL 'CBLTDLI' USING AUTH-FUNC IO-PCB AUTH-IO-AREA"
+      ],
+      "privilege": [
+       "EXEC SQL SET CURRENT SQLID = :WS-ID END-EXEC"
+      ],
+      "grant": [
+       "EXEC SQL GRANT SELECT ON T TO U END-EXEC"
+      ],
+      "revoke": [
+       "EXEC SQL REVOKE SELECT ON T FROM U END-EXEC"
+      ]
+     },
+     "not_applicable": {
+      "gate": "COBOL has no middleware or annotation; security exits are configured outside the program"
+     },
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification"
+     ]
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://man7.org/linux/man-pages/man3/pam_authenticate.3.html",
+      "https://github.com/Thalhammer/jwt-cpp",
+      "https://github.com/drogonframework/drogon/wiki/ENG-07-Filters",
+      "https://man7.org/linux/man-pages/man2/setuid.2.html",
+      "https://man7.org/linux/man-pages/man2/access.2.html"
+     ],
+     "forms": {
+      "signon": [
+       "pam_open_session(pamh, 0)",
+       "LogonUserW(user, dom, pw, type, prov, &tok)"
+      ],
+      "signoff": [
+       "pam_close_session(pamh, 0)",
+       "RevertToSelf()"
+      ],
+      "verify": [
+       "pam_authenticate(pamh, 0)",
+       "jwt::decode(token)",
+       "verifier.verify(decoded)",
+       "bcrypt::validatePassword(pw, hash)",
+       "crypto_pwhash_str_verify(hash, pw, len)"
+      ],
+      "query": [
+       "::access(path, R_OK)",
+       "geteuid()"
+      ],
+      "privilege": [
+       "::setuid(uid)",
+       "::setgid(gid)",
+       "ImpersonateLoggedOnUser(tok)"
+      ],
+      "grant": [
+       "txn.exec(\"GRANT SELECT ON t TO u\")"
+      ],
+      "revoke": [
+       "txn.exec(\"REVOKE SELECT ON t FROM u\")"
+      ],
+      "gate": [
+       "app().registerFilter(std::make_shared<AuthFilter>())"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://learn.microsoft.com/en-us/aspnet/core/security/",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.security.principal.windowsidentity"
+     ],
+     "forms": {
+      "signon": [
+       "await HttpContext.SignInAsync(principal)",
+       "await signInManager.PasswordSignInAsync(u, p, false, false)"
+      ],
+      "signoff": [
+       "await HttpContext.SignOutAsync()",
+       "await signInManager.SignOutAsync()"
+      ],
+      "verify": [
+       "await userManager.CheckPasswordAsync(user, pw)",
+       "hasher.VerifyHashedPassword(user, hash, pw)",
+       "handler.ValidateToken(token, parameters, out var t)",
+       "await HttpContext.AuthenticateAsync()"
+      ],
+      "query": [
+       "User.IsInRole(\"admin\")",
+       "await authorizationService.AuthorizeAsync(User, \"P\")",
+       "User.HasClaim(\"k\", \"v\")"
+      ],
+      "privilege": [
+       "WindowsIdentity.RunImpersonated(token, action)"
+      ],
+      "grant": [
+       "ctx.Database.ExecuteSqlRaw(\"GRANT SELECT ON t TO u\")",
+       "await userManager.AddToRoleAsync(user, \"admin\")"
+      ],
+      "revoke": [
+       "ctx.Database.ExecuteSqlRaw(\"REVOKE SELECT ON t FROM u\")",
+       "await userManager.RemoveFromRoleAsync(user, \"admin\")"
+      ],
+      "gate": [
+       "[Authorize]",
+       "app.UseAuthentication()",
+       "services.AddAuthorization(o => { })",
+       "endpoint.RequireAuthorization()"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "dart": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://firebase.google.com/docs/auth/flutter/start",
+      "https://pub.dev/packages/local_auth",
+      "https://pub.dev/packages/google_sign_in"
+     ],
+     "forms": {
+      "signon": [
+       "FirebaseAuth.instance.signInWithEmailAndPassword(email: e, password: p)",
+       "GoogleSignIn().signIn()"
+      ],
+      "signoff": [
+       "FirebaseAuth.instance.signOut()",
+       "googleSignIn.disconnect()"
+      ],
+      "verify": [
+       "auth.authenticate(localizedReason: r)",
+       "JWT.verify(token, key)",
+       "BCrypt.checkpw(pw, hash)"
+      ],
+      "query": [
+       "auth.canCheckBiometrics",
+       "Permission.camera.isGranted"
+      ],
+      "grant": [
+       "conn.execute('GRANT SELECT ON t TO u')"
+      ],
+      "revoke": [
+       "conn.execute('REVOKE SELECT ON t FROM u')"
+      ],
+      "gate": [
+       "Pipeline().addMiddleware(basicAuthentication(userLookup: f))"
+      ]
+     },
+     "not_applicable": {
+      "privilege": "Dart's core libraries have no call that changes process identity"
+     },
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "db2_sql": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://www.ibm.com/docs/en/SSEPEK_13.0.0/pdf/db2z_13_sqlrefbook.pdf"
+     ],
+     "forms": {
+      "signon": [
+       "CONNECT TO DB1 USER :U USING :P"
+      ],
+      "signoff": [
+       "CONNECT RESET"
+      ],
+      "verify": [
+       "VALUES VERIFY_TRUSTED_CONTEXT_ROLE_FOR_USER(SESSION_USER, 'R')"
+      ],
+      "query": [
+       "VERIFY_GROUP_FOR_USER(SESSION_USER, 'G')",
+       "VERIFY_ROLE_FOR_USER(SESSION_USER, 'R')"
+      ],
+      "privilege": [
+       "SET SESSION AUTHORIZATION = 'U'",
+       "SET CURRENT SQLID = 'U'"
+      ],
+      "grant": [
+       "GRANT SELECT ON T TO U"
+      ],
+      "revoke": [
+       "REVOKE SELECT ON T FROM U"
+      ],
+      "gate": [
+       "CREATE PERMISSION P ON T FOR ROWS WHERE 1=1 ENFORCED FOR ALL ACCESS ENABLE",
+       "CREATE MASK M ON T FOR COLUMN C RETURN C ENABLE",
+       "ALTER TABLE T ACTIVATE ROW ACCESS CONTROL",
+       "CREATE TRUSTED CONTEXT CTX BASED UPON CONNECTION USING SYSTEM AUTHID U"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification"
+     ]
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://pkg.go.dev/golang.org/x/crypto/bcrypt",
+      "https://pkg.go.dev/github.com/golang-jwt/jwt/v5",
+      "https://pkg.go.dev/syscall"
+     ],
+     "forms": {
+      "signon": [
+       "conn.Bind(dn, pw)",
+       "sessionManager.RenewToken(ctx)"
+      ],
+      "signoff": [
+       "sessionManager.Destroy(ctx)"
+      ],
+      "verify": [
+       "bcrypt.CompareHashAndPassword(h, pw)",
+       "jwt.Parse(s, keyFunc)",
+       "verifier.Verify(ctx, raw)",
+       "user, pw, ok := r.BasicAuth()",
+       "oauthConfig.Exchange(ctx, code)"
+      ],
+      "query": [
+       "enforcer.Enforce(sub, obj, act)",
+       "os.Geteuid()"
+      ],
+      "privilege": [
+       "syscall.Setuid(uid)",
+       "unix.Setresgid(r, e, s)"
+      ],
+      "grant": [
+       "db.Exec(\"GRANT SELECT ON t TO u\")"
+      ],
+      "revoke": [
+       "db.ExecContext(ctx, \"REVOKE SELECT ON t FROM u\")"
+      ],
+      "gate": [
+       "r.Use(jwtauth.Verifier(tokenAuth))",
+       "r.Use(jwtauth.Authenticator(tokenAuth))",
+       "r.Use(middleware.BasicAuth(realm, creds))"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "hlasm": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://www.ibm.com/docs/en/SSLTBW_3.1.0/pdf/ichc600_v3r1.pdf",
+      "https://www.ibm.com/docs/en/SSJL4D_6.x/pdf/api-reference_pdf.pdf"
+     ],
+     "forms": {
+      "signon": [
+       "RACROUTE REQUEST=VERIFY,ENVIR=CREATE,USERID=U,PASSWRD=P",
+       "RACINIT ENVIR=CREATE",
+       "EXEC CICS SIGNON USERID(U) PASSWORD(P)"
+      ],
+      "signoff": [
+       "RACROUTE REQUEST=VERIFY,ENVIR=DELETE",
+       "RACINIT ENVIR=DELETE",
+       "EXEC CICS SIGNOFF"
+      ],
+      "verify": [
+       "RACROUTE REQUEST=VERIFY,ENVIR=VERIFY",
+       "EXEC CICS VERIFY PASSWORD(P) USERID(U)"
+      ],
+      "query": [
+       "RACROUTE REQUEST=AUTH,CLASS=C,ENTITY=E,ATTR=READ",
+       "RACHECK ENTITY=E",
+       "FRACHECK ENTITY=E",
+       "TESTAUTH FCTN=1",
+       "EXEC CICS QUERY SECURITY RESTYPE(T) RESID(R)"
+      ],
+      "privilege": [
+       "MODESET KEY=ZERO,MODE=SUP"
+      ],
+      "grant": [
+       "EXEC SQL GRANT SELECT ON T TO U"
+      ],
+      "revoke": [
+       "EXEC SQL REVOKE SELECT ON T FROM U"
+      ]
+     },
+     "not_applicable": {
+      "gate": "assembler has no middleware or annotation; security exits are installed by system configuration"
+     },
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification"
+     ]
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://docs.spring.io/spring-security/reference/",
+      "https://jakarta.ee/specifications/security/",
+      "https://docs.oracle.com/en/java/javase/21/security/"
+     ],
+     "forms": {
+      "signon": [
+       "loginContext.login()",
+       "request.login(user, pw)"
+      ],
+      "signoff": [
+       "loginContext.logout()",
+       "request.logout()"
+      ],
+      "verify": [
+       "authenticationManager.authenticate(token)",
+       "passwordEncoder.matches(raw, enc)",
+       "ctx.acceptSecContext(in, 0, in.length)",
+       "saslServer.evaluateResponse(r)"
+      ],
+      "query": [
+       "request.isUserInRole(\"admin\")",
+       "accessController.checkPermission(perm)"
+      ],
+      "privilege": [
+       "Subject.doAs(subject, action)",
+       "Subject.callAs(subject, callable)"
+      ],
+      "grant": [
+       "stmt.execute(\"GRANT SELECT ON t TO u\")"
+      ],
+      "revoke": [
+       "stmt.execute(\"REVOKE SELECT ON t FROM u\")"
+      ],
+      "gate": [
+       "@PreAuthorize(\"hasRole('ADMIN')\")",
+       "@RolesAllowed(\"admin\")",
+       "http.authorizeHttpRequests(a -> a.anyRequest().authenticated())",
+       "http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://www.passportjs.org/docs/",
+      "https://github.com/auth0/node-jsonwebtoken",
+      "https://nodejs.org/api/process.html"
+     ],
+     "forms": {
+      "signon": [
+       "req.login(user, cb)",
+       "signInWithEmailAndPassword(auth, email, pw)",
+       "signIn('github')"
+      ],
+      "signoff": [
+       "req.logout(cb)",
+       "signOut(auth)"
+      ],
+      "verify": [
+       "jwt.verify(token, secret)",
+       "bcrypt.compare(pw, hash)",
+       "argon2.verify(hash, pw)",
+       "admin.auth().verifyIdToken(t)",
+       "navigator.credentials.get(opts)"
+      ],
+      "query": [
+       "req.isAuthenticated()",
+       "getServerSession(opts)",
+       "navigator.permissions.query({name: 'camera'})",
+       "ability.can('read', post)"
+      ],
+      "privilege": [
+       "process.setuid(uid)",
+       "process.setgid(gid)"
+      ],
+      "grant": [
+       "client.query('GRANT SELECT ON t TO u')"
+      ],
+      "revoke": [
+       "client.query('REVOKE SELECT ON t FROM u')"
+      ],
+      "gate": [
+       "app.use(passport.initialize())",
+       "app.use(expressjwt({secret, algorithms}))",
+       "passport.authenticate('local')"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://ktor.io/docs/server-auth.html",
+      "https://docs.spring.io/spring-security/reference/",
+      "https://developer.android.com/identity/sign-in/biometric-auth"
+     ],
+     "forms": {
+      "signon": [
+       "loginContext.login()",
+       "call.sessions.set(UserSession(id))",
+       "biometricPrompt.authenticate(promptInfo)"
+      ],
+      "signoff": [
+       "loginContext.logout()",
+       "call.sessions.clear<UserSession>()"
+      ],
+      "verify": [
+       "passwordEncoder.matches(raw, enc)",
+       "authenticationManager.authenticate(token)"
+      ],
+      "query": [
+       "request.isUserInRole(\"admin\")",
+       "ContextCompat.checkSelfPermission(ctx, p)"
+      ],
+      "privilege": [
+       "Subject.doAs(subject, action)"
+      ],
+      "grant": [
+       "stmt.execute(\"GRANT SELECT ON t TO u\")"
+      ],
+      "revoke": [
+       "stmt.execute(\"REVOKE SELECT ON t FROM u\")"
+      ],
+      "gate": [
+       "install(Authentication) { }",
+       "authenticate(\"auth-jwt\") { }",
+       "@PreAuthorize(\"hasRole('ADMIN')\")",
+       "http.authorizeHttpRequests { }"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "objective-c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://developer.apple.com/documentation/localauthentication",
+      "https://developer.apple.com/documentation/security/authorization-services",
+      "https://developer.apple.com/documentation/authenticationservices"
+     ],
+     "forms": {
+      "signon": [
+       "[controller performRequests];",
+       "[session start];"
+      ],
+      "signoff": [
+       "[[FIRAuth auth] signOut:&error];"
+      ],
+      "verify": [
+       "[context evaluatePolicy:policy localizedReason:r reply:^(BOOL ok, NSError *e) {}];",
+       "SecTrustEvaluateWithError(trust, &error)"
+      ],
+      "query": [
+       "[context canEvaluatePolicy:policy error:&error]",
+       "AuthorizationCopyRights(ref, &rights, env, flags, NULL)",
+       "geteuid()"
+      ],
+      "privilege": [
+       "setuid(uid)",
+       "seteuid(uid)"
+      ],
+      "grant": [
+       "AuthorizationRightSet(ref, name, def, NULL, NULL, NULL)"
+      ],
+      "revoke": [
+       "AuthorizationRightRemove(ref, name)",
+       "AuthorizationFree(ref, kAuthorizationFlagDestroyRights)"
+      ]
+     },
+     "not_applicable": {
+      "gate": "Apple's frameworks have no auth middleware, filter or annotation registration"
+     },
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://www.php.net/manual/en/book.password.php",
+      "https://laravel.com/docs/authentication",
+      "https://symfony.com/doc/current/security.html",
+      "https://www.php.net/manual/en/book.posix.php"
+     ],
+     "forms": {
+      "signon": [
+       "Auth::login($user)",
+       "Auth::attempt($credentials)",
+       "ldap_bind($link, $dn, $pw)"
+      ],
+      "signoff": [
+       "Auth::logout()",
+       "auth()->logout()"
+      ],
+      "verify": [
+       "password_verify($pw, $hash)",
+       "Hash::check($request->password, $user->password)"
+      ],
+      "query": [
+       "Auth::check()",
+       "Gate::allows('update', $post)",
+       "$this->authorize('update', $post)",
+       "$this->isGranted('ROLE_ADMIN')",
+       "posix_geteuid()"
+      ],
+      "privilege": [
+       "posix_setuid($uid)",
+       "posix_seteuid($uid)",
+       "posix_initgroups($name, $gid)"
+      ],
+      "grant": [
+       "$pdo->exec('GRANT SELECT ON t TO u')",
+       "$user->assignRole('admin')"
+      ],
+      "revoke": [
+       "$pdo->exec('REVOKE SELECT ON t FROM u')",
+       "$user->removeRole('admin')"
+      ],
+      "gate": [
+       "Route::middleware('auth')",
+       "->middleware(['auth'])",
+       "#[IsGranted('ROLE_ADMIN')]",
+       "@can('update', $post)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "pli": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://www.ibm.com/docs/en/SSJL4D_6.x/pdf/api-reference_pdf.pdf",
+      "https://www.ibm.com/docs/en/SSEPEK_13.0.0/pdf/db2z_13_sqlrefbook.pdf"
+     ],
+     "forms": {
+      "signon": [
+       "EXEC CICS SIGNON USERID(U) PASSWORD(P);"
+      ],
+      "signoff": [
+       "EXEC CICS SIGNOFF;"
+      ],
+      "verify": [
+       "EXEC CICS VERIFY PASSWORD(P) USERID(U);",
+       "EXEC CICS CHANGE PHRASE(P) NEWPHRASE(N) USERID(U);",
+       "EXEC CICS VERIFY TOKEN(T) TOKENLEN(L);"
+      ],
+      "query": [
+       "EXEC CICS QUERY SECURITY RESTYPE(T) RESID(R) READ(RC);",
+       "CALL PLITDLI(PARMCOUNT, AUTH_FUNC, IO_PCB, AUTH_IO_AREA);"
+      ],
+      "privilege": [
+       "EXEC SQL SET CURRENT SQLID = :ID;"
+      ],
+      "grant": [
+       "EXEC SQL GRANT SELECT ON T TO U;"
+      ],
+      "revoke": [
+       "EXEC SQL REVOKE SELECT ON T FROM U;"
+      ]
+     },
+     "not_applicable": {
+      "gate": "PL/I has no middleware or annotation; security exits are configured outside the program"
+     },
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification"
+     ]
+    }
+   }
+  },
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://docs.djangoproject.com/en/stable/topics/auth/default/",
+      "https://flask-login.readthedocs.io/en/latest/",
+      "https://docs.python.org/3/library/os.html"
+     ],
+     "forms": {
+      "signon": [
+       "login(request, user)",
+       "login_user(user)"
+      ],
+      "signoff": [
+       "logout(request)",
+       "logout_user()"
+      ],
+      "verify": [
+       "authenticate(username=u, password=p)",
+       "check_password(p, h)",
+       "bcrypt.checkpw(p, h)",
+       "jwt.decode(token, key, algorithms=['HS256'])",
+       "pwd_context.verify(p, h)",
+       "pam_authenticate(handle, 0)"
+      ],
+      "query": [
+       "user.has_perm('app.view_x')",
+       "enforcer.enforce(sub, obj, act)",
+       "os.access(p, os.R_OK)",
+       "os.geteuid()"
+      ],
+      "privilege": [
+       "os.setuid(uid)",
+       "os.seteuid(uid)",
+       "os.setgid(gid)"
+      ],
+      "grant": [
+       "cursor.execute('GRANT SELECT ON t TO u')",
+       "user.user_permissions.add(perm)"
+      ],
+      "revoke": [
+       "cursor.execute('REVOKE SELECT ON t FROM u')",
+       "user.user_permissions.remove(perm)"
+      ],
+      "gate": [
+       "@login_required",
+       "@permission_required('app.view_x')",
+       "@jwt_required()",
+       "class V(LoginRequiredMixin, View):",
+       "app.add_middleware(AuthenticationMiddleware, backend=b)"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://guides.rubyonrails.org/security.html",
+      "https://github.com/heartcombo/devise",
+      "https://github.com/varvet/pundit",
+      "https://docs.ruby-lang.org/en/master/Process.html"
+     ],
+     "forms": {
+      "signon": [
+       "sign_in(user)",
+       "warden.authenticate!(:password)"
+      ],
+      "signoff": [
+       "sign_out(user)",
+       "warden.logout"
+      ],
+      "verify": [
+       "user.authenticate(pw)",
+       "user.valid_password?(pw)",
+       "BCrypt::Password.new(digest) == pw",
+       "JWT.decode(token, key)"
+      ],
+      "query": [
+       "user_signed_in?",
+       "can?(:read, @post)",
+       "authorize! :read, @post",
+       "authorize @post",
+       "Process.euid"
+      ],
+      "privilege": [
+       "Process.uid = 1000",
+       "Process::Sys.setuid(uid)",
+       "Process::UID.change_privilege(uid)"
+      ],
+      "grant": [
+       "conn.execute(\"GRANT SELECT ON t TO u\")",
+       "user.add_role(:admin)"
+      ],
+      "revoke": [
+       "conn.execute(\"REVOKE SELECT ON t FROM u\")",
+       "user.remove_role(:admin)"
+      ],
+      "gate": [
+       "before_action :authenticate_user!",
+       "http_basic_authenticate_with name: n, password: p",
+       "use Warden::Manager",
+       "use Rack::Auth::Basic"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://docs.rs/bcrypt/latest/bcrypt/",
+      "https://docs.rs/jsonwebtoken/latest/jsonwebtoken/",
+      "https://docs.rs/nix/latest/nix/unistd/"
+     ],
+     "forms": {
+      "signon": [
+       "Identity::login(&req.extensions(), id)",
+       "auth_session.login(&user).await"
+      ],
+      "signoff": [
+       "auth_session.logout().await",
+       "identity.logout()"
+      ],
+      "verify": [
+       "bcrypt::verify(pw, &hash)",
+       "argon2.verify_password(pw, &parsed)",
+       "jsonwebtoken::decode::<Claims>(t, &key, &v)",
+       "client.exchange_code(code)"
+      ],
+      "query": [
+       "enforcer.enforce((sub, obj, act))",
+       "libc::geteuid()"
+      ],
+      "privilege": [
+       "nix::unistd::setuid(uid)",
+       "libc::setgid(gid)"
+      ],
+      "grant": [
+       "client.batch_execute(\"GRANT SELECT ON t TO u\")"
+      ],
+      "revoke": [
+       "client.batch_execute(\"REVOKE SELECT ON t FROM u\")"
+      ],
+      "gate": [
+       ".wrap(HttpAuthentication::bearer(validator))",
+       ".layer(ValidateRequestHeaderLayer::bearer(\"t\"))",
+       ".route_layer(login_required!(Backend))"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "scala": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://www.playframework.com/documentation/latest/ScalaActionsComposition",
+      "https://pekko.apache.org/docs/pekko-http/current/routing-dsl/directives/security-directives/index.html"
+     ],
+     "forms": {
+      "signon": [
+       "result.withSession(\"user\" -> id)"
+      ],
+      "signoff": [
+       "result.withNewSession"
+      ],
+      "verify": [
+       "BCrypt.checkpw(pw, hash)",
+       "user.checkPassword(pw)"
+      ],
+      "query": [
+       "authorize(user.isAdmin) { route }"
+      ],
+      "privilege": [
+       "Subject.doAs(subject, action)"
+      ],
+      "grant": [
+       "stmt.execute(\"GRANT SELECT ON t TO u\")",
+       "sqlu\"GRANT SELECT ON t TO u\""
+      ],
+      "revoke": [
+       "stmt.execute(\"REVOKE SELECT ON t FROM u\")",
+       "sqlu\"REVOKE SELECT ON t FROM u\""
+      ],
+      "gate": [
+       "SecuredAction { implicit request => }",
+       "authenticateBasic(realm = \"r\", auth) { u => }",
+       "@PreAuthorize(\"hasRole('ADMIN')\")"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "a Play or Pekko session write is how those frameworks sign a user on; any other session value write does not count",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://developer.apple.com/documentation/localauthentication",
+      "https://developer.apple.com/documentation/authenticationservices",
+      "https://docs.vapor.codes/security/authentication/"
+     ],
+     "forms": {
+      "signon": [
+       "req.auth.login(user)",
+       "controller.performRequests()",
+       "Auth.auth().signIn(withEmail: e, password: p)"
+      ],
+      "signoff": [
+       "req.auth.logout(User.self)",
+       "try Auth.auth().signOut()"
+      ],
+      "verify": [
+       "context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: r) { ok, e in }",
+       "try await req.password.async.verify(pw, created: hash)",
+       "try req.jwt.verify(as: Payload.self)"
+      ],
+      "query": [
+       "context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &err)",
+       "try req.auth.require(User.self)",
+       "geteuid()"
+      ],
+      "privilege": [
+       "setuid(uid)",
+       "seteuid(uid)"
+      ],
+      "grant": [
+       "sql.raw(\"GRANT SELECT ON t TO u\")"
+      ],
+      "revoke": [
+       "sql.raw(\"REVOKE SELECT ON t FROM u\")"
+      ],
+      "gate": [
+       "app.grouped(UserAuthenticator())",
+       "app.grouped(User.guardMiddleware())"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "an annotation or type name alone (LAContext with no policy call) is weaker than the evaluate call; the call is the site",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "typescript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://docs.nestjs.com/security/authentication",
+      "https://www.passportjs.org/docs/",
+      "https://nodejs.org/api/process.html"
+     ],
+     "forms": {
+      "signon": [
+       "req.logIn(user, cb)",
+       "signInWithEmailAndPassword(auth, email, pw)",
+       "signIn('github')"
+      ],
+      "signoff": [
+       "req.logout(cb)",
+       "signOut(auth)"
+      ],
+      "verify": [
+       "jwt.verify(token, secret)",
+       "await this.jwtService.verifyAsync(token)",
+       "await bcrypt.compare(pw, hash)",
+       "await argon2.verify(hash, pw)"
+      ],
+      "query": [
+       "req.isAuthenticated()",
+       "await getServerSession(opts)",
+       "ability.can('read', post)"
+      ],
+      "privilege": [
+       "process.setuid?.(uid)"
+      ],
+      "grant": [
+       "await client.query('GRANT SELECT ON t TO u')"
+      ],
+      "revoke": [
+       "await client.query('REVOKE SELECT ON t FROM u')"
+      ],
+      "gate": [
+       "@UseGuards(AuthGuard('jwt'))",
+       "@Roles('admin')",
+       "app.use(passport.session())"
+      ]
+     },
+     "not_applicable": {},
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  },
+  "zig": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-31",
+     "by": "churn worker for #12214",
+     "authority": [
+      "https://ziglang.org/documentation/master/std/",
+      "https://man7.org/linux/man-pages/man2/setuid.2.html"
+     ],
+     "forms": {
+      "verify": [
+       "std.crypto.pwhash.argon2.strVerify(str, pw, opts, io)",
+       "std.crypto.pwhash.bcrypt.strVerify(str, pw, opts)"
+      ],
+      "query": [
+       "std.posix.geteuid()",
+       "std.posix.access(path, std.posix.R_OK)"
+      ],
+      "privilege": [
+       "std.posix.setuid(uid)",
+       "std.posix.seteuid(uid)",
+       "std.os.linux.setgid(gid)"
+      ]
+     },
+     "not_applicable": {
+      "signon": "the standard library has no session or sign-on API",
+      "signoff": "the standard library has no session or sign-off API",
+      "grant": "the standard library has no database client or privilege grant API",
+      "revoke": "the standard library has no database client or privilege revoke API",
+      "gate": "the standard library HTTP server has no middleware registration"
+     },
+     "borders": [
+      "bare words, type names, imports and declarations never count; only the invoking or registering form does",
+      "a privilege GRANT or REVOKE is this family's, not encapsulation's (contract addendum, #3004)",
+      "hashing or encrypting a value is not a credential verification",
+      "std.posix.getuid is identity reading for logs as often as a check; only the effective-id and access forms are queries here",
+      "GRANT and REVOKE are SQL statements; here they count inside the text passed to a database call"
+     ]
+    }
+   }
+  }
+ }
 }

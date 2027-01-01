@@ -27,6 +27,7 @@ Group taxonomy: not yet fixed (V1).
 | embedded_python | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | julia | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| nim | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | objective-c | 3 | V4~ | 6/6 | 0/4 | 0 | 10 | 6 | 4 | 0 |
 | perl | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | rust | 1 | V4~ | 3/4 | 0/4 | 9 | 8 | 9 | 8 | 2 |

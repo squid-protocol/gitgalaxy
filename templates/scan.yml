@@ -4,8 +4,8 @@
 spec:
   inputs:
     tool:
-      description: "The GitGalaxy command to execute."
-      default: "galaxyscope"
+      description: "The GitGalaxy command to execute: scan, check secrets, check binaries, check imports, check apis, logs pii or logs search. The older command names still work."
+      default: "scan"
     target:
       description: "The directory or file path to scan."
       default: "."
@@ -52,9 +52,9 @@ gitgalaxy_scan:
         echo "Installing the hash-pinned GitGalaxy release..."
         # Marker lines are stamped by tests/tools/stamp_template_pins.py (one per set).
         if [ "$GG_REQS" = full ]; then
-          GG_REF=f674bfffe73180187bc5a3f18b5fd3f2652b1557 GG_SHA256=afe6988fe90e47659a963be73e1c30a28128f0beb4d46977ec7185b4a8e80c7d # gg-pin:full
+          GG_REF=45db81d8960f58a89c24fe8fc4d01bbef0f85d40 GG_SHA256=e58234b01871eacb3856d06d500138bfcc51ac94e257f23c8339e69bb0572cfa # gg-pin:full
         else
-          GG_REF=f674bfffe73180187bc5a3f18b5fd3f2652b1557 GG_SHA256=78f86737b10dcc4af220970181f15024aee1bc9d9201eaf86d1b8eb419c41040 # gg-pin:yaml
+          GG_REF=45db81d8960f58a89c24fe8fc4d01bbef0f85d40 GG_SHA256=a1424cbc91df5d30f98cfd0a0df90ded4f80d7cffef2e43b472d70ec42ff6f5d # gg-pin:yaml
         fi
         python -c "import sys,urllib.request as u; u.urlretrieve(sys.argv[1], sys.argv[2])" "https://raw.githubusercontent.com/squid-protocol/gitgalaxy/${GG_REF}/templates/requirements/${GG_REQS}.txt" /tmp/gg-requirements.txt
         echo "${GG_SHA256}  /tmp/gg-requirements.txt" | sha256sum -c -
@@ -66,8 +66,27 @@ gitgalaxy_scan:
     - |
       # --config is fatal on a missing file: drop the default one when the repository has none
       if [ ! -f .galaxyscope.yaml ]; then GG_ARGS=$(printf '%s' "$GG_ARGS" | sed 's/--config \.galaxyscope\.yaml//'); fi
-    - 'echo "Running: ${GG_TOOL} ${GG_TARGET} ${GG_ARGS}"'
-    - ${GG_TOOL} ${GG_TARGET} ${GG_ARGS}
+    - |
+      # Up to v2.13.0 each tool was its own program; from v2.14.0 on it is a `gitgalaxy` subcommand.
+      # Take either name, and run the one the installed version has.
+      case "$GG_TOOL" in
+        scan|galaxyscope|blast) GG_NOW="scan"; GG_OLD="galaxyscope" ;;
+        "check secrets"|vault-sentinel) GG_NOW="check secrets"; GG_OLD="vault-sentinel" ;;
+        "check binaries"|xray-inspector) GG_NOW="check binaries"; GG_OLD="xray-inspector" ;;
+        "check imports"|import-policy-gate|supply-chain-firewall) GG_NOW="check imports"; GG_OLD="import-policy-gate supply-chain-firewall" ;;
+        "check apis"|api-network-map) GG_NOW="check apis"; GG_OLD="api-network-map" ;;
+        "logs pii"|pii-leak-hunter) GG_NOW="logs pii"; GG_OLD="pii-leak-hunter" ;;
+        "logs search"|log-scanner|terabyte-log-scanner) GG_NOW="logs search"; GG_OLD="log-scanner terabyte-log-scanner" ;;
+        batch-test-harness) GG_NOW="cobol test-batch"; GG_OLD="batch-test-harness" ;;
+        cobol-*) GG_NOW="cobol ${GG_TOOL#cobol-}"; GG_OLD="$GG_TOOL" ;;
+        *) GG_NOW="$GG_TOOL"; GG_OLD="" ;;
+      esac
+      GG_COMMAND="gitgalaxy $GG_NOW"
+      for name in $GG_OLD; do
+        if command -v "$name" > /dev/null; then GG_COMMAND="$name"; break; fi
+      done
+    - 'echo "Running: ${GG_COMMAND} ${GG_TARGET} ${GG_ARGS}"'
+    - ${GG_COMMAND} ${GG_TARGET} ${GG_ARGS}
   artifacts:
     when: always
     reports:

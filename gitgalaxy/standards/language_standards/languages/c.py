@@ -15,10 +15,10 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 
 from .._shared_patterns import (
     BLOCK_SYNTAX_TYPE_NAME,
+    C_FAMILY_FRAGILE_DEBT,
     C_MACRO_FUNC_START_SOURCE,
     CALLS_OUT_C_STYLE,
     COMMENTED_STATEMENT_C_FAMILY,
-    GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     bare_math_call,
     commented_keyword_statement,
@@ -762,7 +762,7 @@ DEFINITION: dict[str, Any] = {
         # 26. planned_debt (Annotated Debt / TODOs)
         "planned_debt": GLOBAL_PLANNED_DEBT,
         # 27. fragile_debt (Acknowledged Hacks / FIXMEs)
-        "fragile_debt": GLOBAL_FRAGILE_DEBT,
+        "fragile_debt": C_FAMILY_FRAGILE_DEBT,
         # 29. spec_exposure (Spec / Audit Traceability)
         # BUG FIX (Rule 14): adjacent unbounded quantifiers with
         # overlapping character sets (`\d+` next to `[^\]]*`) -- the

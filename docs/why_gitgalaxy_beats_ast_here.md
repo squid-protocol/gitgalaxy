@@ -171,6 +171,10 @@ mechanism from Claim 2: Claim 2 is a grammar that has no *concept* of a dialect 
 valid, modern C# — but has an actual parsing bug/gap in the installed version that corrupts
 recovery for unrelated surrounding code.
 
+**Update (2026-12-10):** the newer C# grammar in `tree-sitter-language-pack` 1.29.0 reads this file without an error, and
+Tree-sitter's C# function recall in the audit went from 74.3% (918 of 1,235) to 100%. The record below describes the
+grammar in use until then.
+
 **The evidence:** `tests/tools/tree_sitter_accuracy_audit.py` measures csharp against
 tree-sitter-c-sharp (via `tree_sitter_language_pack`). `language-crucible/data/csharp/roslyn/LanguageParser.cs`
 (14,680 lines) was first flagged for this in #1427, which found the ground-truth tree missing

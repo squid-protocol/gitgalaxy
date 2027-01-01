@@ -37,7 +37,6 @@ closures:
 inline_asm:
   missing:
     mlir: "llvm.inline_asm"
-    nim: "asm statement"
   unchecked:
     csharp: "Do hardware intrinsics such as Avx2.Add(a, b) count?"
     glsl: "Does GL_EXT_spirv_intrinsics (spirv_instruction) embed machine code?"
@@ -54,12 +53,6 @@ auth_middleware:
     yaml: "Kubernetes RoleBinding"
   absent: [acs, ada, agc_assembly, assembly, bms, csd, css, dockerfile, easytrieve, embedded_python, fortran, glsl, hlo, livecode, lua, m4, makefile, markdown, matlab, mlir, rexx, sqlite, yacc, zscript]
 serialization_parsing:
-  missing:
-    abap: "CALL TRANSFORMATION"
-    apex: "JSON.serialize"
-    groovy: "JsonSlurper"
-    scheme: "Racket read-json"
-    tcl: "json::json2dict"
   unchecked:
     batch: "Is for /f \"delims=,\" %%a in (x.csv) CSV parsing?"
     yaml: "Do GitHub Actions ${{ fromJSON(x) }} or Helm toYaml count?"
@@ -92,11 +85,6 @@ time_date_logic:
     yaml: "Do timestamp scalars or cron: schedules compute with time?"
   absent: [csd, css, hlo, m4, markdown, mlir]
 ipc_rpc_bridges:
-  missing:
-    abap: "CALL FUNCTION ... DESTINATION"
-    apex: "WebServiceCallout.invoke"
-    scheme: "Racket ffi-lib"
-    tcl: "open \"|command\""
   unchecked:
     batch: "| pipes"
     csd: "Does DEFINE IPCONN / TCPIPSERVICE construct an IPC endpoint?"
@@ -784,8 +772,6 @@ encapsulation:
   absent: [agc_assembly, batch, bms, clist, csd, css, dockerfile, easytrieve, erlang, glsl, hcl, hlasm, hlo, html, jcl, julia, lua, m4, markdown, nim, perl, shell, yaml, zig]
 test_skip:
   missing:
-    fortran: "pFUnit @disable"
-    postgresql: "pgTAP skip()"
     solidity: "vm.skip(true)"
   unchecked:
     hlo: "Do lit markers // UNSUPPORTED: count for .hlo tests?"

@@ -3279,7 +3279,7 @@
       "php/guzzle/Middleware.php": 0,
       "php/guzzle/Pool.php": 0,
       "php/guzzle/RequestException.php": 0,
-      "php/guzzle/StreamHandler.php": 1
+      "php/guzzle/StreamHandler.php": 2
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 2,

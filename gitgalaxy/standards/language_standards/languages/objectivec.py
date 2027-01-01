@@ -15,7 +15,7 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 
 from .._shared_patterns import (
     BLOCK_SYNTAX_TYPE_NAME,
-    GLOBAL_FRAGILE_DEBT,
+    C_FAMILY_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     bare_math_call,
     commented_keyword_statement,
@@ -758,7 +758,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
         "planned_debt": GLOBAL_PLANNED_DEBT,
-        "fragile_debt": GLOBAL_FRAGILE_DEBT,
+        "fragile_debt": C_FAMILY_FRAGILE_DEBT,
         # BUG FIX (Rule 14, #713): adjacent unbounded quantifiers with
         # overlapping character sets (`\d+` next to `[^\]]*`) -- the
         # same ReDoS shape already found and fixed independently in

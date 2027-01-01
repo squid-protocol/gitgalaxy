@@ -353,7 +353,7 @@
    "writer": "claude-haiku-5-5",
    "found": 19,
    "total": 19,
-   "pr": null,
+   "pr": 12817,
    "rules_sha": "931c26b8bc",
    "set_sha256": "62049bc356eeeb3990384d748099dcf2c913d3ed308cf4a8618fca786ca513de",
    "note": "MATLAB and embedded Python; cases by a fresh Haiku run with no tools that saw only the brief (the Gemini writers were out of quota). Score of the rules as on main: 19 of 19, 7 of 8 lookalikes left alone (a set-display union counts, before and after). The V2 inventory was committed before the set was opened. The rule changes come from the inventory, not from a miss."

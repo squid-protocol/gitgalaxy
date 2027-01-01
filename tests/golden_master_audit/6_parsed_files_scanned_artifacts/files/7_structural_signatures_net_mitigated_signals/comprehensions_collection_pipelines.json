@@ -1322,7 +1322,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 2,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 4,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 0
@@ -1342,12 +1342,12 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 10,
+      "csharp/roslyn/CSharpCompilation.cs": 17,
       "csharp/roslyn/CSharpSyntaxTree.cs": 0,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
       "csharp/roslyn/LanguageParser.cs": 45,
       "csharp/roslyn/License.txt": 0,
-      "csharp/roslyn/MethodCompiler.cs": 9,
+      "csharp/roslyn/MethodCompiler.cs": 11,
       "csharp/roslyn/Workspace.cs": 25
     },
     "csharp/runtime_linq": {
@@ -1363,7 +1363,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 1,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 2
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 3
     },
     "css": {
       "css/SOURCES.md": 0
@@ -4064,12 +4064,12 @@
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
       "rust/bevy/bevy_ecs_macros.rs": 35,
-      "rust/bevy/bevy_ecs_query.rs": 46,
+      "rust/bevy/bevy_ecs_query.rs": 51,
       "rust/bevy/bevy_ecs_table.rs": 13,
-      "rust/bevy/bevy_ecs_world.rs": 42,
-      "rust/bevy/bevy_reflect_path.rs": 1,
+      "rust/bevy/bevy_ecs_world.rs": 44,
+      "rust/bevy/bevy_reflect_path.rs": 2,
       "rust/bevy/bevy_render_phase.rs": 0,
-      "rust/bevy/bevy_schedule_graph.rs": 3
+      "rust/bevy/bevy_schedule_graph.rs": 4
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
@@ -4092,8 +4092,8 @@
       "rust/serde/serde_core_de_impls.rs": 20,
       "rust/serde/serde_core_de_mod.rs": 0,
       "rust/serde/serde_core_macros.rs": 0,
-      "rust/serde/serde_derive_de.rs": 21,
-      "rust/serde/serde_internals_ast.rs": 4,
+      "rust/serde/serde_derive_de.rs": 23,
+      "rust/serde/serde_internals_ast.rs": 5,
       "rust/serde/serde_internals_attr.rs": 11,
       "rust/serde/test_annotations.rs": 0
     },
@@ -4119,7 +4119,7 @@
       "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
       "rust/tokio/tokio_mpsc_bounded.rs": 2,
-      "rust/tokio/tokio_named_pipe.rs": 0,
+      "rust/tokio/tokio_named_pipe.rs": 1,
       "rust/tokio/tokio_udp.rs": 4
     },
     "rust/tokio_util_rand": {
@@ -4128,7 +4128,7 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 0,
       "rust/wasmtime/wasmtime_instance.rs": 5,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 6,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 9,
       "rust/wasmtime/wasmtime_isle_parser.rs": 6,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 206
     },
@@ -4933,7 +4933,7 @@
     },
     "xml/powertoys": {
       "xml/powertoys/App.xaml.cs": 0,
-      "xml/powertoys/MainWindow.xaml.cs": 0
+      "xml/powertoys/MainWindow.xaml.cs": 3
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 0

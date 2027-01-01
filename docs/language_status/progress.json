@@ -1,5 +1,5 @@
 {
- "commit": "659b94458",
+ "commit": "1a99ffa06",
  "components": {
   "capabilities": {
    "groups": [
@@ -958,7 +958,7 @@
      "old_rule": 34,
      "programs": 44,
      "raw_pct": 54.9,
-     "ready": 0,
+     "ready": 1,
      "sampled": 16143,
      "sampled_pct": 18.1,
      "survived": 7089,
@@ -1113,7 +1113,7 @@
     "old_rule": 34,
     "programs": 158,
     "raw_pct": 46.5,
-    "ready": 0,
+    "ready": 1,
     "sampled": 43135,
     "sampled_pct": 27.8,
     "survived": 22569,
@@ -1433,7 +1433,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T02:37:33Z",
+  "as_of": "2027-01-01T03:03:10Z",
   "core": {
    "closed": 315,
    "open": 58,

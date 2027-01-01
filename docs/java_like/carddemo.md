@@ -3,7 +3,7 @@
 [GitGalaxy](../../README.md) / [docs](../README.md) / [java_like](README.md) / **carddemo**
 
 26 CardDemo programs, 17 screens and 9 batch programs, written as readable Java from their COBOL. Each target passed the
-same equivalence cases as the rule-based port: 1,548 screen scenarios (each through `runTask` and through the facade),
+same equivalence cases as the rule-based port: 1,756 screen scenarios (each through `runTask` and through the facade),
 162 batch runs and 99 subprogram calls, 51 cases in all. 18 more scenarios have no result to compare with, because the COBOL
 reads outside its table there. The reference side is GnuCOBOL with a CICS stub, not z/OS.
 

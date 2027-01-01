@@ -2,7 +2,7 @@
   "cases": {
     "cbsa-updcust": {
       "case": "af4e8a3ef553917e",
-      "java": "cc0baf9dde936788",
+      "java": "3341dc18018ae83f",
       "shared": [
         "cbsa-common"
       ],

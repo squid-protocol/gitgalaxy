@@ -4454,6 +4454,7 @@ class EquivalenceRunTest {{
                     .withRegion({region_java})  // ASSIGN APPLID / SYSID
                     .withRegionFiles(new java.util.HashSet<>(java.util.List.of({region_files_java})))  // #7487: the files the region defines
                     .withProgram("{case["program"]}")  // the task's first program (a LINK's INVOKINGPROG)
+                    {caller_commarea(case)}
                     .withCounters(counters(sc))  // GET COUNTER: the region's named counters
                     .withTaskNumber(sc.get("taskn").asLong())  // EIBTASKN: the task's number, as the stub's $GGCICS_TASKN
                     // #4270: ASSIGN STARTCODE and an unformatted RECEIVE's input, as the stub's ($GGCICS_STARTCODE, terminal.in)
@@ -5003,6 +5004,14 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
             sessions.close()
 
 
+def caller_commarea(case: dict[str, Any]) -> str:
+    """#11664: the Java for a `linked` case's scenario task. It runs the program as the task's first (level 1), but its
+    COMMAREA is a LINK caller's storage, so the port writes it back when an abend ends the task too (#4534)."""
+    if not case.get("linked"):
+        return ""
+    return ".withCallerCommarea()  // #11664: a LINKed program's COMMAREA is its caller's"
+
+
 def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
     """#9630: `"plain_entry": true` enters the facade by handleTransaction(transid, request), the overload with no
     byte[] beside the DTO; the default takes the byte-carrying one, so that overload's own run never showed. The request
@@ -5430,6 +5439,10 @@ def mask_absent_commarea(sc: dict[str, Any], cev: list[dict[str, Any]], jev: lis
         # COMMAREA event is the input on the Java side and the program's end storage on the COBOL side: it has no
         # counterpart, left out on both sides. What the program reads from the bytes shows in its other events.
         return ([e for e in cev if e.get("event") != "COMMAREA"], [e for e in jev if e.get("event") != "COMMAREA"])
+    if sc.get("commarea_length") == 0:
+        # #11664: EIBCALEN 0 -- the caller passed no storage, so a LINKed program leaves none (the stub writes no
+        # commarea.out); the DTO the Java harness still holds is not an area. A COBOL one would stay, and differ.
+        jev = [e for e in jev if e.get("event") != "COMMAREA"]
     if sc.get("commarea") is not None or sc.get("commarea_hex"):  # #7954: stated bytes are the area, not an absent one
         return cev, jev
     undefined = set()

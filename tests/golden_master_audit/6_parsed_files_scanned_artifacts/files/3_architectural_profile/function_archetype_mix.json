@@ -10967,9 +10967,9 @@
       },
       "php/wordpress/formatting.php": {
         "Callbacks & Closures": 2,
-        "Compute Cores": 16,
-        "Defensive Guards": 10,
-        "Many-Argument Workhorses": 58,
+        "Compute Cores": 17,
+        "Defensive Guards": 11,
+        "Many-Argument Workhorses": 56,
         "Parameter Forwarders": 23,
         "Type Conversions": 11
       },
@@ -10977,10 +10977,10 @@
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
-        "Compute Cores": 27,
+        "Compute Cores": 29,
         "Defensive Guards": 53,
-        "Many-Argument Workhorses": 96,
-        "Parameter Forwarders": 27,
+        "Many-Argument Workhorses": 93,
+        "Parameter Forwarders": 28,
         "Type Conversions": 7
       },
       "php/wordpress/license.txt": {},

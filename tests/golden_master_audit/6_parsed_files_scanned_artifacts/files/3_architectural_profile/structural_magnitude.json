@@ -2677,49 +2677,49 @@
       "kotlin/SOURCES.md": 1.0
     },
     "kotlin/okhttp": {
-      "kotlin/okhttp/Call.kt": 20.58,
-      "kotlin/okhttp/Dispatcher.kt": 115.14,
+      "kotlin/okhttp/Call.kt": 21.58,
+      "kotlin/okhttp/Dispatcher.kt": 116.14,
       "kotlin/okhttp/LICENSE.txt": 4.06,
-      "kotlin/okhttp/OkHttp.android.kt": 6.36,
-      "kotlin/okhttp/OkHttp.jvm.kt": 13.12,
-      "kotlin/okhttp/OkHttp.kt": 12.08,
+      "kotlin/okhttp/OkHttp.android.kt": 7.36,
+      "kotlin/okhttp/OkHttp.jvm.kt": 14.12,
+      "kotlin/okhttp/OkHttp.kt": 13.08,
       "kotlin/okhttp/build.gradle.kts": 65.32
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 4.06,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": 2.7,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": 10.28,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": 12.28,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": 2.74,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": 15.28,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": 8.64,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": 8.52,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": 13.58,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": 13.58,
-      "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 1.14,
-      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 40.56,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 21.06,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 8.68,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 1.7,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 112.12,
-      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 50.78,
-      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 11.58
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": 9.64,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": 9.52,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": 14.58,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": 14.58,
+      "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 2.14,
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 41.56,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 22.06,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 9.68,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 2.7,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 113.12,
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 55.78,
+      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 14.58
     },
     "kotlin/spring_boot_kotlin": {
       "kotlin/spring_boot_kotlin/LICENSE.txt": 4.04,
-      "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": 1.68,
-      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": 1.78,
-      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 3.86,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 7.12,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 15.48,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 6.1,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 10.0,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 1.86,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 34.22,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 47.54,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 1.76,
-      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 4.64,
-      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 8.88,
-      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 39.72
+      "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": 2.68,
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": 3.78,
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 4.86,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 11.12,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 16.48,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 7.1,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 11.0,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 2.86,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 35.22,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 48.54,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 3.76,
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 7.64,
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 9.88,
+      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 40.72
     },
     "livecode": {
       "livecode/SOURCES.md": 1.0
@@ -3273,58 +3273,58 @@
       "php/SOURCES.md": 1.0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 376.18,
-      "php/guzzle/CurlFactory.php": 670.04,
-      "php/guzzle/CurlMultiHandler.php": 151.4,
-      "php/guzzle/Middleware.php": 68.88,
-      "php/guzzle/Pool.php": 68.08,
-      "php/guzzle/RequestException.php": 83.46,
-      "php/guzzle/StreamHandler.php": 464.98
+      "php/guzzle/Client.php": 377.18,
+      "php/guzzle/CurlFactory.php": 671.04,
+      "php/guzzle/CurlMultiHandler.php": 152.4,
+      "php/guzzle/Middleware.php": 69.88,
+      "php/guzzle/Pool.php": 69.08,
+      "php/guzzle/RequestException.php": 84.46,
+      "php/guzzle/StreamHandler.php": 465.98
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 498.36,
-      "php/laravel_core/BladeCompiler.php": 461.82,
-      "php/laravel_core/Collection.php": 977.68,
-      "php/laravel_core/Container.php": 817.8,
-      "php/laravel_core/Facade.php": 112.12,
+      "php/laravel_core/Application.php": 499.36,
+      "php/laravel_core/BladeCompiler.php": 462.82,
+      "php/laravel_core/Collection.php": 978.68,
+      "php/laravel_core/Container.php": 818.8,
+      "php/laravel_core/Facade.php": 113.12,
       "php/laravel_core/LICENSE.md": 1.0,
-      "php/laravel_core/Model.php": 985.64,
-      "php/laravel_core/Router.php": 556.78
+      "php/laravel_core/Model.php": 986.64,
+      "php/laravel_core/Router.php": 557.78
     },
     "php/laravel_validation_rules": {
-      "php/laravel_validation_rules/Can.php": 21.88,
+      "php/laravel_validation_rules/Can.php": 22.88,
       "php/laravel_validation_rules/LICENSE.md": 1.0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 502.64,
-      "php/magento2/AbstractModel.php": 354.48,
-      "php/magento2/Application.php": 27.5,
-      "php/magento2/Http.php": 49.52,
-      "php/magento2/Interceptor.php": 91.9,
+      "php/magento2/AbstractBlock.php": 503.64,
+      "php/magento2/AbstractModel.php": 355.48,
+      "php/magento2/Application.php": 28.5,
+      "php/magento2/Http.php": 50.52,
+      "php/magento2/Interceptor.php": 92.9,
       "php/magento2/LICENSE.txt": 1.0,
-      "php/magento2/Mysql.php": 2937.84,
-      "php/magento2/ObjectManager.php": 29.12
+      "php/magento2/Mysql.php": 2938.84,
+      "php/magento2/ObjectManager.php": 30.12
     },
     "php/symfony": {
-      "php/symfony/Application.php": 1179.3,
-      "php/symfony/ContainerBuilder.php": 1416.42,
-      "php/symfony/EventDispatcher.php": 258.74,
-      "php/symfony/HttpKernel.php": 184.58,
-      "php/symfony/Parser.php": 286.32,
-      "php/symfony/Request.php": 1533.28,
-      "php/symfony/Router.php": 164.38
+      "php/symfony/Application.php": 1180.3,
+      "php/symfony/ContainerBuilder.php": 1417.42,
+      "php/symfony/EventDispatcher.php": 259.74,
+      "php/symfony/HttpKernel.php": 185.58,
+      "php/symfony/Parser.php": 287.32,
+      "php/symfony/Request.php": 1534.28,
+      "php/symfony/Router.php": 165.38
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 24.92
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 26.94,
-      "php/wordpress/class-wp-query.php": 3916.66,
-      "php/wordpress/formatting.php": 3561.16,
-      "php/wordpress/functions.php": 4950.12,
+      "php/wordpress/class-wp-query.php": 3917.66,
+      "php/wordpress/formatting.php": 3681.16,
+      "php/wordpress/functions.php": 5164.12,
       "php/wordpress/license.txt": 7.7,
-      "php/wordpress/plugin.php": 345.0,
-      "php/wordpress/wp-login.php": 547.66,
+      "php/wordpress/plugin.php": 374.0,
+      "php/wordpress/wp-login.php": 551.66,
       "php/wordpress/wp-settings.php": 79.28
     },
     "plaintext": {
@@ -4016,46 +4016,46 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/LICENSE.txt": 1.0,
-      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 16.98,
-      "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 1.64,
-      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 6.74,
-      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 27.8,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 106.16,
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 20.98,
+      "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 4.64,
+      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 10.74,
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 29.8,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 112.16,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 35.3,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 2.4,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 23.38,
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 1.28,
       "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": 3.44,
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 40.82,
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 27.14
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 41.82,
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 30.14
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 1.0,
       "ruby/rails/Rakefile": 132.18,
-      "ruby/rails/base.rb": 87.1,
-      "ruby/rails/blob.rb": 145.1,
-      "ruby/rails/generator.rb": 213.48,
-      "ruby/rails/inbound_emails_controller.rb": 24.2,
-      "ruby/rails/metal.rb": 148.82,
-      "ruby/rails/routing.rb": 15.28
+      "ruby/rails/base.rb": 90.1,
+      "ruby/rails/blob.rb": 146.1,
+      "ruby/rails/generator.rb": 215.48,
+      "ruby/rails/inbound_emails_controller.rb": 27.2,
+      "ruby/rails/metal.rb": 152.82,
+      "ruby/rails/routing.rb": 17.28
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 1.0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 85.42
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 87.42
     },
     "ruby/selenium_ruby": {
-      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 7.22,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 39.72,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 88.42,
+      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 9.22,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 43.72,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 92.42,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": 7.88,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": 3.98,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": 11.48,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": 6.2,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 22.1,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 24.0,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 5.2,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 3.96,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 101.24
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": 7.98,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": 15.48,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": 11.2,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 25.1,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 27.0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 9.2,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 7.96,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 106.24
     },
     "rust": {
       "rust/SOURCES.md": 1.0
@@ -4225,11 +4225,11 @@
       "shell/brew/Dockerfile": 46.26,
       "shell/brew/LICENSE.txt": 1.0,
       "shell/brew/brew": 208.84,
-      "shell/brew/brew.rb": 600.9,
-      "shell/brew/cask.rb": 94.46,
-      "shell/brew/download_strategy.rb": 991.3,
-      "shell/brew/formula.rb": 92.2,
-      "shell/brew/formula_installer.rb": 4.54,
+      "shell/brew/brew.rb": 604.9,
+      "shell/brew/cask.rb": 97.46,
+      "shell/brew/download_strategy.rb": 1010.3,
+      "shell/brew/formula.rb": 95.2,
+      "shell/brew/formula_installer.rb": 5.54,
       "shell/brew/sandbox.rb": 2.22
     },
     "shell/curl": {
@@ -4538,7 +4538,7 @@
       "sql/SOURCES.md": 1.0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 575.4
+      "sql/baseline/schema.php": 589.4
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 7.58,

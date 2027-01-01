@@ -260,6 +260,11 @@
    "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); read from the latest det_mutation/ entry (#4628), which slides like L0-L4: an entry gone stale (the case, corpus, survivors list or det port moved since it ran) keeps the level, shown stale, until the nightly re-measures it (owner, 2026-12-28); generator, harness and oracle drift is recorded, not staling, #5862)",
    "level": "L5",
    "name": "mutants accounted for"
+  },
+  {
+   "condition": "L5, and the run judged every mutant in scope instead of a sample (evidence policy section 14, owner 2026-12-31)",
+   "level": "L6",
+   "name": "every mutant accounted for"
   }
  ],
  "measured": {
@@ -6651,7 +6656,9 @@
     ],
     "killed": 40,
     "l5": false,
+    "l6": false,
     "mutants": 847,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.2899,
     "stale_inputs": [],
@@ -7273,7 +7280,9 @@
     ],
     "killed": 34,
     "l5": false,
+    "l6": false,
     "mutants": 268,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.2537,
     "stale_inputs": [],
@@ -7716,7 +7725,9 @@
     ],
     "killed": 45,
     "l5": false,
+    "l6": false,
     "mutants": 688,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3061,
     "stale_inputs": [],
@@ -8338,7 +8349,9 @@
     ],
     "killed": 22,
     "l5": false,
+    "l6": false,
     "mutants": 249,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.176,
     "stale_inputs": [],
@@ -8819,7 +8832,9 @@
     ],
     "killed": 42,
     "l5": false,
+    "l6": false,
     "mutants": 927,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.28,
     "stale_inputs": [],
@@ -9465,7 +9480,9 @@
     ],
     "killed": 38,
     "l5": false,
+    "l6": false,
     "mutants": 316,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.2946,
     "stale_inputs": [],
@@ -9908,7 +9925,9 @@
     ],
     "killed": 45,
     "l5": false,
+    "l6": false,
     "mutants": 744,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3103,
     "stale_inputs": [],
@@ -10530,7 +10549,9 @@
     ],
     "killed": 24,
     "l5": false,
+    "l6": false,
     "mutants": 251,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.1846,
     "stale_inputs": [],
@@ -10984,7 +11005,9 @@
     ],
     "killed": 46,
     "l5": false,
+    "l6": false,
     "mutants": 367,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.434,
     "stale_inputs": [],
@@ -11593,7 +11616,9 @@
     ],
     "killed": 31,
     "l5": false,
+    "l6": false,
     "mutants": 316,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.2348,
     "stale_inputs": [],
@@ -12103,7 +12128,9 @@
     ],
     "killed": 68,
     "l5": false,
+    "l6": false,
     "mutants": 691,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4564,
     "stale_inputs": [],
@@ -12641,7 +12668,9 @@
     ],
     "killed": 49,
     "l5": false,
+    "l6": false,
     "mutants": 1441,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3475,
     "stale_inputs": [],
@@ -13186,7 +13215,9 @@
     ],
     "killed": 34,
     "l5": false,
+    "l6": false,
     "mutants": 333,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.2446,
     "stale_inputs": [],
@@ -13669,7 +13700,9 @@
     ],
     "killed": 67,
     "l5": false,
+    "l6": false,
     "mutants": 540,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4268,
     "stale_inputs": [],
@@ -14242,7 +14275,9 @@
     ],
     "killed": 47,
     "l5": false,
+    "l6": false,
     "mutants": 400,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3072,
     "stale_inputs": [],
@@ -14722,6 +14757,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -15165,6 +15202,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -15615,7 +15654,9 @@
     ],
     "killed": 47,
     "l5": false,
+    "l6": false,
     "mutants": 399,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3241,
     "stale_inputs": [],
@@ -16063,6 +16104,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -16506,6 +16549,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -16949,6 +16994,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -17424,6 +17471,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -17854,6 +17903,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -18290,6 +18341,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -18837,6 +18890,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -19265,6 +19320,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -19716,6 +19773,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -20161,6 +20220,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -20541,6 +20602,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -21057,6 +21120,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -21496,6 +21561,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -22053,6 +22120,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -22524,6 +22593,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -23136,7 +23207,9 @@
     ],
     "killed": 61,
     "l5": false,
+    "l6": false,
     "mutants": 803,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4357,
     "stale_inputs": [
@@ -23811,7 +23884,9 @@
     ],
     "killed": 56,
     "l5": false,
+    "l6": false,
     "mutants": 266,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.5091,
     "stale_inputs": [
@@ -24276,6 +24351,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -24843,6 +24920,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -25292,6 +25371,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -25859,6 +25940,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -26308,6 +26391,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -26875,6 +26960,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -27356,7 +27443,9 @@
     ],
     "killed": 67,
     "l5": false,
+    "l6": false,
     "mutants": 764,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.482,
     "stale_inputs": [],
@@ -28000,6 +28089,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -28670,7 +28761,9 @@
     ],
     "killed": 74,
     "l5": false,
+    "l6": false,
     "mutants": 920,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4966,
     "stale_inputs": [],
@@ -29321,7 +29414,9 @@
     ],
     "killed": 60,
     "l5": false,
+    "l6": false,
     "mutants": 876,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4959,
     "stale_inputs": [],
@@ -29961,7 +30056,9 @@
     ],
     "killed": 84,
     "l5": false,
+    "l6": false,
     "mutants": 864,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4884,
     "stale_inputs": [],
@@ -30574,6 +30671,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -31152,6 +31251,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -31665,6 +31766,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -32191,6 +32294,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -32715,6 +32820,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -33241,6 +33348,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -33785,7 +33894,9 @@
     ],
     "killed": 46,
     "l5": false,
+    "l6": false,
     "mutants": 290,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.377,
     "stale_inputs": [],
@@ -34343,6 +34454,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -34624,6 +34737,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -35042,6 +35157,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -35675,6 +35792,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -36118,6 +36237,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -36753,6 +36874,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -37377,6 +37500,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -37986,6 +38111,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -38619,6 +38746,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -39224,7 +39353,9 @@
     ],
     "killed": 82,
     "l5": false,
+    "l6": false,
     "mutants": 642,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.5503,
     "stale_inputs": [],
@@ -39868,6 +39999,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -40496,7 +40629,9 @@
     ],
     "killed": 60,
     "l5": false,
+    "l6": false,
     "mutants": 605,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3947,
     "stale_inputs": [],
@@ -41116,6 +41251,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -41717,6 +41854,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -42312,6 +42451,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -42893,6 +43034,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -43335,6 +43478,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -43777,6 +43922,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -44332,7 +44479,9 @@
     ],
     "killed": 238,
     "l5": false,
+    "l6": false,
     "mutants": 542,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4499,
     "stale_inputs": [
@@ -44939,6 +45088,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -45502,6 +45653,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -46059,6 +46212,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -46440,7 +46595,9 @@
     ],
     "killed": 176,
     "l5": false,
+    "l6": false,
     "mutants": 430,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4171,
     "stale_inputs": [],
@@ -47106,7 +47263,9 @@
     ],
     "killed": 60,
     "l5": false,
+    "l6": false,
     "mutants": 772,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3614,
     "stale_inputs": [],
@@ -47784,6 +47943,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -48325,7 +48486,9 @@
     ],
     "killed": 45,
     "l5": false,
+    "l6": false,
     "mutants": 381,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3,
     "stale_inputs": [],
@@ -49043,7 +49206,9 @@
     ],
     "killed": 51,
     "l5": false,
+    "l6": false,
     "mutants": 838,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3669,
     "stale_inputs": [],
@@ -49675,7 +49840,9 @@
     ],
     "killed": 59,
     "l5": false,
+    "l6": false,
     "mutants": 423,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3882,
     "stale_inputs": [],
@@ -50277,7 +50444,9 @@
     ],
     "killed": 43,
     "l5": false,
+    "l6": false,
     "mutants": 504,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3116,
     "stale_inputs": [],
@@ -50855,7 +51024,9 @@
     ],
     "killed": 92,
     "l5": false,
+    "l6": false,
     "mutants": 705,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4842,
     "stale_inputs": [],
@@ -51545,6 +51716,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -52020,6 +52193,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -52651,6 +52826,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -53123,6 +53300,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -53571,6 +53750,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -54224,6 +54405,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -54829,7 +55012,9 @@
     ],
     "killed": 45,
     "l5": false,
+    "l6": false,
     "mutants": 322,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3879,
     "stale_inputs": [],
@@ -55414,7 +55599,9 @@
     ],
     "killed": 48,
     "l5": false,
+    "l6": false,
     "mutants": 473,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3504,
     "stale_inputs": [],
@@ -55998,6 +56185,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -56513,7 +56702,9 @@
     ],
     "killed": 52,
     "l5": false,
+    "l6": false,
     "mutants": 245,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.2158,
     "stale_inputs": [],
@@ -56986,7 +57177,9 @@
     ],
     "killed": 220,
     "l5": false,
+    "l6": false,
     "mutants": 548,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4104,
     "stale_inputs": [
@@ -57641,7 +57834,9 @@
     ],
     "killed": 107,
     "l5": false,
+    "l6": false,
     "mutants": 328,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3302,
     "stale_inputs": [],
@@ -58105,7 +58300,9 @@
     ],
     "killed": 65,
     "l5": false,
+    "l6": false,
     "mutants": 248,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.2664,
     "stale_inputs": [],
@@ -58544,7 +58741,9 @@
     ],
     "killed": 210,
     "l5": false,
+    "l6": false,
     "mutants": 492,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4339,
     "stale_inputs": [
@@ -59103,7 +59302,9 @@
     ],
     "killed": 65,
     "l5": false,
+    "l6": false,
     "mutants": 257,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.261,
     "stale_inputs": [],
@@ -59652,7 +59853,9 @@
     ],
     "killed": 85,
     "l5": false,
+    "l6": false,
     "mutants": 352,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.25,
     "stale_inputs": [],
@@ -60260,7 +60463,9 @@
     ],
     "killed": 30,
     "l5": false,
+    "l6": false,
     "mutants": 187,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.1639,
     "stale_inputs": [],
@@ -60690,7 +60895,9 @@
     ],
     "killed": 210,
     "l5": false,
+    "l6": false,
     "mutants": 630,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3409,
     "stale_inputs": [
@@ -61324,7 +61531,9 @@
     ],
     "killed": 108,
     "l5": false,
+    "l6": false,
     "mutants": 313,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3495,
     "stale_inputs": [],
@@ -61780,7 +61989,9 @@
     ],
     "killed": 56,
     "l5": false,
+    "l6": false,
     "mutants": 228,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.25,
     "stale_inputs": [],
@@ -62237,7 +62448,9 @@
     ],
     "killed": 139,
     "l5": false,
+    "l6": false,
     "mutants": 433,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3317,
     "stale_inputs": [
@@ -62828,7 +63041,9 @@
     ],
     "killed": 69,
     "l5": false,
+    "l6": false,
     "mutants": 249,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.2816,
     "stale_inputs": [],
@@ -63290,7 +63505,9 @@
     ],
     "killed": 84,
     "l5": false,
+    "l6": false,
     "mutants": 265,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3307,
     "stale_inputs": [],
@@ -63790,7 +64007,9 @@
     ],
     "killed": 131,
     "l5": false,
+    "l6": false,
     "mutants": 411,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3283,
     "stale_inputs": [],
@@ -64373,7 +64592,9 @@
     ],
     "killed": 173,
     "l5": false,
+    "l6": false,
     "mutants": 531,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3844,
     "stale_inputs": [],
@@ -64860,7 +65081,9 @@
     ],
     "killed": 37,
     "l5": false,
+    "l6": false,
     "mutants": 207,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.1823,
     "stale_inputs": [],
@@ -65319,7 +65542,9 @@
     ],
     "killed": 124,
     "l5": false,
+    "l6": false,
     "mutants": 358,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3553,
     "stale_inputs": [
@@ -65896,6 +66121,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -66460,6 +66687,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -66859,6 +67088,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -67303,6 +67534,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -67900,7 +68133,9 @@
     ],
     "killed": 227,
     "l5": false,
+    "l6": false,
     "mutants": 578,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4504,
     "stale_inputs": [
@@ -68487,6 +68722,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -68925,6 +69162,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -69369,6 +69608,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -69777,6 +70018,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -70252,6 +70495,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -70722,7 +70967,9 @@
     ],
     "killed": 158,
     "l5": false,
+    "l6": false,
     "mutants": 482,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.395,
     "stale_inputs": [],
@@ -71161,7 +71408,9 @@
     ],
     "killed": 107,
     "l5": false,
+    "l6": false,
     "mutants": 342,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3354,
     "stale_inputs": [],
@@ -71591,6 +71840,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -72057,7 +72308,9 @@
     ],
     "killed": 313,
     "l5": false,
+    "l6": false,
     "mutants": 605,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.5243,
     "stale_inputs": [],
@@ -72487,6 +72740,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -72881,6 +73136,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -73293,7 +73550,9 @@
     ],
     "killed": 231,
     "l5": false,
+    "l6": false,
     "mutants": 479,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4894,
     "stale_inputs": [],
@@ -73723,6 +73982,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -74183,7 +74444,9 @@
     ],
     "killed": 94,
     "l5": false,
+    "l6": false,
     "mutants": 295,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4273,
     "stale_inputs": [],
@@ -74687,7 +74950,9 @@
     ],
     "killed": 253,
     "l5": false,
+    "l6": false,
     "mutants": 661,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3916,
     "stale_inputs": [
@@ -75270,7 +75535,9 @@
     ],
     "killed": 187,
     "l5": false,
+    "l6": false,
     "mutants": 772,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.2464,
     "stale_inputs": [
@@ -75815,7 +76082,9 @@
     ],
     "killed": 199,
     "l5": false,
+    "l6": false,
     "mutants": 550,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3685,
     "stale_inputs": [],
@@ -76331,7 +76600,9 @@
     ],
     "killed": 58,
     "l5": false,
+    "l6": false,
     "mutants": 327,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.1801,
     "stale_inputs": [],
@@ -76775,7 +77046,9 @@
     ],
     "killed": 221,
     "l5": false,
+    "l6": false,
     "mutants": 600,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3771,
     "stale_inputs": [
@@ -77315,7 +77588,9 @@
     ],
     "killed": 86,
     "l5": false,
+    "l6": false,
     "mutants": 184,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4831,
     "stale_inputs": [],
@@ -77738,7 +78013,9 @@
     ],
     "killed": 81,
     "l5": false,
+    "l6": false,
     "mutants": 173,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4821,
     "stale_inputs": [],
@@ -78150,7 +78427,9 @@
     ],
     "killed": 51,
     "l5": false,
+    "l6": false,
     "mutants": 214,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.2429,
     "stale_inputs": [],
@@ -78574,7 +78853,9 @@
     ],
     "killed": 379,
     "l5": false,
+    "l6": false,
     "mutants": 1011,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.3794,
     "stale_inputs": [],
@@ -79189,7 +79470,9 @@
     ],
     "killed": 276,
     "l5": false,
+    "l6": false,
     "mutants": 668,
+    "old_rule": false,
     "orphaned_gaps": [],
     "score": 0.4188,
     "stale_inputs": [],
@@ -79661,7 +79944,8 @@
    "L2": 0,
    "L3": 0,
    "L4": 139,
-   "L5": 0
+   "L5": 0,
+   "L6": 0
   },
   "histogram_stale": {
    "L0": 0,
@@ -79669,7 +79953,8 @@
    "L2": 0,
    "L3": 0,
    "L4": 139,
-   "L5": 0
+   "L5": 0,
+   "L6": 0
   },
   "histogram_stale_survey": {
    "L0": 0,
@@ -79677,7 +79962,8 @@
    "L2": 0,
    "L3": 0,
    "L4": 139,
-   "L5": 0
+   "L5": 0,
+   "L6": 0
   },
   "holes": 0,
   "levels_stale": 139,

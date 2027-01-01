@@ -26,6 +26,7 @@ Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f
 | L3 | paragraph coverage | L2, and the scenarios execute >= 100.0 percent of its live paragraphs |
 | L4 | branch coverage | L3, and >= 100.0 percent of its branch outcomes, net of the case's reviewed infeasible outcomes (listed under its assumptions) |
 | L5 | mutants accounted for | L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); read from the latest det_mutation/ entry (#4628), which slides like L0-L4: an entry gone stale (the case, corpus, survivors list or det port moved since it ran) keeps the level, shown stale, until the nightly re-measures it (owner, 2026-12-28); generator, harness and oracle drift is recorded, not staling, #5862) |
+| L6 | every mutant accounted for | L5, and the run judged every mutant in scope instead of a sample (evidence policy section 14, owner 2026-12-31) |
 
 **What is not measured.** Holes, unrun paragraphs and branch outcomes, unstated runtime facts and the ASSUMED / DIFFERS entries a program's commands name are listed per program. Which register entries a program actually reaches is measured only where its evidence record carries the commands its scenarios executed. These migration dimensions are not measured at all:
 
@@ -45,7 +46,8 @@ Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f
 | L2 | 0 | 0 |
 | L3 | 0 | 0 |
 | L4 | 7 | 7 |
-| L5 | 3 | 3 |
+| L5 | 0 | 0 |
+| L6 | 3 | 3 |
 
 - stale (`*`, last measured): 10 of 10 programs; the rest are current
 - of which stale because the translation survey predates the translator: 10
@@ -84,9 +86,9 @@ From `tests/equivalence/estate_options/cics-async-api-credit-card-application-ex
 
 | program | level | translated / statements | holes | case | det port | scenarios | record | paragraphs | branches (raw) | branches (net of infeasible) | det-port mutation (raw) | det-port mutation | CICS commands oracle-backed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| src/GETPOL.cbl | L5* | 2/2 | 0 | asynccc-getpol | equal | 2 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 23% | raw 23% (28/123 caught; 124 of 124 mutants, seed 0); every survivor accounted for (95) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/2 |
-| src/GETSPND.cbl | L5* | 2/2 | 0 | asynccc-getspnd | equal | 3 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 77% | raw 77% (95/123 caught; 124 of 124 mutants, seed 0); every survivor accounted for (28) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/2 |
-| src/UPDCSDB.cbl | L5* | 2/2 | 0 | asynccc-updcsdb | equal | 2 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 24% | raw 24% (34/142 caught; 143 of 143 mutants, seed 0); every survivor accounted for (108) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/2 |
+| src/GETPOL.cbl | L6* | 2/2 | 0 | asynccc-getpol | equal | 2 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 23% | raw 23% (28/123 caught; 124 of 124 mutants, seed 0); every survivor accounted for (95) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/2 |
+| src/GETSPND.cbl | L6* | 2/2 | 0 | asynccc-getspnd | equal | 3 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 77% | raw 77% (95/123 caught; 124 of 124 mutants, seed 0); every survivor accounted for (28) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/2 |
+| src/UPDCSDB.cbl | L6* | 2/2 | 0 | asynccc-updcsdb | equal | 2 | none | 1/1 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 24% | raw 24% (34/142 caught; 143 of 143 mutants, seed 0); every survivor accounted for (108) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/2 |
 | src/ASYNCPNT.cbl | L4* | 52/52 | 0 | asynccc-asyncpnt | equal | 6 | none | 3/3 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 65% | raw 65% (1307/1997 caught; 2007 of 2007 mutants, seed 0); 430 of 690 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 4/8 |
 | src/CRDTCHK.cbl | L4* | 7/7 | 0 | asynccc-crdtchk | equal | 5 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 72% | raw 72% (133/185 caught; 186 of 186 mutants, seed 0); 4 of 52 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/4 |
 | src/CSSTATS2.cbl | L4* | 8/8 | 0 | asynccc-csstats2 | equal | 5 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 72% | raw 72% (157/218 caught; 219 of 219 mutants, seed 0); 4 of 61 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/4 |
@@ -97,9 +99,9 @@ From `tests/equivalence/estate_options/cics-async-api-credit-card-application-ex
 
 ## Per program
 
-### src/GETPOL.cbl -- L5*
+### src/GETPOL.cbl -- L6*
 
-- **Stale level:** L5 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
+- **Stale level:** L6 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 2 scenarios of asynccc-getpol against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -127,9 +129,9 @@ From `tests/equivalence/estate_options/cics-async-api-credit-card-application-ex
 - **Det-port mutation:** raw 23% (28/123 caught; 124 of 124 mutants, seed 0); every survivor accounted for (95) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X18, X27, X42; commands without oracle backing: DELAY; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### src/GETSPND.cbl -- L5*
+### src/GETSPND.cbl -- L6*
 
-- **Stale level:** L5 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
+- **Stale level:** L6 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 3 scenarios of asynccc-getspnd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -157,9 +159,9 @@ From `tests/equivalence/estate_options/cics-async-api-credit-card-application-ex
 - **Det-port mutation:** raw 77% (95/123 caught; 124 of 124 mutants, seed 0); every survivor accounted for (28) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X18, X27, X42; commands without oracle backing: DELAY; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### src/UPDCSDB.cbl -- L5*
+### src/UPDCSDB.cbl -- L6*
 
-- **Stale level:** L5 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
+- **Stale level:** L6 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 2 scenarios of asynccc-updcsdb against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 

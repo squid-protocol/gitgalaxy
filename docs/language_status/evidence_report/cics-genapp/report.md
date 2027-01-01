@@ -26,6 +26,7 @@ Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f
 | L3 | paragraph coverage | L2, and the scenarios execute >= 100.0 percent of its live paragraphs |
 | L4 | branch coverage | L3, and >= 100.0 percent of its branch outcomes, net of the case's reviewed infeasible outcomes (listed under its assumptions) |
 | L5 | mutants accounted for | L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); read from the latest det_mutation/ entry (#4628), which slides like L0-L4: an entry gone stale (the case, corpus, survivors list or det port moved since it ran) keeps the level, shown stale, until the nightly re-measures it (owner, 2026-12-28); generator, harness and oracle drift is recorded, not staling, #5862) |
+| L6 | every mutant accounted for | L5, and the run judged every mutant in scope instead of a sample (evidence policy section 14, owner 2026-12-31) |
 
 **What is not measured.** Holes, unrun paragraphs and branch outcomes, unstated runtime facts and the ASSUMED / DIFFERS entries a program's commands name are listed per program. Which register entries a program actually reaches is measured only where its evidence record carries the commands its scenarios executed. These migration dimensions are not measured at all:
 
@@ -46,6 +47,7 @@ Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f
 | L3 | 0 | 0 |
 | L4 | 31 | 31 |
 | L5 | 0 | 0 |
+| L6 | 0 | 0 |
 
 - stale (`*`, last measured): 31 of 31 programs; the rest are current
 - of which stale because the translation survey predates the translator: 31

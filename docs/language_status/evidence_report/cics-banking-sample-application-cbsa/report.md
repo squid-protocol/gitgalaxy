@@ -26,6 +26,7 @@ Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f
 | L3 | paragraph coverage | L2, and the scenarios execute >= 100.0 percent of its live paragraphs |
 | L4 | branch coverage | L3, and >= 100.0 percent of its branch outcomes, net of the case's reviewed infeasible outcomes (listed under its assumptions) |
 | L5 | mutants accounted for | L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); read from the latest det_mutation/ entry (#4628), which slides like L0-L4: an entry gone stale (the case, corpus, survivors list or det port moved since it ran) keeps the level, shown stale, until the nightly re-measures it (owner, 2026-12-28); generator, harness and oracle drift is recorded, not staling, #5862) |
+| L6 | every mutant accounted for | L5, and the run judged every mutant in scope instead of a sample (evidence policy section 14, owner 2026-12-31) |
 
 **What is not measured.** Holes, unrun paragraphs and branch outcomes, unstated runtime facts and the ASSUMED / DIFFERS entries a program's commands name are listed per program. Which register entries a program actually reaches is measured only where its evidence record carries the commands its scenarios executed. These migration dimensions are not measured at all:
 
@@ -45,7 +46,8 @@ Translation measured by `cics_census.py survey` at translator commit `05ad5b8f3f
 | L2 | 0 | 0 |
 | L3 | 0 | 0 |
 | L4 | 26 | 26 |
-| L5 | 5 | 5 |
+| L5 | 0 | 0 |
+| L6 | 5 | 5 |
 
 - stale (`*`, last measured): 31 of 31 programs; the rest are current
 - of which stale because the translation survey predates the translator: 31
@@ -94,11 +96,11 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 | program | level | translated / statements | holes | case | det port | scenarios | record | paragraphs | branches (raw) | branches (net of infeasible) | det-port mutation (raw) | det-port mutation | CICS commands oracle-backed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| src/base/cobol_src/ACCTCTRL.cbl | L5* | 18/18 | 0 | cbsa-acctctrl | equal | 50 | none | 7/7 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 40% | raw 40% (154/386 caught; 403 of 403 mutants, seed 0); every survivor accounted for (232) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 1/3 |
-| src/base/cobol_src/CUSTCTRL.cbl | L5* | 21/21 | 0 | cbsa-custctrl | equal | 41 | none | 7/7 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 39% | raw 39% (180/460 caught; 479 of 479 mutants, seed 0); every survivor accounted for (280) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 1/5 |
-| src/base/cobol_src/GETCOMPY.cbl | L5* | 3/3 | 0 | cbsa-getcompy | equal | 34 | none | 2/2 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 30% | raw 30% (32/106 caught; 112 of 112 mutants, seed 0); every survivor accounted for (74) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/1 |
-| src/base/cobol_src/GETSCODE.cbl | L5* | 3/3 | 0 | cbsa-getscode | equal | 35 | none | 2/2 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 33% | raw 33% (36/109 caught; 115 of 115 mutants, seed 0); every survivor accounted for (73) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/1 |
-| src/base/cobol_src/UPDACC.cbl | L5* | 58/58 | 0 | cbsa-updacc | equal | 27 | stale | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 60% | raw 60% (392/655 caught; 672 of 672 mutants, seed 0); every survivor accounted for (263), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): eb7aa72523 (COMM-OVERDRAFT (UPDACC COMMAREA, numeric DISPLAY): raw-overdraft-spaces: COMM-OVERDRAFT all spaces) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 1/3 |
+| src/base/cobol_src/ACCTCTRL.cbl | L6* | 18/18 | 0 | cbsa-acctctrl | equal | 50 | none | 7/7 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 40% | raw 40% (154/386 caught; 403 of 403 mutants, seed 0); every survivor accounted for (232) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 1/3 |
+| src/base/cobol_src/CUSTCTRL.cbl | L6* | 21/21 | 0 | cbsa-custctrl | equal | 41 | none | 7/7 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 39% | raw 39% (180/460 caught; 479 of 479 mutants, seed 0); every survivor accounted for (280) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 1/5 |
+| src/base/cobol_src/GETCOMPY.cbl | L6* | 3/3 | 0 | cbsa-getcompy | equal | 34 | none | 2/2 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 30% | raw 30% (32/106 caught; 112 of 112 mutants, seed 0); every survivor accounted for (74) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/1 |
+| src/base/cobol_src/GETSCODE.cbl | L6* | 3/3 | 0 | cbsa-getscode | equal | 35 | none | 2/2 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 33% | raw 33% (36/109 caught; 115 of 115 mutants, seed 0); every survivor accounted for (73) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/1 |
+| src/base/cobol_src/UPDACC.cbl | L6* | 58/58 | 0 | cbsa-updacc | equal | 27 | stale | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 60% | raw 60% (392/655 caught; 672 of 672 mutants, seed 0); every survivor accounted for (263), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): eb7aa72523 (COMM-OVERDRAFT (UPDACC COMMAREA, numeric DISPLAY): raw-overdraft-spaces: COMM-OVERDRAFT all spaces) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 1/3 |
 | src/base/cobol_src/ABNDPROC.cbl | L4* | 13/13 | 0 | cbsa-abndproc | equal | 44 | none | 4/4 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 51% | raw 51% (199/387 caught; 400 of 400 mutants, seed 0); 29 of 188 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 1/2 |
 | src/base/cobol_src/BANKDATA.cbl | L4* | 464/464 | 0 | cbsa-bankdata | equal | None | none | 24/24 (100.0%) | 47/48 (97.9%) | 47/47 (100.0%) | 86% | raw 86% (128/149 caught; 150 of 1968 mutants, seed 0); 4 of 21 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | — |
 | src/base/cobol_src/BNK1CAC.cbl | L4* | 389/389 | 0 | cbsa-bnk1cac | equal | 47 | none | 25/25 (100.0%) | 77/97 (79.4%) | 77/77 (100.0%) | — | not measured (no det_mutation/ entry) | 7/11 |
@@ -128,9 +130,9 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 ## Per program
 
-### src/base/cobol_src/ACCTCTRL.cbl -- L5*
+### src/base/cobol_src/ACCTCTRL.cbl -- L6*
 
-- **Stale level:** L5 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
+- **Stale level:** L6 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 50 scenarios of cbsa-acctctrl against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** 
@@ -157,9 +159,9 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Det-port mutation:** raw 40% (154/386 caught; 403 of 403 mutants, seed 0); every survivor accounted for (232) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42, X46; commands without oracle backing: ASKTIME, FORMATTIME; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### src/base/cobol_src/CUSTCTRL.cbl -- L5*
+### src/base/cobol_src/CUSTCTRL.cbl -- L6*
 
-- **Stale level:** L5 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
+- **Stale level:** L6 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 41 scenarios of cbsa-custctrl against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** 
@@ -186,9 +188,9 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Det-port mutation:** raw 39% (180/460 caught; 479 of 479 mutants, seed 0); every survivor accounted for (280) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X14, X18, X22, X27, X42, X46; commands without oracle backing: ASKTIME, DELAY, FORMATTIME, READ; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### src/base/cobol_src/GETCOMPY.cbl -- L5*
+### src/base/cobol_src/GETCOMPY.cbl -- L6*
 
-- **Stale level:** L5 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
+- **Stale level:** L6 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 34 scenarios of cbsa-getcompy against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -209,9 +211,9 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Det-port mutation:** raw 30% (32/106 caught; 112 of 112 mutants, seed 0); every survivor accounted for (74) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### src/base/cobol_src/GETSCODE.cbl -- L5*
+### src/base/cobol_src/GETSCODE.cbl -- L6*
 
-- **Stale level:** L5 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
+- **Stale level:** L6 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 35 scenarios of cbsa-getscode against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -232,9 +234,9 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Det-port mutation:** raw 33% (36/109 caught; 115 of 115 mutants, seed 0); every survivor accounted for (73) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### src/base/cobol_src/UPDACC.cbl -- L5*
+### src/base/cobol_src/UPDACC.cbl -- L6*
 
-- **Stale level:** L5 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
+- **Stale level:** L6 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 27 scenarios of cbsa-updacc against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** 

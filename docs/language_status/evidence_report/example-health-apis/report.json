@@ -98,6 +98,11 @@
    "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); read from the latest det_mutation/ entry (#4628), which slides like L0-L4: an entry gone stale (the case, corpus, survivors list or det port moved since it ran) keeps the level, shown stale, until the nightly re-measures it (owner, 2026-12-28); generator, harness and oracle drift is recorded, not staling, #5862)",
    "level": "L5",
    "name": "mutants accounted for"
+  },
+  {
+   "condition": "L5, and the run judged every mutant in scope instead of a sample (evidence policy section 14, owner 2026-12-31)",
+   "level": "L6",
+   "name": "every mutant accounted for"
   }
  ],
  "measured": {
@@ -3987,6 +3992,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -4353,6 +4360,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -4731,6 +4740,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -5086,6 +5097,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -5750,6 +5763,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -6321,6 +6336,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -6910,6 +6927,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -7320,6 +7339,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -7697,6 +7718,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -8052,6 +8075,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -8407,6 +8432,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -8829,6 +8856,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -9397,6 +9426,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -9779,6 +9810,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -10134,6 +10167,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -10503,6 +10538,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -11094,6 +11131,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -11520,6 +11559,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -11929,6 +11970,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -12335,6 +12378,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -12953,6 +12998,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -13448,6 +13495,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -13841,6 +13890,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -14225,6 +14276,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -14805,6 +14858,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -15176,6 +15231,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -15560,6 +15617,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -16285,6 +16344,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -16807,6 +16868,8 @@
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
     "l5": false,
+    "l6": false,
+    "old_rule": false,
     "score": null
    },
    "next": [
@@ -17242,7 +17305,8 @@
    "L2": 0,
    "L3": 2,
    "L4": 27,
-   "L5": 0
+   "L5": 0,
+   "L6": 0
   },
   "histogram_stale": {
    "L0": 0,
@@ -17250,7 +17314,8 @@
    "L2": 0,
    "L3": 2,
    "L4": 27,
-   "L5": 0
+   "L5": 0,
+   "L6": 0
   },
   "histogram_stale_survey": {
    "L0": 0,
@@ -17258,7 +17323,8 @@
    "L2": 0,
    "L3": 2,
    "L4": 27,
-   "L5": 0
+   "L5": 0,
+   "L6": 0
   },
   "holes": 0,
   "levels_stale": 29,

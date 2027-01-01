@@ -31,8 +31,7 @@ _FIELD = re.compile(r"^    private final Field (\w+) = Field\.\w+\((s_\w+), .*\)
 _STORAGE = re.compile(r"^    private final Storage (s_\w+) = .*;\n", re.M)
 # calls that read their arguments and compute: dropping one drops nothing else
 _PURE = frozenset(
-    "valueOf binary packed zoned fit text displayNumber repeat toString longValue intValue now getYear getDayOfYear "
-    "getHour getMinute getSecond asktime transid termid taskNumber resp resp2 calen fixedBytes BigDecimal".split()
+    ["valueOf", "binary", "packed", "zoned", "fit", "text", "displayNumber", "repeat", "toString", "longValue", "intValue", "now", "getYear", "getDayOfYear", "getHour", "getMinute", "getSecond", "asktime", "transid", "termid", "taskNumber", "resp", "resp2", "calen", "fixedBytes", "BigDecimal"]
 )
 _ENDS = re.compile(r"^ {8}(?:if \(true\) )?throw ")
 
@@ -143,8 +142,12 @@ def drop_uncalled(java: str) -> str:
 
 def _pure(expr: str) -> bool:
     bare = _bare(expr)
-    return "=" not in bare.replace("==", "") and "++" not in bare and "--" not in bare and "->" not in bare and all(
-        c in _PURE for c in re.findall(r"(\w+)\s*\(", bare)
+    return (
+        "=" not in bare.replace("==", "")
+        and "++" not in bare
+        and "--" not in bare
+        and "->" not in bare
+        and all(c in _PURE for c in re.findall(r"(\w+)\s*\(", bare))
     )
 
 
@@ -173,7 +176,11 @@ def drop_dead_items(java: str) -> str:
     for store, fields in views.items():
         decls = {at for _n, at in fields}
         others = [i for i in where.get(store, []) if i not in decls]
-        plain = [i for i in others if re.match(rf"    private final Storage {store} =|\s+System\.arraycopy\(IMAGE_", lines[i])]
+        plain = [
+            i
+            for i in others
+            if re.match(rf"    private final Storage {store} =|\s+System\.arraycopy\(IMAGE_", lines[i])
+        ]
         whole = len(plain) == len(others)
         for name, at in fields:
             sets = [i for i in where.get(name, []) if i != at]
@@ -185,9 +192,14 @@ def drop_dead_items(java: str) -> str:
         name = m.group(1)
         others = [i for i in where.get(name, []) if i not in dead]
         if name not in views and len(others) <= 2:
-            if all(re.match(rf"    private final Storage {name} =|\s+System\.arraycopy\(IMAGE_{name}\b", lines[i]) for i in others):
+            if all(
+                re.match(rf"    private final Storage {name} =|\s+System\.arraycopy\(IMAGE_{name}\b", lines[i])
+                for i in others
+            ):
                 dead.update(others)
-                head = next((i for i in where.get(f"IMAGE_{name}", []) if lines[i].startswith("    private static final")), None)
+                head = next(
+                    (i for i in where.get(f"IMAGE_{name}", []) if lines[i].startswith("    private static final")), None
+                )
                 while head is not None:  # (an image is a declaration of several lines)
                     dead.add(head)
                     if lines[head].rstrip().endswith(";"):

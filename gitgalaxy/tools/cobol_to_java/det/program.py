@@ -30,10 +30,10 @@ from gitgalaxy.tools.cobol_to_java.det import dyncall as DYN
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import house_idioms as HOUSE
-from gitgalaxy.tools.cobol_to_java.det import lean as LEAN
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import inline as INLINE
 from gitgalaxy.tools.cobol_to_java.det import layout as L
+from gitgalaxy.tools.cobol_to_java.det import lean as LEAN
 from gitgalaxy.tools.cobol_to_java.det import link_readonly as LINKS
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import screen_digits as SCREEN
@@ -1129,7 +1129,11 @@ def record_variants(records: list, used: set[str] | None, entered: bool = False)
 
 
 def liftable_with_reasons(
-    records: list, excluded: set[str], rc: L.Item, used: set[str] | None = None, entered: bool = False,
+    records: list,
+    excluded: set[str],
+    rc: L.Item,
+    used: set[str] | None = None,
+    entered: bool = False,
     area: L.Item | None = None,
 ) -> tuple[dict[int, str], dict[int, str]]:
     """The WORKING-STORAGE / LOCAL-STORAGE items a typed field can hold (#4715): elementary, named, its name its own,
@@ -1574,7 +1578,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         used = used_words(lines, records)
         entered = "public int handleCall(" in stub
         gen.lifted, lift_reasons_by_id = liftable_with_reasons(
-            records, excluded | {"GG-SORT-RETURN"}, rc, used, entered,
+            records,
+            excluded | {"GG-SORT-RETURN"},
+            rc,
+            used,
+            entered,
             commarea_record(records, lines) if is_cics and groups and proto("linkage") else None,
         )
         gen.alias_of = redefines_aliases(records, used, gen.lifted)

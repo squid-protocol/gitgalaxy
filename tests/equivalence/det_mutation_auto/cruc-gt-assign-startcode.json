@@ -1,0 +1,303 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "cruc-gt-assign-startcode",
+ "survivors": [
+  {
+   "id": "a5649e8520",
+   "op": "DEL",
+   "line": 131,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INPUT, 0, 20, false), f1_WS_INPUT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_INPUT, 0, 20, false), f1_WS_INPUT, CS); */",
+   "verdict": "equivalent",
+   "reason": "f1_WS_INPUT only ever holds spaces and nothing but the pack helpers writes s_WS_INPUT: its bytes 0-19 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "64b9d17daf",
+   "op": "CON",
+   "line": 159,
+   "before": "f22_WS_CA = Cobol.text(Field.alphanumeric(s_WS_CA, 0, 4, false), CS);",
+   "after": "f22_WS_CA = Cobol.text(Field.alphanumeric(s_WS_CA, 0, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f22_WS_CA() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "dc9001a627",
+   "op": "CON",
+   "line": 159,
+   "before": "f22_WS_CA = Cobol.text(Field.alphanumeric(s_WS_CA, 0, 4, false), CS);",
+   "after": "f22_WS_CA = Cobol.text(Field.alphanumeric(s_WS_CA, 1, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f22_WS_CA() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ef24b59957",
+   "op": "DEL",
+   "line": 159,
+   "before": "f22_WS_CA = Cobol.text(Field.alphanumeric(s_WS_CA, 0, 4, false), CS);",
+   "after": "/* f22_WS_CA = Cobol.text(Field.alphanumeric(s_WS_CA, 0, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f22_WS_CA() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "9e45671c39",
+   "op": "DEL",
+   "line": 164,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_SC, 0, 2, false), f5_WS_SC, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_SC, 0, 2, false), f5_WS_SC, CS); */",
+   "verdict": "equivalent",
+   "reason": "f5_WS_SC only ever holds spaces and nothing but the pack helpers writes s_WS_SC: its bytes 0-1 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9e15f0027d",
+   "op": "DEL",
+   "line": 175,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_USER, 0, 8, false), f6_WS_USER, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_USER, 0, 8, false), f6_WS_USER, CS); */",
+   "verdict": "equivalent",
+   "reason": "f6_WS_USER only ever holds spaces and nothing but the pack helpers writes s_WS_USER: its bytes 0-7 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "bf9cb07f25",
+   "op": "DEL",
+   "line": 186,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_FAC, 0, 4, false), f7_WS_FAC, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_FAC, 0, 4, false), f7_WS_FAC, CS); */",
+   "verdict": "equivalent",
+   "reason": "f7_WS_FAC only ever holds spaces and nothing but the pack helpers writes s_WS_FAC: its bytes 0-3 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "28347adc53",
+   "op": "CON",
+   "line": 197,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ALOG, 0, 4, false), f11_ALOG_TAG, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ALOG, 0, 5, false), f11_ALOG_TAG, CS);",
+   "verdict": "equivalent",
+   "reason": "f11_ALOG_TAG always holds exactly 4 characters and putText pads nothing: the 5-byte write copies the same 4 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3e3defeef0",
+   "op": "CON",
+   "line": 198,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ALOG, 7, 2, false), f13_ALOG_SC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ALOG, 7, 3, false), f13_ALOG_SC, CS);",
+   "verdict": "equivalent",
+   "reason": "f13_ALOG_SC always holds exactly 2 characters and putText pads nothing: the 3-byte write copies the same 2 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "cce36ba4e3",
+   "op": "CON",
+   "line": 199,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ALOG, 12, 8, false), f15_ALOG_USER, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ALOG, 12, 9, false), f15_ALOG_USER, CS);",
+   "verdict": "equivalent",
+   "reason": "f15_ALOG_USER always holds exactly 8 characters and putText pads nothing: the 9-byte write copies the same 8 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "16b17cd317",
+   "op": "CON",
+   "line": 200,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ALOG, 23, 5, false), f17_ALOG_FAC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ALOG, 23, 6, false), f17_ALOG_FAC, CS);",
+   "verdict": "equivalent",
+   "reason": "f17_ALOG_FAC always holds exactly 5 characters and putText pads nothing: the 6-byte write copies the same 5 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d6d2696564",
+   "op": "DEL",
+   "line": 208,
+   "before": "f11_ALOG_TAG = Cobol.text(Field.alphanumeric(s_WS_ALOG, 0, 4, false), CS);",
+   "after": "/* f11_ALOG_TAG = Cobol.text(Field.alphanumeric(s_WS_ALOG, 0, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "d80c54fcdf",
+   "op": "CON",
+   "line": 208,
+   "before": "f11_ALOG_TAG = Cobol.text(Field.alphanumeric(s_WS_ALOG, 0, 4, false), CS);",
+   "after": "f11_ALOG_TAG = Cobol.text(Field.alphanumeric(s_WS_ALOG, 0, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "eb8f07ab06",
+   "op": "CON",
+   "line": 208,
+   "before": "f11_ALOG_TAG = Cobol.text(Field.alphanumeric(s_WS_ALOG, 0, 4, false), CS);",
+   "after": "f11_ALOG_TAG = Cobol.text(Field.alphanumeric(s_WS_ALOG, 1, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1e23b08a10",
+   "op": "CON",
+   "line": 209,
+   "before": "f13_ALOG_SC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 7, 2, false), CS);",
+   "after": "f13_ALOG_SC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 7, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "49f5854d9f",
+   "op": "DEL",
+   "line": 209,
+   "before": "f13_ALOG_SC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 7, 2, false), CS);",
+   "after": "/* f13_ALOG_SC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 7, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "921e50e3a1",
+   "op": "CON",
+   "line": 209,
+   "before": "f13_ALOG_SC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 7, 2, false), CS);",
+   "after": "f13_ALOG_SC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 8, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "435bab20e2",
+   "op": "CON",
+   "line": 210,
+   "before": "f15_ALOG_USER = Cobol.text(Field.alphanumeric(s_WS_ALOG, 12, 8, false), CS);",
+   "after": "f15_ALOG_USER = Cobol.text(Field.alphanumeric(s_WS_ALOG, 13, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "5e022ace90",
+   "op": "CON",
+   "line": 210,
+   "before": "f15_ALOG_USER = Cobol.text(Field.alphanumeric(s_WS_ALOG, 12, 8, false), CS);",
+   "after": "f15_ALOG_USER = Cobol.text(Field.alphanumeric(s_WS_ALOG, 12, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "efe7bd3ed8",
+   "op": "DEL",
+   "line": 210,
+   "before": "f15_ALOG_USER = Cobol.text(Field.alphanumeric(s_WS_ALOG, 12, 8, false), CS);",
+   "after": "/* f15_ALOG_USER = Cobol.text(Field.alphanumeric(s_WS_ALOG, 12, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "79a546ab5a",
+   "op": "DEL",
+   "line": 211,
+   "before": "f17_ALOG_FAC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 23, 5, false), CS);",
+   "after": "/* f17_ALOG_FAC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 23, 5, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "8050c230eb",
+   "op": "CON",
+   "line": 211,
+   "before": "f17_ALOG_FAC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 23, 5, false), CS);",
+   "after": "f17_ALOG_FAC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 24, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bef03949f4",
+   "op": "CON",
+   "line": 211,
+   "before": "f17_ALOG_FAC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 23, 5, false), CS);",
+   "after": "f17_ALOG_FAC = Cobol.text(Field.alphanumeric(s_WS_ALOG, 23, 6, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_WS_ALOG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "d70f23a3e4",
+   "op": "CON",
+   "line": 341,
+   "before": "perform(0, 1);",
+   "after": "perform(0, 2);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  }
+ ]
+}

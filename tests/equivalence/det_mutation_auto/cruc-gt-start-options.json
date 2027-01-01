@@ -1,0 +1,51 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "cruc-gt-start-options",
+ "survivors": [
+  {
+   "id": "b7819cf81e",
+   "op": "DEL",
+   "line": 106,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_INPUT, 0, 20, false), f1_WS_INPUT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_INPUT, 0, 20, false), f1_WS_INPUT, CS); */",
+   "verdict": "equivalent",
+   "reason": "f1_WS_INPUT only ever holds spaces and nothing but the pack helpers writes s_WS_INPUT: its bytes 0-19 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "165cf2f92b",
+   "op": "DEL",
+   "line": 139,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_CHILD, 0, 16, false), f13_WS_CHILD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_CHILD, 0, 16, false), f13_WS_CHILD, CS); */",
+   "verdict": "equivalent",
+   "reason": "f13_WS_CHILD only ever holds spaces and nothing but the pack helpers writes s_WS_CHILD: its bytes 0-15 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "95e2ad4c6c",
+   "op": "CON",
+   "line": 318,
+   "before": "perform(0, 1);",
+   "after": "perform(0, 2);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  }
+ ]
+}

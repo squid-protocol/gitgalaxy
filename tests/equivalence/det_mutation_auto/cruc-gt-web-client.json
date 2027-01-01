@@ -1,0 +1,75 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "cruc-gt-web-client",
+ "survivors": [
+  {
+   "id": "35ab778257",
+   "op": "DEL",
+   "line": 109,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_IN, 0, 20, false), f1_WS_IN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_IN, 0, 20, false), f1_WS_IN, CS); */",
+   "verdict": "equivalent",
+   "reason": "f1_WS_IN only ever holds spaces and nothing but the pack helpers writes s_WS_IN: its bytes 0-19 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7ea3796ff2",
+   "op": "DEL",
+   "line": 153,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_BODY, 0, 32, false), f10_WS_BODY, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_BODY, 0, 32, false), f10_WS_BODY, CS); */",
+   "verdict": "equivalent",
+   "reason": "f10_WS_BODY only ever holds spaces and nothing but the pack helpers writes s_WS_BODY: its bytes 0-31 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5a6e5ac1df",
+   "op": "CON",
+   "line": 172,
+   "before": "f20_OUT_B = Cobol.text(Field.alphanumeric(s_WS_OUT, 16, 32, false), CS);",
+   "after": "f20_OUT_B = Cobol.text(Field.alphanumeric(s_WS_OUT, 16, 33, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f14_WS_OUT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "8242e47f4b",
+   "op": "CON",
+   "line": 172,
+   "before": "f20_OUT_B = Cobol.text(Field.alphanumeric(s_WS_OUT, 16, 32, false), CS);",
+   "after": "f20_OUT_B = Cobol.text(Field.alphanumeric(s_WS_OUT, 17, 32, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f14_WS_OUT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "45a8dec300",
+   "op": "CON",
+   "line": 330,
+   "before": "perform(0, 0);",
+   "after": "perform(0, 1);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  }
+ ]
+}

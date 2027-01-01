@@ -1,0 +1,123 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-cbpaup0c",
+ "survivors": [
+  {
+   "id": "19f3837f3e",
+   "op": "CON",
+   "line": 162,
+   "before": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 9, 5, false), f37_P_CHKP_DIS_FREQ, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 9, 6, false), f37_P_CHKP_DIS_FREQ, CS);",
+   "verdict": "equivalent",
+   "reason": "f37_P_CHKP_DIS_FREQ always holds exactly 5 characters and putText pads nothing: the 6-byte write copies the same 5 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a8a51bf492",
+   "op": "CON",
+   "line": 178,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f51_PA_DECLINED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 1, true, false), f51_PA_DECLINED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "putBinary writes the raw long into s_PENDING_AUTH_SUMMARY's 2 bytes at offset 52: the field's scale and its digits (4 -> 4, the same byte length) are never read by it (runtime-identical)",
+   "tried": [
+    "runtime-identical"
+   ]
+  },
+  {
+   "id": "59cb9a7109",
+   "op": "CON",
+   "line": 195,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), f63_PA_CARD_EXPIRY_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 5, false), f63_PA_CARD_EXPIRY_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f55_PENDING_AUTH_DETAILS: bytes 44-44 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d480dc39bb",
+   "op": "CON",
+   "line": 209,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), f81_PA_MATCH_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 2, false), f81_PA_MATCH_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f55_PENDING_AUTH_DETAILS: bytes 174-174 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0157d69c56",
+   "op": "CON",
+   "line": 217,
+   "before": "f59_PA_AUTH_ORIG_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 6, false), CS);",
+   "after": "f59_PA_AUTH_ORIG_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f59_PA_AUTH_ORIG_DATE is read only by putText into 6-byte items, which copy its first 6 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "192819d46f",
+   "op": "CON",
+   "line": 220,
+   "before": "f62_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), CS);",
+   "after": "f62_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f62_PA_AUTH_TYPE is read only by putText into 4-byte items, which copy its first 4 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5dfdd9e77c",
+   "op": "CON",
+   "line": 231,
+   "before": "f77_PA_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 13, false), CS);",
+   "after": "f77_PA_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 14, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f77_PA_MERCHANT_CITY is read only by putText into 13-byte items, which copy its first 13 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "60e83cc3a4",
+   "op": "CON",
+   "line": 363,
+   "before": "protected int paragraphCount() { return 17; }",
+   "after": "protected int paragraphCount() { return 18; }",
+   "verdict": "equivalent",
+   "reason": "`next == 17` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 16 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "53094db71f",
+   "op": "CON",
+   "line": 730,
+   "before": "return 16;",
+   "after": "return 17;",
+   "verdict": "equivalent",
+   "reason": "line 730 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  }
+ ]
+}

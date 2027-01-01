@@ -1,0 +1,39 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "cruc-gt-post-wait-event",
+ "survivors": [
+  {
+   "id": "b4e0c22271",
+   "op": "DEL",
+   "line": 119,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_LINE, 0, 40, false), f16_WS_LINE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_LINE, 0, 40, false), f16_WS_LINE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f16_WS_LINE only ever holds spaces and nothing but the pack helpers writes s_WS_LINE: its bytes 0-39 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c36ad8c29b",
+   "op": "CON",
+   "line": 333,
+   "before": "perform(0, 4);",
+   "after": "perform(0, 5);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  }
+ ]
+}

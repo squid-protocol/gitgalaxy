@@ -12,6 +12,18 @@
  "case": "cruc-hc-abend-link-sub",
  "survivors": [
   {
+   "id": "34cee5e7c8",
+   "op": "DEL",
+   "line": 88,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_JUNK, 0, 8, false), f1_WS_JUNK, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_JUNK, 0, 8, false), f1_WS_JUNK, CS); */",
+   "verdict": "equivalent",
+   "reason": "f1_WS_JUNK only ever holds spaces and nothing but the pack helpers writes s_WS_JUNK: its bytes 0-7 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "1fcc275dd4",
    "op": "CON",
    "line": 362,

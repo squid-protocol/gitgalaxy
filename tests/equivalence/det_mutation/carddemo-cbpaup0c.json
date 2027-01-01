@@ -5,14 +5,14 @@
  "case": "carddemo-cbpaup0c",
  "entry": {
   "program": "CBPAUP0C",
-  "commit": "2a0d84f0db1fe7204a05de7889f807138c8e5787",
+  "commit": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
   "date": "2027-01-01",
   "mode": "fast+one-jvm",
   "seed": 2,
   "mutants": 627,
   "out_of_scope": 0,
   "chosen": 130,
-  "coverage": "proven on 25 runs, covering 15/16 paragraphs and 39/40 branches",
+  "coverage": "proven on 24 runs, covering 15/16 paragraphs and 39/40 branches",
   "mutant_seconds": 6802,
   "counts": {
    "killed": 63,
@@ -693,11 +693,11 @@
    "port": "d1c4111a64bdda4ab9836173e2d1fc16cfa227469e47e7f855fe315bd2e7e830",
    "runtime": "27a953af5d56cc961069844d661fff78071ad9d55dc56ea4b64736a2f3a3f0ae",
    "generator": "9335176ba26672ae4607a03d7ce26b7801f838fe351a51daacdad6b6f19e7a30",
-   "case": "e0ec0d20bb7d6d28d7568fc302d735ec2ec0158950a8fe365f568d3a6d7e43c9",
+   "case": "1770e60fbe22876f598a32c308ca1702c852289ae6a8a7d5851c315a25c4ee35",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "4ca18d11b906267080d44645f94df1ae1f887433e51c5b23328ad94300798886",
    "oracle": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
-   "survivors": "2b1f38447fd11358b6c55465d468ef58b08e207d7113a91d0d7a209f043f61ff"
+   "survivors": "3b160f2e8193798f640b587438d85cb1580086a52f8984ab655eb58bd8724f8d"
   },
   "components": {
    "generator": {
@@ -742,6 +742,14 @@
   "sampling": {
    "density": 0.1,
    "floor": 5
+  },
+  "refreshed": {
+   "from": "2027-01-01",
+   "survivors_rerun": 59,
+   "fresh": 0,
+   "stale": [
+    "case"
+   ]
   }
  }
 }

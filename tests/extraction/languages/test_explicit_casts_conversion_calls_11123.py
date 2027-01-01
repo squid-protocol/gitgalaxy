@@ -76,6 +76,9 @@ RUST_CONVERSIONS = [
     "n.to_be_bytes()",
     "n.to_le_bytes()",
     "n.to_ne_bytes()",
+    # #12203, ruling 2026-12-28 (#12170, PR #12413)
+    "x.to_string()",
+    "v.iter().map(Into::into)",
 ]
 
 
@@ -119,7 +122,7 @@ def test_rust_conversion_counts_once(call):
         ("cpp", "int atoi(const char *s);"),
         ("cpp", "Parser::atoi(s); p->stoi(s); o.to_string(x); Foo::to_string(x);"),
         ("cpp", "auto y = std::move(x); std::forward<T>(x);"),
-        ("rust", "v.into_iter(); x.to_string(); p.parse(input); v.iter().map(Into::into);"),
+        ("rust", "v.into_iter(); p.parse(input);"),
         ("rust", "fn from(x: u8) -> Self { Self(x) }"),
         ("rust", "use std::convert::From;"),
         ("typescript", "x.String(1); obj.parseInt(s); toString(); isNumber(x);"),

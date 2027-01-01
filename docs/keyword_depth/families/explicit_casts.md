@@ -38,7 +38,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4 | 7/7 | 0/4 | 6 | 11 | 9 | 8 | 1 |
 | cobol | 2 | V4~ | 7/9 | 0/4 | 28 | 27 | 39 | 16 | 5 |
-| cpp | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 2 |
+| cpp | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | crystal | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | csharp | 1 | V4 | 6/10 | 0/4 | 10 | 14 | 17 | 7 | 0 |
 | dart | 3 | V4~ | 7/9 | 0/4 | 14 | 13 | 19 | 8 | 1 |
@@ -72,7 +72,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | r | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V4~ | 8/9 | 0/4 | 13 | 13 | 18 | 8 | 2 |
 | ruby | 1 | V4 | 3/10 | 0/4 | 12 | 14 | 18 | 8 | 0 |
-| rust | 1 | V4 | 6/10 | 0/4 | 9 | 14 | 16 | 7 | 4 |
+| rust | 1 | V4 | 6/10 | 0/4 | 9 | 14 | 16 | 7 | 0 |
 | scala | 3 | V4~ | 8/9 | 0/4 | 14 | 13 | 19 | 8 | 0 |
 | scheme | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -129,7 +129,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-explicit_casts-first-05` | first | cast | std::static_pointer_cast call | counted |
 | `cpp-explicit_casts-first-06` | first | cast | std::dynamic_pointer_cast call | counted |
 | `cpp-explicit_casts-first-07` | first | conversion | std::chrono::duration_cast call | counted |
-| `cpp-explicit_casts-first-08` | first | conversion | std::to_underlying call | missed |
+| `cpp-explicit_casts-first-08` | first | conversion | std::to_underlying call | counted |
 | `cpp-explicit_casts-first-09` | first | cast | std::any_cast call | counted |
 | `cpp-explicit_casts-first-10` | first | cast | boost::numeric_cast call | counted |
 | `cpp-explicit_casts-first-11` | first | widening | implicit numeric widening | left alone |

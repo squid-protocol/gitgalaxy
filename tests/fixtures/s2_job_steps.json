@@ -1222,6 +1222,29 @@
      }
     ]
    },
+   "BDLDRST": {
+    "estate/apps/BDLD/jcl/BDLDRST.jcl": [
+     {
+      "programs": [
+       "SORT"
+      ],
+      "step": "SORT010"
+     },
+     {
+      "programs": [
+       "IKJEFT01",
+       "BDLDDB2"
+      ],
+      "step": "LOAD020"
+     },
+     {
+      "programs": [
+       "BDLDRPT"
+      ],
+      "step": "RPT030"
+     }
+    ]
+   },
    "BDLDSET": {
     "estate/apps/BDLD/jcl/BDLDSET.jcl": [
      {

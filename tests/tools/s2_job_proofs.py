@@ -83,6 +83,7 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
     ("estate-crucible", "BDLDADD"): {"register": "X99", "issue": "#12139"},
     ("estate-crucible", "BDLDCHK"): {"register": "X92", "issue": "#12139"},
     ("estate-crucible", "BDLDPRCJ"): {"register": "X99", "issue": "#12139"},
+    ("estate-crucible", "BDLDRST"): {"register": "X99", "issue": "#12139"},
     ("estate-crucible", "BDLDUT2"): {"register": "X93", "issue": "#12139"},
     ("cics-banking-sample-application-cbsa", "BTCHSQL"): {"register": "Q11", "issue": "#11322"},
     ("cics-genapp", "GENADB2"): {"register": "Q12", "issue": "#11322"},

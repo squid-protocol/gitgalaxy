@@ -364,12 +364,12 @@ def _is_subscript(node: Any) -> bool:
 
 def _hs_callee(node: Any) -> str | None:
     """haskell `f x y` is apply(apply(f, x), y): the callee is the leftmost function of the chain.
-    `f $ x` applies its left operand, so a `$` infix is a call too."""
+    `f $ x` applies its left operand and `x & f` its right one, so those two infixes are calls too."""
     if node.type == "infix":
         op = node.child_by_field_name("operator")
-        if op is None or op.text != b"$":
+        if op is None or op.text not in (b"$", b"&"):
             return None
-        fn = node.child_by_field_name("left_operand")
+        fn = node.child_by_field_name("left_operand" if op.text == b"$" else "right_operand")
     else:
         fn = node.child_by_field_name("function")
     for _ in range(64):
@@ -379,6 +379,48 @@ def _hs_callee(node: Any) -> str | None:
     if fn is not None and fn.type == "qualified":  # `Map.insert`: the id after the module
         fn = fn.child_by_field_name("id")
     return fn.text.decode("utf-8", "replace") if fn is not None and fn.type in ("variable", "constructor") else None
+
+
+def _hs_unapplied_callee(node: Any) -> str | None:
+    """haskell calls that have no application node (#10714): a backtick operator (``a `go` b``, ``(`go` 1)``) and a
+    `do` statement, bare or bound, that is one name (`act`, `r <- act`). Not the operator a clause or a fixity
+    declaration names (``x `plus` y = ..``), and not a name the declaration binds (a local value)."""
+    if node.type == "infix_id":
+        par = node.parent
+        if par.type == "fixity" or (par.type == "infix" and par.parent.type == "function"):
+            return None
+        fn = node.named_children[0] if node.named_children else None
+    elif node.type in ("exp", "bind") and node.parent is not None and node.parent.type == "do":
+        fn = node.named_children[-1] if node.named_children else None
+    else:
+        return None
+    if fn is not None and fn.type == "qualified":
+        fn = fn.child_by_field_name("id")
+    if fn is None or fn.type != "variable" or fn.text in _hs_bound_names(node):
+        return None
+    return fn.text.decode("utf-8", "replace")
+
+
+def _hs_bound_names(node: Any) -> set[bytes]:
+    """The parameters, pattern variables and local names of the top-level declaration holding `node`."""
+    top = node
+    while top.parent is not None and top.parent.type != "declarations":
+        top = top.parent
+    names: set[bytes] = set()
+    stack = [(top, False)]
+    while stack:
+        cur, binds = stack.pop()
+        if binds and cur.type == "variable":
+            names.add(cur.text)
+        if cur.type in ("function", "bind") and cur.id != top.id:
+            name = cur.child_by_field_name("name")
+            if name is not None:
+                names.add(name.text)
+        pattern = cur.child_by_field_name("pattern")
+        for child in cur.children:
+            is_pattern = child.type == "patterns" or (pattern is not None and child.id == pattern.id)
+            stack.append((child, binds or is_pattern))
+    return names
 
 
 _HS_PATTERN_SPINE = frozenset({"apply", "parens", "infix", "tuple", "list", "as_pattern", "irrefutable"})
@@ -755,6 +797,9 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
     while stack:
         node, owners = stack.pop()
         owners = body_owners.pop(node.id, owners)
+        # apart from the chain below: a `do` statement's `bind` is also a function node type there
+        if lang == "haskell" and owners and (bare := _hs_unapplied_callee(node)) and bare != owners[-1][0]:
+            owners[-1][1].add(bare)
         if node.type in func_types:
             name = _func_name_for_lang(node, lang, audit)
             # C8 (#3641): an anonymous function is no unit of its own -- its calls stay with the

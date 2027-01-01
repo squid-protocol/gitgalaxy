@@ -50,7 +50,8 @@ _NOISE_QUALIFIERS = {"VSAM", "KSDS", "ESDS", "RRDS", "LDS", "CLUSTER", "DATA", "
 
 
 def _signature(layout: dict) -> tuple:
-    return tuple((f.get("name"), f.get("pic"), f.get("usage"), f.get("offset"), f.get("bytes"), f.get("occurs"))
+    return tuple((f.get("name"), f.get("pic"), f.get("usage"), f.get("offset"), f.get("bytes"), f.get("occurs"),
+                  tuple((t["offset"], t["stride"], t["times"]) for t in f.get("tables", [])))
                  for f in layout.get("fields", []))  # fmt: skip
 
 

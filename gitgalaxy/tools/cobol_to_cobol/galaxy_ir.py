@@ -2570,7 +2570,8 @@ class GalaxyIR:
         the repository) and `copybooks` (the ones that did). A REDEFINES item
         overlays storage and is skipped, like 66/88 entries, but an overlay wider
         than its target widens the shared storage (#4280). Fields inside an
-        OCCURS group are listed once; the group's width carries the repetition.
+        OCCURS group are listed once, at the offsets of its first occurrence, with `tables`:
+        the groups that repeat them, outermost first (`name`, `offset`, `stride`, `times`).
         `extension` is (file, item) entries appended to the record's own children
         (a copied record continued in the program -- `_copy_extension`).
 
@@ -2608,7 +2609,7 @@ class GalaxyIR:
             if it is item and extension:
                 kids = kids + list(extension)
             if kids:
-                size = 0
+                size, first = 0, len(out)
                 outer_align, state["align"] = state["align"], 1  # #4266: the largest boundary under `it`
                 # #4280: the storage a REDEFINES group shares -- (start, width) of the item last
                 # redefined. An overlay WIDER than its target extends it: the region is the max of
@@ -2638,6 +2639,9 @@ class GalaxyIR:
                     size += kid_width
                 if it.occurs_max:
                     size += -size % state["align"]  # #4266: slack ends each occurrence of a table group
+                    table = {"name": it.name, "offset": offset, "stride": size, "times": times}
+                    for entry in out[first:]:  # #10900: presence-keyed, a field outside a table keeps the old shape
+                        entry["tables"] = [table, *entry.get("tables", [])]
                 state["align"] = max(outer_align, state["align"])
                 return size * times
             state["align"] = max(state["align"], _sync_boundary(it, usage, pointer_bytes))

@@ -131,6 +131,27 @@ public class Cotrn01cService {
 
     /** One pseudo-conversational task of this program (#3754): MAIN-PARA. */
     public void runTask(CicsTask task) {
+        try {
+            mainPara(task);
+        } catch (TaskAbended e) {
+            log.debug("Cotrn01c: task abended");
+        }
+    }
+
+    /** A planned SEND MAP fault ended the task: nothing after the command runs. */
+    private static final class TaskAbended extends RuntimeException {
+    }
+
+    // The SEND MAP codes no RESP: a planned fault abends the task with its own condition (IBM CICS TS SEND MAP).
+    private static void checkSend(CicsTask task, String map) {
+        int resp = task.planned("SEND-MAP", map)[0];
+        if (resp != 0) {
+            task.abendOnCondition(resp == 35 ? "TSIOERR" : resp == 38 ? "INVMPSZ" : "INVREQ");
+            throw new TaskAbended();
+        }
+    }
+
+    private void mainPara(CicsTask task) {
         Ctx c = new Ctx();
         c.task = task;
         c.screen = filled('\u0020');
@@ -265,12 +286,14 @@ public class Cotrn01cService {
         if (c.cursor) {
             sub.cursor("TRNIDIN");
         }
+        checkSend(c.task, Cotrn1aScreen.MAP);
         c.task.sendMap(Cotrn1aScreen.MAP, Cotrn1aScreen.MAPSET, copy(c.screen), sub, "ERASE", "CURSOR");
     }
 
     /** RECEIVE-TRNVIEW-SCREEN: RESP is never tested (defect kept; a MAPFAIL leaves the storage as it was). */
     private void receiveTrnviewScreen(Ctx c) {
-        Optional<Cotrn1aScreen> in = c.task.receive(Cotrn1aScreen.MAP, Cotrn1aScreen.MAPSET, Cotrn1aScreen.class);
+        Optional<Cotrn1aScreen> in = c.task.planned("RECEIVE-MAP", Cotrn1aScreen.MAP)[0] != 0
+                ? Optional.empty() : c.task.receive(Cotrn1aScreen.MAP, Cotrn1aScreen.MAPSET, Cotrn1aScreen.class);
         if (in.isPresent()) {
             c.screen = copy(in.get());
             c.cursor = false;   // TRNIDINL now holds the received length, not -1

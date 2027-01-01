@@ -128,6 +128,27 @@ public class Coadm01cService {
 
     /** One pseudo-conversational task of this program (#3754). */
     public void runTask(CicsTask task) {
+        try {
+            mainPara(task);
+        } catch (TaskAbended e) {
+            log.debug("Coadm01c: task abended");
+        }
+    }
+
+    /** A planned SEND MAP fault ended the task: nothing after the command runs. */
+    private static final class TaskAbended extends RuntimeException {
+    }
+
+    // The SEND MAP codes no RESP: a planned fault abends the task with its own condition (IBM CICS TS SEND MAP).
+    private static void checkSend(CicsTask task, String map) {
+        int resp = task.planned("SEND-MAP", map)[0];
+        if (resp != 0) {
+            task.abendOnCondition(resp == 35 ? "TSIOERR" : resp == 38 ? "INVMPSZ" : "INVREQ");
+            throw new TaskAbended();
+        }
+    }
+
+    private void mainPara(CicsTask task) {
         log.info("Coadm01c: runTask");
         State s = new State();
 
@@ -258,13 +279,15 @@ public class Coadm01cService {
         buildMenuOptions(s);
         s.screen.setErrmsg(fld(s.message, 78));         // MOVE WS-MESSAGE TO ERRMSGO
         normalize(s.screen);
+        checkSend(task, MAP);
         task.sendMap(MAP, MAPSET, s.screen, s.sub, "ERASE");
     }
 
     // RECEIVE-MENU-SCREEN: RESP / RESP2 are stored in WS-RESP-CD / WS-REAS-CD and never tested
     // (defect kept; fix: test WS-RESP-CD after the RECEIVE, e.g. for MAPFAIL).
     private void receiveMenuScreen(CicsTask task, State s) {
-        Optional<Coadm1aScreen> r = task.receive(MAP, MAPSET, Coadm1aScreen.class);
+        Optional<Coadm1aScreen> r = task.planned("RECEIVE-MAP", MAP)[0] != 0
+                ? Optional.empty() : task.receive(MAP, MAPSET, Coadm1aScreen.class);
         // COADM1AO redefines COADM1AI: on MAPFAIL the area keeps what it held
         if (r.isPresent()) {
             s.screen = Coadm1aScreen.fromValues(r.get().screenValues());

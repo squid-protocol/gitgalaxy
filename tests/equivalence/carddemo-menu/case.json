@@ -220,7 +220,11 @@
           "resp": "PGMIDERR"
         }
       ]
-    }
+    },
+    {"name": "recv-map-invreq", "aid": "DFHPF2", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}, "receive": {"COMEN1A": {"OPTIONI": "01"}}, "faults": [{"cmd": "RECEIVE-MAP", "map": "COMEN1A", "resp": "INVREQ"}], "why": "#11193: the RECEIVE MAP fails and its RESP is never tested, so the input area keeps what it held"},
+    {"name": "send-map-invreq", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 0}, "faults": [{"cmd": "SEND-MAP", "map": "COMEN1A", "resp": "INVREQ"}], "why": "#11193: the first SEND MAP codes no RESP, so INVREQ abends the task"},
+    {"name": "send-map-invmpsz", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}, "receive": {"COMEN1A": {"OPTIONI": "AB"}}, "faults": [{"cmd": "SEND-MAP", "map": "COMEN1A", "resp": "INVMPSZ"}], "why": "#11193: a re-sent screen fails with INVMPSZ; no RETURN TRANSID follows"},
+    {"name": "send-map-tsioerr", "aid": "DFHPF5", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}, "receive": {"COMEN1A": {"OPTIONI": "AB"}}, "faults": [{"cmd": "SEND-MAP", "map": "COMEN1A", "resp": "TSIOERR"}], "why": "#11193: the invalid-key screen fails with TSIOERR"}
   ],
   "notes": "CardDemo's main menu (transaction CM00), pseudo-conversational: first entry sends the menu; re-entered with an option it XCTLs to the option's program (option 11, the authorization module, only when INQUIRE PROGRAM finds it installed), or re-sends the menu with a message; PF3 returns to sign-on. Options 0 and 12 are rejected, and are then still used as a subscript of the 11-entry table (CDEMO-MENU-OPT-USRTYPE(WS-OPTION)) -- storage beside the table, not an error, in COBOL; both stay inside the record. An option of 13 to 99 would read past the record (oracle_assumptions.md X8), so no scenario sends one. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",
   "bounds_refused": {

@@ -2391,7 +2391,7 @@
       "javascript/jquery/ajax.js": 5.546,
       "javascript/jquery/buildFragment.js": 4.077,
       "javascript/jquery/core.js": 7.345,
-      "javascript/jquery/css.js": 6.688,
+      "javascript/jquery/css.js": 6.672,
       "javascript/jquery/deferred.js": 6.42,
       "javascript/jquery/event.js": 6.495,
       "javascript/jquery/tokenize.js": 5.086
@@ -2417,7 +2417,7 @@
       "javascript/react_error_codes/extract-errors.js": 6.604
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 5.243,
+      "javascript/threejs/BufferGeometry.js": 5.078,
       "javascript/threejs/Editor.js": 7.291,
       "javascript/threejs/GLTFLoader.js": 5.66,
       "javascript/threejs/Matrix4.js": 5.903,
@@ -4891,7 +4891,7 @@
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
       "typescript/vscode/async.ts": 7.872,
-      "typescript/vscode/codeEditorWidget.ts": 7.277,
+      "typescript/vscode/codeEditorWidget.ts": 7.24,
       "typescript/vscode/eslint.config.js": 2.31,
       "typescript/vscode/extHost.api.impl.ts": 11.194,
       "typescript/vscode/gulpfile.vscode.ts": 8.96,

@@ -26,7 +26,7 @@
     "tests/equivalence/carddemo-adminmenu/**"
    ],
    "files": 1,
-   "sha256": "cb3f4c28ac3a16672b65aeaca3d568e16dc1d18bebb2c47034410ab86c305102"
+   "sha256": "4e72acb44922e18f721ba62fd6982757f775b27f937673206de4ff856ed751a7"
   },
   "harness": {
    "paths": [
@@ -204,12 +204,12 @@
    "path": "docs/language_status/cobolrt_rules.json",
    "sha256": "0e78a0e950efcd7a3826913d29749b188cc3ad5b1c6aaaa71b3b02c51828c6cb"
   },
-  "digest": "9833487599b7a663b125f1cd738af0bd14f5bf86fba31164ae9a8ca23d05fd0a"
+  "digest": "62216c2bfe09c30fcf316e318e107e330a5084c8a2144d132ec98780f77ebaf2"
  },
  "proof": {
-  "at": "2027-01-01T20:56:16Z",
+  "at": "2027-01-01T21:06:05Z",
   "verdict": "proven",
-  "runs": 44,
+  "runs": 45,
   "fault_runs": 9,
   "environments": null,
   "outputs": {
@@ -513,6 +513,14 @@
      "XCTL"
     ]
    },
+   "pf3-linked-entry-with-area": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RECEIVE-MAP",
+     "XCTL"
+    ]
+   },
    "bad-option-typed-optn007": {
     "equal": 3,
     "records": 3,
@@ -595,8 +603,8 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 44,
-   "passed": 44,
+   "runs": 45,
+   "passed": 45,
    "entry_points": [
     "handleLink (bytes)",
     "handleTransaction"
@@ -604,8 +612,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "c84cc11d45bd8c0a944d8f819b0226f0a9e8a0dd+uncommitted",
-  "inputs_digest": "9833487599b7a663b125f1cd738af0bd14f5bf86fba31164ae9a8ca23d05fd0a"
+  "harness_commit": "f45300a98f6533dd89c12a2fb4ddda0ac8083afb+uncommitted",
+  "inputs_digest": "62216c2bfe09c30fcf316e318e107e330a5084c8a2144d132ec98780f77ebaf2"
  },
  "coverage": {
   "paragraphs": {
@@ -659,7 +667,7 @@
    "total": 1
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "9833487599b7a663b125f1cd738af0bd14f5bf86fba31164ae9a8ca23d05fd0a"
+  "inputs_digest": "62216c2bfe09c30fcf316e318e107e330a5084c8a2144d132ec98780f77ebaf2"
  },
  "reach": {
   "entry_points": [

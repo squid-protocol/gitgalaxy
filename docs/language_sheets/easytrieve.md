@@ -20,7 +20,7 @@ Context: legacy/mainframe
 | Functions | not measured | | | | |
 | Call links | not measured | | | | |
 | Imports | n/a | | | | |
-| Keywords | decoy test only (9) |  | decoy-test |  | `tests/family_validity_baseline.json` |
+| Keywords | decoy test only (10) |  | decoy-test |  | `tests/family_validity_baseline.json` |
 | Rosetta | not measured | | | | |
 | Answer key | not measured | | | | |
 

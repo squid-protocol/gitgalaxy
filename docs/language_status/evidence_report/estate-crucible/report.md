@@ -176,7 +176,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAESD.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaesd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -194,7 +194,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAESU.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaesu against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -212,7 +212,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAFLK.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaflk against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -231,7 +231,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAFOP.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixafop against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -249,7 +249,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAFSQ.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixafsq against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -267,7 +267,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAKS2.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaks2 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -286,7 +286,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAKS3.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaks3 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -304,7 +304,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAKSD.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixaksd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -323,7 +323,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAMOD.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixamod against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -341,7 +341,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXARRD.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixarrd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -359,7 +359,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXARRS.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixarrs against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -377,7 +377,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAUXF.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixauxf against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -395,7 +395,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAUXR.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixauxr against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -413,7 +413,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAVAR.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixavar against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -433,7 +433,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAVKW.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixavkw against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -451,7 +451,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/AIXA/cobol/AIXAVRW.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-aixa-aixavrw against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -469,7 +469,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/BDLD/cobol/BDLDCKP.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-bdld-bdldckp against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -505,7 +505,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/BDLD/cobol/BDLDRPT.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-bdld-bdldrpt against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -523,7 +523,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/HKEP/cobol/HKEPADD.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepadd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -541,7 +541,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/HKEP/cobol/HKEPFIND.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepfind against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -559,7 +559,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/HKEP/cobol/HKEPUPD.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepupd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -577,7 +577,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/HKEP/cobol/HKEPWALK.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepwalk against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -595,7 +595,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAAVL.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaavl against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -613,7 +613,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSABKO.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsabko against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -631,7 +631,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSABRW.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsabrw against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -649,7 +649,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSACB2.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacb2 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -667,7 +667,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSACB3.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacb3 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -685,7 +685,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSACBF.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacbf against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -707,7 +707,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSACBK.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacbk against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -729,7 +729,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSACNX.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacnx against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -750,7 +750,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSACOP.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsacop against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -768,7 +768,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSADLQ.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsadlq against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -786,7 +786,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSADYN.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsadyn against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -804,7 +804,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAFLR.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaflr against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -823,7 +823,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAGCM.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsagcm against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -841,7 +841,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAGET.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaget against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -859,7 +859,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAGLO.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaglo against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -877,7 +877,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAGRP.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsagrp against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -895,7 +895,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAGST.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsagst against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -913,7 +913,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAINQ.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsainq against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -931,7 +931,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSALCK.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsalck against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -949,7 +949,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAMDL.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsamdl against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -967,7 +967,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAMHB.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsamhb against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -998,7 +998,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAMHG.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsamhg against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1021,7 +1021,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAMRK.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsamrk against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1039,7 +1039,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAP1G.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsap1g against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1057,7 +1057,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAPMH.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsapmh against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1082,7 +1082,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAPRP.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaprp against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1107,7 +1107,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAPUT.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaput against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1125,7 +1125,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAREP.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsarep against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1143,7 +1143,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSARRS.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsarrs against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1161,7 +1161,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSASEG.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaseg against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1179,7 +1179,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSASET.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaset against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1198,7 +1198,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSASGB.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsasgb against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1217,7 +1217,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSASRQ.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsasrq against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1235,7 +1235,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSASTA.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsasta against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1253,7 +1253,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSASUB.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsasub against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1271,7 +1271,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSATMC.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsatmc against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1289,7 +1289,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSATRG.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsatrg against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -1307,7 +1307,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/MQSA/cobol/MQSAUCR.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `debef0be9ab2` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsaucr against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)

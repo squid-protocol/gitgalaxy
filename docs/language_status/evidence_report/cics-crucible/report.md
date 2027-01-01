@@ -1181,7 +1181,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 
 ### cases/condition-handling/hc-abend-link/src/HCSUB.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `05ad5b8f3f81` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `a5240a3e9598` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 22 scenarios of cruc-hc-abend-link-sub against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 51% (56/110 caught; 112 of 266 mutants, seed 0); 17 of 54 survivors unaccounted)

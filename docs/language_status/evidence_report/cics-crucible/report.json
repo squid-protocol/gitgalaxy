@@ -23818,7 +23818,7 @@
      "covered": 5,
      "total": 5
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -23828,8 +23828,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "a5240a3e9598390b37edd1f84d6a53ba5850b28f",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -24238,9 +24240,10 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
-   "stale_since": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77",
+   "stale_since": "a5240a3e9598390b37edd1f84d6a53ba5850b28f",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],

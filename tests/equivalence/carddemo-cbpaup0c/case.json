@@ -74,6 +74,19 @@
    "why": "#5857: the summary GN answers AM: AUTH SUMMARY READ FAILED and the step abends"
   },
   {
+   "name": "gnp-status-above-gb",
+   "sysin": "13 00002 00005 Y",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GNP",
+     "nth": 3,
+     "status": "GP"
+    }
+   ],
+   "why": "#11193: a GNP status that sorts above GB abends: only GE and GB end the authorizations"
+  },
+  {
    "name": "gnp-error",
    "plan": [
     {

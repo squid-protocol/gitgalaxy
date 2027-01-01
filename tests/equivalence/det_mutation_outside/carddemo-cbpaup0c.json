@@ -12,14 +12,14 @@
    "test": "tests/cobol_mainframe/test_cbpaup0c_50m_11193.py",
    "test_sha": "b03d15f0002cfc1a3f030f0926def7cadaac19f33fed69f1d051471b67ab1e6f",
    "port": "d1c4111a64bdda4ab9836173e2d1fc16cfa227469e47e7f855fe315bd2e7e830",
-   "runtime": "6b1a9fb042bf1add41aa2df72caeff71182bdb1e768f3bbe01c2f26fb2134428",
+   "runtime": "27a953af5d56cc961069844d661fff78071ad9d55dc56ea4b64736a2f3a3f0ae",
    "inputs": {
-    "generator": "fd66018b8a07a70fb22276481e0a3958860ac272f6ee9546e7646819b0b4fec0",
-    "case": "1770e60fbe22876f598a32c308ca1702c852289ae6a8a7d5851c315a25c4ee35",
+    "generator": "9335176ba26672ae4607a03d7ce26b7801f838fe351a51daacdad6b6f19e7a30",
+    "case": "e0ec0d20bb7d6d28d7568fc302d735ec2ec0158950a8fe365f568d3a6d7e43c9",
     "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-    "harness": "d64212d3b581f3e1f221659c77c0aeba6813e38d2d10e702d1186225315f1db3",
-    "oracle": "7438203521bbfc129fd7cea2bb1b744d42ee272e0b2721f334610c1750de8a74",
-    "survivors": "3b160f2e8193798f640b587438d85cb1580086a52f8984ab655eb58bd8724f8d"
+    "harness": "4ca18d11b906267080d44645f94df1ae1f887433e51c5b23328ad94300798886",
+    "oracle": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
+    "survivors": "0ae335fa91c475f8d312cb6fb4e6edf69499e75161449fbbfb7b03b84e77dc62"
    },
    "components": {
     "generator": {
@@ -39,34 +39,34 @@
      "generator:cobolrt/Sort.java": "fb513d7be182ca87009b642480fdde49fd2218d181c83cec05d8aac5729173be",
      "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "b5103bc613c821288e8b7523cad36dc4299b282ec2c49231447e611b2a1bc8b6",
+     "generator:cobolrt/batch/DetFiles.java": "f475df4cf0076db4053516921731a4b6b697d09fac017d6da3f8250d487ee955",
      "generator:cobolrt/dli/DetDli.java": "0a49c39b1073fbdb99b05b60ccb09d06f6ae2119f372613155e098936db0bc24",
      "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
      "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-     "generator:core": "8336b43315eae66da396c7836ce5153192e50fbcce9d18cc89836db99ce4a082",
+     "generator:core": "7c88d5ab85b8689cc77e8c30668f58922daa6f28f42a4041ab4043253ababa3c",
      "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
      "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
      "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
      "generator:det/source": "8bd9972c5974993497e5ef946c0982233e3b4e6d97d9830625ec7e6512a3f1e5"
     },
     "harness": {
-     "harness:core": "abaa61b0901411838774cafe37c52fcc76daa7e6fdd88b35d569d3d2f327efbc",
+     "harness:core": "2e642450e7d87e9dea0bbdd507ec02fd2598f4d268dcd11d228dad897483a44e",
      "harness:ims": "90709c1d30119bdd6b72c094a8d63c2801f97aa6f01058c8b8266cff1056bada"
     },
     "oracle": {
      "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
      "oracle:file-io": "0ecd446034a89fc019cfe1c19c84014766059179c1628f2b3a5f6a98c85a332e",
      "oracle:ims": "652dae396a98c1563e82b20ff0920b7293da08cf4c4b29af539f851a90f5d064",
-     "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
+     "oracle:le": "f943de893ff1325ecfd8245d2835c7735edbe6b4f7f7d4598e9dadcbbeb95a5f"
     }
    },
    "passed": [
     "test_the_big_database_stays_out_of_the_case",
     "test_the_port_matches_cobol_and_the_default_frequency_mutant_does_not"
    ],
-   "seconds": 1693,
-   "commit": "25e6bc363cc717fd2cf9f7224c347dffdf6b4be9",
-   "date": "2026-12-29"
+   "seconds": 1870,
+   "commit": "28705e088d8fa549ea414f29670ffb56bafd221f",
+   "date": "2027-01-01"
   }
  ]
 }

@@ -328,8 +328,9 @@ def raw_linkage_lines(parm: str) -> list[str]:
     return lines
 
 
-def cobol_driver(program: str, parm: str | None) -> str:
-    """Runs `program` as the JCL step does: the PARM in a halfword-length-prefixed LINKAGE area."""
+def cobol_driver(program: str, parm: str | None, pad: int = 0) -> str:
+    """Runs `program` as the JCL step does: the PARM in a halfword-length-prefixed LINKAGE area. `pad` widens the text
+    item with spaces past the PARM's own length, the length halfword unchanged (register X99, ASSUMED)."""
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. EQDRIVER.", "DATA DIVISION.", "WORKING-STORAGE SECTION."]
     names = ["JCL-PARM"]
     if parm is not None and parm.startswith(RAW_LINKAGE_PREFIX):  # #11412: raw images, no length halfword
@@ -337,7 +338,7 @@ def cobol_driver(program: str, parm: str | None) -> str:
         names = [raw_record_name(k) for k in range(len(raw_linkage_images(parm)))]
     elif parm is not None:
         lines += ["01  JCL-PARM.", f"    05 PARM-LEN PIC S9(4) COMP VALUE {len(parm)}.",
-                  f"    05 PARM-TEXT PIC X({max(len(parm), 1)}) VALUE '{parm}'."]  # fmt: skip
+                  f"    05 PARM-TEXT PIC X({max(len(parm), pad, 1)}) VALUE '{parm}'."]  # fmt: skip
     call = [f"    CALL '{program}'"]
     if parm is not None and len(names) == 1:
         call[0] += f" USING {names[0]}"
@@ -601,7 +602,9 @@ def run_cobol(
         shutil.rmtree(work / "dliout", ignore_errors=True)
         (work / "dliout").mkdir()
     else:
-        (src / "EQDRIVER.cbl").write_text(cobol_driver(case["program"], run_parm(case, fault)), encoding="ascii")
+        (src / "EQDRIVER.cbl").write_text(
+            cobol_driver(case["program"], run_parm(case, fault), case.get("parm_pad", 0)), encoding="ascii"
+        )
     for stub in ("ggabend.c", "ggfault.c", "ggdisplay.c"):
         shutil.copy(FAULTS_DIR / stub, src / stub)
     mq = equivalence_mq.state(case, fault or {})  # #11412: a fault run may state its own queues / planned MQI faults

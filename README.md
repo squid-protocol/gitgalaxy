@@ -686,7 +686,7 @@ and [the definition of done](https://github.com/squid-protocol/gitgalaxy/blob/ma
 - **Checks the outputs.** Each ported program runs against the original COBOL on the same inputs, and the outputs
   are compared byte for byte on GitGalaxy's own test harness.
 - **Records the evidence.** Each program gets an evidence record and an **evidence level** from L0 (inventoried) to
-  L5 (every planted bug, called a mutant, is caught by a test or explained).
+  L6. At L5, every planted bug (a mutant) in a sample is caught by a test or explained; at L6, every possible one is.
 - **The limit.** The reference run is GnuCOBOL on Linux. It is not Enterprise COBOL on z/OS, so a matching output is
   evidence at a stated level and is not a guarantee of mainframe behavior. CICS and Language Environment are GitGalaxy's
   own models, written from IBM's documentation. The COBOL side and the Java side share one CICS command specification, so

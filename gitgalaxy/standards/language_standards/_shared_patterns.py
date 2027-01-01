@@ -105,6 +105,11 @@ _DENSE_FRAGILE = (
 # #2537: same hyphenated-identifier guard as GLOBAL_PLANNED_DEBT above.
 GLOBAL_FRAGILE_DEBT = re.compile(f"{_HYPHEN_IDENT_PRE}{_SPACED_FRAGILE}{_HYPHEN_IDENT_POST}|{_DENSE_FRAGILE}", re.I)
 
+# #11125: in C, C++ and Objective-C, `WTF` is also WebKit's library name: `WTF::`, `namespace WTF` and the
+# `<wtf/...>` / `"wtf/..."` include path name code, they admit nothing. A plain `WTF` in a comment still counts.
+_C_FAMILY_WTF = r'(?<!namespace )WTF(?![ \t]{0,4}::)(?!(?<=[<"]WTF)/)'
+C_FAMILY_FRAGILE_DEBT = re.compile(GLOBAL_FRAGILE_DEBT.pattern.replace("|WTF|", f"|{_C_FAMILY_WTF}|", 1), re.I)
+
 
 # --- 3. AI / LLM & ML SDK DETECTION (split by SIGNAL_SCHEMA category) ---
 # Mirrors GLOBAL_PLANNED_DEBT/GLOBAL_FRAGILE_DEBT: compiled once here and

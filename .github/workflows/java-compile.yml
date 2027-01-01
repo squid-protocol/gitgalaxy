@@ -157,6 +157,8 @@ jobs:
           key: mainframe-corpora-${{ hashFiles('gitgalaxy/tests/cobol_mainframe/corpora.json') }}
 
       - name: Fetch the pinned corpora
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"  # #12728: the cache keys below hash gitgalaxy/** -- no __pycache__ in it before then
         run: |
           cd gitgalaxy
           rm -rf "$GITGALAXY_MAINFRAME_CORPORA/_scans"

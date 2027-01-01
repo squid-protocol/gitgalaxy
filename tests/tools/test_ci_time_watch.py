@@ -79,6 +79,46 @@ def test_a_planned_out_pull_request_run_does_not_pull_the_median_down():
     assert tw.median_kinds([{"j": 20.0}, {"j": 0.2}, {"j": 0.1}, {"j": 22.0}], tw.PR_MIN_WORK) == {"j": 21.0}
 
 
+def _by_run(monkeypatch, tmp_path, event: str, minutes: list[int]) -> dict:
+    """measure() on one workflow whose runs of `event`, newest first, took `minutes`."""
+    monkeypatch.setattr(tw, "REPO_ROOT", tmp_path)
+
+    class Gh:
+        def workflows(self):
+            return [{"id": 1, "name": "W", "path": "dynamic/w"}]
+
+        def runs(self, workflow, asked, count, days):
+            return [{"id": n} for n in range(len(minutes))] if asked == event else []
+
+        def jobs(self, run):
+            return [job("j", minutes[run])]
+
+    return tw.measure(Gh())[0]
+
+
+def test_slow_runners_on_two_nights_of_three_are_not_a_finding(monkeypatch, tmp_path):
+    """#12728: graph-accuracy-audit took 23, 24 and 17 min on the same code."""
+    now = _by_run(monkeypatch, tmp_path, "schedule", [23, 24, 17])
+    assert tw.findings(now, times({"W / j": 17.0})) == []
+
+
+def test_a_job_slow_on_all_three_nights_is_a_finding(monkeypatch, tmp_path):
+    now = _by_run(monkeypatch, tmp_path, "schedule", [23, 24, 23])
+    assert [f["key"] for f in tw.findings(now, times({"W / j": 17.0}))] == ["W / j"]
+
+
+def test_a_night_that_stopped_early_is_not_the_fastest_one(monkeypatch, tmp_path):
+    assert _by_run(monkeypatch, tmp_path, "schedule", [30, 1, 31])["jobs"] == {"W / j": 30}
+
+
+def test_a_job_that_is_always_tiny_is_still_measured(monkeypatch, tmp_path):
+    assert _by_run(monkeypatch, tmp_path, "schedule", [1, 1, 1])["jobs"] == {"W / j": 1}
+
+
+def test_pull_request_runs_are_still_judged_by_their_median(monkeypatch, tmp_path):
+    assert _by_run(monkeypatch, tmp_path, "pull_request", [5, 30, 31, 32, 33, 34, 35, 36, 37])["jobs"] == {"W / j": 33}
+
+
 # ---- when it started
 
 

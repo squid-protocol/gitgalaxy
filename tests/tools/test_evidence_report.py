@@ -168,9 +168,9 @@ def test_the_index_numbers_come_from_the_reports():
     for burned in (True, False):
         rs = [r for r in reps if r["burned"] == burned]
         have |= {str(sum(r["summary"]["programs"] for r in rs))}
-        have |= {str(sum(r["summary"]["histogram"][lv] for r in rs)) for lv in er.LEVELS}
+        have |= {str(sum(r["summary"]["histogram"].get(lv, 0) for r in rs)) for lv in er.LEVELS}
         have |= {
-            str(sum(er.stale_counts(r["summary"])[lv] for r in rs)) for lv in er.LEVELS
+            str(sum(er.stale_counts(r["summary"]).get(lv, 0) for r in rs)) for lv in er.LEVELS
         }  # "(k stale)" cells (#4730)
     missing = set(_NUMBER.findall((er.OUT / "README.md").read_text("utf-8"))) - have
     assert not missing, sorted(missing)
@@ -247,6 +247,9 @@ def test_levels_are_cumulative_and_never_reach_l5_unmeasured(kw, level):
     [
         ({"current": True, "l5": True}, "L5"),
         ({"current": False, "l5": True, "stale_inputs": ["port"]}, "L5"),  # slides like L0-L4: kept, shown stale
+        ({"current": True, "l5": True, "old_rule": True}, "L5"),  # the older sample keeps L5, and is named
+        ({"current": True, "l5": True, "l6": True}, "L6"),  # every mutant was run
+        ({"current": False, "l5": True, "l6": True, "stale_inputs": ["port"]}, "L6"),
         ({"current": True, "l5": False, "unaccounted": 3}, "L4"),  # a fresh run's open survivor takes it down
         ({"current": False, "l5": False, "unaccounted": 3}, "L4"),
         ({"det_port": er.MUTATION}, "L4"),  # never measured
@@ -258,6 +261,7 @@ def test_l5_reads_the_latest_run_and_a_stale_one_keeps_the_level(mutation, level
     p = program()
     p["mutation"] = mutation
     assert er.level_of(p, BARS)[0] == level
+    assert any("older, flat sample" in n for n in er.level_of(p, BARS)[1]) == bool(mutation.get("old_rule"))
 
 
 # ---- #11407: the estate-crucible Open World level apps end at L4 ---------------------------------------------------
@@ -480,12 +484,13 @@ def test_deltas_are_advisory_and_name_the_level_changes(tmp_path, monkeypatch, c
     estate = REPORTS[0].parent.name
     (tmp_path / estate).mkdir()
     rep = json.loads((er.OUT / estate / "report.json").read_text("utf-8"))
-    rep["programs"][0]["level"] = "L5"  # a committed level the repo no longer makes
+    # a level the repo does not make, whether the mutation runs are fetched (then it may be at L5 or L6) or not
+    rep["programs"][0]["level"] = "L0"
     (tmp_path / estate / "report.json").write_text(er.dumps(rep), "utf-8")
     monkeypatch.setattr(er, "OUT", tmp_path)
     assert er.main(["--deltas"]) == 0
     out = capsys.readouterr().out
-    assert "differ from what the repo makes now" in out and rep["programs"][0]["program"] in out and "L5" in out
+    assert "differ from what the repo makes now" in out and f"{rep['programs'][0]['program']} | L0 |" in out
 
 
 # ---- #4730: a stale level is kept, marked, and never current --------------------------------------------------------

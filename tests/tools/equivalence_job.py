@@ -59,6 +59,9 @@ A lowered DFSORT step may say `"assume": {"outrec_over_lrecl": N}` (#10497, owne
 builds more bytes than the JCL's SORTOUT `LRECL=N`, a case IBM states no outcome for (ICE043A reason 9 covers a shorter
 OUTREC, register F4). The step is then run as built, reports `assumed`, and the job is NEVER `proven`. Only on the last step
 of its JCL job, and no later step may read what it wrote. A job-level `corpus` may sit beside program steps of that corpus.
+A program step may say `"assume": {"parm_tail_spaces": N}` (#12139, owner 2026-12-31, register X99): the program reads
+N bytes of a shorter `parm`, and the bytes past it are ASSUMED to be spaces. Only the programs in `PARM_TAIL_RULED`
+(BDLDRPT); the step reports `assumed` and the job is NEVER `proven`.
 The oracle is GnuCOBOL plus our stub, not z/OS; the JCL that wires the steps is the case's `feeds`, not a read job.
 An IDCAMS cluster DD fed by an indexed output starts loaded (CardDemo's TRANSACT KSDS from POSTTRAN); a `"path": NAME` DD is
 an output only, the records read through that path in alternate-key order (#8881). The catalog lives for one step, so the
@@ -185,6 +188,9 @@ MADE_UP_STATEMENT = "the data and the record length are made up (owner ruling 20
 # The program id `det/dfsort.py` gives a lowered DFSORT step, and what IBM does when that step's fixed-length SORTOUT
 # LRECL is larger than the length OUTREC builds (#8884, register F4): the step ends, it never pads.
 DFSORT_PROGRAM = "DFSORTST"
+# #12139 (owner 2026-12-31, register X99): (corpus, program) -> the bytes it reads of a PARM that may be shorter
+PARM_TAIL = "parm_tail_spaces"
+PARM_TAIL_RULED = {("estate-crucible", "BDLDRPT"): 8}
 # The same for an IEBGENER copy lowered by `det/dfsort.py` (#12139, BDLDINC).
 IEBGENER_PROGRAM = "IEBGENER"
 DFSORT_SHORT_OUTREC = (
@@ -738,7 +744,10 @@ def assumed_note(name: str, case: dict, step: dict, checkid: str | None = None) 
     """The report's `assumed` entry for a step that declares `assume` (#10497), or that the job restarts at checkpoint
     `checkid` (register X92), empty for the others."""
     notes = []
-    if "assume" in step:
+    if PARM_TAIL in step.get("assume", {}):
+        notes.append(f"{name}: PARM={step.get('parm', case.get('parm'))!r} is shorter than the {step['assume'][PARM_TAIL]} "
+                     "bytes the program reads; the rest is ASSUMED to be spaces (register X99, never proven)")  # fmt: skip
+    elif "assume" in step:
         built, lrecl = case["datasets"]["SORTOUT"]["reclen"], step["assume"]["outrec_over_lrecl"]
         notes.append(f"{name}: OUTREC builds {built} bytes against SORTOUT LRECL={lrecl}; IBM states no outcome, "
                      "the step is ASSUMED to write it as built (never proven)")  # fmt: skip
@@ -1209,7 +1218,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             what = case.get("kind") or ("db2" if "db2" in case else "ims" if "ims" in case else "batch")
         if "authored" in step and not (isinstance(step["authored"], str) and step["authored"].strip()):
             raise Unsupported(f"step {name}: authored says how the step differs from the estate's own JCL")
-        if "assume" in step:
+        if "assume" in step and PARM_TAIL in step["assume"]:
+            _check_parm_assume(step, case)
+        elif "assume" in step:
             _check_sort_assume(job, steps, i, case)
         _check_made_up(job, step)
         intrdr.check_submits(steps, gdg.job_names(job), i, CORPUS_PREFIX)
@@ -1295,6 +1306,17 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         for rel in spec.get("generations", []):
             if not (JOBS / rel).is_file():
                 raise Unsupported(f"GDG {base}: no generation file {rel} beside the job case")
+
+
+def _check_parm_assume(step: dict[str, Any], case: dict[str, Any]) -> None:
+    """`"assume": {"parm_tail_spaces": N}` (#12139, owner 2026-12-31, register X99): the program reads N bytes of a
+    shorter PARM and the rest is taken as spaces. Only the program and width the ruling names, and only a shorter PARM."""
+    name, spec, parm = step["case"], step["assume"], step.get("parm", case.get("parm"))
+    ruled = PARM_TAIL_RULED.get((case.get("corpus"), case.get("program")))
+    if set(spec) != {PARM_TAIL} or ruled is None or spec[PARM_TAIL] != ruled:
+        raise Unsupported(f"step {name}: assume parm_tail_spaces is ruled only for {sorted(PARM_TAIL_RULED.items())}")
+    if not isinstance(parm, str) or not 0 < len(parm) < ruled:
+        raise Unsupported(f"step {name}: assume parm_tail_spaces needs a PARM shorter than {ruled} bytes, not {parm!r}")
 
 
 def _check_sort_assume(job: dict[str, Any], steps: list[dict[str, Any]], i: int, case: dict[str, Any]) -> None:
@@ -1787,6 +1809,8 @@ def run_case(
                     case["forged_job"]["catalog_seed"] = old_clusters_deck(job, i)
         if "parm" in step:  # the JCL's own PARM, where the step's case runs a shorter one
             case["parm"] = step["parm"]
+        if PARM_TAIL in step.get("assume", {}):
+            case["parm_pad"] = step["assume"][PARM_TAIL]
         fed = {}
         catalog.begin_step(jobs[i])
         for dd, ref in step.get("gdg_in", {}).items():  # both sides read the same generation bytes (the COBOL side's)

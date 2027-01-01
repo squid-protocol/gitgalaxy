@@ -208,7 +208,7 @@
   "digest": "006289786a410ffe71cc69ed60147c3f5116639f40d912db01613781226cf60a"
  },
  "proof": {
-  "at": "2027-01-01T20:58:15Z",
+  "at": "2027-01-01T21:30:46Z",
   "verdict": "proven",
   "runs": 35,
   "fault_runs": 8,
@@ -534,7 +534,7 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "c84cc11d45bd8c0a944d8f819b0226f0a9e8a0dd+uncommitted",
+  "harness_commit": "734fd51b2ad58621081d502fce650b154bdac49a+uncommitted",
   "inputs_digest": "006289786a410ffe71cc69ed60147c3f5116639f40d912db01613781226cf60a"
  },
  "coverage": {
@@ -602,40 +602,40 @@
   "port_sha256": "b41ec11f99850e74821fe69a2f2a3bbb5641e3896e59fa170e895fa80ba84007"
  },
  "mutation": {
-  "commit": "db918c3ed1773955f30eb2209e89871ea7b48d28",
+  "commit": "734fd51b2ad58621081d502fce650b154bdac49a",
   "rejudged": null,
   "seed": 0,
   "mode": null,
-  "mutants": 336,
+  "mutants": 354,
   "chosen": 100,
-  "killed": 72,
-  "survived": 28,
+  "killed": 77,
+  "survived": 23,
   "stillborn": 0,
   "survivors": {
-   "case_gap": 0,
+   "case_gap": 1,
    "harness_gap": 0,
-   "equivalent": 26,
+   "equivalent": 20,
    "unreachable": 2,
    "untriaged": 0
   },
-  "score_raw": "72/100",
-  "score_adjusted": "72/72",
+  "score_raw": "77/100",
+  "score_adjusted": "77/78",
   "source": "docs/language_status/mutation_scores.json#carddemo-tranview/COTRN01C",
   "inputs": {
    "port": {
-    "sha256": "3f9d19c48074e55f91b82e57bab111be77f0173165aa2cb3dc8e3b9b43707513"
+    "sha256": "b41ec11f99850e74821fe69a2f2a3bbb5641e3896e59fa170e895fa80ba84007"
    },
    "case": {
-    "sha256": "560b4d55aae36cbc3717e9c73996ad8b926fffc0949f43c8d44bef9b1e4f095a"
+    "sha256": "5bba71b7fa38803f7e2ddf6873e7ac3ca4a48f692df94aa4b101d3fbd7680cf4"
    },
    "corpus": {
     "sha256": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919"
    },
    "harness": {
-    "sha256": "68b428aae28b61bc86673306bff957137002664b9ae098ab8b501e8df7dc38fa"
+    "sha256": "426972948accd8a83d20e1c2de7fe165fe1b31691163198114d0abd8accbf59a"
    },
    "oracle": {
-    "sha256": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856"
+    "sha256": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e"
    }
   }
  },

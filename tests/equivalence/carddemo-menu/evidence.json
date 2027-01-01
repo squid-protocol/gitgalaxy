@@ -538,40 +538,40 @@
   "port_sha256": "1ba4f781068377e4df20dc337e93454bd14e7709ad12b1fa844177e05525c048"
  },
  "mutation": {
-  "commit": "06a436358ecf784524e7d13291ed0ade1d586821",
+  "commit": "734fd51b2ad58621081d502fce650b154bdac49a",
   "rejudged": null,
   "seed": 0,
   "mode": null,
-  "mutants": 340,
+  "mutants": 357,
   "chosen": 150,
-  "killed": 87,
-  "survived": 52,
+  "killed": 89,
+  "survived": 50,
   "stillborn": 11,
   "survivors": {
    "case_gap": 0,
    "harness_gap": 0,
-   "equivalent": 35,
-   "unreachable": 17,
+   "equivalent": 39,
+   "unreachable": 11,
    "untriaged": 0
   },
-  "score_raw": "87/139",
-  "score_adjusted": "87/87",
+  "score_raw": "89/139",
+  "score_adjusted": "89/89",
   "source": "docs/language_status/mutation_scores.json#carddemo-menu/COMEN01C",
   "inputs": {
    "port": {
-    "sha256": "6bf76a85d20100475ecb16ff83209307510de2104a289d062682da44a81ad5cd"
+    "sha256": "1ba4f781068377e4df20dc337e93454bd14e7709ad12b1fa844177e05525c048"
    },
    "case": {
-    "sha256": "5f6509b58243184644b272234106baefc52b05fbaa1bdb538266503dd6a9f9e2"
+    "sha256": "578a1b02274572e77453ec3543f88aa543479c97a70a5c29059f08056a0dead7"
    },
    "corpus": {
     "sha256": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919"
    },
    "harness": {
-    "sha256": "c894f4be06c9d7db7602b550c60fd6f5c339c34ba7f53e68c3895a1bd36bbc24"
+    "sha256": "426972948accd8a83d20e1c2de7fe165fe1b31691163198114d0abd8accbf59a"
    },
    "oracle": {
-    "sha256": "3869f6f0ef0199bbb2740962ab86ce23d2a3025c69b1b9fcb55d72025f366ea7"
+    "sha256": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e"
    }
   }
  },

@@ -726,14 +726,14 @@
   "survived": 26,
   "stillborn": 3,
   "survivors": {
-   "case_gap": 1,
+   "case_gap": 0,
    "harness_gap": 0,
-   "equivalent": 24,
+   "equivalent": 25,
    "unreachable": 1,
    "untriaged": 0
   },
   "score_raw": "71/97",
-  "score_adjusted": "71/72",
+  "score_adjusted": "71/71",
   "source": "docs/language_status/mutation_scores.json#carddemo-adminmenu/COADM01C",
   "inputs": {
    "port": {

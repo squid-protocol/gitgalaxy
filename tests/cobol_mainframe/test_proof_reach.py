@@ -363,7 +363,11 @@ def test_every_survivor_in_code_no_proof_runs_was_triaged_as_out_of_the_proofs_r
     # re-run. 58 -> 53.
     # #12394 fixed the COACTVWC hand port (it now takes a SEND TEXT fault) and re-ran it: 1 more flagged survivor,
     # lastLinkBytes' `left == null` (equivalent, the port never takes the link area). 53 -> 54.
-    assert len(flagged) == 54 and verdicts.count("unreachable") == 49 and verdicts.count("equivalent") == 5
+    # #11193 made the COMEN01C, COADM01C and COTRN01C ports take planned SEND MAP / RECEIVE MAP faults and re-ran their
+    # port scores (the sample moved with the code; the new fault scenarios and entry scenarios reach more of the
+    # facade): 5 fewer flagged survivors, 6 fewer unreachable and 1 more equivalent (COADM01C's lastAnswerBytes
+    # deletion, as CALINK's above). 54 -> 49.
+    assert len(flagged) == 49 and verdicts.count("unreachable") == 43 and verdicts.count("equivalent") == 6
     assert not {prog for prog, _ in flagged} & {"CSUTLDTC"}
     assert {prog for prog, _ in flagged} & {"COACTVWC", "COMEN01C"} == {"COACTVWC", "COMEN01C"}
 

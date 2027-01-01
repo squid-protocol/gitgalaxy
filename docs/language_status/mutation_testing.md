@@ -625,7 +625,7 @@ results file is accepted as a triage input, so a re-run keeps the verdicts of mu
 |---|---|---|---|---|---|
 | COACTVWC (carddemo-acctview) | equivalence | 150/462 | 113/135 (84%) | 113/113 (100%) | 0 / 0 / 13 / 9 / 0 |
 | COACTVWC (carddemo-acctview-generated) | equivalence | 150/427 | 109/137 (80%) | 109/109 (100%) | 0 / 0 / 16 / 12 / 0 |
-| COADM01C (carddemo-adminmenu) | equivalence | 100/358 | 71/97 (73%) | 71/72 (99%) | 1 / 0 / 24 / 1 / 0 |
+| COADM01C (carddemo-adminmenu) | equivalence | 100/358 | 71/97 (73%) | 71/71 (100%) | 0 / 0 / 25 / 1 / 0 |
 | COADM01C (carddemo-adminmenu-generated) | equivalence | 150/340 | 97/145 (67%) | 97/97 (100%) | 0 / 0 / 43 / 5 / 0 |
 | COBIL00C (carddemo-billpay) | equivalence | 100/529 | 66/86 (77%) | 66/70 (94%) | 4 / 0 / 12 / 4 / 0 |
 | COBIL00C (carddemo-billpay-generated) | equivalence | 150/530 | 104/136 (76%) | 104/104 (100%) | 0 / 0 / 17 / 15 / 0 |
@@ -683,8 +683,8 @@ results file is accepted as a triage input, so a re-run keeps the verdicts of mu
 | PCCONF (pc-wizard) | crucible | 24/838 | 15/23 (65%) | 15/15 (100%) | 0 / 0 / 4 / 4 / 0 |
 | PCWIZ (pc-wizard) | crucible | 24/146 | 16/23 (70%) | 16/16 (100%) | 0 / 0 / 4 / 3 / 0 |
 | **all crucible** | | 504 run | **319/476 (67%)** | **319/354 (90%)** | 35 / 0 / 88 / 34 / 0 |
-| **all equivalence** | | 5119 run | **3254/4756 (68%)** | **3254/3762 (86%)** | 355 / 152 / 625 / 369 / 0 + 1 declared |
-| **all estate** | | 5623 run | **3573/5232 (68%)** | **3573/4116 (87%)** | 390 / 152 / 713 / 403 / 0 + 1 declared |
+| **all equivalence** | | 5119 run | **3254/4756 (68%)** | **3254/3761 (87%)** | 354 / 152 / 626 / 369 / 0 + 1 declared |
+| **all estate** | | 5623 run | **3573/5232 (68%)** | **3573/4115 (87%)** | 389 / 152 / 714 / 403 / 0 + 1 declared |
 
 | operator | caught / judged | without equivalent + unreachable |
 |---|---|---|
@@ -692,7 +692,7 @@ results file is accepted as a triage input, so a re-run keeps the verdicts of mu
 | BDM | 28/54 (52%) | 28/31 (90%) |
 | CON | 479/1063 (45%) | 479/595 (81%) |
 | COR | 234/354 (66%) | 234/268 (87%) |
-| DEL | 610/882 (69%) | 610/704 (87%) |
+| DEL | 610/882 (69%) | 610/703 (87%) |
 | LIT | 726/988 (73%) | 726/827 (88%) |
 | NEG | 618/708 (87%) | 618/675 (92%) |
 | RET | 49/82 (60%) | 49/70 (70%) |

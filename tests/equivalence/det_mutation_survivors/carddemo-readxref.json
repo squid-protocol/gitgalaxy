@@ -175,6 +175,32 @@
    ]
   },
   {
+   "id": "278a9fa029",
+   "op": "CON",
+   "line": 103,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 16, false), f5_XREF_CARD_NUM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 17, false), f5_XREF_CARD_NUM, CS);",
+   "verdict": "equivalent",
+   "reason": "XREF-CARD-NUM always holds exactly 16 characters and putText copies no more than the string has, so a 17-byte destination receives the same bytes.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "27ae5281dd",
+   "op": "DEL",
+   "line": 103,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 16, false), f5_XREF_CARD_NUM, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 16, false), f5_XREF_CARD_NUM, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f4_CARD_XREF_RECORD stores XREF-CARD-NUM into bytes 0-15, which already hold it: the field is only ever filled by unpack from those same bytes after each write of the record, and both start as spaces.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
+   ]
+  },
+  {
    "id": "44526b5892",
    "op": "DEL",
    "line": 106,
@@ -211,6 +237,20 @@
    ]
   },
   {
+   "id": "20d0a4a83c",
+   "op": "CON",
+   "line": 114,
+   "before": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 1, false), f10_XREFFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 1, 1, false), f10_XREFFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "STAT1 written at offset 1 is overwritten at once by the STAT2 store, and byte 0 keeps the value the last MOVE put there, which is the one STAT1 was unpacked from.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
+   ]
+  },
+  {
    "id": "2eb47dc827",
    "op": "DEL",
    "line": 114,
@@ -236,6 +276,20 @@
    "reason": "pack_f9_XREFFILE_STATUS: bytes 1-1 of s_XREFFILE_STATUS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6cb14f021d",
+   "op": "DEL",
+   "line": 115,
+   "before": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 1, 1, false), f11_XREFFILE_STAT2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 1, 1, false), f11_XREFFILE_STAT2, CS); */",
+   "verdict": "equivalent",
+   "reason": "The dropped store of XREFFILE-STAT2 would rewrite byte 1 with the character that was unpacked from byte 1; every MOVE into XREFFILE-STATUS is followed by that unpack, and both start as a space.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
    ]
   },
   {
@@ -320,6 +374,46 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "0a1b621326",
+   "op": "DEL",
+   "line": 127,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f13_IO_STAT1, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f13_IO_STAT1, CS); */",
+   "verdict": "equivalent",
+   "reason": "IO-STAT1 is already in byte 0 of IO-STATUS: the only MOVE into the group is followed by unpack_f12_IO_STATUS, and the initial byte and field are both a space.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
+   ]
+  },
+  {
+   "id": "c2f37afcbc",
+   "op": "CON",
+   "line": 127,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f13_IO_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 2, false), f13_IO_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "IO-STAT1 is a single character and putText pads nothing, so widening its destination to two bytes still writes only byte 0.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c32a77b74e",
+   "op": "CON",
+   "line": 127,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f13_IO_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f13_IO_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "Storing IO-STAT1 one byte to the right is undone by the IO-STAT2 store that follows in the same helper, while byte 0 already holds IO-STAT1 from the preceding MOVE.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
    ]
   },
   {
@@ -441,6 +535,46 @@
    ]
   },
   {
+   "id": "d0e2bdd415",
+   "op": "CON",
+   "line": 141,
+   "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), f18_TWO_BYTES_RIGHT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 2, false), f18_TWO_BYTES_RIGHT, CS);",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-RIGHT is one character, so a two-byte destination starting at the last byte of TWO-BYTES-BINARY still receives just that one byte.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
+   ]
+  },
+  {
+   "id": "03030018f6",
+   "op": "CON",
+   "line": 147,
+   "before": "f17_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS);",
+   "after": "f17_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-LEFT read two bytes wide is used only by a one-byte store, which takes its first character, the same X'00' as before.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "59f333201e",
+   "op": "CON",
+   "line": 147,
+   "before": "f17_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS);",
+   "after": "f17_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-LEFT is unpacked only right after MOVE 0 TO TWO-BYTES-BINARY, when both bytes are X'00', so reading the right byte gives the same value.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
+   ]
+  },
+  {
    "id": "b1232d035d",
    "op": "DEL",
    "line": 147,
@@ -470,6 +604,20 @@
     "open-92",
     "read-first-92",
     "read-first-eof"
+   ]
+  },
+  {
+   "id": "370e2c5dcd",
+   "op": "CON",
+   "line": 154,
+   "before": "return Cobol.text(Field.alphanumeric(s, 0, 16, false), CS);",
+   "after": "return Cobol.text(Field.alphanumeric(s, 0, 17, false), CS);",
+   "verdict": "unreachable",
+   "reason": "id_CardXrefRecord is called only by the keyed lookup handed to withFindById; XREFFILE is ACCESS SEQUENTIAL and the program issues only OPEN, READ NEXT and CLOSE, so no key is ever built.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
    ]
   },
   {
@@ -640,6 +788,20 @@
     "open-92",
     "read-first-92",
     "read-first-eof"
+   ]
+  },
+  {
+   "id": "269af4b11b",
+   "op": "DEL",
+   "line": 187,
+   "before": "f22_APPL_RESULT = 0L;",
+   "after": "/* f22_APPL_RESULT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "APPL-RESULT is assigned 8 by 0000-XREFFILE-OPEN, the first paragraph performed, before anything reads it, and a fresh long field is already zero.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
    ]
   },
   {
@@ -837,6 +999,18 @@
    ]
   },
   {
+   "id": "eada4d4bf6",
+   "op": "CON",
+   "line": 231,
+   "before": "protected int paragraphCount() { return 6; }",
+   "after": "protected int paragraphCount() { return 7; }",
+   "verdict": "equivalent",
+   "reason": "paragraphCount only bounds the dispatcher; every PERFORM here ends at its own THRU paragraph before a seventh index could be asked for.",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "18f5999268",
    "op": "CON",
    "line": 250,
@@ -888,6 +1062,34 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "2e7cb2e1a5",
+   "op": "DEL",
+   "line": 279,
+   "before": "pack_f9_XREFFILE_STATUS();",
+   "after": "/* pack_f9_XREFFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "The pack before READ writes XREFFILE-STATUS bytes that the MOVE of the new file status overwrites in full on the next line.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
+   ]
+  },
+  {
+   "id": "0135ef949d",
+   "op": "DEL",
+   "line": 280,
+   "before": "pack_f4_CARD_XREF_RECORD();",
+   "after": "/* pack_f4_CARD_XREF_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "The pack of CARD-XREF-RECORD before READ rewrites the card number already in the record bytes, so a failed read unpacks the same value and a good read overwrites all 50 bytes.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
    ]
   },
   {
@@ -1023,6 +1225,20 @@
    ]
   },
   {
+   "id": "ff3deafd5e",
+   "op": "DEL",
+   "line": 355,
+   "before": "pack_f12_IO_STATUS();",
+   "after": "/* pack_f12_IO_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "In the open error path IO-STATUS is filled by a two-byte MOVE from XREFFILE-STATUS immediately after, so packing its old characters first has no lasting effect.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
+   ]
+  },
+  {
    "id": "12fb3be2b3",
    "op": "DEL",
    "line": 356,
@@ -1036,6 +1252,20 @@
     "open-92",
     "read-first-92",
     "read-first-eof"
+   ]
+  },
+  {
+   "id": "f8ace80ab5",
+   "op": "CON",
+   "line": 365,
+   "before": "return 3;",
+   "after": "return 4;",
+   "verdict": "equivalent",
+   "reason": "The value 0000-XREFFILE-OPEN returns is ignored: it is performed as a one-paragraph range, and perform returns once the THRU paragraph ends without a GO TO.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
    ]
   },
   {
@@ -1099,6 +1329,34 @@
    ]
   },
   {
+   "id": "6ba9c43691",
+   "op": "DEL",
+   "line": 386,
+   "before": "f22_APPL_RESULT = Cobol.binary(v7, 9, true, false, CS);",
+   "after": "/* f22_APPL_RESULT = Cobol.binary(v7, 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "Without ADD 12 TO ZERO the failed CLOSE leaves APPL-RESULT at the 8 set before it, which is still not APPL-AOK, and the only thing read afterwards is that condition before the abend.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
+   ]
+  },
+  {
+   "id": "ea2d392439",
+   "op": "CON",
+   "line": 386,
+   "before": "f22_APPL_RESULT = Cobol.binary(v7, 9, true, false, CS);",
+   "after": "f22_APPL_RESULT = Cobol.binary(v7, 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The value stored is the constant 12, which fits in nine digits or ten alike, so no truncation differs.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
+   ]
+  },
+  {
    "id": "c947ee1e67",
    "op": "CON",
    "line": 402,
@@ -1112,6 +1370,20 @@
     "open-92",
     "read-first-92",
     "read-first-eof"
+   ]
+  },
+  {
+   "id": "92c6e012ae",
+   "op": "CON",
+   "line": 418,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "unreachable",
+   "reason": "The return after the CEE3ABD call in 9999-ABEND-PROGRAM follows an unconditional throw, so it never executes.",
+   "tried": [
+    "xreffile-close-status-9",
+    "xreffile-first-read-error",
+    "xreffile-open-status-9"
    ]
   },
   {

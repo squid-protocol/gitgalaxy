@@ -30,7 +30,7 @@
       "abap/abapGit/zcl_abapgit_http_client.clas.abap": 6.191,
       "abap/abapGit/zcl_abapgit_objects.clas.abap": 6.312,
       "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": 5.846,
-      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": 6.337
+      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": 6.379
     },
     "abap/abapgit_objects_core": {
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": 2.238,
@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 7.856
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 7.232,
+      "cpp/mlir/flatbuffer_export.cc": 7.224,
       "cpp/mlir/glob_lit_test.bzl": 5.879,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 7.165,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 8.233,
@@ -1246,7 +1246,7 @@
       "cpp/powertoys/ImageResizerExt.cpp": 6.222,
       "cpp/powertoys/centralized_kb_hook.cpp": 7.048,
       "cpp/powertoys/logger.cpp": 6.845,
-      "cpp/powertoys/main.cpp": 8.113,
+      "cpp/powertoys/main.cpp": 8.109,
       "cpp/powertoys/powertoy_module.h": 5.329
     },
     "cpp/serenity_ak_siphash_cpu": {
@@ -1773,11 +1773,11 @@
     "groovy/fineract_gradle_plugin": {
       "groovy/fineract_gradle_plugin/LICENSE_RELEASE": 0.0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": 4.756,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": 6.785,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": 6.873,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": 6.17,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 6.988,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 5.969,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": 6.683,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": 6.733,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": 6.624,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": 6.709
     },
@@ -1827,8 +1827,8 @@
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 7.93,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 6.348,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 5.296,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 5.202,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 5.795,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 5.616,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": 7.909,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": 5.98,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": 6.85,
@@ -1837,7 +1837,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_BridgeForBytecodeUpgradeAdapterClassFilter.groovy": 6.172,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInternalFilter.groovy": 5.507,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInvokeDefaultBridgeFilter.groovy": 5.623,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": 7.558,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": 7.572,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": 8.427,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": 6.301,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": 6.829,
@@ -2014,7 +2014,7 @@
       "groovy/spock/SpockTransform.java": 5.978
     },
     "groovy/spock_core_groovy": {
-      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 8.347,
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 8.374,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": 5.844,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": 6.577,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": 6.467,
@@ -2099,7 +2099,7 @@
       "groovy/spring_boot_gradle/buildSrc_build.gradle": 2.289,
       "groovy/spring_boot_gradle/buildpack_spring-boot-buildpack-platform_build.gradle": 2.706,
       "groovy/spring_boot_gradle/cli_spring-boot-cli_build.gradle": 5.587,
-      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata-changelog-generator_build.gradle": 5.956,
+      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata-changelog-generator_build.gradle": 6.046,
       "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata_build.gradle": 3.353,
       "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-processor_build.gradle": 3.075,
       "groovy/spring_boot_gradle/core_spring-boot-autoconfigure-processor_build.gradle": 3.3,
@@ -4063,10 +4063,10 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
-      "rust/bevy/bevy_ecs_macros.rs": 8.975,
+      "rust/bevy/bevy_ecs_macros.rs": 8.979,
       "rust/bevy/bevy_ecs_query.rs": 6.762,
       "rust/bevy/bevy_ecs_table.rs": 6.638,
-      "rust/bevy/bevy_ecs_world.rs": 6.854,
+      "rust/bevy/bevy_ecs_world.rs": 6.855,
       "rust/bevy/bevy_reflect_path.rs": 6.462,
       "rust/bevy/bevy_render_phase.rs": 6.303,
       "rust/bevy/bevy_schedule_graph.rs": 6.065
@@ -4079,28 +4079,28 @@
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 4.793,
-      "rust/holylang/compile.rs": 7.306,
+      "rust/holylang/compile.rs": 7.373,
       "rust/holylang/error.rs": 3.701,
       "rust/holylang/main.rs": 6.631,
-      "rust/holylang/parser.rs": 7.719,
-      "rust/holylang/semantic.rs": 8.78,
-      "rust/holylang/transpiler.rs": 7.392
+      "rust/holylang/parser.rs": 7.752,
+      "rust/holylang/semantic.rs": 8.759,
+      "rust/holylang/transpiler.rs": 7.493
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
-      "rust/serde/serde_core_de_impls.rs": 5.311,
+      "rust/serde/serde_core_de_impls.rs": 5.323,
       "rust/serde/serde_core_de_mod.rs": 5.21,
       "rust/serde/serde_core_macros.rs": 2.629,
-      "rust/serde/serde_derive_de.rs": 4.833,
+      "rust/serde/serde_derive_de.rs": 4.766,
       "rust/serde/serde_internals_ast.rs": 6.234,
-      "rust/serde/serde_internals_attr.rs": 6.916,
-      "rust/serde/test_annotations.rs": 5.935
+      "rust/serde/serde_internals_attr.rs": 6.894,
+      "rust/serde/test_annotations.rs": 5.944
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0.0,
       "rust/syn/bigint.rs": 5.722,
-      "rust/syn/buffer.rs": 6.428,
+      "rust/syn/buffer.rs": 6.443,
       "rust/syn/classify.rs": 6.508,
       "rust/syn/custom_keyword.rs": 6.032,
       "rust/syn/custom_punctuation.rs": 5.361,
@@ -4116,10 +4116,10 @@
       "rust/tokio/fuzz.rs": 3.614,
       "rust/tokio/interval.rs": 6.589,
       "rust/tokio/lib.rs": 6.472,
-      "rust/tokio/maybe_done.rs": 4.969,
+      "rust/tokio/maybe_done.rs": 4.949,
       "rust/tokio/tests.rs": 6.924,
       "rust/tokio/tokio_mpsc_bounded.rs": 6.077,
-      "rust/tokio/tokio_named_pipe.rs": 5.978,
+      "rust/tokio/tokio_named_pipe.rs": 5.986,
       "rust/tokio/tokio_udp.rs": 6.035
     },
     "rust/tokio_util_rand": {
@@ -4128,9 +4128,9 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 8.117,
       "rust/wasmtime/wasmtime_instance.rs": 6.509,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 6.849,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 8.512,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.701
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 6.863,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 8.462,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.705
     },
     "scala": {
       "scala/SOURCES.md": 0.0

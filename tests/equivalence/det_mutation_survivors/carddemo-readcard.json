@@ -175,6 +175,22 @@
    ]
   },
   {
+   "id": "87f4f504d1",
+   "op": "CON",
+   "line": 106,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 0, 16, false), f5_CARD_NUM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 0, 17, false), f5_CARD_NUM, CS);",
+   "verdict": "equivalent",
+   "reason": "CARD-NUM holds 16 characters and putText copies no more than the string has, so a 17-byte destination leaves the record as it was.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9",
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "0430df491e",
    "op": "CON",
    "line": 107,
@@ -247,6 +263,22 @@
    "verdict": "equivalent",
    "reason": "f5_CARD_NUM is read only by putText into 16-byte items, which copy its first 16 characters: the longer read's extra characters reach nothing (solver-unobservable)",
    "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "458376b95d",
+   "op": "CON",
+   "line": 117,
+   "before": "f9_CARD_EXPIRAION_DATE = Cobol.text(Field.alphanumeric(s_CARD_RECORD, 80, 10, false), CS);",
+   "after": "f9_CARD_EXPIRAION_DATE = Cobol.text(Field.alphanumeric(s_CARD_RECORD, 80, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "CARD-EXPIRAION-DATE read eleven bytes wide is only ever stored back into its ten-byte slot, which drops the extra character.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9",
     "solver-unobservable"
    ]
   },
@@ -423,6 +455,37 @@
    ]
   },
   {
+   "id": "9af85e9498",
+   "op": "CON",
+   "line": 136,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f16_IO_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 2, false), f16_IO_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "IO-STAT1 is one character, so a two-byte destination still receives only byte 0.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9",
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9e95116f3e",
+   "op": "CON",
+   "line": 136,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f16_IO_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f16_IO_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "IO-STAT1 written to byte 1 of IO-STATUS is replaced at once by the IO-STAT2 store, and byte 0 already holds IO-STAT1 from the MOVE that filled the group.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
+   ]
+  },
+  {
    "id": "a088605505",
    "op": "DEL",
    "line": 136,
@@ -436,6 +499,21 @@
     "open-92",
     "read-first-92",
     "read-first-eof"
+   ]
+  },
+  {
+   "id": "4d6540eb76",
+   "op": "DEL",
+   "line": 137,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f17_IO_STAT2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f17_IO_STAT2, CS); */",
+   "verdict": "equivalent",
+   "reason": "Byte 1 of IO-STATUS already holds IO-STAT2: the field is unpacked from it after the group MOVE, and both begin as spaces.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
    ]
   },
   {
@@ -453,6 +531,21 @@
    ]
   },
   {
+   "id": "b8ea4b67ee",
+   "op": "CON",
+   "line": 137,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 1, false), f17_IO_STAT2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 1, 2, false), f17_IO_STAT2, CS);",
+   "verdict": "equivalent",
+   "reason": "IO-STAT2 supplies a single character, so widening its destination at byte 1 writes nothing further.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
+   ]
+  },
+  {
    "id": "0b7027a86c",
    "op": "DEL",
    "line": 149,
@@ -466,6 +559,36 @@
     "open-92",
     "read-first-92",
     "read-first-eof"
+   ]
+  },
+  {
+   "id": "22e27d34ce",
+   "op": "CON",
+   "line": 149,
+   "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f20_TWO_BYTES_LEFT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), f20_TWO_BYTES_LEFT, CS);",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-LEFT stored at byte 1 is overwritten by the TWO-BYTES-RIGHT store, and byte 0 is still the X'00' that MOVE 0 TO TWO-BYTES-BINARY left.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
+   ]
+  },
+  {
+   "id": "e1821e83d8",
+   "op": "CON",
+   "line": 150,
+   "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), f21_TWO_BYTES_RIGHT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 2, false), f21_TWO_BYTES_RIGHT, CS);",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-RIGHT is one character long, so its store cannot run past the second byte of TWO-BYTES-BINARY.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
    ]
   },
   {
@@ -495,6 +618,37 @@
    ]
   },
   {
+   "id": "2434bd45db",
+   "op": "DEL",
+   "line": 156,
+   "before": "f20_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS);",
+   "after": "/* f20_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-LEFT is X'00' from the start and the skipped unpack would only read X'00' again after MOVE 0 TO TWO-BYTES-BINARY.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
+   ]
+  },
+  {
+   "id": "7b4c9b7ddc",
+   "op": "CON",
+   "line": 156,
+   "before": "f20_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS);",
+   "after": "f20_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-LEFT read two wide is used only by a one-byte store that takes the first character, still X'00'.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9",
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "cd5101286f",
    "op": "CON",
    "line": 156,
@@ -508,6 +662,21 @@
     "open-92",
     "read-first-92",
     "read-first-eof"
+   ]
+  },
+  {
+   "id": "71def108c4",
+   "op": "DEL",
+   "line": 157,
+   "before": "f21_TWO_BYTES_RIGHT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS);",
+   "after": "/* f21_TWO_BYTES_RIGHT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The value unpacked into TWO-BYTES-RIGHT is replaced on the very next statement by MOVE IO-STAT2 TO TWO-BYTES-RIGHT.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
    ]
   },
   {
@@ -875,6 +1044,36 @@
    ]
   },
   {
+   "id": "7c30c4dcfc",
+   "op": "CON",
+   "line": 211,
+   "before": "perform(0, 5);",
+   "after": "perform(1, 5);",
+   "verdict": "unreachable",
+   "reason": "The changed PERFORM start is inside runProgram, the standalone entry, while the batch step enters by runBatch.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
+   ]
+  },
+  {
+   "id": "e9c90c7b92",
+   "op": "DEL",
+   "line": 211,
+   "before": "perform(0, 5);",
+   "after": "/* perform(0, 5); */",
+   "verdict": "unreachable",
+   "reason": "CBACT02C runs as a JCL step through runBatch; this PERFORM belongs to the no-JCL entry runProgram, which nothing calls.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
+   ]
+  },
+  {
    "id": "ea64e47459",
    "op": "DEL",
    "line": 224,
@@ -969,6 +1168,36 @@
    ]
   },
   {
+   "id": "d18d648fb8",
+   "op": "DEL",
+   "line": 291,
+   "before": "pack_f12_CARDFILE_STATUS();",
+   "after": "/* pack_f12_CARDFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "The status MOVE after READ overwrites both bytes of CARDFILE-STATUS, so packing the old status beforehand has no lasting effect.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
+   ]
+  },
+  {
+   "id": "2c1e8c5216",
+   "op": "DEL",
+   "line": 292,
+   "before": "pack_f4_CARD_RECORD();",
+   "after": "/* pack_f4_CARD_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "Before READ the record bytes already equal the typed fields last unpacked from them, so the pack of CARD-RECORD changes nothing.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
+   ]
+  },
+  {
    "id": "96295ee53b",
    "op": "BDM",
    "line": 294,
@@ -1041,6 +1270,21 @@
    ]
   },
   {
+   "id": "81996b489d",
+   "op": "DEL",
+   "line": 328,
+   "before": "pack_f12_CARDFILE_STATUS();",
+   "after": "/* pack_f12_CARDFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "In the read error path IO-STATUS is about to be filled from CARDFILE-STATUS, whose bytes were unpacked from this same storage, so this first pack is redundant with the next one.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
+   ]
+  },
+  {
    "id": "e606dfc94f",
    "op": "LIT",
    "line": 335,
@@ -1101,6 +1345,21 @@
    ]
   },
   {
+   "id": "abf9cdb813",
+   "op": "DEL",
+   "line": 366,
+   "before": "pack_f12_CARDFILE_STATUS();",
+   "after": "/* pack_f12_CARDFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "When OPEN fails, CARDFILE-STATUS bytes and its two typed characters already agree after the unpack that followed the status MOVE.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
+   ]
+  },
+  {
    "id": "3ae2fbb4f8",
    "op": "CON",
    "line": 375,
@@ -1130,6 +1389,21 @@
     "open-92",
     "read-first-92",
     "read-first-eof"
+   ]
+  },
+  {
+   "id": "f47c186abe",
+   "op": "CON",
+   "line": 396,
+   "before": "f25_APPL_RESULT = Cobol.binary(v7, 9, true, false, CS);",
+   "after": "f25_APPL_RESULT = Cobol.binary(v7, 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "ADD 12 TO ZERO stores the constant 12; nine or ten digits of precision keep it unchanged.",
+   "tried": [
+    "cardfile-close-status-9",
+    "cardfile-first-read-error",
+    "cardfile-number-leading-digit",
+    "cardfile-open-status-9"
    ]
   },
   {

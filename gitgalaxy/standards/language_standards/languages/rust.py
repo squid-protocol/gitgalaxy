@@ -672,6 +672,11 @@ DEFINITION: dict[str, Any] = {
             # fallible and combined forms
             r"|\.collect::<|\.(?:sum|product)(?:::<[^()\n]{1,60}>)?\(\)"
             r"|\.(?:filter_map|try_for_each|try_fold|find_map|map_while|take_while|skip_while|partition(?=\s*\(\s*(?:move[ \t]+)?\|))\s*\("
+            # #12207: keyed extremes, the fallible forms, the argument-less aggregates (`a.max(b)` is not one), and
+            # names that are a transform only with a closure (`cursor.position()`, `scanner.scan(text)`)
+            r"|\.(?:max_by|max_by_key|min_by|min_by_key|rfold|try_reduce|try_find|try_collect|collect_into|map_windows)\s*\("
+            r"|\.(?:count|max|min)\(\)|\.(?:position|rposition|inspect)\s*\(\s*(?:move[ \t]+)?\|"
+            r"|\.scan\s*\([^|;\n]{0,60}\|"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): the primitive type names `f32` / `f64` are not sites; the float methods are

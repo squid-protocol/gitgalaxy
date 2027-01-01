@@ -427,18 +427,6 @@
    ]
   },
   {
-   "id": "09f2ae78d1",
-   "op": "CON",
-   "line": 243,
-   "before": "private final Field f96_TITLE01L = Field.binary(s_COMEN1AI, 23, 4, 0, true, false);",
-   "after": "private final Field f96_TITLE01L = Field.binary(s_COMEN1AI, 24, 4, 0, true, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map length TITLE01L: its bytes and the mutant's hold only X'00', spaces or a typed length (under 255: no X'FF' byte), never the cursor's -1 (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "e1411e3bc0",
    "op": "CON",
    "line": 281,

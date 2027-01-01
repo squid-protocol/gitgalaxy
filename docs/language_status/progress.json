@@ -1,5 +1,5 @@
 {
- "commit": "efca42692",
+ "commit": "e82bea802",
  "components": {
   "capabilities": {
    "groups": [
@@ -1407,7 +1407,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T01:52:29Z",
+  "as_of": "2027-01-01T02:11:45Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1445,8 +1445,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 605,
-   "open": 34,
+   "closed": 606,
+   "open": 33,
    "total": 639
   },
   "measured": true,

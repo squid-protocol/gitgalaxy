@@ -382,6 +382,68 @@
      ]
     }
    }
+  },
+  {
+   "name": "count-two-one-expired",
+   "why": "an approved count of 2 less one expired approval stays 1 and the summary is kept",
+   "plan": [],
+   "sysin": "13 00002 00005 N",
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 223,
+       "segment": "PAUTDTL1",
+       "like": 1,
+       "fields": {
+        "PA-AUTH-RESP-CODE": "00",
+        "PA-AUTH-DATE-9C": 76998
+       }
+      },
+      {
+       "after": 223,
+       "segment": "PAUTSUM0",
+       "like": 0,
+       "fields": {
+        "PA-ACCT-ID": 99999999999,
+        "PA-APPROVED-AUTH-CNT": 2,
+        "PA-DECLINED-AUTH-CNT": 0
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "day-difference-past-picture",
+   "why": "an authorization 10005 days old: the difference does not fit S9(4)",
+   "plan": [],
+   "sysin": "13 00002 00005 N",
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 223,
+       "segment": "PAUTDTL1",
+       "like": 1,
+       "fields": {
+        "PA-AUTH-RESP-CODE": "00",
+        "PA-AUTH-DATE-9C": 86699
+       }
+      },
+      {
+       "after": 223,
+       "segment": "PAUTSUM0",
+       "like": 0,
+       "fields": {
+        "PA-ACCT-ID": 99999999999,
+        "PA-APPROVED-AUTH-CNT": 1,
+        "PA-DECLINED-AUTH-CNT": 0
+       }
+      }
+     ]
+    }
+   }
   }
  ]
 }

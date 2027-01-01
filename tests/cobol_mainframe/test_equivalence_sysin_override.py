@@ -63,6 +63,9 @@ def test_the_cbpaup0c_scenarios_each_state_a_card_that_differs():
         "gnp-status-above-gb",
         # #11193: a stored approved count past its picture, on the base card
         "approved-count-past-picture",
+        # #11193: counts and a day difference the seed-3 sample showed no run told apart, on the base card
+        "count-two-one-expired",
+        "day-difference-past-picture",
     }
     assert len({*cards.values(), case["sysin"]}) == 17  # three runs repeat debug-on's card on other data or faults
     # the control-card runs inject no file status, bar the frequency cards (their CHKP drops the position, so a GN

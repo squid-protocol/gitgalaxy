@@ -25,7 +25,7 @@
     "tests/equivalence/carddemo-cbpaup0c/**"
    ],
    "files": 1,
-   "sha256": "7ec7ac4601f4e2b962486f9945499ec6843c2b4e9613c5ae30a241bb0689e5c2"
+   "sha256": "828336b7ef000bc464c8e18d7b91feda9a0c827785b408693ddcd3cc4905ccf0"
   },
   "harness": {
    "paths": [
@@ -212,13 +212,13 @@
     "RT-NUM-TRUNC-BINARY": "57936d569af009ba80280fbca7744e92ceb6589c56952fcbe5b04511e8adaf22"
    }
   },
-  "digest": "2fa77269c0bde7ecf7aba780854471f2ba77cb2ac005e8a927bb70855333a5e0"
+  "digest": "25238b97776e8096d44426198cd19c352016b93de833b8b93db60c902528d634"
  },
  "proof": {
-  "at": "2027-01-01T18:45:47Z",
+  "at": "2027-01-01T20:36:05Z",
   "verdict": "proven",
-  "runs": 26,
-  "fault_runs": 25,
+  "runs": 28,
+  "fault_runs": 27,
   "environments": null,
   "outputs": {
    "IMS DBPAUTP0": {
@@ -230,8 +230,8 @@
   "sysout_compared": true,
   "attributes_compared": null,
   "java_failed": false,
-  "harness_commit": "22e4dcae83a4a0ef5284744edb393620888e1cdf+uncommitted",
-  "inputs_digest": "2fa77269c0bde7ecf7aba780854471f2ba77cb2ac005e8a927bb70855333a5e0"
+  "harness_commit": "b22da90a05f8cbaee1279bebc9639c3c14ef2041+uncommitted",
+  "inputs_digest": "25238b97776e8096d44426198cd19c352016b93de833b8b93db60c902528d634"
  },
  "coverage": {
   "paragraphs": {
@@ -255,7 +255,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "2fa77269c0bde7ecf7aba780854471f2ba77cb2ac005e8a927bb70855333a5e0"
+  "inputs_digest": "25238b97776e8096d44426198cd19c352016b93de833b8b93db60c902528d634"
  },
  "reach": {
   "entry_points": [
@@ -573,11 +573,11 @@
   "summary": "uses 5 rules; 2 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
   "total_rules": 5,
   "counts": {
-   "RT-CBL-COMPARE-FIGURATIVE": 50,
-   "RT-CBL-MOVE-SAME-ZONED-SHAPE": 52,
-   "RT-NUM-BINARY-BYTE-ORDER": 52008,
-   "RT-NUM-PACKED-SIGN": 10085,
-   "RT-NUM-TRUNC-BINARY": 2
+   "RT-CBL-COMPARE-FIGURATIVE": 54,
+   "RT-CBL-MOVE-SAME-ZONED-SHAPE": 56,
+   "RT-NUM-BINARY-BYTE-ORDER": 54512,
+   "RT-NUM-PACKED-SIGN": 10740,
+   "RT-NUM-TRUNC-BINARY": 3
   },
   "by_status": {
    "MATCHED": 3,
@@ -594,7 +594,7 @@
   "rules": [
    {
     "id": "RT-CBL-COMPARE-FIGURATIVE",
-    "hits": 50,
+    "hits": 54,
     "family": "CBL",
     "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)",
     "status": "MATCHED",
@@ -602,7 +602,7 @@
    },
    {
     "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
-    "hits": 52,
+    "hits": 56,
     "family": "CBL",
     "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite",
     "status": "DIFFERS",
@@ -610,7 +610,7 @@
    },
    {
     "id": "RT-NUM-BINARY-BYTE-ORDER",
-    "hits": 52008,
+    "hits": 54512,
     "family": "NUM",
     "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)",
     "status": "DIFFERS",
@@ -618,7 +618,7 @@
    },
    {
     "id": "RT-NUM-PACKED-SIGN",
-    "hits": 10085,
+    "hits": 10740,
     "family": "NUM",
     "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned",
     "status": "MATCHED",
@@ -626,7 +626,7 @@
    },
    {
     "id": "RT-NUM-TRUNC-BINARY",
-    "hits": 2,
+    "hits": 3,
     "family": "NUM",
     "title": "A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold",
     "status": "MATCHED",

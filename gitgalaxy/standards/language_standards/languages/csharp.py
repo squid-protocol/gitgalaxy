@@ -767,7 +767,14 @@ DEFINITION: dict[str, Any] = {
             + r"]+\s+in\s+"
             # #12170: LINQ's aggregates (ruling 2026-12-28) and its other transforms, `List.ForEach` and `ConvertAll`
             r"|\.(?:Sum|Average|ConvertAll|ToDictionary|ToHashSet|ToLookup|TakeWhile|SkipWhile)\("
-            r"|(?<!Parallel)\.ForEach\(",
+            r"|(?<!Parallel)\.ForEach\("
+            # #12207: type filters and casts, `List<T>`'s predicate searches, keyed aggregates, the argument-less
+            # aggregates, and calls that are a transform only when given a lambda (`File.Exists(path)` is not)
+            r"|\.(?:OfType|Cast)<[^<>()\n]{1,60}(?:<[^<>()\n]{1,60}>)?>\(\)"
+            r"|\.(?:FindAll|FindIndex|FindLast|FindLastIndex|TrueForAll|MaxBy|MinBy|DistinctBy|CountBy|AggregateBy|GroupJoin)"
+            r"\((?![ \t]*\))|\.(?:Count|LongCount|Max|Min)\(\)"
+            r"|\.(?:First|FirstOrDefault|Last|LastOrDefault|Single|SingleOrDefault|Count|LongCount|Max|Min|Find|Exists)"
+            r"\([ \t]*(?:async[ \t]+)?(?:\w{1,40}|\([^()\n]{0,60}\))[ \t]*=>",
             re.M,
         ),
         # 22. scientific (Numerical / Compute Libraries)

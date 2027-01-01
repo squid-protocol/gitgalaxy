@@ -195,7 +195,32 @@
     {"name": "option-11-xctl-fails", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}, "receive": {"COMEN1A": {"OPTIONI": "11"}}, "faults": [{"cmd": "XCTL", "program": "COPAUS0C", "nth": 1, "resp": "PGMIDERR"}], "why": "#11193 (COMEN01C 2ddb0e1af9): INQUIRE finds COPAUS0C but the XCTL to it raises PGMIDERR with no RESP, so the task abends; option-1-xctl-fails only covers the other XCTL"},
     {"name": "option-past-the-table-all-typed", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}, "receive": {"COMEN1A": {"OPTIONI": "12", "TRNNAMEI": "ZZZZ", "CURTIMEI": "ZZZZZZZZ", "CURDATEI": "ZZZZZZZZ", "OPTN005I": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ", "OPTN010I": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ", "OPTN011I": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"}}, "why": "#11193 (COMEN01C c38c4f99f5, b6e9b114d3): option 12 is rejected with header and option lines typed over; each is placed in the input map and then rebuilt before the SEND"},
     {"name": "plain-entry-carried-customer-and-card-fields", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1, "CDEMO-CUST-ID": 7, "CDEMO-CUST-FNAME": "Ada", "CDEMO-CUST-MNAME": "Byron", "CDEMO-ACCT-ID": 10000000007, "CDEMO-CARD-NUM": 4111111111111111, "CDEMO-LAST-MAPSET": "COMEN01"}, "receive": {"COMEN1A": {"OPTIONI": "1"}}, "plain_entry": true, "why": "#11193: the facade is entered by handleTransaction(transid, request), the overload with no COMMAREA bytes, which only a typed Java caller takes; it runs the program by name"},
-    {"name": "pf3-linked-entry-no-area", "aid": "DFHPF3", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}, "link_entry": true, "dto_entry": true, "why": "#11193: PF3 entered by handleLink(request, byte[]) with the typed request and no area: lastLinkBytes() of COMEN01C must answer null"}
+    {"name": "pf3-linked-entry-no-area", "aid": "DFHPF3", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}, "link_entry": true, "dto_entry": true, "why": "#11193: PF3 entered by handleLink(request, byte[]) with the typed request and no area: lastLinkBytes() of COMEN01C must answer null"},
+    {"name": "pf2-invalid-key-every-field-sent-back", "aid": "DFHPF2", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}, "receive": {"COMEN1A": {"CURDATEI": "ABCDEFGH", "CURTIMEI": "ABCDEFGH", "ERRMSGI": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEF", "OPTIONI": "AB", "OPTN001I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN002I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN003I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN004I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN005I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN006I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN007I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN008I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN009I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN010I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN011I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "OPTN012I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "PGMNAMEI": "ABCDEFGH", "TITLE01I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "TITLE02I": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD", "TRNNAMEI": "ABCD"}}, "why": "PF2 is a key the program has no branch for; a terminal that sends every named map field gets the ones the program does not rewrite back on the screen."},
+    {
+      "name": "pf3-xctl-to-signon-fails",
+      "aid": "DFHPF3",
+      "commarea": {
+        "CDEMO-FROM-TRANID": "CC00",
+        "CDEMO-FROM-PROGRAM": "COSGN00C",
+        "CDEMO-USER-ID": "USER0001",
+        "CDEMO-USER-TYPE": "U",
+        "CDEMO-PGM-CONTEXT": 1
+      },
+      "receive": {
+        "COMEN1A": {
+          "OPTIONI": "12"
+        }
+      },
+      "faults": [
+        {
+          "cmd": "XCTL",
+          "program": "COSGN00C",
+          "nth": 1,
+          "resp": "PGMIDERR"
+        }
+      ]
+    }
   ],
   "notes": "CardDemo's main menu (transaction CM00), pseudo-conversational: first entry sends the menu; re-entered with an option it XCTLs to the option's program (option 11, the authorization module, only when INQUIRE PROGRAM finds it installed), or re-sends the menu with a message; PF3 returns to sign-on. Options 0 and 12 are rejected, and are then still used as a subscript of the 11-entry table (CDEMO-MENU-OPT-USRTYPE(WS-OPTION)) -- storage beside the table, not an error, in COBOL; both stay inside the record. An option of 13 to 99 would read past the record (oracle_assumptions.md X8), so no scenario sends one. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",
   "bounds_refused": {

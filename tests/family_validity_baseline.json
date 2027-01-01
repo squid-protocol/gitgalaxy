@@ -5138,6 +5138,17 @@
     "string_comment_boundary": null,
     "string_counts": false
    },
+   "regex_execution": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "like_regexpr()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
    "safety": {
     "block_comment": null,
     "comment": "pass",
@@ -6385,6 +6396,17 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "Database.query",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "regex_execution": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Pattern.compile",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -9324,6 +9346,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "macros": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": null,
+    "keyword": "@mixin x",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": false
+   },
    "panics_and_aborts": {
     "block_comment": "pass",
     "comment": "pass",
@@ -10651,6 +10684,17 @@
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
     "string_counts": false
+   },
+   "time_date_logic": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": "pass",
+    "inline_comment": null,
+    "keyword": "SYSDATE",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": null,
+    "string_counts": true
    },
    "ui_framework": {
     "block_comment": null,
@@ -13152,6 +13196,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "memory_alloc": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Arena.ofConfined",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "panics_and_aborts": {
     "block_comment": "pass",
     "comment": "pass",
@@ -13170,6 +13225,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "invokeMethod",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "regex_execution": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Pattern.compile",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -26240,6 +26306,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "rename",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "regex_execution": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "regexp x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

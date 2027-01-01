@@ -20,6 +20,7 @@ every check green except the golden ones.
   * The group's PR meets every normal check, the golden ones included, so the snapshots are measured a second time before
     they land. If the bless moved something no member showed, or missed something one did, it is opened as a draft with
     `golden:needs-fix` and the difference: that is the one case that needs a person or an LLM.
+  * A value computed over the whole graph (`WHOLE_GRAPH`) does not count as such a difference while its cause moved too.
 """
 
 # ruff: noqa: S603, S607  (fixed git/gh commands built from validated PR numbers and commit ids, never from free text)
@@ -33,6 +34,7 @@ import shutil
 import subprocess
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -56,6 +58,28 @@ LEFT_OUT = re.compile(r"<!-- golden-group:left-out sha=([0-9a-f]{40}) -->")
 MEMBER = re.compile(r"^<!-- golden-group:member pr=(\d+) sha=([0-9a-f]{40}) -->$", re.M)
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):? +#(\d+)\b", re.I)
 REPO = sg.REPO_SLUG
+ROSETTA_OWED = "rosetta:rebless-owed"
+_FILE, _DB = r"^6\. .+/", r"^6\. .+/11\. Scan DB Snapshot/"
+# (what, its path, the path of its cause). Each is computed over every file, so a change in one file shifts it in unrelated
+# ones, and in which ones depends on the rest of main: a member's record from an older main names other files than the bless
+# does. That was all of the 5 disagreements in the first 17 groups (2026-12-31, 2027-01-01). It is accepted only while the
+# cause moved in the same snapshot: a position that moves when no file changed size is still a difference.
+WHOLE_GRAPH = tuple(
+    (what, re.compile(path), re.compile(cause))
+    for what, path, cause in (
+        (
+            "map position",
+            _FILE + r"2\. Topological Coordinates/[XYZ]$",
+            _FILE + r"3\. Architectural Profile/Structural Magnitude$",
+        ),
+        ("PageRank", _DB + r"PageRank/[^/]+@\d+$", _DB + r"(Fan In|Fan Out|Calls Out To)/[^/]+@\d+$"),
+        (
+            "unreferenced-functions ratio",
+            r"^2\. .+/unreferenced_functions_ratio$",
+            r"^2\. .+/unreferenced_functions_count$",
+        ),
+    )
+)
 ATTRIBUTION = "🤖 Generated with [Claude Code](https://claude.com/claude-code)"
 
 
@@ -120,6 +144,7 @@ def plan(api: sg.Api, now: float, say: Callable[[str], None] = print) -> list[di
                 "title": p["title"],
                 "since": max(done, default=now),
                 "closes": sorted({int(x) for x in CLOSES.findall(p.get("body") or "")}),
+                "rosetta_owed": ROSETTA_OWED in {x["name"] for x in p.get("labels") or []},
             }
         )
     go = due(waiting, now)
@@ -186,15 +211,37 @@ def build(members: list[dict[str, Any]], repo: Path, out: Path) -> dict[str, Any
 # ------------------------------------------------------------------ comparing
 
 
+def knock_on(path: str, moved: set[str]) -> str:
+    """Which whole-graph value this path is, if its cause is among `moved`; else ""."""
+    for what, value, cause in WHOLE_GRAPH:
+        if value.search(path):
+            return what if any(cause.search(x) for x in moved) else ""
+    return ""
+
+
 def difference(members: dict[int, dict[str, set[str]]], group: dict[str, set[str]]) -> dict[str, list[str]]:
-    """What the group's bless moved that no member showed, and what a member showed that the group did not move."""
-    out: dict[str, list[str]] = {"unexpected": [], "absent": []}
+    """What the group's bless moved that no member showed, and what a member showed that the group did not move. A
+    whole-graph value whose cause moved on the same side goes to `knock_on`: it is reported and holds nothing up."""
+    out: dict[str, list[str]] = {"unexpected": [], "absent": [], "knock_on": []}
     for name in sorted(set(group) | {k for m in members.values() for k in m}):
         shown = set().union(*(m.get(name, set()) for m in members.values()))
         moved = group.get(name, set())
-        out["unexpected"] += [f"{name}: {x}" for x in sorted(moved - shown)]
-        out["absent"] += [f"{name}: {x}" for x in sorted(shown - moved)]
+        for kind, side, only in (("unexpected", moved, moved - shown), ("absent", shown, shown - moved)):
+            for x in sorted(only):
+                out["knock_on" if knock_on(x, side) else kind].append(f"{name}: {x}")
     return out
+
+
+def knock_on_note(rows: list[str]) -> str:
+    """One line for the group's PR on the whole-graph values that moved elsewhere than the members showed."""
+    if not rows:
+        return ""
+    count = Counter(next(w for w, value, _ in WHOLE_GRAPH if value.search(x.partition(": ")[2])) for x in rows)
+    kinds = ", ".join(f"{w} {n}" for w, n in sorted(count.items()))
+    return (
+        f"{len(rows)} whole-graph value(s) moved in other places than the members' checks showed ({kinds}). Their cause moved "
+        "too: main or another member shifted them. The list is in the run's `golden-group-difference` artifact."
+    )
 
 
 def suspects(entry: str, members: dict[int, dict[str, set[str]]]) -> list[int]:
@@ -270,14 +317,15 @@ def take_snapshots(bless: Path, repo: Path) -> list[str]:
     return taken
 
 
-def body(members: list[dict[str, Any]], problem: str) -> str:
+def body(members: list[dict[str, Any]], problem: str, note: str = "") -> str:
     closes = sorted({c for m in members for c in m["closes"]})
     lines = [
         f"{len(members)} approved PR(s) that move scan output, combined and blessed once (#9119).",
         "",
         *[f"- #{m['number']} at {m['sha'][:12]}" for m in members],
         "",
-        problem or "The bless moved what the members' own checks showed, and nothing else.",
+        problem or ("" if note else "The bless moved what the members' own checks showed, and nothing else."),
+        note,
         "",
         *[f"Fixes #{c}" for c in closes],
         "",
@@ -288,7 +336,9 @@ def body(members: list[dict[str, Any]], problem: str) -> str:
     return "\n".join(lines)
 
 
-def publish(built: dict[str, Any], build_dir: Path, bless: Path, problem: str, repo: Path, run: sg.Run) -> int:
+def publish(
+    built: dict[str, Any], build_dir: Path, bless: Path, problem: str, repo: Path, run: sg.Run, note: str = ""
+) -> int:
     members = built["members"]
     git = lambda *a: rb.run("git", *a, cwd=repo)  # noqa: E731
     git("fetch", "-q", str(build_dir / "group.bundle"), "golden-group-build")
@@ -302,11 +352,13 @@ def publish(built: dict[str, Any], build_dir: Path, bless: Path, problem: str, r
     git("push", "-q", "origin", f"HEAD:refs/heads/{branch}")
     title = f"Golden group: {', '.join('#' + str(m['number']) for m in members)}"
     cmd = ["gh", "pr", "create", "-R", REPO, "--base", "main", "--head", branch, "--title", title]
-    r = run([*cmd, "--body", body(members, problem), *(["--draft"] if problem else [])])
+    r = run([*cmd, "--body", body(members, problem, note), *(["--draft"] if problem else [])])
     url = re.search(r"/pull/(\d+)", r.stdout or "")
     if r.returncode or not url:
         raise SystemExit(f"could not open the group's PR: {(r.stderr or r.stdout).strip()[:300]}")
     number = url.group(1)
+    if any(m.get("rosetta_owed") for m in members):  # without it the group is red on what its member declared (#12803)
+        run(["gh", "pr", "edit", number, "-R", REPO, "--add-label", ROSETTA_OWED])
     if problem:
         run(["gh", "pr", "edit", number, "-R", REPO, "--add-label", sg.GROUP_FIX])
         print(f"#{number} opened as a draft: the bless and the members disagree")
@@ -436,7 +488,9 @@ def main(argv: list[str] | None = None, api: sg.Api = pr_check.gh_api, run: sg.R
             problem = f"No movement record for {names}: its golden checks left none.\n\n{problem}".strip()
         (args.out / "difference.json").write_text(json.dumps(diff, indent=2), encoding="utf-8")
         (args.out / "problem.md").write_text(problem, encoding="utf-8")
-        print(problem or "the bless moved what the members showed, and nothing else")
+        note = knock_on_note(diff["knock_on"])
+        (args.out / "note.md").write_text(note, encoding="utf-8")
+        print(problem or note or "the bless moved what the members showed, and nothing else")
         return 0
     tell_left_out(built["left_out"], run)
     if args.cmd == "failed":
@@ -445,7 +499,8 @@ def main(argv: list[str] | None = None, api: sg.Api = pr_check.gh_api, run: sg.R
     if not built["members"]:
         return 0
     problem = (args.compare / "problem.md").read_text(encoding="utf-8")
-    return publish(built, args.build, args.bless, problem, repo, run)
+    note = (args.compare / "note.md").read_text(encoding="utf-8")
+    return publish(built, args.build, args.bless, problem, repo, run, note)
 
 
 if __name__ == "__main__":

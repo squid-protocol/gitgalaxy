@@ -10348,10 +10348,10 @@
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "3.8%",
         "Closure-Heavy Files": "3.8%",
-        "Closure/Test-Heavy Files": "19.2%",
+        "Closure/Test-Heavy Files": "15.4%",
         "Const/Guard-Heavy Files": "3.8%",
         "Macro-Heavy Files": "50.0%",
-        "Mixed Snippets": "7.7%",
+        "Mixed Snippets": "11.5%",
         "Spiky Guard/Const-Heavy Files": "3.8%",
         "State Mutators-Led Files": "3.8%",
         "Static: Literature & Documentation": "3.8%"

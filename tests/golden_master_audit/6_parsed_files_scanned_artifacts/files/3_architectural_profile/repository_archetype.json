@@ -3541,7 +3541,7 @@
       "powershell/runtime/generateredefinesfile.ps1": "Closure/Test-Heavy Files",
       "powershell/runtime/generateversionscript.ps1": "Closure/Test-Heavy Files",
       "powershell/runtime/getRefPackFolderFromArtifacts.ps1": "Closure/Test-Heavy Files",
-      "powershell/runtime/processrc.ps1": "Closure/Test-Heavy Files",
+      "powershell/runtime/processrc.ps1": "Mixed Snippets",
       "powershell/runtime/run-benchmark.ps1": "Macro-Heavy Files",
       "powershell/runtime/update-machine-certs.ps1": "Annotation/Test-Heavy Files"
     },

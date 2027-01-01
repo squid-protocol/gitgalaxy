@@ -399,10 +399,8 @@ id = "CALL-SC-010"
 kind = "call"
 title = "call through a prefixed import"
 shape = "call:name+in-define"
-status = "gap"
-issue = 10713
+status = "supported"
 expect = ["main.scm:go -> my/util.sld:run"]
-observed = []
 [case.files]
 "main.scm" = "(import (prefix (my util) u:))\n(define (go)\n  (u:run))\n"
 "my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
@@ -412,10 +410,8 @@ id = "CALL-SC-011"
 kind = "call"
 title = "call through a renamed import"
 shape = "call:name+in-define"
-status = "gap"
-issue = 10713
+status = "supported"
 expect = ["main.scm:go -> my/util.sld:run"]
-observed = []
 [case.files]
 "main.scm" = "(import (rename (my util) (run go2)))\n(define (go)\n  (go2))\n"
 "my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
@@ -489,3 +485,14 @@ status = "supported"
 expect = []
 [case.files]
 "main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go)\n  (let ((helper 3))\n    helper))\n"
+
+[[case]]
+id = "CALL-SC-019"
+kind = "call"
+title = "call through a Racket prefix-in require"
+shape = "call:name+in-define"
+status = "supported"
+expect = ["main.rkt:go -> util.rkt:run"]
+[case.files]
+"main.rkt" = "#lang racket/base\n(require (prefix-in u: \"util.rkt\"))\n(define (go)\n  (u:run))\n"
+"util.rkt" = "#lang racket/base\n(provide run)\n(define (run) 1)\n"

@@ -113,3 +113,43 @@ def indirect_class(text: str, end: int) -> str:
     """The class of `new CLASS`, where `end` is just past `new`, as `CLASS->new` records it; "" otherwise."""
     m = _INDIRECT_CLASS.match(text, end)
     return m.group(1).replace("::", ".") if m else ""
+
+
+# `->SUPER::` written before a method name; `SUPER::name(...)` without the arrow is a plain function call
+_SUPER_ARROW = re.compile(r"->[ \t\r\n]{0,40}SUPER[ \t]{0,8}::[ \t]{0,8}\Z")
+
+
+def super_call(code: str, name_start: int) -> bool:
+    """#11127: is the name at `name_start` a `->SUPER::name` method call, answered by a parent class?"""
+    return bool(_SUPER_ARROW.search(code[max(0, name_start - 120) : name_start]))
+
+
+# read from the unshielded package body: the shield blanks a quoted name and a `qw` list
+_NEXT_PACKAGE = re.compile(r"(?m)^[ \t]{0,80}package[ \t]{1,20}[A-Za-z_]")
+_PARENTS = re.compile(
+    r"(?m)(?:^|[;{])[ \t]{0,80}(?:"
+    r"use[ \t]{1,20}(?:parent|base|Mojo::Base)(?![\w:])"
+    r"|extends(?![\w:])(?![ \t]{0,20}=>)"
+    rf"|(?:our[ \t]{{1,20}})?@(?:{_QUALIFIED}::)?ISA[ \t]{{0,20}}="
+    rf"|push[ \t]{{0,20}}\(?[ \t]{{0,20}}@(?:{_QUALIFIED}::)?ISA[ \t]{{0,20}},"
+    r")(?P<args>[^;]{0,600})"
+)
+_QW = re.compile(r"qw[ \t\r\n]{0,8}[(\[{<|/!]([^)\]}>|/!]{0,600})")
+# a quoted class name; `-norequire`, a version number and a `=> { ... }` option are none
+_QUOTED_CLASS = re.compile(r"""(['"])([A-Za-z_][\w:]{0,100})\1(?![ \t]{0,20}=>[ \t]{0,20}[^{'" \t])""")
+
+
+def class_parents(body: str) -> list[str]:
+    """#11127: the parents one package body declares, in the order Perl searches them (`use parent` / `use base`,
+    `@ISA`, Moose / Moo `extends`, `use Mojo::Base`). `body` starts at the package header; a later header ends it."""
+    first = body.find("\n") + 1
+    following = _NEXT_PACKAGE.search(body, first) if first else None
+    if following:
+        body = body[: following.start()]
+    parents: list[str] = []
+    for m in _PARENTS.finditer(body):
+        args = m.group("args")
+        words = [w for found in _QW.findall(args) for w in found.split()]
+        words += [name for _, name in _QUOTED_CLASS.findall(_QW.sub(" ", args))]
+        parents.extend(w for w in words if re.fullmatch(_QUALIFIED, w) and w not in parents)
+    return parents

@@ -832577,7 +832577,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 15,
           "Structural Impact": 2.1
         },
@@ -832596,7 +832596,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 50,
           "Structural Impact": 2.1
         },
@@ -911402,7 +911402,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 10,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 773,
           "Structural Impact": 3.5
         },
@@ -911687,7 +911687,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 13,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 1315,
           "Structural Impact": 2.6
         },
@@ -911725,7 +911725,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 7,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 322,
           "Structural Impact": 2.4
         },
@@ -911744,7 +911744,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 8,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 799,
           "Structural Impact": 2.4
         },
@@ -911896,7 +911896,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 5,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 382,
           "Structural Impact": 2.2
         },

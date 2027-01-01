@@ -4,9 +4,9 @@
     "health"
   ],
   "value": {
-    "avg_cognitive_load": 19.78,
+    "avg_cognitive_load": 19.783,
     "avg_documentation": 53.002,
-    "avg_safety_score": 35.652,
+    "avg_safety_score": 35.654,
     "avg_tech_debt": 22.96
   }
 }

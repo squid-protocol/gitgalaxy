@@ -2360,7 +2360,7 @@
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0,
-      "java/jenkins_cli/SetBuildDescriptionCommand.java": 0
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": 2
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0,
@@ -2683,7 +2683,7 @@
       "kotlin/okhttp/OkHttp.android.kt": 0,
       "kotlin/okhttp/OkHttp.jvm.kt": 0,
       "kotlin/okhttp/OkHttp.kt": 0,
-      "kotlin/okhttp/build.gradle.kts": 1
+      "kotlin/okhttp/build.gradle.kts": 2
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0,
@@ -4853,7 +4853,7 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 1
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 11,
+      "typescript/fp-ts/Either.ts": 12,
       "typescript/fp-ts/HKT.ts": 18,
       "typescript/fp-ts/TaskEither.ts": 16,
       "typescript/fp-ts/package.json": 0,
@@ -4876,27 +4876,27 @@
       "typescript/playwright/connection.ts": 14,
       "typescript/playwright/crConnection.ts": 9,
       "typescript/playwright/dispatcher.ts": 26,
-      "typescript/playwright/frames.ts": 67,
+      "typescript/playwright/frames.ts": 72,
       "typescript/playwright/protocol.ts": 2
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
-      "typescript/typescript_compiler/binder.ts": 54,
-      "typescript/typescript_compiler/checker.ts": 397,
-      "typescript/typescript_compiler/emitter.ts": 29,
+      "typescript/typescript_compiler/binder.ts": 57,
+      "typescript/typescript_compiler/checker.ts": 408,
+      "typescript/typescript_compiler/emitter.ts": 34,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 32,
+      "typescript/typescript_compiler/parser.ts": 61,
       "typescript/typescript_compiler/types.ts": 56
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 41,
-      "typescript/vscode/codeEditorWidget.ts": 2,
+      "typescript/vscode/async.ts": 48,
+      "typescript/vscode/codeEditorWidget.ts": 3,
       "typescript/vscode/eslint.config.js": 0,
-      "typescript/vscode/extHost.api.impl.ts": 48,
+      "typescript/vscode/extHost.api.impl.ts": 49,
       "typescript/vscode/gulpfile.vscode.ts": 5,
       "typescript/vscode/instantiationService.ts": 28,
-      "typescript/vscode/ipc.ts": 45,
+      "typescript/vscode/ipc.ts": 54,
       "typescript/vscode/lifecycle.ts": 21,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 81

@@ -506,6 +506,10 @@ DEFINITION: dict[str, Any] = {
             # #12170: a dictionary's transforms, and the calls that take a predicate
             r"|\.(?:mapValues|compactMapValues|mapKeys)\s*[({]"
             r"|\.(?:first|last|firstIndex|lastIndex|removeAll|count|prefix|drop)\((?:where|while):"
+            # #12207: grouping, a sequence's extremes (`Swift.max(a, b)` has arguments), and the trailing-closure
+            # searches (`.first` alone is a property, so the closure must show `$0` or `x in`)
+            r"|\bDictionary\s*\(\s*grouping:|\.(?:min|max)\(\)|\.(?:min|max)\(by:"
+            r"|\.(?:first|last|firstIndex|lastIndex|min|max)[ \t]*\{[ \t]*(?:\$[0-9]|\(?\w{1,40}\)?(?:,[ \t]*\w{1,40})?[ \t]+in\b)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): `Double` / `Float` / `Float16` / `CGFloat` are machine primitives, not sites.

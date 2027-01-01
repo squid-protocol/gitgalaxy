@@ -59,9 +59,9 @@ gitgalaxy_scan:
         echo "Installing the hash-pinned GitGalaxy release..."
         # Marker lines are stamped by tests/tools/stamp_template_pins.py (one per set).
         if [ "$GG_REQS" = full ]; then
-          GG_REF=45db81d8960f58a89c24fe8fc4d01bbef0f85d40 GG_SHA256=e58234b01871eacb3856d06d500138bfcc51ac94e257f23c8339e69bb0572cfa # gg-pin:full
+          GG_REF=241c78b6c4af8e54a8e919fdc872322a54575055 GG_SHA256=facbd3cda067b8c9d84be115449dfa9924aadb38fb6451041ff4917d2ad6a0ca # gg-pin:full
         else
-          GG_REF=45db81d8960f58a89c24fe8fc4d01bbef0f85d40 GG_SHA256=a1424cbc91df5d30f98cfd0a0df90ded4f80d7cffef2e43b472d70ec42ff6f5d # gg-pin:yaml
+          GG_REF=241c78b6c4af8e54a8e919fdc872322a54575055 GG_SHA256=903e14ecb81870bc69aa457d8a642132cf1da7dba101d2f12f785cb18aa73eb7 # gg-pin:yaml
         fi
         python -c "import sys,urllib.request as u; u.urlretrieve(sys.argv[1], sys.argv[2])" "https://raw.githubusercontent.com/squid-protocol/gitgalaxy/${GG_REF}/templates/requirements/${GG_REQS}.txt" /tmp/gg-requirements.txt
         echo "${GG_SHA256}  /tmp/gg-requirements.txt" | sha256sum -c -

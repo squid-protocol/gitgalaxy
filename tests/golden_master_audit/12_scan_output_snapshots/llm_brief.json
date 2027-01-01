@@ -221,7 +221,7 @@
     "| io | 10992 | 1119 | 5 | `fortran/wrf/regtest.csh` |",
     "| crypto | 19 | 11 | 0 | `python/twisted/transport.py` |",
     "| ipc | 1497 | 300 | 0 | `livecode/livecode/arithmetic.lcb` |",
-    "| time | 1242 | 283 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",
+    "| time | 1268 | 291 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",
     "| serialization | 626 | 169 | 0 | `lua/cosmopolitan/calls.lua` |",
     "| regex | 4132 | 322 | 0 | `perl/exiftool/ExifTool.pm` |",
     "| events | 3605 | 513 | 1 | `m4/curl/configure.ac` |",

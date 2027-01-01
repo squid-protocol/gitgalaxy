@@ -120,13 +120,13 @@
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": 5.734,
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": 5.583,
-      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": 6.146,
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": 6.184,
       "agc_assembly/apollo-11/CONTRIBUTING.md": 0.0,
       "agc_assembly/apollo-11/EXECUTIVE.agc": 7.644,
       "agc_assembly/apollo-11/INTERPRETER.agc": 6.79,
       "agc_assembly/apollo-11/LICENSE.md": 0.0,
       "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 7.029,
-      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 5.952,
+      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 5.951,
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": 6.246,
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": 6.338,
       "agc_assembly/apollo-11/WAITLIST.agc": 6.237
@@ -134,9 +134,9 @@
     "agc_assembly/apollo-11_comanche055_cm": {
       "agc_assembly/apollo-11_comanche055_cm/CONIC_SUBROUTINES.agc": 7.651,
       "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": 6.551,
-      "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": 6.381,
+      "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": 6.388,
       "agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc": 6.613,
-      "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": 6.17,
+      "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": 6.254,
       "agc_assembly/apollo-11_comanche055_cm/LICENSE.md": 0.0,
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 6.526,
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 6.496,
@@ -151,12 +151,12 @@
       "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": 6.039,
       "agc_assembly/apollo-11_luminary099_lm/GENERAL_LAMBERT_AIMPOINT_GUIDANCE.agc": 5.313,
       "agc_assembly/apollo-11_luminary099_lm/KALMAN_FILTER.agc": 4.964,
-      "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": 5.609,
+      "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": 5.617,
       "agc_assembly/apollo-11_luminary099_lm/LICENSE.md": 0.0,
       "agc_assembly/apollo-11_luminary099_lm/P-AXIS_RCS_AUTOPILOT.agc": 6.209,
       "agc_assembly/apollo-11_luminary099_lm/P12.agc": 6.776,
-      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": 6.889,
-      "agc_assembly/apollo-11_luminary099_lm/THROTTLE_CONTROL_ROUTINES.agc": 5.885,
+      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": 6.891,
+      "agc_assembly/apollo-11_luminary099_lm/THROTTLE_CONTROL_ROUTINES.agc": 5.987,
       "agc_assembly/apollo-11_luminary099_lm/TJET_LAW.agc": 6.013
     },
     "apex": {

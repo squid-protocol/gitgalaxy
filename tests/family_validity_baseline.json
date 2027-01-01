@@ -21765,6 +21765,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "system_config_mutation": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "New-Service",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "telemetry": {
     "block_comment": "pass",
     "comment": "pass",
@@ -24893,6 +24904,17 @@
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
+   },
+   "system_config_mutation": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "update-rc.d",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": true
    },
    "telemetry": {
     "block_comment": null,

@@ -744,6 +744,12 @@ DEFINITION: dict[str, Any] = {
             r"|\.to(?:Integer|Long|Float|Double|Short|BigDecimal|BigInteger|Boolean|Character|String|List|Set|Array|URI|URL)[ \t]*\([ \t]*\)"
             r"|\bnew[ \t]+(?:java\.math\.)?Big(?:Decimal|Integer)[ \t]*\(|[cC]lass\.cast[ \t]*\("
             r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|YearMonth|Date)\.parse[ \t]*\("
+            # #12203: a cast to a primitive, `asType`, the boxed values, and more of the GDK's and java's conversions
+            r"|\bas[ \t]+(?:int|long|short|byte|char|float|double|boolean)\b|\.asType[ \t]*\("
+            r"|\.(?:(?:int|long|short|byte|float|double|boolean)Value|toMap|toCharArray|toByteArray|asList|asBoolean|toInstant|toDate|toPath|toFile)"
+            r"[ \t]*\([ \t]*\)"
+            r"|\b(?:Byte|Short|Integer|Long|Float|Double)\.(?:toString|toHexString|toOctalString|toBinaryString)[ \t]*\([ \t]*[^ \t)]"
+            r"|\bUUID\.fromString[ \t]*\(|\bURI\.create[ \t]*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|" + _JVM_BYTES_TEXT + r"|(?<=[\w)][\"'])\.bytes\b(?![ \t]*\()"
         ),

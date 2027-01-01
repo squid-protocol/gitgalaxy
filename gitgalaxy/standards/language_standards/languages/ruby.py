@@ -521,6 +521,8 @@ DEFINITION: dict[str, Any] = {
         "reflection_metaprogramming": re.compile(
             r"\b(?:method_missing|define_method|const_missing|included|extended|prepended|class\s*<<\s*self)\b"
             r"|respond_to_missing\?"
+            # #10807: asking whether an instance or class variable exists (`safety` leaves this form out, #12186)
+            r"|\bdefined\?(?=[ \t]{0,20}\(?[ \t]{0,20}@)"
             # #12131: a class-body call that generates methods
             r"|^[ \t]*(?:attr_(?:accessor|reader|writer)|delegate|def_(?:instance_)?delegators?)\b[ \t]*+(?:\([ \t]*+)?[:*\"']"
             r"|\.(?:const_get|const_set|const_defined\?|const_source_location|instance_variable_get|instance_variables|instance_variable_defined\?|class_variable_(?:get|set)|respond_to\?|instance_methods?|public_methods?|public_instance_methods?"

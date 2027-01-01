@@ -594,7 +594,9 @@ DEFINITION: dict[str, Any] = {
             r"|\([A-Z][\w.]{0,80}<(?![ \t]*\?[ \t]*>)(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>(?:\[\])*\)\s*(?!->)(?=[A-Za-z_$(])"
             r"|(?<!\bif )(?<!\bif)(?<!\bwhile )\([A-Z](?:\[\])*\)\s*(?=[A-Za-z_$])"
             r"|\.orElseThrow\s*\(\s*\)|\.setAccessible\s*\(\s*true\b|@SafeVarargs\b|\.reinterpret\s*\("
-            r"|(?<![=!]=)(?<![=!]= )\bnull\b(?![ \t]*[=!]=)|return\s+null(?![ \t]*[=!]=)|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
+            r"|(?<![=!]=)(?<![=!]= )\bnull\b(?![ \t]*[=!]=)|return\s+null(?![ \t]*[=!]=)|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SneakyThrows|\.get\(\)"
+            # #10807: JDK, Android lint and SpotBugs suppressions, plain or qualified
+            r"|@(?:\w{1,60}\.){0,8}Suppress(?:Warnings|Lint|FBWarnings)\b"
             r"|" + _JVM_UNSAFE_CALLS
         ),
         # 8. danger (High-Risk Execution / System Calls)

@@ -292,7 +292,10 @@ DEFINITION: dict[str, Any] = {
         # 7. safety_bypasses (Unsafe Constructs: !! force unwrap, unsafe casts, lateinit, @Suppress)
         # Force unwrapping, unsafe casts, and suppression.
         "safety_bypasses": re.compile(
-            r"!!|\bas(?!\?)\b|\blateinit\s+var\b|@Suppress\b"
+            r"!!|\bas(?!\?)\b|\blateinit\s+var\b"
+            # #10807: the lint suppression annotations, with a use-site target, `@[...]` or a qualified name
+            r"|@(?:(?:file|field|property|get|set|param|setparam|receiver|delegate|all):)?\[?[ \t]{0,8}"
+            r"(?:\w{1,60}\.){0,8}Suppress(?:Lint|Warnings|FBWarnings)?\b"
             # #12190: an empty `catch`, an unchecked reinterpretation, and a forced unwrap of a `Result`
             r"|\bcatch[ \t\n]{0,40}\([^()]{0,200}\)[ \t\n]{0,40}\{[ \t\n]{0,200}\}"
             r"|\.reinterpret[ \t]*<|:[ \t]*dynamic\b"

@@ -296,7 +296,8 @@ jobs:
             docs/language_status/progress.svg \
             docs/self_scan/family_validity_chart.svg \
             docs/self_scan/family_validity_matrix.svg \
-            docs/keyword_depth/matrix.svg \
+            docs/keyword_depth/matrix.svg docs/keyword_depth/matrix.md docs/keyword_depth/log.md \
+            docs/keyword_depth/families/*.md \
             docs/language_sheets/*.md docs/language_sheets/*.svg \
             docs/agents/baselines-register.md \
             docs/graph_shapes/*.md docs/graph_shapes/*.svg

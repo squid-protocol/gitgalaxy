@@ -566,7 +566,7 @@ counts work done and does not claim the rule is correct. Slashed cells are N/A: 
 The column on the right is how much of the family's hidden vocabulary the rules found on their first look, before any
 fix. It is per family, because a round is scored per family.
 
-[The table behind it](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/keyword_depth/matrix.md). To list the cells at a level:
+[The table behind it](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/keyword_depth/matrix.md). To list the cells at a level:
 `python tests/tools/keyword_depth.py ledger cells --level V4 --wave 1`.
 
 </details>

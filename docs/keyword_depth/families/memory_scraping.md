@@ -20,6 +20,6 @@ Group taxonomy: not yet fixed (V1).
 
 | language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| python | 1 | V4~ | 5/6 | 0/4 | 13 | 10 | 15 | 8 | 1 |
+| python | 1 | V4~ | 5/6 | 0/4 | 13 | 10 | 15 | 8 | 0 |
 
 23 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/memory_scraping.json`.

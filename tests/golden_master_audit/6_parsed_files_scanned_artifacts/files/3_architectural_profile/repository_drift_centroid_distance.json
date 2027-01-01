@@ -4753,7 +4753,7 @@
       "tcl/SOURCES.md": 0.0
     },
     "tcl/macports_port_api": {
-      "tcl/macports_port_api/fetch_common.tcl": 8.047,
+      "tcl/macports_port_api/fetch_common.tcl": 8.055,
       "tcl/macports_port_api/library.tcl": 6.69,
       "tcl/macports_port_api/portactivate.tcl": 5.679,
       "tcl/macports_port_api/portbuild.tcl": 5.435,
@@ -4769,14 +4769,14 @@
       "tcl/macports_port_api/portfetch.tcl": 7.402,
       "tcl/macports_port_api/portinstall.tcl": 6.689,
       "tcl/macports_port_api/portlint.tcl": 8.446,
-      "tcl/macports_port_api/portlivecheck.tcl": 9.026,
+      "tcl/macports_port_api/portlivecheck.tcl": 9.039,
       "tcl/macports_port_api/portload.tcl": 6.733,
       "tcl/macports_port_api/portmain.tcl": 8.77
     },
     "tcl/macports_registry": {
       "tcl/macports_registry/common.tcl": 3.01,
-      "tcl/macports_registry/depends.tcl": 5.271,
-      "tcl/macports_registry/entry.tcl": 5.334,
+      "tcl/macports_registry/depends.tcl": 5.367,
+      "tcl/macports_registry/entry.tcl": 5.389,
       "tcl/macports_registry/portimage.tcl": 7.759,
       "tcl/macports_registry/portuninstall.tcl": 7.409,
       "tcl/macports_registry/receipt_flat.tcl": 6.248,
@@ -4790,7 +4790,7 @@
       "tcl/sqlite/malloc_common.tcl": 5.569,
       "tcl/sqlite/speedtest.tcl": 4.412,
       "tcl/sqlite/tester.tcl": 8.304,
-      "tcl/sqlite/testrunner.tcl": 6.338
+      "tcl/sqlite/testrunner.tcl": 6.345
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0.0

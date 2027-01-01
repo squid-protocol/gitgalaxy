@@ -79,6 +79,7 @@ KEPT = [
     "ssh deploy@web1 and check the login log",
     '"license": "BSD-3-Clause"',
     "Build 2025.7.3-rc2 is shown on the login page",
+    "################ FTP LOGIN####################",
     'raise AuthError("the password is wrong for user2")',
     "Copy it from https://ftp.example.org/gnu/wget-1.15.tar.gz with your login",
 ]

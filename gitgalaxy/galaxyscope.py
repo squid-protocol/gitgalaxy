@@ -5676,7 +5676,8 @@ class Orchestrator:
                     )
                     return
                 left -= size
-                text = path.read_text(encoding="utf-8", errors="replace")
+                declared = resolve_declared_encoding(name, self.config.get("SOURCE_ENCODING"))
+                text = read_source(str(path), declared=declared).text
                 settings = re.search(r"\.(?:ini|toml|conf|cfg|cnf|env|properties)\Z|(?:\A|/)\.env", name, re.I)
                 redactor.learn(find_secrets(text, "ini" if settings else ""))
                 redactor.learn(Found(frozenset(), frozenset(), frozenset(in_secret_file(name, text))))

@@ -51,8 +51,6 @@ _FILE = re.compile(
 _REFERENCE = re.compile(
     r"\A[a-z]{2,}(?:-(?:[a-z]{2,}|v?\d{1,4}))+\Z"
 )  # `stripe-v3`, `billing-db-2`: a name, not a secret
-_UUID = re.compile(r"\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\Z", re.I)
-_TRIM = "\"'`\u201c\u201d\u2018\u2019*_.,;:!?)]}>|"
 
 
 _CODE_WORD = re.compile(r"\A[a-z][a-z0-9]*(?:_[a-z0-9]+)+\Z|\A[a-z_]\w*(?:\.[a-z_]\w*)+(?:\(.*)?\Z")
@@ -114,7 +112,7 @@ def dense(value: str) -> bool:
     if (
         letters < 2
         or not (digits or signs)
-        or re.search(r"[(){}\[\]<>|\\]|\.\.|&&|=.|\A\d:|\A0x[0-9a-f]{1,10}\Z|\AU\+", value)
+        or re.search(r"[(){}\[\]<>|\\]|\.\.|&&|=.|\A\d:|\A0x[0-9a-f]{1,10}\Z|\AU\+|([#*=~+^])\1{3}", value)
     ):
         return False
     if any(p.match(value) for p in (_TECHNICAL, _MEASURE, _SPEC, _DATE, _REFERENCE)):
@@ -788,7 +786,7 @@ _COMMANDS: tuple[tuple[tuple[str, ...], "re.Pattern[str]"], ...] = (
         ("password", "pass=", "passwd"),
         re.compile(  # a flag or a variable set in a shell: letters alone are enough here
             r"(?<![\w-])--?(?:[\w.]{1,30}[.-])?pass(?:word|wd)?[= ](?P<a>[A-Za-z][A-Za-z0-9]{5,60})(?=\s|\Z)"
-            r"|(?:^|\s)(?:export\s)?[A-Z][A-Z0-9_]{0,30}PASS(?:WORD|WD)?=(?P<b>[A-Za-z][A-Za-z0-9]{5,60})(?=\s|\Z)"
+            r"|(?<!\S)(?:export\s)?[A-Z][A-Z0-9_]{0,30}PASS(?:WORD|WD)?=(?P<b>[A-Za-z][A-Za-z0-9]{5,60})(?=\s|\Z)"
         ),
     ),
     (
@@ -807,7 +805,6 @@ _COMMANDS: tuple[tuple[tuple[str, ...], "re.Pattern[str]"], ...] = (
         ),
     ),
 )
-_MAYBE_WORD = frozenset({"sudo -s", "password", "net use", "sqlplus", "chpasswd", "--stdin"})
 
 
 def in_commands(text: str) -> Iterator[str]:

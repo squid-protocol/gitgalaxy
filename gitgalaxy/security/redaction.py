@@ -452,7 +452,7 @@ def _holds_no_secret(value: str, quoted: bool = False) -> bool:
 def _named(name: str, value: str, bare: bool) -> str | None:
     """The value of `name = value` when it is one: a password under any quoted literal, a token or key only when dense."""
     value = value.strip()
-    held = not bare and dense(value) and name.lower().endswith("field")  # passwordField = 'Walnut-Desk3'
+    held = not bare and dense(value) and name.lower().endswith("field")  # a form field that holds one, quoted
     if _NOT_THE_VALUE.search(name) and not _SECRET_ID.search(name) and not held:
         return None
     if len(value) < 2 or _holds_no_secret(value, quoted=not bare) or specification(value) or _LABEL_NAME.search(name):
@@ -473,7 +473,9 @@ def _named(name: str, value: str, bare: bool) -> str | None:
         return None  # `password = user.password`, `token: String`
     if _BROAD_NAME.search(name) and not _PASSWORD_WORD.search(name):
         letters = not bare and len(value) >= 12 and value.isalpha() and _SIGNING_NAME.search(name)
-        signing = len(value) >= 12 and _SIGNING_SETTING.search(name)  # JWT_SECRET=kettle-orchard-violet-91
+        signing = len(value) >= 12 and _SIGNING_SETTING.search(
+            name
+        )  # words joined by hyphens, under a signing key's name
         if (
             len(value) < 8
             or not (_mixed(value) or letters or signing)

@@ -6,22 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 132 | 3,324,404 | supported 98.1%, partly supported 0.3%, untested 1.7% |
+| calls | 132 | 3,324,404 | supported 98.3%, untested 1.7% |
 | imports | 57 | 232,443 | supported 99.9%, untested 0.1% |
 
 ![rust](rust.svg)
 
 ## Next in the priority order
 
-- calls: #11127: CALL-RS-083 (`call:chained+in-fn+turbofish`) (1.2% of its calls, score 0.031)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:self+in-fn+multiline`, `call:selector+in-closure+multiline`, `call:name+in-closure+multiline` and 2 more) (8.0% of its calls, score 0.003)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:self+in-fn+multiline`, `call:selector+in-closure+multiline`, `call:name+in-closure+multiline` and 2 more) (8.0% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+alias+pub+super`, `import:use+alias+list+pub+self`, `import:use+alias+crate+list+wildcard` and 2 more) (0.1% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:chained+in-fn+turbofish` | 9,458 | 41 | Partly supported | CALL-RS-082, CALL-RS-083 |
 
 ## Most-written untested shapes (most repositories first)
 

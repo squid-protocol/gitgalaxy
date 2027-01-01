@@ -1,5 +1,5 @@
 {
- "commit": "9c3dd9223",
+ "commit": "ca2f663cb",
  "components": {
   "capabilities": {
    "groups": [
@@ -1459,7 +1459,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T22:11:59Z",
+  "as_of": "2027-01-01T22:25:16Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1793,9 +1793,9 @@
    {
     "closed": 25,
     "number": 47,
-    "open": 10,
+    "open": 18,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
-    "total": 35
+    "total": 43
    },
    {
     "closed": 2,
@@ -1821,8 +1821,8 @@
   ],
   "sweep": {
    "closed": 146,
-   "open": 17,
-   "total": 163
+   "open": 25,
+   "total": 171
   },
   "title_counts": {
    "cics": {

@@ -4463,8 +4463,8 @@
       },
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": {
         "Encapsulated Accessors": 1,
-        "State Mutators": 3,
-        "Type Conversions": 2
+        "State Mutators": 2,
+        "Type Conversions": 3
       },
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": {
         "Encapsulated Accessors": 1
@@ -4485,13 +4485,15 @@
       },
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": {
         "Defensive Guards": 1,
-        "Encapsulated Accessors": 2,
+        "Encapsulated Accessors": 1,
         "Many-Argument Workhorses": 1,
-        "State Mutators": 2
+        "State Mutators": 2,
+        "Type Conversions": 1
       },
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": {},
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": {
-        "Defensive Guards": 4
+        "Defensive Guards": 3,
+        "Type Conversions": 1
       }
     },
     "csharp/powertoys_common": {
@@ -4535,13 +4537,13 @@
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 4,
         "Compute Cores": 4,
-        "Defensive Guards": 79,
+        "Defensive Guards": 80,
         "Encapsulated Accessors": 55,
-        "Generic / Templated Code": 43,
-        "Many-Argument Workhorses": 14,
+        "Generic / Templated Code": 40,
+        "Many-Argument Workhorses": 13,
         "Parameter Forwarders": 4,
         "State Mutators": 9,
-        "Type Conversions": 14
+        "Type Conversions": 17
       },
       "csharp/roslyn/CSharpSyntaxTree.cs": {
         "Annotated / Decorated Methods": 5,
@@ -4557,21 +4559,20 @@
         "Type Conversions": 1
       },
       "csharp/roslyn/DiagnosticAnalyzer.cs": {
-        "Parameter Forwarders": 1,
         "State Mutators": 2,
-        "Type Conversions": 1
+        "Type Conversions": 2
       },
       "csharp/roslyn/LanguageParser.cs": {
         "Branch-Dense Kernels": 28,
-        "Callbacks & Closures": 35,
+        "Callbacks & Closures": 34,
         "Compute Cores": 13,
         "Defensive Guards": 95,
         "Encapsulated Accessors": 121,
-        "Generic / Templated Code": 28,
-        "Many-Argument Workhorses": 130,
+        "Generic / Templated Code": 27,
+        "Many-Argument Workhorses": 131,
         "Parameter Forwarders": 4,
         "State Mutators": 8,
-        "Type Conversions": 12
+        "Type Conversions": 13
       },
       "csharp/roslyn/License.txt": {},
       "csharp/roslyn/MethodCompiler.cs": {
@@ -4657,8 +4658,8 @@
         "Compute Cores": 3,
         "Defensive Guards": 7,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 12,
-        "Many-Argument Workhorses": 1,
+        "Generic / Templated Code": 11,
+        "Many-Argument Workhorses": 2,
         "State Mutators": 3,
         "Type Conversions": 6
       }
@@ -7657,13 +7658,13 @@
         "Annotated / Decorated Methods": 21,
         "Callbacks & Closures": 7,
         "Compute Cores": 3,
-        "Defensive Guards": 24,
-        "Encapsulated Accessors": 20,
+        "Defensive Guards": 23,
+        "Encapsulated Accessors": 19,
         "Generic / Templated Code": 33,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 17,
         "State Mutators": 4,
-        "Type Conversions": 4
+        "Type Conversions": 6
       },
       "java/springboot/WebMvcAutoConfiguration.java": {
         "Annotated / Decorated Methods": 29,

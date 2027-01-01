@@ -39427,9 +39427,9 @@
   "set": "first",
   "group": "hardening",
   "form": "Object.freeze immutability hardening",
-  "expected": 1,
+  "expected": 0,
   "code": "const settings = Object.freeze({ retries: 3, timeoutMs: 2000 });",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-02 (safety contract Q9): Object.freeze is immutability_locks' alone, not a safety site"
  },
  {
   "id": "javascript-safety-first-10",
@@ -39439,8 +39439,7 @@
   "group": "validation",
   "form": "Zod safeParse validation",
   "expected": 1,
-  "code": "const result = orderSchema.safeParse(rawPayload);",
-  "xfail": true
+  "code": "const result = orderSchema.safeParse(rawPayload);"
  },
  {
   "id": "javascript-safety-first-11",
@@ -70456,5 +70455,149 @@
   "form": "CALL external program",
   "expected": 0,
   "code": "CALL TAXCALC USING (WS-AMOUNT WS-TAX-OUT)"
+ },
+ {
+  "id": "javascript-safety-holdout-01",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "guard",
+  "form": "try catch block",
+  "expected": 1,
+  "code": "try {\n  parsed = JSON.parse(rawBody);\n} catch (err) {\n  parsed = {};\n}"
+ },
+ {
+  "id": "javascript-safety-holdout-02",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "absence",
+  "form": "optional chaining operator",
+  "expected": 1,
+  "code": "const city = customer?.city;"
+ },
+ {
+  "id": "javascript-safety-holdout-03",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "fallback",
+  "form": "nullish coalescing operator",
+  "expected": 1,
+  "code": "const timeoutMs = config.timeoutMs ?? 5000;"
+ },
+ {
+  "id": "javascript-safety-holdout-04",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "strict mode directive",
+  "expected": 1,
+  "code": "\"use strict\";",
+  "xfail": true
+ },
+ {
+  "id": "javascript-safety-holdout-05",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "handler",
+  "form": "promise catch handler",
+  "expected": 1,
+  "code": "const pending = fetchProfile(userId).catch((err) => recoverProfile(err));"
+ },
+ {
+  "id": "javascript-safety-holdout-06",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "guard",
+  "form": "Promise.allSettled guard",
+  "expected": 1,
+  "code": "const outcomes = Promise.allSettled(uploadTasks);",
+  "xfail": true
+ },
+ {
+  "id": "javascript-safety-holdout-07",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "watchdog",
+  "form": "uncaughtException listener",
+  "expected": 1,
+  "code": "process.on(\"uncaughtException\", reportFatalError);"
+ },
+ {
+  "id": "javascript-safety-holdout-08",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "watchdog",
+  "form": "AbortSignal timeout watchdog",
+  "expected": 1,
+  "code": "const signal = AbortSignal.timeout(5000);",
+  "xfail": true
+ },
+ {
+  "id": "javascript-safety-holdout-09",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "hardening",
+  "form": "Object.freeze hardening",
+  "expected": 0,
+  "code": "Object.freeze(defaultConfig);",
+  "ruling": "owner ruling 2026-12-02 (safety contract Q9): Object.freeze is immutability_locks' alone, not a safety site"
+ },
+ {
+  "id": "javascript-safety-holdout-10",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "validation",
+  "form": "zod safeParse validation",
+  "expected": 1,
+  "code": "const result = OrderSchema.safeParse(rawPayload);"
+ },
+ {
+  "id": "javascript-safety-holdout-11",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "test",
+  "form": "test assert.equal call",
+  "expected": 0,
+  "code": "assert.equal(invoice.total, 120);"
+ },
+ {
+  "id": "javascript-safety-holdout-12",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "comparison",
+  "form": "typeof and strict equality",
+  "expected": 0,
+  "code": "if (typeof payload === \"string\" && payload !== \"\") {\n  renderBanner(payload);\n}"
+ },
+ {
+  "id": "javascript-safety-holdout-13",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "abort",
+  "form": "throw error statement",
+  "expected": 0,
+  "code": "throw new TypeError(\"expected non-empty customer id\");"
+ },
+ {
+  "id": "javascript-safety-holdout-14",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "holdout",
+  "group": "constructor",
+  "form": "error constructor call",
+  "expected": 0,
+  "code": "const err = new RangeError(\"offset exceeds buffer length\");"
  }
 ]

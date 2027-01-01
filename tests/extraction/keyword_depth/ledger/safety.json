@@ -425,6 +425,27 @@
     ]
    },
    "note": "V4 slice 2. Old rules = origin/main at the freeze. One look, totals only; the brief states that built-in assertions count. 3 of 24 lookalikes counted, 3 before. The frozen rules (8bbfaac248) found 48; after the look, the Swift bare-guard arm was removed because keyword-rosetta counts a plain guard as a branch (one swift form lost), and the figures here are the shipped rules'."
+  },
+  {
+   "id": "safety-hidden-2027-01-01-v4c",
+   "date": "2027-01-01",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 6,
+   "total": 10,
+   "old_found": 5,
+   "old_total": 10,
+   "rules_sha": "78b79a31b8",
+   "set_sha256": "a697bb141044a0b511eb5af40ff426d8040c922da183325d4a4134da1b1cc5c4",
+   "cells": {
+    "javascript": [
+     6,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "V4 slice 3 (javascript; typescript took only the twin arms). Old rules = origin/main at the freeze. One look, totals only; the javascript part of the #12486 sealed answers. 0 of 4 lookalikes counted, 0 before. One miss is Object.freeze, which safety contract Q9 gives to immutability_locks; the figures are the sealed answers', unchanged."
   }
  ],
  "cells": {

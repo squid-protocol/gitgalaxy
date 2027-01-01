@@ -44,6 +44,7 @@ from .javascript import (
     _JS_RELEASE_CALLS,
     _JS_RISK,
     _JS_RUNNER_CONTROL,
+    _JS_SAFETY_SHARED,
     _JS_SERIALIZATION,
     _JS_SYNC_CALLS,
     _JS_TELEMETRY,
@@ -840,13 +841,17 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.$\w])catch(?=[ \t\r\n]{0,40}(?:\([^()]{0,120}\)[ \t\r\n]{0,40})?\{)"
             r"|\.catch(?=[ \t\r\n]{0,40}(?:<[^<>()\n]{0,80}>)?\()"
             r"|\b(?:satisfies|Object\.freeze|z\.(?:string|object|parse)|v\.(?:string|parse))\b"
-            # #12170: a schema's non-throwing validation, and the process-level failure handlers (javascript, #9847)
-            r"|\.safeParse(?:Async)?[ \t]*\("
+            # the process-level failure handlers (javascript, #9847)
             r"|\bprocess\.(?:on|once)\([ \t]*['\"](?:uncaughtException(?:Monitor)?|unhandledRejection)['\"]"
             r"|\b(?:Array\.isArray|Number\.(?:isFinite|isNaN|isInteger|isSafeInteger)|Object\.hasOwn)\b|\?\?|\?\.(?!\d)"
             r"|(?:\)[ \t\r\n]{0,20}:|=>)[ \t\r\n]{0,20}"
             r"(?:asserts[ \t]{1,20}[A-Za-z_$][\w$]{0,60}(?:[ \t]{1,20}is\b)?|[A-Za-z_$][\w$]{0,60}[ \t]{1,20}is\b)"
-            r"|\bassert(?<!function assert)(?:<[^<>()\n]{0,80}>)?[ \t]*\(" + _TS_NOT_DECL
+            r"|\bassert(?<!function assert)(?:<[^<>()\n]{0,80}>)?[ \t]*\("
+            + _TS_NOT_DECL
+            # #12186: javascript's global non-finite checks and shared forms
+            + r"|(?<![.$\w])is(?:NaN|Finite)\("
+            + _TS_NOT_DECL
+            + _JS_SAFETY_SHARED
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Force unwrapping, any, and linter bypasses.

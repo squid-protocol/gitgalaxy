@@ -606,7 +606,8 @@ CASES["bitwise_ops"] = [
 
 # ---------------------------------------------------------------------------------------------------------------------
 # branch: an if / else arm, a switch / select and its case and default arms, a loop form. Not goto, break, continue, return,
-# defer, recover, && / || (short_circuit's), nor handlers.
+# defer, recover, && / || (short_circuit's), nor handlers. Nor, by the owner ruling of 2026-12-31 (#12183), a `for` with no
+# condition: p4 went 4 -> 3 and m2 5 -> 4.
 # ---------------------------------------------------------------------------------------------------------------------
 CASES["branch"] = [
     C(
@@ -659,7 +660,7 @@ CASES["branch"] = [
     C(
         "p4",
         "P4_loop_forms",
-        4,
+        3,
         r"""
         func loops(xs []int, ch chan int, limit int) int {
             total := 0
@@ -908,7 +909,7 @@ CASES["branch"] = [
     C(
         "m2",
         "M_mixed",
-        5,
+        4,
         r"""
         func worker(ctx context.Context, jobs <-chan Job, out chan<- Result) {
             // for ever and ever: select between cancel and work

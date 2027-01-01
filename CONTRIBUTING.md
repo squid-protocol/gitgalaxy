@@ -195,4 +195,4 @@ If you discover a vulnerability within GitGalaxy itself (e.g., a way to bypass t
 
 GitGalaxy is released under the **PolyForm Noncommercial License 1.0.0**. By contributing to this repository, you agree that your contributions will be licensed under these same terms. 
 
-*Note: This tool is free for research, education, testing, and hobby projects. Any commercial use or integration into commercial SaaS products or corporate CI/CD pipelines requires a separate commercial license. A company can evaluate it free for 30 days first.*
+*Note: This tool is free for research, education, testing, and hobby projects. Any commercial use or integration into commercial SaaS products or corporate CI/CD pipelines requires a separate commercial license. To arrange a trial, email joe@gitgalaxy.io.*

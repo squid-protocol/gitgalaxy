@@ -8,7 +8,8 @@
 GitGalaxy scans a repository without building it and writes an architecture brief and a SQLite knowledge graph, for you
 or for your AI agents. For CI it writes SARIF findings (the standard scanner format) and an SBOM (a software bill of
 materials). It runs on your machine and installs no dependencies.
-It is free for noncommercial use. A company can evaluate it free for 30 days, and then needs a commercial license.
+It is free for noncommercial use. Companies need a commercial license. To arrange a trial, email
+[joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
 
 <table>
 <tr>
@@ -49,10 +50,10 @@ gitgalaxy scan path/to/repo --llm-only   # just the architecture brief, for you 
 ```
 
 GitGalaxy needs Python 3.11 or newer. It is free for noncommercial use under the
-[PolyForm Noncommercial license](#license), with no key and no signup. A company can evaluate it free for 30 days, and
-then gets a commercial key from [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io). Set that key as `GITGALAXY_LICENSE_KEY`, and
-the two-line license notice goes away. Versions up to v2.14.2 wait 5 seconds when no key is set. To skip the wait there,
-set the variable to `COMMUNITY_FREE_TIER`.
+[PolyForm Noncommercial license](#license), with no key and no signup. Companies need a commercial license. To get one,
+or to arrange a trial, email [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io). Set the key it comes with as
+`GITGALAXY_LICENSE_KEY`, and the two-line license notice goes away. Versions up to v2.14.2 wait 5 seconds when no key is
+set. To skip the wait there, set the variable to `COMMUNITY_FREE_TIER`.
 
 > [!IMPORTANT]
 > **If your code or comments contain passwords, a report can too.** GitGalaxy hides the secrets it recognizes, but it
@@ -878,8 +879,8 @@ Copyright (c) 2026 Joe Esquibel.
 
 GitGalaxy is distributed under the
 [PolyForm Noncommercial License 1.0.0](https://github.com/squid-protocol/gitgalaxy/blob/main/LICENSE). You may use
-it for personal projects, research, teaching and other noncommercial purposes. A company may evaluate it
-free for 30 days. After that, use by or for a company needs a commercial license. The source is public, and this is not
-an open-source license. Write to [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
+it for personal projects, research, teaching and other noncommercial purposes. Use by or for a
+company needs a commercial license. The source is public, and this is not an open-source license. To get a commercial
+license or arrange a trial, email [joe@gitgalaxy.io](mailto:joe@gitgalaxy.io).
 
 Product names belong to their owners. GitGalaxy is not affiliated with or endorsed by them.

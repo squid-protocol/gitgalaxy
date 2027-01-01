@@ -697,6 +697,16 @@ DEFINITION: dict[str, Any] = {
         "pointers": None,
         "memory_alloc": None,
         "inline_asm": None,
+        # serialization_parsing (#12594): tcllib's json, json::write, yaml, huddle and csv codecs, in command position.
+        "serialization_parsing": re.compile(
+            _TCL_CMD + r"(?:json::(?:many-)?json2dict"
+            r"|json::write[ \t]+(?:object|object-strings|array|array-strings|string)"
+            r"|yaml::(?:yaml2dict|yaml2huddle|dict2yaml|list2yaml|huddle2yaml)"
+            r"|huddle(?:::huddle)?[ \t]+jsondump|huddle::jsondump"
+            r"|csv::(?:split|split2matrix|split2queue|join|joinlist|joinmatrix|read2matrix|read2queue|writematrix|writequeue))"
+            r"(?![\w:-])",
+            re.M,
+        ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(

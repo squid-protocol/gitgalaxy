@@ -79,7 +79,8 @@ def test_comments_and_strings_still_blank(body, callees):
     [
         ("quote_spanned!(s=> #path());", ["quote_spanned"]),
         ("quote! { #type_path { #( #names: #vars ),* } }", ["quote"]),
-        ("quote! { #path(__d), g(1) }", ["quote", "g"]),
+        # #11127: `g(1)` is code the macro writes, not a call this function makes.
+        ("quote! { #path(__d), g(1) }", ["quote"]),
     ],
 )
 def test_quote_interpolations_are_no_calls(body, callees):

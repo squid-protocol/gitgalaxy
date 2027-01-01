@@ -1667,9 +1667,7 @@ id = "CALL-RS-083"
 kind = "call"
 title = "std turbofish collect at the end of a chain is not a repository collect"
 shape = "call:chained+in-fn+turbofish"
-status = "gap"
-issue = 11127
-observed = ["src/lib.rs:go -> src/pump.rs:collect"]
+status = "supported"
 expect = []
 [case.files]
 "src/lib.rs" = "mod pump;\npub fn go(xs: &[u32]) {\n    let _ = xs.iter().copied().collect::<Vec<u32>>();\n}\n"
@@ -1984,3 +1982,36 @@ expect = []
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::{Go, Pump};\n\npub fn go(p: Pump) {\n    true.run();\n}\n"
 "src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
 "src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\npub struct Pump;\nimpl Go for Pump {}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-110"
+kind = "call"
+title = "calls written inside quote! and parse_quote! are the generated code's, not this function's"
+shape = "call:macro+in-fn"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod pump;\nuse crate::pump::{helper, other};\nuse quote::quote;\npub fn go() {\n    let _ = quote! { fn f() { helper(); } };\n    let _ = syn::parse_quote!(other());\n}\n"
+"src/pump.rs" = "pub fn helper() {}\npub fn other() {}\n"
+
+[[case]]
+id = "CALL-RS-111"
+kind = "call"
+title = "quote_spanned! runs the span expression in front of the arrow and writes the rest"
+shape = "call:macro+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:site"]
+[case.files]
+"src/lib.rs" = "mod pump;\nuse crate::pump::{helper, site};\nuse quote::quote_spanned;\npub fn go() {\n    let _ = quote_spanned!(site()=> helper());\n}\n"
+"src/pump.rs" = "pub fn helper() {}\npub fn site() {}\n"
+
+[[case]]
+id = "CALL-RS-112"
+kind = "call"
+title = "a repo's own adapter names still link on a chain whose result the signature types"
+shape = "call:chained+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:make", "src/lib.rs:go -> src/pipe.rs:filter", "src/lib.rs:go -> src/pipe.rs:map", "src/lib.rs:go -> src/pipe.rs:new"]
+[case.files]
+"src/lib.rs" = "mod pipe;\nuse crate::pipe::Pipe;\nfn make() -> Pipe { Pipe }\npub fn go() {\n    Pipe::new().map();\n    make().filter();\n}\n"
+"src/pipe.rs" = "pub struct Pipe;\nimpl Pipe {\n    pub fn new() -> Self { Pipe }\n    pub fn map(&self) {}\n    pub fn filter(&self) {}\n}\n"

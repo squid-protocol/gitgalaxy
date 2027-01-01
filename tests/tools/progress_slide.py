@@ -725,6 +725,10 @@ def render(prog: dict[str, Any]) -> str:
     notes = []
     if star := assumed_footnote(_sum_system(estates)):
         notes.append(star)
+    # #12139: a level app is in no total, so its starred jobs get their own split
+    for lv in ((comp.get("crucibles") or {}).get("estate_crucible") or {}).get("levels") or []:
+        if own := assumed_footnote(lv.get("system")):
+            notes.append(f"* {lv['name']}, in no total: {own.split('In all: ', 1)[1]}")
     if n_net:
         parts = [f"{net[f]} {lab}" for f, lab in progress_report.NETTED_CLASSES if net.get(f)]
         notes.append(f"Every branch is net of {', '.join(parts)} outcomes, each named in its evidence report.")

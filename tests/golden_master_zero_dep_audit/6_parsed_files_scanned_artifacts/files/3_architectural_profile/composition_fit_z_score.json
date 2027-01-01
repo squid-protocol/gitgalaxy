@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 0.686
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 0.421,
+      "cpp/mlir/flatbuffer_export.cc": 0.426,
       "cpp/mlir/glob_lit_test.bzl": 0.467,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 1.477,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 0.696,
@@ -4082,9 +4082,9 @@
       "rust/holylang/compile.rs": -0.508,
       "rust/holylang/error.rs": -0.131,
       "rust/holylang/main.rs": 0.686,
-      "rust/holylang/parser.rs": -0.237,
+      "rust/holylang/parser.rs": -0.736,
       "rust/holylang/semantic.rs": -0.047,
-      "rust/holylang/transpiler.rs": -0.613
+      "rust/holylang/transpiler.rs": -1.045
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
@@ -4092,9 +4092,9 @@
       "rust/serde/serde_core_de_impls.rs": 0.801,
       "rust/serde/serde_core_de_mod.rs": -0.141,
       "rust/serde/serde_core_macros.rs": 0.041,
-      "rust/serde/serde_derive_de.rs": -1.51,
+      "rust/serde/serde_derive_de.rs": -1.603,
       "rust/serde/serde_internals_ast.rs": 1.254,
-      "rust/serde/serde_internals_attr.rs": 0.363,
+      "rust/serde/serde_internals_attr.rs": 0.274,
       "rust/serde/test_annotations.rs": 1.233
     },
     "rust/syn": {
@@ -4116,7 +4116,7 @@
       "rust/tokio/fuzz.rs": 0.0,
       "rust/tokio/interval.rs": -0.169,
       "rust/tokio/lib.rs": 2.058,
-      "rust/tokio/maybe_done.rs": -1.336,
+      "rust/tokio/maybe_done.rs": -1.324,
       "rust/tokio/tests.rs": 2.254,
       "rust/tokio/tokio_mpsc_bounded.rs": 0.242,
       "rust/tokio/tokio_named_pipe.rs": -0.116,
@@ -4129,7 +4129,7 @@
       "rust/wasmtime/wasmtime_component_macro.rs": -0.587,
       "rust/wasmtime/wasmtime_instance.rs": 0.099,
       "rust/wasmtime/wasmtime_ir_instructions.rs": -1.342,
-      "rust/wasmtime/wasmtime_isle_parser.rs": -0.343,
+      "rust/wasmtime/wasmtime_isle_parser.rs": -0.359,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 0.32
     },
     "scala": {

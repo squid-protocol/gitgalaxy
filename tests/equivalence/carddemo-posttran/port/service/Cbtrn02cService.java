@@ -15,12 +15,12 @@ import com.gitgalaxy.modernized.batch.Sysout;
 import com.gitgalaxy.modernized.entity.vsam.AccountRecord;
 import com.gitgalaxy.modernized.entity.vsam.CardXrefRecord;
 import com.gitgalaxy.modernized.entity.vsam.CobolRecords;
-import com.gitgalaxy.modernized.entity.vsam.FdTranCatBalRecord;
-import com.gitgalaxy.modernized.entity.vsam.FdTranCatBalRecordKey;
+import com.gitgalaxy.modernized.entity.vsam.TranCatBalRecord;
+import com.gitgalaxy.modernized.entity.vsam.TranCatBalRecordKey;
 import com.gitgalaxy.modernized.entity.vsam.TranRecord;
 import com.gitgalaxy.modernized.repository.vsam.AccountRecordRepository;
 import com.gitgalaxy.modernized.repository.vsam.CardXrefRecordRepository;
-import com.gitgalaxy.modernized.repository.vsam.FdTranCatBalRecordRepository;
+import com.gitgalaxy.modernized.repository.vsam.TranCatBalRecordRepository;
 import com.gitgalaxy.modernized.repository.vsam.TranRecordRepository;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -70,7 +70,7 @@ public class Cbtrn02cService {
 
     private final AccountRecordRepository accountRecordRepository;
     private final CardXrefRecordRepository cardXrefRecordRepository;
-    private final FdTranCatBalRecordRepository fdTranCatBalRecordRepository;
+    private final TranCatBalRecordRepository tranCatBalRecordRepository;
     private final TranRecordRepository tranRecordRepository;
     private final DatasetResolver datasets;
     private final CobolFiles files;
@@ -80,11 +80,11 @@ public class Cbtrn02cService {
 
     public Cbtrn02cService(AccountRecordRepository accountRecordRepository,
                            CardXrefRecordRepository cardXrefRecordRepository,
-                           FdTranCatBalRecordRepository fdTranCatBalRecordRepository,
+                           TranCatBalRecordRepository tranCatBalRecordRepository,
                            TranRecordRepository tranRecordRepository, DatasetResolver datasets, CobolFiles files) {
         this.accountRecordRepository = accountRecordRepository;
         this.cardXrefRecordRepository = cardXrefRecordRepository;
-        this.fdTranCatBalRecordRepository = fdTranCatBalRecordRepository;
+        this.tranCatBalRecordRepository = tranCatBalRecordRepository;
         this.tranRecordRepository = tranRecordRepository;
         this.datasets = datasets;
         this.files = files;
@@ -228,46 +228,43 @@ public class Cbtrn02cService {
 
     /** 2700-UPDATE-TCATBAL: the account / type / category balance, read (23: create it) and updated. */
     private void updateTcatbal(Work w, byte[] tran, BigDecimal amt) {
-        FdTranCatBalRecordKey key = new FdTranCatBalRecordKey();
-        key.setFdTrancatAcctId(w.xref.getXrefAcctId());                              // XREF-ACCT-ID
-        key.setFdTrancatTypeCd(CobolRecords.text(tran, 16, 2, TEXT));               // DALYTRAN-TYPE-CD
-        key.setFdTrancatCd(CobolRecords.zoned(tran, 18, 4, 0, TEXT).intValue());    // DALYTRAN-CAT-CD
-        CobolFiles.Read<FdTranCatBalRecord> r = files.read("TCATBALF",
-                () -> fdTranCatBalRecordRepository.findById(key).map(this::copy));
+        TranCatBalRecordKey key = new TranCatBalRecordKey();
+        key.setTrancatAcctId(w.xref.getXrefAcctId());                              // XREF-ACCT-ID
+        key.setTrancatTypeCd(CobolRecords.text(tran, 16, 2, TEXT));               // DALYTRAN-TYPE-CD
+        key.setTrancatCd(CobolRecords.zoned(tran, 18, 4, 0, TEXT).intValue());    // DALYTRAN-CAT-CD
+        CobolFiles.Read<TranCatBalRecord> r = files.read("TCATBALF",
+                () -> tranCatBalRecordRepository.findById(key).map(this::copy));
         if (r.found()) {                                                             // READ ... INTO
             w.balanceFiller = Arrays.copyOfRange(r.record().toRecord(TEXT), 28, 50);
         }
         boolean create = invalidKey(r.status());                                     // INVALID KEY
         if (create) {
             Sysout.display("TCATBAL record not found for key : ",                    // FD-TRAN-CAT-KEY
-                    String.format(Locale.ROOT, "%011d", key.getFdTrancatAcctId()), key.getFdTrancatTypeCd(),
-                    String.format(Locale.ROOT, "%04d", key.getFdTrancatCd()), ".. Creating.");
+                    String.format(Locale.ROOT, "%011d", key.getTrancatAcctId()), key.getTrancatTypeCd(),
+                    String.format(Locale.ROOT, "%04d", key.getTrancatCd()), ".. Creating.");
         }
         if (!"23".equals(r.status())) {                                              // '00' OR '23' is APPL-AOK
             check(r.status(), "ERROR READING TRANSACTION BALANCE FILE");
         }
         if (create) {                                                                // 2700-A-CREATE-TCATBAL-REC
             byte[] rec = CobolRecords.blank(50, TEXT);                               // INITIALIZE, then the key
-            CobolRecords.putZoned(rec, 0, 11, 0, false, BigDecimal.valueOf(key.getFdTrancatAcctId()), TEXT);
-            CobolRecords.putText(rec, 11, 2, key.getFdTrancatTypeCd(), TEXT);
-            CobolRecords.putZoned(rec, 13, 4, 0, false, BigDecimal.valueOf(key.getFdTrancatCd()), TEXT);
+            CobolRecords.putZoned(rec, 0, 11, 0, false, BigDecimal.valueOf(key.getTrancatAcctId()), TEXT);
+            CobolRecords.putText(rec, 11, 2, key.getTrancatTypeCd(), TEXT);
+            CobolRecords.putZoned(rec, 13, 4, 0, false, BigDecimal.valueOf(key.getTrancatCd()), TEXT);
             CobolRecords.putZoned(rec, 17, 11, 2, true, pic(amt, 9, 2), TEXT);     // ADD DALYTRAN-AMT TO 0
             System.arraycopy(w.balanceFiller, 0, rec, 28, 22);                      // INITIALIZE skips a FILLER
-            FdTranCatBalRecord bal = FdTranCatBalRecord.fromRecord(rec, TEXT);
-            boolean duplicate = fdTranCatBalRecordRepository.existsById(key);  // a KSDS WRITE never replaces: 22
+            TranCatBalRecord bal = TranCatBalRecord.fromRecord(rec, TEXT);
+            boolean duplicate = tranCatBalRecordRepository.existsById(key);  // a KSDS WRITE never replaces: 22
             String st = files.write("TCATBALF", () -> {
                 if (!duplicate) {
-                    fdTranCatBalRecordRepository.save(bal);
+                    tranCatBalRecordRepository.save(bal);
                 }
             });
             check("00".equals(st) && duplicate ? "22" : st, "ERROR WRITING TRANSACTION BALANCE FILE");
         } else {                                                                     // 2700-B-UPDATE-TCATBAL-REC
-            FdTranCatBalRecord bal = r.record();
-            byte[] data = data(bal.getFdFdTranCatData(), 33);
-            BigDecimal sum = pic(CobolRecords.zoned(data, 0, 11, 2, TEXT).add(amt), 9, 2);  // ADD ... TO TRAN-CAT-BAL
-            CobolRecords.putZoned(data, 0, 11, 2, true, sum, TEXT);
-            bal.setFdFdTranCatData(new String(data, TEXT));
-            check(files.rewrite("TCATBALF", () -> fdTranCatBalRecordRepository.save(bal)),
+            TranCatBalRecord bal = r.record();
+            bal.setTranCatBal(pic(bal.getTranCatBal().add(amt), 9, 2));              // ADD ... TO TRAN-CAT-BAL
+            check(files.rewrite("TCATBALF", () -> tranCatBalRecordRepository.save(bal)),
                     "ERROR REWRITING TRANSACTION BALANCE FILE");
         }
     }
@@ -338,8 +335,8 @@ public class Cbtrn02cService {
         return CardXrefRecord.fromRecord(x.toRecord(TEXT), TEXT);
     }
 
-    private FdTranCatBalRecord copy(FdTranCatBalRecord b) {
-        return FdTranCatBalRecord.fromRecord(b.toRecord(TEXT), TEXT);
+    private TranCatBalRecord copy(TranCatBalRecord b) {
+        return TranCatBalRecord.fromRecord(b.toRecord(TEXT), TEXT);
     }
 
     /** An alphanumeric comparison: the shorter operand padded with spaces, then byte by byte. */
@@ -363,11 +360,6 @@ public class Cbtrn02cService {
     private static BigDecimal pic(BigDecimal v, int intDigits, int scale) {
         BigDecimal t = v.setScale(scale, RoundingMode.DOWN);
         return t.remainder(BigDecimal.TEN.pow(intDigits)).setScale(scale, RoundingMode.DOWN);
-    }
-
-    /** An entity's data field back as the record bytes it was cut from (padded to its width). */
-    private static byte[] data(String field, int width) {
-        return String.format(Locale.ROOT, "%-" + width + "s", field == null ? "" : field).getBytes(TEXT);
     }
 
     /** A FILE STATUS the program treats as an error: the DISPLAYs, 9910-DISPLAY-IO-STATUS and

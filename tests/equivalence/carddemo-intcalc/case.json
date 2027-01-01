@@ -20,7 +20,7 @@
           "length": 17
         }
       ],
-      "entity": "FdTranCatBalRecord"
+      "entity": "TranCatBalRecord"
     },
     "XREFFILE": {
       "input": "@case/cardxref.txt",
@@ -49,7 +49,7 @@
           "length": 16
         }
       ],
-      "entity": "FdDiscgrpRec"
+      "entity": "DisGroupRecord"
     },
     "ACCTFILE": {
       "input": "@case/acctdata.txt",

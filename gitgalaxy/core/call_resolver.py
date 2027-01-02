@@ -2958,6 +2958,10 @@ _JS_IMPORT_NAME_PREFIX = "import name "
 _JS_IMPORT_OBJECT_PREFIX = "import object "
 _JS_EXPORT_FROM_PREFIX = "export from "
 _JS_EXPORT_LOCAL_PREFIX = "export local "
+# (network_risk_sensor.PERL_IMPORT_PREFIX / PERL_DEFAULT_IMPORT_PREFIX / PERL_EXPORT_PREFIX)
+_PERL_IMPORT_PREFIX = "perl import "
+_PERL_DEFAULT_IMPORT_PREFIX = "perl default "
+_PERL_EXPORT_PREFIX = "perl export "
 _JsExports = dict[str, dict[str, tuple[str, str | None]]]
 # #11127: the receiver `require("./x").f()` is written on, as its expression chain spells it
 _JS_INLINE_REQUIRE = "require()"
@@ -3688,6 +3692,14 @@ def _resolve_one(
         and not (caller.lang == "go" and any(d.pkg == caller.pkg for d in bucket.free.defs))
     ):
         return "none", None  # the built-in (#3401), external like any library call
+    if caller.lang == "perl" and qualifier == "" and bucket.defs:
+        # #11127: a bare call of a name this file imports is the sub of the module it came from, not a parent's
+        # and not another package's of that name; a sub of the caller's own file still wins
+        scope = caller.aliases.get(_PERL_IMPORT_PREFIX + _leaf(bucket.defs[0].name)[0])
+        if scope and not any(d.path == caller.path for d in bucket.defs):
+            hits = [d for d in bucket.defs if d.path in scope and d.owner_key in (None, _key(d.stem, "perl"))]
+            if len(hits) == 1:
+                return "import", hits[0]
     if (
         (qualifier is None or qualifier == "")
         and caller.aliases
@@ -4825,6 +4837,13 @@ def resolve_calls(
                 repo_class_self_types[origin_class][ORIGIN_PREFIX + "cls." + attr[5:]] = origin
 
     js_exports = _js_export_tables(parsed_files, namespace_aliases or {})
+    perl_exports = {
+        str(f.get("path", "")): {
+            name for alias, name in (f.get("namespace_imports") or {}).items() if alias.startswith(_PERL_EXPORT_PREFIX)
+        }
+        for f in parsed_files
+        if str(f.get("lang_id", "")).lower() == "perl"
+    }
 
     # #10713 / #10711: what the visibility rules of Ada, Fortran and PL/I prove (core/legacy_targets.py)
     def paths_of(language: str) -> list[str]:
@@ -4875,6 +4894,13 @@ def resolve_calls(
                 imports.get(src_path, set()),
                 {a: _alias_scope(t, imports, star_exports) for a, t in file_aliases.items()},
             )
+        if lang == "perl":
+            # #11127: `use M;` takes what M exports unasked; a name asked for by name keeps its own module
+            for alias, target in file_aliases.items():
+                if alias.startswith(_PERL_DEFAULT_IMPORT_PREFIX):
+                    for name in perl_exports.get(target, ()):
+                        if _PERL_IMPORT_PREFIX + name not in file_aliases:
+                            caller.aliases.setdefault(_PERL_IMPORT_PREFIX + name, set()).add(target)
         if lang == "rust":
             caller.rust, caller.rust_impls = rust_tree, rust_impls
         if lang == "ada":

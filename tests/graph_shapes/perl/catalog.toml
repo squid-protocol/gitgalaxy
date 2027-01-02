@@ -760,7 +760,7 @@ shape = "import:use+empty-list"
 status = "supported"
 expect = ["main.pl -> lib/Helper.pm"]
 [case.files]
-"main.pl" = "use Helper ();\n"
+"main.pl" = "use Helper qw();\n"
 "lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
 
 [[case]]
@@ -1058,3 +1058,87 @@ expect = ["lib/Child.pm:help -> lib/Helper.pm:help"]
 [case.files]
 "lib/Child.pm" = "package My::Child;\nour @ISA = qw(My::Helper);\nsub help {\n    return shift->SUPER::help(@_);\n}\n1;\n"
 "lib/Helper.pm" = "package My::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-049"
+kind = "call"
+title = "a sub imported by name, when another package has a sub of that name"
+shape = "call:bare+in-sub"
+status = "supported"
+expect = ["main.pl:run -> lib/Helper.pm:assist"]
+[case.files]
+"main.pl" = "use lib \"lib\";\nuse Helper qw(assist);\nsub run { return assist(1); }\n"
+"lib/Helper.pm" = "package Helper;\nuse Exporter qw(import);\nour @EXPORT_OK = qw(assist);\nsub assist { return 1; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub assist { return 2; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-050"
+kind = "call"
+title = "a sub imported by a list of quoted names"
+shape = "call:bare+in-sub"
+status = "supported"
+expect = ["main.pl:run -> lib/Helper.pm:assist"]
+[case.files]
+"main.pl" = "use lib \"lib\";\nuse Helper 'assist';\nsub run { return assist(1); }\n"
+"lib/Helper.pm" = "package Helper;\nuse Exporter qw(import);\nour @EXPORT_OK = qw(assist);\nsub assist { return 1; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub assist { return 2; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-051"
+kind = "call"
+title = "a sub imported by a method call of import"
+shape = "call:bare+in-sub"
+status = "supported"
+expect = ["main.pl:run -> lib/Helper.pm:assist"]
+[case.files]
+"main.pl" = "use lib \"lib\";\nrequire Helper;\nHelper->import(qw(assist));\nsub run { return assist(1); }\n"
+"lib/Helper.pm" = "package Helper;\nuse Exporter qw(import);\nour @EXPORT_OK = qw(assist);\nsub assist { return 1; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub assist { return 2; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-052"
+kind = "call"
+title = "a sub a module exports unasked"
+shape = "call:bare+in-sub"
+status = "supported"
+expect = ["main.pl:run -> lib/Helper.pm:assist"]
+[case.files]
+"main.pl" = "use lib \"lib\";\nuse Helper;\nsub run { return assist(1); }\n"
+"lib/Helper.pm" = "package Helper;\nuse Exporter qw(import);\nour @EXPORT = qw(assist);\nsub assist { return 1; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub assist { return 2; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-053"
+kind = "call"
+title = "an empty import list imports no sub"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = "use lib \"lib\";\nuse Helper qw();\nsub run { return assist(1); }\n"
+"lib/Helper.pm" = "package Helper;\nuse Exporter qw(import);\nour @EXPORT = qw(assist);\nsub assist { return 1; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub assist { return 2; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-054"
+kind = "call"
+title = "a sub the import list does not name is not imported"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = "use lib \"lib\";\nuse Helper qw(other);\nsub run { return assist(1); }\n"
+"lib/Helper.pm" = "package Helper;\nuse Exporter qw(import);\nour @EXPORT = qw(assist);\nsub assist { return 1; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub assist { return 2; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-055"
+kind = "call"
+title = "a sub of the caller's own file wins over an import of the name"
+decoy = "name"
+status = "supported"
+expect = ["main.pl:run -> main.pl:assist"]
+[case.files]
+"main.pl" = "use lib \"lib\";\nuse Helper qw(assist);\nsub assist { return 3; }\nsub run { return assist(1); }\n"
+"lib/Helper.pm" = "package Helper;\nuse Exporter qw(import);\nour @EXPORT_OK = qw(assist);\nsub assist { return 1; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub assist { return 2; }\n1;\n"

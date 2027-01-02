@@ -64,6 +64,12 @@ from gitgalaxy.standards.system_headers import is_system_header
 
 # #4253: a JS/TS file's `export * from "spec"` rides in `namespace_imports` as `{PREFIX + spec: spec}`
 STAR_EXPORT_PREFIX = "export * from "
+# #11127: a Perl `use M qw(a b)`, as `{PERL_IMPORT_PREFIX + name: "M"}`; a `use M;`, as
+# `{PERL_DEFAULT_IMPORT_PREFIX + "M": "M"}`; both resolve like an alias. `{PERL_EXPORT_PREFIX + name: name}` is an
+# `@EXPORT` entry and names no specifier.
+PERL_IMPORT_PREFIX = "perl import "
+PERL_DEFAULT_IMPORT_PREFIX = "perl default "
+PERL_EXPORT_PREFIX = "perl export "
 # #8161 (G3): a Go dot import (`import . "pkg"`) in a file's namespace_imports, as `{GO_DOT_IMPORT_PREFIX + path: path}`;
 # every other Go import as `{name: path}` (#8161 G1), and a name whose package is outside the scan aliases `""`
 GO_DOT_IMPORT_PREFIX = ". "
@@ -2573,7 +2579,7 @@ class NetworkRiskSensor:
                 if src_lang in PY_IMPORT_LANGS and alias.startswith(PY_FROM_PREFIX):
                     continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
                 names_only = (JS_EXPORT_LOCAL_PREFIX, SWIFT_CONFORMANCE_PREFIX, SWIFT_TYPE_PREFIX, RUST_IMPL_PREFIX)
-                if alias.startswith((*names_only, INTRINSIC_PREFIX)):
+                if alias.startswith((*names_only, INTRINSIC_PREFIX, PERL_EXPORT_PREFIX)):
                     continue  # #11127: names, not specifiers (read by the call resolver)
                 if alias.startswith(JS_IMPORT_NAME_PREFIX):
                     local = self._resolve_target(

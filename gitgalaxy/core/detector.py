@@ -9289,6 +9289,8 @@ class StructuralExtractor:
                     }
                 )
                 class_body_spans[id(classes[-1])] = (start_idx, end_idx)
+                if self.primary_lang_id == "go" and match.group(0).endswith("interface"):
+                    classes[-1]["is_interface"] = True  # #11127: a call on it picks no concrete method
                 if self.primary_lang_id == "php" and not inheritance:
                     # #8161 (PR 5): `class C extends B` and the traits its body `use`s, so `$this->m()` walks to
                     # an inherited (or trait) method

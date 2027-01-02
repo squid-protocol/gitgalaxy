@@ -1958,6 +1958,46 @@ def _swift_library_receiver(
     return not added or callee in _SWIFT_LIBRARY_MEMBERS
 
 
+def _go_interfaces(parsed_files: list[dict[str, Any]]) -> dict[str, set[str]]:
+    """#11127: interface name key -> the Go files declaring an interface of that name."""
+    found: dict[str, set[str]] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() == "go":
+            for cls in f.get("classes", []) or []:
+                if cls.get("is_interface"):
+                    found.setdefault(_key(str(cls.get("name") or ""), "go"), set()).add(str(f.get("path", "")))
+    return found
+
+
+def _go_undeclared(
+    caller: "_File", key: str, scope: set[str] | None, owned: Callable[[str], "_Definition | None"]
+) -> tuple[str, "_Definition | None"] | None:
+    """#11127: a method the typed Go type `key` does not declare itself, looked for in the types it embeds,
+    shallowest first. An interface (the type, or an embedded one) runs whatever value it holds, so the call draws
+    nothing, never an unrelated type's same-named method. None: neither is in the chain."""
+    dirs = {_dirname(p) for p in scope} if scope else {caller.dir}
+    level, seen = [key], {key}
+    while level:
+        if any(_dirname(p) in dirs for k in level for p in caller.go_interfaces.get(k, ())):
+            return "none", None
+        inner: list[str] = []
+        for k in level:
+            path, fields, _ = caller.go_fields.get(k, ("", {}, ()))
+            if _dirname(path) not in dirs:
+                continue
+            for name, typ in fields.items():
+                embedded = _key(typ, "go")
+                if name.startswith("*") and embedded not in seen:
+                    seen.add(embedded)
+                    inner.append(embedded)
+        for k in inner:
+            d = owned(k)
+            if d is not None:
+                return "typed", d
+        level = inner
+    return None
+
+
 def _field_walk(
     class_fields: _ClassFields,
     start: list[str] | None,
@@ -2678,6 +2718,8 @@ class _File:
         "class_files",
         "depth",
         "dir",
+        "go_fields",
+        "go_interfaces",
         "imported",
         "imported_dirs",
         "imported_stems",
@@ -2745,6 +2787,9 @@ class _File:
         self.imported_dirs = {posixpath.basename(_dirname(p)) for p in imported}
         self.java_imports: tuple[str, ...] = ()
         self.ada_units: AdaUnits | None = None  # #10713: the library units, with `includes` the files this one sees
+        # #11127 (Go): the repo's struct field maps and interface name key -> files declaring it (shared, repo-wide)
+        self.go_fields: _ClassFields = {}
+        self.go_interfaces: dict[str, set[str]] = {}
 
 
 _Cache = dict[tuple[str, str, int], _Definition | None]
@@ -3830,9 +3875,13 @@ def _resolve_one(
                 d = _rust_trait_method(caller, owner_key, owned)
             if d is not None:
                 return "typed", d
-        if caller.lang == "java":
-            # #10711: no body anywhere on the declared type, only a declaration (an interface's method): javac binds
-            # the call to it, never to another class's same-named method
+        if caller.lang == "go":
+            promoted = _go_undeclared(caller, typed[qualifier][0], scope, owned)
+            if promoted is not None:
+                return promoted
+        if caller.lang in ("java", "kotlin"):
+            # #10711: no body anywhere on the declared type, only a declaration (an interface's method): the compiler
+            # binds the call to it, never to another class's same-named method
             for owner_key in typed[qualifier]:
                 declared = [
                     s for s in bucket.signatures if s.owner_key == owner_key and (scope is None or s.path in scope)
@@ -4719,6 +4768,7 @@ def resolve_calls(
                         bucket_f[fname] = resolved_ft
     chain_fields = {lang: _class_fields(parsed_files, lang) for lang in _FIELD_CHAIN_LANGS}
     swift_fields = _swift_class_fields(parsed_files)
+    go_interfaces = _go_interfaces(parsed_files)
     php_returns = _php_returns(parsed_files)
     swift_names = _swift_type_names(parsed_files)
     # #11127: the types whose members some swift file writes; a library one (`extension String`) has no class row
@@ -4892,6 +4942,7 @@ def resolve_calls(
         if lang == "ada":
             caller.ada_units, caller.includes = ada_units, ada_units.visible(src_path)
         caller.class_files = class_files
+        caller.go_fields, caller.go_interfaces = chain_fields["go"], go_interfaces
         if lang in ("javascript", "typescript"):
             caller.js_imports = _js_import_bindings(file_aliases)
             caller.js_exports, caller.js_stars = js_exports, star_exports or {}

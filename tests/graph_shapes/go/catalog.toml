@@ -801,3 +801,53 @@ expect = []
 "repo.go" = "package main\n\ntype Repo struct{}\n\nfunc (r *Repo) Save(u string) {}\n"
 "other.go" = "package main\n\ntype Other struct{}\n\nfunc (o *Other) Save(u string) {}\n"
 "go.mod" = "module example.com/app\n\ngo 1.21\n"
+
+[[case]]
+id = "CALL-GO-057"
+kind = "call"
+title = "a call on an interface-typed field, parameter or local draws no edge to an unrelated type's method"
+shape = "call:selector+in-func"
+status = "supported"
+expect = []
+[case.files]
+"s.go" = "package main\n\ntype App struct {\n\ts Saver\n}\n\nfunc (a *App) Run() {\n\ta.s.Save()\n}\n\nfunc Use(s Saver) {\n\ts.Save()\n}\n\nfunc Local() {\n\tvar s Saver\n\ts.Save()\n}\n"
+"iface.go" = "package main\n\ntype Saver interface {\n\tSave()\n}\n"
+"order.go" = "package main\n\ntype Order struct{}\n\nfunc (o *Order) Save() {}\n"
+
+[[case]]
+id = "CALL-GO-058"
+kind = "call"
+title = "another package's interface and an embedded interface draw no edge"
+shape = "call:selector+in-func"
+status = "supported"
+expect = []
+[case.files]
+"go.mod" = "module example.com/app\n\ngo 1.21\n"
+"s.go" = "package main\n\nimport \"example.com/app/store\"\n\ntype App struct {\n\tstore.Saver\n}\n\ntype Box struct {\n\tLocal\n}\n\nfunc Use(s store.Saver, b *Box) {\n\ts.Save()\n\tb.Save()\n}\n"
+"local.go" = "package main\n\ntype Local interface {\n\tSave()\n}\n"
+"store/saver.go" = "package store\n\ntype Saver interface {\n\tSave()\n}\n"
+"order.go" = "package main\n\ntype Order struct{}\n\nfunc (o *Order) Save() {}\n"
+
+[[case]]
+id = "CALL-GO-059"
+kind = "call"
+title = "a method promoted from an embedded struct is that struct's, shallower than an embedded interface"
+shape = "call:selector+in-func"
+status = "supported"
+expect = ["s.go:Use -> base.go:Save"]
+[case.files]
+"s.go" = "package main\n\ntype Holder struct {\n\t*Base\n\tn int\n}\n\nfunc Use(h *Holder) {\n\th.Save()\n}\n"
+"base.go" = "package main\n\ntype Base struct {\n\tn int\n}\n\nfunc (b *Base) Save() {}\n"
+"order.go" = "package main\n\ntype Order struct{}\n\nfunc (o *Order) Save() {}\n"
+
+[[case]]
+id = "CALL-GO-060"
+kind = "call"
+title = "a struct named like another package's interface keeps its edge"
+shape = "call:selector+in-func"
+status = "supported"
+expect = ["s.go:Use -> s.go:Save"]
+[case.files]
+"go.mod" = "module example.com/app\n\ngo 1.21\n"
+"s.go" = "package main\n\ntype Saver struct{}\n\nfunc (s *Saver) Save() {}\n\nfunc Use(s *Saver) {\n\ts.Save()\n}\n"
+"store/saver.go" = "package store\n\ntype Saver interface {\n\tSave()\n}\n"

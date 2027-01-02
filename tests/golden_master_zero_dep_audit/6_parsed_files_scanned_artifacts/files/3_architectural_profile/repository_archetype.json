@@ -1208,7 +1208,7 @@
       "cpp/NVDA/core.py": "Spiky Guard/Const-Heavy Files",
       "cpp/NVDA/ensureuv.ps1": "Const/Guard-Heavy Files",
       "cpp/NVDA/espeak.py": "Spiky Guard/Const-Heavy Files",
-      "cpp/NVDA/inProcess.cpp": "Closure-Heavy Files",
+      "cpp/NVDA/inProcess.cpp": "Spiky Guard/Const-Heavy Files",
       "cpp/NVDA/nvdaControllerInternal.cpp": "Const/Pointer-Heavy Files",
       "cpp/NVDA/readme.md": "Static: Literature & Documentation",
       "cpp/NVDA/storage.cpp": "Const/Pointer-Heavy Modules"

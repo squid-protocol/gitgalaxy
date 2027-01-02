@@ -1208,7 +1208,7 @@
       "cpp/NVDA/core.py": "Large Core Modules",
       "cpp/NVDA/ensureuv.ps1": "Callbacks & Closures Files",
       "cpp/NVDA/espeak.py": "Encapsulated Accessors Files",
-      "cpp/NVDA/inProcess.cpp": "Compute Cores Files",
+      "cpp/NVDA/inProcess.cpp": "Large Core Modules",
       "cpp/NVDA/nvdaControllerInternal.cpp": "Parameter Forwarders Files",
       "cpp/NVDA/readme.md": "Data / Markup / Trivial",
       "cpp/NVDA/storage.cpp": "Large Core Modules"

@@ -577,3 +577,8 @@ A translator fix is never a hand edit of a port.
 - **Editing a committed hand port stales `docs/language_status/mutation_scores.json`:** re-run
   `tests/tools/mutation.py run CASE --work DIR`, then `tests/tools/mutation_scores.py build --runs DIR --commit SHA
   --keep-others --triage docs/language_status/mutation_scores.json` (the triage keeps the verdicts) (#12619).
+  `mutation.py run CASE --work DIR --record` records in one step: without `--sample` it runs every mutant and rewrites
+  the mutation section of the case's `evidence.json`; a re-keyed mutant loses its verdict. The same edit also stales
+  `det_sweep_coverage/<case>.json` (#12858).
+- Don't import `cobolrt` into a hand port: the harness then copies the det runtime in and screen outputs differ. A helper
+  that ports share belongs in `CicsTask` (#12858).

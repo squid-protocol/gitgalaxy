@@ -128,7 +128,24 @@ public class Comen01cService {
 
     /** One pseudo-conversational task of this program (#3754): MAIN-PARA and the paragraphs it performs. */
     public void runTask(CicsTask task) {
-        new Run(task).mainPara();
+        try {
+            new Run(task).mainPara();
+        } catch (TaskAbended e) {
+            log.debug("Comen01c: task abended");
+        }
+    }
+
+    /** A planned SEND MAP fault ended the task: nothing after the command runs. */
+    private static final class TaskAbended extends RuntimeException {
+    }
+
+    // The SEND MAP codes no RESP: a planned fault abends the task with its own condition (IBM CICS TS SEND MAP).
+    private static void checkSend(CicsTask task, String map) {
+        int resp = task.planned("SEND-MAP", map)[0];
+        if (resp != 0) {
+            task.abendOnCondition(resp == 35 ? "TSIOERR" : resp == 38 ? "INVMPSZ" : "INVREQ");
+            throw new TaskAbended();
+        }
     }
 
     /** Another program LINKed / XCTLed to this one (#4343): the program at that level in the region
@@ -414,13 +431,15 @@ public class Comen01cService {
             populateHeaderInfo();
             buildMenuOptions();
             scr.setErrmsg(pad(wsMessage, 78));                         // MOVE WS-MESSAGE TO ERRMSGO
+            checkSend(task, MAP);
             task.sendMap(MAP, MAPSET, scr, sub, "ERASE");
         }
 
         // ---- RECEIVE-MENU-SCREEN ----
         private void receiveMenuScreen() {
             // RESP / RESP2 go to WS-RESP-CD / WS-REAS-CD and are never tested (MAPFAIL leaves COMEN1AI as it was).
-            Optional<Comen1aScreen> in = task.receive(MAP, MAPSET, Comen1aScreen.class);
+            Optional<Comen1aScreen> in = task.planned("RECEIVE-MAP", MAP)[0] != 0
+                    ? Optional.empty() : task.receive(MAP, MAPSET, Comen1aScreen.class);
             in.ifPresent(this::overlay);
         }
 

@@ -187,6 +187,8 @@ fix leaves the mechanism tested in the forms real code uses most.
   `start_line` .. `start_line + loc` (#11331).
 - Run a scratch control before cataloging a `decoy = "name"`: a Python false edge on a stdlib method name drew with no
   repo import in the file (#11336).
+- `graph_shapes` counts an ambiguous edge as drawn, and the Rust `receiver` resolver step still draws one: closing a
+  wrong-edge gap needs `none`, not a demotion (#12836).
 - Objective-C: a detector-side qualifier mark does nothing until the resolver's objc branch (which sets
   `qualifier=None`) handles it. `tests/tools/explain_call.py` shows the `<var>` call going external (#11341).
 - A Swift `_calls_out_rewrite` header blank must also cover a signature continued over lines (`) -> T {`) and a loop

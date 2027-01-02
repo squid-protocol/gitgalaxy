@@ -370,7 +370,12 @@ DEFINITION: dict[str, Any] = {
         "debug_prints": re.compile(r"\bconsole2?\.log[a-zA-Z0-9_]*\b"),
         # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            r"\b(address|uint\d*|int\d*|bytes\d*|uint|int|bytes)\s*\("
+            # #12203: `new bytes(n)` allocates; `payable(x)` / `bool(x)` cast; SafeCast / Strings / user value types convert
+            r"(?<!new )\b(address|payable|bool|uint\d*|int\d*|bytes\d*)\s*\("
+            r"|\.to(?:U?[Ii]nt\d{1,3}|String|HexString|ChecksumHexString)[ \t]*\("
+            r"|\b[A-Z]\w*\.(?:wrap|unwrap)[ \t]*\("
+            # `IERC20(token)`: a contract cast, not a declaration, event, error or base-constructor call
+            r"|(?<![\w.])(?<!function )(?<!event )(?<!error )(?<!emit )(?<!revert )(?<!new )(?<!is )I[A-Z]\w*[ \t]*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![\w.])string[ \t]*\((?![ \t]*\))"
         ),

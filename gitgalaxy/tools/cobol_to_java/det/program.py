@@ -31,7 +31,6 @@ from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import house_idioms as HOUSE
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
-from gitgalaxy.tools.cobol_to_java.det import init_calls as INIT_CALLS
 from gitgalaxy.tools.cobol_to_java.det import inline as INLINE
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import lean as LEAN
@@ -1038,30 +1037,16 @@ def used_words(lines: list, records: list) -> set[str]:
 # Prototype switches (java-likeness spike, branch proto/java-like): GITGALAXY_DET_PROTO=variants[,...]. Read at each
 # translation so a survey / det_port run sets them by environment (workers inherit it). A switch that proves out is
 # promoted: on by default where the structured (Java-like) style is asked for, `-name` turns it off.
-_PROMOTED = frozenset(  # #10900, #10911, #10913, #12841, #12842, #12850
-    ["beans", "carry", "classes", "eib", "images", "initcalls", "inline", "lean", "linkage", "ports"]
-)
+_PROMOTED = frozenset(
+    {"beans", "carry", "classes", "images", "inline", "initcall", "lean", "linkage", "ports"}
+)  # #10900, #10911, #10913, #12841, #12850
 # Applied only in the structured style: named in any other, a run would silently not build them (#10911: det_port refuses)
-STRUCTURED_ONLY = frozenset({"classes", "idioms", "images", "initcalls", "inline", "lean"})
+STRUCTURED_ONLY = frozenset({"classes", "idioms", "images", "initcall", "inline", "lean"})
 
 
 def proto(name: str, structured: bool = False) -> bool:
     words = {w.strip() for w in os.environ.get("GITGALAXY_DET_PROTO", "").split(",")}
     return f"-{name}" not in words and (name in words or (structured and name in _PROMOTED))
-
-
-# The status block's fields a typed field can hold (proto `eib`, #12842). EIBRCODE, EIBDS and EIBREQID stay bytes: the
-# first is six binary bytes, and the runtime writes the others into their Field.
-_EIB_TYPED = frozenset(
-    ["EIBTIME", "EIBDATE", "EIBTRNID", "EIBTASKN", "EIBTRMID", "EIBCALEN", "EIBAID", "EIBRESP", "EIBRESP2"]
-)
-
-
-def eib_typed(lines: list) -> bool:
-    """Whether DFHEIBLK's fields may be typed: no statement names the block itself (a CALL or LINK passing it, its
-    address) or asks for its address (ADDRESS EIB), so nothing but the fields' own names reaches its bytes."""
-    text = " ".join(ln.text.upper() for ln in lines)
-    return not re.search(r"(?<![A-Z0-9-])(?:DFHEIBLK(?![A-Z0-9-])|EIB\s*\()", text)
 
 
 def unused_overlay_items(records: list, used: set[str], lifted: dict[int, str], rc: L.Item) -> list[tuple[L.Item, str]]:
@@ -1153,7 +1138,6 @@ def liftable_with_reasons(
     used: set[str] | None = None,
     entered: bool = False,
     area: L.Item | None = None,
-    eib: bool = False,
 ) -> tuple[dict[int, str], dict[int, str]]:
     """The WORKING-STORAGE / LOCAL-STORAGE items a typed field can hold (#4715): elementary, named, its name its own,
     no OCCURS above or at it, no REDEFINES at, above or overlapping it, not JUSTIFIED -- PIC X/A (a String), an
@@ -1165,7 +1149,7 @@ def liftable_with_reasons(
     synced or a lift violation, as for any lifted item. A named view that is one plain item (no children, no OCCURS)
     does not block a group view of the same REDEFINES either: it is an alias of that group's bytes, and every use of
     it is synced as a use of the group (:func:`redefines_aliases`, gen.check_lift). A signed zoned one does block the
-    bytes it covers: a read rewrites its sign byte. `eib`: DFHEIBLK's own fields too (:func:`eib_typed`)."""
+    bytes it covers: a read rewrites its sign byte."""
     names = Counter(it.name for r in records for it in r.walk())
     dead = _dead_views(records, used) if used is not None else set()
     out: dict[int, str] = {}
@@ -1198,8 +1182,7 @@ def liftable_with_reasons(
         if (
             rec is rc
             or (rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE") and rec is not area)
-            or rec.name in ("DFHAID", "DFHBMSCA", "DIB")
-            or (rec.name == "DFHEIBLK" and not eib)
+            or rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB")
             or id(rec) in top_alias  # an alias view: its holder is typed, its own items are that String's bytes
         ):
             continue
@@ -1236,7 +1219,7 @@ def liftable_with_reasons(
         for it in rec.walk():
             if it.children or not it.pic or it.name == "FILLER" or it.justified or names[it.name] > 1:
                 continue
-            if it.name in excluded or it.depending or (rec.name == "DFHEIBLK" and it.name not in _EIB_TYPED):
+            if it.name in excluded or it.depending:
                 continue
             a, chain = it, []
             while a is not None:
@@ -1605,7 +1588,6 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             used,
             entered,
             commarea_record(records, lines) if is_cics and groups and proto("linkage", structured) else None,
-            is_cics and groups and proto("eib", structured) and eib_typed(lines),
         )
         gen.alias_of = redefines_aliases(records, used, gen.lifted)
         # the typed-groups profile only (its score counts them): the other profiles' Java is unchanged
@@ -1623,6 +1605,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                         gen.variant_bytes[id(x)] = gen.factory(x, st, str(x.offset))
         view_members = qualify_view_items(gen)
     gen.dto_classes = structured and proto("classes", structured=True)
+    gen.init_call = structured and proto("initcall", structured)  # #12841
     gen.records = records
     gen.trunc_opt = trunc_mode(program, options, engine.page(program) if engine is not None else None) == "OPT"
     gen.alphabets, gen.program_collating = alphabets(lines)
@@ -2348,6 +2331,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         ),
         *para_code,
         *gen.cond_method_lines(),
+        *gen.init_method_lines(),
         "}",
         "",
     ]
@@ -2390,10 +2374,6 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         if unreached:  # #8488: no paragraph goes without a word
             stats["unreached_paragraphs"] = unreached
             stats["paragraph_methods"] = {k: v for k, v in stats["paragraph_methods"].items() if k not in unreached}
-    if structured and proto("initcalls", structured=True):  # #12841: INITIALIZE of a record as one call
-        java, initialize_calls = INIT_CALLS.apply(java)
-        if initialize_calls:
-            stats["initialize_calls"] = initialize_calls
     if structured and proto("images", structured=True):  # #12850: starting storage in words
         java, plain_images = PLAIN_IMAGES.apply(java)
         if plain_images:
@@ -2767,7 +2747,7 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
     aid_cases: list[str] = []
     if aid is not None:
         aid_cases.extend(
-            f'            case "{c.name[3:]}" -> {gen.set_eib("EIBAID", E.Ref(c.name))}'
+            f'            case "{c.name[3:]}" -> Cobol.move({gen.ids[id(c)]}, {gen.eib("EIBAID")}, CS);'
             for c in aid.children
             if c.name.startswith("DFH") and gen.ids.get(id(c))
         )
@@ -2928,14 +2908,14 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
         *(["        pushed.clear();"] if cx.push_handle else []),
         "        heldKey.clear();",
         "        initialState();",
-        f"        {gen.set_eib('EIBTRNID', 'task.transid()')}",
+        f"        Cobol.move(task.transid(), {gen.eib('EIBTRNID')}, CS);",
         # #4270 slice 2: the task's terminal (a START TERMID(EIBTRMID)), blanks for a task with none (as the stub's)
-        "        " + gen.set_eib("EIBTRMID", 'task.termid() == null ? "" : task.termid()'),
+        f'        Cobol.move(task.termid() == null ? "" : task.termid(), {gen.eib("EIBTRMID")}, CS);',
         # #4270: the task's number, a fact the harness states (CicsTask.withTaskNumber; the stub's $GGCICS_TASKN)
-        f"        {gen.set_eib('EIBTASKN', 'task.taskNumber()')}",
+        f"        Cobol.store({gen.eib('EIBTASKN')}, BigDecimal.valueOf(task.taskNumber()), false, CS);",
         "        java.time.LocalDateTime now = task.now();",
-        f"        {gen.set_eib('EIBDATE', '(now.getYear() - 1900) * 1000L + now.getDayOfYear()')}",
-        f"        {gen.set_eib('EIBTIME', 'now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()')}",
+        f"        Cobol.store({gen.eib('EIBDATE')}, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+        f"        Cobol.store({gen.eib('EIBTIME')}, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
         '        switch (task.aid() == null ? "" : task.aid()) {',
         *aid_cases,
         "            default -> { }",
@@ -2946,7 +2926,7 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
             else []
         ),
         *ca_in,
-        f"        {gen.set_eib('EIBCALEN', 'calen' if dfhca is None else 'ca.calen()')}",
+        f"        Cobol.store({gen.eib('EIBCALEN')}, BigDecimal.valueOf({'calen' if dfhca is None else 'ca.calen()'}), false, CS);",
         *(["        ca.run(() -> {"] if dfhca is not None else []),
         f"        {'    ' if dfhca is not None else ''}try {{",
         f"            {'    ' if dfhca is not None else ''}{'runAll()' if gen.structured else f'perform(0, {len(proc.paragraphs) - 1})'};",

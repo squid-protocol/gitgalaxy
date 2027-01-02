@@ -326,6 +326,8 @@ class Gen:
         self.records: list[L.Item] = []  # the program's 01 / 77 levels
         self.trunc_opt = False  # TRUNC(OPT): a binary item stops on a value past its PICTURE
         self.typed_initialize = False  # proto `carry`: INITIALIZE sets typed items by assignment
+        self.init_call = False  # proto `initcall`: a long INITIALIZE of a record is one call
+        self.init_methods: dict[tuple, str] = {}  # (the record's method name, its statements) -> the name given
         self.area: L.Item | None = None  # proto `linkage`: DFHCOMMAREA, when its text items are typed fields
         self.violations: set[str] = set()  # lifted items used through their bytes: this translation is discarded
         # typed groups: a group holding lifted items keeps its bytes for whole-group uses -- packed from the typed
@@ -1995,11 +1997,9 @@ class Gen:
             kept = abs(v) % (Decimal(10) ** whole)  # high-order digits beyond the PICTURE go
             kept = kept.quantize(Decimal(1).scaleb(-scale), rounding="ROUND_DOWN")  # so do low-order ones
             return not (v.is_signed() and kept == 0)
-        if isinstance(src, E.Ref) and self.eib_number(src):  # held as bytes or typed (#12842): never negative
-            return True
         ls = self.lift(src)
-        if ls is None:  # an item's bytes may be negative zero, or truncate to it
-            return False
+        if ls is None:  # an item's bytes may be negative zero, or truncate to it; CICS's EIB numbers are never negative
+            return isinstance(src, E.Ref) and self.eib_number(src)
         _kind, _name, s = ls
         if ls[0] == "BIN":  # a long holds what its bytes hold, past its PICTURE's digits
             return {2: 5, 4: 10, 8: 19}[s.size] <= whole and scale >= 0
@@ -2181,23 +2181,6 @@ class Gen:
 
     def eib(self, name: str) -> str:
         return self.field_expr(E.Ref(name, ["DFHEIBLK"]))
-
-    def set_eib(self, name: str, value: str | E.Ref) -> str:
-        """CICS setting a field of the EIB: to a Java number or text, or to an item (EIBAID, from DFHAID). Typed (proto
-        `eib`, #12842), EIBRESP and EIBRESP2 take the int as it is: a response code is never past their PICTURE."""
-        to = E.Ref(name, ["DFHEIBLK"])
-        if isinstance(value, E.Ref):
-            return self.move(value, to)
-        typed = self.lift(to)
-        if typed is None:
-            if self.resolve(to).category == "NUMERIC":
-                return f"Cobol.store({self.eib(name)}, BigDecimal.valueOf({value}), false, CS);"
-            return f"Cobol.move({value}, {self.eib(name)}, CS);"
-        if typed[0] == "X":
-            return f"{typed[1]} = Cobol.fit({value}, {typed[2].size});"
-        if name in ("EIBRESP", "EIBRESP2"):
-            return f"{typed[1]} = {value};"
-        return self.store_into(to, f"BigDecimal.valueOf({value})", False)
 
     # ---- values -----------------------------------------------------------------------------------------------------
     def const(self, v: Decimal) -> str:
@@ -3443,7 +3426,52 @@ class Gen:
                 out.append(self._init_one(leaf, base, it, extra=k * c.size, replacing=replacing))
 
         walk(it, False, "")
-        return [x for x in out if x]
+        out = [x for x in out if x]
+        # proto `initcall` (#12841): mark a long record's statements, for init_calls to move into a method
+        one_record = replacing is None and it.children and not ref.subscripts and ref.refmod is None
+        if self.init_call and one_record and not _occurs_chain(it) and len(out) >= INIT_CALL_LINES:
+            return [INIT_BEGIN + it.name, *out, INIT_END]
+        return out
+
+    def init_calls(self, lines: list[str]) -> list[str]:
+        """Each marked INITIALIZE segment of a finished statement as a call of a private method holding it. Run after
+        after_statement: the segment's `pack_` tokens are then field names, and the packs and unpacks it added stay
+        around the call. Equal statements share one method."""
+        out: list[str] = []
+        rest = iter(lines)
+        for ln in rest:
+            if not ln.lstrip().startswith(INIT_BEGIN):
+                out.append(ln)
+                continue
+            ind = ln[: len(ln) - len(ln.lstrip())]
+            record = ln.lstrip()[len(INIT_BEGIN) :]
+            body = []
+            for x in rest:
+                if x.lstrip() == INIT_END:
+                    break
+                body.append(x.removeprefix(ind))
+            out.append(f"{ind}{self.init_method(record, tuple(body))}();")
+        return out
+
+    def init_method(self, record: str, body: tuple[str, ...]) -> str:
+        words = camel(record)
+        base = "initialize" + words[:1].upper() + words[1:]
+        known = self.init_methods.get((base, body))
+        if known is None:
+            paras = {self.method(i) for i in range(len(self.p.proc.paragraphs))}
+            name, k = base, 1
+            while name in self.taken_names or name in METHODS_TAKEN or name in paras:
+                k += 1
+                name = f"{base}{k}"
+            self.taken_names.add(name)
+            known = self.init_methods[(base, body)] = name
+        return known
+
+    def init_method_lines(self) -> list[str]:
+        out = []
+        for (_base, body), name in self.init_methods.items():
+            out += [f"    private void {name}() {{", *(f"        {x}" for x in body), "    }", ""]
+        return out
 
     def _initialize_apart(self, it: L.Item, ref: E.Ref) -> bool:
         """Proto `carry` (#10900): whether INITIALIZE of the group `it` may set its typed items by assignment and only its
@@ -3579,6 +3607,8 @@ class Gen:
         notes = [f"{ind}// {c}".rstrip() for c in self.comments.for_statement(s.line, s.text)] if self.comments else []
         try:
             code = self.after_statement(s, self._statement(s, ind), ind)
+            if s.kind == "INITIALIZE":
+                code = self.init_calls(code)
             self.stats["translated"] += 1
             return notes + code
         except Untranslatable as e:
@@ -5882,6 +5912,10 @@ METHODS_TAKEN = {"initialState", "perform", "run", "runTask", "runBatch", "runPr
                  "stores", "heldKey", "caBack", "resetPerform", "enterPerform", "exitPerform", "fields0", "fields1", "fields2", "fields3"}  # fmt: skip
 
 
+# proto `initcall`: the fewest statements of an INITIALIZE worth a method, and the marks around them
+INIT_CALL_LINES = 5
+INIT_BEGIN = "\x00INITCALL:"
+INIT_END = "\x00INITDONE\x00"
 JSON_TABLE_LEAVES = 256  # #7524: the most items and table elements one JSON GENERATE statement is expanded to
 COMP5_BYTES = "COMP-5 is little-endian on the oracle, big-endian on z/OS: oracle_assumptions.md C7"
 FLOAT_BYTES = "IBM hexadecimal floating point on z/OS, IEEE on the oracle: oracle_assumptions.md C6"

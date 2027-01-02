@@ -117,9 +117,8 @@ one method per field shape ([stage map](../../tests/java_targets/carddemo-acctup
 | typed COMMAREA text (#10900) | `linkage` (promoted, default of `structured`, #10900) | DFHCOMMAREA's PIC X items are `String` fields, loaded when the task starts and written back when it ends; not when its address is taken, it is redefined, or it is one item. An exact-length COMMAREA still stops a use past it by name. UPDCUST: runtime calls in the paragraphs 65 → 21 (whole class 235 → 167 with `lean`). It does not carry over: the 16 programs' paragraphs fall 3,602 → 3,425, and their lines rise 2% over `lean` alone. Counted over the 35 service classes, 45% of the runtime calls are the code that converts between bytes and fields (`pack_` / `unpack_`, `in_` / `fill_`), 29% the paragraphs: the records' generated classes have to carry that conversion next |
 | INITIALIZE by assignment, no byte round trips (#10900) | `carry` (promoted, default of `structured`, #10900) + `lean` | INITIALIZE of a group sets its typed items by assignment and only its other items' bytes (not where a REDEFINES alias, a variant family or a typed item of another layout shares them). `lean` also drops an item that is only copied out of its bytes and back. With `lean,linkage`, the 16 services' runtime calls 10,269 → 7,942; in their paragraphs 3,425 → 2,354 |
 | a DTO converts itself (#10900) | `classes` (promoted, default of `structured`, #10900) | the COMMAREA conversions (`in_` / `fill_` / `out_`) use the generated class's `toRecord` / `readRecord` / `fromRecord`; a class without them (a table, a nested part, PL/I) keeps the field-by-field code, and so does one with a binary item under TRUNC(OPT), whose load stops on a value past the PICTURE. Calls in those conversions 1,920 → 328 over the 35 service classes. All four switches against none, 16 services: lines 20,692 → 15,295 (−26%), runtime calls 10,614 → 6,881 (−35%), in the paragraphs 3,602 → 2,354 (−35%). Proved: those 16 and the 13-case sample. Use a new `java_spot.py --root` after a generator change: a root keeps the project it first generated |
-| INITIALIZE of a record as one call (#12841) | `initcalls` (promoted, default of `structured`, #12841) + `det/init_calls.py` | the lines INITIALIZE writes, three or more, move as they are into a private method (`initializeWsRec()`), one method for equal runs; a run that names a local or holds control flow stays. 361 programs: 351 calls, lines in the paragraphs 51,965 → 47,373 with `eib`. It moves code, so the runtime calls of the whole class hardly change (99,246 → 98,928) |
-| the CICS status block as plain fields (#12842) | `eib` (promoted, default of `structured`, #12842) | EIBRESP, EIBRESP2, EIBCALEN, EIBAID, EIBTRNID, EIBTRMID, EIBTASKN, EIBDATE and EIBTIME are typed fields CICS assigns, and `lean` drops those nothing reads. EIBRCODE, EIBDS and EIBREQID stay bytes, and so does the whole block in a program that names DFHEIBLK or asks for its address. With `initcalls`, over 361 programs: runtime calls 99,246 → 89,525 (−10%), in the paragraphs 29,787 → 24,562 (−18%) |
-| starting storage in words (#12850) | `images` (promoted, default of `structured`, #12850) + `det/plain_images.py` | a storage's Base64 constant becomes `" ".repeat(4) + "0".repeat(16)`, read back and compared with the bytes before it is used; more than 40 parts stays Base64 (61 service files still have one). Code lines of the service classes 233,825 → 215,807 for the three switches together. All 453 cases proved |
+| INITIALIZE of a record as one call (#12841) | `initcall` (promoted, default of `structured`, #12841) | A plain INITIALIZE of one record that takes five lines or more is `initializeName();`, and one private method per distinct body holds the statements. The statements and their runtime calls are moved, not removed |
+| starting storage in words (#12850) | `images` (promoted, default of `structured`, #12850) + `det/plain_images.py` | a storage's Base64 constant becomes `" ".repeat(4) + "0".repeat(16)`, read back and compared with the bytes before it is used; more than 40 parts stays Base64 (61 of the service files of 361 programs still have one) |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
 residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too). Measured 2026-12-16 with
@@ -138,8 +137,7 @@ ALTER (a `switch` on the altered target), a GO TO to its own paragraph and a GO 
 ## The Spring wiring is the default (#10913)
 
 `beans` and `ports` are on wherever `--style structured` is asked for, as are `inline` (#10911; `-inline` keeps
-every paragraph a method), `lean`, `linkage`, `carry`, `classes` (#10900), `initcalls` (#12841), `eib` (#12842) and
-`images` (#12850). `GITGALAXY_DET_PROTO=-beans` leaves the
+every paragraph a method) and `lean`, `linkage`, `carry`, `classes` (#10900). `GITGALAXY_DET_PROTO=-beans` leaves the
 services unwired; `-ports` also drops the port interfaces (`-beans,-ports` is the shape before the promotion). The
 dispatch style is translated as before, forged DFSORT sort steps included, since they are translated in that style.
 `DatasetResolver` and `application.yml` belong to the project, not to one style, so they read the configured
@@ -245,6 +243,28 @@ byte for byte what the first run proved. The oracle is GnuCOBOL plus our stubs, 
 The 16 CBSA / GenApp services, none of the four against all: code lines 20,692 → 15,295 (−26%), runtime calls 10,614 →
 6,881 (−35%), in the paragraphs 3,602 → 2,354 (−35%). `GITGALAXY_DET_PROTO=-lean,-linkage,-carry,-classes` is the shape
 before.
+
+## INITIALIZE as one call (2027-01-01, #12841)
+
+`initcall` lifts the statements of a plain INITIALIZE of one record into a private method. REPLACING, subscripted and
+reference-modified targets, tables and blocks under five lines stay in the paragraph, and FILLER and REDEFINES items are
+left alone as before. A synced group's pack and unpack calls stay in the paragraph, around the call.
+
+Measured on 738 distinct programs of the 453 det cases, switch off and on:
+
+| | off | on |
+|---|---|---|
+| runtime calls in paragraph methods | 20,032 | 17,166 |
+| lines in paragraph methods | 79,157 | 73,910 |
+| runtime calls, whole service classes | 78,035 | 76,539 |
+| lines, whole service classes | 305,627 | 303,791 |
+
+This is code moved into helpers, not less runtime use: the whole-class drop is only identical bodies shared. Paragraph
+calls fall in CardDemo (5,190 to 4,219), GenApp (2,470 to 1,656), Health (2,100 to 1,362), CBSA (6,872 to 6,539) and
+estate-crucible level apps (1,557 to 1,547); async, MortgageApplication and zECS do not change. One side effect: a field
+that only one paragraph used was a local of it, and stays a class field when the INITIALIZE that sets it is lifted.
+All 453 det cases proved with the switch on (`proof_sweep.py --det-only --java-like --no-ratchet`).
+`GITGALAXY_DET_PROTO=-initcall` gives the inline shape.
 
 ## Full proof with `inline` on (2026-12-22, #10911)
 

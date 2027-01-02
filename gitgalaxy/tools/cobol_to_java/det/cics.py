@@ -602,7 +602,8 @@ class Cics(
         HANDLE CONDITION label, or (NOHANDLE aside) takes CICS's default action, an abend."""
         out = [f"{ind}{u}" for u in self._unpacks]  # #10822: the typed INTO items, before any store or jump
         self._unpacked = self._unpacked or bool(self._unpacks)
-        out += [ind + self.g.set_eib("EIBRESP", resp), ind + self.g.set_eib("EIBRESP2", resp2)]
+        out += [f"{ind}Cobol.store({self.g.eib('EIBRESP')}, BigDecimal.valueOf({resp}), false, CS);",
+                f"{ind}Cobol.store({self.g.eib('EIBRESP2')}, BigDecimal.valueOf({resp2}), false, CS);"]  # fmt: skip
         if self.rcode_cmd:  # #5126 (X64): as the stub's GGCRCOD, before a condition's jump; unstated, the field is left
             out.append(f"{ind}if ({resp} != 0 && task.rcode() != null) {self.g.eib('EIBRCODE')}.putRaw(task.rcode());")
         if "RESP" in opts:

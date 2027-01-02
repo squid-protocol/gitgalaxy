@@ -335,6 +335,14 @@ def _resolution_detail(b: dict, c) -> list[tuple[str, str]]:
             + f"{_pct(b.get('resolution_recall_pct'))} counting named calls only",
         ),
     ]
+    if b.get("direct_recall_pct") is not None:
+        rows.append(
+            (
+                "Direct calls",
+                f"{_pct(b['direct_recall_pct'])} recall over the {_n(b, 'direct_edges'):,} reference edges that are direct "
+                + "calls (docs/graph_accuracy.md, Direct-call recall); the rest are left out, not scored as found",
+            )
+        )
     if b.get("confident_strict_precision_pct") is not None:
         rows.append(
             (

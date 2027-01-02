@@ -1037,8 +1037,8 @@ def used_words(lines: list, records: list) -> set[str]:
 # translation so a survey / det_port run sets them by environment (workers inherit it). A switch that proves out is
 # promoted: on by default where the structured (Java-like) style is asked for, `-name` turns it off.
 _PROMOTED = frozenset(
-    {"beans", "carry", "classes", "inline", "initcall", "lean", "linkage", "ports"}
-)  # #10900, #10911, #10913
+    {"beans", "carry", "classes", "eib", "initcall", "inline", "lean", "linkage", "ports"}
+)  # #10900, #10911, #10913, #12841, #12842
 # Applied only in the structured style: named in any other, a run would silently not build them (#10911: det_port refuses)
 STRUCTURED_ONLY = frozenset({"classes", "idioms", "initcall", "inline", "lean"})
 
@@ -1137,6 +1137,7 @@ def liftable_with_reasons(
     used: set[str] | None = None,
     entered: bool = False,
     area: L.Item | None = None,
+    eib: L.Item | None = None,
 ) -> tuple[dict[int, str], dict[int, str]]:
     """The WORKING-STORAGE / LOCAL-STORAGE items a typed field can hold (#4715): elementary, named, its name its own,
     no OCCURS above or at it, no REDEFINES at, above or overlapping it, not JUSTIFIED -- PIC X/A (a String), an
@@ -1181,7 +1182,7 @@ def liftable_with_reasons(
         if (
             rec is rc
             or (rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE") and rec is not area)
-            or rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB")
+            or (rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB") and rec is not eib)
             or id(rec) in top_alias  # an alias view: its holder is typed, its own items are that String's bytes
         ):
             continue
@@ -1255,6 +1256,8 @@ def liftable_with_reasons(
                 via = " (proto variants: one 01 view of a REDEFINES family, current at a time)"
             if rec is area and it.category not in ("ALPHANUMERIC", "ALPHABETIC"):
                 continue  # (its bytes come from the caller: maybe no number)
+            if rec is eib and it.name in ("EIBRCODE", "EIBAID"):
+                continue  # (EIBRCODE: raw 6-byte code via putRaw; EIBAID: compared to byte-backed DFHAID constants)
             if it.category in ("ALPHANUMERIC", "ALPHABETIC") and it.usage == "DISPLAY":
                 out[id(it)] = "X"
                 reasons[id(it)] = (
@@ -1275,7 +1278,7 @@ def liftable_with_reasons(
                 # view decodes them at that boundary, #10822, and its initial bytes need not be a number)
                 variant = id(rec) in variants
                 image = images.setdefault(id(rec), L.image(rec))
-                if variant or L.decode_number(it, image[it.offset : it.offset + it.size]) is not None:
+                if variant or rec is eib or L.decode_number(it, image[it.offset : it.offset + it.size]) is not None:
                     out[id(it)] = "NUM"  # (else initial bytes that are no number of it: not lifted)
                     sign_note = " SIGN SEPARATE" if it.sign_separate else ""
                     valid = "decoded at the view boundary" if variant else "with valid initial value, no overlap"
@@ -1294,6 +1297,25 @@ def commarea_record(records: list, lines: list) -> L.Item | None:
         return None
     if re.search(r"\bADDRESS\s+(?:OF\s+)?DFHCOMMAREA\b", " ".join(ln.text.upper() for ln in lines)):
         return None
+    return found[0]
+
+
+def eib_record(records: list, lines: list, proc: S.Procedure) -> L.Item | None:
+    """Proto `eib` (#12842): DFHEIBLK when its fields may be plain Java fields -- declared once, not redefined,
+    whose address the program never takes (`ADDRESS EIB(...)` / `ADDRESS OF DFHEIBLK`) and which no CALL passes."""
+    found = [r for r in records if r.name == "DFHEIBLK"]
+    if len(found) != 1 or not found[0].children or any(r.redefines == "DFHEIBLK" for r in records):
+        return None
+    if re.search(r"\bADDRESS\s+(?:OF\s+)?DFHEIBLK\b", " ".join(ln.text.upper() for ln in lines)):
+        return None
+    for p in proc.paragraphs:
+        for s in S.walk(p.body):
+            if s.kind == "CALL" and re.search(r"\bDFHEIBLK\b", s.text, re.I):
+                return None
+            if s.kind == "EXEC" and re.match(r"(?is)\A\s*EXEC\s+CICS\s+ADDRESS\b", s.text):
+                _, opts = C.parse_exec(s.text)
+                if "EIB" in opts:
+                    return None
     return found[0]
 
 
@@ -1587,6 +1609,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             used,
             entered,
             commarea_record(records, lines) if is_cics and groups and proto("linkage", structured) else None,
+            eib_record(records, lines, proc) if is_cics and groups and proto("eib", structured) else None,
         )
         gen.alias_of = redefines_aliases(records, used, gen.lifted)
         # the typed-groups profile only (its score counts them): the other profiles' Java is unchanged
@@ -1805,7 +1828,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 value = L.decode_number(it, img)
                 if id(it) not in view_members:
                     lifted_decls.append(f"    private BigDecimal {name};  // {it.name} PIC {it.pic} {it.usage}")
-                number = "null" if value is None else f'new BigDecimal("{value}")'  # (None: a variant view only)
+                if value is None and rec.name == "DFHEIBLK":
+                    number = "BigDecimal.ZERO"
+                else:
+                    number = "null" if value is None else f'new BigDecimal("{value}")'  # (None: a variant view only)
                 if id(it) in view_members and value is not None:  # its bytes are the image: encode() leaves them
                     number = f"{name}_read = {number}"
                 inits.append(f"        {name} = {number};")
@@ -2742,7 +2768,7 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
     aid_cases: list[str] = []
     if aid is not None:
         aid_cases.extend(
-            f'            case "{c.name[3:]}" -> Cobol.move({gen.ids[id(c)]}, {gen.eib("EIBAID")}, CS);'
+            f'            case "{c.name[3:]}" -> {gen.eib_set_aid(gen.ids[id(c)])}'
             for c in aid.children
             if c.name.startswith("DFH") and gen.ids.get(id(c))
         )
@@ -2903,14 +2929,14 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
         *(["        pushed.clear();"] if cx.push_handle else []),
         "        heldKey.clear();",
         "        initialState();",
-        f"        Cobol.move(task.transid(), {gen.eib('EIBTRNID')}, CS);",
+        f"        {gen.eib_set_text('EIBTRNID', 'task.transid()')}",
         # #4270 slice 2: the task's terminal (a START TERMID(EIBTRMID)), blanks for a task with none (as the stub's)
-        f'        Cobol.move(task.termid() == null ? "" : task.termid(), {gen.eib("EIBTRMID")}, CS);',
+        "        " + gen.eib_set_text("EIBTRMID", 'task.termid() == null ? "" : task.termid()'),
         # #4270: the task's number, a fact the harness states (CicsTask.withTaskNumber; the stub's $GGCICS_TASKN)
-        f"        Cobol.store({gen.eib('EIBTASKN')}, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+        f"        {gen.eib_set_num('EIBTASKN', 'task.taskNumber()')}",
         "        java.time.LocalDateTime now = task.now();",
-        f"        Cobol.store({gen.eib('EIBDATE')}, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-        f"        Cobol.store({gen.eib('EIBTIME')}, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+        f"        {gen.eib_set_num('EIBDATE', '(now.getYear() - 1900) * 1000L + now.getDayOfYear()')}",
+        f"        {gen.eib_set_num('EIBTIME', 'now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()')}",
         '        switch (task.aid() == null ? "" : task.aid()) {',
         *aid_cases,
         "            default -> { }",
@@ -2921,7 +2947,7 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
             else []
         ),
         *ca_in,
-        f"        Cobol.store({gen.eib('EIBCALEN')}, BigDecimal.valueOf({'calen' if dfhca is None else 'ca.calen()'}), false, CS);",
+        f"        {gen.eib_set_num('EIBCALEN', 'calen' if dfhca is None else 'ca.calen()', trunc=True)}",
         *(["        ca.run(() -> {"] if dfhca is not None else []),
         f"        {'    ' if dfhca is not None else ''}try {{",
         f"            {'    ' if dfhca is not None else ''}{'runAll()' if gen.structured else f'perform(0, {len(proc.paragraphs) - 1})'};",

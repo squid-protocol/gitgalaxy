@@ -735,7 +735,14 @@ DEFINITION: dict[str, Any] = {
         "debug_prints": re.compile(r"\bputs\b(?!" + _TCL_PUTS_CHANNEL + r")|\bparray\b"),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            r"\bexpr[ \t]+(?:int|double|wide)\("
+            # #12203: expr's conversion functions wherever the expression sits (`expr {int($x)}`, an `if` condition), not
+            # an array element of that name; `scan` with a numeric or %c specifier; `clock scan`, which parses a date.
+            r"(?<![\w$:.-])(?<!set )(?<!exists )(?<!incr )(?<!append )(?:int|double|wide|entier|bool)\("
+            r"[ \t]{0,10}(?=[$\[\d(\"{!~+-]|[a-z_]\w{0,30}\()"
+            r"|(?<![\w$:.-])(?<!binary )(?<!clock )scan[ \t]+"
+            r"(?:\"[^\"\n]{0,200}\"|\{[^{}\n]{0,200}\}|\[[^\[\]\n]{0,200}\]|[^\s\[\]{}\"]{1,100})[ \t]+"
+            r"(?:\"[^\"\n]{0,60}?|\{[^{}\n]{0,60}?)?%\*?\d{0,6}(?:ll|[hl])?[dioubxXfeEgGc]"
+            r"|(?<![\w$:.-])clock[ \t]+scan\b"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![\w:-])encoding[ \t]+convert(?:to|from)\b|(?<![\w:-])binary[ \t]+(?:scan[ \t]+\S{1,80}|format)[ \t]+[\"{]?[caA](?:u?\*)"
         ),

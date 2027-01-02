@@ -9298,10 +9298,10 @@ class StructuralExtractor:
                     body = class_safe_stream[match.end() : end_idx]
                     iface_lines = [s.strip() for s in re.split(r"[\n;]", body[body.find("{") + 1 : body.rfind("}")])]
                     classes[-1]["interface_methods"] = [
-                        m[1] for s in iface_lines if (m := re.match(r"(\w+)[ \t]*\(", s))
+                        m[1] for s in iface_lines if (m := re.match(r"\A(\w+)[ \t]*\(", s))
                     ]
                     classes[-1]["interface_embeds"] = [
-                        m[1] for s in iface_lines if (m := re.fullmatch(r"(?:\w+\.)?(\w+)", s))
+                        m[1] for s in iface_lines if (m := re.fullmatch(r"\A(?:\w+\.)?(\w+)\Z", s))
                     ]
                 if self.primary_lang_id == "php" and not inheritance:
                     # #8161 (PR 5): `class C extends B` and the traits its body `use`s, so `$this->m()` walks to

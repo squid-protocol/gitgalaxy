@@ -832,7 +832,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive; host config is file I/O or backtick command
-        # text (their owners').
+        # text (their owners'). `add_index` is DDL on the application's own tables,
+        # not shared system config (#10807).
         "system_config_mutation": None,
     },
 }

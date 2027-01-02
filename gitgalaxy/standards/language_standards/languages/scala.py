@@ -472,7 +472,7 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:asInstanceOf|Any|AnyRef|unsafeNulls)\b|\.get\b(?!Class)(?![ \t]*(?:\[|\((?![ \t]*\))))"
             r"|(?<=[\w)\]])\.nn\b(?![ \t]*[\(=])(?!\.[_{*])"
             r"|\bval[ \t]+(?:Some|Right|Left|Success|Failure)[ \t]*\("
-            r"|@unchecked\b|@(?:(?:scala\.)?annotation\.)?nowarn\b|@(?:java\.lang\.)?SuppressWarnings\b"
+            r"|@unchecked\b|@(?:(?:scala\.)?annotation\.)?nowarn\b|@(?:\w{1,60}\.){0,8}Suppress(?:Warnings|Lint|FBWarnings)\b"
             r"|\.setAccessible\s*\(\s*true\b|\bIOUtils\.closeQuietly[ \t]*\(|\bignoring[ \t]*\([ \t]*classOf\b"
             r"|" + _JVM_UNSAFE_CALLS
         ),

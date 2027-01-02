@@ -627,9 +627,15 @@ DEFINITION: dict[str, Any] = {
         # shared trailing \b could never fire and it never matched.
         # #10892: requests only; `free` / `.deallocate()` are releases, counted by `cleanup`.
         # #12170: the C allocators, raw and typed pointer allocation, capacity reservation, and sized array / Data construction.
+        # #12208: `unsafeUninitializedCapacity:` calls, sized `String` / `Data(repeating:)`, `minimumCapacity:` on a set or
+        # dictionary type (an `init(minimumCapacity: Int)` declaration is not one) and the sized `NSMutable*` constructors.
         "memory_alloc": re.compile(
             r"\b(?:malloc|calloc|realloc|posix_memalign|mmap|ManagedBuffer)\b|\.allocate\((?:capacity|byteCount):"
-            r"|\.[ \t]*reserveCapacity[ \t]*\(|\bData[ \t]*\([ \t]*(?:capacity|count):"
+            r"|\.[ \t]*reserveCapacity[ \t]*\(|\bData[ \t]*\([ \t]*(?:capacity|count|repeating):"
+            r"|\bString[ \t]*\([ \t]*repeating:|(?<![ \t]init)\([ \t\r\n]{0,40}unsafeUninitializedCapacity:"
+            r"|(?:\b(?:Set|Dictionary)(?:<[^()\n]{1,60}>)?|\])[ \t]*\([ \t]*minimumCapacity:"
+            r"|\bNSMutableData[ \t]*\([ \t]*(?:capacity|length):"
+            r"|\bNSMutable(?:Array|Dictionary|Set|OrderedSet|String)[ \t]*\([ \t]*capacity:"
             r"|\b(?:Array|ContiguousArray)(?:<[^<>\n]{1,40}>)?[ \t]*\([ \t]*repeating:|\][ \t]*\([ \t]*repeating:"
         ),
         # 37. inline_asm

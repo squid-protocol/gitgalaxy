@@ -190,7 +190,7 @@ def test_main_clean_run(mock_aperture_class, mock_security_class, tmp_path, caps
 
     approved_dir = repo_dir / "approved"
     approved_dir.mkdir()
-    (approved_dir / "bypassed.key").write_text("bypassed", encoding="utf-8")
+    (approved_dir / "bypassed.dat").write_text("bypassed", encoding="utf-8")
 
     with patch("sys.argv", ["xray", str(repo_dir), "--config", config_path]):
         xray_module.main()

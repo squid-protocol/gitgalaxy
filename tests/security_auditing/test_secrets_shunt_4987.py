@@ -11,10 +11,13 @@ from _timing import REDOS_LIMIT_S, assert_cpu_below
 
 from gitgalaxy.core.aperture import ApertureFilter
 from gitgalaxy.core.prism import Prism
+from gitgalaxy.security.password_files import READ_ENV_FILES
 from gitgalaxy.security.security_lens import SecurityLens
 from gitgalaxy.standards.gitgalaxy_config import APERTURE_CONFIG, LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
+# A scan judges a `.pem` by its text only with permission to open it; `gitgalaxy check secrets` always has it.
+OPEN = {**APERTURE_CONFIG, READ_ENV_FILES: True}
 CERT = "-----BEGIN CERTIFICATE-----\n"
 PRIV = "-----BEGIN RSA PRIVATE KEY-----\n"
 MB = 1024 * 1024
@@ -39,7 +42,7 @@ DER_P7B = b"\x30\x82\x03\x10\x06\x09\x2a\x86\x48\x86\xf7\x0d\x01\x07\x02" + b"\x
 def _leak(tmp_path, name, data):
     f = tmp_path / name
     f.write_bytes(data if isinstance(data, bytes) else data.encode())
-    eng = ApertureFilter(root_dir=tmp_path, language_definitions=LANGUAGE_DEFINITIONS, aperture_config=APERTURE_CONFIG)
+    eng = ApertureFilter(root_dir=tmp_path, language_definitions=LANGUAGE_DEFINITIONS, aperture_config=OPEN)
     _, _, reason = eng.evaluate_path_integrity(f)
     return "CRITICAL LEAK" in reason
 

@@ -71,7 +71,41 @@ a = RawArray(c_int, n)""".splitlines()
 SITES = {
     "python": PYTHON_SITES,
     "java": JAVA_SITES,
-    "kotlin": """val m = HashMap.newHashMap(16)
+    "swift": """let a = Array<Int>(unsafeUninitializedCapacity: n) { buf, count in count = 0 }
+let s = String(unsafeUninitializedCapacity: n) { _ in 0 }
+let b = [UInt8].init(unsafeUninitializedCapacity: 16) { _, c in c = 0 }
+let d = Data(repeating: 0, count: n)
+let t = String(repeating: "-", count: 40)
+var set = Set<Int>(minimumCapacity: n)
+var m = Dictionary<String, Int>(minimumCapacity: 8)
+var h = [String: Int](minimumCapacity: 8)
+let md = NSMutableData(length: n)
+let mc = NSMutableData(capacity: n)
+let ma = NSMutableArray(capacity: 10)
+let ms = NSMutableString(capacity: n)
+let os = NSMutableOrderedSet(capacity: n)""".splitlines(),
+    "kotlin": """val p = malloc(n.convert())
+val p = calloc(n, 4u)
+p = realloc(p, n)
+val p = platform.posix.malloc(16u)
+val p = aligned_alloc(16u, n)
+posix_memalign(out.ptr, 16u, n)
+val m = mmap(null, len, PROT_READ, MAP_SHARED, fd, 0)
+val s = strdup(name)
+val a = List(n) { it * 2 }
+val b = MutableList<Int>(grid.size * 2) { 0 }
+val c = List<List<Int>>(h) { row }
+val d = List(n, ::square)
+val o = ByteArrayOutputStream(1024)
+val o = ByteArrayOutputStream(DEFAULT_BUFFER_SIZE)
+val q = PriorityQueue<Node>(capacity)
+val c = ConcurrentHashMap<String, Int>(64)
+val w = WeakHashMap<Key, Int>(16)
+val l = LinkedHashSet<Int>(expectedSize)
+val v = Vector<Int>(100)
+val a = allocArrayOf(bytes)
+val v = allocPointerTo<ByteVar>()
+val m = HashMap.newHashMap(16)
 val b = ch.map(FileChannel.MapMode.READ_ONLY, 0, n)""".splitlines(),
     "csharp": """var f = MemoryMappedFile.CreateNew(name, n);
 var f = MemoryMappedFile.CreateFromFile(path);
@@ -149,7 +183,28 @@ x = [1, 2] * n""".splitlines(),
 var m = HashMap.newHashMap(0);
 var v = stream.map(x -> x);
 var m = new HashMap<>();""".splitlines(),
-    "kotlin": """val a: SegmentAllocator = x
+    "swift": """init(minimumCapacity: Int) {
+public init(unsafeUninitializedCapacity: Int) {
+init(unsafeUninitializedCapacity capacity: Int) {
+let s = String(describing: x)
+let q = Queue(minimumCapacity: 4)
+let t = Timer(repeating: 1)
+let d = NSMutableData()
+let a = NSMutableArray(array: other)""".splitlines(),
+    "kotlin": """import platform.posix.malloc
+external fun malloc(size: Int): Long
+val p = arena.malloc(n)
+import kotlinx.cinterop.allocArrayOf
+val a = listOf(1, 2)
+val e = List(0) { it }
+class List(val head: Int) {
+fun List(head: Int, tail: Int) {
+val x = items.toList()
+val o = ByteArrayOutputStream()
+val v = Vector(0, 0)
+val v = Vector(x, y)
+val l = LinkedList<Int>()
+val a: SegmentAllocator = x
 val v = list.map { it }""".splitlines(),
     "csharp": """ref struct Cursor {
 void F(scoped ref int x) {
@@ -222,6 +277,10 @@ def test_a_lookalike_is_not_counted(lang, line):
         ("csharp", "ArrayPool<aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
         ("ruby", "[0]                                                                     "),
         ("php", "new                                                                     "),
+        ("kotlin", "List(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+        ("kotlin", "MutableList<aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+        ("swift", "Set<aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+        ("swift", "(                                                                       "),
     ],
 )
 def test_the_new_arms_stay_linear(lang, unit):

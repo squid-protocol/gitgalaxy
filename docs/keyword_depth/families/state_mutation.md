@@ -20,6 +20,7 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12191.
 | 2026-12-28 | first | gemini-4-neon-high | 102/120 (85%) | - | 12348 |
 | 2026-12-29 | hidden | claude-opus | 5/14 (35%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 268/338 (79%) | 217/338 (64%) | 12484 |
+| 2027-01-02 | first | gemini-4-neon-high | 41/59 (69%) | - | - |
 
 ## Cells
 
@@ -28,11 +29,11 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12191.
 | language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
 | abap | 3 | V4~ | 7/9 | 0/4 | 14 | 13 | 19 | 8 | 3 |
-| acs | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| acs | 3 | V3 | - | - | 14 | 0 | 10 | 4 | 4 |
 | ada | 3 | V4~ | 8/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
-| agc_assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| agc_assembly | 3 | V3 | - | - | 14 | 0 | 10 | 4 | 1 |
 | apex | 3 | V4~ | 8/9 | 0/3 | 14 | 12 | 19 | 7 | 2 |
-| assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| assembly | 3 | V3 | - | - | 14 | 0 | 10 | 4 | 7 |
 | c | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 4 |
 | clist | 2 | V4~ | 3/3 | 0/4 | 11 | 7 | 10 | 8 | 1 |
 | cobol | 2 | V4~ | 7/8 | 0/4 | 28 | 20 | 33 | 15 | 3 |
@@ -44,12 +45,12 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12191.
 | dockerfile | 3 | V4~ | 0/1 | 0/3 | 5 | 4 | 2 | 7 | 2 |
 | easytrieve | 2 | V4~ | 4/6 | 0/4 | 14 | 10 | 16 | 8 | 5 |
 | elixir | 3 | V4~ | 8/9 | 0/4 | 14 | 13 | 19 | 8 | 1 |
-| embedded_python | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| embedded_python | 3 | V3 | - | - | 14 | 0 | 10 | 4 | 1 |
 | erlang | 3 | V4~ | 7/9 | 0/4 | 14 | 13 | 19 | 8 | 2 |
 | fortran | 3 | V4~ | 5/8 | 1/4 | 13 | 12 | 17 | 8 | 9 |
 | fsharp | 3 | V4~ | 8/10 | 0/4 | 14 | 14 | 20 | 8 | 2 |
 | go | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 2 |
-| groovy | 3 | V4~ | 8/10 | 0/3 | 14 | 13 | 20 | 7 | 2 |
+| groovy | 3 | V4 | 8/10 | 0/3 | 14 | 13 | 20 | 7 | 2 |
 | haskell | 3 | V4~ | 8/9 | 0/4 | 14 | 13 | 19 | 8 | 1 |
 | hcl | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
 | hlasm | 2 | V4~ | 3/10 | 0/3 | 14 | 13 | 20 | 7 | 14 |
@@ -60,7 +61,7 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12191.
 | kotlin | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 1 |
 | livecode | 3 | V4~ | 9/10 | 0/3 | 14 | 13 | 20 | 7 | 1 |
 | lua | 3 | V4~ | 7/9 | 0/4 | 13 | 13 | 18 | 8 | 3 |
-| m4 | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| m4 | 3 | V3 | - | - | 13 | 0 | 9 | 4 | 4 |
 | makefile | 3 | V4~ | 2/5 | 0/3 | 10 | 8 | 11 | 7 | 5 |
 | matlab | 3 | V4~ | 6/7 | 1/3 | 13 | 10 | 16 | 7 | 2 |
 | nim | 3 | V4~ | 8/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
@@ -76,15 +77,15 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12191.
 | rexx | 2 | V4~ | 4/8 | 0/4 | 14 | 12 | 18 | 8 | 8 |
 | ruby | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 0 |
 | rust | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 0 |
-| scala | 3 | V4~ | 8/9 | 0/4 | 13 | 13 | 18 | 8 | 1 |
+| scala | 3 | V4 | 8/9 | 0/4 | 13 | 13 | 18 | 8 | 1 |
 | scheme | 3 | V4~ | 8/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
 | shell | 3 | V4~ | 8/9 | 0/4 | 11 | 13 | 16 | 8 | 1 |
 | solidity | 3 | V4~ | 8/9 | 0/3 | 13 | 12 | 18 | 7 | 2 |
 | sqlite | 3 | V4~ | 6/8 | 1/3 | 10 | 11 | 14 | 7 | 3 |
 | swift | 1 | V3 | - | - | 14 | 0 | 10 | 4 | 1 |
 | tcl | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
-| typescript | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
-| yacc | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| typescript | 3 | V4 | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
+| yacc | 3 | V3 | - | - | 14 | 0 | 10 | 4 | 1 |
 | yaml | 3 | V3~ | - | - | 5 | 4 | 1 | 8 | 2 |
 | zig | 3 | V4~ | 7/8 | 0/4 | 14 | 12 | 18 | 8 | 1 |
 | zscript | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -374,4 +375,4 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-state_mutation-first-14` | first | loop | for-in loop header | left alone |
 
 
-1,079 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/state_mutation.json`.
+1,162 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/state_mutation.json`.

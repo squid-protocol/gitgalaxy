@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1826 | 155 | 348 | 49 | 50 | 1217 | 7 | 0 |
+| all waves | 1826 | 155 | 342 | 49 | 56 | 1217 | 7 | 0 |
 | wave 1: core languages | 408 | 0 | 0 | 0 | 13 | 390 | 5 | 0 |
 | wave 2: CICS-estate languages | 174 | 2 | 10 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1244 | 153 | 338 | 48 | 32 | 671 | 2 | 0 |
+| wave 3: the rest | 1244 | 153 | 332 | 48 | 38 | 671 | 2 | 0 |
 
 ## By family, in rank order
 
@@ -25,7 +25,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 6 | [`debug_prints`](families/debug_prints.md) | #12193 | 61 | 0 | 12 | 0 | 0 | 49 | 0 | 0 | 267/308 |
 | 7 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 0 | 5 | 0 | 1 | 55 | 0 | 0 | 297/411 |
 | 8 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 6 | 0 | 1 | 54 | 0 | 0 | 180/232 |
-| 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 8 | 0 | 13 | 40 | 0 | 0 | 273/352 |
+| 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 2 | 0 | 19 | 40 | 0 | 0 | 273/352 |
 | 10 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 60 | 0 | 9 | 0 | 2 | 49 | 0 | 0 | 68/72 (was 47) |
 | 11 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 10 | 0 | 0 | 2 | 48 | 0 | 0 | 254/327 (was 113) |
 | 12 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 9 | 0 | 0 | 48 | 0 | 0 | 299/315 |

@@ -370,7 +370,12 @@ DEFINITION: dict[str, Any] = {
         # `(?:[^()]{0,500}|\([^()]{0,500}\)){0,500}` split one run between iterations every possible way: >2 s per
         # line on real templated SQL in the corpus. Same matches on every corpus CAST line the old form finished.
         "explicit_casts": re.compile(
-            r"\bCAST[ \t]*\([^()]{0,500}(?:\([^()]{0,300}\)[^()]{0,300}){0,10}[ \t]+AS[ \t]+[a-zA-Z_]+\s*\)", re.I
+            # #12203: any type name, sized, multi-word or quoted; and the functions that parse a date or give a code
+            # point, not a table or a type declaration of the same name.
+            r"\bCAST[ \t]*\([^()]{0,500}(?:\([^()]{0,300}\)[^()]{0,300}){0,10}[ \t]+AS[ \t]+[\"`\[]?[a-zA-Z_]\w{0,30}"
+            r"|(?<![\w$.])(?<!FUNCTION )(?<!TABLE )(?<!INTO )(?<!REFERENCES )"
+            r"(?:datetime|date|time|julianday|unixepoch|unicode)[ \t]*\((?![ \t]*\d{1,3}[ \t]*\))",
+            re.I,
         ),
         # 41. panics_and_aborts (Error Exits: ABORT/RAISE/EXIT/QUIT, .exit/.quit)
         "panics_and_aborts": re.compile(

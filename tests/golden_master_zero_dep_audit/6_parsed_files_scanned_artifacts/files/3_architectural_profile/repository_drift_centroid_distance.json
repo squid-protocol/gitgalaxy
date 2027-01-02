@@ -4175,7 +4175,7 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
-      "scheme/racket/cpnanopass.ss": 7.545,
+      "scheme/racket/cpnanopass.ss": 7.525,
       "scheme/racket/eval.c": 6.865,
       "scheme/racket/fun.c": 7.712,
       "scheme/racket/io.ss": 6.498,
@@ -4186,13 +4186,13 @@
       "scheme/racket_scheme/LICENSE.txt": 0.0,
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 6.3,
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 8.155,
-      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 9.157,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 4.972,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 9.213,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 4.999,
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 4.833,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 4.644,
-      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.715,
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.777,
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 5.513,
-      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 8.401,
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 8.553,
       "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 5.253
     },
     "shell": {
@@ -4753,10 +4753,10 @@
       "tcl/SOURCES.md": 0.0
     },
     "tcl/macports_port_api": {
-      "tcl/macports_port_api/fetch_common.tcl": 8.079,
+      "tcl/macports_port_api/fetch_common.tcl": 8.059,
       "tcl/macports_port_api/library.tcl": 6.69,
       "tcl/macports_port_api/portactivate.tcl": 5.907,
-      "tcl/macports_port_api/portbuild.tcl": 6.132,
+      "tcl/macports_port_api/portbuild.tcl": 6.115,
       "tcl/macports_port_api/portbump.tcl": 5.875,
       "tcl/macports_port_api/portchecksum.tcl": 5.802,
       "tcl/macports_port_api/portclean.tcl": 6.883,
@@ -4767,8 +4767,8 @@
       "tcl/macports_port_api/portdistfiles.tcl": 6.648,
       "tcl/macports_port_api/portextract.tcl": 6.226,
       "tcl/macports_port_api/portfetch.tcl": 7.411,
-      "tcl/macports_port_api/portinstall.tcl": 6.671,
-      "tcl/macports_port_api/portlint.tcl": 8.273,
+      "tcl/macports_port_api/portinstall.tcl": 6.648,
+      "tcl/macports_port_api/portlint.tcl": 8.257,
       "tcl/macports_port_api/portlivecheck.tcl": 9.058,
       "tcl/macports_port_api/portload.tcl": 7.499,
       "tcl/macports_port_api/portmain.tcl": 8.757
@@ -4789,8 +4789,8 @@
       "tcl/sqlite/README.md": 0.0,
       "tcl/sqlite/malloc_common.tcl": 5.575,
       "tcl/sqlite/speedtest.tcl": 4.42,
-      "tcl/sqlite/tester.tcl": 7.778,
-      "tcl/sqlite/testrunner.tcl": 6.2
+      "tcl/sqlite/tester.tcl": 7.716,
+      "tcl/sqlite/testrunner.tcl": 6.098
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0.0

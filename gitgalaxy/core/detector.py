@@ -17762,9 +17762,7 @@ class StructuralExtractor:
         return (offset == 0 or code[offset - 1] == "\n") and code[offset : offset + 1] in (" ", "\t")
 
     # #10807: the header of a TypeScript global augmentation, up to its opening brace.
-    _TS_DECLARE_GLOBAL_RE: ClassVar[re.Pattern[str]] = re.compile(
-        r"^[ \t]*declare[ \t]+global[ \t\r\n]{0,200}\{", re.M
-    )
+    _TS_DECLARE_GLOBAL_RE: ClassVar[re.Pattern[str]] = re.compile(r"^[ \t]*declare[ \t]+global[ \t\r\n]{0,200}\{", re.M)
 
     def _ts_declare_global_member_offsets(self, code: str) -> set[int]:
         """Line-start offsets of the direct members of each `declare global { }` block.

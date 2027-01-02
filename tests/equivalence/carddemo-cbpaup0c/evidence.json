@@ -58,9 +58,9 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "0d51ebccbf2355b4778d65429ffaf8e13e0a8fd10ecc360f320c917cac7cccd9",
+   "sha256": "43603add23ca3911c959c0697d82f267abb50c4bea351b539a40e35ad8b71c6c",
    "components": {
-    "harness:core": "fda61e4d0f85ac089d66ffb8b249bd6e9479628f53b5228aff583e54440aa48d",
+    "harness:core": "763b72cae47331f8430990d016d6e18f7d57c4102dbc77efd8439d813da4a208",
     "harness:ims": "90709c1d30119bdd6b72c094a8d63c2801f97aa6f01058c8b8266cff1056bada"
    }
   },
@@ -212,10 +212,10 @@
     "RT-NUM-TRUNC-BINARY": "57936d569af009ba80280fbca7744e92ceb6589c56952fcbe5b04511e8adaf22"
    }
   },
-  "digest": "2b94c45c47d9860a1360e869a0873580a86ec7ec2bcac74bf00af9c80b716fee"
+  "digest": "a8b210b0f09e14cd3e0f0334459147490d6d4cfbcddd71cf7c7ce54322cccc39"
  },
  "proof": {
-  "at": "2027-01-01T23:07:35Z",
+  "at": "2027-01-02T00:22:10Z",
   "verdict": "proven",
   "runs": 28,
   "fault_runs": 27,
@@ -230,8 +230,8 @@
   "sysout_compared": true,
   "attributes_compared": null,
   "java_failed": false,
-  "harness_commit": "55591a444eb45c4ffcc4acd9805f84e745de27d5+uncommitted",
-  "inputs_digest": "2b94c45c47d9860a1360e869a0873580a86ec7ec2bcac74bf00af9c80b716fee"
+  "harness_commit": "d4687d41e5d85e83c9211f5743f4dd0787d51f68",
+  "inputs_digest": "a8b210b0f09e14cd3e0f0334459147490d6d4cfbcddd71cf7c7ce54322cccc39"
  },
  "coverage": {
   "paragraphs": {
@@ -255,7 +255,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "2b94c45c47d9860a1360e869a0873580a86ec7ec2bcac74bf00af9c80b716fee"
+  "inputs_digest": "a8b210b0f09e14cd3e0f0334459147490d6d4cfbcddd71cf7c7ce54322cccc39"
  },
  "reach": {
   "entry_points": [

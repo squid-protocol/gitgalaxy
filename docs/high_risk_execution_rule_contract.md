@@ -273,7 +273,15 @@ handed to a TSO, REXX, UNIX or Db2 service, and a whole-store wipe. "Open" means
 Assembler and JavaScript forms closed by #12189: hlasm counts `LINK`/`LINKX`/`XCTL`/`XCTLX`/`ATTACH`/`ATTACHX` with
 `EP=`/`EPLOC=`/`DE=` (family b; also `ipc_rpc_bridges`' or `concurrency`'s), `EX`/`EXRL` (family c; also
 `reflection_metaprogramming`'s) and every `SVC` (family e). JavaScript and TypeScript count `terminate()` on a receiver
-whose name ends in `worker`. Open: `SYNCHX`, `EXCP`, `SCHEDULE`, and a worker held under another name.
+whose name ends in `worker`. Open: a worker held under another name.
+
+Further forms closed by #12189: hlasm counts `SYNCH`/`SYNCHX` (family b), `EXCP`/`EXCPVR` (family e; also `io`'s),
+`SCHEDULE` with `SRB=` and `IEAMSCHD` (family b). Shell counts `source` / `.` whose first operand is a whole variable
+or positional parameter (`$v`, `"${v}"`, `"$1"`); `source "$DIR/x.sh"` stays `import`'s, and `${v:-x}`, an array
+element and a command substitution are open. Objective-C counts `evaluateScript:`, `evaluateJavaScript:`,
+`stringByEvaluatingJavaScriptFromString:`, `callAsyncJavaScript:` and `launchAndReturnError:` sent as a message (also
+`ipc_rpc_bridges`' for the script forms); `[task launch]` is open. Zig counts `.deleteTree(` on a call result or an
+element (`std.fs.cwd().deleteTree(`).
 
 Code loading closed by #12189: JavaScript, TypeScript and html scripts count `createContextualFragment(` (a DOM sink).
 Tcl counts `load` of a native library (a `.so`/`.dll`/`.dylib`, `[info sharedlibextension]` or `$var` operand) and

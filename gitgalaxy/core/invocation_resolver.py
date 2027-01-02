@@ -145,7 +145,7 @@ def _entry_index(parsed_files: list[dict[str, Any]]) -> dict[str, list[str]]:
     return index
 
 
-def _program_index(parsed_files: list[dict[str, Any]]) -> dict[str, list[str]]:
+def program_index(parsed_files: list[dict[str, Any]]) -> dict[str, list[str]]:
     """PROGRAM-ID (upper-cased, NFC) -> the paths declaring it, in scan order."""
     index: dict[str, list[str]] = {}
     for f in parsed_files:
@@ -247,7 +247,7 @@ def resolve_invocations(
     `ambiguities`, when given, collects the sites whose PROGRAM-ID several members declare
     and none is named for (#4419): src_path, target, the chosen path and all candidates.
     """
-    index = _program_index(parsed_files)
+    index = program_index(parsed_files)
     sql_index = _sql_routine_index(parsed_files)
     entry_index = _entry_index(parsed_files)
     included = _pli_included_procedures(parsed_files)
@@ -321,11 +321,14 @@ def _procedure_calls(parsed_files: list[dict[str, Any]]) -> list[tuple[str, str]
     for f in parsed_files:
         src_path = f.get("path", "")
         instream: set[str] = set()  # in-stream procedures the current job has defined so far
+        # A library member is found by its member name, so the label on its own PROC statement defines nothing
+        # (CardDemo's TRANREPT.prc opens with `//REPROC PROC` and then runs the member REPROC).
+        in_job = any(row.get("kind") == "JOB" for row in f.get("job_flow", []) or [])
         for row in f.get("job_flow", []) or []:
             if row.get("kind") == "JOB":
                 instream = set()
                 continue
-            if row.get("in_proc"):
+            if row.get("in_proc") and in_job:
                 instream.add(nfc(str(row["in_proc"]).upper()))
             name = nfc(str(row.get("proc") or "").upper())
             if row.get("kind") != "STEP" or not name or name in instream:
@@ -554,7 +557,7 @@ def resolve_transactions(parsed_files: list[dict[str, Any]]) -> list[dict[str, A
     Unlike calls, a transaction never self-resolves: a CSD deck is not a program,
     so `resolved_path == src_path` cannot happen and is not special-cased.
     """
-    index = _program_index(parsed_files)
+    index = program_index(parsed_files)
     out: list[dict[str, Any]] = []
     for f in parsed_files:
         src_path = f.get("path", "")

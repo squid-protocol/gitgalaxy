@@ -47,7 +47,12 @@ from gitgalaxy.core.function_graph import attach_function_metrics, function_metr
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
 from gitgalaxy.core.git_limits import GIT_CALL_TIMEOUT_S
 from gitgalaxy.core.guidestar_lens import GuideStarLens
-from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions, unit_call_sites
+from gitgalaxy.core.invocation_resolver import (
+    program_index,
+    resolve_invocations,
+    resolve_transactions,
+    unit_call_sites,
+)
 from gitgalaxy.core.mainframe_boundary import extract_boundary
 from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
@@ -69,6 +74,7 @@ from gitgalaxy.core.network_risk_sensor import (
     SWIFT_TYPE_PREFIX,
     NetworkRiskSensor,
 )
+from gitgalaxy.core.possible_links import possible_links
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
 from gitgalaxy.core.reachability_facts import ENTRY_UNIT
@@ -3387,7 +3393,7 @@ class Orchestrator:
             import_edges = self.network_sensor.resolve_import_edges(
                 self.parsed_files, unscanned=[u["path"] for u in self.unparsable_files]
             )
-            self._resolve_function_calls()
+            self._resolve_function_calls(import_edges)
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges
             )
@@ -4380,7 +4386,7 @@ class Orchestrator:
 
         return class_alias_tables_full(texts())
 
-    def _resolve_function_calls(self) -> None:
+    def _resolve_function_calls(self, import_edges: dict[tuple[str, str], dict[str, Any]]) -> None:
         """#3328: resolve every function's calls_out_to against the whole repository.
 
         Runs after the import graph (step 3 of the ladder reads its edges). The
@@ -4411,6 +4417,12 @@ class Orchestrator:
         # #10724: after `resolve_calls`, so a LINK/XCTL row never moves its rates.
         self.invocation_ambiguities = []
         self.call_sites, self.invocation_edges = resolve_invocations(self.parsed_files, self.invocation_ambiguities)
+        self.invocation_edges += possible_links(
+            self.parsed_files,
+            program_index(self.parsed_files),
+            import_edges,
+            {(e["src"], e["dst"]) for e in self.invocation_edges},
+        )
         self.fcall_sites += unit_call_sites(self.parsed_files, self.call_sites, self.fcall_sites)
         t_graph = time.time()
         attach_function_metrics(self.parsed_files, function_metrics(self.parsed_files, self.fcall_sites))
@@ -5827,7 +5839,7 @@ class Orchestrator:
             import_edges = self.network_sensor.resolve_import_edges(
                 self.parsed_files, unscanned=[u["path"] for u in self.unparsable_files]
             )
-            self._resolve_function_calls()
+            self._resolve_function_calls(import_edges)
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges
             )

@@ -99,7 +99,7 @@
 /PROG.CBL	tests/cobol_mainframe
 /PROG.cbl	tests/cobol_mainframe
 /PTRTOY.cbl	tests/cobol_mainframe
-/README.md	tests/core_engine,tests/tools/test_readme_hand_counts.py
+/README.md	tests/core_engine,tests/security_auditing,tests/tools/test_readme_hand_counts.py
 /SEQCOPY.cpy	tests/cobol_mainframe
 /SEQPGM.cbl	tests/cobol_mainframe
 /SEQPGM2.cbl	tests/cobol_mainframe
@@ -123,6 +123,7 @@
 /action.yml	tests/core_engine
 /api_v1	tests/security_auditing
 /api_v2	tests/security_auditing
+/app.csd	tests/security_auditing
 /app.ini	tests/security_auditing
 /app.py	tests/core_engine,tests/security_auditing,tests/tools/test_cli_contract.py
 /approved	tests/security_auditing
@@ -143,7 +144,7 @@
 /build.log	tests/core_engine
 /case.json	tests/tools/test_det_mutation.py
 /cases	tests/cics_crucible
-/cbl	tests/cobol_mainframe,tests/tools/test_cics_taint.py,tests/tools/test_job_class.py,tests/tools/test_s1_wired.py
+/cbl	tests/cobol_mainframe,tests/security_auditing,tests/tools/test_cics_taint.py,tests/tools/test_job_class.py,tests/tools/test_s1_wired.py
 /census	tests/tools/census_check.py,tests/tools/census_nightly.py,tests/tools/cics_census.py,tests/tools/cics_preflight.py,tests/tools/equivalence_env.py,tests/tools/test_equivalence_env.py
 /ci.sh	tests/core_engine
 /cics	tests/cobol_mainframe
@@ -784,7 +785,8 @@ same.md	tests/tools/test_generated_docs.py
 sandbox-permissions.md	tests/tools/test_claude_rules_frontmatter.py
 scan_comparison.md	tests/tools/publish_examples.py
 scorecard.md	tests/tools/referees
-settings.json	gitgalaxy
+service-accounts.md	tests/security_auditing
+settings.json	gitgalaxy,tests/security_auditing
 shapes.md	tests/cobol_mainframe
 signal_contracts.md	tests/signal_contract_audit.py,tests/test_signal_contract_sheet.py
 signal_coverage_verdicts.md	tests/core_engine

@@ -26,7 +26,7 @@
     "tests/equivalence/carddemo-menu/**"
    ],
    "files": 1,
-   "sha256": "578a1b02274572e77453ec3543f88aa543479c97a70a5c29059f08056a0dead7"
+   "sha256": "9f19a946690d240970659637c02b763d085b16f7d02728ddd762308abd962b0f"
   },
   "harness": {
    "paths": [
@@ -59,10 +59,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "426972948accd8a83d20e1c2de7fe165fe1b31691163198114d0abd8accbf59a",
+   "sha256": "43603add23ca3911c959c0697d82f267abb50c4bea351b539a40e35ad8b71c6c",
    "components": {
     "harness:cics": "13c5c1855096612fceb0865ae0c79d622562f2dd985587c8b351af86ad699470",
-    "harness:core": "39a01949d68223a52dcbd16116aa22b156d5970c002b53e7073076415686363f"
+    "harness:core": "763b72cae47331f8430990d016d6e18f7d57c4102dbc77efd8439d813da4a208"
    }
   },
   "oracle": {
@@ -79,7 +79,7 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 62,
-   "sha256": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
+   "sha256": "4b4a8c446275c0abb26c162ada7ef1e0cba7f1179b6ee40d3299268a07bb9ae5",
    "components": {
     "oracle:cics-stub": "f19470c69ff93c734e51e5f1774117eed935a9c3da183e64ebfcf126c47ec708",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -90,12 +90,12 @@
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 205,
-   "sha256": "6e2612804549d924b716211c1cae62ec8c59c0e744f190b7fdc4d8a014a00b5f",
+   "files": 206,
+   "sha256": "55a412651ef036778d35c35dac6cd17c063fb7bbc2aada83f8cebdbe097a74e8",
    "components": {
-    "generator:core": "67e5ba0d41a615d6b26e0878a3934c354652d00c44388f03f91e7c6840f145a8",
+    "generator:core": "72082a111a5ecd915eda78266697d28e7634da69f5bea380ec08c57e7044f107",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "e89e3feda8ec7eb4364be6b4d97a22b03a8232535efca7ada29cae74dbbb6256",
+    "generator:det/cics": "4e153f60829c7aedf028275711f64a772aafbe9889edf4d491c016aba2dacde4",
     "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
     "generator:det/cics_conditions": "189b6337c7666bd6c7972769dc91687ecac1a5cded158148ea75dc0757161343",
     "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
@@ -202,14 +202,14 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "0e78a0e950efcd7a3826913d29749b188cc3ad5b1c6aaaa71b3b02c51828c6cb"
+   "sha256": "2354aba9a17db9ccebd2a285f4f52b756582f52698e56e32ca1c7b3f491be423"
   },
-  "digest": "083dcbc2a64f81ebd66b575ddd332635ed5338028ff27a794045ebba041a77fc"
+  "digest": "2b2507cb2e034e130ec495140a5f9f2a2e964ff625a94b8e8f9253d87b659b89"
  },
  "proof": {
-  "at": "2027-01-01T21:05:42Z",
+  "at": "2027-01-02T06:47:58Z",
   "verdict": "proven",
-  "runs": 27,
+  "runs": 28,
   "fault_runs": 8,
   "environments": null,
   "outputs": {
@@ -435,6 +435,14 @@
      "ABEND",
      "RECEIVE-MAP"
     ]
+   },
+   "october-header": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RETURN",
+     "SEND-MAP"
+    ]
    }
   },
   "return_code_equal": null,
@@ -443,8 +451,8 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 27,
-   "passed": 27,
+   "runs": 28,
+   "passed": 28,
    "entry_points": [
     "handleLink (bytes)",
     "handleTransaction"
@@ -452,8 +460,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "f45300a98f6533dd89c12a2fb4ddda0ac8083afb+uncommitted",
-  "inputs_digest": "083dcbc2a64f81ebd66b575ddd332635ed5338028ff27a794045ebba041a77fc"
+  "harness_commit": "fd72c6e770c4bff03a51343e760f9bd9f650b2d9+uncommitted",
+  "inputs_digest": "2b2507cb2e034e130ec495140a5f9f2a2e964ff625a94b8e8f9253d87b659b89"
  },
  "coverage": {
   "paragraphs": {
@@ -495,7 +503,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "083dcbc2a64f81ebd66b575ddd332635ed5338028ff27a794045ebba041a77fc"
+  "inputs_digest": "2b2507cb2e034e130ec495140a5f9f2a2e964ff625a94b8e8f9253d87b659b89"
  },
  "reach": {
   "entry_points": [
@@ -784,7 +792,7 @@
    },
    {
     "path": "tests/equivalence/ims/ggdli.c",
-    "sha256": "87092634627d235b98bfc9dcb30bc7c3205ea19d5038d88237c56ce76174d34e"
+    "sha256": "bb5f24f1164b5dbfeee223ff58a18ee1528a71ccfe2b8af16481356c4dc322ee"
    },
    {
     "path": "tests/equivalence/le/ceedays.c",

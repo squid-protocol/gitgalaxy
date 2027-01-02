@@ -196,7 +196,9 @@ _C_ALLOC_CALLS = (
     r"|kmalloc_node|kzalloc_node|vmalloc_node|vzalloc_node|kvmalloc_array|kmemdup(?:_nul)?|kstrdup(?:_const)?|kstrndup"
     r"|kasprintf|devm_kasprintf|alloc_pages?|alloc_pages_node|__get_free_pages?|get_zeroed_page|alloc_percpu"
     r"|dma_alloc_coherent|dmam_alloc_coherent"
-    r"|devm_k[a-z]{0,20}alloc|kmem_cache_(?:alloc|zalloc))\s*\("
+    r"|devm_k[a-z]{0,20}alloc|kmem_cache_(?:alloc|zalloc)"
+    # #10807: jemalloc, plain or `je_`-prefixed (`nallocx` / `sallocx` only report a size)
+    r"|(?:je_)?(?:mallocx|rallocx|xallocx)|je_(?:malloc|calloc|realloc|aligned_alloc|posix_memalign))\s*\("
     r"|(?<!\.)(?<!->)\b(?:sbrk|brk)\s*\("
 )
 
@@ -204,7 +206,7 @@ _C_ALLOC_CALLS = (
 # A definition or prototype (`void foo_free(` / `foo_free(` at column 0) declares it, contract C1. Shared with C++.
 _C_RELEASE_CALLS = (
     r"(?:(?<![\w*][ \t])(?<![\w*][ \t]{2})|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t]))(?<!\*)\b(?:free|fclose|close|munmap|destroy|shutdown|remove|unlink|unlinkat|rmdir|closedir|pclose|dlclose"
-    r"|freeaddrinfo|freeifaddrs|globfree|regfree|va_end|closesocket|CloseHandle|(?:sem|mq|shm)_unlink"
+    r"|freeaddrinfo|freeifaddrs|globfree|regfree|va_end|(?:je_)?s?dallocx|closesocket|CloseHandle|(?:sem|mq|shm)_unlink"
     r"|kfree|vfree|iounmap|devm_kfree|kmem_cache_free|mutex_destroy|(?<=[^\n])(?<!\w::)\w{1,60}(?<!_is)(?<!_find)(?<!\bis)_(?:free|destroy|cleanup|close|unref|finalize|fini|deinit|teardown))\b\s*\("
 )
 

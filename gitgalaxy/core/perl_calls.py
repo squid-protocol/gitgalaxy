@@ -105,7 +105,8 @@ def _imports(code: str) -> Iterator[tuple[str, list[str] | None]]:
     for pattern, is_call in ((_USE, False), (_IMPORT_CALL, True)):
         for m in pattern.finditer(code):
             text = _statement_rest(code, m.end())
-            if text is None:
+            # a pragma (`use lib 'lib';`) takes settings, not sub names: only its `qw` list is read
+            if text is None or (text and m.group(1).islower() and "qw" not in text):
                 continue
             version = None if is_call else _VERSION.match(text)
             if version:

@@ -53,3 +53,9 @@ def test_default_exports_only():
 def test_a_quoted_import_is_a_known_sub():
     raw = "use Helper 'assist';\n"
     assert known_subs(raw, raw) == {"assist": 0}
+
+
+@pytest.mark.parametrize("line", ["use lib 'lib';", "use constant 'x', 1;", "use parent 'Base';"])
+def test_a_pragma_setting_is_no_sub(line):
+    assert known_subs(line, line) == {}
+    assert import_bindings(line) == ({}, set(), set())

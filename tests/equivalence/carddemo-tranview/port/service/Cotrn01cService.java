@@ -133,21 +133,8 @@ public class Cotrn01cService {
     public void runTask(CicsTask task) {
         try {
             mainPara(task);
-        } catch (TaskAbended e) {
+        } catch (CicsTask.SendMapAbended e) {
             log.debug("Cotrn01c: task abended");
-        }
-    }
-
-    /** A planned SEND MAP fault ended the task: nothing after the command runs. */
-    private static final class TaskAbended extends RuntimeException {
-    }
-
-    // The SEND MAP codes no RESP: a planned fault abends the task with its own condition (IBM CICS TS SEND MAP).
-    private static void checkSend(CicsTask task, String map) {
-        int resp = task.planned("SEND-MAP", map)[0];
-        if (resp != 0) {
-            task.abendOnCondition(resp == 35 ? "TSIOERR" : resp == 38 ? "INVMPSZ" : "INVREQ");
-            throw new TaskAbended();
         }
     }
 
@@ -286,7 +273,7 @@ public class Cotrn01cService {
         if (c.cursor) {
             sub.cursor("TRNIDIN");
         }
-        checkSend(c.task, Cotrn1aScreen.MAP);
+        c.task.checkSendMap(Cotrn1aScreen.MAP);
         c.task.sendMap(Cotrn1aScreen.MAP, Cotrn1aScreen.MAPSET, copy(c.screen), sub, "ERASE", "CURSOR");
     }
 

@@ -7,7 +7,7 @@
   "paths": [
    "tests/equivalence/carddemo-adminmenu/port/service/Coadm01cService.java"
   ],
-  "sha256": "c1d1bb0ba6178f9eb1b6d8555184b26d419b76817131aa94f04fcb0b7cb4bc3c",
+  "sha256": "4f740736069397e48f103e5123b3f38f7a7a09e0161d3058ad0a9fb9dd8c9979",
   "entry_points": [
    "handleTransaction",
    "runTask"
@@ -19,7 +19,7 @@
     "tests/equivalence/carddemo-adminmenu/port/**"
    ],
    "files": 1,
-   "sha256": "c1d1bb0ba6178f9eb1b6d8555184b26d419b76817131aa94f04fcb0b7cb4bc3c"
+   "sha256": "4f740736069397e48f103e5123b3f38f7a7a09e0161d3058ad0a9fb9dd8c9979"
   },
   "case": {
    "paths": [
@@ -90,12 +90,12 @@
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 205,
-   "sha256": "6e2612804549d924b716211c1cae62ec8c59c0e744f190b7fdc4d8a014a00b5f",
+   "files": 206,
+   "sha256": "ca352ca178d3d8e6f7c20596e2db727e36ed2a82db320df6831804499d3a6e13",
    "components": {
-    "generator:core": "67e5ba0d41a615d6b26e0878a3934c354652d00c44388f03f91e7c6840f145a8",
+    "generator:core": "72082a111a5ecd915eda78266697d28e7634da69f5bea380ec08c57e7044f107",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "e89e3feda8ec7eb4364be6b4d97a22b03a8232535efca7ada29cae74dbbb6256",
+    "generator:det/cics": "4e153f60829c7aedf028275711f64a772aafbe9889edf4d491c016aba2dacde4",
     "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
     "generator:det/cics_conditions": "189b6337c7666bd6c7972769dc91687ecac1a5cded158148ea75dc0757161343",
     "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
@@ -202,12 +202,12 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "0e78a0e950efcd7a3826913d29749b188cc3ad5b1c6aaaa71b3b02c51828c6cb"
+   "sha256": "2354aba9a17db9ccebd2a285f4f52b756582f52698e56e32ca1c7b3f491be423"
   },
-  "digest": "62216c2bfe09c30fcf316e318e107e330a5084c8a2144d132ec98780f77ebaf2"
+  "digest": "94cffbcea33921b9839a564a43856bcea0b3772fcd713b601e8966025b6c5c64"
  },
  "proof": {
-  "at": "2027-01-01T21:06:05Z",
+  "at": "2027-01-02T00:07:31Z",
   "verdict": "proven",
   "runs": 45,
   "fault_runs": 9,
@@ -612,8 +612,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "f45300a98f6533dd89c12a2fb4ddda0ac8083afb+uncommitted",
-  "inputs_digest": "62216c2bfe09c30fcf316e318e107e330a5084c8a2144d132ec98780f77ebaf2"
+  "harness_commit": "c512b3348e05d9e635f786888e2cff3c4fe1c8d6+uncommitted",
+  "inputs_digest": "94cffbcea33921b9839a564a43856bcea0b3772fcd713b601e8966025b6c5c64"
  },
  "coverage": {
   "paragraphs": {
@@ -667,7 +667,7 @@
    "total": 1
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "62216c2bfe09c30fcf316e318e107e330a5084c8a2144d132ec98780f77ebaf2"
+  "inputs_digest": "94cffbcea33921b9839a564a43856bcea0b3772fcd713b601e8966025b6c5c64"
  },
  "reach": {
   "entry_points": [
@@ -696,13 +696,13 @@
    {
     "class": "Coadm01cService",
     "method": "handleLink",
-    "line": 197,
+    "line": 184,
     "kind": "left_as_generated"
    },
    {
     "class": "Coadm01cService",
     "method": "onConditionPgmiderrL77",
-    "line": 335,
+    "line": 322,
     "kind": "stub"
    }
   ],
@@ -713,7 +713,7 @@
    "ported_unproven": 0
   },
   "generated_compared": true,
-  "port_sha256": "c1d1bb0ba6178f9eb1b6d8555184b26d419b76817131aa94f04fcb0b7cb4bc3c"
+  "port_sha256": "4f740736069397e48f103e5123b3f38f7a7a09e0161d3058ad0a9fb9dd8c9979"
  },
  "mutation": {
   "commit": "734fd51b2ad58621081d502fce650b154bdac49a",
@@ -762,7 +762,7 @@
   "compiler_options": null,
   "image": {
    "name": "gitgalaxy-gnucobol:3",
-   "id": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
+   "id": "sha256:c37f49711f0f7fb43640fae82e7f90357a79dddf998afe56998ecff51924fabe",
    "base": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
    "matches_pin": true,
    "mismatches": []

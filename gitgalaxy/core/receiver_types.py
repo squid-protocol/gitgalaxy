@@ -354,6 +354,9 @@ _RS_TAILS = re.compile(r"[ \t\r\n]*+(?:\?[ \t\r\n]*+)?(?:\.(?:unwrap|expect)[ \t
 # smart pointers that deref to their argument: methods of `T` are callable on them
 _RS_DEREF_WRAPPERS = frozenset({"Box", "Rc", "Arc"})
 _RS_STRUCT_OPEN = re.compile(r"\bstruct[ \t]+[A-Za-z_]\w{0,127}[^;{]{0,400}\{")
+# a name that is no struct of its own: a generic parameter of the header, a `type X =` alias, a `use .. as X`
+_RS_HEADER_PARAM = re.compile(r"[<,][ \t\r\n]*+([A-Z]\w{0,127})")
+_RS_ALIAS = re.compile(r"\b(?:type|as)[ \t]+([A-Z]\w{0,127})")
 _RS_ENUM_OPEN = re.compile(r"\benum[ \t]+(?P<name>[A-Za-z_]\w{0,127})[^;{]{0,400}\{")
 # a variant that holds values: `Start(Box<Pump>)`, `Pair(Pump, Motor)`, `Run { pump: Pump }`
 _RS_VARIANT = re.compile(
@@ -861,6 +864,31 @@ def _rust_fields(code: str) -> _Found:
                     # `::V` answers a `Self::V` pattern, and is None when two enums of the file disagree
                     for enum in (m.group("name"), ""):
                         _note(found, enum + "::" + v.group("v") + "." + slot, cls)
+    return found
+
+
+def rust_struct_field_types(code: str) -> dict[str, dict[str, str]]:
+    """#11127: struct name -> field -> declared type, for `db.users.save()` through a typed struct field.
+
+    A generic or aliased type names no struct, and a name two structs of the file share keeps no fields.
+    """
+    text = _blank_bodies(code, _RS_FN_BODY_OPEN)
+    closes, aliases = _brace_closes(text), set(_RS_ALIAS.findall(text))
+    found: dict[str, dict[str, str]] = {}
+    for m in _RS_STRUCT_OPEN.finditer(text):
+        end = closes.get(m.end() - 1, -1)
+        if end < 0:
+            continue
+        body = text[m.end() - 1 : end]
+        depth_ok = _depth_one_spans(body)
+        skip = aliases.union(_RS_HEADER_PARAM.findall(m.group()))
+        name = m.group()[len("struct") :].split(None, 1)[0].split("<")[0].split("(")[0].rstrip("{")
+        fields = {
+            f.group("n"): leaf
+            for f in _RS_FIELD.finditer(body)
+            if depth_ok(f.start("n")) and (leaf := _rs_leaf(f)) and leaf not in skip
+        }
+        found[name] = {} if name in found else fields
     return found
 
 

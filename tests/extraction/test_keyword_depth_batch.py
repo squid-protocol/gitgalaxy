@@ -46,6 +46,7 @@ WRAP = {
     "ada": ("procedure F is\nbegin\n", "\nend F;\n", "   "),
     "fortran": ("subroutine f()\n", "\nend subroutine f\n", "  "),
     "matlab": ("function f()\n", "\nend\n", "  "),
+    "embedded_python": ("def f():\n", "\n", "    "),
     "crystal": ("def f\n", "\nend\n", "  "),
     "tcl": ("proc f {} {\n", "\n}\n", "    "),
     "scheme": ("(define (f)\n", ")\n", "  "),

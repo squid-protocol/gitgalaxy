@@ -124,6 +124,7 @@ from gitgalaxy.core.receiver_types import (
     php_new_receiver,
     php_receiver_types,
     rust_receiver,
+    rust_struct_field_types,
     scala_class_field_types,
     scala_receiver_types,
     swift_member_field_types,
@@ -9513,9 +9514,11 @@ class StructuralExtractor:
                 _ruby_qualified_names(classes, class_body_spans, class_safe_stream)
                 _ruby_singleton_scopes(classes, class_methods_by_id)
 
-            struct_fields: dict[str, dict[str, str]] = {}  # #11127: Go / Kotlin / Scala, by class name (and Dart)
+            struct_fields: dict[str, dict[str, str]] = {}  # #11127: Go / Kotlin / Scala, by class name (and Dart, Rust)
             if self.primary_lang_id == "go":
                 struct_fields = go_struct_field_types(class_safe_stream)
+            elif self.primary_lang_id == "rust":
+                struct_fields = rust_struct_field_types(class_safe_stream)
             elif self.primary_lang_id == "kotlin" and self._kt_file_index is not None:
                 struct_fields = overload_types.kotlin_class_field_types(self._kt_file_index)
             elif self._scala_index is not None:
@@ -19672,6 +19675,7 @@ class StructuralExtractor:
                 "scala",
                 "dart",
                 "php",
+                "rust",
             ):
                 # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] not in ("this.", "self.")}

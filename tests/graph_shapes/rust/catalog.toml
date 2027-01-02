@@ -2015,3 +2015,38 @@ expect = ["src/lib.rs:go -> src/lib.rs:make", "src/lib.rs:go -> src/pipe.rs:filt
 [case.files]
 "src/lib.rs" = "mod pipe;\nuse crate::pipe::Pipe;\nfn make() -> Pipe { Pipe }\npub fn go() {\n    Pipe::new().map();\n    make().filter();\n}\n"
 "src/pipe.rs" = "pub struct Pipe;\nimpl Pipe {\n    pub fn new() -> Self { Pipe }\n    pub fn map(&self) {}\n    pub fn filter(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-113"
+kind = "call"
+title = "a method called through a parameter's typed struct field links the field type's method"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/repo.rs:save", "src/lib.rs:go -> src/repo.rs:load"]
+[case.files]
+"src/lib.rs" = "mod order;\nmod repo;\nuse crate::repo::UserRepo;\nuse std::sync::Arc;\npub struct Db {\n    users: UserRepo,\n    shared: Arc<UserRepo>,\n}\npub fn go(db: &Db) {\n    db.users.save();\n    db.shared.load();\n}\n"
+"src/order.rs" = "pub struct Order;\nimpl Order {\n    pub fn save(&self) {}\n    pub fn load(&self) {}\n}\n"
+"src/repo.rs" = "pub struct UserRepo;\nimpl UserRepo {\n    pub fn save(&self) {}\n    pub fn load(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-114"
+kind = "call"
+title = "a chain of two typed struct fields from self links the last field type's method"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:run -> src/repo.rs:save"]
+[case.files]
+"src/lib.rs" = "mod order;\nmod repo;\nuse crate::repo::UserRepo;\npub struct Db {\n    users: UserRepo,\n}\npub struct App {\n    db: Db,\n}\nimpl App {\n    fn run(&self) {\n        self.db.users.save();\n    }\n}\n"
+"src/order.rs" = "pub struct Order;\nimpl Order {\n    pub fn save(&self) {}\n}\n"
+"src/repo.rs" = "pub struct UserRepo;\nimpl UserRepo {\n    pub fn save(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-115"
+kind = "call"
+title = "a struct field of a standard library type links no repo method of the same name"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod order;\npub struct Db {\n    names: Vec<String>,\n}\npub fn go(db: &mut Db) {\n    db.names.clear();\n}\n"
+"src/order.rs" = "pub struct Order;\nimpl Order {\n    pub fn clear(&self) {}\n}\n"

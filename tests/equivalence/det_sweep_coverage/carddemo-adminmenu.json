@@ -1,6 +1,6 @@
 {
  "format": "det-sweep-coverage/2",
- "scenarios": 47,
+ "scenarios": 48,
  "paragraphs": {
   "covered": 8,
   "live": 8
@@ -20,13 +20,13 @@
   ]
  },
  "inputs": {
-  "case": "4cbd5adeba2884c49608fce3e0e4547c26c4da0b73f819ce4d692f55db4b98b9",
+  "case": "986a42265dcdaf39e5c994603128154242265708aa276018decd94dc10bc20d8",
   "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-  "harness": "43603add23ca3911c959c0697d82f267abb50c4bea351b539a40e35ad8b71c6c",
+  "harness": "486076f501893f492e4f1e2b216fc5130eaac303bbb7075911930dfb80fc550b",
   "oracle": "4b4a8c446275c0abb26c162ada7ef1e0cba7f1179b6ee40d3299268a07bb9ae5",
   "components": {
    "harness": {
-    "harness:cics": "13c5c1855096612fceb0865ae0c79d622562f2dd985587c8b351af86ad699470",
+    "harness:cics": "254f3a71e93849d5f343586fd296e2389e4408845df840d5d819b8df61131a06",
     "harness:core": "763b72cae47331f8430990d016d6e18f7d57c4102dbc77efd8439d813da4a208"
    },
    "oracle": {
@@ -36,5 +36,5 @@
    }
   }
  },
- "measured_at": "02472c9f3bbba006ffcf01f9418ac873617e1805"
+ "measured_at": "1acc54883aa19424daba4027ff9ef9e06979ff32"
 }

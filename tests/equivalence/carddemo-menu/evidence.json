@@ -9,6 +9,7 @@
   ],
   "sha256": "1ba4f781068377e4df20dc337e93454bd14e7709ad12b1fa844177e05525c048",
   "entry_points": [
+   "handleLink",
    "handleTransaction",
    "runTask"
   ]
@@ -26,7 +27,7 @@
     "tests/equivalence/carddemo-menu/**"
    ],
    "files": 1,
-   "sha256": "9f19a946690d240970659637c02b763d085b16f7d02728ddd762308abd962b0f"
+   "sha256": "56da5a9ef1232f72873004e2f029ff90b566bb0e70dfd5ba82a01426901f5048"
   },
   "harness": {
    "paths": [
@@ -59,9 +60,9 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "43603add23ca3911c959c0697d82f267abb50c4bea351b539a40e35ad8b71c6c",
+   "sha256": "486076f501893f492e4f1e2b216fc5130eaac303bbb7075911930dfb80fc550b",
    "components": {
-    "harness:cics": "13c5c1855096612fceb0865ae0c79d622562f2dd985587c8b351af86ad699470",
+    "harness:cics": "254f3a71e93849d5f343586fd296e2389e4408845df840d5d819b8df61131a06",
     "harness:core": "763b72cae47331f8430990d016d6e18f7d57c4102dbc77efd8439d813da4a208"
    }
   },
@@ -91,7 +92,7 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 206,
-   "sha256": "55a412651ef036778d35c35dac6cd17c063fb7bbc2aada83f8cebdbe097a74e8",
+   "sha256": "8f55400bd001af7726c97ddc3947a7e37f7faee17d9211fdc64a2460a3efef90",
    "components": {
     "generator:core": "72082a111a5ecd915eda78266697d28e7634da69f5bea380ec08c57e7044f107",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
@@ -204,12 +205,12 @@
    "path": "docs/language_status/cobolrt_rules.json",
    "sha256": "2354aba9a17db9ccebd2a285f4f52b756582f52698e56e32ca1c7b3f491be423"
   },
-  "digest": "2b2507cb2e034e130ec495140a5f9f2a2e964ff625a94b8e8f9253d87b659b89"
+  "digest": "fbdc2711c603e0b85f97a539d31e33713aab2770e2b5a4430cf2f7f84ab4e666"
  },
  "proof": {
-  "at": "2027-01-02T06:47:58Z",
+  "at": "2027-01-02T08:47:54Z",
   "verdict": "proven",
-  "runs": 28,
+  "runs": 29,
   "fault_runs": 8,
   "environments": null,
   "outputs": {
@@ -387,6 +388,14 @@
      "XCTL"
     ]
    },
+   "pf3-linked-entry-by-reference": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RECEIVE-MAP",
+     "XCTL"
+    ]
+   },
    "pf2-invalid-key-every-field-sent-back": {
     "equal": 3,
     "records": 3,
@@ -451,17 +460,18 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 28,
-   "passed": 28,
+   "runs": 29,
+   "passed": 29,
    "entry_points": [
+    "handleLink",
     "handleLink (bytes)",
     "handleTransaction"
    ],
    "failed": [],
    "error": null
   },
-  "harness_commit": "fd72c6e770c4bff03a51343e760f9bd9f650b2d9+uncommitted",
-  "inputs_digest": "2b2507cb2e034e130ec495140a5f9f2a2e964ff625a94b8e8f9253d87b659b89"
+  "harness_commit": "1acc54883aa19424daba4027ff9ef9e06979ff32+uncommitted",
+  "inputs_digest": "fbdc2711c603e0b85f97a539d31e33713aab2770e2b5a4430cf2f7f84ab4e666"
  },
  "coverage": {
   "paragraphs": {
@@ -503,10 +513,11 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "2b2507cb2e034e130ec495140a5f9f2a2e964ff625a94b8e8f9253d87b659b89"
+  "inputs_digest": "fbdc2711c603e0b85f97a539d31e33713aab2770e2b5a4430cf2f7f84ab4e666"
  },
  "reach": {
   "entry_points": [
+   "handleLink",
    "handleTransaction",
    "runTask"
   ],
@@ -519,26 +530,14 @@
    },
    {
     "class": "Comen01cService",
-    "method": "handleLink",
-    "line": 113,
-    "kind": "left_as_generated"
-   },
-   {
-    "class": "Comen01cService",
     "method": "lastLinkBytes",
     "line": 125,
-    "kind": "left_as_generated"
-   },
-   {
-    "class": "Comen01cService",
-    "method": "handleLink",
-    "line": 153,
     "kind": "left_as_generated"
    }
   ],
   "counts": {
    "stub": 0,
-   "left_as_generated": 4,
+   "left_as_generated": 2,
    "det_helper": 0,
    "ported_unproven": 0
   },

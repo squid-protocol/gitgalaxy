@@ -28,6 +28,7 @@ from .java import (
     _JVM_BYTES_TEXT,
     _JVM_LISTENER_CALLS,
     _JVM_MEMORY_ALLOC,
+    _JVM_MORE_COLLECTIONS,
     _JVM_RISK_CALLS,
     _JVM_SCIENTIFIC_LIBS,
     _JVM_SERIALIZATION,
@@ -707,11 +708,22 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc (Manual Memory Management)
         # #12170: the Java requests plus Kotlin's sized array constructors (`ByteArray(n)`, `Array(n) { }`, `arrayOfNulls`), sized
         # collections and builders, and `copyOf(n)`.
+        # #12208: the platform.posix allocators called by name, `List(n) { }` / `MutableList(n) { }` (a lambda or `::f` is
+        # required, and a `:` before it means a declaration), and the cinterop `allocArrayOf` / `allocPointerTo`. `LinkedList`
+        # has no capacity constructor; `Vector` counts one literal size only (`Vector(0, 0)` is a user's math type).
         "memory_alloc": re.compile(
-            r"\b(?:memScoped|alloc|allocArray|nativeHeap\.alloc)\b|"
+            r"\b(?:memScoped|alloc|allocArray|nativeHeap\.alloc)\b|\b(?:allocArrayOf|allocPointerTo)(?=[ \t]*[(<])|"
+            r"(?:\bplatform\.posix\.|(?<![\w.])(?<!fun ))"
+            r"(?:malloc|calloc|realloc|aligned_alloc|posix_memalign|mmap|strdup|strndup)[ \t]*\(|"
+            r"(?<![\w.])(?:Mutable)?List(?:<[^()\n]{1,60}>)?[ \t]*\((?![ \t]*0[ \t]*[,)])"
+            r"(?:[^(){}\n:,]|\([^()\n]{0,40}\)){1,80}(?:\)[ \t]*\{|,[ \t]*[\w.]{0,40}::\w)|"
+            r"\bVector(?:<[^<>\n]{0,60}>)?[ \t]*\([ \t]*[1-9][\d_]{0,10}[ \t]*\)|"
             + _JVM_MEMORY_ALLOC
             + r"|\b(?:U?(?:Byte|Short|Int|Long)|Float|Double|Boolean|Char)Array[ \t]*\(|\b(?:Array(?:<[^<>\n]{1,60}>)?|arrayOfNulls(?:<[^<>\n]{1,60}>)?)[ \t]*\("
-            r"|\b(?:ArrayList|HashMap|HashSet|LinkedHashMap|ArrayDeque|StringBuilder)(?:<[^<>\n]{0,60}>)?[ \t]*\("
+            r"|\b(?:ArrayList|HashMap|HashSet|LinkedHashMap|ArrayDeque|StringBuilder|StringBuffer|PriorityQueue"
+            r"|ConcurrentHashMap|ByteArrayOutputStream|"
+            + _JVM_MORE_COLLECTIONS
+            + r")(?:<[^<>\n]{0,60}>)?[ \t]*\("
             + SIZED_ARG
             + r"|\.[ \t]*copyOf(?:Range)?[ \t]*\("
         ),
@@ -763,9 +775,9 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:Assert|Assertions)\.fail\b|\bkotlin\.test\.fail\b"
             # #12185: an imported `fail("..")` (a string message: `fail(msg)` may be a local function), the qualified
             # stdlib spellings, and the JVM / Android process exits.
-            r"|(?<![\w.])fail[ \t]*\([ \t\n]{0,40}\""
+            r"|(?<![\w.])fail[ \t]*(?:<(?:[^<>()\n]|<[^<>()\n]{0,40}>){1,80}>[ \t]*)?\([ \t\n]{0,40}\""
             # #12185: `fail()` / `fail(message)` count only when the file imports `fail` (`imported_ending_call`)
-            r"|(?<![\w.])fail[ \t]*\("
+            r"|(?<![\w.])fail[ \t]*(?:<(?:[^<>()\n]|<[^<>()\n]{0,40}>){1,80}>[ \t]*)?\("
             r"|\bkotlin\.(?:system\.exitProcess|error)[ \t]*\("
             r"|\bRuntime\.getRuntime\(\)\.exit\("
             r"|\bProcess\.killProcess[ \t]*\([ \t]*(?:android\.os\.)?Process\.myPid\(\)"

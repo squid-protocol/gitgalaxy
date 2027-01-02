@@ -539,6 +539,11 @@ DEFINITION: dict[str, Any] = {
             # #12189: any SVC calls the supervisor directly, past the system macros (13 is ABEND's).
             + r"SVC[ \t]+[\w@#$]"
             + r"|"
+            + _STMT
+            # #12189: SYNCH hands control to a routine in another mode; EXCP runs the program's own channel program
+            # (also io's); SCHEDULE SRB= and IEAMSCHD run code as a service request block.
+            + r"(?:(?:SYNCHX?|EXCP(?:VR)?|IEAMSCHD)[ \t]+[\w@#$(]|SCHEDULE[ \t]+(?:[^ \t\n]{0,200}?,)?SRB=)"
+            + r"|"
             + _macro_with("CALLRTM", "TYPE", "ABTERM|MEMTERM")
             + r"|"
             + _EXEC

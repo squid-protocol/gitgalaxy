@@ -627,9 +627,15 @@ DEFINITION: dict[str, Any] = {
         # shared trailing \b could never fire and it never matched.
         # #10892: requests only; `free` / `.deallocate()` are releases, counted by `cleanup`.
         # #12170: the C allocators, raw and typed pointer allocation, capacity reservation, and sized array / Data construction.
+        # #12208: `unsafeUninitializedCapacity:` calls, sized `String` / `Data(repeating:)`, `minimumCapacity:` on a set or
+        # dictionary type (an `init(minimumCapacity: Int)` declaration is not one) and the sized `NSMutable*` constructors.
         "memory_alloc": re.compile(
             r"\b(?:malloc|calloc|realloc|posix_memalign|mmap|ManagedBuffer)\b|\.allocate\((?:capacity|byteCount):"
-            r"|\.[ \t]*reserveCapacity[ \t]*\(|\bData[ \t]*\([ \t]*(?:capacity|count):"
+            r"|\.[ \t]*reserveCapacity[ \t]*\(|\bData[ \t]*\([ \t]*(?:capacity|count|repeating):"
+            r"|\bString[ \t]*\([ \t]*repeating:|(?<![ \t]init)\([ \t\r\n]{0,40}unsafeUninitializedCapacity:"
+            r"|(?:\b(?:Set|Dictionary)(?:<[^()\n]{1,60}>)?|\])[ \t]*\([ \t]*minimumCapacity:"
+            r"|\bNSMutableData[ \t]*\([ \t]*(?:capacity|length):"
+            r"|\bNSMutable(?:Array|Dictionary|Set|OrderedSet|String)[ \t]*\([ \t]*capacity:"
             r"|\b(?:Array|ContiguousArray)(?:<[^<>\n]{1,40}>)?[ \t]*\([ \t]*repeating:|\][ \t]*\([ \t]*repeating:"
         ),
         # 37. inline_asm
@@ -679,7 +685,14 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:data|cString)[ \t]*\([ \t]*using[ \t]*:|\b(?:Data|Array|ContiguousArray)[ \t]*\([ \t]*[^()\n]{1,80}(?:\([^()\n]{0,80}\))?\.utf8[ \t]*\)|\[UInt8\]\([ \t]*[^()\n]{1,80}\.utf8[ \t]*\)|\.utf8CString\b"
         ),
         # 41. panics_and_aborts (Error Exits: throw/fatalError/abort/exit/preconditionFailure)
-        "panics_and_aborts": re.compile(r"\b(throw|fatalError|abort|exit|preconditionFailure)\b"),
+        "panics_and_aborts": re.compile(
+            r"\b(throw|fatalError|abort|exit|preconditionFailure)\b"
+            # #12185: Foundation raises an NSException by a call: on a constructed one, on the class or a held
+            # `..exception`, and a signal by `raise(SIG..)`
+            r"|\bNSException[ \t]*\((?:[^()]|\((?:[^()]|\([^()]{0,80}\)){0,120}\)){0,400}\)[ \t\r\n]{0,40}\.raise[ \t]*\("
+            r"|\b\w{0,60}[eE]xception[?!]?\.raise[ \t]*\("
+            r"|(?<![\w.])(?<!func )raise[ \t]*\([ \t]*SIG[A-Z]{2,12}\b"
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(
             # #8863: a call that blocks or defers; `retryResult.delay` is a property, not a sleep.

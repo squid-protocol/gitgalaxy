@@ -407,7 +407,15 @@ DEFINITION: dict[str, Any] = {
             r"|^[ \t]*[a-z_<][\w>~=/-]{0,120}[ \t]*\?=[ \t]"  # #12170: the down-cast operator, CAST's older spelling
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|\bcl_abap_codepage=>convert_(?:to|from)\b|\bcl_bcs_convert=>(?:string_to_(?:xstring|solix)|xstring_to_string|solix_to_string)\b|\bcl_abap_conv_codepage=>create_(?:in|out)\b"
-            r"|\bCALL\s+FUNCTION\s+'SCMS_(?:STRING_TO_XSTRING|XSTRING_TO_STRING|BINARY_TO_STRING|STRING_TO_BINARY)'",
+            r"|\bCALL\s+FUNCTION\s+'SCMS_(?:STRING_TO_XSTRING|XSTRING_TO_STRING|BINARY_TO_STRING|STRING_TO_BINARY)'"
+            # #12203: the statement and function forms. `CONVERT TEXT .. INTO SORTABLE CODE` builds a sort key: not counted.
+            r"|\bASSIGN\b[^.\n]{1,160}?\bCASTING\b"
+            r"|(?<![^\n])[ \t]*(?:UN)?PACK\b(?!-)[^.\n]{1,160}?[ \t]TO\b"
+            r"|(?<![^\n])[ \t]*CONVERT[ \t]+(?:DATE|TIME[ \t]+STAMP|UTCLONG)\b"
+            r"|(?<![^\n])[ \t]*MOVE[ \t]+EXACT\b"
+            r"|(?<![^\n])[ \t]*MOVE\b(?!-)[^.\n]{1,160}?[ \t]\?TO\b"
+            r"|\bCALL\s+FUNCTION\s+'CONVERSION_EXIT_[A-Z0-9_]{1,30}_(?:INPUT|OUTPUT)'"
+            r"|\bcl_abap_conv_(?:in|out)_ce=>(?:create|uccp|uccpi)\b",
             re.I | re.M,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution or error messages.

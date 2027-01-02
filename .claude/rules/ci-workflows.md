@@ -38,6 +38,12 @@ workflows (`shepherd-*.yml`), which still need the owner's OK per PR. Workflow t
 **After adding or removing a network step in a workflow (an artifact upload or download included)** run
 `python tests/tools/ci_network_inventory.py --write`: `pr_gates --fast` passes while that test fails (#12356).
 
+**`test_suite_shard_plan.py` reads every workflow line with `--splits ` that does not start with `#` as a pytest
+run**, trailing comments included (#12823).
+
+**A golden group merge can leave `tests/tools/docs_read_by_tests.txt` stale on main**, which fails the `derived`
+gate on later PRs: run `python tests/tools/change_classifier.py --write` (#12918).
+
 **A `muninn.yml` suppression matches on ANY of its selectors:** `id` + `rule-id` hides every finding under the path and that rule in every file (it hid our workflows and all private-key hits for six months). Use one selector form per entry; an exception for one rule in one file goes in `zizmor.yml`, `.poutine.yml` or `.checkov.yaml`, or a `fingerprint`. `test_muninn_scope.py` checks it.
 
 **An oracle tool installed by apt (`universal-ctags`) pins its runner image, never `ubuntu-latest`** (#8158): the label moved

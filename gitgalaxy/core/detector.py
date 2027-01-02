@@ -7780,7 +7780,35 @@ _STATIC_ENDING_NAMES: dict[str, frozenset[str]] = {
 # Kotlin also imports a package's top-level `fail`
 _KOTLIN_FAIL_SOURCES = frozenset({"kotlin.test", "org.junit.jupiter.api"})
 _JUNIT3_CLASS = re.compile(r"\bextends[ \t\n]{1,40}(?:junit\.framework\.)?(?:TestCase|Assert)\b")
-_BARE_ENDING_CALL = re.compile(r"(fail|failBecauseExceptionWasNotThrown|shouldHaveThrown|exit|Fail|Exit)[ \t]*\(")
+# Kotlin's JUnit 3 supertype: `: TestCase(` of the imported junit.framework class, or written out in full
+_KOTLIN_JUNIT3_SUPERTYPE = re.compile(r":[ \t\n]{0,40}(junit\.framework\.)?TestCase[ \t]*\(")
+_KOTLIN_JUNIT3_IMPORT = re.compile(r"(?m)^[ \t]*import[ \t]+junit\.framework\.(?:TestCase|\*)(?![\w.]|[ \t]+as\b)")
+_BARE_ENDING_CALL = re.compile(
+    r"(fail|failBecauseExceptionWasNotThrown|shouldHaveThrown|exit|Fail|Exit)[ \t]*"
+    r"(?:<(?:[^<>()\n]|<[^<>()\n]{0,40}>){1,80}>[ \t]*)?\("
+)
+# #12185: Python's bare ending names, each with the module it must be imported from
+_PYTHON_ENDING_SOURCES = {"fail": "pytest", "_exit": "os"}
+_PYTHON_FROM_IMPORT = re.compile(
+    r"(?m)^[ \t]*from[ \t]+(pytest|os)[ \t]+import[ \t]*(?:\(([^()]{0,800})\)|([^\n(]{1,400}))"
+)
+_PYTHON_ENDING_DEF = re.compile(r"(?m)^[ \t]*(?:async[ \t]+)?def[ \t]+(fail|_exit)\b")
+
+
+def _python_ending_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop a bare `fail(` / `_exit(` the file does not import from pytest / os, or declares itself (#12185)."""
+    if not any(m.group(0) in _PYTHON_ENDING_SOURCES for m in matches):
+        return matches
+    imported: set[str] = set()
+    for found in _PYTHON_FROM_IMPORT.finditer(code):
+        listed = {part.strip() for part in (found.group(2) or found.group(3)).split(",")}
+        imported |= {
+            name
+            for name, module in _PYTHON_ENDING_SOURCES.items()
+            if module == found.group(1) and (name in listed or (name == "fail" and "*" in listed))
+        }
+    imported -= set(_PYTHON_ENDING_DEF.findall(code))
+    return [m for m in matches if m.group(0) not in _PYTHON_ENDING_SOURCES or m.group(0) in imported]
 
 
 def _imported_ending_matches(seg_lang: str, code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
@@ -7790,6 +7818,8 @@ def _imported_ending_matches(seg_lang: str, code: str, matches: list[re.Match[st
     class), and C#'s `Fail("x")` under `using static NUnit.Framework.Assert;`. A method of that name declared in the
     file takes every bare call of it, and `job.fail()` is another object's method.
     """
+    if seg_lang == "python":
+        return _python_ending_matches(code, matches)
     kept: list[tuple[re.Match[str], str]] = []
     declared: set[str] = set()
     for m in matches:
@@ -7825,6 +7855,9 @@ def _imported_ending_matches(seg_lang: str, code: str, matches: list[re.Match[st
             if source in _KOTLIN_FAIL_SOURCES:
                 names |= {"fail"}
             imported |= names if found.group(2) == "*" else names & {found.group(2)}
+        junit3 = _KOTLIN_JUNIT3_IMPORT.search(code)
+        if any(found.group(1) or junit3 for found in _KOTLIN_JUNIT3_SUPERTYPE.finditer(code)):
+            imported.add("fail")
     else:
         for found in _JAVA_STATIC_IMPORT.finditer(code):
             names = _STATIC_ENDING_NAMES.get(found.group(1), frozenset())

@@ -790,6 +790,7 @@ shapes.md	tests/cobol_mainframe
 signal_contracts.md	tests/signal_contract_audit.py,tests/test_signal_contract_sheet.py
 signal_coverage_verdicts.md	tests/core_engine
 signals.md	tests/core_engine
+signing.key.md	tests/security_auditing
 space.md	tests/extraction
 src/harness_report.md	tests/tools/test_harness_report.py
 stray.md	tests/tools/test_evidence_report.py

@@ -557,7 +557,15 @@ DEFINITION: dict[str, Any] = {
             # ruling 2026-12-29: `exit` ends the script, as STOP RUN does
             r"|(?m:" + _CMDPOS + r"exit" + _ENDW + r")"
             # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
-            r"|" + sh.TREE_DELETE + r"|" + sh.SETID
+            r"|"
+            + sh.TREE_DELETE
+            + r"|"
+            + sh.SETID
+            # #12189: `source` / `.` of a file held in a variable (a whole first operand, as tcl's): the script that
+            # runs is chosen at run time. `source "$DIR/x.sh"` names a file and stays `import`'s.
+            + r"|(?m:"
+            + _SOURCE_CMD
+            + r"(?P<srcq>\"?)\$(?:\{(?:[A-Za-z_]\w{0,80}|[0-9]{1,3})\}|[A-Za-z_]\w{0,80}|[0-9])(?P=srcq)(?=[ \t\r]|$|[;&|)}]))"
         ),
         # 9. io (I/O & Network Boundaries)
         # Redirections, pipes, and network clients.

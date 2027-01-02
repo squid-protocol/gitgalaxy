@@ -649,18 +649,19 @@
      "forms": {
       "allocator": [
        "nativeHeap.alloc / allocArray",
-       "platform.posix.malloc (open)"
+       "allocArrayOf / allocPointerTo",
+       "platform.posix.malloc / calloc / realloc / aligned_alloc / posix_memalign / mmap / strdup"
       ],
       "buffer": [
        "ByteArray(n) and the other primitive arrays",
        "Array(n) { }",
        "ByteBuffer.allocate",
-       "List(n) { } and MutableList(n) { } (open)"
+       "List(n) { } and MutableList(n) { }"
       ],
       "capacity": [
        "ArrayList(capacity)",
        "ensureCapacity",
-       "ByteArrayOutputStream(n) (open)"
+       "ByteArrayOutputStream(n) and the other sized JVM collections"
       ],
       "resize": [
        "copyOf(newSize)"
@@ -674,7 +675,8 @@
      },
      "borders": [
       "releasing storage is cleanup's (ruling 2026-12-29)",
-      "netty and other libraries are not ruled in"
+      "netty and other libraries are not ruled in",
+      "Vector counts with one literal size only; LinkedList has no capacity constructor"
      ]
     }
    }
@@ -696,12 +698,13 @@
       "buffer": [
        "Array(repeating:count:)",
        "UnsafeMutableBufferPointer.allocate",
-       "unsafeUninitializedCapacity: (open)",
-       "Data / String(repeating:) (open)"
+       "unsafeUninitializedCapacity:",
+       "Data / String(repeating:)"
       ],
       "capacity": [
        "reserveCapacity",
-       "minimumCapacity: (open)"
+       "minimumCapacity:",
+       "NSMutableData / NSMutableArray / NSMutableString(capacity:)"
       ],
       "resize": [
        "realloc"
@@ -715,7 +718,8 @@
      },
      "borders": [
       "releasing storage is cleanup's (ruling 2026-12-29)",
-      "ordinary initialiser calls are not sites (reference counted)"
+      "ordinary initialiser calls are not sites (reference counted)",
+      ".init(minimumCapacity:) and .init(repeating:) without a type name are not counted"
      ]
     }
    }

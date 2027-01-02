@@ -817,6 +817,15 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:Integer|Long|Double|Float|Short|Byte|Boolean)\.parse\w{1,12}[ \t]*\("
             r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|YearMonth)\.parse[ \t]*\("
             r"|(?:[cC]lass|[cC]lazz|\bclassOf\[[^\[\]\n]{1,80}\])\.cast[ \t]*\("
+            # #12203: boxed values, wrappers of another collection or failure type, `to(List)`, and java's conversions
+            r"|\.(?:(?:int|long|short|byte|float|double|boolean)Value|toCharArray|asJava|asScala|toOption|toEither|toTry|toStream"
+            r"|toBinaryString|toHexString|toOctalString|toBigInteger|toInstant|toLocalDate(?:Time)?|toPath|toFile|toURI|toURL|toUri)\b"
+            r"|\.to(?:Right|Left)[ \t]*\("
+            r"|\.to[\(\[][ \t]*(?:List|Vector|Set|Seq|Array|Map|LazyList|Stream|IndexedSeq|Iterable|ArrayBuffer|ListBuffer|ListMap"
+            r"|SortedSet|SortedMap|TreeSet|TreeMap|HashSet|HashMap|Queue)[ \t]*[\)\]]"
+            # a bare `mkString` turns a collection into its text; one with a separator formats
+            r'|\.mkString\b(?![ \t]*\((?![ \t]*(?:\)|"")))'
+            r"|\bMath\.toIntExact[ \t]*\(|\bUUID\.fromString[ \t]*\(|\bURI\.create[ \t]*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|" + _JVM_BYTES_TEXT + r"|\.getBytes\b(?![ \t]*\()|\.utf8String\b"
         ),

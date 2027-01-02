@@ -20,6 +20,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .python import (
+    _PY_BITWISE_OPS,
     _PY_BYTES_TEXT,
     _PY_CONCURRENCY,
     _PY_CONVERSION_CALL,
@@ -206,7 +207,10 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             r"\b(machine\.reset|machine\.deepsleep|machine\.bootloader|machine\.disable_irq)\b|" + _PY_RISK
         ),
-        "_scope_filters": {"high_risk_execution": "outside_literals+typed_receiver"},
+        "_scope_filters": {
+            "high_risk_execution": "outside_literals+typed_receiver",
+            "bitwise_ops": "outside_literals+python_bitwise_per_operator",
+        },
         "_typed_receivers": {"high_risk_execution": {"r_proc": _PY_PROCESS_TYPES}},
         # 9. io (I/O & Network Boundaries)
         # Hardware Peripherals (I2C, SPI, UART, Pin) and Networking.
@@ -439,7 +443,7 @@ DEFINITION: dict[str, Any] = {
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(time\.sleep|asyncio\.sleep|Thread\.join)\b"),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"<<|>>|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\^|~"),
+        "bitwise_ops": _PY_BITWISE_OPS,  # #12200: the python twin
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             # #12170: the python twin; creating a lock (`_thread.allocate_lock()`) is not a site (owner ruling 2026-12-26).

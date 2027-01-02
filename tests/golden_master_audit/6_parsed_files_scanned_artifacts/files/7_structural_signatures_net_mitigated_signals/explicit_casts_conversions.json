@@ -1257,21 +1257,21 @@
       "crystal/SOURCES.md": 0
     },
     "crystal/crystal_stdlib_http": {
-      "crystal/crystal_stdlib_http/client.cr": 1,
+      "crystal/crystal_stdlib_http/client.cr": 4,
       "crystal/crystal_stdlib_http/client_response.cr": 1,
-      "crystal/crystal_stdlib_http/common.cr": 11,
-      "crystal/crystal_stdlib_http/content.cr": 3,
+      "crystal/crystal_stdlib_http/common.cr": 43,
+      "crystal/crystal_stdlib_http/content.cr": 32,
       "crystal/crystal_stdlib_http/cookie.cr": 2,
       "crystal/crystal_stdlib_http/cookies.cr": 0,
       "crystal/crystal_stdlib_http/formdata.cr": 1,
       "crystal/crystal_stdlib_http/formdata_builder.cr": 4,
       "crystal/crystal_stdlib_http/formdata_parser.cr": 0,
       "crystal/crystal_stdlib_http/formdata_part.cr": 0,
-      "crystal/crystal_stdlib_http/headers.cr": 0,
+      "crystal/crystal_stdlib_http/headers.cr": 1,
       "crystal/crystal_stdlib_http/log.cr": 0,
       "crystal/crystal_stdlib_http/params.cr": 0,
-      "crystal/crystal_stdlib_http/request.cr": 14,
-      "crystal/crystal_stdlib_http/server.cr": 0,
+      "crystal/crystal_stdlib_http/request.cr": 22,
+      "crystal/crystal_stdlib_http/server.cr": 1,
       "crystal/crystal_stdlib_http/server_context.cr": 0,
       "crystal/crystal_stdlib_http/server_handler.cr": 0,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 0
@@ -1776,7 +1776,7 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": 0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": 2,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 1,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 3,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 5,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": 1,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": 0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": 2
@@ -1843,7 +1843,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": 1,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": 1,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": 0,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": 1,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": 1,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": 0,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": 0,
@@ -2014,13 +2014,13 @@
       "groovy/spock/SpockTransform.java": 0
     },
     "groovy/spock_core_groovy": {
-      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 0,
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 1,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": 1,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": 2,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": 1,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": 0,
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": 4,
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": 0,
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": 5,
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": 2,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": 0,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": 0,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": 0,
@@ -2059,7 +2059,7 @@
       "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": 0
     },
     "groovy/spock_specs": {
-      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": 1,
+      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": 7,
       "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_datapipes_DataPipesIteratorSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": 0,
@@ -3149,19 +3149,19 @@
       "objective-c/SOURCES.md": 0
     },
     "objective-c/afnetworking": {
-      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 0,
-      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 6,
-      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 20,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 39,
-      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 17,
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 4,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 3,
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 11,
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 7,
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 31,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 95,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 52,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 20,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 4,
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 4,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 1,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 8,
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 4,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 3,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 11,
       "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 8
     },
@@ -3177,12 +3177,12 @@
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": 0,
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 5,
-      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 0,
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 1,
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": 1,
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 1,
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": 0,
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": 0,
-      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 28,
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 30,
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": 0,
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 0
     },
@@ -4163,12 +4163,12 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 1,
-      "scala/kafka/KafkaApis.scala": 56,
-      "scala/kafka/KafkaRaftManager.scala": 0,
-      "scala/kafka/LogManager.scala": 18,
-      "scala/kafka/Partition.scala": 18,
-      "scala/kafka/ReplicaManager.scala": 36,
-      "scala/kafka/SocketServer.scala": 26
+      "scala/kafka/KafkaApis.scala": 149,
+      "scala/kafka/KafkaRaftManager.scala": 3,
+      "scala/kafka/LogManager.scala": 46,
+      "scala/kafka/Partition.scala": 42,
+      "scala/kafka/ReplicaManager.scala": 74,
+      "scala/kafka/SocketServer.scala": 47
     },
     "scheme": {
       "scheme/SOURCES.md": 0

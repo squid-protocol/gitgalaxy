@@ -357,6 +357,13 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"\.as\??\(|\.unsafe_as\(|\.to_(?:i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|[ifusc])\b[!?]?"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            # #12203: collection, symbol, character and big-number conversions, on a receiver or as `&.` (`def x.to_a` declares)
+            r"|(?<!def self)\.(?:to_(?:a|h|set|sym|big_[idfr])|ord|chr)(?![\w?!]|[ \t]*=(?![=~]))"
+            # #12203: a number or a set built from another value, and the text parses that are no serialization
+            r"|\b(?:U?Int(?:8|16|32|64|128)|Float(?:32|64)|Big(?:Int|Decimal|Float|Rational))\.new\b(?=[ \t]*\([ \t]*[^ \t)])"
+            r"|\bSet(?:\([^()\n]{0,60}\))?\.new[ \t]*\([ \t]*(?![ \t\d)]|initial_capacity)"
+            r"|\bTime\.parse(?:_utc|_local|_rfc2822|_rfc3339|_iso8601)?!?[ \t]*\(|\b(?:URI|UUID|SemanticVersion)\.parse\??[ \t]*\("
+            r"|\b[A-Z]\w*\.from_value\??[ \t]*\("
             r"|\bString\.new[ \t]*\([ \t]*(?![ \t)])|(?<=\")\.to_slice\b|(?<![\d.)])(?<=\w)\.bytes\b(?![ \t]*(?:\(|=))|\.encode[ \t]{0,8}\(?[ \t]{0,8}"
             + CHARSET_NAME
         ),

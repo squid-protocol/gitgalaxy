@@ -10578,28 +10578,26 @@
       "perl/bugzilla/Bug.pm": {
         "Branch-Dense Kernels": 5,
         "Callbacks & Closures": 2,
-        "Compute Cores": 50,
-        "Defensive Guards": 16,
+        "Compute Cores": 63,
+        "Defensive Guards": 19,
         "Interface Declarations": 49,
-        "Many-Argument Workhorses": 40,
+        "Many-Argument Workhorses": 41,
         "Parameter Forwarders": 14,
-        "Type Conversions": 18
+        "Type Conversions": 1
       },
       "perl/bugzilla/CGI.pm": {
         "Annotated / Decorated Methods": 1,
         "Compute Cores": 6,
-        "Defensive Guards": 4,
+        "Defensive Guards": 6,
         "Many-Argument Workhorses": 6,
-        "Parameter Forwarders": 4,
-        "Type Conversions": 2
+        "Parameter Forwarders": 4
       },
       "perl/bugzilla/DB.pm": {
-        "Compute Cores": 31,
+        "Compute Cores": 32,
         "Defensive Guards": 14,
         "Interface Declarations": 6,
         "Many-Argument Workhorses": 7,
-        "Parameter Forwarders": 19,
-        "Type Conversions": 1
+        "Parameter Forwarders": 19
       },
       "perl/bugzilla/Requirements.pm": {
         "Compute Cores": 10,
@@ -10610,12 +10608,12 @@
       "perl/exiftool/ExifTool.pm": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 5,
-        "Compute Cores": 32,
-        "Defensive Guards": 35,
+        "Compute Cores": 35,
+        "Defensive Guards": 36,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 30,
+        "Many-Argument Workhorses": 29,
         "Parameter Forwarders": 44,
-        "Type Conversions": 12
+        "Type Conversions": 9
       },
       "perl/exiftool/META.json": {},
       "perl/exiftool/Makefile.PL": {},
@@ -10628,33 +10626,31 @@
         "Type Conversions": 1
       },
       "perl/exiftool/exiftool": {
-        "Branch-Dense Kernels": 1,
-        "Compute Cores": 15,
+        "Branch-Dense Kernels": 2,
+        "Compute Cores": 17,
         "Defensive Guards": 19,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 4,
-        "Type Conversions": 5
+        "Type Conversions": 2
       }
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": {
         "Branch-Dense Kernels": 8,
         "Callbacks & Closures": 4,
-        "Compute Cores": 1,
+        "Compute Cores": 2,
         "Defensive Guards": 6,
-        "Parameter Forwarders": 6,
-        "Type Conversions": 1
+        "Parameter Forwarders": 6
       },
       "perl/mojo/Makefile.PL": {},
       "perl/mojo/Promise.pm": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 8,
+        "Callbacks & Closures": 10,
         "Compute Cores": 1,
-        "Defensive Guards": 5,
+        "Defensive Guards": 4,
         "Interface Declarations": 13,
-        "Parameter Forwarders": 6,
-        "Type Conversions": 1
+        "Parameter Forwarders": 6
       },
       "perl/mojo/Template.pm": {
         "Compute Cores": 1,
@@ -10665,12 +10661,11 @@
       },
       "perl/mojo/WebSocket.pm": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 1,
+        "Compute Cores": 3,
         "Defensive Guards": 3,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 11,
-        "Type Conversions": 3
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 11
       }
     },
     "perl/spamassassin": {
@@ -10722,12 +10717,11 @@
       "perl/spamassassin/PerMsgStatus.pm": {
         "Branch-Dense Kernels": 3,
         "Callbacks & Closures": 2,
-        "Compute Cores": 13,
+        "Compute Cores": 15,
         "Defensive Guards": 13,
         "Interface Declarations": 6,
         "Many-Argument Workhorses": 23,
-        "Parameter Forwarders": 17,
-        "Type Conversions": 3
+        "Parameter Forwarders": 18
       },
       "perl/spamassassin/SpamAssassin.pm": {
         "Branch-Dense Kernels": 1,

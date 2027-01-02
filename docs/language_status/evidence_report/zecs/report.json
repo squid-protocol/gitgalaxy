@@ -3324,10 +3324,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "sha": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "translator": {
-    "files": 246,
-    "sha256": "ed1b9de5dda71046386556318da7651bac69ae41d087c8296c49be5b2e95547b"
+    "files": 247,
+    "sha256": "2f48a1e9f9c54a54ff086f136c2f0f6dbb144c0f468877c3bc0a7e16804b7d48"
    }
   },
   "sweeps": {}
@@ -3546,7 +3546,7 @@
      "covered": 20,
      "total": 20
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -3556,10 +3556,8 @@
      "live": 15
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness"
-    ],
-    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -3655,16 +3653,12 @@
     }
    },
    "level": "L4",
-   "level_current": false,
+   "level_current": true,
    "mutation": {
     "accounted": 235,
     "chosen": 771,
     "current": true,
-    "det_port": "raw 55% (415/754 caught; 771 of 771 mutants, seed 0); 104 of 339 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness"
-    ],
+    "det_port": "raw 55% (415/754 caught; 771 of 771 mutants, seed 0); 104 of 339 survivors unaccounted",
     "killed": 415,
     "l5": false,
     "l6": false,
@@ -3677,7 +3671,7 @@
     "unaccounted": 104
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (415/754 caught; 771 of 771 mutants, seed 0); 104 of 339 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (415/754 caught; 771 of 771 mutants, seed 0); 104 of 339 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -4112,12 +4106,9 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [
-    "translator",
-    "harness"
-   ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-   "survey_stale": true,
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -4247,7 +4238,7 @@
      "covered": 48,
      "total": 48
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4257,10 +4248,8 @@
      "live": 38
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness"
-    ],
-    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4345,7 +4334,7 @@
     }
    },
    "level": "L4",
-   "level_current": false,
+   "level_current": true,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -4890,12 +4879,9 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [
-    "translator",
-    "harness"
-   ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-   "survey_stale": true,
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5033,7 +5019,7 @@
      "covered": 206,
      "total": 206
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [
      "1310-TTL:718:false"
     ],
@@ -5055,10 +5041,8 @@
      "live": 119
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness"
-    ],
-    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded",
     "undefined_by_ibm": [
@@ -5163,7 +5147,7 @@
     }
    },
    "level": "L4",
-   "level_current": false,
+   "level_current": true,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -5753,12 +5737,9 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [
-    "translator",
-    "harness"
-   ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-   "survey_stale": true,
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5789,7 +5770,7 @@
      "covered": 70,
      "total": 70
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [
      "SY-0110:202:OTHER",
      "SY-0110:202:WHEN@209",
@@ -7521,10 +7502,8 @@
      "live": 24
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness"
-    ],
-    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8207,7 +8186,7 @@
     }
    },
    "level": "L4",
-   "level_current": false,
+   "level_current": true,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -8338,12 +8317,9 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [
-    "translator",
-    "harness"
-   ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-   "survey_stale": true,
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8434,7 +8410,7 @@
      "covered": 30,
      "total": 30
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8444,10 +8420,8 @@
      "live": 21
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness"
-    ],
-    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8532,16 +8506,12 @@
     }
    },
    "level": "L4",
-   "level_current": false,
+   "level_current": true,
    "mutation": {
     "accounted": 408,
     "chosen": 1110,
     "current": true,
-    "det_port": "raw 44% (471/1078 caught; 1110 of 1110 mutants, seed 0); 199 of 607 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness"
-    ],
+    "det_port": "raw 44% (471/1078 caught; 1110 of 1110 mutants, seed 0); 199 of 607 survivors unaccounted",
     "killed": 471,
     "l5": false,
     "l6": false,
@@ -8554,7 +8524,7 @@
     "unaccounted": 199
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (471/1078 caught; 1110 of 1110 mutants, seed 0); 199 of 607 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (471/1078 caught; 1110 of 1110 mutants, seed 0); 199 of 607 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -8921,12 +8891,9 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [
-    "translator",
-    "harness"
-   ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-   "survey_stale": true,
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8957,7 +8924,7 @@
      "covered": 10,
      "total": 10
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8967,10 +8934,8 @@
      "live": 13
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness"
-    ],
-    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9093,29 +9058,25 @@
     }
    },
    "level": "L4",
-   "level_current": false,
+   "level_current": true,
    "mutation": {
-    "accounted": 183,
-    "chosen": 445,
+    "accounted": 181,
+    "chosen": 442,
     "current": true,
-    "det_port": "raw 43% (185/434 caught; 445 of 544 mutants, seed 0); 66 of 249 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness"
-    ],
-    "killed": 185,
+    "det_port": "raw 42% (182/431 caught; 442 of 544 mutants, seed 0); 68 of 249 survivors unaccounted",
+    "killed": 182,
     "l5": false,
     "l6": false,
     "mutants": 544,
     "old_rule": false,
     "orphaned_gaps": [],
-    "score": 0.4263,
+    "score": 0.4223,
     "stale_inputs": [],
     "survived": 249,
-    "unaccounted": 66
+    "unaccounted": 68
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (185/434 caught; 445 of 544 mutants, seed 0); 66 of 249 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (182/431 caught; 442 of 544 mutants, seed 0); 68 of 249 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -9236,12 +9197,9 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [
-    "translator",
-    "harness"
-   ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-   "survey_stale": true,
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9299,7 +9257,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9309,10 +9267,8 @@
      "live": 11
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "harness"
-    ],
-    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9397,16 +9353,12 @@
     }
    },
    "level": "L4",
-   "level_current": false,
+   "level_current": true,
    "mutation": {
     "accounted": 142,
     "chosen": 324,
     "current": true,
-    "det_port": "raw 42% (131/310 caught; 324 of 324 mutants, seed 0); 37 of 179 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "generator",
-     "harness"
-    ],
+    "det_port": "raw 42% (131/310 caught; 324 of 324 mutants, seed 0); 37 of 179 survivors unaccounted",
     "killed": 131,
     "l5": false,
     "l6": false,
@@ -9419,7 +9371,7 @@
     "unaccounted": 37
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (131/310 caught; 324 of 324 mutants, seed 0); 37 of 179 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (131/310 caught; 324 of 324 mutants, seed 0); 37 of 179 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -9713,12 +9665,9 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [
-    "translator",
-    "harness"
-   ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-   "survey_stale": true,
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9733,15 +9682,15 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-   "python tests/tools/evidence_report.py zecs --baseline --sha c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "python tests/tools/cics_census.py survey --baseline --sha 664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "python tests/tools/evidence_report.py zecs --baseline --sha 664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases zecs-ecs001,zecs-ecs001-linked,zecs-zecs000,zecs-zecs001,zecs-zecs002,zecs-zecs002-generated,zecs-zecs003,zecs-zecsnc,zecs-zecsnc-generated,zecs-zecsplt",
    "python tests/tools/evidence.py prove zecs-ecs001 zecs-zecs000 zecs-zecs001 zecs-zecs002 zecs-zecs002-generated zecs-zecs003 zecs-zecsnc zecs-zecsnc-generated zecs-zecsplt",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
   ],
   "corpus_ref": "6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02",
-  "coverage_from": "det-sweep coverage ledger freshness recomputed now",
+  "coverage_from": "det-sweep coverage ledger, freshness at build time",
   "crucible_baseline_ref": "v0.19.0 (d0e7ebe9)",
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
@@ -9752,18 +9701,18 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [],
   "pin_manifest": "tests/crucible_pins.toml",
-  "record_status_from": "evidence.py status, recomputed now",
+  "record_status_from": "evidence.py status at build time",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "sha": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "translator": {
-    "files": 246,
-    "sha256": "ed1b9de5dda71046386556318da7651bac69ae41d087c8296c49be5b2e95547b"
+    "files": 247,
+    "sha256": "2f48a1e9f9c54a54ff086f136c2f0f6dbb144c0f468877c3bc0a7e16804b7d48"
    }
   },
-  "translator_commit": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
-  "translator_from": "translator fingerprint compared with the tree now"
+  "translator_commit": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+  "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
   "cics_programs": 5,
@@ -9782,7 +9731,7 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 7,
+   "L4": 0,
    "L5": 0,
    "L6": 0
   },
@@ -9791,13 +9740,13 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 7,
+   "L4": 0,
    "L5": 0,
    "L6": 0
   },
   "holes": 0,
-  "levels_stale": 7,
-  "levels_stale_survey": 7,
+  "levels_stale": 0,
+  "levels_stale_survey": 0,
   "programs": 7,
   "records_current": 7,
   "refused_whole": 0,
@@ -9807,9 +9756,7 @@
   "with_record": 7
  },
  "survey_translator": {
-  "current": false,
-  "fingerprint": "ed1b9de5dda71046386556318da7651bac69ae41d087c8296c49be5b2e95547b",
-  "now": "2f48a1e9f9c54a54ff086f136c2f0f6dbb144c0f468877c3bc0a7e16804b7d48",
-  "why": "the translator changed since the survey ran"
+  "current": true,
+  "fingerprint": "2f48a1e9f9c54a54ff086f136c2f0f6dbb144c0f468877c3bc0a7e16804b7d48"
  }
 }

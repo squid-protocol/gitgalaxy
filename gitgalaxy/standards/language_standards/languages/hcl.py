@@ -70,6 +70,9 @@ DEFINITION: dict[str, Any] = {
         "branch": re.compile(
             r"(?<![\w.-])(?:for|if)(?=[ \t]+[\w(!\[])|[ \t]\?[ \t]|^[ \t]*(?:count|for_each)[ \t]*=(?!=)", re.M
         ),
+        # #12592: `&&` / `||`. Terraform short-circuits them from 1.12 (release note, hashicorp/terraform#36224);
+        # earlier versions evaluate both sides.
+        "short_circuit": re.compile(r"&&|\|\|"),
         "structural_boundaries": re.compile(r"^" + _UNIT_TYPES + r"\b", re.M),
         # func_start: every column-0 block header, up to two labels. The match ends at the last label (or the type
         # for `locals {`), so the unit's name is the resource name / variable name.

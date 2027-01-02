@@ -1,19 +1,21 @@
 {
-  "ambiguous_precision_pct": 100.0,
+  "ambiguous_precision_pct": null,
   "confident_external": 0,
-  "confident_judged": 7249,
+  "confident_judged": 7247,
   "confident_precision_pct": 100.0,
   "confident_strict_precision_pct": 100.0,
-  "confident_unmapped": 306,
+  "confident_unmapped": 309,
+  "direct_edges": 4712,
+  "direct_recall_pct": 98.6,
   "families": {
-    "fn:bare-name-call": 4962,
+    "fn:bare-name-call": 4963,
     "fn:callee-not-written": 134,
     "fn:caller-not-extracted": 78,
     "fn:not-extracted": 99
   },
-  "family_fn": 5273,
+  "family_fn": 5274,
   "family_fp": 0,
-  "pyan_edges": 12522,
+  "pyan_edges": 12521,
   "recall_pct": 57.9,
   "reference_version": "18.1.1",
   "resolution_recall_pct": 58.7

@@ -2360,7 +2360,7 @@
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0,
-      "java/jenkins_cli/SetBuildDescriptionCommand.java": 0
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": 2
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0,
@@ -2683,7 +2683,7 @@
       "kotlin/okhttp/OkHttp.android.kt": 0,
       "kotlin/okhttp/OkHttp.jvm.kt": 0,
       "kotlin/okhttp/OkHttp.kt": 0,
-      "kotlin/okhttp/build.gradle.kts": 1
+      "kotlin/okhttp/build.gradle.kts": 2
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0,
@@ -4853,7 +4853,7 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 1
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 11,
+      "typescript/fp-ts/Either.ts": 12,
       "typescript/fp-ts/HKT.ts": 18,
       "typescript/fp-ts/TaskEither.ts": 16,
       "typescript/fp-ts/package.json": 0,
@@ -4876,27 +4876,27 @@
       "typescript/playwright/connection.ts": 14,
       "typescript/playwright/crConnection.ts": 9,
       "typescript/playwright/dispatcher.ts": 26,
-      "typescript/playwright/frames.ts": 67,
+      "typescript/playwright/frames.ts": 72,
       "typescript/playwright/protocol.ts": 2
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
-      "typescript/typescript_compiler/binder.ts": 54,
-      "typescript/typescript_compiler/checker.ts": 397,
-      "typescript/typescript_compiler/emitter.ts": 29,
+      "typescript/typescript_compiler/binder.ts": 57,
+      "typescript/typescript_compiler/checker.ts": 408,
+      "typescript/typescript_compiler/emitter.ts": 34,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 32,
+      "typescript/typescript_compiler/parser.ts": 61,
       "typescript/typescript_compiler/types.ts": 56
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 41,
-      "typescript/vscode/codeEditorWidget.ts": 2,
+      "typescript/vscode/async.ts": 48,
+      "typescript/vscode/codeEditorWidget.ts": 3,
       "typescript/vscode/eslint.config.js": 0,
-      "typescript/vscode/extHost.api.impl.ts": 48,
+      "typescript/vscode/extHost.api.impl.ts": 49,
       "typescript/vscode/gulpfile.vscode.ts": 5,
       "typescript/vscode/instantiationService.ts": 28,
-      "typescript/vscode/ipc.ts": 45,
+      "typescript/vscode/ipc.ts": 54,
       "typescript/vscode/lifecycle.ts": 21,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 81
@@ -5058,7 +5058,7 @@
     "zig/bun": {
       "zig/bun/LICENSE.md": 0,
       "zig/bun/MimallocArena.zig": 8,
-      "zig/bun/Parser.zig": 48,
+      "zig/bun/Parser.zig": 49,
       "zig/bun/comptime_string_map.zig": 13,
       "zig/bun/napi.zig": 27
     },
@@ -5073,23 +5073,23 @@
       "zig/mach/win32.zig": 156
     },
     "zig/tigerbeetle": {
-      "zig/tigerbeetle/aof.zig": 37,
+      "zig/tigerbeetle/aof.zig": 44,
       "zig/tigerbeetle/build.zig": 15,
-      "zig/tigerbeetle/build_multiversion.zig": 16,
+      "zig/tigerbeetle/build_multiversion.zig": 24,
       "zig/tigerbeetle/cluster.zig": 55,
-      "zig/tigerbeetle/config.zig": 2,
+      "zig/tigerbeetle/config.zig": 3,
       "zig/tigerbeetle/constants.zig": 1,
       "zig/tigerbeetle/copyhound.zig": 4,
       "zig/tigerbeetle/counting_allocator.zig": 9,
       "zig/tigerbeetle/direction.zig": 0,
       "zig/tigerbeetle/download.sh": 5,
       "zig/tigerbeetle/download.win.ps1": 2,
-      "zig/tigerbeetle/state_machine.zig": 175
+      "zig/tigerbeetle/state_machine.zig": 179
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 317,
-      "zig/zig/InternPool.zig": 699,
-      "zig/zig/Sema.zig": 1045,
+      "zig/zig/Compilation.zig": 318,
+      "zig/zig/InternPool.zig": 704,
+      "zig/zig/Sema.zig": 1053,
       "zig/zig/Type.zig": 174,
       "zig/zig/Zcu.zig": 254,
       "zig/zig/main.zig": 124
@@ -5101,7 +5101,7 @@
       "zig/zls/DocumentScope.zig": 72,
       "zig/zls/DocumentStore.zig": 46,
       "zig/zls/Server.zig": 16,
-      "zig/zls/analysis.zig": 123,
+      "zig/zls/analysis.zig": 124,
       "zig/zls/ast.zig": 61,
       "zig/zls/config_gen.zig": 21,
       "zig/zls/langref.html.in": 4,

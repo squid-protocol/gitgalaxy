@@ -133,7 +133,7 @@ def auto_discover_swagger(target_dir: Path) -> list:
     for filepath in target_dir.rglob("*"):
         if not filepath.is_file() or filepath.suffix.lower() not in [".json", ".yaml", ".yml"]:
             continue
-        if is_password_file(filepath.name):
+        if is_password_file(str(filepath)):
             continue  # `.env.json`: not opened, as in a scan
 
         # 1. Check filename first (Fast Path)
@@ -208,7 +208,7 @@ def map_physical_codebase(target_dir: Path) -> tuple:
     frameworks_detected = set()
 
     for filepath in target_dir.rglob("*"):
-        if not filepath.is_file() or is_password_file(filepath.name):
+        if not filepath.is_file() or is_password_file(str(filepath)):
             continue
 
         for framework, config in FRAMEWORK_SIGNATURES.items():

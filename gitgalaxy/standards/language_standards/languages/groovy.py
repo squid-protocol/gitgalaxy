@@ -84,7 +84,12 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
+        "_scope_filters": {
+            "branch": "outside_literals",
+            "short_circuit": "outside_literals",
+            # #12203: the `as` of `import a.B as C` is an alias, not a cast (the filter Kotlin uses, #9425)
+            "explicit_casts": "outside_literals+kotlin_import_alias",
+        },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,  # #3359 C1 annotation guard; #4124 `X<T>(`
         # #3359 (contract C2): keywords and special forms, never calls
@@ -363,7 +368,7 @@ DEFINITION: dict[str, Any] = {
             r"\bcatch\s*\([^()]{1,160}\)\s*\{\s*\}"
             r"|\([A-Z][\w.]{0,80}<(?![ \t]*\?[ \t]*>)(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>(?:\[\])*\)\s*(?!->)(?=[A-Za-z_$(])"
             r"|(?<![=!]=)(?<![=!]= )(?<!\bcase )\bnull\b(?![ \t]*[=!]=)"
-            r"|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|@SafeVarargs\b|\.get\(\)|\bIOUtils\.closeQuietly[ \t]*\("
+            r"|catch\s*\(\s*(?:Exception|Throwable)\b|@(?:\w{1,60}\.){0,8}Suppress(?:Warnings|Lint|FBWarnings)\b|@SneakyThrows|@SafeVarargs\b|\.get\(\)|\bIOUtils\.closeQuietly[ \t]*\("
             r"|\bas[ \t]+[A-Z][\w.]{0,80}<(?![ \t]*\?[ \t]*>)(?=[^<>\n])"  # #12170: a coercion to a generic type is unchecked
             r"|\bTypeCheckingMode\.SKIP\b|@(?:groovy\.transform\.)?CompileDynamic\b"
             r"|\.orElseThrow\s*\(\s*\)|\.setAccessible\s*\(\s*true\b|\.accessible[ \t]*=[ \t]*true\b|\.reinterpret\s*\("

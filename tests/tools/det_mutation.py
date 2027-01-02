@@ -121,6 +121,7 @@ OUTSIDE_FORMAT = "det-mutation-outside/1"
 # test names its mutant in module constants DEFAULT (the port's text) and MUTANT (what it puts there)
 OUTSIDE_PROOFS = {
     "tests/cobol_mainframe/test_cbpaup0c_50m_11193.py": ("carddemo-cbpaup0c", "GITGALAXY_DLI_50M", 2),
+    "tests/cobol_mainframe/test_cbpaup0c_10m_chkp_11193.py": ("carddemo-cbpaup0c", "GITGALAXY_DLI_10M", 2),
 }
 OUTSIDE_FIELDS = ("id", "op", "line", "before", "after", "test", "test_sha", "port", "runtime", "inputs", "passed",
                   "seconds", "commit", "date")  # fmt: skip

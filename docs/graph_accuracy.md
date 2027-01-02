@@ -97,8 +97,23 @@ lines are reported in the job summary and the `--json` output. They are not base
   `named` (the text names the callee), `ctor`, `dtor`, `conversion`, `operator`, or `macro` (inside a macro
   expansion whose invocation does not spell the callee). The gate reports **named-call recall**, **labelled-kinds
   recall** and **full-reference recall**, with the engine's misses per kind. On the gate corpus: C named 45.6%,
-  macro 55.0%; C++ named 47.1%, ctor 12.5%, macro 12.6%, operator 0%, conversion 0%. Only the libclang reference
-  labels its edges today; for the other languages every reference edge is `named`, and the table is omitted.
+  macro 55.0%; C++ named 47.1%, ctor 12.5%, macro 12.6%, operator 0%, conversion 0%. The Go reference
+  labels `dynamic` edges (next bullet); for the other languages every reference edge is `named`, and the table is omitted.
+- **Direct-call recall (C, C++, Go).** Recall over the calls whose text names one callee. It is baselined as
+  `direct_recall_pct` with its denominator, `direct_edges`, and is not gated. The gated `recall_pct` still counts every
+  reference edge. Quote it only with both counts:
+
+  | language | direct-call recall | direct calls / all reference edges | recall over all of them | left out |
+  |---|---|---|---|---|
+  | Go (cobra, gin) | 95.5% | 3,855 / 4,706 | 79.5% | `dynamic`: no site names the callee (an interface or func-value call), from ssa's `StaticCallee` |
+  | C (hiredis, libuv) | 98.6% | 4,712 / 12,521 | 57.9% | `macro` edges, and a callee name the reference defines in more than one file |
+  | C++ (fmt) | 83.5% | 2,129 / 3,545 | 60.8% | `ctor`, `dtor`, `conversion`, `operator`, `macro` edges |
+
+  Measured 2027-01-02. What is left out is decided from the reference alone, never from what the engine linked.
+  **The C figure covers 38% of the calls.** Most of the rest are libuv functions with one copy per platform: the engine
+  keeps every copy as a `variant` row and, when they are equally near, links none, so those callers are missing. A C++ constructor
+  call written in the source is left out too, and the engine links 40% of the `ctor` edges. Go cross-check: scored against scip-go
+  v0.2.10, which records direct calls only, the same scans read 95.6% over 3,849 edges.
 
 A study (temporal-crucible's WIRE, CGT, CGN, CGK, CGR, LAWS) quotes the kind set it uses. A recall with no kind
 set named is not comparable to another.

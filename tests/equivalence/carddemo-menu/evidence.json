@@ -7,7 +7,7 @@
   "paths": [
    "tests/equivalence/carddemo-menu/port/service/Comen01cService.java"
   ],
-  "sha256": "6bf76a85d20100475ecb16ff83209307510de2104a289d062682da44a81ad5cd",
+  "sha256": "1ba4f781068377e4df20dc337e93454bd14e7709ad12b1fa844177e05525c048",
   "entry_points": [
    "handleTransaction",
    "runTask"
@@ -19,14 +19,14 @@
     "tests/equivalence/carddemo-menu/port/**"
    ],
    "files": 1,
-   "sha256": "6bf76a85d20100475ecb16ff83209307510de2104a289d062682da44a81ad5cd"
+   "sha256": "1ba4f781068377e4df20dc337e93454bd14e7709ad12b1fa844177e05525c048"
   },
   "case": {
    "paths": [
     "tests/equivalence/carddemo-menu/**"
    ],
    "files": 1,
-   "sha256": "4d5e5999b9e5acdf90892b896d319e257f571f03ef5ade8803b3d4c08f8c2999"
+   "sha256": "9f19a946690d240970659637c02b763d085b16f7d02728ddd762308abd962b0f"
   },
   "harness": {
    "paths": [
@@ -59,10 +59,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "426972948accd8a83d20e1c2de7fe165fe1b31691163198114d0abd8accbf59a",
+   "sha256": "43603add23ca3911c959c0697d82f267abb50c4bea351b539a40e35ad8b71c6c",
    "components": {
     "harness:cics": "13c5c1855096612fceb0865ae0c79d622562f2dd985587c8b351af86ad699470",
-    "harness:core": "39a01949d68223a52dcbd16116aa22b156d5970c002b53e7073076415686363f"
+    "harness:core": "763b72cae47331f8430990d016d6e18f7d57c4102dbc77efd8439d813da4a208"
    }
   },
   "oracle": {
@@ -79,7 +79,7 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 62,
-   "sha256": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
+   "sha256": "4b4a8c446275c0abb26c162ada7ef1e0cba7f1179b6ee40d3299268a07bb9ae5",
    "components": {
     "oracle:cics-stub": "f19470c69ff93c734e51e5f1774117eed935a9c3da183e64ebfcf126c47ec708",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -90,12 +90,12 @@
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 205,
-   "sha256": "43afb7dddc58b380f29056de769329822dc85c16133bee55b6dfc5bedc3505dd",
+   "files": 206,
+   "sha256": "55a412651ef036778d35c35dac6cd17c063fb7bbc2aada83f8cebdbe097a74e8",
    "components": {
-    "generator:core": "a8104236b123978a15b9537d68273fd32f3e8539f711a706f3b5dc8aa9699dcf",
+    "generator:core": "72082a111a5ecd915eda78266697d28e7634da69f5bea380ec08c57e7044f107",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "e89e3feda8ec7eb4364be6b4d97a22b03a8232535efca7ada29cae74dbbb6256",
+    "generator:det/cics": "4e153f60829c7aedf028275711f64a772aafbe9889edf4d491c016aba2dacde4",
     "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
     "generator:det/cics_conditions": "189b6337c7666bd6c7972769dc91687ecac1a5cded158148ea75dc0757161343",
     "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
@@ -202,15 +202,15 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "0e78a0e950efcd7a3826913d29749b188cc3ad5b1c6aaaa71b3b02c51828c6cb"
+   "sha256": "2354aba9a17db9ccebd2a285f4f52b756582f52698e56e32ca1c7b3f491be423"
   },
-  "digest": "0f12ca8b52ccab9c2a2f4ddc79d01fdf8f7c40b064ceaa1293a775c489ce496d"
+  "digest": "2b2507cb2e034e130ec495140a5f9f2a2e964ff625a94b8e8f9253d87b659b89"
  },
  "proof": {
-  "at": "2027-01-01T18:15:23Z",
+  "at": "2027-01-02T06:47:58Z",
   "verdict": "proven",
-  "runs": 22,
-  "fault_runs": 4,
+  "runs": 28,
+  "fault_runs": 8,
   "environments": null,
   "outputs": {
    "first-entry": {
@@ -379,6 +379,14 @@
      "XCTL"
     ]
    },
+   "pf3-linked-entry-with-area": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RECEIVE-MAP",
+     "XCTL"
+    ]
+   },
    "pf2-invalid-key-every-field-sent-back": {
     "equal": 3,
     "records": 3,
@@ -396,6 +404,45 @@
      "RECEIVE-MAP",
      "XCTL"
     ]
+   },
+   "recv-map-invreq": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RETURN",
+     "SEND-MAP"
+    ]
+   },
+   "send-map-invreq": {
+    "equal": 1,
+    "records": 1,
+    "commands": [
+     "ABEND"
+    ]
+   },
+   "send-map-invmpsz": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "ABEND",
+     "RECEIVE-MAP"
+    ]
+   },
+   "send-map-tsioerr": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "ABEND",
+     "RECEIVE-MAP"
+    ]
+   },
+   "october-header": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RETURN",
+     "SEND-MAP"
+    ]
    }
   },
   "return_code_equal": null,
@@ -404,8 +451,8 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 22,
-   "passed": 22,
+   "runs": 28,
+   "passed": 28,
    "entry_points": [
     "handleLink (bytes)",
     "handleTransaction"
@@ -413,8 +460,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "60b4f09582929859b7cbb46224fb5925013df454+uncommitted",
-  "inputs_digest": "0f12ca8b52ccab9c2a2f4ddc79d01fdf8f7c40b064ceaa1293a775c489ce496d"
+  "harness_commit": "fd72c6e770c4bff03a51343e760f9bd9f650b2d9+uncommitted",
+  "inputs_digest": "2b2507cb2e034e130ec495140a5f9f2a2e964ff625a94b8e8f9253d87b659b89"
  },
  "coverage": {
   "paragraphs": {
@@ -456,7 +503,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "0f12ca8b52ccab9c2a2f4ddc79d01fdf8f7c40b064ceaa1293a775c489ce496d"
+  "inputs_digest": "2b2507cb2e034e130ec495140a5f9f2a2e964ff625a94b8e8f9253d87b659b89"
  },
  "reach": {
   "entry_points": [
@@ -485,7 +532,7 @@
    {
     "class": "Comen01cService",
     "method": "handleLink",
-    "line": 136,
+    "line": 153,
     "kind": "left_as_generated"
    }
   ],
@@ -496,43 +543,43 @@
    "ported_unproven": 0
   },
   "generated_compared": true,
-  "port_sha256": "6bf76a85d20100475ecb16ff83209307510de2104a289d062682da44a81ad5cd"
+  "port_sha256": "1ba4f781068377e4df20dc337e93454bd14e7709ad12b1fa844177e05525c048"
  },
  "mutation": {
-  "commit": "06a436358ecf784524e7d13291ed0ade1d586821",
+  "commit": "734fd51b2ad58621081d502fce650b154bdac49a",
   "rejudged": null,
   "seed": 0,
   "mode": null,
-  "mutants": 340,
+  "mutants": 357,
   "chosen": 150,
-  "killed": 87,
-  "survived": 52,
+  "killed": 89,
+  "survived": 50,
   "stillborn": 11,
   "survivors": {
    "case_gap": 0,
    "harness_gap": 0,
-   "equivalent": 35,
-   "unreachable": 17,
+   "equivalent": 39,
+   "unreachable": 11,
    "untriaged": 0
   },
-  "score_raw": "87/139",
-  "score_adjusted": "87/87",
+  "score_raw": "89/139",
+  "score_adjusted": "89/89",
   "source": "docs/language_status/mutation_scores.json#carddemo-menu/COMEN01C",
   "inputs": {
    "port": {
-    "sha256": "6bf76a85d20100475ecb16ff83209307510de2104a289d062682da44a81ad5cd"
+    "sha256": "1ba4f781068377e4df20dc337e93454bd14e7709ad12b1fa844177e05525c048"
    },
    "case": {
-    "sha256": "5f6509b58243184644b272234106baefc52b05fbaa1bdb538266503dd6a9f9e2"
+    "sha256": "578a1b02274572e77453ec3543f88aa543479c97a70a5c29059f08056a0dead7"
    },
    "corpus": {
     "sha256": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919"
    },
    "harness": {
-    "sha256": "c894f4be06c9d7db7602b550c60fd6f5c339c34ba7f53e68c3895a1bd36bbc24"
+    "sha256": "426972948accd8a83d20e1c2de7fe165fe1b31691163198114d0abd8accbf59a"
    },
    "oracle": {
-    "sha256": "3869f6f0ef0199bbb2740962ab86ce23d2a3025c69b1b9fcb55d72025f366ea7"
+    "sha256": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e"
    }
   }
  },
@@ -745,7 +792,7 @@
    },
    {
     "path": "tests/equivalence/ims/ggdli.c",
-    "sha256": "87092634627d235b98bfc9dcb30bc7c3205ea19d5038d88237c56ce76174d34e"
+    "sha256": "bb5f24f1164b5dbfeee223ff58a18ee1528a71ccfe2b8af16481356c4dc322ee"
    },
    {
     "path": "tests/equivalence/le/ceedays.c",

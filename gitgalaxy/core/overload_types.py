@@ -1283,6 +1283,53 @@ def _kotlin_collection_elements(text: str) -> dict[str, str | None]:
     return found
 
 
+def element_receiver(text: str, name_start: int) -> str:
+    """#11127: C#'s `motors[0].Run(`, `this.motors?[i].Run(` -> `motors[]` / `this.motors[]`, the receiver being one
+    element of a named value; "" for any other expression (`f()[0]`, `a.b[0]`, `x[0][1]`, a `x[1..]` slice,
+    `new Motor[1]`). `name_start` is the callee's. `receiver_types` types it from the array's declared type."""
+
+    def back(at: int) -> int:
+        stop = max(0, at - 80)
+        while at > stop and text[at - 1] in " \t\r\n":
+            at -= 1
+        return at
+
+    def word(at: int) -> tuple[str, int]:
+        start = at
+        while start > max(0, at - 128) and (text[start - 1].isalnum() or text[start - 1] == "_"):
+            start -= 1
+        return text[start:at], start
+
+    i = back(name_start)
+    if not text.endswith(".", 0, i):
+        return ""
+    i = back(i - 1)
+    if text.endswith(("?", "!"), 0, i):
+        i = back(i - 1)
+    if not text.endswith("]", 0, i):
+        return ""
+    close, depth = i - 1, 0
+    for i in range(close, max(-1, close - 200), -1):
+        depth += {"]": 1, "[": -1}.get(text[i], 0)
+        if not depth:
+            break
+    if depth or ".." in text[i:close]:
+        return ""
+    i = back(i)
+    if text.endswith(("?", "!"), 0, i):
+        i = back(i - 1)
+    name, start = word(i)
+    if not name or name[0].isdigit() or name == "this":
+        return ""
+    i = back(start)
+    if text.endswith(".", 0, i):
+        owner, start = word(back(i - 1))
+        if owner != "this" or text.endswith(".", 0, back(start)):
+            return ""
+        return f"this.{name}[]"
+    return "" if word(i)[0] == "new" else f"{name}[]"
+
+
 def receiver_types(
     text: str,
     receivers: set[str],
@@ -1380,10 +1427,12 @@ def receiver_types(
     out: dict[str, str] = {}
     scopes: tuple[dict[str, str | None], ...]
     for r in receivers:
-        if r.startswith("this."):
-            name, scopes = r[5:], (field_map,)
+        element = lang == "csharp" and r.endswith("[]")  # #11127: `element_receiver`'s `motors[]`
+        base_r = r[:-2] if element else r
+        if base_r.startswith("this."):
+            name, scopes = base_r[5:], (field_map,)
         else:
-            name, scopes = r, (local, field_map)
+            name, scopes = base_r, (local, field_map)
         if not name or "." in name or not re.fullmatch(_IDENT, name):
             continue
         for scope in scopes:
@@ -1393,6 +1442,10 @@ def receiver_types(
                     typ = qualified[name]
                 elif typ and scope is field_map and field_qualified.get(name):
                     typ = field_qualified[name]
+                if element:
+                    if not typ.endswith("[]"):
+                        break  # not a proven array (`List<T>`, an indexer): left out, so it stays an expression
+                    typ = typ[:-2]
                 out[r] = "" if not typ or typ.endswith("[]") or typ in CS_PRIMITIVES else typ
                 break
     return out

@@ -18,7 +18,7 @@ Only the latest release gets security fixes. When an advisory affects older rele
 
 What we do:
 
-- **Password files stay closed.** A scan does not open `.env`, `.netrc`, `.pgpass`, `.npmrc`, `.pypirc`, `.my.cnf`, `.htpasswd`, `.git-credentials` or their variants unless you add `--read-env-files`. A required test, `tests/security_auditing/test_password_files_stay_closed.py`, fails if any part of a scan opens one. `gitgalaxy check secrets` is different: you run it to find secrets, so it may read such files. It never prints a secret it finds.
+- **Password files stay closed.** A scan does not open `.env`, `.netrc`, `.pgpass`, `.npmrc`, `.pypirc`, `.my.cnf`, `.htpasswd`, `.git-credentials`, private SSH keys, Terraform variables and state (`.tfvars`, `.tfstate`), or the credential files of cloud, container and package tools (such as `.aws/credentials`, `.docker/config.json` and `.kube/config`) unless you add `--read-env-files`. The full list is in `gitgalaxy/security/password_files.py`. A Kubernetes `secrets.yaml` is scanned, so that `--fail-on-secrets` can check it. A required test, `tests/security_auditing/test_password_files_stay_closed.py`, fails if any part of a scan opens one. `gitgalaxy check secrets` is different: you run it to find secrets, so it may read such files. It never prints a secret it finds.
 - **Nothing is uploaded.** A scan runs on your machine and sends your code nowhere. If you upload a report, for example from CI, that copy is yours to protect.
 - **We publish what gets through.** [Known limits](https://gitgalaxy.io/docs/accuracy/known-limits/) lists the gaps we know of.
 

@@ -8,7 +8,11 @@
 // Output is the contract of callgraph_refs.py:
 //
 //	{"tool":"go-callgraph","files":N,"defs":[[path,name,line]],
-//	 "edges":[[caller,callee,line]],"external":[[caller,calleeName]]}
+//	 "edges":[[caller,callee,line]],"external":[[caller,calleeName]],
+//	 "edge_kinds":[[caller,callee,"dynamic"]]}
+//
+// An edge is `dynamic` when no call site names its callee: every site goes through
+// an interface or a func value. A direct call (ssa's StaticCallee) is not listed.
 //
 // A def is a named function or method with a body, named bare (`Execute`, not
 // `Command.Execute`) at the line of its `func` keyword, as the engine reports it.
@@ -116,6 +120,7 @@ func main() {
 		src, dst key
 	}
 	first := map[edge]int{}
+	direct := map[edge]bool{}
 	external := map[[2]any]bool{}
 	var extKeys [][2]any
 	_ = callgraph.GraphVisitEdges(graph, func(e *callgraph.Edge) error {
@@ -139,6 +144,9 @@ func main() {
 			if old, ok := first[ed]; !ok || (line > 0 && line < old) {
 				first[ed] = line
 			}
+			if e.Site != nil && e.Site.Common().StaticCallee() != nil {
+				direct[ed] = true
+			}
 			return nil
 		}
 		if callee.Parent() != nil || callee.Name() == "init" {
@@ -159,12 +167,16 @@ func main() {
 		Defs     [][]any `json:"defs"`
 		Edges    [][]any `json:"edges"`
 		External [][]any `json:"external"`
-	}{Tool: "go-callgraph", Files: len(files), Defs: [][]any{}, Edges: [][]any{}, External: [][]any{}}
+		Kinds    [][]any `json:"edge_kinds"`
+	}{Tool: "go-callgraph", Files: len(files), Defs: [][]any{}, Edges: [][]any{}, External: [][]any{}, Kinds: [][]any{}}
 	for k := range defs {
 		out.Defs = append(out.Defs, []any{k[0], k[1], k[2]})
 	}
 	for e, line := range first {
 		out.Edges = append(out.Edges, []any{e.src[:], e.dst[:], line})
+		if !direct[e] {
+			out.Kinds = append(out.Kinds, []any{e.src[:], e.dst[:], "dynamic"})
+		}
 	}
 	for _, e := range extKeys {
 		k := e[0].(key)
@@ -173,6 +185,7 @@ func main() {
 	sortRows(out.Defs)
 	sortRows(out.Edges)
 	sortRows(out.External)
+	sortRows(out.Kinds)
 	enc := json.NewEncoder(os.Stdout)
 	if err := enc.Encode(out); err != nil {
 		fail(err)

@@ -104,6 +104,8 @@ Properties worth knowing before extending either:
 * **Fact channels are a registry (#3383).** `core/fact_channels/` holds one module per channel (schema, insert, restore, `galaxy_ir` field, differential tag, and audit/LLM report sections), registered in `core/fact_channels/__init__.py` (`CHANNELS`). `record_keeper`, `state_rehydrator`, `audit_recorder`, and `llm_recorder` all iterate it. A new channel adds its module and one `CHANNELS` line, and `tests/core_engine/test_fact_channels.py` fails if its table is missing from `recorders/README.md` or the recipe (`how_to_add_a_fact_channel.md`).
 * **These edges never enter the import graph.** PageRank, popularity, blast radius and every risk score are unaffected; only `edge_data` grows, under its own `edge_kind`.
 
+`possible_links.py` adds the links that take several statements or files to read: a CICS transfer through a field or a menu table, a program to its BMS screens, and a CSD deck to its programs.
+
 ### 5b. `cics_macro_level.py` (macro-level CICS and CICS Assembler, #5121)
 **Role:** Names two refusal families so such programs are refused by name, not read as broken COBOL: `macro-level CICS` (`DFHxx TYPE=` macro calls, CSA / TCA addressing, Era 0) and `CICS Assembler` (HLASM written for CICS). A pure function over COBOL code lines or assembler lines, used by the det translator (`det/source.py`) and the feature inventory (`refusal_families`). It never fires on command-level `EXEC CICS`, the macro TABLES (resource definitions, `cics_macro_tables.py`) or BMS map macros. Register entry X55.
 

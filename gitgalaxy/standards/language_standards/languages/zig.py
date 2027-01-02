@@ -143,6 +143,8 @@ DEFINITION: dict[str, Any] = {
             r"|@ptrCast|@intCast|@alignCast|@bitCast|@truncate|@enumFromInt"
             # #12170: a forced unwrap, `const` cast away, a pointer made of a number, the checks switched off, an error swallowed
             r"|\.\?|@constCast\b|@volatileCast\b|@ptrFromInt\b|@setRuntimeSafety\([ \t]*false\b|\bcatch[ \t]*(?:\|_\|[ \t]*)?\{[ \t]*\}"
+            # #12203, ruling 2026-12-28: a reinterpretation through `std.mem` too
+            r"|\bmem\.(?:asBytes|toBytes|bytesToValue|bytesAsValue|sliceAsBytes|bytesAsSlice)[ \t]*\("
         ),
         # 8. danger: High-Risk Execution. Forceful panics and process terminations.
         # BUG FIX: `@panic` is `@`-prefixed -- same leading-\b bug.
@@ -336,6 +338,11 @@ DEFINITION: dict[str, Any] = {
             r"@ptrCast\b|@intCast\b|@alignCast\b|@bitCast\b|@as\b|@(?:float|const|volatile|error|addrSpace)Cast\b|@truncate\b"
             r"|@(?:floatFromInt|enumFromInt|ptrFromInt|errorFromInt|intFrom(?:Enum|Float|Ptr|Bool|Error)|tagName|errorName)\b"
             r"|\bstd\.fmt\.parse(?:Int|Unsigned|Float|IntSizeSuffix)[ \t]*\(|\bstd\.meta\.stringToEnum[ \t]*\(|\bstd\.unicode\.utf8(?:Encode|Decode)\w{0,10}[ \t]*\("
+            # #12203: bytes seen as a value (also safety_bypasses'), checked casts, re-encoding, hex and text parses
+            r"|\bmem\.(?:asBytes|toBytes|bytesToValue|bytesAsValue|sliceAsBytes|bytesAsSlice)[ \t]*\("
+            r"|\bmath\.(?:cast|lossyCast)[ \t]*\(|\bstd\.fmt\.(?:bytesToHex|hexToBytes)[ \t]*\("
+            r"|\bstd\.unicode\.(?:utf8ToUtf16Le|utf16(?:Le|Be)ToUtf8|wtf8ToWtf16Le|wtf16LeToWtf8)\w{0,10}[ \t]*\("
+            r"|\bstd\.enums\.fromInt[ \t]*\(|\bstd\.Uri\.parse[ \t]*\(|\bAddress\.parse(?:Ip|Ip4|Ip6)?[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: unreachable/@panic) Aborting context.
         # BUG FIX: `@panic` is `@`-prefixed -- same leading-\b bug.

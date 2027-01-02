@@ -19326,6 +19326,8 @@ class StructuralExtractor:
                         )
                     if marked == "<expr>" and self.primary_lang_id == "php":
                         marked = php_new_receiver(safe_block, callee_pos) or marked  # `(new X())->f()`
+                    if marked == "<expr>" and self.primary_lang_id == "csharp":
+                        marked = overload_types.element_receiver(safe_block, name_start) or marked  # `motors[0].f()`
                     if marked not in seen:
                         seen.append(marked)
                     if not is_decl:
@@ -19810,6 +19812,13 @@ class StructuralExtractor:
                     cpp_const_recvs = cpp_const_receivers(typing_text or receiver_text, receivers)
                 if cpp_const_method and "this" not in cpp_const_recvs:
                     cpp_const_recvs.append("this")
+
+        if self.primary_lang_id == "csharp":
+            # #11127: an element no declared array types is the expression it was
+            for c, quals in qualifiers_seen.items():
+                qualifiers_seen[c] = list(
+                    dict.fromkeys("<expr>" if q.endswith("[]") and q not in receiver_types else q for q in quals)
+                )
 
         references: list[tuple[str, str]] = []
         property_reads: list[str] = []

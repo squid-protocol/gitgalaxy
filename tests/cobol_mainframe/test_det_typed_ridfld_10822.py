@@ -72,7 +72,9 @@ def test_a_binary_key_a_browse_writes_stays_typed(tmp_path: Path, form: str) -> 
     for item in ("wsNext", "wsPrev"):
         # packed before the runtime call, read back before the EIBRESP store
         assert re.search(rf"pack_{item}\(\)[\s\S]*?\btask\.[\s\S]*?unpack_{item}\(\);", res.java), item
-        assert re.search(rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+Cobol\.store\(eibresp,", res.java), item
+        assert re.search(
+            rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+(?:Cobol\.store\(eibresp,|eibresp = )", res.java
+        ), item
     assert "unpack_wsStart();" not in res.java  # (STARTBR only reads RIDFLD)
 
 

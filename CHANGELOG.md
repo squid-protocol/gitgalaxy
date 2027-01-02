@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.14.4 (2027-01-02)
+
+Fixes a mistake in v2.14.3 that hid some program names, keeps more credential files closed, and adds links between mainframe programs.
+
+- **Fixed: v2.14.3 hid some program names as if they were passwords.** A name with letters and digits near a word like "signon" was taken for a password and hidden in every report, such as `COSGN00C` in AWS CardDemo. A name that belongs to a scanned file or a CICS program definition now stays. A value written as a password is still hidden everywhere.
+- **Security: a scan leaves more credential files closed.** Private SSH keys, Terraform variables and state (`.tfvars`, `.tfstate`), service account keys, and files such as `.aws/credentials`, `.docker/config.json` and `.kube/config` now stay closed unless you add `--read-env-files`. **This can let a build pass that used to fail:** `scan --fail-on-secrets` no longer looks inside them, and prints a warning that names files it left closed. A Kubernetes `secrets.yaml` is still checked.
+- **Added: links between mainframe programs that a scan used to miss.** A scan now follows a CICS transfer or a `CALL` through a field or a menu table, and links programs to their screens and CSD decks to their programs. In the database these are the link kinds `possible`, `screen` and `csd`. **Importance and blast-radius numbers change for mainframe code.**
+- **Changed: five more build and dependency folders are skipped:** `site-packages`, `elm-stuff`, `_deps`, `cdk.out` and `storybook-static`.
+- **Changed: counts and scores can differ from v2.14.3 on the same code.** Rules for type conversions and a few risky calls were corrected in several languages.
+- **Fixed: very large files scan faster.**
+
 ## v2.14.3 (2027-01-01)
 
 A security release. After v2.14.2, seven AI agents tried to get made-up passwords past the redaction, and some got through. Upgrade, then delete the reports and databases older versions made. [Known limits](https://gitgalaxy.io/docs/accuracy/known-limits/) lists what can still get through.

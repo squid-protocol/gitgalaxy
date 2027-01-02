@@ -1532,7 +1532,7 @@ class LanguageDetector:
                 (
                     c
                     for c in parent_dir.iterdir()
-                    if c.is_file() and c.suffix.lower() == ext and not is_password_file(c.name)
+                    if c.is_file() and c.suffix.lower() == ext and not is_password_file(str(c))
                 ),
                 key=lambda p: p.name,
             )

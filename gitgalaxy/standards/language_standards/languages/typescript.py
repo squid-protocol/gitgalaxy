@@ -859,6 +859,12 @@ DEFINITION: dict[str, Any] = {
             r"\b(any)\b|as\s+any|!\s*[;,\n)\]\.]|!\.|@ts-ignore|@ts-expect-error|@ts-nocheck|eslint-disable|as\s+unknown\s+as|<any>"
             # #12170: a definite-assignment assertion (`let db!: Db`), an empty `catch` body and a no-op `.catch(() => {})`
             r"|(?<=[\w$])!(?=:[ \t]*[A-Za-z_{(\[])"
+            # #10807 (ruling 2026-12-28), as Java's `(T)x`: a cast to a type parameter (one capital) or to a generic
+            # type. Not an alias (`* as T`, `{ A as T } from`), a mapped key (`as K]:`) or the tail of `as unknown as`.
+            r"|(?<!\*\s)(?<!\bas[ \t]unknown[ \t])(?<!\bas[ \t]any[ \t])\bas[ \t]+(?:"
+            r"[A-Z][0-9]?(?![\w$.<])(?![ \t]*\][-+]?\??:)"
+            r"(?!(?:\s*+,\s*+[\w$]++(?:\s++as\s++[\w$]++)?){0,40}+\s*+(?:,\s*+)?\}\s*+from\b)"
+            r"|(?:[\w$]{1,80}\.){0,4}[A-Z]\w{0,80}<(?![ \t]*unknown[ \t]*>)(?=[^<>\n]))"
             r"|\bcatch\b[ \t\n]*+(?:\([^()]*\))?[ \t\n]*+\{[ \t\n]*+\}"
             r"|\.catch\([ \t\n]*+(?:async[ \t\n]++)?(?:function[ \t\n]*+\*?[ \t\n]*+[\w$]*+[ \t\n]*+\([^()]*\)|\([^()]*\)[ \t\n]*+=>|[\w$]++[ \t\n]*+=>)[ \t\n]*+\{[ \t\n]*+\}[ \t\n]*+\)"
         ),

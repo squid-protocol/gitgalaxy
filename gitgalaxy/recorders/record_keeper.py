@@ -2445,7 +2445,7 @@ class RecordKeeper:
                     edge_rows,
                 )
 
-        # #3200: the 'call'/'exec' edges. Same table, same shape, resolved by a
+        # #3200: the 'call'/'exec' edges, and possible_links.py's 'possible'/'screen'/'csd'. Same table, same shape, resolved by a
         # different rule (invocation_resolver.py) and NOT part of the graph, so
         # they are inserted separately from the import edges above and never
         # counted into network_edges_unrecorded, which is a statement about the

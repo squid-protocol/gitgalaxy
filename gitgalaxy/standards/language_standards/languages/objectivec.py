@@ -543,7 +543,12 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C1b: system( and NSTask run a program (c parity; call form, C2).
         "high_risk_execution": re.compile(
             # #12170: c's calls (`exit(`, not `&exit`), and an implementation swapped under a live class
-            r"\bNSTask\b|\bmethod_(?:exchangeImplementations|setImplementation)[ \t]*\(|" + _C_RISK_CALLS
+            r"\bNSTask\b|\bmethod_(?:exchangeImplementations|setImplementation)[ \t]*\(|"
+            + _C_RISK_CALLS
+            # #12189: script run by a JavaScript engine or web view, and NSTask's launch, sent as a message. A receiver
+            # (or a continuation line) comes first, so a `- (void)evaluateScript:` declaration and a @selector are not.
+            + r"|(?:(?<=[\w\]])|(?m:^))[ \t]+(?:evaluateScript|evaluateJavaScript|stringByEvaluatingJavaScriptFromString"
+            r"|callAsyncJavaScript|launchAndReturnError):"
         ),
         # 9. io: I/O & Network Boundaries. Disk, Network, and URL fetching (Includes NeXTSTEP NX prefixes & TBL WWW wrappers).
         "io": re.compile(

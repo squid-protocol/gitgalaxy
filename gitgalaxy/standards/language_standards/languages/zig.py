@@ -156,7 +156,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bstd\.process\.(?:Child\.(?:run|init|exec)|execv|execve)[ \t]*\(|\bstd\.(?:posix|os\.linux|c)\.(?:kill|fork|execve\w{0,3}|ptrace)[ \t]*\("
             r"|\b(?:std\.)?DynLib\.open(?:Z)?[ \t]*\(|\bstd\.os\.linux\.syscall\d[ \t]*\(|\.(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?\bPROT\.EXEC\b"
             # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
-            r"|(?<=\w)\.deleteTree(?:MinStackSize|Absolute)?[ \t]*\(|" + SETID_CALL
+            r"|(?<=[\w)\]])\.deleteTree(?:MinStackSize|Absolute)?[ \t]*\(|" + SETID_CALL
         ),
         # 9. io: I/O & Network Boundaries. Standard library IO, Network, and Filesystem interactions.
         "io": re.compile(

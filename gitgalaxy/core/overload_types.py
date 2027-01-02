@@ -1336,39 +1336,52 @@ _KT_CAST_TYPE = (
 
 
 _KT_CAST_CAP = 128
+# A string or char literal is one token, so a bracket, `;` or `else` written inside it is not code.
+_KT_TOKEN = re.compile(r""""(?:\\.|[^"\\\n])*+"?|'(?:\\.|[^'\\\n])*+'?|[(){}\[\];\n]|\belse\b""")
 
 
 def _kt_close(text: str, at: int) -> int:
     """The index of the bracket closing `text[at]` (`(` or `{`); the text's end when it never closes."""
     opener, depth = text[at], 0
-    for i in range(at, len(text)):
-        if text[i] == opener:
+    for m in _KT_TOKEN.finditer(text, at):
+        if m.group() == opener:
             depth += 1
-        elif text[i] == _OPEN[opener]:
+        elif m.group() == _OPEN[opener]:
             depth -= 1
             if not depth:
-                return i
+                return m.start()
     return len(text)
 
 
 def _kt_body(text: str, at: int) -> tuple[int, int]:
-    """The branch written from `at`: its `{..}` block, or the rest of the line."""
+    """The branch written from `at`: its `{..}` block, or the one statement on the line, which a `;`, an `else`
+    or the enclosing block's closer ends."""
     while at < len(text) and text[at] in " \t\r\n":
         at += 1
     if text.startswith("{", at):
         return at, _kt_close(text, at)
-    end = text.find("\n", at)
-    return at, len(text) if end < 0 else end
+    depth = 0
+    for m in _KT_TOKEN.finditer(text, at):
+        token = m.group()
+        if token in ("(", "[", "{"):
+            depth += 1
+        elif token in (")", "]", "}"):
+            if not depth:
+                return at, m.start()
+            depth -= 1
+        elif not depth and token in (";", "\n", "else"):
+            return at, m.start()
+    return at, len(text)
 
 
 def _kt_rest_of_block(text: str, at: int) -> int:
     depth = 0
-    for i in range(at, len(text)):
-        if text[i] == "{":
+    for m in _KT_TOKEN.finditer(text, at):
+        if m.group() == "{":
             depth += 1
-        elif text[i] == "}":
+        elif m.group() == "}":
             if not depth:
-                return i
+                return m.start()
             depth -= 1
     return len(text)
 
@@ -1408,10 +1421,14 @@ def kotlin_smart_cast(text: str, name: str) -> str:
         start, end = _kt_body(text, closed + 1)
         if not cast.group("not"):
             scopes.append((opened + 1 + cast.end(), end, cast.group("t")))
-        elif cond.strip() == cast.group(0) and re.match(
-            r"(?:return|throw|continue|break)\b", text[start : start + 80].lstrip(" \t\r\n{")
+        elif (
+            cond.strip() == cast.group(0)
+            # `else if (o !is T) return` guards one path only
+            and text[max(0, m.start() - 80) : m.start()].rstrip(" \t\r")[-1:] in ("", "\n", "{", "}", ";")
+            and re.match(r"(?:return|throw|continue|break)\b", text[start : start + 80].lstrip(" \t\r\n{"))
         ):
-            scopes.append((end, _kt_rest_of_block(text, end + 1), cast.group("t")))
+            after = end + 1 if text.startswith("{", start) else end
+            scopes.append((end, _kt_rest_of_block(text, after), cast.group("t")))
     for m in re.finditer(r"\bwhen[ \t]{0,8}\([ \t]{0,8}" + n + r"[ \t]{0,8}\)[ \t\r\n]{0,40}\{", text):
         closed = _kt_close(text, m.end() - 1)
         branch = re.compile(r"(?:^|[{;\n])[ \t]{0,80}is[ \t]{1,8}" + _KT_CAST_TYPE + r"[ \t]{0,8}->")

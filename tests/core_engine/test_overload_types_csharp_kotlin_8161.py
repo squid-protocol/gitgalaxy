@@ -236,7 +236,18 @@ def test_kotlin_smart_cast_types_a_receiver_only_when_every_call_is_inside_it():
     assert got("if (o is Motor && o.isOn()) o.run()") == "Motor"
     assert got("if (o !is Motor) return\n o.run()") == "Motor"
     assert got("when { o is Motor -> o.run()\n }") == "Motor"
+    assert got("if (o !is Motor) return; o.run()") == "Motor"
+    assert got('if (o is Motor) o.run(")") else log()') == "Motor"
     for body in (
+        "if (o is Motor) o.run() else o.stop()",
+        "if (o is Motor) o.run(); o.stop()",
+        'if (o is Motor) o.run("(") else o.stop()',
+        'if (o is Motor) { log("{") } else { o.stop() }',
+        "when (o) { is Motor -> o.run(); else -> o.stop() }",
+        "when { o is Motor -> o.run(); else -> o.stop() }",
+        "run { if (o !is Motor) return }\n o.run()",
+        "if (c) { if (o !is Motor) return; }\n o.run()",
+        "if (c) log() else if (o !is Motor) return\n o.run()",
         "if (o is Motor) { o.run() }\n o.stop()",
         "if (o is Motor) { o.run() } else { o.stop() }",
         "if (o is Motor || x) { o.run() }",

@@ -11,11 +11,8 @@ short_circuit:
   missing:
     abap: "AND, OR"
     batch: "&&, ||"
-    fsharp: "&&, ||"
     glsl: "&&, ||"
     hcl: "&&, ||"
-    ocaml: "&&, ||"
-    tcl: "&& and || in expr"
     yacc: "&&, || in C actions"
   unchecked:
     clist: "AND, OR"

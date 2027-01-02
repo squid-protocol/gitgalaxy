@@ -188,7 +188,7 @@ COLUMNS = (
     ("Types", "main/docs/class_start_rule_contract.md"),
     ("Calls", "main/docs/function_call_graph.md"),
     ("Imports", "generated/docs/graph_shapes/coverage.md"),
-    ("Families in this language", "main/docs/keyword_depth/matrix.md"),
+    ("Families in this language", "generated/docs/keyword_depth/matrix.md"),
 )
 STRUCTURE = (("functions", "func_start"), ("types", "class_start"), ("calls", "calls_out"), ("imports", "import"))
 

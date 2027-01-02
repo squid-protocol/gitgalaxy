@@ -312,8 +312,12 @@ docs/language_status/readiness_report.md
 # rosetta_snapshot.json) and published; the sources stay committed.
 docs/self_scan/family_validity_chart.svg
 docs/self_scan/family_validity_matrix.svg
-# #12170: the vocabulary-depth matrix picture is rendered from the committed ledger files and published, never committed.
+# #12170, #12802: the vocabulary-depth pages are rendered from the rules, cases and ledger files and published, never
+# committed: their totals made every two keyword-depth PRs conflict. plan.md is hand-written and stays committed.
 docs/keyword_depth/matrix.svg
+docs/keyword_depth/matrix.md
+docs/keyword_depth/log.md
+docs/keyword_depth/families/
 docs/language_sheets/*.md
 docs/language_sheets/*.svg
 # #5280, #5286: the progress page, its slide and its issues cache (tests/tools/progress_report.py)

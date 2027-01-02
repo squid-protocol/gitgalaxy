@@ -12,9 +12,10 @@ description: "Keyword depth (#12170): the plan for the cell ledger, the V0-V6 la
 - `V0` means the language has a rule for the family. A language with no rule has no cell (it shows `-`), so it is not in any count.
 - Families are the 44 `site` contracts plus `test_skip` (an annotation contract that rounds 1 and 2 measured): 45 families, 1,792 cells
   on 2026-12-26. Wave 2 is the ten CICS-estate languages in `ledger/waves.json`.
-- Pages are rendered into `docs/keyword_depth/` (`matrix.md`, `log.md`, `families/<family>.md`). `ledger audit` runs in
-  `tests/tools/test_keyword_depth_ledger.py`, so CI fails on a stale page, an incomplete attestation or a family added without a
-  ledger file. Fix with `ledger init` then `ledger render`.
+- Pages (`matrix.md`, `log.md`, `families/<family>.md`) are rendered from the ledger and published to
+  [the `generated` branch](https://github.com/squid-protocol/gitgalaxy/tree/generated/docs/keyword_depth), never committed
+  (#12802). `ledger audit` runs in `tests/tools/test_keyword_depth_ledger.py`, so CI fails on an incomplete attestation or a
+  family added without a ledger file (fix with `ledger init`).
 - The 84 measured cells show as `V4~`: they have a first and a hidden set but no taxonomy or authority inventory yet, so their unbroken
   level is V0. The first V1 and V2 work is to fix each family's groups and inventory its vocabulary.
 

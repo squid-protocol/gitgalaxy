@@ -66,6 +66,9 @@ from gitgalaxy.core.network_risk_sensor import (
     MACRO_DEFINE_PREFIX,
     MACRO_INCLUDE_PREFIX,
     PACKAGE_HEADER_PREFIX,
+    PERL_DEFAULT_IMPORT_PREFIX,
+    PERL_EXPORT_PREFIX,
+    PERL_IMPORT_PREFIX,
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
     RUST_IMPL_PREFIX,
@@ -74,6 +77,7 @@ from gitgalaxy.core.network_risk_sensor import (
     SWIFT_TYPE_PREFIX,
     NetworkRiskSensor,
 )
+from gitgalaxy.core.perl_calls import import_bindings as perl_import_bindings
 from gitgalaxy.core.possible_links import possible_links
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
@@ -1742,6 +1746,16 @@ def _fortran_intrinsic_modules(code: str) -> dict[str, str]:
     return {k: v for k, v in found.items() if k not in plain}
 
 
+def _perl_import_facts(code: str) -> dict[str, str]:
+    """#11127: what a Perl file imports by name or by default, and what it exports by default."""
+    named, defaults, exported = perl_import_bindings(code)
+    return {
+        **{PERL_IMPORT_PREFIX + name: module for name, module in named.items()},
+        **{PERL_DEFAULT_IMPORT_PREFIX + module: module for module in defaults},
+        **{PERL_EXPORT_PREFIX + name: name for name in exported},
+    }
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
     a Python file's imported names; #10711: and a Zig
@@ -1751,6 +1765,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     it means); the same module twice is kept. #4253: each `export * from "spec"` is carried in
     the same map as `{STAR_EXPORT_PREFIX + spec: spec}` (persisted with the aliases).
     """
+    if lang_id == "perl":
+        return _perl_import_facts(code) if "use" in code or "import" in code or "EXPORT" in code else {}
     if lang_id == "fortran":
         return _fortran_intrinsic_modules(code)
     if lang_id == "go":

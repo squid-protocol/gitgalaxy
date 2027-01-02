@@ -61,8 +61,8 @@ The fitting scripts are in the owner's scratch folder (`kd-triage-2026-12-29`, l
 
 - `python tests/tools/keyword_depth.py ledger predictions` lists the cells, worst first.
 - Work the likely bad cells first. Score some likely good ones too, or nobody learns whether a check mark can be trusted.
-- When a rated cell gets its first blind score, add it under `outcomes` with the score of the rules **before** any fix, then run
-  `ledger render`. The mark leaves the charts by itself.
+- When a rated cell gets its first blind score, add it under `outcomes` with the score of the rules **before** any fix. The
+  mark leaves the charts by itself.
 
 ## 5. Review and updates
 

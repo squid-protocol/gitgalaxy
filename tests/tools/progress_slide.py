@@ -817,7 +817,7 @@ def render(prog: dict[str, Any]) -> str:
             2,
             "Our own test suites",
             f"Written by us to break the translator, never in a total: {' and '.join(parts)}.\n"
-            "The practice codebases come before translator support, so most programs still have holes. Their first "
+            f"The practice codebases were written before translator support existed. {progress_report.open_world_whole(levels)} Their first "
             "translate run is measured once (rule 5) and kept, and still sits on the right of each row.\n"
             + (
                 f"The level apps climb the ladder as development estates, {cap_lv} and no further: no det mutation "

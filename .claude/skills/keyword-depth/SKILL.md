@@ -105,14 +105,14 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
   (`ship-pr`). Merging is the owner's call.
   Read the hits themselves: a wrong form can pass both blind sets and show only there (a bare `::verb(` arm in a Rust
   rule also matches module functions, such as proc-macro code generators, #12295).
-- Record the round in `tests/extraction/keyword_depth/ledger/<family>.json` (`rounds`: writer model id, first-look score, the frozen-rules commit and the hidden file's sha256, PR), attest any V1/V2/V5/V6 step done, then `python tests/tools/keyword_depth.py ledger render` (a new hidden round needs `old_total`, or render fails with KeyError). The family's child issue and `docs/keyword_depth/matrix.md` are the tracker; #12170 no longer is.
+- Record the round in `tests/extraction/keyword_depth/ledger/<family>.json` (`rounds`: writer model id, first-look score, the frozen-rules commit and the hidden file's sha256, PR), attest any V1/V2/V5/V6 step done, then run `python tests/tools/keyword_depth.py ledger render` to see that the pages render (a new hidden round needs `old_total`, or render fails with KeyError). The family's child issue and [`matrix.md` on the `generated` branch](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/keyword_depth/matrix.md) are the tracker; #12170 no longer is.
 - Give the hidden round its `cells`: `{language: [forms found, forms, lookalikes counted, lookalikes]}`. The charts show that number (SOP-003).
-- After any rule change run `python tests/tools/keyword_depth.py unmark`, then `ledger render`: it drops the stale `xfail` marks in `batch/`.
+- After any rule change run `python tests/tools/keyword_depth.py unmark`: it drops the stale `xfail` marks in `batch/`.
   It reads only the `batch/` files: remove stale `xfail` marks in `tests/extraction/keyword_depth/cases.json` by hand
   (#12611).
 - `unmark` drops stale marks in every family, not only yours: revert the other batch files (#12786).
-- `docs/keyword_depth/matrix.md` conflicts whenever another PR changes a cell or ledger: take either side and run
-  `ledger render`, never hand-merge it (#12677).
+- Never commit `matrix.md`, `log.md` or `families/*.md` under `docs/keyword_depth/`: they are git-ignored, and main publishes them to
+  the `generated` branch after the merge (#12802). A branch from before that conflicts on them once: `git rm` them in the merge.
 - If the cell has a predicted rating (`keyword_depth.py ledger predictions`), record its score on the old rules under `outcomes` in
   `ledger/predictions.json`, before rendering (SOP-007, `docs/agents/predicted-rating-protocol.md`).
 - Say which model wrote the cases. A hidden set from a different writer than the first set is an extra independence check, not a replacement.

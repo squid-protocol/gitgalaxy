@@ -2,9 +2,9 @@
 
     python tests/tools/keyword_depth.py ledger init      # create a ledger file for each family that lacks one
     python tests/tools/keyword_depth.py ledger status    # counts per level; the next cells to work on
-    python tests/tools/keyword_depth.py ledger render    # rewrite docs/keyword_depth/*.md
+    python tests/tools/keyword_depth.py ledger render    # write the pages under docs/keyword_depth/ (git-ignored)
     python tests/tools/keyword_depth.py ledger predictions  # predicted ratings of unscored cells, and how they are doing
-    python tests/tools/keyword_depth.py ledger audit     # what CI runs: problems in the ledger or stale pages
+    python tests/tools/keyword_depth.py ledger audit     # what CI runs: problems in the ledger
 
 What is stored and what is derived
 ----------------------------------
@@ -26,7 +26,8 @@ The levels (never "proven"; report the count at each):
 A cell's *reached* level is the highest rung with evidence; its *unbroken* level is the highest rung with every lower
 rung evidenced. They differ when a rung was skipped, which the pages mark with `~` (round 1 and 2 cells have V3 and V4
 but no V1 or V2). `predictions.json` holds predicted ratings for cells nobody has scored: an estimate made to rank work (SOP-007),
-and they never change a level. Plan: `docs/keyword_depth/plan.md`; method: `docs/agents/keyword-depth-method.md`.
+and they never change a level. The pages are never committed: every one carries totals, so any two PRs that changed a
+cell conflicted (#12802). `generated_docs.py` renders them in CI and publishes them to the `generated` branch. Plan: `docs/keyword_depth/plan.md`; method: `docs/agents/keyword-depth-method.md`.
 """
 
 from __future__ import annotations
@@ -344,7 +345,7 @@ def cell_label(data: dict[str, Any], family: str, lang: str) -> str:
 
 
 def audit(data: dict[str, Any] | None = None) -> list[str]:
-    """Problems with the ledger; an empty list passes. Stale rendered pages are reported too."""
+    """Problems with the ledger; an empty list passes."""
     data = data or all_cells()
     problems: list[str] = prediction_problems(data["predictions"])
     for family in data["order"]:
@@ -394,9 +395,6 @@ def audit(data: dict[str, Any] | None = None) -> list[str]:
         ledger = data["ledgers"].get(family)
         if fact["holdout"] and ledger and not any(row["kind"] == "hidden" for row in ledger["rounds"]):
             problems.append(f"{family}/{lang}: a hidden set is committed but {family} has no hidden round recorded")
-    for path, text in rendered(data).items():
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
-            problems.append(f"{path.relative_to(ROOT)} is stale (run `ledger render`)")
     return problems
 
 
@@ -466,13 +464,23 @@ def cells_text(
     return "\n".join(lines)
 
 
+def page_names(data: dict[str, Any]) -> list[str]:
+    """Every page the ledger renders, relative to `docs/keyword_depth/`."""
+    return ["matrix.md", "log.md", *(f"families/{family}.md" for family in data["order"] if family in data["ledgers"])]
+
+
+def render_page(data: dict[str, Any], name: str) -> str:
+    """One page of `page_names`."""
+    if name == "matrix.md":
+        return render_matrix(data)
+    if name == "log.md":
+        return render_log(data)
+    return render_family(data, Path(name).stem)
+
+
 def rendered(data: dict[str, Any]) -> dict[Path, str]:
     """Every page the ledger renders, by path."""
-    pages = {DOCS / "matrix.md": render_matrix(data), DOCS / "log.md": render_log(data)}
-    for family in data["order"]:
-        if family in data["ledgers"]:
-            pages[DOCS / "families" / f"{family}.md"] = render_family(data, family)
-    return pages
+    return {DOCS / name: render_page(data, name) for name in page_names(data)}
 
 
 def render_matrix(data: dict[str, Any]) -> str:

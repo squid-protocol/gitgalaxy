@@ -24,8 +24,9 @@
 #                  (a method call `x.push(` never links it to a wrapper `push`);
 #   - `calls`      unqualified call sites per callee name, counted inside the
 #                  file's function bodies after the literal shield;
-#   - `macros`     function-like `#define` aliases (C-preprocessor languages
-#                  only), with the rules their body hits and the names it calls
+#   - `macros`     `#define` aliases, function-like or a bare name (`#define
+#                  curlx_malloc malloc`; C-preprocessor languages only), with
+#                  the rules their body hits and the names it calls
 #                  (never its own parameters: `EMIT_ARG(fun, ...)` calling
 #                  `fun(` is the argument, not a function named fun).
 #
@@ -71,6 +72,20 @@ _DEFINE = re.compile(
     + r"]["
     + ID_CONTINUE
     + r"]*)\(([^)\n]{0,200})\)[ \t]*((?:[^\n\\]|\\\n){0,400})",
+    re.M,
+)
+# An object-like alias: the whole body is one name, `#define curlx_malloc malloc` (parentheses and a trailing comment
+# allowed). A call `curlx_malloc(n)` expands to `malloc(n)`, so it is the same alias as the function-like form.
+_DEFINE_ALIAS = re.compile(
+    r"^[ \t]*#[ \t]*define[ \t]+(["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]*)[ \t]+(\([ \t]*)?(["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]*)(?(2)[ \t]*\))[ \t]*(?=\r?\n|/[*/]|\Z)",
     re.M,
 )
 # A call-shaped name inside a macro body. #3814: a UAX #31 name, never begun after a combining mark.
@@ -217,6 +232,18 @@ def extract_wrapper_facts(
             called = called[:_MAX_CALLEES]
             if hits or called:
                 macros.append({"name": m.group(1), "hits": hits, "called": called})
+        for m in _DEFINE_ALIAS.finditer(raw_text):
+            name, target = m.group(1), m.group(3)
+            if name == target or target in _MACRO_IGNORE:
+                continue
+            hits = sorted(r for r, p in patterns.items() if p.search(f"{target}("))
+            # A name the rule already counts (`#define strdup _strdup`) hides nothing: its calls are literal hits, and
+            # crediting them here would count one site twice. Two capitalised names are a constant, not a call.
+            if any(p.search(f"{name}(") for p in patterns.values()) or (
+                not hits and name.isupper() and target.isupper()
+            ):
+                continue
+            macros.append({"name": name, "hits": hits, "called": [target]})
 
     if not (candidates or calls or macros):
         return None

@@ -75,6 +75,16 @@ GROUP_FIX = "golden:needs-fix"  # golden_group.py: the group's bless moved somet
 # the checks that compare with a committed snapshot: both crucible legs, and the DOOM-rosetta shards
 GOLDEN_CHECK = re.compile(r"crucible-audit \((full-precision|zero-dependency)\)|shard \d+ \(\d+ LOC\)")
 OWED_TEXT = "golden owed: merges with its group"
+GROUP_BRANCH = "golden-group/"
+SNAPSHOT_DIRS = ("tests/golden_master_audit/", "tests/golden_master_zero_dep_audit/", "tests/golden_doom_rosetta/")
+# 2027-01-02: #12818 carried its own snapshots and merged while group #12897 was in CI. That voided the group's bless and
+# cost its members 65 minutes. Such a PR waits for a group that is on its way, but never longer than this: a stuck group
+# must not hold up the rest.
+GROUP_TURN = 75 * 60
+# "Hold until: 2027-01-02T14:30Z" in a writer's comment: shepherd:hold comes off then. #12811's hold was to end at
+# 2:30 PM and was still on 14 hours later, because nobody came back for it.
+HOLD_UNTIL = re.compile(r"^\W*Hold until:\W*(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z)", re.M | re.I)
+CONFLICT = "merge conflict"
 STATUS = (NEEDS, WAITING, RETRYING, REAPPROVE, OWNER)
 # GitHub's wording when the token may not touch a PR that edits workflow files, or lacks a permission: retrying cannot help
 PERMANENT_REFUSAL = re.compile(
@@ -281,6 +291,12 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
             )
     if s["state"] != "open":
         return acts
+    if HOLD in labels and s.get("hold_until") and s["now"] >= s["hold_until"]:
+        labels.discard(HOLD)
+        acts.append({"op": "unlabel", "label": HOLD})
+        acts.append(
+            {"op": "comment", "body": f"CI shepherd: the end time of this hold has passed, so `{HOLD}` was removed."}
+        )
     if ev_label == FULL and FULL in labels:  # a writer's (a non-writer's was removed above): the plan reads it live
         acts.append({"op": "rerun_det", "sha": s["head_sha"]})
     dropped = False
@@ -340,8 +356,12 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
             retrying.append(f)
         else:  # real, a dirty tree, an infra failure with its reruns used up, or no run to rerun
             needs.append(f)
-    if s["mergeable_state"] == "dirty":
-        needs.append({"check": "merge conflict", "triage": "dirty"})
+    # GitHub answers "unknown" for a while after every merge to main. Until it knows, a conflict this head already had
+    # stands: reading it as clean took needs-fix off and put it back after each merge (#12811, 20 times in a day).
+    known = s.get("gate_now") or ("", "")
+    still = s["mergeable_state"] == "unknown" and known[0] == "failure" and CONFLICT in known[1]
+    if s["mergeable_state"] == "dirty" or still:
+        needs.append({"check": CONFLICT, "triage": "dirty"})
     if s["matrix"] == "red":
         needs.append({"check": "full-suite matrix", "triage": "real"})
 
@@ -378,6 +398,8 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
         blocked.append(f"{HOLD} is set")
     if OWED in labels:
         blocked.append(OWED_TEXT)
+    if s.get("group_ahead"):
+        blocked.append(f"golden group #{s['group_ahead']} goes first: both edit the golden snapshots")
     # #6919: a real failure of any check that gates, not only a required one, turns auto-merge off until the head is
     # green again; with the required checks alone a red path-filtered check merged (#6881, #6894, #6895)
     blocking = [_base_name(f["check"]) for f in needs if _gates(f["check"])]
@@ -704,6 +726,38 @@ def _graphql_prs(graphql: pr_check.GraphQL, numbers: list[int]) -> dict[int, dic
     return out
 
 
+def hold_until(comments: list[dict[str, Any]], labelled: str | None, may: Callable[[str], bool]) -> float | None:
+    """When this hold ends: the newest "Hold until:" in a writer's comment. One that had passed before the label went on
+    belongs to an earlier hold."""
+    for c in reversed(comments):
+        said = HOLD_UNTIL.findall(c.get("body") or "")
+        login = (c.get("user") or {}).get("login")
+        if said and login and may(login):
+            end, start = _to_epoch(said[-1]), _to_epoch(labelled)
+            return end if end and start and end > start else None
+    return None
+
+
+def group_ahead(n: int, api: Api, now: float) -> int | None:
+    """The golden group PR that PR n must let pass: one on its way to main, while n carries snapshots of its own."""
+    files = pr_check.paged(api, f"repos/{REPO_SLUG}/pulls/{n}/files")
+    if not any((f.get("filename") or "").startswith(SNAPSHOT_DIRS) for f in files):
+        return None
+    for g in pr_check.paged(api, f"repos/{REPO_SLUG}/pulls?state=open"):
+        opened = _to_epoch(g.get("created_at"))
+        if (
+            g["number"] != n
+            and g["head"]["ref"].startswith(GROUP_BRANCH)
+            and (g["head"].get("repo") or {}).get("full_name") == REPO_SLUG
+            and not g.get("draft")
+            and GROUP_FIX not in {x["name"] for x in g.get("labels") or []}
+            and opened
+            and now - opened < GROUP_TURN
+        ):
+            return int(g["number"])
+    return None
+
+
 def gather(
     n: int,
     api: Api = pr_check.gh_api,
@@ -929,6 +983,12 @@ def gather(
             "main_merged": f"<!-- shepherd-main-merge main={main[0]} -->" in trusted,
             "no_checks": not runs,
         }
+    clock = now if now is not None else time.time()
+    ahead = None
+    if MERGE in labels and OWED not in labels and not head_fork and not pr["head"]["ref"].startswith(GROUP_BRANCH):
+        ahead = group_ahead(n, api, clock)
+    held = actors.get(HOLD)
+    until = hold_until(comments, held.get("at"), lambda who: writer(perm(who))) if held else None
     sender = None
     if event.get("action") == "labeled" and event.get("sender"):
         sender = {"login": event["sender"], "permission": perm(event["sender"])}
@@ -964,7 +1024,9 @@ def gather(
         "gate_now": gate_now,
         "digest_text": digest_text,
         "digest_posted": f"<!-- shepherd-digest {sha} -->" in marks_text,
-        "now": now if now is not None else time.time(),
+        "now": clock,
+        **({"group_ahead": ahead} if ahead else {}),
+        **({"hold_until": until} if until else {}),
         **main_facts,
     }
 

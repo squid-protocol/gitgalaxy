@@ -50,7 +50,7 @@ def test_a_skipped_rung_leaves_the_unbroken_level_behind():
 
 
 def test_the_committed_ledger_audits_clean():
-    # Fails when a family or language is added without `ledger init`, a page is stale (`ledger render`), or an attestation is incomplete.
+    # Fails when a family or language is added without `ledger init`, or an attestation is incomplete.
     assert kdl.audit() == []
 
 

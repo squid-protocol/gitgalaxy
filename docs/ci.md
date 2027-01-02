@@ -12,7 +12,7 @@ checks on `main` are green, and (#6919) no check that ran on the head is red: se
 | Label | What it does |
 |---|---|
 | `shepherd:merge` | Marks the PR ready and turns on auto-merge (squash). GitHub merges it when the required checks pass. |
-| `shepherd:hold` | Never auto-merge. Wins over `shepherd:merge`. |
+| `shepherd:hold` | Never auto-merge. Wins over `shepherd:merge`. For a hold that should end by itself, add a comment line `Hold until: 2027-01-02T14:30Z` (UTC) after you add the label: the shepherd takes it off then. |
 | `shepherd:matrix` | Runs the full OS x Python matrix (`full-suite-gate.yml`) on the PR's head. Auto-merge stays off until a green run exists for that head. Same-repo branches only; for a fork, run the matrix by hand. |
 | (no label: implied matrix) | A PR carrying `shepherd:merge` also runs the matrix when `tests/tools/matrix_plan.py` selects it: it fixes a `ci-red-main` issue, or adds or changes a test that shells out to a platform tool without a guard or depends on path case (#8425). The digest names the reason. About 20 PRs a week (7.3% of merged PRs, replay 2026-11-18); a run is 12-14 jobs and 140-180 runner-min (4 runs, 2026-11), so about 3,000-3,600 runner-min a week. Rules and replay: `docs/agents/full-suite-matrix.md`. |
 | `shepherd:full` | The det sweep plans a full sweep instead of narrowing it to the changed cases: the shepherd reruns the latest sweep, which reads the label when it plans. (Label changes do not start the det sweep by themselves.) |
@@ -557,7 +557,10 @@ Two labels are the bot's exits. A member whose change does not apply, or whose b
 a comment, and the others go on. If the bless moved something no member showed, the group's PR opens as a draft with
 `golden:needs-fix` and lists the difference with the nearest member. Rules and code: `tests/tools/golden_group.py`.
 
-Three values are computed over the whole graph, so they can move in other files than a member's check showed once main has
+A PR that commits snapshots of its own waits while a group is on its way to main (at most 75 minutes from the group's start):
+merging first would void the group's bless. Label it `golden:owed` instead and take main's snapshots, and it joins the next one.
+
+These values are computed over the whole graph, so they can move in other files than a member's check showed once main has
 changed. They do not stop a group while their cause moved in the same snapshot, and the group's PR says how many there were:
 
 | Value | Cause |
@@ -565,6 +568,8 @@ changed. They do not stop a group while their cause moved in the same snapshot, 
 | Map position | a file's structural magnitude |
 | PageRank | a fan-in, fan-out or calls-out entry |
 | Unreferenced-functions ratio | the unreferenced-functions count |
+| Repository composition z-score | the file composition counts, or PageRank |
+| A file's row in the graph sqlite | the z-score, which is written into every row |
 
 A member's `rosetta:rebless-owed` goes on the group's PR too, so `rosetta-audit` warns there as it did on the member. The
 keyword-rosetta companion is still owed: until it merges, the audit on main is red.

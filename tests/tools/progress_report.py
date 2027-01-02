@@ -1223,6 +1223,16 @@ def _test_estate_lines(estates: dict[str, dict[str, Any]]) -> list[str]:
     return [*out, ""]
 
 
+def open_world_whole(levels: list[dict[str, Any]]) -> str:
+    """One sentence on how many of the level apps' programs translate whole, counted from their measured ladders (the
+    sentence used to be fixed text and went on saying "most still have holes" after the last hole closed, #7065)."""
+    rows = [lv["ladder"] for lv in levels if lv.get("ladder")]
+    if not rows:
+        return "No level app is surveyed yet."
+    n, whole = sum(r["programs"] for r in rows), sum(r["translated_whole"] for r in rows)
+    return f"All {n} programs now translate whole." if whole == n else f"{whole} of {n} programs translate whole so far."
+
+
 def _open_world_lines(cc: dict[str, Any]) -> list[str]:
     """#11407: the Open World level apps, L1-L4 development estates. Each row is the app's measured ladder; an app
     whose evidence report is not published yet says so rather than showing its hand-kept translate-only numbers as
@@ -1235,8 +1245,9 @@ def _open_world_lines(cc: dict[str, Any]) -> list[str]:
     out = [
         "Open World level apps of estate-crucible: development estates for the L1-L4 ladder only "
         + (f"(capped at {cap}: " if cap else "(")
-        + "no det mutation, no L5; owner 2026-12-18, #11407). Written before translator support, so most programs "
-        "still have holes; never in the denominator above.",
+        + "no det mutation, no L5; owner 2026-12-18, #11407). Written before translator support existed. "
+        + open_world_whole(levels)
+        + " Never in the denominator above.",
         "",
         "| Open World level | App | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L6 | Whole |",
         "|---|---|---|---|---|---|---|---|---|---|",

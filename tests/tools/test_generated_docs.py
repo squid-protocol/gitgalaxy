@@ -34,6 +34,15 @@ def test_no_page_is_committed_and_each_is_ignored(rel):
     assert subprocess.run(["git", "check-ignore", "-q", rel], cwd=REPO, check=False).returncode == 0
 
 
+def test_every_keyword_depth_page_is_generated_and_only_the_plan_is_committed():
+    """#12802: each page carries totals, so two PRs that changed different cells always conflicted in a committed copy."""
+    from tests.tools import keyword_depth_ledger as kdl
+
+    pages = {path.relative_to(REPO).as_posix() for path in kdl.rendered(kdl.all_cells())}
+    assert len(pages) > 40 and pages <= set(gd.PAGES)
+    assert git(REPO, "ls-files", "--", "docs/keyword_depth") == "docs/keyword_depth/plan.md"
+
+
 def test_a_page_that_does_not_render_fails_the_check(tmp_path):
     def broken():
         raise ValueError("entries in a family _layout.json does not place: ['Z1']")

@@ -96,6 +96,42 @@ def test_printing_a_member_no_step_added_is_refused():
         ieb.model(ieb.slice_jcl(JCL, ["PCH"])[1], _sources(b""))
 
 
+COPY_JCL = """//MADEUP   JOB CLASS=A
+//CPY      EXEC PGM=IEBCOPY
+//SYSPRINT DD SYSOUT=*
+//SYSUT1   DD DSN=MADE.UP.LOADLIB,DISP=SHR
+//SYSUT2   DD DSN=MADE.UP.LOADBAK,DISP=OLD
+//SYSIN    DD *
+ COPY OUTDD=SYSUT2,INDD=SYSUT1
+ SELECT MEMBER=(ONE,TWO)
+/*
+//
+"""
+
+
+def _members(*names: str, library: str = "MADE.UP.LOADLIB") -> dict:
+    return {f"{library}({m})": (8, m.ljust(8).encode()) for m in names}
+
+
+def test_the_model_copies_the_selected_members_only():
+    left, codes = ieb.model(ieb.slice_jcl(COPY_JCL, ["CPY"])[1], _members("ONE", "TWO", "THREE"))
+    assert codes == [0]
+    assert left["MADE.UP.LOADBAK(ONE)"] == b"ONE     " and left["MADE.UP.LOADBAK(TWO)"] == b"TWO     "
+    assert "MADE.UP.LOADBAK(THREE)" not in left
+
+
+@pytest.mark.parametrize(
+    "sources, why",
+    [
+        (_members("ONE"), "lacks a member"),
+        (_members("ONE", "TWO") | _members("TWO", library="MADE.UP.LOADBAK"), "already holds"),
+    ],
+)
+def test_a_copy_ibm_states_no_return_code_for_here_is_refused(sources, why):
+    with pytest.raises(Unsupported, match=why):
+        ieb.model(ieb.slice_jcl(COPY_JCL, ["CPY"])[1], sources)
+
+
 def test_the_job_case_is_accepted_as_one_step_and_each_data_set_is_given_once():
     job, step = _job()
     cases = harness.load_steps(job, api.load_case)

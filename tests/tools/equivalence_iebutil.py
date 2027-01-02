@@ -1,5 +1,5 @@
-"""A job case's `"ieb"` step: utility steps of one JCL job run as one slice (#12139, register X97, ASSUMED):
-IEBUPDTE, IEBPTPCH, IEBCOMPR, IEFBR14, and a SORT that IBM ends with ICE222A.
+"""A job case's `"ieb"` step: utility steps of one JCL job run as one slice (#12139, registers X97 and X93,
+ASSUMED): IEBUPDTE, IEBPTPCH, IEBCOMPR, IEBCOPY, IEFBR14, and a SORT that IBM ends with ICE222A.
 
     {"case": "bdldut3-ieb",
      "ieb": {"jcl": "@corpus/<jcl>", "steps": ["UPD040", "PCH050", "CMP060"], "datasets": {"<dsn>": <lrecl>}},
@@ -7,8 +7,9 @@ IEBUPDTE, IEBPTPCH, IEBCOMPR, IEFBR14, and a SORT that IBM ends with ICE222A.
 
 `steps` names the JCL's steps to run, in order; `datasets` names the data sets they read and none of them makes. The model
 reads each step's control statements (`det.iebutil`) and works out, on its own, the members IEBUPDTE adds, the lines
-IEBPTPCH prints and each IEBCOMPR return code (0 equal, 8 unequal). The generated Spring job of those EXEC statements,
-taken unchanged from the JCL, is run from the same data sets and compared byte for byte and RC for RC. Data is in the
+IEBPTPCH prints, each IEBCOMPR return code (0 equal, 8 unequal) and the members IEBCOPY copies (a member is a data set
+`LIBRARY(MEMBER)`; SC23-6864: COPY / SELECT copy the named members and do not replace one the output library holds).
+The generated Spring job of those EXEC statements, taken unchanged from the JCL, is run from the same data sets and compared byte for byte and RC for RC. Data is in the
 platform's ASCII charset, fixed records. IBM's source is z/OS DFSMSdfp Utilities (SC23-6864); no IBM run has confirmed
 the output, so the step reports `assumed` and the job is never `proven`. Any other shape is refused by name.
 
@@ -37,12 +38,16 @@ from gitgalaxy.core.source_text import read_source  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det import dfsort, iebutil  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det.dfsort import Refused  # noqa: E402
 
-PROGRAMS = ("IEBUPDTE", "IEBPTPCH", "IEBCOMPR", "IEFBR14", "SORT")
+PROGRAMS = ("IEBUPDTE", "IEBPTPCH", "IEBCOMPR", "IEBCOPY", "IEFBR14", "SORT")
 DISPOSING = ("IEFBR14", "SORT")  # their DD statements' DISP is modelled, not only the data set names
 SPOOL = "SYSOUT.SYSUT2.1"  # the job's one SYSOUT SYSUT2: IEBPTPCH's print
 ASSUMED = (
     "X97: IEBUPDTE PARM=NEW writes each member as its 80-byte cards to a file named LIBRARY(MEMBER); IEBPTPCH prints the"
     " first n bytes of each record, one line each; IEBCOMPR compares fixed records, RC 0 or 8; SYSPRINT is not written"
+)
+COPY_ASSUMED = (
+    "X93: IEBCOPY copies each selected member file LIBRARY(MEMBER) of the input library to the output one, RC 0; aliases,"
+    " directory entries, load-module relocation and SYSPRINT are not modelled"
 )
 _SLICE_JOB = "IEBSLICE"  # not the JCL's job name: the whole JCL sits beside the slice, for the DCB its DDs state
 
@@ -142,6 +147,9 @@ def model(steps: list[dict[str, Any]], sources: dict[str, tuple[int, bytes]]) ->
             for member, cards in iebutil.updte_members(deck):
                 data[f"{library}({member})"] = cards.encode("ascii")
             codes.append(0)
+        elif step["program"] == "IEBCOPY":
+            _copy(data, step)
+            codes.append(0)
         elif step["program"] == "IEBPTPCH":
             if dds.get("SYSUT2") is not None or "SYSUT2" not in dds or SPOOL in data:
                 raise Unsupported(f"step {step['name']}: one IEBPTPCH whose SYSUT2 is SYSOUT is run")
@@ -161,6 +169,21 @@ def model(steps: list[dict[str, Any]], sources: dict[str, tuple[int, bytes]]) ->
                 raise Unsupported(f"step {step['name']}: IEBCOMPR compares two named data sets of one LRECL")
             codes.append(0 if data[names[0]] == data[names[1]] else 8)
     return data, codes
+
+
+def _copy(data: dict[str, bytes], step: dict[str, Any]) -> None:
+    """IEBCOPY COPY / SELECT / EXCLUDE. A library with no member given, a selected member it lacks and one the output
+    library already holds are refused: IBM's return code for them is not confirmed here."""
+    for outdd, indd, select, exclude in iebutil.library_copies(step["sysin"]):
+        source, target = _dsn(step, indd), _dsn(step, outdd)
+        held = [k[len(source) + 1 : -1] for k in data if k.startswith(f"{source}(")]
+        chosen = [m for m in select or sorted(held) if m not in exclude]
+        if not held or not set(chosen) <= set(held):
+            raise Unsupported(f"step {step['name']}: {source} lacks a member to copy")
+        if any(f"{target}({m})" in data for m in chosen):
+            raise Unsupported(f"step {step['name']}: {target} already holds a member to copy")
+        data.setdefault(target, b"")
+        data.update({f"{target}({m})": data[f"{source}({m})"] for m in chosen})
 
 
 def _dispose(data: dict[str, bytes], step: str, specs: dict[str, dict[str, Any]]) -> None:
@@ -224,7 +247,11 @@ def run(
             sources[dsn] = (reclen, held)
         left, codes = model(steps, sources)
         outputs[name] = left
-        entry.update(assumed=[ASSUMED], return_code={"assumed": codes})
+        programs = {s["program"] for s in steps}
+        notes = [COPY_ASSUMED] if "IEBCOPY" in programs else []
+        if programs - {"IEBCOPY"}:
+            notes.insert(0, ASSUMED)
+        entry.update(assumed=notes, return_code={"assumed": codes})
         if cobol_only or not generated.can_run_java(db2_jar=False):
             entry.update(ok=True, **({"cobol_only": True} if cobol_only else {"model_only": True}))
             return True

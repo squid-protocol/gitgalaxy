@@ -851,10 +851,10 @@ def large_text_finditer(pattern: "re.Pattern[str]", text: str) -> "list[re.Match
     return start_gated_finditer(pattern, gate, text) if gate else list(pattern.finditer(text))
 
 
-def large_text_gated_finditer(pattern: "re.Pattern[str]", text: str) -> "list[re.Match[str]]":
-    """`large_text_finditer` behind the required-literal gate, for a pattern whose caller has not tested one."""
-    if len(text) >= START_GATE_MIN_CHARS:
-        literal_gate = _literal_gate_of(pattern)
-        if literal_gate is not None and not literal_gate[1] and not any(lit in text for lit in literal_gate[0]):
-            return []
+def gated_finditer(pattern: "re.Pattern[str]", text: str) -> "list[re.Match[str]]":
+    """`large_text_finditer` behind the required-literal gate, for a pattern whose caller has not tested one. That gate
+    is a few substring checks, so it serves a text of any size (#12860: thousands of small C headers)."""
+    literal_gate = _literal_gate_of(pattern)
+    if literal_gate is not None and not literal_gate[1] and not any(lit in text for lit in literal_gate[0]):
+        return []
     return large_text_finditer(pattern, text)

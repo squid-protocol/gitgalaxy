@@ -42,7 +42,7 @@ import re
 from typing import Any
 
 from gitgalaxy.core import agc_executive
-from gitgalaxy.core.rule_prefilter import large_text_gated_finditer
+from gitgalaxy.core.rule_prefilter import gated_finditer
 from gitgalaxy.core.scarcity_bounds import _shield_strings_and_comments
 
 TEMPORAL_VERBS: tuple[str, ...] = (
@@ -492,7 +492,7 @@ def extract_go_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     if not code_stream:
         return []
     shielded = _shield_go(code_stream)
-    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+    newlines = [m.start() for m in re.finditer("\n", shielded)]
 
     def line_of(offset: int) -> int:
         return bisect.bisect_left(newlines, offset) + 1
@@ -901,7 +901,7 @@ def extract_python_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     if not code_stream:
         return []
     shielded = _shield_python(code_stream)
-    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+    newlines = [m.start() for m in re.finditer("\n", shielded)]
 
     def line_of(offset: int) -> int:
         return bisect.bisect_left(newlines, offset) + 1
@@ -1102,7 +1102,7 @@ def extract_java_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     if not code_stream:
         return []
     shielded = _shield_c_like(code_stream)
-    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+    newlines = [m.start() for m in re.finditer("\n", shielded)]
 
     def line_of(offset: int) -> int:
         return bisect.bisect_left(newlines, offset) + 1
@@ -1455,7 +1455,7 @@ def extract_kotlin_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     if not code_stream:
         return []
     shielded = _shield_strings_and_comments(code_stream, "kotlin")
-    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+    newlines = [m.start() for m in re.finditer("\n", shielded)]
 
     def line_of(offset: int) -> int:
         return bisect.bisect_left(newlines, offset) + 1
@@ -1555,13 +1555,13 @@ def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     def line_of(offset: int) -> int:
         return bisect.bisect_left(newlines, offset) + 1
 
-    abort_vars = {m.group(1) for m in large_text_gated_finditer(_JS_ABORT_DECL, shielded)}
+    abort_vars = {m.group(1) for m in gated_finditer(_JS_ABORT_DECL, shielded)}
     events: list[tuple[int, int, dict[str, Any]]] = []
 
     def emit(offset: int, row: dict[str, Any], order: int = 0) -> None:
         events.append((offset, order, row))
 
-    for m in large_text_gated_finditer(_JS_DEFER, shielded):
+    for m in gated_finditer(_JS_DEFER, shielded):
         assigned, fn = m.group(1), m.group(2)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         timing = args[1] if fn in ("setTimeout", "setInterval") and len(args) >= 2 else None
@@ -1571,12 +1571,12 @@ def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
             _make_row("defer", fn, line_of(m.start()), target=target, token=assigned, timing=timing),
         )
 
-    for m in large_text_gated_finditer(_JS_AWAIT_EVT, shielded):
+    for m in gated_finditer(_JS_AWAIT_EVT, shielded):
         fn = m.group(0).rstrip("( \t")
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         emit(m.start(), _make_row("await_event", fn, line_of(m.start()), target=args[0] if args else None))
 
-    for m in large_text_gated_finditer(_JS_WEBLOCKS, shielded):
+    for m in gated_finditer(_JS_WEBLOCKS, shielded):
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         emit(
             m.start(),
@@ -1585,13 +1585,13 @@ def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
             ),
         )
 
-    for m in large_text_gated_finditer(_JS_MUTEX_CALL, shielded):
+    for m in gated_finditer(_JS_MUTEX_CALL, shielded):
         recv, method = m.group(1), m.group(2)
         if _name_has(recv, "mutex", "lock", "sem"):
             detail = "release" if method == "unlock" else "acquire"
             emit(m.start(), _make_row("serialise", f"Mutex.{method}", line_of(m.start()), target=recv, detail=detail))
 
-    for m in large_text_gated_finditer(_JS_WORKER, shielded):
+    for m in gated_finditer(_JS_WORKER, shielded):
         assigned, kind = m.group(1), m.group(2)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         emit(
@@ -1605,16 +1605,16 @@ def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
             ),
         )
 
-    for m in large_text_gated_finditer(_JS_COLLECT, shielded):
+    for m in gated_finditer(_JS_COLLECT, shielded):
         emit(m.start(), _make_row("collect", f"Promise.{m.group(1)}", line_of(m.start())))
 
-    for m in large_text_gated_finditer(_JS_CLEAR, shielded):
+    for m in gated_finditer(_JS_CLEAR, shielded):
         fn = m.group(1)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         tok = args[0] if args else None
         emit(m.start(), _make_row("cancel", fn, line_of(m.start()), target=tok, token=tok))
 
-    for m in large_text_gated_finditer(_JS_ABORT_CALL, shielded):
+    for m in gated_finditer(_JS_ABORT_CALL, shielded):
         recv, method = m.group(1), m.group(2)
         if method == "abort" and (
             recv in abort_vars or _last_segment(recv) in abort_vars or _name_has(recv, "abort", "controller", "ctrl")
@@ -1623,7 +1623,7 @@ def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
         elif method == "terminate" and _name_has(recv, "worker"):
             emit(m.start(), _make_row("cancel", "Worker.terminate", line_of(m.start()), target=recv, token=recv))
 
-    for m in large_text_gated_finditer(_JS_GUARD, shielded):
+    for m in gated_finditer(_JS_GUARD, shielded):
         recv, prop = m.group(1), m.group(2)
         if _name_has(recv, "signal", "abort"):
             src = "AbortSignal.throwIfAborted" if prop.startswith("throwIfAborted") else "AbortSignal.aborted"
@@ -1665,7 +1665,7 @@ def extract_c_cpp_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     if not code_stream:
         return []
     shielded = _shield_c_like(code_stream)
-    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+    newlines = [m.start() for m in re.finditer("\n", shielded)]
 
     def line_of(offset: int) -> int:
         return bisect.bisect_left(newlines, offset) + 1
@@ -1675,23 +1675,23 @@ def extract_c_cpp_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     def emit(offset: int, row: dict[str, Any], order: int = 0) -> None:
         events.append((offset, order, row))
 
-    for m in _CC_DEFER.finditer(shielded):
+    for m in gated_finditer(_CC_DEFER, shielded):
         fn = m.group(1) or m.group(2)
         src = f"std::this_thread::{m.group(1)}" if m.group(1) else fn
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         emit(m.start(), _make_row("defer", src, line_of(m.start()), timing=args[0] if args else None))
 
-    for m in _CC_AWAIT_C.finditer(shielded):
+    for m in gated_finditer(_CC_AWAIT_C, shielded):
         fn = m.group(1)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         emit(m.start(), _make_row("await_event", fn, line_of(m.start()), target=args[0] if args else None))
 
-    for m in _CC_CV_WAIT.finditer(shielded):
+    for m in gated_finditer(_CC_CV_WAIT, shielded):
         recv, method = m.group(1), m.group(2)
         if _name_has(recv.replace("->", "."), "cv", "cond"):
             emit(m.start(), _make_row("await_event", f"condition_variable.{method}", line_of(m.start()), target=recv))
 
-    for m in _CC_SER_C.finditer(shielded):
+    for m in gated_finditer(_CC_SER_C, shielded):
         fn = m.group(1)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         detail = (
@@ -1702,16 +1702,16 @@ def extract_c_cpp_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
             _make_row("serialise", fn, line_of(m.start()), target=args[0] if args else None, detail=detail),
         )
 
-    for m in _CC_SER_RAII.finditer(shielded):
+    for m in gated_finditer(_CC_SER_RAII, shielded):
         emit(m.start(), _make_row("serialise", f"std::{m.group(1)}", line_of(m.start()), detail="scoped"))
 
-    for m in _CC_MUTEX_CALL.finditer(shielded):
+    for m in gated_finditer(_CC_MUTEX_CALL, shielded):
         recv, method = m.group(1), m.group(2)
         if _name_has(recv.replace("->", "."), "mu", "mutex", "lock", "mtx"):
             detail = "release" if method == "unlock" else ("try_acquire" if method == "try_lock" else "acquire")
             emit(m.start(), _make_row("serialise", f"mutex.{method}", line_of(m.start()), target=recv, detail=detail))
 
-    for m in _CC_SPAWN.finditer(shielded):
+    for m in gated_finditer(_CC_SPAWN, shielded):
         fn = m.group(1)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1)) if m.group(0).endswith("(") else []
         if fn == "pthread_create":
@@ -1731,13 +1731,13 @@ def extract_c_cpp_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
                 _make_row("spawn_detached", fn, line_of(m.start()), target=args[0] if args else None),
             )
 
-    for m in _CC_COLLECT_C.finditer(shielded):
+    for m in gated_finditer(_CC_COLLECT_C, shielded):
         fn = m.group(1)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         tok = args[0] if args else None
         emit(m.start(), _make_row("collect", fn, line_of(m.start()), target=tok, token=tok))
 
-    for m in _CC_COLLECT_CPP.finditer(shielded):
+    for m in gated_finditer(_CC_COLLECT_CPP, shielded):
         recv, method = m.group(1), m.group(2)
         norm = recv.replace("->", ".")
         if method == "join" and _name_has(norm, "thread", "worker", "th", "thr"):
@@ -1745,20 +1745,20 @@ def extract_c_cpp_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
         elif method == "get" and _name_has(norm, "fut", "future"):
             emit(m.start(), _make_row("collect", "future.get", line_of(m.start()), target=recv, token=recv))
 
-    for m in _CC_CANCEL_C.finditer(shielded):
+    for m in gated_finditer(_CC_CANCEL_C, shielded):
         fn = m.group(1)
         args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
         tok = args[0] if args else None
         emit(m.start(), _make_row("cancel", fn, line_of(m.start()), target=tok, token=tok))
 
-    for m in _CC_CANCEL_CPP.finditer(shielded):
+    for m in gated_finditer(_CC_CANCEL_CPP, shielded):
         recv = m.group(1)
         emit(m.start(), _make_row("cancel", "request_stop", line_of(m.start()), target=recv, token=recv))
 
-    for m in _CC_GUARD_STOP.finditer(shielded):
+    for m in gated_finditer(_CC_GUARD_STOP, shielded):
         emit(m.start(), _make_row("step_guard", "stop_requested", line_of(m.start()), target=m.group(1)))
 
-    for m in _CC_GUARD_ERRNO.finditer(shielded):
+    for m in gated_finditer(_CC_GUARD_ERRNO, shielded):
         emit(m.start(), _make_row("step_guard", "temporal_errno_guard", line_of(m.start()), target=m.group(1)))
 
     events.sort(key=lambda t: (t[0], t[1]))
@@ -1794,7 +1794,7 @@ def extract_csharp_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     if not code_stream:
         return []
     shielded = _shield_c_like(code_stream)
-    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+    newlines = [m.start() for m in re.finditer("\n", shielded)]
 
     def line_of(offset: int) -> int:
         return bisect.bisect_left(newlines, offset) + 1
@@ -1907,7 +1907,7 @@ def extract_rust_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     if not code_stream:
         return []
     shielded = _shield_c_like(code_stream, rust_lifetimes=True)
-    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+    newlines = [m.start() for m in re.finditer("\n", shielded)]
 
     def line_of(offset: int) -> int:
         return bisect.bisect_left(newlines, offset) + 1

@@ -66,8 +66,10 @@ def test_the_cbpaup0c_scenarios_each_state_a_card_that_differs():
         # #11193: counts and a day difference the seed-3 sample showed no run told apart, on the base card
         "count-two-one-expired",
         "day-difference-past-picture",
+        # #11193: the summary DLET itself fails, on nothing-expires' card
+        "summary-dlet-error",
     }
-    assert len({*cards.values(), case["sysin"]}) == 17  # three runs repeat debug-on's card on other data or faults
+    assert len({*cards.values(), case["sysin"]}) == 17  # four runs repeat another's card on other data or faults
     # the control-card runs inject no file status, bar the frequency cards (their CHKP drops the position, so a GN
     # answers AM or GB to end the step); the rest fail one DL/I call each on the base card
     many = (
@@ -77,7 +79,7 @@ def test_the_cbpaup0c_scenarios_each_state_a_card_that_differs():
         "display-freq-low-values",
     )
     frequent = {n for n in cards if n in many or n.startswith("freq-")}
-    frequent.add("gnp-status-above-gb")  # states a card and fails one GNP
+    frequent |= {"gnp-status-above-gb", "summary-dlet-error"}  # each states a card and fails one DL/I call
     assert all(faults[n]["plan"] == [] for n in cards if n not in frequent)
     assert {n for n in faults if n not in cards} == {"gn-error", "gnp-error", "dlet-detail-error", "chkp-error"}
     assert all(eq.run_sysin(case, faults[n]) == case["sysin"] for n in faults if n not in cards)

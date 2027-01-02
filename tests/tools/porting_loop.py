@@ -45,6 +45,8 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO_ROOT))
 
+from maven_exe import decode_output  # noqa: E402
+
 from gitgalaxy.tools.readiness import offline  # noqa: E402
 
 # Claude Code headless as a text-only model: no tools, no MCP, no slash commands, nothing persisted, run in the
@@ -86,8 +88,8 @@ def _run(argv: list[str], log: Path, timeout: float = PORTING_RUN_TIMEOUT) -> su
         return subprocess.CompletedProcess(
             args=argv,
             returncode=124,
-            stdout=exc.stdout or "",
-            stderr=((exc.stderr or "") + f"\n{msg}").lstrip(),
+            stdout=decode_output(exc.stdout),
+            stderr=(decode_output(exc.stderr) + f"\n{msg}").lstrip(),
         )
     with log.open("a", encoding="utf-8") as f:
         f.write(f"$ {shlex.join(argv)}\n{proc.stdout}{proc.stderr}\n")

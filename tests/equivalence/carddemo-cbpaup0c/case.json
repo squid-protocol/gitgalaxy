@@ -444,6 +444,35 @@
      ]
     }
    }
+  },
+  {
+   "name": "summary-dlet-error",
+   "why": "#11193: a new summary (the last key) with no approval and no details is the first DLET under a 99-day expiry, and it answers AM: AUTH SUMMARY DELETE FAILED. A REPL in its place misses the planned DLET and answers DJ",
+   "sysin": "99 00002 00005 N",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "DLET",
+     "nth": 1,
+     "status": "AM"
+    }
+   ],
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 223,
+       "segment": "PAUTSUM0",
+       "like": 0,
+       "fields": {
+        "PA-ACCT-ID": 99999999999,
+        "PA-APPROVED-AUTH-CNT": 0,
+        "PA-DECLINED-AUTH-CNT": 0
+       }
+      }
+     ]
+    }
+   }
   }
  ]
 }

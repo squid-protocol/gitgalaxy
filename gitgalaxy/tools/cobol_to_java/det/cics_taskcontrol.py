@@ -262,7 +262,8 @@ class TaskControlCommands:
         if "REQID" not in opts:
             from gitgalaxy.tools.cobol_to_java.det import expr as E
 
-            lt = self.g.lift(E.Ref("EIBREQID", ["DFHEIBLK"]))
+            lift = getattr(self.g, "lift", None)
+            lt = lift(E.Ref("EIBREQID", ["DFHEIBLK"])) if lift is not None else None
             if lt and lt[0] == "X":
                 out.append(f"{ind}if ({r}.handle() != 0) {lt[1]} = Cobol.fit({r}.reqid(), {lt[2].size});")
             else:

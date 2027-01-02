@@ -596,6 +596,18 @@ class Cics(
         it = self.g.resolve(r)
         return it.size * (1 if r.subscripts else it.occurs)
 
+    def _eib_num(self, name: str, expr: str) -> str:
+        fn = getattr(self.g, "eib_set_num", None)
+        if fn is not None:
+            return fn(name, expr)
+        return f"Cobol.store({self.g.eib(name)}, BigDecimal.valueOf({expr}), false, CS);"
+
+    def _eib_text(self, name: str, expr: str) -> str:
+        fn = getattr(self.g, "eib_set_text", None)
+        if fn is not None:
+            return fn(name, expr)
+        return f"Cobol.move({expr}, {self.g.eib(name)}, CS);"
+
     # -- RESP
     def outcome(self, opts: dict, resp: str, resp2: str, ind: str) -> list[str]:
         """After a command: EIBRESP, (EIBRCODE,) then RESP / RESP2 when given; else a condition other than NORMAL goes to its
@@ -603,8 +615,8 @@ class Cics(
         out = [f"{ind}{u}" for u in self._unpacks]  # #10822: the typed INTO items, before any store or jump
         self._unpacked = self._unpacked or bool(self._unpacks)
         out += [
-            f"{ind}{self.g.eib_set_num('EIBRESP', resp)}",
-            f"{ind}{self.g.eib_set_num('EIBRESP2', resp2)}",
+            f"{ind}{self._eib_num('EIBRESP', resp)}",
+            f"{ind}{self._eib_num('EIBRESP2', resp2)}",
         ]
         if self.rcode_cmd:  # #5126 (X64): as the stub's GGCRCOD, before a condition's jump; unstated, the field is left
             out.append(f"{ind}if ({resp} != 0 && task.rcode() != null) {self.g.eib('EIBRCODE')}.putRaw(task.rcode());")
@@ -929,7 +941,7 @@ class Cics(
                 if self.handle_abend and " ".join(words) != "UNLOCK":  # #6271 (X70): an injected file abend
                     lines = [*lines, *self.abend_exit(ind)]  # went to this program's exit, or unwound past this level
                 if self.eibds_read:
-                    return [f"{ind}{self.g.eib_set_text('EIBDS', self.text(file))}", *lines]
+                    return [f"{ind}{self._eib_text('EIBDS', self.text(file))}", *lines]
         return lines
 
     def overrun_bytes(self, opts: dict) -> None:

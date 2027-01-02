@@ -44,13 +44,13 @@
 <text class="axis" x="60" y="156.4" text-anchor="end">1,000,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">10,000,000</text>
-<rect x="64.0" y="140.8" width="22.8" height="141.2" rx="2" fill="#3568c0"><title>call:name+in-fn: 3,868,928 uses in 81 repos (bare-name-call); Supported; CALL-CPP-001, CALL-CPP-003, CALL-CPP-012</title></rect>
+<rect x="64.0" y="140.8" width="22.8" height="141.2" rx="2" fill="#3568c0"><title>call:name+in-fn: 3,868,928 uses in 81 repos (bare-name-call); Supported; CALL-CPP-001, CALL-CPP-003, CALL-CPP-012, CALL-CPP-028</title></rect>
 <rect x="88.8" y="143.3" width="22.8" height="138.7" rx="2" fill="#3568c0"><title>call:selector+dot+in-fn: 2,983,222 uses in 74 repos (receiver-qualified-call); Supported; CALL-CPP-006</title></rect>
 <rect x="113.6" y="147.8" width="22.8" height="134.2" rx="2" fill="#3568c0"><title>call:selector+arrow+in-fn: 1,834,425 uses in 60 repos (receiver-qualified-call); Supported; CALL-CPP-007, CALL-CPP-013</title></rect>
 <rect x="138.3" y="153.9" width="22.8" height="128.1" rx="2" fill="#3568c0"><title>call:qualified+in-fn: 948,047 uses in 70 repos (scoped-call); Supported; CALL-CPP-004</title></rect>
 <rect x="163.1" y="161.8" width="22.8" height="120.2" rx="2" fill="#3568c0"><title>call:name+in-fn+multiline: 404,672 uses in 63 repos (bare-name-call); Supported; CALL-CPP-002</title></rect>
 <rect x="187.9" y="162.3" width="22.8" height="119.7" rx="2" fill="#3568c0"><title>call:name+in-fn+template: 384,577 uses in 62 repos (bare-name-call); Supported; CALL-CPP-005</title></rect>
-<rect x="212.7" y="167.2" width="22.8" height="114.8" rx="2" fill="#3568c0"><title>call:name: 228,208 uses in 57 repos (bare-name-call); Supported; CALL-CPP-019</title></rect>
+<rect x="212.7" y="167.2" width="22.8" height="114.8" rx="2" fill="#3568c0"><title>call:name: 228,208 uses in 57 repos (bare-name-call); Supported; CALL-CPP-019, CALL-CPP-025, CALL-CPP-026, CALL-CPP-027, CALL-CPP-029</title></rect>
 <rect x="237.4" y="171.8" width="22.8" height="110.2" rx="2" fill="#3568c0"><title>call:qualified+in-fn+multiline: 139,135 uses in 48 repos (scoped-call); Supported; CALL-CPP-016</title></rect>
 <rect x="262.2" y="172.5" width="22.8" height="109.5" rx="2" fill="#3568c0"><title>call:selector+dot+in-fn+multiline: 128,662 uses in 51 repos (receiver-qualified-call); Supported; CALL-CPP-014</title></rect>
 <rect x="287.0" y="178.2" width="22.8" height="103.8" rx="2" fill="#3568c0"><title>call:selector+arrow+in-fn+multiline: 69,821 uses in 46 repos (receiver-qualified-call); Supported; CALL-CPP-015</title></rect>

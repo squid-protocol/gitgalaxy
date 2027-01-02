@@ -1,5 +1,5 @@
 {
- "commit": "f4502179c",
+ "commit": "7757069cf",
  "components": {
   "capabilities": {
    "groups": [
@@ -651,7 +651,7 @@
          "register": "X97"
         }
        },
-       "assumed_from_s1": 5,
+       "assumed_from_s1": 6,
        "chain_proven": [
         "BDLDCKJ",
         "BDLDGDG",
@@ -721,7 +721,7 @@
         "wired_both": 15
        },
        "s2_without_s1": [],
-       "s3_assumed": 5,
+       "s3_assumed": 6,
        "wired_jobs": [
         "BDLDADD",
         "BDLDCHK",
@@ -1459,7 +1459,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-01T23:29:42Z",
+  "as_of": "2027-01-02T00:22:05Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1497,8 +1497,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 606,
-   "open": 36,
+   "closed": 608,
+   "open": 34,
    "total": 642
   },
   "measured": true,
@@ -1707,9 +1707,9 @@
     "total": 21
    },
    {
-    "closed": 13,
+    "closed": 14,
     "number": 33,
-    "open": 6,
+    "open": 5,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
     "total": 19
    },
@@ -1820,8 +1820,8 @@
    }
   ],
   "sweep": {
-   "closed": 146,
-   "open": 25,
+   "closed": 147,
+   "open": 24,
    "total": 171
   },
   "title_counts": {
@@ -2753,7 +2753,7 @@
        "register": "X97"
       }
      },
-     "assumed_from_s1": 5,
+     "assumed_from_s1": 6,
      "chain_proven": [
       "BDLDCKJ",
       "BDLDGDG",
@@ -2823,7 +2823,7 @@
       "wired_both": 15
      },
      "s2_without_s1": [],
-     "s3_assumed": 5,
+     "s3_assumed": 6,
      "wired_jobs": [
       "BDLDADD",
       "BDLDCHK",

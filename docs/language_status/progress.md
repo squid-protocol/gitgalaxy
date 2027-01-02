@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `f4502179c` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `7757069cf` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -63,13 +63,13 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 | `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | 0 | 0 |
 | `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 0 | 3/8 no hole, 8/8 flow | 0 | 0 | 0 | 0 + 2 assumed |
 | `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | 0 | 0 |
-| `estate-crucible` | 17 | 0 | 2 | 15 | 0 | 1 | 15/17 no hole, 17/17 flow | 0 | 9 + 5 assumed | 0 | 0 |
+| `estate-crucible` | 17 | 0 | 2 | 15 | 0 | 0 | 15/17 no hole, 17/17 flow | 0 | 9 + 6 assumed | 0 | 0 |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497).
 
 S4 and S5 one-way (owner ruling 2026-12-24): the estate ships no batch job that reads what an online program wrote, so these jobs' data was followed from batch to an online task and not back: `cics-genapp` GENADB2, GENAVSAM; `example-health-apis` HCZMDB2.
 
-Operating jobs with a job case that runs only on an assumption (never in the count of any S level itself, still counted in the bar): `aws-mainframe-modernization-carddemo` FTPJCLS (register X89, #10493, counted apart as assumed); `aws-mainframe-modernization-carddemo` PRTCATBL (register F4, #4890, counted apart as assumed); `aws-mainframe-modernization-carddemo` TRANEXTR (register F7, #10497, counted apart as assumed); `aws-mainframe-modernization-carddemo` TRANIDX (register F4, #10496); `aws-mainframe-modernization-carddemo` TXT2PDF1 (register X88, #11320, counted apart as assumed); `cics-banking-sample-application-cbsa` BTCHSQL (register Q11, #11322, counted apart as assumed); `cics-genapp` GENADB2 (register Q12, #11322, counted apart as assumed); `example-health-apis` HCZMDB2 (register Q12, #11322, counted apart as assumed); `estate-crucible` BDLDADD (register X99, #12139, counted apart as assumed); `estate-crucible` BDLDCHK (register X92, #12139, counted apart as assumed); `estate-crucible` BDLDPRCJ (register X99, #12139, counted apart as assumed); `estate-crucible` BDLDRST (register X99, #12139, counted apart as assumed); `estate-crucible` BDLDUT2 (register X93, #12139); `estate-crucible` BDLDUT3 (register X97, #12139, counted apart as assumed).
+Operating jobs with a job case that runs only on an assumption (never in the count of any S level itself, still counted in the bar): `aws-mainframe-modernization-carddemo` FTPJCLS (register X89, #10493, counted apart as assumed); `aws-mainframe-modernization-carddemo` PRTCATBL (register F4, #4890, counted apart as assumed); `aws-mainframe-modernization-carddemo` TRANEXTR (register F7, #10497, counted apart as assumed); `aws-mainframe-modernization-carddemo` TRANIDX (register F4, #10496); `aws-mainframe-modernization-carddemo` TXT2PDF1 (register X88, #11320, counted apart as assumed); `cics-banking-sample-application-cbsa` BTCHSQL (register Q11, #11322, counted apart as assumed); `cics-genapp` GENADB2 (register Q12, #11322, counted apart as assumed); `example-health-apis` HCZMDB2 (register Q12, #11322, counted apart as assumed); `estate-crucible` BDLDADD (register X99, #12139, counted apart as assumed); `estate-crucible` BDLDCHK (register X92, #12139, counted apart as assumed); `estate-crucible` BDLDPRCJ (register X99, #12139, counted apart as assumed); `estate-crucible` BDLDRST (register X99, #12139, counted apart as assumed); `estate-crucible` BDLDUT2 (register X93, #12139, counted apart as assumed); `estate-crucible` BDLDUT3 (register X97, #12139, counted apart as assumed).
 
 
 Code we had never seen when we met it, never in the denominator above. L1 is measured from first contact; L2
@@ -176,7 +176,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2027-01-01T23:29:42Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2027-01-02T00:22:05Z.
 
 - `scope:core`: 58 open, 315 closed.
 - Milestone 28: 0 open, 57 closed.
@@ -189,5 +189,5 @@ Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and
 
 - `scope:frontier`: 17 found in the last 7 days, 270 in total (79 open, 191 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
-- `scope:sweep`: 25 open, 146 closed.
-- `scope:infra`: 36 open, 606 closed.
+- `scope:sweep`: 24 open, 147 closed.
+- `scope:infra`: 34 open, 608 closed.

@@ -24,10 +24,25 @@ _SIGILS = r"$@%&"
 _NOT_AFTER_SIGIL = rf"(?<![{_SIGILS}>:\w-])"
 _SUB = re.compile(rf"{_NOT_AFTER_SIGIL}sub{_GAP}({_NAME})(?![\w:])")
 
-# read from the unshielded file: the shield blanks a `qw` list
-_OPEN = r"[(\[{/]"
-_WORDS = r"([^)\]}/]{0,2000})"
-_IMPORTS = re.compile(rf"^[ \t]{{0,40}}use{_GAP}{_QUALIFIED}{_GAP}qw[ \t]{{0,8}}{_OPEN}{_WORDS}", re.M)
+# `use Module LIST;` and `Module->import(LIST);`, read from the unshielded file: the shield blanks a `qw` list
+# the head of each statement; `_statement_rest` reads on to its `;`
+_USE = re.compile(rf"^[ \t]{{0,40}}use{_GAP}({_QUALIFIED})(?![\w:])", re.M)
+_IMPORT_CALL = re.compile(rf"^[ \t]{{0,40}}({_QUALIFIED})->import(?!\w)", re.M)
+_VERSION = re.compile(r"v?\d[\d._]{0,20}")
+_QW_BODIES = (
+    r"\(([^()]{0,2000})\)",
+    r"\[([^\[\]]{0,2000})\]",
+    r"\{([^{}]{0,2000})\}",
+    r"<([^<>]{0,2000})>",
+    r"/([^/]{0,2000})/",
+)
+_QW_LIST = rf"(?<!\w)qw\s{{0,8}}(?:{'|'.join(_QW_BODIES)})"
+_SINGLE_QUOTED = r"'([^'\n]{0,100})'"
+_DOUBLE_QUOTED = r'"([^"\n]{0,100})"'
+_LIST_ITEM = re.compile("|".join((_QW_LIST, _SINGLE_QUOTED, _DOUBLE_QUOTED)))
+_BETWEEN_ITEMS = re.compile(r"[\s,()]*")
+# the names a module exports unasked (`@EXPORT`, never `@EXPORT_OK`)
+_EXPORTS = re.compile(r"^[ \t]{0,40}(?:our[ \t]{1,20}|push[ \t(]{1,20})?@EXPORT(?!\w)[ \t]{0,20}[=,]", re.M)
 
 # a name standing alone: no sigil before it, no `::` or quote beside it
 _WORD = re.compile(rf"(?<![{_SIGILS}\w:'-])({_NAME})(?![\w:'])")
@@ -66,11 +81,59 @@ def known_subs(shielded: str, raw: str) -> dict[str, int]:
     known: dict[str, int] = {}
     for m in _SUB.finditer(shielded):
         known.setdefault(m.group(1), shielded.count("\n", 0, m.start()) + 1)
-    for m in _IMPORTS.finditer(raw):
-        for word in m.group(1).split():
-            if word.isidentifier():
-                known[word] = 0
+    for _module, names in _imports(raw):
+        known.update(dict.fromkeys(names or (), 0))
     return known
+
+
+def _listed(text: str) -> list[str] | None:
+    """The names of a literal list (`qw(a b)`, `'a', "b"`), or None when `text` holds anything else."""
+    if not _BETWEEN_ITEMS.fullmatch(_LIST_ITEM.sub(" ", text)):
+        return None
+    words = (w for m in _LIST_ITEM.finditer(text) for w in next(g for g in m.groups() if g is not None).split())
+    return [w for w in words if w.isidentifier()]
+
+
+def _statement_rest(code: str, start: int) -> str | None:
+    """The text from `start` to the `;` ending the statement, or None when none is near."""
+    end = code.find(";", start, start + 2000)
+    return None if end < 0 else code[start:end].strip()
+
+
+def _imports(code: str) -> Iterator[tuple[str, list[str] | None]]:
+    """(module, the names it is asked for); None asks for the default exports. `use M ()` asks for nothing."""
+    for pattern, is_call in ((_USE, False), (_IMPORT_CALL, True)):
+        for m in pattern.finditer(code):
+            text = _statement_rest(code, m.end())
+            # a pragma (`use lib 'lib';`) takes settings, not sub names: only its `qw` list is read
+            if text is None or (text and m.group(1).islower() and "qw" not in text):
+                continue
+            version = None if is_call else _VERSION.match(text)
+            if version:
+                text = text[version.end() :].strip()
+            if not text or (is_call and text == "()"):
+                yield m.group(1), None
+            else:
+                yield m.group(1), _listed(text) or []
+
+
+def import_bindings(code: str) -> tuple[dict[str, str], set[str], set[str]]:
+    """({imported name: module}, modules whose default exports are taken, names this file exports by default).
+
+    A name asked of two modules is dropped: the call cannot say which one it means.
+    """
+    named: dict[str, str] = {}
+    clash: set[str] = set()
+    defaults: set[str] = set()
+    for module, names in _imports(code):
+        if names is None:
+            defaults.add(module)
+            continue
+        for name in names:
+            if named.setdefault(name, module) != module:
+                clash.add(name)
+    exported = {n for m in _EXPORTS.finditer(code) for n in _listed(_statement_rest(code, m.end()) or "") or ()}
+    return {n: mod for n, mod in named.items() if n not in clash}, defaults, exported
 
 
 def _is_bare_call(text: str, start: int, end: int) -> bool:

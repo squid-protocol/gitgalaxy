@@ -12,6 +12,26 @@
  "case": "carddemo-cbpaup0c",
  "survivors": [
   {
+   "id": "ad68962688",
+   "op": "LIT",
+   "line": 60,
+   "before": "\"Q0JQQVVQMEMwMDAwMDAwMDAwMDAwMDAwAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAABOTk5OICAgIFJNQUQwMDAw\"));",
+   "after": "\"X0JQQVVQMEMwMDAwMDAwMDAwMDAwMDAwAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAABOTk5OICAgIFJNQUQwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "The first byte of the working storage image belongs to WS-PGMNAME, which the program keeps as a separate string; no field reads offset 0 of that storage.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "238fac1cd1",
    "op": "LIT",
    "line": 65,
@@ -116,6 +136,26 @@
    ]
   },
   {
+   "id": "2755de3a1f",
+   "op": "CON",
+   "line": 95,
+   "before": "private final Field f53_PA_DECLINED_AUTH_AMT = Field.packed(s_PENDING_AUTH_SUMMARY, 60, 11, 2, true);",
+   "after": "private final Field f53_PA_DECLINED_AUTH_AMT = Field.packed(s_PENDING_AUTH_SUMMARY, 61, 11, 2, true);",
+   "verdict": "equivalent",
+   "reason": "PA-DECLINED-AUTH-AMT is only subtracted from and stored in the summary area; it is never tested or displayed, and the summary is deleted by key, never replaced.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "f951a1b951",
    "op": "CON",
    "line": 97,
@@ -151,6 +191,46 @@
    ]
   },
   {
+   "id": "cf6dc8cb68",
+   "op": "CON",
+   "line": 99,
+   "before": "private final Field f70_PA_TRANSACTION_AMT = Field.packed(s_PENDING_AUTH_DETAILS, 74, 12, 2, true);",
+   "after": "private final Field f70_PA_TRANSACTION_AMT = Field.packed(s_PENDING_AUTH_DETAILS, 74, 13, 2, true);",
+   "verdict": "equivalent",
+   "reason": "A packed item of twelve digits and one of thirteen both occupy seven bytes, so the wider picture reads the same storage and PA-TRANSACTION-AMT values fit either.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
+   "id": "18da1f77fb",
+   "op": "CON",
+   "line": 102,
+   "before": "private final Field f85_IO_PCB_MASK = Field.alphanumeric(s_IO_PCB_MASK, 0, 1, false);",
+   "after": "private final Field f85_IO_PCB_MASK = Field.alphanumeric(s_IO_PCB_MASK, 1, 1, false);",
+   "verdict": "equivalent",
+   "reason": "The IO PCB mask is only handed to the BMP entry call as a handle; command level DL/I reports status in DIBSTAT, so no statement reads the mask's byte.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "dda31dcaf7",
    "op": "CON",
    "line": 103,
@@ -178,6 +258,26 @@
    "tried": [
     "declined-debug-attack",
     "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "ddb7453861",
+   "op": "CON",
+   "line": 104,
+   "before": "private final Field f87_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f87_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "RETURN-CODE is stored and read back through the same field, so an implied decimal place scales both sides and the job still ends with 16.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
    ]
   },
   {
@@ -388,6 +488,18 @@
    ]
   },
   {
+   "id": "616423eac5",
+   "op": "CON",
+   "line": 163,
+   "before": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 15, 1, false), f39_P_DEBUG_FLAG, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 15, 2, false), f39_P_DEBUG_FLAG, CS);",
+   "verdict": "equivalent",
+   "reason": "P-DEBUG-FLAG holds one character and the write pads nothing, so widening the field to two bytes stores the same single byte.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "9d7cd0e423",
    "op": "DEL",
    "line": 163,
@@ -523,6 +635,26 @@
     "declined-count-past-picture",
     "every-summary-checkpoint",
     "short-card-checkpoint"
+   ]
+  },
+  {
+   "id": "5aeda7e330",
+   "op": "CON",
+   "line": 177,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f50_PA_APPROVED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 5, 0, true, false), f50_PA_APPROVED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "A four byte approved count spills into the declined count, which the next statement writes again, and summary non-key bytes are never replaced in the database.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
    ]
   },
   {
@@ -663,6 +795,26 @@
    ]
   },
   {
+   "id": "d7d193331e",
+   "op": "DEL",
+   "line": 184,
+   "before": "f44_PA_AUTH_STATUS = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), CS);",
+   "after": "/* f44_PA_AUTH_STATUS = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-STATUS is read only by the summary pack, which writes it into an area the program never replaces or inserts; a summary DLET uses the key alone.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "3fe0adc491",
    "op": "CON",
    "line": 186,
@@ -695,6 +847,26 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "c0c908cab6",
+   "op": "CON",
+   "line": 186,
+   "before": "f51_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), CS).longValue();",
+   "after": "f51_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 5, 0, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "A wider binary read changes only PA-DECLINED-AUTH-CNT, which is decremented and packed back but never tested, displayed or rewritten to the database.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
    ]
   },
   {
@@ -735,6 +907,38 @@
    ]
   },
   {
+   "id": "6cc8c8c5a3",
+   "op": "CON",
+   "line": 191,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 6, false), f59_PA_AUTH_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 7, false), f59_PA_AUTH_ORIG_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "The seventh byte written for PA-AUTH-ORIG-DATE is byte 14, which a later write of the same detail pack stores again before anything reads it.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "753722555f",
+   "op": "CON",
+   "line": 191,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 6, false), f59_PA_AUTH_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 9, 6, false), f59_PA_AUTH_ORIG_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "Shifting where PA-AUTH-ORIG-DATE is packed alters non-key detail bytes; the detail is only deleted by its key and the next GNP reads over the area.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "27f08aec42",
    "op": "DEL",
    "line": 193,
@@ -750,6 +954,18 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "572537cdc8",
+   "op": "CON",
+   "line": 194,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), f62_PA_AUTH_TYPE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 5, false), f62_PA_AUTH_TYPE, CS);",
+   "verdict": "equivalent",
+   "reason": "A five byte write of the four character PA-AUTH-TYPE reaches byte 40, which the following writes of the detail pack set again.",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -819,6 +1035,46 @@
    ]
   },
   {
+   "id": "ea39bd3093",
+   "op": "DEL",
+   "line": 197,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), f65_PA_MESSAGE_SOURCE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), f65_PA_MESSAGE_SOURCE, CS); */",
+   "verdict": "equivalent",
+   "reason": "Skipping the PA-MESSAGE-SOURCE write leaves the bytes the last read put there; the detail area is never replaced into the database, only its key is used.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
+   "id": "720b39f9d2",
+   "op": "CON",
+   "line": 198,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), f66_PA_AUTH_ID_CODE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 57, 6, false), f66_PA_AUTH_ID_CODE, CS);",
+   "verdict": "equivalent",
+   "reason": "The auth id code is packed one byte late; byte 62 is written again by the next field and bytes 56 to 61 are outside the detail key that DLET uses.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "90e9f8ca70",
    "op": "DEL",
    "line": 198,
@@ -833,6 +1089,30 @@
     "declined-count-past-picture",
     "every-summary-checkpoint",
     "short-card-checkpoint"
+   ]
+  },
+  {
+   "id": "cb030b9585",
+   "op": "CON",
+   "line": 198,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), f66_PA_AUTH_ID_CODE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 7, false), f66_PA_AUTH_ID_CODE, CS);",
+   "verdict": "equivalent",
+   "reason": "The seventh byte written for the auth id code is byte 62, which the same detail pack stores again before the area is used.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5dec99ec1f",
+   "op": "CON",
+   "line": 200,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 64, 4, false), f68_PA_AUTH_RESP_REASON, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 64, 5, false), f68_PA_AUTH_RESP_REASON, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-RESP-REASON always holds exactly four characters, so a five byte field receives those same four and nothing more.",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -1042,6 +1322,26 @@
    ]
   },
   {
+   "id": "3afede1b38",
+   "op": "CON",
+   "line": 207,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), f79_PA_MERCHANT_ZIP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 150, 9, false), f79_PA_MERCHANT_ZIP, CS);",
+   "verdict": "equivalent",
+   "reason": "Packing PA-MERCHANT-ZIP one byte late changes only non-key detail bytes, and the detail is removed by its key before the next GNP overwrites the area.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "622e206c7e",
    "op": "DEL",
    "line": 207,
@@ -1056,6 +1356,26 @@
     "first-gnp-error",
     "gnp-status-gp",
     "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "92195e3c06",
+   "op": "DEL",
+   "line": 208,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), f80_PA_TRANSACTION_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), f80_PA_TRANSACTION_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "Without the PA-TRANSACTION-ID write the area keeps the bytes the GNP put there; that field is outside the key the DLET uses and is never replaced.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
    ]
   },
   {
@@ -1091,6 +1411,18 @@
     "first-gnp-error",
     "gnp-status-gp",
     "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "f6d10c896e",
+   "op": "CON",
+   "line": 210,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), f82_PA_AUTH_FRAUD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 2, false), f82_PA_AUTH_FRAUD, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-FRAUD is one character; the widened write can only touch byte 175, which the fraud report date is written over next.",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -1184,6 +1516,26 @@
    ]
   },
   {
+   "id": "ee05cd1a87",
+   "op": "CON",
+   "line": 220,
+   "before": "f62_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), CS);",
+   "after": "f62_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 37, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-TYPE read one byte late is only packed back into the detail area; no condition, display or database update carries it.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "0759880cd5",
    "op": "CON",
    "line": 222,
@@ -1191,6 +1543,58 @@
    "after": "f64_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 7, false), CS);",
    "verdict": "equivalent",
    "reason": "PA-MESSAGE-TYPE is read one byte longer but is only written back into 6-byte items, which keep the first 6 characters",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "76af8b7f55",
+   "op": "DEL",
+   "line": 222,
+   "before": "f64_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), CS);",
+   "after": "/* f64_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-MESSAGE-TYPE is read only by the detail pack, so leaving it at spaces alters bytes that no condition, message or stored segment takes.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
+   "id": "25c3ca91c6",
+   "op": "DEL",
+   "line": 223,
+   "before": "f65_PA_MESSAGE_SOURCE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), CS);",
+   "after": "/* f65_PA_MESSAGE_SOURCE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-MESSAGE-SOURCE is read only by the detail pack, so leaving it at spaces changes area bytes that neither the DLET key nor any output includes.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
+   "id": "05e4bf6176",
+   "op": "CON",
+   "line": 224,
+   "before": "f66_PA_AUTH_ID_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), CS);",
+   "after": "f66_PA_AUTH_ID_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-ID-CODE is only ever written into six byte items, which copy its first six characters, so a seventh character read here goes nowhere.",
    "tried": [
     "solver-unobservable"
    ]
@@ -1239,6 +1643,38 @@
     "first-gnp-error",
     "gnp-status-gp",
     "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "cbec58c86e",
+   "op": "CON",
+   "line": 228,
+   "before": "f73_PA_ACQR_COUNTRY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), CS);",
+   "after": "f73_PA_ACQR_COUNTRY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 93, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-COUNTRY-CODE taken one byte late is only packed back into the detail area, which nothing displays or rewrites to IMS.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
+   "id": "4e0abda8dc",
+   "op": "CON",
+   "line": 229,
+   "before": "f75_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), CS);",
+   "after": "f75_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-ID is copied only into fifteen byte items, which keep its first fifteen characters, so a sixteenth character never arrives anywhere.",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -1330,6 +1766,30 @@
    ]
   },
   {
+   "id": "e5fe40fa3f",
+   "op": "CON",
+   "line": 232,
+   "before": "f78_PA_MERCHANT_STATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), CS);",
+   "after": "f78_PA_MERCHANT_STATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-STATE is copied only into two byte items, so the third character picked up by the wider read is cut off on every use.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "af4a3833b1",
+   "op": "CON",
+   "line": 233,
+   "before": "f79_PA_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), CS);",
+   "after": "f79_PA_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 10, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-ZIP is only ever written into nine byte items, so the tenth character picked up by this read is dropped on every write.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "2a6c8e45a6",
    "op": "DEL",
    "line": 234,
@@ -1345,6 +1805,18 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "c299b616f2",
+   "op": "CON",
+   "line": 236,
+   "before": "f82_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), CS);",
+   "after": "f82_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-FRAUD is written only into a one byte item; the extra byte read alongside it is dropped and no condition tests the field.",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -1374,6 +1846,26 @@
    "reason": "PA-FRAUD-RPT-DATE is read one byte longer but is only written back into 8-byte items, which keep the first 8 characters",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c2b1d55f31",
+   "op": "CON",
+   "line": 237,
+   "before": "f83_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), CS);",
+   "after": "f83_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 176, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-FRAUD-RPT-DATE has one reader, the detail pack; a value taken from offset 176 reaches no decision, message or stored segment.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
    ]
   },
   {
@@ -1491,6 +1983,18 @@
    ]
   },
   {
+   "id": "6f014d886b",
+   "op": "DEL",
+   "line": 279,
+   "before": "f12_WS_TOT_REC_WRITTEN = 0L;",
+   "after": "/* f12_WS_TOT_REC_WRITTEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-TOT-REC-WRITTEN is declared and initialised but no statement reads it, so leaving out its initial value changes no output.",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "1a85648853",
    "op": "DEL",
    "line": 283,
@@ -1524,6 +2028,26 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "fa57ff4a88",
+   "op": "LIT",
+   "line": 293,
+   "before": "f30_IMS_RETURN_CODE = \"  \";",
+   "after": "f30_IMS_RETURN_CODE = \"X \";",
+   "verdict": "equivalent",
+   "reason": "IMS-RETURN-CODE is given its initial value and never read again by any statement, so a different initial value cannot show.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
    ]
   },
   {
@@ -1655,6 +2179,26 @@
    "reason": "line 305 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "f1088a9f09",
+   "op": "LIT",
+   "line": 308,
+   "before": "f66_PA_AUTH_ID_CODE = \"      \";",
+   "after": "f66_PA_AUTH_ID_CODE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "The initial PA-AUTH-ID-CODE can only be packed into the detail area, which no statement rewrites to the database or displays.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
    ]
   },
   {
@@ -1953,6 +2497,26 @@
    ]
   },
   {
+   "id": "222a3a32dc",
+   "op": "LIT",
+   "line": 385,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "Paragraph numbers run from 0 to 16 and every one has its own case, so the default arm and its message are never executed.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "545bebf732",
    "op": "COR",
    "line": 412,
@@ -2164,6 +2728,26 @@
    ]
   },
   {
+   "id": "ec2cbf1440",
+   "op": "DEL",
+   "line": 510,
+   "before": "pack_f41_PENDING_AUTH_SUMMARY();",
+   "after": "/* pack_f41_PENDING_AUTH_SUMMARY(); */",
+   "verdict": "equivalent",
+   "reason": "The area handed to the summary GN is filled by the call itself when it succeeds, and on GB or an error no summary field is read again.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "61497b43b7",
    "op": "LIT",
    "line": 519,
@@ -2206,6 +2790,46 @@
    "tried": [
     "declined-debug-attack",
     "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "d55a7b058b",
+   "op": "CON",
+   "line": 522,
+   "before": "f11_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f11_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 0, false, false, CS);",
+   "after": "f11_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f11_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 1, false, false, CS);",
+   "verdict": "case-gap",
+   "reason": "The extra decimal place on WS-AUTH-SMRY-PROC-CNT only shows once the count passes seven digits with no checkpoint, about ten million summaries.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
+   "id": "3985bce0d3",
+   "op": "CON",
+   "line": 524,
+   "before": "f9_WS_CURR_APP_ID = Cobol.zoned(Cobol.num(f42_PA_ACCT_ID, CS), 11, 0, false, false, CS);",
+   "after": "f9_WS_CURR_APP_ID = Cobol.zoned(Cobol.num(f42_PA_ACCT_ID, CS), 12, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-CURR-APP-ID takes its value from PA-ACCT-ID, which has eleven digits, and is displayed as eleven, so a twelve digit receiver holds the same number.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
    ]
   },
   {
@@ -2308,6 +2932,26 @@
    ]
   },
   {
+   "id": "b394c21b1d",
+   "op": "CON",
+   "line": 574,
+   "before": "perform(15, 15);",
+   "after": "perform(15, 16);",
+   "verdict": "unreachable",
+   "reason": "Paragraph 15 is the abend, which ends the run with GOBACK, so a perform range widened to include 16 never gets to paragraph 16.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "effdf79706",
    "op": "CON",
    "line": 582,
@@ -2374,6 +3018,26 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "8178fc3134",
+   "op": "DEL",
+   "line": 611,
+   "before": "Cobol.store(f53_PA_DECLINED_AUTH_AMT, Cobol.receiverNum(f53_PA_DECLINED_AUTH_AMT, CS).subtract(t15), false, CS);",
+   "after": "/* Cobol.store(f53_PA_DECLINED_AUTH_AMT, Cobol.receiverNum(f53_PA_DECLINED_AUTH_AMT, CS).subtract(t15), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "The result of this SUBTRACT stays in the summary area's declined amount, which is never read for a decision or output and is never replaced in IMS.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
    ]
   },
   {
@@ -2463,6 +3127,46 @@
    ]
   },
   {
+   "id": "1886802096",
+   "op": "DEL",
+   "line": 672,
+   "before": "f14_WS_NO_SUMRY_DELETED = Cobol.binary(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED).add(t19), 8, true, false, CS);",
+   "after": "/* f14_WS_NO_SUMRY_DELETED = Cobol.binary(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED).add(t19), 8, true, false, CS); */",
+   "verdict": "unreachable",
+   "reason": "A GNP always comes between the summary GN and its DLET and releases the hold, so the delete answers DJ and the deleted-count ADD is never executed.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
+   "id": "a362ec3986",
+   "op": "CON",
+   "line": 672,
+   "before": "f14_WS_NO_SUMRY_DELETED = Cobol.binary(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED).add(t19), 8, true, false, CS);",
+   "after": "f14_WS_NO_SUMRY_DELETED = Cobol.binary(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED).add(t19), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "A nine digit receiver for WS-NO-SUMRY-DELETED differs only once the count passes eight digits, and a count of one per delete never does so here.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "9dcd3b9163",
    "op": "CON",
    "line": 679,
@@ -2480,6 +3184,26 @@
    ]
   },
   {
+   "id": "4dc0dd4745",
+   "op": "CON",
+   "line": 681,
+   "before": "return 12;",
+   "after": "return 13;",
+   "verdict": "equivalent",
+   "reason": "Returning 13 after the summary delete skips only 6000-EXIT, paragraph 12, which does nothing but pass control to 13.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
+   ]
+  },
+  {
    "id": "f4997bea2e",
    "op": "CON",
    "line": 687,
@@ -2494,6 +3218,26 @@
     "first-gnp-error",
     "gnp-status-gp",
     "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "6c84d2e9f4",
+   "op": "DEL",
+   "line": 693,
+   "before": "pack_f23_WK_CHKPT_ID();",
+   "after": "/* pack_f23_WK_CHKPT_ID(); */",
+   "verdict": "equivalent",
+   "reason": "WK-CHKPT-ID-CTR stays zero for the whole run and the initial storage already holds 0000 there, so the skipped store would write identical bytes.",
+   "tried": [
+    "card-trailing-text",
+    "chkp-error-debug",
+    "detail-dlet-error",
+    "first-gn-error",
+    "first-gnp-error",
+    "full-detail-declined-debug",
+    "full-detail-kept-debug",
+    "summary-dlet-error",
+    "zero-expiry-declined-only"
    ]
   },
   {

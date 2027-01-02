@@ -115,6 +115,8 @@ def docker_build(
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from maven_exe import decode_output  # noqa: E402
+
 _register_ebcdic()  # #3816: cp277 / cp278 / ... resolve in every decode and encode below
 
 # #3815: the record bytes' code page when a case declares none -- what the harness always assumed
@@ -1295,9 +1297,9 @@ def _docker_run(work: Path, image: str, docker_args: tuple[str, ...]) -> subproc
         return subprocess.CompletedProcess(
             args=["docker", *cmd[1:]],
             returncode=124,
-            stdout=exc.stdout or "",
+            stdout=decode_output(exc.stdout),
             stderr=(
-                (exc.stderr or "") + f"\ndocker run timed out after {DOCKER_STEP_TIMEOUT}s: GnuCOBOL pass"
+                decode_output(exc.stderr) + f"\ndocker run timed out after {DOCKER_STEP_TIMEOUT}s: GnuCOBOL pass"
             ).lstrip(),
         )
 
@@ -1369,9 +1371,9 @@ class CobolSession:
             return subprocess.CompletedProcess(
                 args=["docker", *cmd[1:]],
                 returncode=124,
-                stdout=exc.stdout or "",
+                stdout=decode_output(exc.stdout),
                 stderr=(
-                    (exc.stderr or "") + f"\ndocker exec timed out after {DOCKER_STEP_TIMEOUT}s: GnuCOBOL pass"
+                    decode_output(exc.stderr) + f"\ndocker exec timed out after {DOCKER_STEP_TIMEOUT}s: GnuCOBOL pass"
                 ).lstrip(),
             )
 

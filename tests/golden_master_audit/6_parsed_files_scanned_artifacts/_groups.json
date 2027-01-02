@@ -6937,7 +6937,7 @@
         "Concurrency Exposure": "18.29%",
         "Documentation Exposure": "14.29%",
         "Error & Exception Exposure": "23.21%",
-        "Hardcoded Payload Artifacts": "28.57%",
+        "Hardcoded Payload Artifacts": "28.49%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "29.06%",

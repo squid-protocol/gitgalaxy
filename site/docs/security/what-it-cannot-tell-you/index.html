@@ -68,8 +68,12 @@
 <td>Yes</td>
 </tr>
 <tr>
+<td><code>password = "Zk82hsQpLw"</code></td>
+<td>Not in the report. <code>--fail-on-secrets</code> and <code>gitgalaxy check secrets</code> do fail on it</td>
+</tr>
+<tr>
 <td><code>password = "hunter2"</code></td>
-<td>No. Values under 16 characters are not reported</td>
+<td>No. Passwords under 8 characters are not reported</td>
 </tr>
 <tr>
 <td>An SQL query built by joining strings</td>

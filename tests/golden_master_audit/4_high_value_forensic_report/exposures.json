@@ -264,14 +264,14 @@
           "value": 100.0
         },
         {
-          "name": "test-tls-use-after-free-regression.js",
-          "path": "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js",
-          "value": 100.0
+          "name": "http_token_authentication_test.rb",
+          "path": "ruby/rails_http_token_auth/http_token_authentication_test.rb",
+          "value": 99.9998
         },
         {
-          "name": "test-tls-cert-ext-encoding.js",
-          "path": "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js",
-          "value": 99.9999
+          "name": "test_opsgenie.py",
+          "path": "python/airflow_opsgenie_tests/test_opsgenie.py",
+          "value": 99.9821
         }
       ],
       "lowest": [

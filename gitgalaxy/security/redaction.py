@@ -490,6 +490,33 @@ def _named(name: str, value: str, bare: bool) -> str | None:
     return value
 
 
+_QUOTED_PASSWORD = re.compile(  # db_password = "x", "password": "x", password: str = "x"
+    rf"(?<![A-Za-z0-9_.-])(?P<name>[A-Za-z0-9_.-]{{0,40}}?(?:{_PASSWORD_NAME}|l(?:o|ö)senord|adgangskode|salasana)"
+    r"[A-Za-z0-9_-]{0,20})[\"'\])]{0,3}(?:[ \t]{0,3}:[ \t]{0,3}[A-Za-z_&][\w<>\[\]&?.,]{0,30})?[ \t]{0,20}(?::=|=>|[:=])[ \t]{0,20}"
+    r"[bBrRuU@$]?(?P<q>[\"'])(?P<value>[^\s\"'`\\]{8,64})(?P=q)",
+    re.I,
+)
+_PASSWORD_HINT = re.compile(
+    r"pass|pwd|psw|paswo?r?d|pwrd|kennwort|senha|contrase|wachtwoord|senord|adgangskode|salasana", re.I
+)
+
+
+def quoted_passwords(text: str) -> int:
+    """How many written-out passwords the secret checks fail a build on beside the 16-character rule of `SecurityLens`:
+    a quoted value of 8 or more characters, letters and digits mixed, under a password's name. Stricter than what
+    `find_secrets` hides, because a wrong guess here stops somebody's build."""
+    if not _PASSWORD_HINT.search(text):
+        return 0
+    return sum(
+        1
+        for m in _QUOTED_PASSWORD.finditer(text)
+        if m["name"] not in ("PWD", "OLDPWD")  # the shell's working folder
+        and _mixed(m["value"])
+        and dense(m["value"])
+        and _named(m["name"], m["value"], bare=False)
+    )
+
+
 def _windows(text: str, low: str, cobol: bool) -> Iterator[str]:
     """The stretches of `text` near a credential word."""
     hits: list[int] = []

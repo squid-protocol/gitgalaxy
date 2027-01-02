@@ -3,6 +3,8 @@
 ## Unreleased
 
 - **Security: a scan leaves private key files closed too.** `.pem`, `.key`, `.ovpn`, `.p12`, `.pfx`, `.jks`, `.keystore` and `.kdbx` files are not opened unless you add `--read-env-files`. In v2.14.4 a scan opened them to tell a private key from a public certificate. **This can let a build pass that used to fail:** `scan --fail-on-secrets` no longer fails on a private key in a `.pem`, `.key` or `.ovpn`, and prints a warning that names files it left closed. The other types still fail by their name. `gitgalaxy check secrets` still reads them all.
+- **Changed: shorter passwords in quotes now fail a build.** `check secrets` and `scan --fail-on-secrets` missed a password under 16 characters, such as the one in `db_password = "..."`. They now fail on one of 8 or more characters that mixes letters and digits. **This can fail a build that used to pass.** Files under `tests/` are still excused. Passwords made only of letters, and short tokens and keys, are still not caught.
+- **Fixed: a public certificate is no longer reported as a secret.** `check secrets`, `--fail-on-secrets` and the secrets score counted one. A private key still counts.
 
 ## v2.14.4 (2027-01-02)
 

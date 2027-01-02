@@ -324,6 +324,12 @@ family addition that widens the archetype vector, unlike #3004's dormant-slot ac
 - **Evidence**: the csharp blind first set (written by Claude Haiku: the Gemini quota was used up) scored 2 of 10 on the
   first draft of the rule and 4 of 10 after it; 4 of 4 lookalikes did not count. No hidden set has been scored.
 
+## Addendum: ruby `add_index` is not `system_config_mutation` (2027-01-02, #10807)
+
+`add_index` is schema DDL on the application's own tables, not a change to shared system configuration. Precedents:
+IDCAMS `DEFINE CLUSTER` is excluded, and postgresql counts `ALTER SYSTEM` / `DATABASE` / `ROLE`, not `CREATE INDEX`.
+Ruby's cell stays a stated absence. This was decided by precedent, not by an owner ruling; the owner may overturn it.
+
 ## Addendum: `serialization_parsing` scope (#12209)
 
 - **Sentence** (unchanged): *A call that encodes to or decodes from a structured interchange format -- JSON, XML, YAML,

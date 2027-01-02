@@ -261,7 +261,8 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {
             "branch": "outside_literals",
             "short_circuit": "outside_literals",
-            "globals": "ts_declare_global",  # #10807: an indented declaration counts only inside `declare global`
+            # #10807: the chain keeps the literal default, then an indented declaration needs `declare global`
+            "globals": "outside_literals+ts_declare_global",
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).

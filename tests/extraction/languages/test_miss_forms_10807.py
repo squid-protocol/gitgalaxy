@@ -134,6 +134,7 @@ def kept_globals(code):
         ("declare global {\n}\nfunction f() {\n  const local = 1;\n}\n", 0),
         ('declare module "m" {\n  const x: number;\n}\n', 0),
         ("function f() {\n  var local = 1;\n}\n", 0),
+        ('log("call window.foo");\nconst t = `\ndeclare const x: number;\n`;\n', 0),
         ("declare const enum E { A }\nexport declare const y: number;\nconst z = 1;\n", 0),
     ],
 )

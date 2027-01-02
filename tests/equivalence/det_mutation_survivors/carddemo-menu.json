@@ -1292,18 +1292,6 @@
    ]
   },
   {
-   "id": "7757fc3620",
-   "op": "CON",
-   "line": 243,
-   "before": "private final Field f129_OPTN001A = Field.alphanumeric(s_COMEN1AI, 164, 1, false);",
-   "after": "private final Field f129_OPTN001A = Field.alphanumeric(s_COMEN1AI, 164, 2, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute OPTN001A: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "7d4871102e",
    "op": "CON",
    "line": 243,
@@ -1435,18 +1423,6 @@
    ]
   },
   {
-   "id": "bac23b01aa",
-   "op": "CON",
-   "line": 258,
-   "before": "private final Field f159_OPTN006A = Field.alphanumeric(s_COMEN1AI, 399, 1, false);",
-   "after": "private final Field f159_OPTN006A = Field.alphanumeric(s_COMEN1AI, 399, 2, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute OPTN006A: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "aab9891c33",
    "op": "CON",
    "line": 260,
@@ -1478,18 +1454,6 @@
    "after": "private final Field f171_OPTN008A = Field.alphanumeric(s_COMEN1AI, 493, 2, false);",
    "verdict": "equivalent",
    "reason": "field_observability: map attribute OPTN008A: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "9a8813a3ee",
-   "op": "CON",
-   "line": 267,
-   "before": "private final Field f177_OPTN009A = Field.alphanumeric(s_COMEN1AI, 540, 1, false);",
-   "after": "private final Field f177_OPTN009A = Field.alphanumeric(s_COMEN1AI, 540, 2, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute OPTN009A: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -1917,30 +1881,6 @@
    ]
   },
   {
-   "id": "a07bc6cffb",
-   "op": "CON",
-   "line": 330,
-   "before": "private final Field f303_OPTN010C = Field.alphanumeric(s_COMEN1AI, 588, 1, false);",
-   "after": "private final Field f303_OPTN010C = Field.alphanumeric(s_COMEN1AI, 588, 2, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute OPTN010C: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "ec20ec0d77",
-   "op": "CON",
-   "line": 331,
-   "before": "private final Field f305_OPTN010H = Field.alphanumeric(s_COMEN1AI, 590, 1, false);",
-   "after": "private final Field f305_OPTN010H = Field.alphanumeric(s_COMEN1AI, 590, 2, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute OPTN010H: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "564100fb72",
    "op": "CON",
    "line": 336,
@@ -1985,18 +1925,6 @@
    "after": "private final Field f323_OPTIONH = Field.alphanumeric(s_COMEN1AI, 731, 2, false);",
    "verdict": "equivalent",
    "reason": "field_observability: map attribute OPTIONH: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "a1f5fde238",
-   "op": "CON",
-   "line": 343,
-   "before": "private final Field f329_ERRMSGH = Field.alphanumeric(s_COMEN1AI, 740, 1, false);",
-   "after": "private final Field f329_ERRMSGH = Field.alphanumeric(s_COMEN1AI, 740, 2, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute ERRMSGH: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -2062,18 +1990,6 @@
    ]
   },
   {
-   "id": "9096a3cd08",
-   "op": "CON",
-   "line": 358,
-   "before": "private final Field f394_DFHTRIG = Field.alphanumeric(s_DFHAID, 8, 1, false);",
-   "after": "private final Field f394_DFHTRIG = Field.alphanumeric(s_DFHAID, 8, 2, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHTRIG at (8, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "3b66faffed",
    "op": "CON",
    "line": 359,
@@ -2129,30 +2045,6 @@
    "after": "private final Field f408_DFHPF11 = Field.alphanumeric(s_DFHAID, 22, 2, false);",
    "verdict": "equivalent",
    "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF11 at (22, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "8adf63383e",
-   "op": "CON",
-   "line": 374,
-   "before": "private final Field f410_DFHPF13 = Field.alphanumeric(s_DFHAID, 24, 1, false);",
-   "after": "private final Field f410_DFHPF13 = Field.alphanumeric(s_DFHAID, 25, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF13 at (25, 1) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "6f44890095",
-   "op": "CON",
-   "line": 375,
-   "before": "private final Field f411_DFHPF14 = Field.alphanumeric(s_DFHAID, 25, 1, false);",
-   "after": "private final Field f411_DFHPF14 = Field.alphanumeric(s_DFHAID, 25, 2, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF14 at (25, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -2254,30 +2146,6 @@
    ]
   },
   {
-   "id": "8e518a9503",
-   "op": "CON",
-   "line": 389,
-   "before": "private final Field f493_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
-   "after": "private final Field f493_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);",
-   "verdict": "equivalent",
-   "reason": "f493_EIBTIME is only stored into: bytes 0..3 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "3618809b57",
-   "op": "CON",
-   "line": 390,
-   "before": "private final Field f494_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
-   "after": "private final Field f494_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);",
-   "verdict": "equivalent",
-   "reason": "f494_EIBDATE is only stored into: bytes 5..8 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
    "id": "e4aad6df95",
    "op": "CON",
    "line": 392,
@@ -2302,18 +2170,6 @@
    ]
   },
   {
-   "id": "73a1166159",
-   "op": "CON",
-   "line": 393,
-   "before": "private final Field f497_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
-   "after": "private final Field f497_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);",
-   "verdict": "equivalent",
-   "reason": "f497_EIBTRMID is only stored into: bytes 16..20 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
    "id": "aad0b0a3a1",
    "op": "CON",
    "line": 393,
@@ -2335,18 +2191,6 @@
    "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF9 at (20, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
-   ]
-  },
-  {
-   "id": "93eb7cac5d",
-   "op": "CON",
-   "line": 397,
-   "before": "private final Field f522_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
-   "after": "private final Field f522_EIBRESP2 = Field.binary(s_DFHEIBLK, 81, 8, 0, true, false);",
-   "verdict": "equivalent",
-   "reason": "f522_EIBRESP2 is only stored into: bytes 81..84 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
    ]
   },
   {
@@ -2423,18 +2267,6 @@
    ]
   },
   {
-   "id": "36038c9287",
-   "op": "CON",
-   "line": 455,
-   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 8, false), f16_CDEMO_FROM_PROGRAM, CS);",
-   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 9, false), f16_CDEMO_FROM_PROGRAM, CS);",
-   "verdict": "equivalent",
-   "reason": "pack_f13_CARDDEMO_COMMAREA: bytes 12-12 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "41b5470842",
    "op": "DEL",
    "line": 456,
@@ -2454,18 +2286,6 @@
    "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 9, false), f18_CDEMO_TO_PROGRAM, CS);",
    "verdict": "equivalent",
    "reason": "pack_f13_CARDDEMO_COMMAREA: bytes 24-24 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "814c56820b",
-   "op": "CON",
-   "line": 458,
-   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 8, false), f19_CDEMO_USER_ID, CS);",
-   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 9, false), f19_CDEMO_USER_ID, CS);",
-   "verdict": "equivalent",
-   "reason": "pack_f13_CARDDEMO_COMMAREA: bytes 32-32 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -2581,18 +2401,6 @@
     "dto-pf3",
     "october-header",
     "one-digit-trailing-blank"
-   ]
-  },
-  {
-   "id": "93dc1e5d5c",
-   "op": "CON",
-   "line": 477,
-   "before": "f24_CDEMO_CUST_FNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 25, false), CS);",
-   "after": "f24_CDEMO_CUST_FNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 26, false), CS);",
-   "verdict": "equivalent",
-   "reason": "f24_CDEMO_CUST_FNAME is read only by putText into 25-byte items, which copy its first 25 characters: the longer read's extra characters reach nothing (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
    ]
   },
   {
@@ -2757,30 +2565,6 @@
    "line": 500,
    "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 2, 0, false, false, false), f341_WS_CURDATE_DAY, false, CS);",
    "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 7, 2, 0, false, false, false), f341_WS_CURDATE_DAY, false, CS);",
-   "verdict": "equivalent",
-   "reason": "every pack_f337_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "623a18f6d2",
-   "op": "DEL",
-   "line": 501,
-   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f344_WS_CURTIME_HOURS, false, CS);",
-   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f344_WS_CURTIME_HOURS, false, CS); */",
-   "verdict": "equivalent",
-   "reason": "every pack_f337_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "881f778810",
-   "op": "CON",
-   "line": 501,
-   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f344_WS_CURTIME_HOURS, false, CS);",
-   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 1, false, false, false), f344_WS_CURTIME_HOURS, false, CS);",
    "verdict": "equivalent",
    "reason": "every pack_f337_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
    "tried": [
@@ -3013,30 +2797,6 @@
    ]
   },
   {
-   "id": "2266a258d5",
-   "op": "CON",
-   "line": 562,
-   "before": "java.util.Map.entry(\"RECEIVE-MENU-SCREEN\", 4),",
-   "after": "java.util.Map.entry(\"RECEIVE-MENU-SCREEN\", 5),",
-   "verdict": "equivalent",
-   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
-   ]
-  },
-  {
-   "id": "6c03f4af62",
-   "op": "LIT",
-   "line": 564,
-   "before": "java.util.Map.entry(\"RETURN-TO-SIGNON-SCREEN\", 2),",
-   "after": "java.util.Map.entry(\"XETURN-TO-SIGNON-SCREEN\", 2),",
-   "verdict": "equivalent",
-   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
-   ]
-  },
-  {
    "id": "74ae6e8062",
    "op": "CON",
    "line": 565,
@@ -3264,18 +3024,6 @@
    "reason": "f493_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "b2f1dc1317",
-   "op": "DEL",
-   "line": 645,
-   "before": "System.arraycopy(IMAGE_s_SEC_USER_DATA, 0, s_SEC_USER_DATA.bytes, 0, IMAGE_s_SEC_USER_DATA.length);",
-   "after": "/* System.arraycopy(IMAGE_s_SEC_USER_DATA, 0, s_SEC_USER_DATA.bytes, 0, IMAGE_s_SEC_USER_DATA.length); */",
-   "verdict": "equivalent",
-   "reason": "every read of s_SEC_USER_DATA's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
-   "tried": [
-    "inert-image"
    ]
   },
   {
@@ -4161,18 +3909,6 @@
    ]
   },
   {
-   "id": "52ed0b6c24",
-   "op": "DEL",
-   "line": 918,
-   "before": "pack_f13_CARDDEMO_COMMAREA();",
-   "after": "/* pack_f13_CARDDEMO_COMMAREA(); */",
-   "verdict": "equivalent",
-   "reason": "every pack_f13_CARDDEMO_COMMAREA() is followed at once by a MOVE that writes all 160 bytes of the group from a sender that does not read them (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "08bdd13cd5",
    "op": "LIT",
    "line": 930,
@@ -4324,18 +4060,6 @@
    ]
   },
   {
-   "id": "6285b785f2",
-   "op": "CON",
-   "line": 1002,
-   "before": "Cobol.store(f522_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
-   "after": "Cobol.store(f522_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f522_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
    "id": "54a3b4b0c7",
    "op": "DEL",
    "line": 1015,
@@ -4362,18 +4086,6 @@
     "dto-pf3",
     "october-header",
     "one-digit-trailing-blank"
-   ]
-  },
-  {
-   "id": "ca90b00430",
-   "op": "CON",
-   "line": 1019,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (to >= 1) return GOTO | to;",
-   "verdict": "equivalent",
-   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
    ]
   },
   {
@@ -4587,18 +4299,6 @@
    ]
   },
   {
-   "id": "7023ccaf0f",
-   "op": "CON",
-   "line": 1081,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (to >= 1) return GOTO | to;",
-   "verdict": "equivalent",
-   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
-   ]
-  },
-  {
    "id": "b7ba5735a6",
    "op": "ROR",
    "line": 1081,
@@ -4691,30 +4391,6 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
-   ]
-  },
-  {
-   "id": "59b524d5d0",
-   "op": "ROR",
-   "line": 1145,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (to > 0) return GOTO | to;",
-   "verdict": "equivalent",
-   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
-   ]
-  },
-  {
-   "id": "d71e95d447",
-   "op": "ROR",
-   "line": 1145,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (to < 0) return GOTO | to;",
-   "verdict": "equivalent",
-   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
    ]
   },
   {

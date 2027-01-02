@@ -67,7 +67,7 @@ _RUBY_SIMPLE_CASES = [
     ("events", "broadcast(:event, data)", "broadcasting_enabled = true"),
     ("dependency_injection", "include Import[:foo]", "include Comparable"),
     ("pointers", "FFI::Pointer.new(:int)", "FFI::Struct.new"),
-    ("memory_alloc", "GC.start", "GC.stat"),
+    ("memory_alloc", "Fiddle.malloc(64)", "GC.start"),
     ("telemetry", "Rails.logger.info('msg')", "Rails.logger.level"),
     ("debug_prints", "puts 'debug'", "format('%d', x)"),
     ("explicit_casts", "Integer(x)", "Integer === x"),

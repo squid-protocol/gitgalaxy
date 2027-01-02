@@ -956,11 +956,16 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc (Manual Memory Management)
         # #12170 (ruling 2026-12-27): a buffer or capacity-sized request is a site even under a garbage collector: bytearray(n), mmap,
         # shared memory, ctypes buffers and resize, a pre-sized list. Plain objects, `object.__new__` and `array.array` are not.
+        # #12208: libc's allocators through ctypes, a ctypes array instance, `bytes(size)` and shared-memory arrays. A pre-sized
+        # list is a `[literal]` that is not a subscript (`a[0] * n`).
         "memory_alloc": re.compile(
-            r"\bbytearray[ \t]*\("
+            r"(?:\bbytearray|(?<![\w.])(?<!def )bytes)[ \t]*\("
             + SIZED_ARG
             + r"|\bmmap\.mmap[ \t]*\(|\bSharedMemory[ \t]*\(|\bcreate_(?:string|unicode)_buffer[ \t]*\(|\bctypes\.resize[ \t]*\("
-            r"|\[(?:0|None)\][ \t]*\*[ \t]*\w"
+            r"|\b\w{0,20}libc\.(?:malloc|calloc|realloc|aligned_alloc|mmap)[ \t]*\("
+            r"|\([ \t]*(?:ctypes\.)?c_\w{1,20}[ \t]*\*[ \t]*[\w.]{1,40}(?:\([\w.]{0,40}\))?[ \t]*\)[ \t]*\("
+            r"|(?<![\w.])RawArray[ \t]*\(|\b(?:multiprocessing|mp|ctx|sharedctypes)\.(?:Raw)?Array[ \t]*\("
+            r"|(?<![\w)\]])\[(?:0(?:\.0)?|-1|None|False|True|\[\])\][ \t]*\*[ \t]*\w"
         ),
         # 37. inline_asm
         "inline_asm": None,

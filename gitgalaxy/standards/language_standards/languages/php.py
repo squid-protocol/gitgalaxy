@@ -649,8 +649,11 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc
         # #12170 (ruling 2026-12-27): `new Foo` is an ordinary object, not a site. Sized requests: SplFixedArray, FFI native memory,
         # `array_fill` and `array_pad` pre-sizing.
+        # #12208: a held FFI's `new`, `shm_attach`, the global-namespace `\SplFixedArray` and `SplFixedArray::fromArray`.
         "memory_alloc": re.compile(
-            r"\bnew[ \t]+SplFixedArray\b|->[ \t]*(?:setSize|allocate)[ \t]*\(|\bFFI::new[ \t]*\(|\b(?:array_fill|array_pad|shmop_open)[ \t]*\(",
+            r"\bnew[ \t]+\\?SplFixedArray\b|\bSplFixedArray::fromArray[ \t]*\("
+            r"|->[ \t]*(?:setSize|allocate)[ \t]*\(|\bFFI::new[ \t]*\(|\$(?:this->)?ffi->new[ \t]*\("
+            r"|\b(?:array_fill|array_pad|shmop_open|shm_attach)[ \t]*\(",
             re.I,
         ),
         # 37. inline_asm

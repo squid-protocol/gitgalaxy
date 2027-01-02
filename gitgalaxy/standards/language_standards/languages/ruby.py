@@ -524,6 +524,8 @@ DEFINITION: dict[str, Any] = {
         "reflection_metaprogramming": re.compile(
             r"\b(?:method_missing|define_method|const_missing|included|extended|prepended|class\s*<<\s*self)\b"
             r"|respond_to_missing\?"
+            # #10807: asking whether an instance or class variable exists (`safety` leaves this form out, #12186)
+            r"|\bdefined\?(?=[ \t]{0,20}\(?[ \t]{0,20}@)"
             # #12131: a class-body call that generates methods
             r"|^[ \t]*(?:attr_(?:accessor|reader|writer)|delegate|def_(?:instance_)?delegators?)\b[ \t]*+(?:\([ \t]*+)?[:*\"']"
             r"|\.(?:const_get|const_set|const_defined\?|const_source_location|instance_variable_get|instance_variables|instance_variable_defined\?|class_variable_(?:get|set)|respond_to\?|instance_methods?|public_methods?|public_instance_methods?"
@@ -632,11 +634,14 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc (Manual Memory Management)
         # #12170 (ruling 2026-12-27): a sized request: `Array.new(n)`, `String.new(capacity:)`, IO::Buffer, Fiddle and FFI memory,
         # a buffer's `resize`. `Worker.new` and `Class#allocate` are no sites.
+        # #12208: `Fiddle.malloc` / `realloc`, a mapped or string-backed IO::Buffer and a pre-sized `[nil] * n`. The collector's
+        # controls (`GC.start`) and `ObjectSpace` request nothing.
         "memory_alloc": re.compile(
-            r"\b(ObjectSpace|GC\.start|GC\.disable|GC\.enable|FFI::MemoryPointer)\b"
+            r"\bFFI::MemoryPointer\b|\bFiddle\.(?:malloc|realloc)\b"
+            r"|(?<![\w)\]])\[(?:0(?:\.0)?|-1|nil|false|true)\][ \t]*\*[ \t]*\w"
             r"|\bArray\.new[ \t]*\("
             + SIZED_ARG
-            + r"|\bString\.new[ \t]*\([^)\n]{0,60}capacity:|\bIO::Buffer\.(?:new|for)\b|\bFiddle::Pointer\.malloc\b"
+            + r"|\bString\.new[ \t]*\([^)\n]{0,60}capacity:|\bIO::Buffer\.(?:new|for|map|string)\b|\bFiddle::Pointer\.malloc\b"
             r"|\b\w{0,30}[Bb]u(?:f|ffer)\w{0,10}\.resize[ \t]*\("
         ),
         # 37. inline_asm

@@ -1672,7 +1672,7 @@
       "fortran/stdlib_fortran/example_ansi_example_ansi_color.f90": -0.33,
       "fortran/stdlib_fortran/example_bitsets_example_bitsets_read_bitset.f90": -0.692,
       "fortran/stdlib_fortran/example_hashmaps_example_hashmaps_fnv_1_hasher.f90": -0.329,
-      "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": -0.454,
+      "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": -0.549,
       "fortran/stdlib_fortran/example_linalg_example_is_symmetric.f90": -0.245,
       "fortran/stdlib_fortran/example_linalg_example_state1.f90": -0.501,
       "fortran/stdlib_fortran/example_quadrature_example_simps_weights.f90": -0.423,
@@ -3052,7 +3052,7 @@
       "matlab/fieldtrip_core/COPYING": 0.0,
       "matlab/fieldtrip_core/ft_analysispipeline.m": 1.114,
       "matlab/fieldtrip_core/ft_annotate.m": 0.002,
-      "matlab/fieldtrip_core/ft_anonymizedata.m": 0.344,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": 0.967,
       "matlab/fieldtrip_core/ft_appenddata.m": -0.71,
       "matlab/fieldtrip_core/ft_appendfreq.m": -0.616,
       "matlab/fieldtrip_core/ft_appendlayout.m": -0.604,
@@ -3913,7 +3913,7 @@
     },
     "r/dplyr_package": {
       "r/dplyr_package/LICENSE.md": 0.0,
-      "r/dplyr_package/across.R": -0.407,
+      "r/dplyr_package/across.R": -0.494,
       "r/dplyr_package/all-equal.R": 2.37,
       "r/dplyr_package/arrange.R": 0.01,
       "r/dplyr_package/bind-cols.R": -0.227,
@@ -3937,15 +3937,15 @@
       "r/rlang_package/attr.R": 0.686,
       "r/rlang_package/bytes.R": 0.551,
       "r/rlang_package/c-lib.R": 0.942,
-      "r/rlang_package/call.R": 0.308,
-      "r/rlang_package/cnd-abort.R": 0.365,
+      "r/rlang_package/call.R": -0.008,
+      "r/rlang_package/cnd-abort.R": 0.373,
       "r/rlang_package/cnd-entrace.R": -0.571,
       "r/rlang_package/cnd-handlers.R": 1.172,
       "r/rlang_package/cnd-last.R": 1.374,
       "r/rlang_package/cnd-message.R": 0.547,
       "r/rlang_package/cnd-signal.R": -0.019,
       "r/rlang_package/cnd.R": -0.181,
-      "r/rlang_package/deparse.R": -0.21
+      "r/rlang_package/deparse.R": -0.285
     },
     "rexx": {
       "rexx/PROVENANCE.md": 0.0,
@@ -4503,7 +4503,7 @@
       "solidity/openzeppelin/AccessControl.sol": 0.524,
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 1.141,
       "solidity/openzeppelin/ERC2771Forwarder.sol": -0.428,
-      "solidity/openzeppelin/Governor.sol": -0.778,
+      "solidity/openzeppelin/Governor.sol": -0.65,
       "solidity/openzeppelin/Proxy.sol": 1.183,
       "solidity/openzeppelin/ReentrancyGuard.sol": -0.222,
       "solidity/openzeppelin/StorageSlot.sol": 0.321
@@ -5073,7 +5073,7 @@
       "zig/mach/win32.zig": 0.357
     },
     "zig/tigerbeetle": {
-      "zig/tigerbeetle/aof.zig": -0.002,
+      "zig/tigerbeetle/aof.zig": -0.204,
       "zig/tigerbeetle/build.zig": -0.429,
       "zig/tigerbeetle/build_multiversion.zig": -0.096,
       "zig/tigerbeetle/cluster.zig": 0.44,
@@ -5084,7 +5084,7 @@
       "zig/tigerbeetle/direction.zig": 0.674,
       "zig/tigerbeetle/download.sh": -0.837,
       "zig/tigerbeetle/download.win.ps1": 0.129,
-      "zig/tigerbeetle/state_machine.zig": -0.395
+      "zig/tigerbeetle/state_machine.zig": -0.452
     },
     "zig/zig": {
       "zig/zig/Compilation.zig": 0.963,

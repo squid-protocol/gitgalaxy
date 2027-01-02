@@ -45,7 +45,57 @@ page = alloc_pages(GFP_KERNEL, order);
 addr = __get_free_pages(GFP_KERNEL, order);
 v = dma_alloc_coherent(dev, n, &handle, GFP_KERNEL);""".splitlines()
 
+JAVA_SITES = """var m = HashMap.newHashMap(16);
+var s = LinkedHashSet.newLinkedHashSet(n);
+var b = ch.map(FileChannel.MapMode.READ_ONLY, 0, n);
+var b = channel.map(MapMode.READ_WRITE, 0, n);
+var q = new ArrayBlockingQueue<>(100);
+var w = new WeakHashMap<String, Integer>(64);
+var h = new LinkedHashSet<>(expectedSize);""".splitlines()
+
+# #12208 (slice 2): the stdlib requests of the GC languages.
+PYTHON_SITES = """p = libc.malloc(n)
+p = self.libc.realloc(p, n)
+a = (ctypes.c_int * n)()
+a = (c_char * len(data))(*data)
+b = bytes(size)
+b = bytes(16)
+x = [0.0] * n
+x = [False] * width
+x = [-1] * n
+x = [[]] * 3
+a = multiprocessing.Array("i", 10)
+a = mp.RawArray("d", n)
+a = RawArray(c_int, n)""".splitlines()
+
 SITES = {
+    "python": PYTHON_SITES,
+    "java": JAVA_SITES,
+    "kotlin": """val m = HashMap.newHashMap(16)
+val b = ch.map(FileChannel.MapMode.READ_ONLY, 0, n)""".splitlines(),
+    "csharp": """var f = MemoryMappedFile.CreateNew(name, n);
+var f = MemoryMappedFile.CreateFromFile(path);
+var p = Marshal.StringToHGlobalAnsi(s);
+var p = Marshal.StringToCoTaskMemUTF8(s);
+var p = Marshal.SecureStringToGlobalAllocUnicode(secret);
+p = NativeMemory.AlignedRealloc(p, n, 16);
+list.Capacity = count;
+var a = ArrayPool<byte>.Shared.Rent(n);
+var o = MemoryPool<byte>.Shared.Rent(n);
+var a = _pool.Rent(n);
+var q = new PriorityQueue<int, int>(capacity);
+var d = new ConcurrentDictionary<string, int>(4, 100);""".splitlines(),
+    "ruby": """p = Fiddle.malloc(n)
+p = Fiddle.realloc(p, n)
+a = [nil] * n
+a = [0] * size
+b = IO::Buffer.map(file, n)
+b = IO::Buffer.string(16)""".splitlines(),
+    "php": """$p = $ffi->new('int[10]');
+$p = $this->ffi->new('char[64]');
+$s = shm_attach($key, 1024);
+$a = new \\SplFixedArray(10);
+$a = SplFixedArray::fromArray($x);""".splitlines(),
     "c": C_SITES,
     "cpp": C_SITES,
     "rust": """let v = Vec::<u8>::with_capacity(n);
@@ -87,6 +137,37 @@ size_t HeapAllocCount;
 int alloc_pages_total = stats.pages;""".splitlines()
 
 LOOKALIKES = {
+    "python": """y = a[0] * n
+y = row[-1] * w
+def bytes(size):
+b = n.to_bytes(4, "big")
+b = bytes(data)
+a = array.array("i", values)
+libc.free(p)
+x = [1, 2] * n""".splitlines(),
+    "java": """SegmentAllocator allocator;
+var m = HashMap.newHashMap(0);
+var v = stream.map(x -> x);
+var m = new HashMap<>();""".splitlines(),
+    "kotlin": """val a: SegmentAllocator = x
+val v = list.map { it }""".splitlines(),
+    "csharp": """ref struct Cursor {
+void F(scoped ref int x) {
+MemoryPool<byte> pool;
+var p = MemoryPool<byte>.Shared;
+list.Capacity = 0;
+if (list.Capacity == count) {
+var c = list.Capacity;
+var view = MemoryMappedFile.OpenExisting(name);""".splitlines(),
+    "ruby": """GC.start
+GC.disable
+GC.enable
+ObjectSpace.each_object(String)
+Fiddle.free(p)
+y = a[0] * n""".splitlines(),
+    "php": """$o = $factory->new('x');
+$a = new ArrayObject([]);
+shm_detach($s);""".splitlines(),
     "c": C_LOOKALIKES,
     "cpp": C_LOOKALIKES,
     "rust": """let f: Box<dyn Fn()> = value;
@@ -136,6 +217,11 @@ def test_a_lookalike_is_not_counted(lang, line):
         ("rust", "Box::<aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
         ("go", "reflect.MakeChan(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
         ("javascript", "Array(                                                                "),
+        ("python", "(c_int * aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+        ("java", "ch.map(                                                                 "),
+        ("csharp", "ArrayPool<aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+        ("ruby", "[0]                                                                     "),
+        ("php", "new                                                                     "),
     ],
 )
 def test_the_new_arms_stay_linear(lang, unit):

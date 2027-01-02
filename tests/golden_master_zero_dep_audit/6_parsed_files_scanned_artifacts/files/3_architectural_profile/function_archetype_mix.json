@@ -15587,14 +15587,14 @@
       "typescript/typescript_compiler/package.json": {},
       "typescript/typescript_compiler/parser.ts": {
         "Branch-Dense Kernels": 109,
-        "Callbacks & Closures": 23,
+        "Callbacks & Closures": 21,
         "Compute Cores": 130,
-        "Defensive Guards": 16,
-        "Generic / Templated Code": 162,
-        "Many-Argument Workhorses": 83,
+        "Defensive Guards": 17,
+        "Generic / Templated Code": 157,
+        "Many-Argument Workhorses": 81,
         "Parameter Forwarders": 133,
         "State Mutators": 25,
-        "Type Conversions": 34
+        "Type Conversions": 42
       },
       "typescript/typescript_compiler/types.ts": {
         "Branch-Dense Kernels": 225,
@@ -15609,11 +15609,11 @@
       "typescript/vscode/LICENSE.txt": {},
       "typescript/vscode/async.ts": {
         "Branch-Dense Kernels": 3,
-        "Callbacks & Closures": 58,
+        "Callbacks & Closures": 57,
         "Compute Cores": 17,
         "Defensive Guards": 22,
         "Encapsulated Accessors": 21,
-        "Generic / Templated Code": 70,
+        "Generic / Templated Code": 71,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 53,
         "State Mutators": 11,
@@ -15625,11 +15625,11 @@
         "Compute Cores": 61,
         "Defensive Guards": 26,
         "Encapsulated Accessors": 27,
-        "Generic / Templated Code": 8,
+        "Generic / Templated Code": 7,
         "Many-Argument Workhorses": 7,
         "Parameter Forwarders": 49,
         "State Mutators": 3,
-        "Type Conversions": 4
+        "Type Conversions": 5
       },
       "typescript/vscode/eslint.config.js": {},
       "typescript/vscode/extHost.api.impl.ts": {
@@ -15667,11 +15667,11 @@
         "Compute Cores": 10,
         "Defensive Guards": 13,
         "Encapsulated Accessors": 7,
-        "Generic / Templated Code": 20,
+        "Generic / Templated Code": 19,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 7,
         "State Mutators": 2,
-        "Type Conversions": 7
+        "Type Conversions": 8
       },
       "typescript/vscode/lifecycle.ts": {
         "Branch-Dense Kernels": 1,

@@ -145,6 +145,7 @@ from gitgalaxy.core.rule_prefilter import (
     build_line_gate,
     derive_literal_gate,
     fold_haystack,
+    large_text_finditer,
     line_gated_finditer,
 )
 from gitgalaxy.core.scheme_imports import scheme_renames
@@ -6555,7 +6556,8 @@ _TS_JS_BOUND_LITERAL = re.compile(
 _TS_JS_MEMBER_LITERAL_HINT = re.compile(r"=\s{0,40}\{|\bdefault\b")
 
 
-def _ts_js_inline_literal_members(safe: str, code: str) -> list[re.Match[str]]:
+@functools.lru_cache(maxsize=1)  # the rule count and the slicer ask about the same file, one after the other
+def _ts_js_inline_literal_members(safe: str, code: str) -> tuple[re.Match[str], ...]:
     """#11127: the function members of an exported or name-bound object literal that func_start does not read: one that
     does not start its line, or one under a quoted key. A literal under a key of such a literal counts too. Name in
     group 1. One pass over the brace-safe stream `safe`; `code` is the same text with its literals."""
@@ -6565,7 +6567,7 @@ def _ts_js_inline_literal_members(safe: str, code: str) -> list[re.Match[str]]:
         for m in rule.finditer(safe)
     }
     if not opens:
-        return []
+        return ()
     items: list[int] = []  # where each member of a wanted literal starts, in file order
     stack: list[bool] = []  # per open bracket: is it a wanted literal
     for bracket in re.finditer(r"[()\[\]{},]", safe):
@@ -6600,7 +6602,7 @@ def _ts_js_inline_literal_members(safe: str, code: str) -> list[re.Match[str]]:
             member = _TS_JS_INLINE_MEMBER.match(safe, at)
         if member:
             found.append(member)
-    return found
+    return tuple(found)
 
 
 def _ts_js_merge_matches(matches: list[re.Match[str]], extra: list[tuple[re.Match[str], str]]) -> list[re.Match[str]]:
@@ -7091,6 +7093,32 @@ def _name_boundary_pattern_for(func_name: str, extra_chars: str) -> str:
 # rescanning the whole stream. Names with non-word characters (ruby `empty?`,
 # scheme `set!`, C++ `operator==`) do NOT qualify and take the exact fallback.
 _WORD_NAME_RE = re.compile(r"\w+")
+
+
+def _count_names_in(text: str, names: list[str]) -> int:
+    """How many of `names` occur in `text` as `_name_boundary_pattern` reads it, without one search per name (#12614:
+    that took minutes on a 72k-line file).
+
+    Inside an occurrence of a name, each of the name's word runs is a whole `\\w+` token of the text: the name's own
+    characters or the boundary check end it on both sides. So a plain word is a lookup, and a name such as
+    `PROBE-GLOBALS` or `empty?` (#12615) is compared only where its rarest word run stands."""
+    places: dict[str, list[int]] = {}
+    for m in _WORD_NAME_RE.finditer(text):
+        places.setdefault(m.group(), []).append(m.start())
+    count = 0
+    for name in names:
+        runs = list(_WORD_NAME_RE.finditer(name))
+        if not runs:  # an operator: no word to look up
+            count += re.search(_name_boundary_pattern(name), text) is not None
+            continue
+        rarest = min(runs, key=lambda run: len(places.get(run.group(), ())))
+        boundary = re.compile(_name_boundary_pattern(name)) if rarest.group() != name else None
+        count += any(
+            boundary is None or (at >= rarest.start() and boundary.match(text, at - rarest.start()))
+            for at in places.get(rarest.group(), ())
+        )
+    return count
+
 
 # #3814: a character that continues a Haskell name (UAX #31, or a prime), compiled once -- a
 # per-name `name(?![...])` pattern would recompile the wide class for every function.
@@ -9905,18 +9933,7 @@ class StructuralExtractor:
                     for line_no in set(threat_locations["api"])
                     if 0 < line_no <= len(code_lines)
                 )
-                # #12614: a plain word name matches exactly the `\w+` tokens equal to it, so one pass over the text
-                # answers all of them; one search per name took minutes on a 72k-line file. Other names keep the search.
-                api_words = set(_WORD_NAME_RE.findall(api_blob))
-                api_declared_orphans = sum(
-                    1
-                    for name in orphan_names
-                    if (
-                        name in api_words
-                        if _WORD_NAME_RE.fullmatch(name)
-                        else re.search(_name_boundary_pattern(name), api_blob)
-                    )
-                )
+                api_declared_orphans = _count_names_in(api_blob, orphan_names)
 
             if orphan_count > 0:
                 equations["unreferenced_by_name"] = orphan_count
@@ -10904,7 +10921,8 @@ class StructuralExtractor:
                         if line_gate is not None:
                             matches = line_gated_finditer(pattern, line_gate, seg_code)
                         else:
-                            matches = list(pattern.finditer(seg_code))
+                            # #12616: on a large segment, tried only where a match can begin
+                            matches = large_text_finditer(pattern, seg_code)
                         scope_filter_name = scope_filters.get(rule_name)
                         if scope_filter_name and matches:
                             unfiltered = len(matches)

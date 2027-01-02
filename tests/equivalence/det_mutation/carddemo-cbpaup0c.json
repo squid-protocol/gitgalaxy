@@ -5,19 +5,19 @@
  "case": "carddemo-cbpaup0c",
  "entry": {
   "program": "CBPAUP0C",
-  "commit": "d792fc2cb90f2524e116af45e44806322e8e8f42",
-  "date": "2027-01-01",
+  "commit": "5cba77c7de309e0ce1e6fe86b13571e4041fdaf4",
+  "date": "2027-01-02",
   "mode": "fast+one-jvm",
   "seed": 3,
   "mutants": 627,
   "out_of_scope": 0,
   "chosen": 130,
   "coverage": "proven on 28 runs, covering 15/16 paragraphs and 39/40 branches",
-  "mutant_seconds": 11976,
+  "mutant_seconds": 12426,
   "counts": {
-   "killed": 51,
+   "killed": 52,
    "timeout": 2,
-   "survived": 69,
+   "survived": 68,
    "stillborn": 8,
    "error": 0,
    "pending": 0
@@ -51,6 +51,7 @@
    "6fe1057ba5",
    "7448af5c2a",
    "7b99639332",
+   "7c291951e0",
    "8056b9e24b",
    "8fcb4716fb",
    "90f1a709fb",
@@ -95,16 +96,6 @@
     "line": 64,
     "before": "\"MDAgICAgICAgICAgICAgICA=\"));",
     "after": "\"XDAgICAgICAgICAgICAgICA=\"));",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "7c291951e0",
-    "op": "CON",
-    "file": "service/Cbpaup0cService.java",
-    "line": 87,
-    "before": "private final Field f23_WK_CHKPT_ID = Field.group(s_WS_VARIABLES, 85, 8);",
-    "after": "private final Field f23_WK_CHKPT_ID = Field.group(s_WS_VARIABLES, 86, 8);",
     "method": "",
     "twins": 1
    },
@@ -781,12 +772,12 @@
   ],
   "inputs": {
    "port": "d1c4111a64bdda4ab9836173e2d1fc16cfa227469e47e7f855fe315bd2e7e830",
-   "runtime": "27a953af5d56cc961069844d661fff78071ad9d55dc56ea4b64736a2f3a3f0ae",
-   "generator": "43afb7dddc58b380f29056de769329822dc85c16133bee55b6dfc5bedc3505dd",
+   "runtime": "d41b538bc3a5caa192139eb68e6d2faa1284015025537ade911c070b7576fa5c",
+   "generator": "4ae99042b7d7750d70e642c2507e825a2029da8ba3e7e9158feac30b5cc09be8",
    "case": "828336b7ef000bc464c8e18d7b91feda9a0c827785b408693ddcd3cc4905ccf0",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "426972948accd8a83d20e1c2de7fe165fe1b31691163198114d0abd8accbf59a",
-   "oracle": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
+   "harness": "43603add23ca3911c959c0697d82f267abb50c4bea351b539a40e35ad8b71c6c",
+   "oracle": "4b4a8c446275c0abb26c162ada7ef1e0cba7f1179b6ee40d3299268a07bb9ae5",
    "survivors": "07661252df79ab424ea4c17c8dfab46ac2dc2f6e6f00534667d2dd855d1df5d2"
   },
   "components": {
@@ -808,23 +799,23 @@
     "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
     "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
     "generator:cobolrt/batch/DetFiles.java": "f475df4cf0076db4053516921731a4b6b697d09fac017d6da3f8250d487ee955",
-    "generator:cobolrt/dli/DetDli.java": "0a49c39b1073fbdb99b05b60ccb09d06f6ae2119f372613155e098936db0bc24",
+    "generator:cobolrt/dli/DetDli.java": "f17ac8817b3eee0ae6717ce795cd338a58c0fb082963b6c96b58211d7a14cf52",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "a8104236b123978a15b9537d68273fd32f3e8539f711a706f3b5dc8aa9699dcf",
+    "generator:core": "81a3f098aa6578609ee154548ce9ef7c6a1aa8ab37e948edb3e0e3b19f0053d9",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
     "generator:det/source": "8bd9972c5974993497e5ef946c0982233e3b4e6d97d9830625ec7e6512a3f1e5"
    },
    "harness": {
-    "harness:core": "39a01949d68223a52dcbd16116aa22b156d5970c002b53e7073076415686363f",
+    "harness:core": "763b72cae47331f8430990d016d6e18f7d57c4102dbc77efd8439d813da4a208",
     "harness:ims": "90709c1d30119bdd6b72c094a8d63c2801f97aa6f01058c8b8266cff1056bada"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:file-io": "0ecd446034a89fc019cfe1c19c84014766059179c1628f2b3a5f6a98c85a332e",
-    "oracle:ims": "652dae396a98c1563e82b20ff0920b7293da08cf4c4b29af539f851a90f5d064",
+    "oracle:ims": "6b87f7b63e4f721a8a5655b2d4f7452ae008d8dbbc67637ff652c88568707a9e",
     "oracle:le": "f943de893ff1325ecfd8245d2835c7735edbe6b4f7f7d4598e9dadcbbeb95a5f"
    }
   },
@@ -832,14 +823,6 @@
   "sampling": {
    "density": 0.1,
    "floor": 5
-  },
-  "refreshed": {
-   "from": "2027-01-01",
-   "survivors_rerun": 71,
-   "fresh": 0,
-   "stale": [
-    "case"
-   ]
   }
  }
 }

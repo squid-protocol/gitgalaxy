@@ -25907,11 +25907,13 @@
     "accounted": 67,
     "chosen": 130,
     "current": true,
-    "det_port": "raw 43% (53/122 caught; 130 of 627 mutants, seed 3); 2 of 69 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
-     "generator"
+     "generator",
+     "harness",
+     "oracle"
     ],
-    "killed": 53,
+    "killed": 54,
     "l5": false,
     "l6": false,
     "mutants": 627,
@@ -25919,13 +25921,13 @@
     "orphaned_gaps": [
      "261c8c2858"
     ],
-    "score": 0.4344,
+    "score": 0.4426,
     "stale_inputs": [],
-    "survived": 69,
-    "unaccounted": 2
+    "survived": 68,
+    "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (53/122 caught; 130 of 627 mutants, seed 3); 2 of 69 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,

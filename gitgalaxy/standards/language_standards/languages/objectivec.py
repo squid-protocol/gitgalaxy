@@ -30,6 +30,7 @@ from .c import (
     _C_LISTENER_CALLS,
     _C_MATH_FUNCS,
     _C_NOT_CONSOLE,
+    _C_PROJECT_ASSERTS,
     _C_RAW_SUPPRESSIONS,
     _C_REFLECTION_CALLS,
     _C_RELEASE_CALLS,
@@ -522,6 +523,7 @@ DEFINITION: dict[str, Any] = {
             # #12170: a type or capability test before use, the `?:` fallback, bounded copies and asserts (c's arms), a crash handler
             r"|(?<!\))\b(?:isKindOfClass|isMemberOfClass|respondsToSelector|conformsToProtocol):|\?[ \t]?:(?!:)"
             r"|\b(?:strlcpy|strlcat|strncpy|strncat|snprintf|static_assert|assert|NSCAssert|NSCParameterAssert|NSSetUncaughtExceptionHandler)[ \t]*\("
+            r"|" + _C_PROJECT_ASSERTS
         ),
         # 7. safety_bypasses (Unsafe Constructs: __unsafe_unretained, id, void*, dynamic selectors)
         # BUG FIX: `void\s*\*` (trailing \b after a literal `*`) and

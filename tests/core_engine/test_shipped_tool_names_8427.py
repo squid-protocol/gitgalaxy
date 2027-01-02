@@ -29,6 +29,7 @@ RELEASED_SCRIPTS = {
     ),
     "2.14.2": frozenset({"gitgalaxy"}),
     "2.14.3": frozenset({"gitgalaxy"}),
+    "2.14.4": frozenset({"gitgalaxy"}),
 }
 # What `gitgalaxy` runs in each of those releases that has it, as far as the templates use it.
 RELEASED_SUBCOMMANDS = {
@@ -36,6 +37,9 @@ RELEASED_SUBCOMMANDS = {
         {"scan", "check secrets", "check binaries", "check imports", "check apis", "logs pii", "logs search"}
     ),
     "2.14.3": frozenset(
+        {"scan", "check secrets", "check binaries", "check imports", "check apis", "logs pii", "logs search"}
+    ),
+    "2.14.4": frozenset(
         {"scan", "check secrets", "check binaries", "check imports", "check apis", "logs pii", "logs search"}
     ),
 }

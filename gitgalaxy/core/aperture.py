@@ -899,7 +899,7 @@ class ApertureFilter:
         if secrets_exact or (secrets_ext and not _is_public_key_material(path_obj)):
             reason = f"CRITICAL LEAK (Exposed Secret: '{path_obj.name}')"
             return False, size_bytes, reason
-        if is_password_file(path_obj.name) and not self.config.get(READ_ENV_FILES):
+        if is_password_file(normalized_path) and not self.config.get(READ_ENV_FILES):
             return False, size_bytes, "Not opened (password file; --read-env-files reads it)"
 
         # --- Gate 1.2: Model Weight Shunt ---

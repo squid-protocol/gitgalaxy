@@ -6127,7 +6127,7 @@ def main():
         "--read-env-files",
         action="store_true",
         default=None,
-        help="Let the scan open password files (.env, .netrc, .pgpass and the like) and settings files git ignores, to learn "
+        help="Let the scan open password files (.env, .netrc, .tfvars, .aws/credentials and the like) and settings files git ignores, to learn "
         "which values to hide in the reports. Off by default: without it the scan does not open them",
     )
 

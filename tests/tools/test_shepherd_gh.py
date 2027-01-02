@@ -85,6 +85,70 @@ def test_hold_blocks_auto_merge_and_turns_it_off():
     assert "ready" not in kinds(acts)
 
 
+def test_a_hold_ends_at_its_stated_time():
+    held = {"labels": [sg.MERGE, sg.HOLD]}
+    assert sg.HOLD not in [a.get("label") for a in sg.decide(snap(**held, hold_until=NOW + 60))]
+    acts = sg.decide(snap(**held, hold_until=NOW))
+    assert by_op(acts, "unlabel") == [{"op": "unlabel", "label": sg.HOLD}]
+    assert by_op(acts, "automerge") == [{"op": "automerge", "on": True, "sha": SHA}]
+
+
+def test_only_a_writers_end_time_that_is_later_than_the_label_counts():
+    def said(body, login="joe"):
+        return {"user": {"login": login}, "body": body}
+
+    def until(*comments, labelled="2027-01-01T17:00:00Z"):
+        return sg.hold_until(list(comments), labelled, lambda who: who == "joe")
+
+    end = said("Held for group #1.\n\nHold until: 2027-01-01T19:30Z\n")
+    assert until(end) == sg._to_epoch("2027-01-01T19:30:00Z")
+    assert until(end, said("**Hold until:** 2027-01-01T20:00Z")) == sg._to_epoch("2027-01-01T20:00:00Z")
+    assert until(end, said("Hold until: 2027-01-01T17:01Z", "rando")) == sg._to_epoch("2027-01-01T19:30:00Z")
+    assert until(said("Held until 2:30 PM ET")) is None and until() is None
+    assert until(end, labelled="2027-01-02T09:00:00Z") is None, "an earlier hold's end time"
+
+
+def test_an_unknown_merge_state_keeps_the_conflict_this_head_already_had():
+    red = ("failure", "failing: merge conflict")
+    acts = sg.decide(snap(mergeable_state="unknown", labels=[sg.MERGE, sg.NEEDS], gate_now=red, digest_posted=True))
+    assert acts == []
+    acts = sg.decide(snap(mergeable_state="clean", labels=[sg.MERGE, sg.NEEDS], gate_now=red))
+    assert by_op(acts, "labels")[0]["remove"] == [sg.NEEDS]
+    acts = sg.decide(snap(mergeable_state="unknown"))  # no conflict known: as before
+    assert "labels" not in kinds(acts)
+
+
+def test_a_pr_with_its_own_snapshots_lets_a_golden_group_pass():
+    acts = sg.decide(snap(group_ahead=12897, auto_merge=True))
+    assert by_op(acts, "automerge") == [{"op": "automerge", "on": False}] and "labels" not in kinds(acts)
+
+
+@pytest.mark.parametrize(
+    ("change", "files", "waits"),
+    [
+        ({}, ["tests/golden_master_audit/a.json"], True),
+        ({}, ["gitgalaxy/a.py"], False),
+        ({"draft": True}, ["tests/golden_doom_rosetta/a.json.gz"], False),
+        ({"labels": [{"name": sg.GROUP_FIX}]}, ["tests/golden_master_audit/a.json"], False),
+        ({"created_at": "2027-01-02T06:00:00Z"}, ["tests/golden_master_audit/a.json"], False),
+    ],
+)
+def test_only_a_group_on_its_way_to_main_goes_first(change, files, waits):
+    group = {"number": 9, "head": {"ref": "golden-group/1-ab", "repo": {"full_name": sg.REPO_SLUG}}, "draft": False,
+             "labels": [], "created_at": "2027-01-02T08:00:00Z", **change}  # fmt: skip
+
+    def api(path):
+        return [{"filename": f} for f in files] if "/files" in path else [group]
+
+    assert sg.group_ahead(7, api, sg._to_epoch("2027-01-02T08:30:00Z")) == (9 if waits else None)
+
+
+def test_the_snapshot_folders_match_the_blessing_tools():
+    import rebless_batch
+
+    assert sg.SNAPSHOT_DIRS == rebless_batch.SNAPSHOT_DIRS
+
+
 def test_matrix_keeps_auto_merge_off_until_green_on_this_head():
     acts = sg.decide(snap(labels=[sg.MERGE, sg.MATRIX], matrix="none", draft=True))
     assert "automerge" not in kinds(acts) and "ready" not in kinds(acts)

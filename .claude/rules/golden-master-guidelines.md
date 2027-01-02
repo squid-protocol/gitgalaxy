@@ -8,7 +8,7 @@ description: "Guidelines and traps to avoid when updating golden masters"
 stay red and ci-gate waits. Once it has `shepherd:merge` and every other check is green, `golden-group.yml` combines it with
 other owed PRs, blesses once on GitHub's runners and merges them together. `golden:needs-fix` means the bless disagreed with
 what the members showed: read the comment, fix the PR it names. A PR that edits a workflow cannot join: bless it as below.
-Map positions, PageRank and the unreferenced ratio no longer cause it by themselves: if it lists one, its cause did not move.
+Map positions, PageRank, the unreferenced ratio and the repo z-score no longer cause it by themselves: if it lists one, its cause did not move.
 
 **CRITICAL INSTRUCTION: Bless only via `tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes`** (both legs, CI-matched venvs). Never run `update_golden_master.py` from a personal venv (py3.12 vs the CI pin gave ~2.9k phantom diffs, #4258).
 

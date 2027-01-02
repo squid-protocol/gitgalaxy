@@ -308,6 +308,8 @@ def _at(file, rest):
 
 
 _TOTALS = "2. Global Ecosystem Summary/summary/unreferenced_functions_"
+_Z = "2. Global Ecosystem Summary/summary/repo_composition_z"
+_GRAPH = "12. Scan Output Snapshots/Graph SQLite/"
 
 
 @pytest.mark.parametrize(
@@ -324,6 +326,9 @@ _TOTALS = "2. Global Ecosystem Summary/summary/unreferenced_functions_"
             _at("c.sol", "11. Scan DB Snapshot/Fan In/f@68"),
         ),
         (_TOTALS + "ratio", _TOTALS + "ratio", _TOTALS + "count"),
+        (_Z, _Z, "2. Global Ecosystem Summary/File Composition Distribution/Compute Cores Files"),
+        (_Z, _Z, _at("a.py", "11. Scan DB Snapshot/PageRank/get@1567")),
+        (_GRAPH + "Artifacts/c/a.c", _GRAPH + "Artifacts/d/b.d", _GRAPH + "Meta/repo_z_score"),
     ],
 )
 def test_a_whole_graph_value_may_move_elsewhere_only_while_its_cause_moves(here, there, cause):
@@ -335,6 +340,25 @@ def test_a_whole_graph_value_may_move_elsewhere_only_while_its_cause_moves(here,
     assert still["unexpected"] == [f"g: {here}"] and still["knock_on"] == []
     other = gg.difference({1: {"g": {"x"}, "h": {cause}}}, {"g": {here, "x"}, "h": {cause}})
     assert other["unexpected"] == [f"g: {here}"], "the cause must move in the same snapshot"
+
+
+def test_a_rounded_z_score_two_members_tipped_and_the_group_did_not_is_no_difference():
+    """#12899: -0.268 to -0.267 in each of two members, unchanged in the group, and a row for every one of 4,149 files."""
+    z = {
+        "12. Scan Output Snapshots/Graph SQLite/Meta/repo_z_score",
+        "2. Global Ecosystem Summary/Repository Composition Fit (Z-Score)",
+        "2. Global Ecosystem Summary/Repository Ecosystem Baseline (Architecture)/Architectural Drift (Z-Score)",
+        "2. Global Ecosystem Summary/repo_macro_species/z_score",
+        _Z,
+    }
+    shared = "2. Global Ecosystem Summary/File Composition Distribution/Compute Cores Files"
+    rows = {f"{_GRAPH}Artifacts/c/{i}.c" for i in range(20)}
+    own = {f"{_GRAPH}Artifacts/c/0.c", shared}
+    off = gg.difference({1: {"g": rows | z | {shared}}, 2: {"g": rows | z | {shared}}}, {"g": own})
+    assert off["unexpected"] == off["absent"] == [] and len(off["knock_on"]) == 19 + len(z)
+    # a file's row without the z-score is that file's own movement
+    still = gg.difference({1: {"g": rows}}, {"g": own})
+    assert len(still["absent"]) == 19 and still["unexpected"] == [f"g: {shared}"]
 
 
 def test_a_cause_no_member_showed_still_stops_the_group():

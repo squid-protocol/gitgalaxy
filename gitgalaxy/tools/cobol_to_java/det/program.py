@@ -35,6 +35,7 @@ from gitgalaxy.tools.cobol_to_java.det import inline as INLINE
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import lean as LEAN
 from gitgalaxy.tools.cobol_to_java.det import link_readonly as LINKS
+from gitgalaxy.tools.cobol_to_java.det import plain_images as PLAIN_IMAGES
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import screen_digits as SCREEN
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
@@ -1037,10 +1038,10 @@ def used_words(lines: list, records: list) -> set[str]:
 # translation so a survey / det_port run sets them by environment (workers inherit it). A switch that proves out is
 # promoted: on by default where the structured (Java-like) style is asked for, `-name` turns it off.
 _PROMOTED = frozenset(
-    {"beans", "carry", "classes", "inline", "initcall", "lean", "linkage", "ports"}
-)  # #10900, #10911, #10913
+    {"beans", "carry", "classes", "images", "inline", "initcall", "lean", "linkage", "ports"}
+)  # #10900, #10911, #10913, #12841, #12850
 # Applied only in the structured style: named in any other, a run would silently not build them (#10911: det_port refuses)
-STRUCTURED_ONLY = frozenset({"classes", "idioms", "initcall", "inline", "lean"})
+STRUCTURED_ONLY = frozenset({"classes", "idioms", "images", "initcall", "inline", "lean"})
 
 
 def proto(name: str, structured: bool = False) -> bool:
@@ -2373,6 +2374,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         if unreached:  # #8488: no paragraph goes without a word
             stats["unreached_paragraphs"] = unreached
             stats["paragraph_methods"] = {k: v for k, v in stats["paragraph_methods"].items() if k not in unreached}
+    if structured and proto("images", structured=True):  # #12850: starting storage in words
+        java, plain_images = PLAIN_IMAGES.apply(java)
+        if plain_images:
+            stats["plain_images"] = plain_images
     unused_typed = sorted(it.name for it, _k in unused_items if unused_decls.get(gen.ids.get(id(it), ""), "\0") in java)
     if unused_typed:
         stats["unused_typed"] = unused_typed

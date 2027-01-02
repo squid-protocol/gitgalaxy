@@ -473,6 +473,7 @@ public final class DetDli {
     private static boolean loaded;
     private static boolean scheduled;
     private static final List<String> PSB_NAMES = new ArrayList<>(); // #11193: each SCHD's PSB name, in hex
+    private static final List<String> CHKP_IDS = new ArrayList<>(); // #11193: each performed CHKP's ID, in hex
     private static int ioPcbs; // 1 in a BMP entered by USING its I/O PCB first (enterBmp): PCB(n) counts it
 
     /**
@@ -527,6 +528,7 @@ public final class DetDli {
         loaded = false;
         scheduled = false;
         PSB_NAMES.clear();
+        CHKP_IDS.clear();
         faultsLoaded = false;
         ioPcbs = 0;
         ioPcb = null;
@@ -715,7 +717,8 @@ public final class DetDli {
     /**
      * EXEC DLI CHKP ID(area) in a BMP (register I5): the basic checkpoint. DIBSTAT is blank, and IMS releases every
      * database position (the next GN starts at the beginning of the database). The ID is 8 bytes; a CHKP outside a BMP,
-     * or an ID of another length, stops the run by name. The log record itself is not modelled.
+     * or an ID of another length, stops the run by name. Each performed checkpoint's ID is kept, in hex, for chkp.log
+     * (see {@link #leave}); the rest of the log record is not modelled.
      */
     public static String checkpoint(Field id) {
         if (ioPcbs == 0) {
@@ -728,6 +731,7 @@ public final class DetDli {
         if (fault != null) {
             return fault;
         }
+        CHKP_IDS.add(HEX.formatHex(id.storage().bytes, id.offset(), id.offset() + 8));
         for (Pcb p : PCBS) {
             p.pos = POS_START;
             p.at = null;
@@ -955,6 +959,9 @@ public final class DetDli {
             flushAllTp();
             if (!PSB_NAMES.isEmpty()) {
                 Files.write(Path.of(out).resolve("psb.sched"), PSB_NAMES, StandardCharsets.US_ASCII);
+            }
+            if (!CHKP_IDS.isEmpty()) {
+                Files.write(Path.of(out).resolve("chkp.log"), CHKP_IDS, StandardCharsets.US_ASCII);
             }
             if (tmPresent) {
                 List<String> lines = new ArrayList<>();

@@ -15,6 +15,40 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "languages"))
 from _strict_harness import assert_redos_immune  # type: ignore
 
 SITES = {
+    "perl": [
+        "my $i = int($x);",
+        "my $i = int $x;",
+        "my $n = oct($s);",
+        "my $n = hex $s;",
+        "my $c = chr(65);",
+        "my $n = ord $c;",
+        "my $b = vec($bits, 0, 8);",
+        "return bless $self, $class;",
+        "my $n = CORE::int($x);",
+        "my $b = $n >int($m);",
+        "my %t = (key=>int($x));",
+        "my $c = -int(-$x / 10);",
+        "my $n = Math::BigInt->new($s);",
+        "my $f = Math::BigFloat->new('1.5');",
+        "my $n = new Math::BigInt($s);",
+        "my $n = $class->from_hex($s);",
+        "my $n = $x->numify;",
+        "my $s = $x->stringify();",
+        "my $s = $obj->to_string;",
+        "my $s = $uri->as_string;",
+        "my $s = $big->bstr();",
+        "my $t = Time::Piece->strptime($s, $fmt);",
+        "my @t = POSIX::strptime($s, $fmt);",
+        "my $dt = $parser->parse_datetime($s);",
+        "my $t = str2time($s);",
+        "my $t = str2time '2026-01-01';",
+        "my ($n) = POSIX::strtol($s, 16);",
+        "my $d = strtod($s);",
+        "my $v = version->parse($s);",
+        "my $v = qv('1.2.3');",
+        "my $a = inet_aton($host);",
+        "my $h = Socket::inet_ntoa($packed);",
+    ],
     "powershell": [
         "$a = [string[]]$x",
         "[xml]$x = Get-Content f",
@@ -559,6 +593,26 @@ SITES = {
 }
 
 LOOKALIKES = {
+    "perl": [
+        "my $int = 1;",
+        "my @hex = ();",
+        "my %ord;",
+        "print $h{chr};",
+        "my %t = (int => 1, ord => 2);",
+        "$obj->int($x);",
+        "sub ord { return 1 }",
+        "sub to_string {",
+        "use overload '\"\"' => 'to_string';",
+        "if (ref($x) eq 'HASH') {",
+        "my $r = ref $x;",
+        "push @a, $ref;",
+        "my $s = sprintf('%d', $x);",
+        "if (looks_like_number($x)) {",
+        "int::Foo->new;",
+        "sub str2time {",
+        "my %seen = ('POSIX::strptime' => 0);",
+        "my $strtol = 1;",
+    ],
     "powershell": [
         "[string[]] $Name,",
         "param([string[]]$Items)",
@@ -959,6 +1013,9 @@ def test_a_lookalike_is_left_alone(lang: str, line: str) -> None:
         ("r", "x <- as.numeric(unlist(l))", 2),
         ("zig", "const v = @as(u32, std.mem.bytesToValue(u32, b));", 2),
         ("solidity", "a = payable(address(x));", 2),
+        ("perl", "my $c = chr(ord($d) + 1);", 2),
+        ("perl", "my $s = Math::BigInt->new($x)->bstr;", 2),
+        ("perl", "my $n = int(hex($s));", 2),
     ],
 )
 def test_neighbouring_conversions(lang: str, line: str, expected: int) -> None:
@@ -1018,6 +1075,10 @@ def test_neighbouring_conversions(lang: str, line: str, expected: int) -> None:
         ("zig", "Address.parse" + " " * 50000),
         ("solidity", "I" + "A" * 50000),
         ("solidity", ".toUint" + "1" * 50000),
+        ("perl", "int" + " " * 50000),
+        ("perl", "->" + " " * 50000),
+        ("perl", "strtol" + " " * 50000),
+        ("perl", "new" + " " * 50000),
     ],
 )
 def test_conversion_arms_are_redos_immune(lang: str, payload: str) -> None:

@@ -559,8 +559,8 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![$@%&>\w:-])kill\b[ \t]*+\(?[ \t]*+['\"]?(?:-?[1-9]|-?[A-Z]{3}|\$)"
             r"|\bPOSIX::(?:_exit|abort)\b|(?<![\w>:$&])_exit[ \t]*\(|\bDynaLoader::dl_load_file\b"
             # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
-            r"|(?:(?<![\w$@%&>:-])(?<!sub )|(?<=File::Path::))(?:rmtree|remove_tree)(?:[ \t]*\([ \t]*[^\s)]|[ \t]+[$@\"'\[])|->(?:remove_tree|rmtree)\b"
-            r"|(?<![\w$@%&>:-])(?<!sub )chmod[ \t]{0,8}\(?[ \t]{0,8}0o?[2-7][0-7]{3}\b"
+            r"|(?:(?<![\w$@%&:])(?<!->)(?<!sub )|(?<=File::Path::))(?:rmtree|remove_tree)(?:[ \t]*\([ \t]*[^\s)]|[ \t]+[$@\"'\[])|->(?:remove_tree|rmtree)\b"
+            r"|(?<![\w$@%&:])(?<!->)(?<!sub )chmod[ \t]{0,8}\(?[ \t]{0,8}0o?[2-7][0-7]{3}\b"
         ),
         # 9. io: I/O & Network Boundaries. Disk, Network, DBI, and standard handles.
         "io": re.compile(
@@ -771,7 +771,7 @@ DEFINITION: dict[str, Any] = {
             + r"){0,20}))?)"
             # #10716: groups 3 / 4, `require "x.pl"` / `do "x.pl"`: a literal file name (no `$` / `@` interpolation,
             # not the left side of a `.` concatenation). `->do(...)`, `Foo::do(...)` and `$do` are not the keyword.
-            + r"|(?<![\w$@%&>:-])(?:require|do)(?![\w])[ \t]{0,40}(?:\([ \t]{0,40})?"
+            + r"|(?<![\w$@%&:])(?<!->)(?:require|do)(?![\w])[ \t]{0,40}(?:\([ \t]{0,40})?"
             + r"(?:'([^'\n$@\\]{1,300}\.\w{1,8})'|\"([^\"\n$@\\]{1,300}\.\w{1,8})\")"
             + r"(?![ \t]{0,40}\)?[ \t]{0,40}\.)",
             re.M,
@@ -851,9 +851,20 @@ DEFINITION: dict[str, Any] = {
         # 40. explicit_casts (Explicit Type Casting): The "Trust Me" Tax. Explicitly bypassing the type-checker or manual blessing.
         # UPDATED: Removed the pointer/reference overlap.
         "explicit_casts": re.compile(
-            r"\b(int|oct|hex|vec|ref|bless)\b"
+            # #12203: the builtin, not a `$int` variable, `->hex` method, `sub ord` or `{hex}` / `int =>` key.
+            # No `ref`: it returns a type name and converts nothing (ruling 2026-12-28).
+            r"(?:(?<![\w$@%&])(?<!->)(?<!::)(?<!sub )|(?<=CORE::))"
+            r"(?:int|oct|hex|vec|chr|ord|bless)(?!\w|::|\}|[ \t]{0,40}=>)"
+            # #12203: library and method conversions. `sprintf` formats, so it is no site (ruling 2026-12-28).
+            r"|\bMath::Big(?:Int|Float|Rat)->new\b|\bnew[ \t]{1,8}Math::Big(?:Int|Float|Rat)\b"
+            r"|->[ \t]{0,8}(?:from_(?:hex|oct|bin)|numify|stringify|to_string|as_(?:string|number|int|float|hex|oct|bin)"
+            r"|bstr|bsstr|strptime|parse_datetime)\b"
+            r"|(?:(?<![\w$@%&:])(?<!->)(?<!sub )|(?<=POSIX::))(?:strptime|strtol|strtoul|strtod)(?!\w)(?=[ \t]{0,8}[($]|[ \t]{1,8}[\"'])"
+            r"|(?:(?<![\w$@%&:])(?<!->)(?<!sub )|(?<=Date::Parse::))str2time(?!\w)(?=[ \t]{0,8}[($]|[ \t]{1,8}[\"'])"
+            r"|(?:(?<![\w$@%&:])(?<!->)(?<!sub )|(?<=Socket::))inet_(?:aton|ntoa|pton|ntop)(?!\w)(?=[ \t]{0,8}[($]|[ \t]{1,8}[\"'])"
+            r"|(?<![\w$@%&:])(?<!->)version->(?:parse|declare|new)\b|(?<![\w$@%&:])(?<!->)(?<!sub )qv[ \t]{0,8}\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            r"|(?:(?<![\w$@%&>:-])(?<!sub )|(?<=Encode::)|(?<=\$enc->)|(?<=\$encoding->))(?:en|de)code(?:[ \t]*\([ \t]*|[ \t]+)(?:"
+            r"|(?:(?<![\w$@%&:])(?<!->)(?<!sub )|(?<=Encode::)|(?<=\$enc->)|(?<=\$encoding->))(?:en|de)code(?:[ \t]*\([ \t]*|[ \t]+)(?:"
             + CHARSET
             + r"|\$(?:enc|encoding|charset|cs)\b)"
             r"|\$(?:enc|encoding)->(?:en|de)code[ \t]*\(|(?<![$@%&>-])\b(?:encode|decode)_utf8(?=[ \t]*\(|[ \t]+\$)|\butf8::(?:encode|decode|upgrade|downgrade)[ \t]*\("

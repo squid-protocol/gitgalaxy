@@ -175,7 +175,7 @@ def main():
                 anomalies_found += 1
                 continue
 
-            if is_password_file(file):
+            if is_password_file(rel_path_str):
                 continue  # not opened, as in a scan
 
             # NOTE: We intentionally bypass `evaluate_path_integrity` here.
@@ -341,7 +341,7 @@ def run_xray_audit(target_path: Path, config: ResolvedConfig | dict[str, Any] | 
                 anomalies_found += 1
                 continue
 
-            if is_password_file(file):
+            if is_password_file(rel_path_str):
                 continue  # text that is meant to look random; a scan does not open it
 
             try:

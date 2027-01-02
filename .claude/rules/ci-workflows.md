@@ -49,3 +49,7 @@ without a repo change (#11042).
 
 **An `actions/cache/save` key that calls `hashFiles` on a `*` glob can differ from the looked-up key** once the job has run
 Python: save under the lookup step's `cache-primary-key` (#12742).
+
+**Renaming a job leaves its old name in the CI time watch.** A nightly-only name goes once the latest nightly no longer
+lists it. A job measured on pull requests stays in the median of its recent runs: drop its old key from
+`tests/ci_time_baseline.json` in the renaming PR (#12865).

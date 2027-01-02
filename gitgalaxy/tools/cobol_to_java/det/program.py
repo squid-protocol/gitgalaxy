@@ -1036,9 +1036,11 @@ def used_words(lines: list, records: list) -> set[str]:
 # Prototype switches (java-likeness spike, branch proto/java-like): GITGALAXY_DET_PROTO=variants[,...]. Read at each
 # translation so a survey / det_port run sets them by environment (workers inherit it). A switch that proves out is
 # promoted: on by default where the structured (Java-like) style is asked for, `-name` turns it off.
-_PROMOTED = frozenset({"beans", "carry", "classes", "inline", "lean", "linkage", "ports"})  # #10900, #10911, #10913
+_PROMOTED = frozenset(
+    {"beans", "carry", "classes", "inline", "initcall", "lean", "linkage", "ports"}
+)  # #10900, #10911, #10913
 # Applied only in the structured style: named in any other, a run would silently not build them (#10911: det_port refuses)
-STRUCTURED_ONLY = frozenset({"classes", "idioms", "inline", "lean"})
+STRUCTURED_ONLY = frozenset({"classes", "idioms", "initcall", "inline", "lean"})
 
 
 def proto(name: str, structured: bool = False) -> bool:
@@ -1602,6 +1604,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                         gen.variant_bytes[id(x)] = gen.factory(x, st, str(x.offset))
         view_members = qualify_view_items(gen)
     gen.dto_classes = structured and proto("classes", structured=True)
+    gen.init_call = structured and proto("initcall", structured)  # #12841
     gen.records = records
     gen.trunc_opt = trunc_mode(program, options, engine.page(program) if engine is not None else None) == "OPT"
     gen.alphabets, gen.program_collating = alphabets(lines)
@@ -2327,6 +2330,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         ),
         *para_code,
         *gen.cond_method_lines(),
+        *gen.init_method_lines(),
         "}",
         "",
     ]

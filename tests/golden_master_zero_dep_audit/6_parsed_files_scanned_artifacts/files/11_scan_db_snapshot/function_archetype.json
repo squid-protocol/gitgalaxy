@@ -27372,7 +27372,7 @@
         "example_fnv_1_hasher@1": "Defensive Guards"
       },
       "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": {
-        "example_gemv@1": "Defensive Guards"
+        "example_gemv@1": "Interface Declarations"
       },
       "fortran/stdlib_fortran/example_linalg_example_is_symmetric.f90": {
         "example_is_symmetric@1": "Defensive Guards"
@@ -37840,7 +37840,7 @@
         "ft_anonymizedata@1": "Many-Argument Workhorses",
         "getparent@256": "Compute Cores",
         "keyboard_cb@272": "Many-Argument Workhorses",
-        "redraw_cb@264": "Parameter Forwarders",
+        "redraw_cb@264": "Type Conversions",
         "resize_cb@343": "Parameter Forwarders",
         "sort_cb@319": "Many-Argument Workhorses"
       },
@@ -47912,7 +47912,7 @@
         "c_across_setup@546": "State Mutators",
         "data_mask_top@530": "Compute Cores",
         "df_unpack@879": "Many-Argument Workhorses",
-        "dplyr_quosure_name@571": "Compute Cores",
+        "dplyr_quosure_name@571": "Type Conversions",
         "dplyr_quosures@581": "Many-Argument Workhorses",
         "error@333": "Parameter Forwarders",
         "expand_across@685": "Many-Argument Workhorses",
@@ -48180,8 +48180,8 @@
         "call_has_precedence@475": "Defensive Guards",
         "call_match@716": "Many-Argument Workhorses",
         "call_modify@563": "Many-Argument Workhorses",
-        "call_name@831": "Compute Cores",
-        "call_ns@852": "Compute Cores",
+        "call_name@831": "Type Conversions",
+        "call_ns@852": "Many-Argument Workhorses",
         "call_parse_type@472": "Parameter Forwarders",
         "call_print_fine_type@312": "Many-Argument Workhorses",
         "call_print_type@299": "Compute Cores",
@@ -48208,7 +48208,7 @@
         "advance@513": "Parameter Forwarders",
         "advance_restart@516": "Compute Cores",
         "call_restore@1345": "Parameter Forwarders",
-        "caller_arg@1140": "Parameter Forwarders",
+        "caller_arg@1140": "Type Conversions",
         "calls_setup_loc@560": "Many-Argument Workhorses",
         "calls_signal_loc@506": "Many-Argument Workhorses",
         "calls_try_catch_loc@494": "Type Conversions",
@@ -48358,7 +48358,7 @@
         "args_deparse@487": "Many-Argument Workhorses",
         "as_label@921": "Many-Argument Workhorses",
         "as_label_infix@966": "Many-Argument Workhorses",
-        "as_name@1047": "Compute Cores",
+        "as_name@1047": "Type Conversions",
         "atom_deparse@678": "Many-Argument Workhorses",
         "atom_elements@659": "Defensive Guards",
         "binary_op_deparse@344": "Many-Argument Workhorses",
@@ -48408,12 +48408,12 @@
         "sexp_deparse@779": "Many-Argument Workhorses",
         "spaced_op_deparse@375": "Parameter Forwarders",
         "spaces@45": "Callbacks & Closures",
-        "sym_deparse@477": "Compute Cores",
+        "sym_deparse@477": "Type Conversions",
         "tight_op_deparse@381": "Parameter Forwarders",
         "trim_leading_spaces@62": "Parameter Forwarders",
         "trim_trailing_spaces@59": "Parameter Forwarders",
         "unary_f_deparse@396": "Compute Cores",
-        "unary_op_deparse@385": "Compute Cores",
+        "unary_op_deparse@385": "Type Conversions",
         "unspaced_op_deparse@378": "Parameter Forwarders",
         "use_as_label_infix@957": "Parameter Forwarders",
         "while_deparse@269": "Parameter Forwarders"
@@ -54387,7 +54387,7 @@
         "_executor@666": "Type Conversions",
         "_getVotes@239": "Encapsulated Accessors",
         "_isValidDescriptionForProposer@757": "Type Conversions",
-        "_propose@304": "Defensive Guards",
+        "_propose@304": "Type Conversions",
         "_queueOperations@379": "Encapsulated Accessors",
         "_quorumReached@229": "Encapsulated Accessors",
         "_tallyUpdated@259": "Encapsulated Accessors",
@@ -65538,7 +65538,7 @@
         "sync@191": "State Mutators",
         "to_message@62": "State Mutators",
         "validate@273": "Defensive Guards",
-        "write@172": "Defensive Guards"
+        "write@172": "Type Conversions"
       },
       "zig/tigerbeetle/build.zig": {
         "build@63": "Many-Argument Workhorses",
@@ -65730,9 +65730,9 @@
         "get_account@4354": "Defensive Guards",
         "get_change_event@3340": "Many-Argument Workhorses",
         "get_change_event_former@3446": "Many-Argument Workhorses",
-        "get_prefetch_account_filter@1625": "Many-Argument Workhorses",
+        "get_prefetch_account_filter@1625": "Type Conversions",
         "get_prefetch_event_filter@2299": "Type Conversions",
-        "get_prefetch_query_filter@1944": "Many-Argument Workhorses",
+        "get_prefetch_query_filter@1944": "Type Conversions",
         "get_scan_from_account_filter@1661": "Many-Argument Workhorses",
         "get_scan_from_change_events_filter@2312": "Many-Argument Workhorses",
         "get_scan_from_query_filter@1978": "Many-Argument Workhorses",

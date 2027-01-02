@@ -48,7 +48,7 @@ A single report can also fail to write while the scan exits with 0. If a later s
 
 ## What the secret check covers
 
-The check matches patterns that look like keys and passwords. It reads only the files the scan includes. For example, `.ini` and `.toml` files are skipped, so a secret stored there is not reported. Copied-in code in folders such as `vendor/` and `node_modules/` is skipped too. Password files such as `.env` are not opened unless you add `--read-env-files`. Add `--include-vendor` to read `vendor/` and `third_party/`; there is no option for `node_modules/`.
+The check matches patterns that look like keys and passwords. It reads only the files the scan includes. For example, `.ini` and `.toml` files are skipped, so a secret stored there is not reported. Copied-in code in folders such as `vendor/` and `node_modules/` is skipped too. Password files such as `.env`, `.tfvars` and `.aws/credentials` are not opened unless you add `--read-env-files`. Add `--include-vendor` to read `vendor/` and `third_party/`; there is no option for `node_modules/`.
 
 A secret in a `tests/` folder fails this check.
 

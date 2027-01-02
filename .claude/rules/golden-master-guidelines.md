@@ -70,7 +70,10 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
   queue 40+ minutes behind another worker's `pr_gates` or `proof_sweep`, so start it at once and do other work
   (#10648, #10834). Foreground `heavy-run.sh pytest` of `test_det_dli.py` or a Java-probe file (`test_jcl_forged_dataflow_4891.py`)
   passes 600 s: run `-k` subsets or a bg-job (#10239, #10260). `test_det_dli.py` E2E tests skip silently without
-  `EQUIVALENCE_E2E=1` and the `equivalence_env.py --shell` environment (#10250).
+  `EQUIVALENCE_E2E=1` and the `equivalence_env.py --shell` environment (#10250). `bg-job.sh` has no `stop`: to stop a
+  job you started, signal its process group (`kill -TERM -- -<pid>`, the pid `start` recorded) (#12875).
+* In a fresh setup run `import_graph_accuracy.py --fetch-only` before `engine_ship_check.py --owed`, or the call-link
+  checks fail with `callgraph_refs: not fetched` (#12810).
 * Blanking text in Prism can join surrounding words into a fake declaration: compare function name/line sets before
   accepting a bless (#10531).
 * Killing a first `crucible_check.py` run while it builds `.crucible_venvs/` leaves `full_precision` without tiktoken, and

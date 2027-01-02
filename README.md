@@ -460,6 +460,11 @@ rankings come from the call graph.
   97.9% in PHP, the highest. Where several functions could be meant, the scan leaves the call unlinked, except in C,
   where it takes the nearest definition by path. A function's fan-in is undercounted, and a ranking
   such as PageRank can shift where calls are missed.
+- **Direct-call recall, in C, C++ and Go.** In these three the reference also lists calls whose text does not settle one
+  target. Over direct calls only, recall is 95.5% in Go (3,855 of the 4,706 reference links), 83.5% in C++ (2,129 of 3,545)
+  and 98.6% in C (4,712 of 12,521), read 2027-01-02. Over every link it is 79.5%, 60.8% and 57.9%. The C figure leaves out
+  most calls, mainly to functions that libuv defines once per platform. When those copies are equally near, the scan links
+  none of them ([what is left out](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/graph_accuracy.md#per-kind-metrics-8161)).
 - **Missed calls are not random.** When last broken down by kind (2026-11-09), operator and conversion calls in C++ were
   missed entirely and constructor calls mostly
   ([graph accuracy](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/graph_accuracy.md)).

@@ -265,7 +265,7 @@ _JS_IPC = (
 # #12170: shared with typescript. `re.exec(` and `$.fork(` are methods, so a bare call or a child_process receiver is needed.
 _JS_RISK = (
     r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort|kill|dlopen|reallyExit)|execSync|new\s+Function|importScripts)\b"
-    r"|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|\.insertAdjacentHTML[ \t]*\(|(?:^|[;{}])[ \t]*debugger\b"
+    r"|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|\.(?:insertAdjacentHTML|createContextualFragment)[ \t]*\(|(?:^|[;{}])[ \t]*debugger\b"
     r"|(?<![\w$.])(?<!function )(?:exec|execFile|execFileSync|spawn|spawnSync)[ \t]*\(|(?:child_?[pP]rocess|\bcp)\.(?:exec|execFile|execFileSync|spawn|spawnSync|fork)[ \t]*\("
     r"|\bvm\.(?:runIn\w{1,20}|compileFunction)[ \t]*\(|\bnew[ \t]+vm\.(?:Script|SourceTextModule)\b"
     r"|\bWebAssembly\.(?:instantiate|compile)(?:Streaming)?[ \t]*\(|\bnew[ \t]+WebAssembly\.(?:Module|Instance)\b"

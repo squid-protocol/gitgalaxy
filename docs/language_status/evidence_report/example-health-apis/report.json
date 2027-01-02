@@ -3916,7 +3916,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -3926,8 +3926,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4234,7 +4236,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -4281,7 +4284,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4291,8 +4294,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4599,7 +4604,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -4646,7 +4652,7 @@
      "covered": 5,
      "total": 5
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "MAINLINE:130:true"
     ],
@@ -4668,8 +4674,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4976,7 +4984,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -5023,7 +5032,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -5033,8 +5042,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -5330,7 +5341,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -5400,7 +5412,7 @@
      "covered": 2,
      "total": 2
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "MAINLINE:83:true",
      "MAINLINE:128:false"
@@ -5432,8 +5444,10 @@
      "live": 1
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6213,7 +6227,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -6278,7 +6293,7 @@
      "covered": 11,
      "total": 11
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -6288,8 +6303,10 @@
      "live": 5
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6760,7 +6777,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -6807,7 +6825,7 @@
      "covered": 12,
      "total": 12
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "GET-MEDICATION-INFO:226:false"
     ],
@@ -6829,8 +6847,10 @@
      "live": 6
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded",
     "undefined_by_ibm": [
@@ -7151,7 +7171,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -7198,7 +7219,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7208,8 +7229,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -7560,7 +7583,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -7607,7 +7631,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7617,8 +7641,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -7936,7 +7962,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -7983,7 +8010,7 @@
      "covered": 14,
      "total": 14
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7993,8 +8020,10 @@
      "live": 5
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8290,7 +8319,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -8337,7 +8367,7 @@
      "covered": 11,
      "total": 11
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8347,8 +8377,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8671,7 +8703,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -8736,7 +8769,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8746,8 +8779,10 @@
      "live": 11
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded",
     "undefined_by_ibm": [
@@ -9289,7 +9324,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -9336,7 +9372,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9346,8 +9382,10 @@
      "live": 5
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9659,7 +9697,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -9706,7 +9745,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9716,8 +9755,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10013,7 +10054,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -10060,7 +10102,7 @@
      "covered": 11,
      "total": 11
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -10070,8 +10112,10 @@
      "live": 7
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10367,7 +10411,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -10438,7 +10483,7 @@
      "covered": 9,
      "total": 9
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "NO-ADD:179:WHEN@180"
     ],
@@ -10460,8 +10505,10 @@
      "live": 10
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10971,7 +11018,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -11018,7 +11066,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -11028,8 +11076,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -11352,7 +11402,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -11399,7 +11450,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -11409,8 +11460,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -11777,7 +11830,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -11830,7 +11884,7 @@
      "covered": 5,
      "total": 5
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "WRITE-ERROR-MESSAGE:192:true",
      "WRITE-ERROR-MESSAGE:193:false",
@@ -11872,8 +11926,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12207,7 +12263,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -12278,7 +12335,7 @@
      "covered": 18,
      "total": 18
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -12288,8 +12345,10 @@
      "live": 11
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12799,7 +12858,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -12863,7 +12923,7 @@
      "covered": 21,
      "total": 21
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "MAINLINE:94:false",
      "MAINLINE:94:true",
@@ -12905,8 +12965,10 @@
      "live": 12
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -13320,7 +13382,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -13367,7 +13430,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -13377,8 +13440,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -13701,7 +13766,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -13748,7 +13814,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -13758,8 +13824,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -14093,7 +14161,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -14164,7 +14233,7 @@
      "covered": 18,
      "total": 18
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -14174,8 +14243,10 @@
      "live": 12
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -14685,7 +14756,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -14732,7 +14804,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -14742,8 +14814,10 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -15055,7 +15129,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -15102,7 +15177,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -15112,8 +15187,10 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -15425,7 +15502,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -15496,7 +15574,7 @@
      "covered": 20,
      "total": 20
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -15506,8 +15584,10 @@
      "live": 12
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -16017,7 +16097,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -16081,7 +16162,7 @@
      "covered": 15,
      "total": 15
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "MAIN-PROCESSING:101:false",
      "MAIN-PROCESSING:101:true",
@@ -16128,8 +16209,10 @@
      "live": 10
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded",
     "undefined_by_ibm": [
@@ -16645,7 +16728,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -16709,7 +16793,7 @@
      "covered": 19,
      "total": 21
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "MAINLINE:94:false",
      "MAINLINE:94:true",
@@ -16751,8 +16835,10 @@
      "live": 12
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -17166,7 +17252,8 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
    "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
    "survey_stale": true,
@@ -17259,7 +17346,7 @@
  "survey_translator": {
   "current": false,
   "fingerprint": "2f48a1e9f9c54a54ff086f136c2f0f6dbb144c0f468877c3bc0a7e16804b7d48",
-  "now": "cc3fc16056a6dde3a34df2e3af07b3bc6741884d0e74b68ef9c90bb9573bcb8a",
+  "now": "d087d8dd9db38142450375816363fe54eac9940c77b3a385295733a4d4b4fd8e",
   "why": "the translator changed since the survey ran"
  }
 }

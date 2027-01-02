@@ -6,7 +6,7 @@
 
 Translation measured by `cics_census.py survey` at translator commit `664495d8e0001ddd947253bf95ea67e928a7d0ef` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
-> **Stale survey.** The translation survey ran at commit `664495d8e0001ddd947253bf95ea67e928a7d0ef` and the translator changed since the survey ran: the translator in the tree has fingerprint `cc3fc16056a6`. The 29 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
+> **Stale survey.** The translation survey ran at commit `664495d8e0001ddd947253bf95ea67e928a7d0ef` and the translator changed since the survey ran: the translator in the tree has fingerprint `d087d8dd9db3`. The 29 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
 
 ## How to read this report
 
@@ -125,7 +125,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 5 scenarios of health-hcapdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -155,7 +155,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of health-hcapdb02 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -185,7 +185,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 5 scenarios of health-hcatdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -216,7 +216,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of health-hcavdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -244,7 +244,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 7 scenarios of health-hcazerrs against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -327,7 +327,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 16 scenarios of health-hcazmenu against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -355,7 +355,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 7 scenarios of health-hcimdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -388,7 +388,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of health-hcipdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -426,7 +426,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of health-hcitdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -458,7 +458,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 10 scenarios of health-hcivdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -486,7 +486,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 9 scenarios of health-hcm1bi01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -515,7 +515,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 10 scenarios of health-hcm1pl01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -549,7 +549,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 4 scenarios of health-hcmaba01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -576,7 +576,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 5 scenarios of health-hcmadb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -604,7 +604,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 10 scenarios of health-hcmadb02 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -632,7 +632,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 8 scenarios of health-hcmapl01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -663,7 +663,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of health-hcp1ba01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -692,7 +692,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 4 scenarios of health-hcp1bi01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -729,7 +729,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 4 scenarios of health-hcp1bu01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -761,7 +761,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 13 scenarios of health-hcp1pl01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -791,7 +791,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 15 scenarios of health-hcprestw against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -824,7 +824,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 5 scenarios of health-hct1ba01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -853,7 +853,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 4 scenarios of health-hct1bi01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -884,7 +884,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 12 scenarios of health-hct1pl01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -914,7 +914,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 4 scenarios of health-hcv1ba01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -941,7 +941,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 5 scenarios of health-hcv1bi01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -968,7 +968,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 15 scenarios of health-hcv1pl01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -998,7 +998,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl -- L3*
 
-- **Stale level:** L3 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L3 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 12 scenarios of health-hcmrestw against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** held below L4 (evidence policy section 4, callee holes, #4803; #9631): it LINKs HCM1BA01 and HCM1BU01, which the estate does not hold, reached or not
@@ -1042,7 +1042,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl -- L3*
 
-- **Stale level:** L3 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
+- **Stale level:** L3 is the last measurement, stale since `664495d8e000` (translator, harness); not yet re-checked
 
 - **Executed equivalent** on the 13 scenarios of health-hctrestw against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** branch coverage >= 100.0 net (now 79.2 raw, 90.5 net of the reviewed infeasible outcomes)

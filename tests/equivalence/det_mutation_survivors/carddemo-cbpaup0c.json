@@ -80,6 +80,23 @@
    ]
   },
   {
+   "id": "7c291951e0",
+   "op": "CON",
+   "line": 87,
+   "before": "private final Field f23_WK_CHKPT_ID = Field.group(s_WS_VARIABLES, 85, 8);",
+   "after": "private final Field f23_WK_CHKPT_ID = Field.group(s_WS_VARIABLES, 86, 8);",
+   "verdict": "harness-gap",
+   "reason": "the CHKP ID group starts one byte late, so the ID logged by EXEC DLI CHKP differs; the DL/I runtime records no checkpoint ID, so no run can show it",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
    "id": "e40780e2c3",
    "op": "CON",
    "line": 92,
@@ -113,6 +130,23 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "f951a1b951",
+   "op": "CON",
+   "line": 97,
+   "before": "private final Field f55_PENDING_AUTH_DETAILS = Field.group(s_PENDING_AUTH_DETAILS, 0, 200);",
+   "after": "private final Field f55_PENDING_AUTH_DETAILS = Field.group(s_PENDING_AUTH_DETAILS, 0, 201);",
+   "verdict": "equivalent",
+   "reason": "the detail group is one byte longer than the 200-byte segment: GNP moves the segment's own length and DLET compares only the key, so the extra byte is never read",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -307,6 +341,18 @@
    ]
   },
   {
+   "id": "8edf2b6b05",
+   "op": "CON",
+   "line": 161,
+   "before": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 3, 5, false), f35_P_CHKP_FREQ, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 3, 6, false), f35_P_CHKP_FREQ, CS);",
+   "verdict": "equivalent",
+   "reason": "P-CHKP-FREQ is a PIC X(05) value of exactly 5 characters and putText pads nothing, so a 6-byte receiver gets the same 5 bytes of PRM-INFO",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "19f3837f3e",
    "op": "CON",
    "line": 162,
@@ -322,6 +368,23 @@
     "gnp-status-gp",
     "no-expiry-debug",
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "347f7dbd34",
+   "op": "DEL",
+   "line": 162,
+   "before": "Cobol.putText(Field.alphanumeric(s_PRM_INFO, 9, 5, false), f37_P_CHKP_DIS_FREQ, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PRM_INFO, 9, 5, false), f37_P_CHKP_DIS_FREQ, CS); */",
+   "verdict": "equivalent",
+   "reason": "P-CHKP-DIS-FREQ is packed back into PRM-INFO right after ACCEPT or an unpack, so its bytes already hold the field: the ACCEPT overwrites all 17 and the DISPLAY of the parm reads the same text",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -411,6 +474,23 @@
    ]
   },
   {
+   "id": "725782010b",
+   "op": "CON",
+   "line": 176,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), f44_PA_AUTH_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 16, 1, false), f44_PA_AUTH_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-STATUS written one byte late into the summary I/O area: PAUT summary bytes past the 6-byte PA-ACCT-ID reach only DLET, which compares the key and removes the segment, or are overwritten by the next GN",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
    "id": "8b05be9dda",
    "op": "CON",
    "line": 176,
@@ -443,6 +523,35 @@
     "first-gnp-error",
     "gnp-status-gp",
     "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "3bf7628621",
+   "op": "DEL",
+   "line": 177,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f50_PA_APPROVED_AUTH_CNT);",
+   "after": "/* Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f50_PA_APPROVED_AUTH_CNT); */",
+   "verdict": "equivalent",
+   "reason": "without the pack of PA-APPROVED-AUTH-CNT the area keeps the stored count; the delete test uses the typed field and PAUT summary bytes past the 6-byte PA-ACCT-ID reach only DLET, which compares the key and removes the segment, or are overwritten by the next GN",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
+   "id": "b019bd72f2",
+   "op": "CON",
+   "line": 177,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f50_PA_APPROVED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 1, true, false), f50_PA_APPROVED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "PA-APPROVED-AUTH-CNT is written as a raw 2-byte binary: scale and digits of the view are not read by putBinary, which only sets the summary bytes",
+   "tried": [
+    "runtime-identical"
    ]
   },
   {
@@ -499,6 +608,23 @@
    ]
   },
   {
+   "id": "e04a5130a1",
+   "op": "CON",
+   "line": 178,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f51_PA_DECLINED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 53, 4, 0, true, false), f51_PA_DECLINED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "PA-DECLINED-AUTH-CNT packed one byte late into the summary area, which the program never REPLs: PAUT summary bytes past the 6-byte PA-ACCT-ID reach only DLET, which compares the key and removes the segment, or are overwritten by the next GN",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
    "id": "2c7b71d7a0",
    "op": "LIT",
    "line": 180,
@@ -516,6 +642,23 @@
     "freq-one-one",
     "freq-seven-two",
     "freq-three-three"
+   ]
+  },
+  {
+   "id": "6ab445e85e",
+   "op": "CON",
+   "line": 184,
+   "before": "f44_PA_AUTH_STATUS = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), CS);",
+   "after": "f44_PA_AUTH_STATUS = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 16, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-STATUS is read from the neighbouring byte; the program never tests or displays it, only packs it back, and PAUT summary bytes past the 6-byte PA-ACCT-ID reach only DLET, which compares the key and removes the segment, or are overwritten by the next GN",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -569,6 +712,23 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "fc33adac51",
+   "op": "DEL",
+   "line": 186,
+   "before": "f51_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), CS).longValue();",
+   "after": "/* f51_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), CS).longValue(); */",
+   "verdict": "equivalent",
+   "reason": "PA-DECLINED-AUTH-CNT is not read back from the segment; CBPAUP0C only subtracts from it and packs it, its delete test naming the approved count twice and the declined count never",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -664,6 +824,35 @@
    ]
   },
   {
+   "id": "9d5fe8f125",
+   "op": "CON",
+   "line": 196,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), f64_PA_MESSAGE_TYPE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 7, false), f64_PA_MESSAGE_TYPE, CS);",
+   "verdict": "equivalent",
+   "reason": "the one extra byte written for PA-MESSAGE-TYPE is PA-MESSAGE-SOURCE's first, which the next statement of the same pack writes again",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "90e9f8ca70",
+   "op": "DEL",
+   "line": 198,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), f66_PA_AUTH_ID_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), f66_PA_AUTH_ID_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-ID-CODE is not packed before the call, so the area keeps the bytes of the last GNP: PA-AUTH detail bytes past the 8-byte key reach only DLET, which compares the key and removes the segment, or are overwritten by the next GNP",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
    "id": "97f51cd2cd",
    "op": "DEL",
    "line": 200,
@@ -717,6 +906,18 @@
    ]
   },
   {
+   "id": "d8089b04e4",
+   "op": "CON",
+   "line": 202,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), f73_PA_ACQR_COUNTRY_CODE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 4, false), f73_PA_ACQR_COUNTRY_CODE, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-ACQR-COUNTRY-CODE holds exactly 3 characters and putText pads nothing, so the 4-byte receiver gets the same 3 bytes",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "8245b0c55a",
    "op": "DEL",
    "line": 203,
@@ -732,6 +933,23 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "eead6fbaa0",
+   "op": "CON",
+   "line": 203,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), f75_PA_MERCHANT_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 98, 15, false), f75_PA_MERCHANT_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-ID is packed one byte late and PA-MERCHANT-NAME is written over its tail next; PA-AUTH detail bytes past the 8-byte key reach only DLET, which compares the key and removes the segment, or are overwritten by the next GNP",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -821,6 +1039,23 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "b9a163b339",
+   "op": "DEL",
+   "line": 206,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), f78_PA_MERCHANT_STATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), f78_PA_MERCHANT_STATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-STATE is not packed before the call, and CBPAUP0C never tests or shows it: PA-AUTH detail bytes past the 8-byte key reach only DLET, which compares the key and removes the segment, or are overwritten by the next GNP",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -966,6 +1201,47 @@
    ]
   },
   {
+   "id": "0759880cd5",
+   "op": "CON",
+   "line": 222,
+   "before": "f64_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), CS);",
+   "after": "f64_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MESSAGE-TYPE is read one byte longer but is only written back into 6-byte items, which keep the first 6 characters",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0bfd67f5fc",
+   "op": "DEL",
+   "line": 226,
+   "before": "f68_PA_AUTH_RESP_REASON = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 64, 4, false), CS);",
+   "after": "/* f68_PA_AUTH_RESP_REASON = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 64, 4, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-RESP-REASON is not read back; the expiry paragraph tests only PA-AUTH-RESP-CODE, so the reason is just packed again, and PA-AUTH detail bytes past the 8-byte key reach only DLET, which compares the key and removes the segment, or are overwritten by the next GNP",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
+   "id": "472d4d9e14",
+   "op": "CON",
+   "line": 227,
+   "before": "f72_PA_MERCHANT_CATAGORY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), CS);",
+   "after": "f72_PA_MERCHANT_CATAGORY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-CATAGORY-CODE is read one byte longer but is only written back into 4-byte items, which keep the first 4 characters",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "9e42886ac6",
    "op": "DEL",
    "line": 228,
@@ -1015,6 +1291,23 @@
     "first-gnp-error",
     "gnp-status-gp",
     "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "7e46cb8c0d",
+   "op": "CON",
+   "line": 230,
+   "before": "f76_PA_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), CS);",
+   "after": "f76_PA_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 113, 22, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-NAME is read from one byte later; it is never tested or shown, only packed again: PA-AUTH detail bytes past the 8-byte key reach only DLET, which compares the key and removes the segment, or are overwritten by the next GNP",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -1072,6 +1365,35 @@
    ]
   },
   {
+   "id": "1f661c3400",
+   "op": "DEL",
+   "line": 237,
+   "before": "f83_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), CS);",
+   "after": "/* f83_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-FRAUD-RPT-DATE is not read back; CBPAUP0C neither tests nor shows it, and PA-AUTH detail bytes past the 8-byte key reach only DLET, which compares the key and removes the segment, or are overwritten by the next GNP",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
+   "id": "8b88429ddc",
+   "op": "CON",
+   "line": 237,
+   "before": "f83_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), CS);",
+   "after": "f83_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-FRAUD-RPT-DATE is read one byte longer but is only written back into 8-byte items, which keep the first 8 characters",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "5b15005366",
    "op": "DEL",
    "line": 242,
@@ -1096,6 +1418,23 @@
    "after": "Cobol.store(Field.zoned(s_WS_VARIABLES, 89, 4, 1, false, false, false), f25_WK_CHKPT_ID_CTR, false, CS);",
    "verdict": "equivalent",
    "reason": "WK-CHKPT-ID-CTR is always zero, and zero stored into the four bytes with one decimal place gives the same digits 0000 as with none.",
+   "tried": [
+    "checkpoint-each-summary",
+    "declined-expired-debug",
+    "first-chkp-error",
+    "first-gnp-error",
+    "gnp-status-gp",
+    "no-expiry-debug"
+   ]
+  },
+  {
+   "id": "261c8c2858",
+   "op": "DEL",
+   "line": 260,
+   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
+   "verdict": "harness-gap",
+   "reason": "without the initial image of WS-VARIABLES the CHKP ID loses its RMAD filler: the ID is an argument of EXEC DLI CHKP, which IMS logs for restart, and the DL/I runtime records no checkpoint ID",
    "tried": [
     "checkpoint-each-summary",
     "declined-expired-debug",
@@ -1158,6 +1497,18 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "fa03981f80",
+   "op": "DEL",
+   "line": 275,
+   "before": "f8_IDX = 0L;",
+   "after": "/* f8_IDX = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of IDX follows a store of it in the same method, so its initial zero is never read",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {
@@ -1294,6 +1645,23 @@
    ]
   },
   {
+   "id": "9040d9cdeb",
+   "op": "LIT",
+   "line": 302,
+   "before": "f60_PA_AUTH_ORIG_TIME = \"      \";",
+   "after": "f60_PA_AUTH_ORIG_TIME = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "the initial PA-AUTH-ORIG-TIME is only packed into the area before the first GNP, which overwrites it, and the field is never displayed",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
    "id": "4358b9778a",
    "op": "LIT",
    "line": 303,
@@ -1339,6 +1707,40 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "356f7039b1",
+   "op": "LIT",
+   "line": 311,
+   "before": "f72_PA_MERCHANT_CATAGORY_CODE = \"    \";",
+   "after": "f72_PA_MERCHANT_CATAGORY_CODE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "the initial PA-MERCHANT-CATAGORY-CODE is packed into the area the first GNP fills; the program never tests or shows the field",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
+   "id": "1625fdf9c4",
+   "op": "LIT",
+   "line": 312,
+   "before": "f73_PA_ACQR_COUNTRY_CODE = \"   \";",
+   "after": "f73_PA_ACQR_COUNTRY_CODE = \"X  \";",
+   "verdict": "equivalent",
+   "reason": "the initial PA-ACQR-COUNTRY-CODE is packed into the area the first GNP fills; the program never tests or shows the field",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -1533,6 +1935,23 @@
    ]
   },
   {
+   "id": "31270f51bf",
+   "op": "CON",
+   "line": 350,
+   "before": "perform(0, 16);",
+   "after": "perform(0, 17);",
+   "verdict": "equivalent",
+   "reason": "the entry performs paragraphs 0 to 16, and the first of them ends in GOBACK, so the end of the range is never reached",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
    "id": "60e83cc3a4",
    "op": "CON",
    "line": 363,
@@ -1617,6 +2036,23 @@
    ]
   },
   {
+   "id": "be09151680",
+   "op": "CON",
+   "line": 452,
+   "before": "f3_CURRENT_DATE = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DATE\"), CS), 6, 0, false, false, CS);",
+   "after": "f3_CURRENT_DATE = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DATE\"), CS), 6, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-DATE is filled by ACCEPT FROM DATE and read by no later statement, so its scale shows nowhere",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
    "id": "f2057aa9d6",
    "op": "BDM",
    "line": 456,
@@ -1690,6 +2126,23 @@
     "freq-one-one",
     "freq-seven-two",
     "freq-three-three"
+   ]
+  },
+  {
+   "id": "fce845d2f8",
+   "op": "CON",
+   "line": 473,
+   "before": "f6_WS_EXPIRY_DAYS = Cobol.moveBinary(f33_P_EXPIRY_DAYS, 4, true, false, CS);",
+   "after": "f6_WS_EXPIRY_DAYS = Cobol.moveBinary(f33_P_EXPIRY_DAYS, 5, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-EXPIRY-DAYS receives P-EXPIRY-DAYS PIC 9(02), at most 99, which a 4-digit and a 5-digit binary receiver hold alike",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -1906,20 +2359,37 @@
    ]
   },
   {
-   "id": "f8eee2a478",
+   "id": "3db359d12e",
    "op": "CON",
-   "line": 601,
-   "before": "f50_PA_APPROVED_AUTH_CNT = Cobol.binary(BigDecimal.valueOf(f50_PA_APPROVED_AUTH_CNT).subtract(t9), 4, true, false, CS);",
-   "after": "f50_PA_APPROVED_AUTH_CNT = Cobol.binary(BigDecimal.valueOf(f50_PA_APPROVED_AUTH_CNT).subtract(t9), 5, true, false, CS);",
-   "verdict": "case-gap",
-   "reason": "a stored PA-APPROVED-AUTH-CNT of 10001, past its S9(4) picture, with one expired approved detail: four digits truncate 10000 to 0 and the summary is deleted, five keep it",
+   "line": 608,
+   "before": "f51_PA_DECLINED_AUTH_CNT = Cobol.binary(BigDecimal.valueOf(f51_PA_DECLINED_AUTH_CNT).subtract(t13), 4, true, false, CS);",
+   "after": "f51_PA_DECLINED_AUTH_CNT = Cobol.binary(BigDecimal.valueOf(f51_PA_DECLINED_AUTH_CNT).subtract(t13), 5, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "a 5-digit view of the declined count differs only past 4 digits in a field no IF, DISPLAY or REPL reads before the summary is removed or left as stored",
    "tried": [
-    "checkpoint-each-summary",
-    "declined-expired-debug",
-    "first-chkp-error",
-    "first-gnp-error",
-    "gnp-status-gp",
-    "no-expiry-debug"
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
+   "id": "b45bc4f623",
+   "op": "DEL",
+   "line": 608,
+   "before": "f51_PA_DECLINED_AUTH_CNT = Cobol.binary(BigDecimal.valueOf(f51_PA_DECLINED_AUTH_CNT).subtract(t13), 4, true, false, CS);",
+   "after": "/* f51_PA_DECLINED_AUTH_CNT = Cobol.binary(BigDecimal.valueOf(f51_PA_DECLINED_AUTH_CNT).subtract(t13), 4, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the declined-count SUBTRACT is dropped, but no IF, DISPLAY or REPL reads the count: the summary's delete test names the approved count twice",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -1938,6 +2408,40 @@
     "freq-blank-boundary",
     "freq-large-boundary",
     "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "ec7d0fdb2f",
+   "op": "DEL",
+   "line": 634,
+   "before": "pack_f55_PENDING_AUTH_DETAILS();",
+   "after": "/* pack_f55_PENDING_AUTH_DETAILS(); */",
+   "verdict": "equivalent",
+   "reason": "DLET of PAUTDTL1 without re-packing: the area still holds the segment the GNP returned, so the 8-byte key it compares is the same",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
+   "id": "7bb65a0aa4",
+   "op": "CON",
+   "line": 640,
+   "before": "f16_WS_NO_DTL_DELETED = Cobol.binary(BigDecimal.valueOf(f16_WS_NO_DTL_DELETED).add(t17), 8, true, false, CS);",
+   "after": "f16_WS_NO_DTL_DELETED = Cobol.binary(BigDecimal.valueOf(f16_WS_NO_DTL_DELETED).add(t17), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-NO-DTL-DELETED is only added to and displayed in 8 digits: keeping 9 digits leaves the same low 8 after any number of additions",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
    ]
   },
   {
@@ -2027,6 +2531,23 @@
    ]
   },
   {
+   "id": "f27c49a9d6",
+   "op": "CON",
+   "line": 699,
+   "before": "f10_WS_NO_CHKP = Cobol.zoned(f10_WS_NO_CHKP.add(t21), 8, 0, false, false, CS);",
+   "after": "f10_WS_NO_CHKP = Cobol.zoned(f10_WS_NO_CHKP.add(t21), 8, 1, false, false, CS);",
+   "verdict": "case-gap",
+   "reason": "a scale of 1 leaves WS-NO-CHKP 7 integer digits: it shows only after 10**7 checkpoints with a display frequency no smaller count reaches, which no case or outside test runs",
+   "tried": [
+    "blank-card",
+    "count-two-one-expired",
+    "day-difference-past-picture",
+    "declined-count-past-picture",
+    "every-summary-checkpoint",
+    "short-card-checkpoint"
+   ]
+  },
+  {
    "id": "35f4afa32a",
    "op": "ROR",
    "line": 701,
@@ -2104,23 +2625,6 @@
    "after": "private boolean isErrFlgOn() { return f17_WS_ERR_FLG.equals(\"X\"); }",
    "verdict": "equivalent",
    "reason": "WS-ERR-FLG has VALUE N and no statement ever sets it, so comparing it with X is as false as comparing it with Y.",
-   "tried": [
-    "checkpoint-each-summary",
-    "declined-expired-debug",
-    "first-chkp-error",
-    "first-gnp-error",
-    "gnp-status-gp",
-    "no-expiry-debug"
-   ]
-  },
-  {
-   "id": "261c8c2858",
-   "op": "DEL",
-   "line": 260,
-   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
-   "verdict": "harness-gap",
-   "reason": "without the initial image of WS-VARIABLES the CHKP ID loses its RMAD filler: the ID is an argument of EXEC DLI CHKP, which IMS logs for restart, and the DL/I runtime records no checkpoint ID",
    "tried": [
     "checkpoint-each-summary",
     "declined-expired-debug",

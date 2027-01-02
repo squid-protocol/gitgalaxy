@@ -518,10 +518,8 @@ id = "CALL-C-026"
 kind = "call"
 title = "call of a parenthesized function name, which skips a function-like macro"
 shape = "call:other"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app/main.c:close -> app/util.c:util"]
-observed = []
 [case.files]
 "app/util.h" = "int util(int x);\nint other(int x);\n"
 "app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
@@ -628,3 +626,15 @@ expect = []
 "app/util.h" = "int util(int x);\nint other(int x);\n"
 "app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
 "app/main.c" = "#include \"util.h\"\nstruct ops { int (*cb)(int); int (*util)(int); };\n#define SYSCALL(n, t, a) long n(t a)\n\nSYSCALL(close, struct ops *, p) {\n    return p->util(\n        1);\n}\n"
+
+[[case]]
+id = "CALL-C-035"
+kind = "call"
+title = "a cast to a type named like no function, and a pointer variable called in parentheses, draw nothing"
+shape = "call:other+in-fn"
+status = "supported"
+expect = []
+[case.files]
+"app/util.h" = "int util(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\n"
+"app/main.c" = "#include \"util.h\"\ntypedef long word;\n\nlong run(int n, int (*util)(int)) {\n    long a = (word)(n);\n    return a + (util)(n);\n}\n"

@@ -246,6 +246,10 @@ _TS_TYPE_UNION = re.compile(
 )
 
 
+# where a literal or a comment can open, in any dialect
+_SHIELD_SPECIAL = re.compile(r"[#/`\"']")
+
+
 def _shield_strings_and_comments(code: str, dialect: str) -> str:
     """Linear O(n), index-aligned shield blanking strings and comments with spaces (newlines kept).
 
@@ -366,7 +370,10 @@ def _shield_strings_and_comments(code: str, dialect: str) -> str:
                 i += 1
             continue
 
-        i += 1
+        special = _SHIELD_SPECIAL.search(code, i + 1)
+        if special is None:
+            break
+        i = special.start()
 
     return "".join(out)
 

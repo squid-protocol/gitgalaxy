@@ -47,6 +47,7 @@ run the rule as today") rather than toward cleverness:
 runs ungated, byte-identical to pre-#3069 behavior.
 """
 
+import functools
 import re
 from typing import Any
 
@@ -625,3 +626,235 @@ def line_gated_finditer(pattern: Any, line_gate: "re.Pattern[str]", text: str) -
     if run_start >= 0:
         matches.extend(pattern.finditer(text, run_start, run_end))
     return matches
+
+
+# ==============================================================================
+# Start gating (#12616)
+# ==============================================================================
+#
+# The segment gate asks "can this file match at all"; on a multi-megabyte file the answer is nearly always yes, and the
+# rule then tries every alternative at every character. The start gate asks "where can a match begin": each match of the
+# pattern must spell one of a few literals at its start, or a known short distance after it (`[ \t]*using`,
+# `\w{0,30}Buf`). Finding those literals is one fast scan, and only the positions they allow are tried.
+
+# (distance, literals scanner) pairs: a match begins at most `distance` characters before a literal the scanner finds,
+# or, for _BLANKS, anywhere in the whitespace run that ends at it.
+StartGate = tuple[tuple[int, "re.Pattern[str]"], ...]
+
+_BLANKS = -1
+# one way a match can begin: (distance to the literal, the literal so far, is it final)
+_Start = tuple[int, str, bool]
+_MAX_START_LITERAL = 6
+_MAX_START_ALTERNATIVES = 256
+_MAX_START_DISTANCE = 64
+_MAX_CLASS_MEMBERS = 12
+_MAX_BLANK_RUN = 200
+# Deriving a gate costs about a millisecond a rule, once in each worker process. Below this many characters one file does
+# not earn that back.
+START_GATE_MIN_CHARS = 65_536
+# more candidate positions than one in this many characters: the plain scan is the cheaper one
+_START_DENSITY = 16
+
+_ANY_TEXT: _Start = (0, "", True)
+
+
+def _class_members(items: Any) -> set[str] | None:
+    """The characters of a small `[...]`, or None when it is negated, open-ended or large."""
+    members: set[str] = set()
+    for op, av in items:
+        if op is _LITERAL:
+            members.add(chr(av))
+        elif op is _C.RANGE and av[1] - av[0] < _MAX_CLASS_MEMBERS:
+            members.update(chr(cp) for cp in range(av[0], av[1] + 1))
+        else:
+            return None
+    return members if len(members) <= _MAX_CLASS_MEMBERS else None
+
+
+def _is_one_char(seq: Any) -> bool:
+    """Does this sequence always consume exactly one character?"""
+    return len(seq) == 1 and seq[0][0] in (_LITERAL, _C.NOT_LITERAL, _C.IN, _C.ANY)
+
+
+def _is_blank_char(seq: Any) -> bool:
+    """Does this sequence consume exactly one character, always a whitespace one?"""
+    if len(seq) != 1:
+        return False
+    op, av = seq[0]
+    if op is _LITERAL:
+        return chr(av).isspace()
+    return op is _C.IN and all(
+        (o is _LITERAL and chr(a).isspace()) or (o is _C.CATEGORY and a is _C.CATEGORY_SPACE) for o, a in av
+    )
+
+
+def _join_starts(head: _Start, tail: _Start) -> _Start:
+    """`head` followed by `tail`; the literal stops growing where the text between them is not fixed."""
+    distance, literal, final = head
+    if final:
+        return head
+    gap, more, tail_final = tail
+    if literal:
+        if gap:
+            return distance, literal, True
+    elif gap and distance:
+        if _BLANKS in (gap, distance) or gap + distance > _MAX_START_DISTANCE:
+            return _ANY_TEXT
+        distance += gap
+    else:
+        distance = distance or gap
+    literal += more
+    if len(literal) >= _MAX_START_LITERAL:
+        return distance, literal[:_MAX_START_LITERAL], True
+    return distance, literal, tail_final
+
+
+def _node_starts(op: Any, av: Any, ci: bool) -> set[_Start] | None:
+    """What one node can begin with; None for a node that consumes nothing.
+
+    A node this does not read answers "any text", which is always sound: it only ends the literal there.
+    """
+    if op is _C.AT or op is _ASSERT or op is _C.ASSERT_NOT:
+        return None
+    if op is _LITERAL:
+        # a cased letter under IGNORECASE has several spellings
+        return {(0, chr(av), False)} if not ci or (av < 128 and not chr(av).isalpha()) else {(1, "", False)}
+    if op is _C.IN:
+        members = None if ci else _class_members(av)
+        return {(0, ch, False) for ch in members} if members else {(1, "", False)}
+    if op is _C.ANY or op is _C.NOT_LITERAL:
+        return {(1, "", False)}
+    if op is _BRANCH:
+        return set().union(*(_sequence_starts(branch, ci) for branch in av[1]))
+    if op is _SUBPATTERN:
+        _group, add_flags, del_flags, sub = av
+        return _sequence_starts(sub, (ci or bool(add_flags & re.IGNORECASE)) and not (del_flags & re.IGNORECASE))
+    if op is _ATOMIC_GROUP:
+        return _sequence_starts(av, ci)
+    if op is _MAX_REPEAT or op is _MIN_REPEAT or op is _POSSESSIVE_REPEAT:
+        least, most, sub = av
+        if most == 1:
+            return _sequence_starts(sub, ci) | ({(0, "", False)} if least == 0 else set())
+        if _is_blank_char(sub):
+            return {(_BLANKS, "", False)}
+        if _is_one_char(sub) and most <= _MAX_START_DISTANCE:
+            return {(int(most), "", False)}
+        once = {(distance, literal, True) for distance, literal, _ in _sequence_starts(sub, ci)}
+        return once | ({(0, "", False)} if least == 0 else set())
+    return {_ANY_TEXT}
+
+
+def _sequence_starts(seq: Any, ci: bool) -> set[_Start]:
+    """Every way a match of `seq` can begin."""
+    starts: set[_Start] = {(0, "", False)}
+    for op, av in seq:
+        if all(final for _, _, final in starts):
+            break
+        node = _node_starts(op, av, ci)
+        if node is None:
+            continue
+        joined = {_join_starts(head, tail) for head in starts for tail in node}
+        if len(joined) > _MAX_START_ALTERNATIVES:
+            return {(distance, literal, True) for distance, literal, _ in starts}
+        starts = joined
+    return starts
+
+
+def _literal_scanner(literals: set[str]) -> "re.Pattern[str]":
+    """Finds every position where one of `literals` is spelled. It consumes one character, so overlaps are found too;
+    each alternative opens with a literal, which is what lets `re` skip quickly to the next candidate."""
+    rests: dict[str, set[str]] = {}
+    for literal in literals:
+        rests.setdefault(literal[0], set()).add(literal[1:])
+    return re.compile(
+        "|".join(
+            re.escape(first) + ("" if "" in rest else "(?=" + "|".join(re.escape(r) for r in sorted(rest)) + ")")
+            for first, rest in sorted(rests.items())
+        )
+    )
+
+
+def build_start_gate(pattern: Any) -> StartGate | None:
+    """Where matches of `pattern` can begin, or None when its matches do not open with known text."""
+    if _sre_parser is None or _C is None:  # pragma: no cover -- stdlib privates moved
+        return None
+    try:
+        source, flags = pattern.pattern, pattern.flags
+        if not isinstance(source, str) or flags & re.LOCALE:
+            return None
+        starts = _sequence_starts(_sre_parser.parse(source, flags), bool(flags & re.IGNORECASE))
+    except Exception:
+        # same contract as derive_literal_gate: a surprise degrades to "ungated", never to a wrong gate
+        return None
+    by_distance: dict[int, set[str]] = {}
+    for distance, literal, _ in starts:
+        # no literal at all, or one so common that every other position would qualify
+        if not literal or (len(literal) == 1 and (literal.isalnum() or literal.isspace())):
+            return None
+        by_distance.setdefault(distance, set()).add(literal)
+    return tuple((distance, _literal_scanner(literals)) for distance, literals in sorted(by_distance.items()))
+
+
+def _start_positions(gate: StartGate, text: str, limit: int) -> list[int] | None:
+    """The sorted positions a match can begin at, or None when there are more than `limit`."""
+    positions: list[int] = []
+    for distance, scanner in gate:
+        for m in scanner.finditer(text):
+            at = m.start()
+            if distance > 0:
+                positions.extend(range(max(0, at - distance), at))
+            elif distance == _BLANKS:
+                first = at
+                while first and text[first - 1].isspace():
+                    first -= 1
+                    if at - first > _MAX_BLANK_RUN:
+                        return None
+                positions.extend(range(first, at))
+            positions.append(at)
+            if len(positions) > limit:
+                return None
+    return positions if len(gate) == 1 and gate[0][0] == 0 else sorted(set(positions))
+
+
+def start_gated_finditer(
+    pattern: "re.Pattern[str]", gate: StartGate, text: str, max_positions: int | None = None
+) -> "list[re.Match[str]]":
+    """`list(pattern.finditer(text))`, trying only the positions `gate` allows. Above `max_positions` (by default, more
+    than the gate pays for) it runs the plain scan.
+
+    Equal because: every match begins at a listed position, and none is empty (each spells a literal); trying the
+    positions in order and resuming at the end of each match is what finditer does; and `match(text, pos)` reads the
+    real text before `pos`, so `^`, `\\b` and lookbehinds answer as they do there.
+    """
+    positions = _start_positions(gate, text, len(text) // _START_DENSITY if max_positions is None else max_positions)
+    if positions is None:
+        return list(pattern.finditer(text))
+    matches: list[re.Match[str]] = []
+    resume = 0
+    for at in positions:
+        if at >= resume:
+            m = pattern.match(text, at)
+            if m:
+                matches.append(m)
+                resume = m.end()
+    return matches
+
+
+_start_gate_of = functools.lru_cache(maxsize=None)(build_start_gate)
+_literal_gate_of = functools.lru_cache(maxsize=None)(derive_literal_gate)
+
+
+def large_text_finditer(pattern: "re.Pattern[str]", text: str) -> "list[re.Match[str]]":
+    """`list(pattern.finditer(text))`, tried only where a match can begin when `text` is large. The gate is derived
+    once per pattern and kept."""
+    gate = _start_gate_of(pattern) if len(text) >= START_GATE_MIN_CHARS else None
+    return start_gated_finditer(pattern, gate, text) if gate else list(pattern.finditer(text))
+
+
+def large_text_gated_finditer(pattern: "re.Pattern[str]", text: str) -> "list[re.Match[str]]":
+    """`large_text_finditer` behind the required-literal gate, for a pattern whose caller has not tested one."""
+    if len(text) >= START_GATE_MIN_CHARS:
+        literal_gate = _literal_gate_of(pattern)
+        if literal_gate is not None and not literal_gate[1] and not any(lit in text for lit in literal_gate[0]):
+            return []
+    return large_text_finditer(pattern, text)

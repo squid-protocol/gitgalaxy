@@ -72,7 +72,7 @@ def test_the_job_case_launches_the_generated_job(job: str, step: str, config: st
     assert list(forged["whole_job"]["starts"]) == [start] and forged["whole_job"]["writes"]
 
 
-def test_the_owner_credited_five_batch_badlands_jobs_and_not_bdldut2():
-    """Owner 2027-01-01 (#12139): BDLDUT2 differs at CPY020 (X93), so its assumption earns nothing."""
+def test_the_owner_credited_the_six_batch_badlands_jobs():
+    """Owner 2027-01-01 (#12139): BDLDUT2 earns it once CPY020 runs equal (X93), with the other five."""
     got = {job for estate, job in s2_job_proofs.ASSUMED_CREDIT if estate == "estate-crucible"}
-    assert got == {"BDLDADD", "BDLDCHK", "BDLDPRCJ", "BDLDRST", "BDLDUT3"}
+    assert got == {"BDLDADD", "BDLDCHK", "BDLDPRCJ", "BDLDRST", "BDLDUT2", "BDLDUT3"}

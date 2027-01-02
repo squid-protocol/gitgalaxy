@@ -2,10 +2,7 @@
  "kind": "job",
  "job": "BDLDUT2",
  "corpus": "estate-crucible",
- "notes": "#12139: job BDLDUT2: IDC010 (IDCAMS LISTCAT, ALTER NEWNAME and PRINT: the model is its oracle, the deck is the JCL's SYSIN) and JNK030 (DFSORT JOINKEYS as its lowered step case, register X95). CPY020 (IEBCOPY SELECT) is not a chain step here: the generated step copies no member, ASSUMED (register X93), so the job is recorded as assumed and never proven. The estate ships no data: PROD.BDLD.XREF holds MADE-UP 40-byte records, as do JNK030's inputs. The oracle is GnuCOBOL, not z/OS.",
- "assumed_steps": {
-  "CPY020": "X93"
- },
+ "notes": "#12139: job BDLDUT2: IDC010 (IDCAMS LISTCAT, ALTER NEWNAME and PRINT: the model is its oracle, the deck is the JCL's SYSIN) and JNK030 (DFSORT JOINKEYS as its lowered step case, register X95). CPY020 (IEBCOPY SELECT) is an `ieb` step (register X93, ASSUMED), so the job is assumed, never proven. Its two load library members are MADE-UP 80-byte records, not load modules. The estate ships no data: PROD.BDLD.XREF holds MADE-UP 40-byte records, as do JNK030's inputs. The oracle is GnuCOBOL, not z/OS.",
  "steps": [
   {
    "case": "est-bdld-idcams-bdldut2",
@@ -28,6 +25,23 @@
    },
    "inputs": {
     "XREF": "bdld-xrefin.dat"
+   }
+  },
+  {
+   "case": "bdldut2-ieb",
+   "ieb": {
+    "jcl": "@corpus/estate/apps/BDLD/jcl/BDLDUT2.jcl",
+    "steps": [
+     "CPY020"
+    ],
+    "datasets": {
+     "PROD.BDLD.LOADLIB(BDLDRPT)": 80,
+     "PROD.BDLD.LOADLIB(BDLDDB2)": 80
+    }
+   },
+   "inputs": {
+    "PROD.BDLD.LOADLIB(BDLDRPT)": "bdld-ut2-bdldrpt.txt",
+    "PROD.BDLD.LOADLIB(BDLDDB2)": "bdld-ut2-bdlddb2.txt"
    }
   },
   {

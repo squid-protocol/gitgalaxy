@@ -22,6 +22,12 @@ BESIDE = ["       01 AREA-1.", "          05 A-CUST.", "             10 C-NAME P
           "             10 P-KIND PIC X(4).", "             10 P-DATE PIC X(16)."]  # fmt: skip
 
 
+@pytest.fixture(autouse=True)
+def _in_place(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The INITIALIZE's own lines, at its place: `initcalls` (#12841) moves them into a method as they are."""
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-initcalls")
+
+
 def _java(tmp_path: Path, data: list[str], target: str, items: list[str]) -> tuple[str, str]:
     uses = [f"           MOVE 'AB' TO {i}.\n           DISPLAY {i}.\n" for i in items]
     (tmp_path / "INI.cbl").write_text(

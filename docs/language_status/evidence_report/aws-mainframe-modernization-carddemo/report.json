@@ -25932,27 +25932,28 @@
    "level": "L4",
    "level_current": false,
    "mutation": {
-    "accounted": 67,
+    "accounted": 35,
     "chosen": 130,
     "current": true,
-    "det_port": "raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 50% (61/123 caught; 130 of 627 mutants, seed 4); 27 of 62 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
-     "generator",
-     "survivors"
+     "generator"
     ],
-    "killed": 54,
+    "killed": 61,
     "l5": false,
     "l6": false,
     "mutants": 627,
     "old_rule": false,
-    "orphaned_gaps": [],
-    "score": 0.4426,
+    "orphaned_gaps": [
+     "f27c49a9d6"
+    ],
+    "score": 0.4959,
     "stale_inputs": [],
-    "survived": 68,
-    "unaccounted": 1
+    "survived": 62,
+    "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (61/123 caught; 130 of 627 mutants, seed 4); 27 of 62 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -29105,7 +29106,7 @@
  "survey_translator": {
   "current": false,
   "fingerprint": "ed1b9de5dda71046386556318da7651bac69ae41d087c8296c49be5b2e95547b",
-  "now": "aa8759e0ba63878ccd33397001b91b54e80b330398f0b630c96e93c6ba46ac33",
+  "now": "c4e5c01fcefeb0d1d86204ebc3efc2a7936ee2ca8d6d5718db19969f17245f4a",
   "why": "the translator changed since the survey ran"
  }
 }

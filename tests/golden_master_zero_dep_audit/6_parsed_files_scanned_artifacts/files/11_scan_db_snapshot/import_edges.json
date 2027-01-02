@@ -525,7 +525,9 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CVCRD01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CVCUS01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COACTUP.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COACTVWC.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COACTVW.CPY",
@@ -542,7 +544,9 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CVCRD01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CVCUS01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COACTVW.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COADM01.CPY",
@@ -553,7 +557,13 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CSMSG01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CSUSR01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COUSR00C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COUSR01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COUSR02C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COUSR03C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COADM01.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COBIL00C.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COBIL00.CPY",
@@ -565,7 +575,10 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CVACT03Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CVTRA05Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COBIL00.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COCRDLIC.cbl": [
         "call:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
@@ -579,7 +592,10 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CVACT02Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CVCRD01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COCRDSLC.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COCRDUPC.cbl",
+        "screen:bms/carddemo_bms/app_bms_COCRDLI.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COCRDSLC.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy",
@@ -594,7 +610,9 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CVCRD01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CVCUS01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COCRDSL.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COCRDUPC.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy",
@@ -609,7 +627,9 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CVCRD01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CVCUS01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COCRDUP.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy",
@@ -620,7 +640,19 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CSMSG01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CSUSR01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COACTUPC.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COACTVWC.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COBIL00C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COCRDLIC.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COCRDSLC.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COCRDUPC.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/CORPT00C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COTRN00C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COTRN01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COTRN02C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COMEN01.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/CORPT00C.cbl": [
         "call:cobol/aws-mainframe-modernization-carddemo/CSUTLDTC.cbl",
@@ -632,7 +664,10 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CSMSG01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CVTRA05Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "screen:bms/carddemo_bms/app_bms_CORPT00.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl": [
         "call:cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl",
@@ -644,7 +679,8 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CSMSG01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CSUSR01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "screen:bms/carddemo_bms/app_bms_COSGN00.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COTRN00C.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy",
@@ -654,7 +690,11 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CSMSG01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CVTRA05Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COTRN01C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COTRN00.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COTRN01C.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy",
@@ -664,7 +704,11 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CSMSG01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CVTRA05Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COTRN00C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COTRN01.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COTRN02C.cbl": [
         "call:cobol/aws-mainframe-modernization-carddemo/CSUTLDTC.cbl",
@@ -678,7 +722,10 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CVACT03Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CVTRA05Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COTRN02.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COUSR00C.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy",
@@ -688,7 +735,12 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CSMSG01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CSUSR01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COUSR02C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COUSR03C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COUSR00.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COUSR01C.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy",
@@ -698,7 +750,10 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CSMSG01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CSUSR01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COUSR01.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COUSR02C.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy",
@@ -708,7 +763,10 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CSMSG01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CSUSR01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COUSR02.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/COUSR03C.cbl": [
         "import:cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy",
@@ -718,7 +776,10 @@
         "import:cobol/aws-mainframe-modernization-carddemo/CSMSG01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/CSUSR01Y.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy"
+        "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl",
+        "possible:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "screen:bms/carddemo_bms/app_bms_COUSR03.bms"
       ],
       "cobol/aws-mainframe-modernization-carddemo/CSUTLDPY.cpy": [
         "call:cobol/aws-mainframe-modernization-carddemo/CSUTLDTC.cbl",
@@ -857,28 +918,32 @@
         "call:cobol/cics-banking-sample-application-cbsa/CREACC.cbl",
         "fcall:cobol/cics-banking-sample-application-cbsa/CREACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
+        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
+        "screen:bms/cbsa/BNK1CAM.bms"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNK1CCA.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
-        "import:cobol/cics-banking-sample-application-cbsa/INQACCCU.cpy"
+        "import:cobol/cics-banking-sample-application-cbsa/INQACCCU.cpy",
+        "screen:bms/cbsa/BNK1ACC.bms"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNK1CCS.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/CRECUST.cbl",
         "fcall:cobol/cics-banking-sample-application-cbsa/CRECUST.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
+        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
+        "screen:bms/cbsa/BNK1CCM.bms"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNK1CRA.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/DBCRFUN.cbl",
         "fcall:cobol/cics-banking-sample-application-cbsa/DBCRFUN.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
+        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
+        "screen:bms/cbsa/BNK1CDM.bms"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNK1DAC.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
@@ -888,7 +953,8 @@
         "fcall:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
-        "import:cobol/cics-banking-sample-application-cbsa/INQACC.cpy"
+        "import:cobol/cics-banking-sample-application-cbsa/INQACC.cpy",
+        "screen:bms/cbsa/BNK1DAM.bms"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNK1DCS.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
@@ -903,14 +969,16 @@
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/DELCUS.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/INQCUST.cpy",
-        "import:cobol/cics-banking-sample-application-cbsa/UPDCUST.cpy"
+        "import:cobol/cics-banking-sample-application-cbsa/UPDCUST.cpy",
+        "screen:bms/cbsa/BNK1DCM.bms"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNK1TFN.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl",
         "fcall:cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
+        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
+        "screen:bms/cbsa/BNK1TFM.bms"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNK1UAC.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
@@ -919,12 +987,14 @@
         "fcall:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
         "fcall:cobol/cics-banking-sample-application-cbsa/UPDACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
+        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
+        "screen:bms/cbsa/BNK1UAM.bms"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNKMENU.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
-        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
+        "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
+        "screen:bms/cbsa/BNK1MAI.bms"
       ],
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY1.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
@@ -1188,7 +1258,8 @@
         "fcall:cobol/cics-genapp/lgacus01.cbl",
         "fcall:cobol/cics-genapp/lgicus01.cbl",
         "fcall:cobol/cics-genapp/lgucus01.cbl",
-        "import:cobol/cics-genapp/lgcmarea.cpy"
+        "import:cobol/cics-genapp/lgcmarea.cpy",
+        "screen:bms/genapp/ssmap.bms"
       ],
       "cobol/cics-genapp/lgtestp1.cbl": [
         "call:cobol/cics-genapp/lgapol01.cbl",
@@ -1199,7 +1270,8 @@
         "fcall:cobol/cics-genapp/lgdpol01.cbl",
         "fcall:cobol/cics-genapp/lgipol01.cbl",
         "fcall:cobol/cics-genapp/lgupol01.cbl",
-        "import:cobol/cics-genapp/lgcmarea.cpy"
+        "import:cobol/cics-genapp/lgcmarea.cpy",
+        "screen:bms/genapp/ssmap.bms"
       ],
       "cobol/cics-genapp/lgtestp2.cbl": [
         "call:cobol/cics-genapp/lgapol01.cbl",
@@ -1210,7 +1282,8 @@
         "fcall:cobol/cics-genapp/lgdpol01.cbl",
         "fcall:cobol/cics-genapp/lgipol01.cbl",
         "fcall:cobol/cics-genapp/lgupol01.cbl",
-        "import:cobol/cics-genapp/lgcmarea.cpy"
+        "import:cobol/cics-genapp/lgcmarea.cpy",
+        "screen:bms/genapp/ssmap.bms"
       ],
       "cobol/cics-genapp/lgtestp3.cbl": [
         "call:cobol/cics-genapp/lgapol01.cbl",
@@ -1221,7 +1294,8 @@
         "fcall:cobol/cics-genapp/lgdpol01.cbl",
         "fcall:cobol/cics-genapp/lgipol01.cbl",
         "fcall:cobol/cics-genapp/lgupol01.cbl",
-        "import:cobol/cics-genapp/lgcmarea.cpy"
+        "import:cobol/cics-genapp/lgcmarea.cpy",
+        "screen:bms/genapp/ssmap.bms"
       ],
       "cobol/cics-genapp/lgtestp4.cbl": [
         "call:cobol/cics-genapp/lgapol01.cbl",
@@ -1230,7 +1304,8 @@
         "fcall:cobol/cics-genapp/lgapol01.cbl",
         "fcall:cobol/cics-genapp/lgdpol01.cbl",
         "fcall:cobol/cics-genapp/lgipol01.cbl",
-        "import:cobol/cics-genapp/lgcmarea.cpy"
+        "import:cobol/cics-genapp/lgcmarea.cpy",
+        "screen:bms/genapp/ssmap.bms"
       ],
       "cobol/cics-genapp/lgucdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
@@ -1519,6 +1594,23 @@
     },
     "csd/carddemo": {
       "csd/carddemo/CARDDEMO.CSD": [
+        "csd:cobol/aws-mainframe-modernization-carddemo/COACTUPC.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COACTVWC.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COBIL00C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COCRDLIC.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COCRDSLC.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COCRDUPC.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/CORPT00C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COTRN00C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COTRN01C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COTRN02C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COUSR00C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COUSR01C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COUSR02C.cbl",
+        "csd:cobol/aws-mainframe-modernization-carddemo/COUSR03C.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/COACTUPC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/COACTVWC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl",
@@ -1538,8 +1630,43 @@
         "import:cobol/aws-mainframe-modernization-carddemo/COUSR03C.cbl"
       ]
     },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": [
+        "csd:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/BNK1CAC.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/BNK1CCA.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/BNK1CCS.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/BNK1CRA.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/BNK1DAC.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/BNK1DCS.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/BNK1TFN.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/BNK1UAC.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/BNKMENU.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/CRDTAGY1.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/CRDTAGY2.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/CRDTAGY3.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/CRDTAGY4.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/CRDTAGY5.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/CREACC.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/CRECUST.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/DBCRFUN.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/DELCUS.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/GETCOMPY.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/GETSCODE.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/UPDACC.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/UPDCUST.cbl",
+        "csd:cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl"
+      ]
+    },
     "csd/z_sms_gateway": {
       "csd/z_sms_gateway/ZSMSCSD.csd": [
+        "csd:cobol/Z-SMS-Gateway/BALANCE.cbl",
+        "csd:cobol/Z-SMS-Gateway/HISTORY.cbl",
+        "csd:cobol/Z-SMS-Gateway/MESSAGES.cbl",
         "import:cobol/Z-SMS-Gateway/BALANCE.cbl",
         "import:cobol/Z-SMS-Gateway/HISTORY.cbl",
         "import:cobol/Z-SMS-Gateway/MESSAGES.cbl"
@@ -2652,18 +2779,107 @@
     },
     "jcl/cics-genapp": {
       "jcl/cics-genapp/cdef121.jcl": [
+        "csd:cobol/cics-genapp/lgacdb01.cbl",
+        "csd:cobol/cics-genapp/lgacdb02.cbl",
+        "csd:cobol/cics-genapp/lgacus01.cbl",
+        "csd:cobol/cics-genapp/lgacvs01.cbl",
+        "csd:cobol/cics-genapp/lgapdb01.cbl",
+        "csd:cobol/cics-genapp/lgapol01.cbl",
+        "csd:cobol/cics-genapp/lgapvs01.cbl",
+        "csd:cobol/cics-genapp/lgdpdb01.cbl",
+        "csd:cobol/cics-genapp/lgdpol01.cbl",
+        "csd:cobol/cics-genapp/lgdpvs01.cbl",
+        "csd:cobol/cics-genapp/lgicdb01.cbl",
+        "csd:cobol/cics-genapp/lgicus01.cbl",
+        "csd:cobol/cics-genapp/lgicvs01.cbl",
+        "csd:cobol/cics-genapp/lgipdb01.cbl",
+        "csd:cobol/cics-genapp/lgipol01.cbl",
+        "csd:cobol/cics-genapp/lgipvs01.cbl",
+        "csd:cobol/cics-genapp/lgsetup.cbl",
+        "csd:cobol/cics-genapp/lgstsq.cbl",
+        "csd:cobol/cics-genapp/lgtestc1.cbl",
+        "csd:cobol/cics-genapp/lgtestp1.cbl",
+        "csd:cobol/cics-genapp/lgtestp2.cbl",
+        "csd:cobol/cics-genapp/lgtestp3.cbl",
+        "csd:cobol/cics-genapp/lgtestp4.cbl",
+        "csd:cobol/cics-genapp/lgucdb01.cbl",
+        "csd:cobol/cics-genapp/lgucus01.cbl",
+        "csd:cobol/cics-genapp/lgucvs01.cbl",
+        "csd:cobol/cics-genapp/lgupdb01.cbl",
+        "csd:cobol/cics-genapp/lgupol01.cbl",
+        "csd:cobol/cics-genapp/lgupvs01.cbl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl"
       ],
       "jcl/cics-genapp/cdef122.jcl": [
+        "csd:cobol/cics-genapp/lgacdb01.cbl",
+        "csd:cobol/cics-genapp/lgacdb02.cbl",
+        "csd:cobol/cics-genapp/lgacus01.cbl",
+        "csd:cobol/cics-genapp/lgacvs01.cbl",
+        "csd:cobol/cics-genapp/lgapdb01.cbl",
+        "csd:cobol/cics-genapp/lgapol01.cbl",
+        "csd:cobol/cics-genapp/lgapvs01.cbl",
+        "csd:cobol/cics-genapp/lgdpdb01.cbl",
+        "csd:cobol/cics-genapp/lgdpol01.cbl",
+        "csd:cobol/cics-genapp/lgdpvs01.cbl",
+        "csd:cobol/cics-genapp/lgicdb01.cbl",
+        "csd:cobol/cics-genapp/lgicus01.cbl",
+        "csd:cobol/cics-genapp/lgicvs01.cbl",
+        "csd:cobol/cics-genapp/lgipdb01.cbl",
+        "csd:cobol/cics-genapp/lgipol01.cbl",
+        "csd:cobol/cics-genapp/lgipvs01.cbl",
+        "csd:cobol/cics-genapp/lgsetup.cbl",
+        "csd:cobol/cics-genapp/lgstsq.cbl",
+        "csd:cobol/cics-genapp/lgtestc1.cbl",
+        "csd:cobol/cics-genapp/lgtestp1.cbl",
+        "csd:cobol/cics-genapp/lgtestp2.cbl",
+        "csd:cobol/cics-genapp/lgtestp3.cbl",
+        "csd:cobol/cics-genapp/lgtestp4.cbl",
+        "csd:cobol/cics-genapp/lgucdb01.cbl",
+        "csd:cobol/cics-genapp/lgucus01.cbl",
+        "csd:cobol/cics-genapp/lgucvs01.cbl",
+        "csd:cobol/cics-genapp/lgupdb01.cbl",
+        "csd:cobol/cics-genapp/lgupol01.cbl",
+        "csd:cobol/cics-genapp/lgupvs01.cbl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl"
       ],
       "jcl/cics-genapp/cdef123.jcl": [
+        "csd:cobol/cics-genapp/lgacdb01.cbl",
+        "csd:cobol/cics-genapp/lgacdb02.cbl",
+        "csd:cobol/cics-genapp/lgacus01.cbl",
+        "csd:cobol/cics-genapp/lgacvs01.cbl",
+        "csd:cobol/cics-genapp/lgapdb01.cbl",
+        "csd:cobol/cics-genapp/lgapol01.cbl",
+        "csd:cobol/cics-genapp/lgapvs01.cbl",
+        "csd:cobol/cics-genapp/lgdpdb01.cbl",
+        "csd:cobol/cics-genapp/lgdpol01.cbl",
+        "csd:cobol/cics-genapp/lgdpvs01.cbl",
+        "csd:cobol/cics-genapp/lgicdb01.cbl",
+        "csd:cobol/cics-genapp/lgicus01.cbl",
+        "csd:cobol/cics-genapp/lgicvs01.cbl",
+        "csd:cobol/cics-genapp/lgipdb01.cbl",
+        "csd:cobol/cics-genapp/lgipol01.cbl",
+        "csd:cobol/cics-genapp/lgipvs01.cbl",
+        "csd:cobol/cics-genapp/lgsetup.cbl",
+        "csd:cobol/cics-genapp/lgstsq.cbl",
+        "csd:cobol/cics-genapp/lgtestc1.cbl",
+        "csd:cobol/cics-genapp/lgtestp1.cbl",
+        "csd:cobol/cics-genapp/lgtestp2.cbl",
+        "csd:cobol/cics-genapp/lgtestp3.cbl",
+        "csd:cobol/cics-genapp/lgtestp4.cbl",
+        "csd:cobol/cics-genapp/lgucdb01.cbl",
+        "csd:cobol/cics-genapp/lgucus01.cbl",
+        "csd:cobol/cics-genapp/lgucvs01.cbl",
+        "csd:cobol/cics-genapp/lgupdb01.cbl",
+        "csd:cobol/cics-genapp/lgupol01.cbl",
+        "csd:cobol/cics-genapp/lgupvs01.cbl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl"
       ],
       "jcl/cics-genapp/cdef124.jcl": [
         "fcall:jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl"
       ],
       "jcl/cics-genapp/cdef125.jcl": [
+        "csd:cobol/cics-genapp/lgastat1.cbl",
+        "csd:cobol/cics-genapp/lgwebst5.cbl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl"
       ]
     },

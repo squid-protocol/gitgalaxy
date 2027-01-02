@@ -209,6 +209,10 @@ so on for `javascript`, `java`, `rust`, `go`, `c`, `cpp`).
   table keeps one row per (src, dst, kind) with its `call_sites` count, so a pair
   can have an import row and a call row; per file, distinct neighbours over every
   kind equal `internal_dependency_links` / `popularity`.
+- `edge_data` rows of kind `'possible'`, `'screen'` and `'csd'` (`core/possible_links.py`), also in the graph:
+  a CALL / LINK / XCTL through a data name to each program its VALUE, its MOVEs or a menu table can name (one of them
+  runs, decided at run time); a program to the BMS file of a mapset it sends or receives; a CSD deck to the programs it
+  defines. An unknown source ("back to the caller") adds no edge, and `call_site_data.target` stays the one certain name.
 - `fcall_candidates` (#8161): the `variant` edges. When a C call ties across several definitions (one
   function defined per platform: libuv's `uv__io_poll` in `linux.c`, `kqueue.c`, `sunos.c`, ...; `uv_run` in
   `src/unix/` and `src/win/`), its `fcall_data` row stays the ambiguous `tie` and every candidate becomes a

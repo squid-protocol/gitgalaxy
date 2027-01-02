@@ -111,7 +111,7 @@ _MAX_MANIFEST_BYTES = 1_000_000
 CALL_EDGE_WEIGHT = 1.0
 # #3237: the mainframe program-level edge kinds (invocation_resolver.py). In the graph
 # since #3237; written to edge_data from the resolver's own list, never re-published.
-_INVOCATION_KINDS = ("call", "exec")
+_INVOCATION_KINDS = ("call", "exec", "possible", "screen", "csd")  # the last three: possible_links.py
 
 CASE_INSENSITIVE_IMPORT_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("case_insensitive_imports")
@@ -3081,7 +3081,7 @@ class NetworkRiskSensor:
         (`invocation_resolver.resolve_invocations`: a resolved COBOL CALL, CICS
         LINK / XCTL, JCL EXEC PGM=). The same rule as a function call: a pair
         that no import or function call already joins becomes an edge of its
-        own kind ('call' / 'exec') at CALL_EDGE_WEIGHT. They are not re-published
+        own kind ('call' / 'exec', or possible_links' 'possible' / 'screen' / 'csd') at CALL_EDGE_WEIGHT. They are not re-published
         on `dependency_edges`: the recorder writes every invocation edge from the
         resolver's own list, so a pair is one edge_data row per kind.
         """

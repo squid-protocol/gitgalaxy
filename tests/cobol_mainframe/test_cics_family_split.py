@@ -509,6 +509,7 @@ FAULT_JAVA_METHODS = (
     "fileFault",
     "undefinableFile",
     "withRegionFiles",
+    "checkSendMap",
     "undefinedInRegion",
     "planned",
     "rcode",

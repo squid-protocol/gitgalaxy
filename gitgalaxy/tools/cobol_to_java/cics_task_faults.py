@@ -165,4 +165,18 @@ FAULTS_JAVA = """\
         return p == null ? new int[] {0, 0} : p;
     }
 
+    /** A planned SEND MAP fault abended the task: thrown so that nothing after the command runs. */
+    public static final class SendMapAbended extends RuntimeException {
+    }
+
+    /** A SEND MAP that codes no RESP, in a hand-written port: a planned fault abends the task with the command's
+     *  condition (IBM CICS TS, SEND MAP) and throws {@link SendMapAbended}. */
+    public void checkSendMap(String map) {
+        int resp = planned("SEND-MAP", map)[0];
+        if (resp != 0) {
+            abendOnCondition(resp == 35 ? "TSIOERR" : resp == 38 ? "INVMPSZ" : "INVREQ");
+            throw new SendMapAbended();
+        }
+    }
+
 """

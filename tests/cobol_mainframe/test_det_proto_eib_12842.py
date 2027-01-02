@@ -72,3 +72,21 @@ def test_a_field_used_by_its_bytes_goes_back_to_bytes_alone(tmp_path: Path, monk
     java = _java(tmp_path, monkeypatch, "eib", *body)
     assert "private long eibresp;" in java
     assert re.search(r"eibtaskn = Cobol\.packed\(", java)  # (a program may write one: as any typed item)
+
+
+@pytest.mark.parametrize("field", ["EIBRESP", "EIBRESP2", "EIBCALEN", "EIBTASKN"])
+def test_a_signed_number_that_takes_one_stays_typed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    monkeypatch.setitem(globals(), "ITEMS", [*ITEMS, "01 WS-S PIC S9(4)."])
+    java = _java(tmp_path, monkeypatch, "eib", f"MOVE {field} TO WS-S", "DISPLAY WS-S.")
+    assert "BigDecimal wsS" in java and "Field wsS " not in java  # (CICS sets no negative value: no negative zero)
+
+
+def test_what_a_command_wrote_is_read_back_before_its_response_is_set(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(globals(), "ITEMS", [*ITEMS, "01 WS-L PIC S9(4) COMP VALUE 4."])
+    read = ["EXEC CICS READQ TS QUEUE('QQ') INTO(WS-T)", "  LENGTH(WS-L) NOHANDLE END-EXEC"]
+    java = _java(tmp_path, monkeypatch, "eib", *read, "IF EIBRESP = 0 DISPLAY WS-T WS-L END-IF.")
+    assert re.search(r"unpack_wsT\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+eibresp = ", java)

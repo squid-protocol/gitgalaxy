@@ -1995,9 +1995,11 @@ class Gen:
             kept = abs(v) % (Decimal(10) ** whole)  # high-order digits beyond the PICTURE go
             kept = kept.quantize(Decimal(1).scaleb(-scale), rounding="ROUND_DOWN")  # so do low-order ones
             return not (v.is_signed() and kept == 0)
+        if isinstance(src, E.Ref) and self.eib_number(src):  # held as bytes or typed (#12842): never negative
+            return True
         ls = self.lift(src)
-        if ls is None:  # an item's bytes may be negative zero, or truncate to it; CICS's EIB numbers are never negative
-            return isinstance(src, E.Ref) and self.eib_number(src)
+        if ls is None:  # an item's bytes may be negative zero, or truncate to it
+            return False
         _kind, _name, s = ls
         if ls[0] == "BIN":  # a long holds what its bytes hold, past its PICTURE's digits
             return {2: 5, 4: 10, 8: 19}[s.size] <= whole and scale >= 0

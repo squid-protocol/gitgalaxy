@@ -2389,7 +2389,7 @@ def test_typed_groups_sync_a_groups_bytes_around_its_whole_uses(tmp_path, monkey
     typed number stays only where its group is never written whole (S-AMT, not D-AMT: bytes MOVEd into DSTG may be
     no number). A simple statement packs once, before itself -- INITIALIZE's own element moves must not be undone by
     a second pack -- and a write is followed by the unpack."""
-    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-carry,-lean")  # (#10900: what this checks is the emitter's own shape)
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-carry,-initcalls,-lean")  # (#10900: what this checks is the emitter's own shape)
     pytest.importorskip("tree_sitter_language_pack")
     from gitgalaxy.tools.cobol_to_java.det import program as P
 

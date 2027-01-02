@@ -17,7 +17,7 @@ pytest.importorskip("tree_sitter_language_pack")
 @pytest.fixture(autouse=True)
 def _emitted_as_is(monkeypatch: pytest.MonkeyPatch) -> None:
     """What the emitter writes, before `lean` (#10900) drops the items a small program never reads."""
-    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-lean")
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-eib,-lean")
 
 
 STUB = (

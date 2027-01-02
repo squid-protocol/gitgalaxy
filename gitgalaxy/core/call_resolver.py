@@ -4409,8 +4409,8 @@ def _visible_statics(
     bucket: "_Bucket | None", caller: _File, memo: dict[tuple[int, str], "_Bucket"]
 ) -> "_Bucket | None":
     """#8161 (X4): `bucket` without the C/C++ `static` free functions the caller's translation unit cannot see
-    (another file's statics, unless the caller #includes that file). Memoised per (bucket, caller file); the
-    filtered buckets live as long as the memo, so the `id()`-keyed lookup cache never sees a reused id."""
+    (another file's statics, unless the caller #includes that file). Memoised per (bucket, caller file);
+    `resolve_calls` clears the memo and the `id()`-keyed lookup cache together, so the cache never sees a reused id."""
     if bucket is None or caller.includes is None:
         return bucket
     hidden = [
@@ -4994,6 +4994,12 @@ def resolve_calls(
     pli_units = PliCompilations(paths_of("pli"), imports)
 
     for f in parsed_files:
+        # Both memos answer for the calling file only. Kept for the whole run they are files x files, and a whole
+        # candidate list per (name, calling file): gigabytes on freebsd-src, where 946 files each have a static `usage`.
+        closures.clear()
+        if static_memo:
+            static_memo.clear()
+            cache.clear()  # keyed by the id() of sets just freed, and an id can come back
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
         group = _scoped_group(lang, src_path)  # #9964

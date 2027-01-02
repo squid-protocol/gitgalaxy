@@ -14,7 +14,7 @@ from gitgalaxy.core.reachability_facts import yacc_symbol_references
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
-from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS, _C_ENCODING_CALLS, _C_PROJECT_ASSERTS
+from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS, _C_ENCODING_CALLS, _C_POINTER_CAST, _C_PROJECT_ASSERTS
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -102,7 +102,8 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(assert|YYABORT|YYACCEPT|YYERROR)\b|" + _C_PROJECT_ASSERTS  # #12186: an action block is C
         ),
-        "safety_bypasses": re.compile(r"\bgoto\b|\bvoid\s*\*"),
+        # #12203, owner ruling 2026-12-28: a reinterpreting cast is a bypass too, as in C and C++.
+        "safety_bypasses": re.compile(r"\bgoto\b|\bvoid\s*\*|\b(?:reinterpret_cast|const_cast)\b|" + _C_POINTER_CAST),
         "high_risk_execution": re.compile(r"\b(abort|exit|YYNOMEM)\b"),
         "io": re.compile(r"\b(fopen|fread|fwrite|yyin|yyout|fprintf)\b"),
         "api": re.compile(r"%define\b|%code\b|%provides\b|%requires\b"),

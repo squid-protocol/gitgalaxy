@@ -1353,3 +1353,18 @@ def test_a_groovy_import_alias_is_not_a_cast(source: str, expected: int) -> None
 @pytest.mark.parametrize("line", ["const s = std.mem.asBytes(&x);", "const v = std.mem.bytesToValue(T, b);"])
 def test_a_zig_reinterpretation_is_also_a_safety_bypass(line: str) -> None:
     assert len(LANGUAGE_DEFINITIONS["zig"]["rules"]["safety_bypasses"].findall(line)) == 1
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("p = (char **)argv;", 1),
+        ("v = (struct node *)p;", 1),
+        ("p = (void *)base;", 1),
+        ("n = reinterpret_cast<char*>(p);", 1),
+        ("n = (int)y;", 0),
+        ("void f(char *);", 0),
+    ],
+)
+def test_a_yacc_reinterpretation_is_also_a_safety_bypass(line: str, expected: int) -> None:
+    assert len(LANGUAGE_DEFINITIONS["yacc"]["rules"]["safety_bypasses"].findall(line)) == expected

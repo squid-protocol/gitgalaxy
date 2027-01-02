@@ -562,6 +562,8 @@ _PDS_MEMBER_EVIDENCE = {
 # matching `_capture_raw_signal`'s 50 KiB budget so large extensionless files do not
 # run 25-79 rulesets over megabytes of text.
 _LEXICAL_FALLBACK_SAMPLE_CHARS = 50 * 1024
+# the lexical score at which `_tier_3_lexical_scan` reports confidence 1.0
+_FULL_CONFIDENCE_SCORE = 50.0
 
 
 def _trampoline_interpreter(content: str) -> str:
@@ -1826,8 +1828,12 @@ class LanguageDetector:
         gravity_lang: str | None,
         disqualified_families: dict[str, bool],
         rx_cache: dict[int, int],
+        enough: float | None = None,
     ) -> float | None:
-        """Scores a single candidate language for `_tier_3_lexical_scan`, or None if disqualified."""
+        """Scores a single candidate language for `_tier_3_lexical_scan`, or None if disqualified.
+
+        `enough` (#12860): the caller only asks whether the score reaches this. Hits are never negative, so the count
+        stops at the first rule that gets there, and the answer is a score of at least `enough`, not the full one."""
         data = self.languages.get(lid, {})
         family = data.get("lexical_family")
 
@@ -1839,6 +1845,30 @@ class LanguageDetector:
                 disqualified_families[family] = is_disq
             if is_disq:
                 return None
+
+        # Comment Delimiter Bonus
+        family_key = data.get("lexical_family", "standard_block")
+        delims = self.lexical_heuristics.get("lexical_families", {}).get(family_key, {}).get("delimiters", [])
+        present = sum(1 for d in delims if d in content)
+
+        def _final(raw_score: float) -> float:
+            # Apply Ecosystem Consensus Boost
+            if lid == gravity_lang:
+                raw_score *= 1.25
+
+            # Claimed Language Boost: reinforces the tentative ID already
+            # established by extension-tier classification, mirroring the
+            # gravity_lang consensus treatment above.
+            if lid == claimed_lang:
+                raw_score *= 1.25
+
+            raw_score += 15.0 * present
+
+            # Historic Language Handicaps
+            if lid in ("abap", "fortran", "cobol"):
+                raw_score *= 0.4
+
+            return raw_score / math.log1p(loc)
 
         raw_score = 0.0
         rules = data.get("rules", {})
@@ -1865,29 +1895,10 @@ class LanguageDetector:
                     c = 0
                 rx_cache[rx_id] = c
             raw_score += c * 10.0
+            if enough is not None and _final(raw_score) >= enough:
+                break
 
-        # Apply Ecosystem Consensus Boost
-        if lid == gravity_lang:
-            raw_score *= 1.25
-
-        # Claimed Language Boost: reinforces the tentative ID already
-        # established by extension-tier classification, mirroring the
-        # gravity_lang consensus treatment above.
-        if lid == claimed_lang:
-            raw_score *= 1.25
-
-        # Comment Delimiter Bonus
-        family_key = data.get("lexical_family", "standard_block")
-        delims = self.lexical_heuristics.get("lexical_families", {}).get(family_key, {}).get("delimiters", [])
-        for d in delims:
-            if d in content:
-                raw_score += 15.0
-
-        # Historic Language Handicaps
-        if lid in ("abap", "fortran", "cobol"):
-            raw_score *= 0.4
-
-        return raw_score / math.log1p(loc)
+        return _final(raw_score)
 
     def _tier_3_lexical_scan(
         self,
@@ -1949,9 +1960,22 @@ class LanguageDetector:
         rx_cache: dict[int, int] = {}
         scores = {}
 
+        # #12860: with one candidate there is nothing to compare, only a confidence to set, and that is full from
+        # _FULL_CONFIDENCE_SCORE up. C is the only candidate for a plain `.h`; its whole ruleset ran here on every header,
+        # then again in the detector.
+        enough = _FULL_CONFIDENCE_SCORE if len(candidates) == 1 else None
+
         for lid in candidates:
             score = self._score_lexical_candidate(
-                lid, scan_text, loc, content_len, claimed_lang, gravity_lang, disqualified_families, rx_cache
+                lid,
+                scan_text,
+                loc,
+                content_len,
+                claimed_lang,
+                gravity_lang,
+                disqualified_families,
+                rx_cache,
+                enough,
             )
             if score is not None:
                 scores[lid] = score
@@ -1965,7 +1989,7 @@ class LanguageDetector:
         if top_signal < self.thresholds.get("PROSE_BASELINE_SIGNAL", 3.0):
             return "plaintext", 0.5
 
-        confidence = min(top_signal / 50.0, 1.0)
+        confidence = min(top_signal / _FULL_CONFIDENCE_SCORE, 1.0)
         return top_id, confidence
 
     # =========================================================================

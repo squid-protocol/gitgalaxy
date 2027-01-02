@@ -37,6 +37,29 @@ NAMES = [
     ".my.cnf",
     ".htpasswd",
     ".git-credentials",
+    "deploy/id_rsa",
+    "deploy/id_ed25519_sk",
+    "deploy/id_rsa.bak",
+    "deploy/putty.ppk",
+    "terraform.tfvars",
+    "prod.auto.tfvars.json",
+    "terraform.tfstate",
+    "terraform.tfstate.backup",
+    ".terraformrc",
+    ".aws/credentials",
+    "application_default_credentials.json",
+    "deploy/billing-service-account.json",
+    "deploy/service_account_key.json",
+    ".docker/config.json",
+    ".kube/config",
+    "prod.kubeconfig",
+    ".cargo/credentials.toml",
+    ".m2/settings.xml",
+    ".vault-token",
+    "rclone.conf",
+    ".streamlit/secrets.toml",
+    ".dev.vars",
+    "local.settings.json",
 ]
 HOOK = """
 import os, sys
@@ -164,7 +187,10 @@ def test_these_names_are_password_files(name: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "name", ["env.py", ".environment", "environment.yml", "env", "src/env/a.py", ".env/bin/a", "a.envelope"]
+    "name",
+    ["env.py", ".environment", "environment.yml", "env", "src/env/a.py", ".env/bin/a", "a.envelope"]
+    + ["id_rsa.pub", "config.json", "app/config.json", "kube/config", "settings.xml", "secrets.yaml", "variables.tf"]
+    + ["service-accounts.md", "service_account.py", "serviceaccount.yaml", "my_id_rsa_helper.py", "settings.json"],
 )
 def test_these_names_are_not(name: str) -> None:
     assert not is_password_file(name)

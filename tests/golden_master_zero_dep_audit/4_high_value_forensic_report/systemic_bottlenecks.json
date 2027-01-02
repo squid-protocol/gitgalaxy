@@ -6,6 +6,18 @@
   "value": {
     "cascading_state_mutation": [
       {
+        "btw": 0.0,
+        "path": "cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl",
+        "score": 0.004,
+        "state_mutation": 100.0
+      },
+      {
+        "btw": 0.0,
+        "path": "cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl",
+        "score": 0.003,
+        "state_mutation": 100.0
+      },
+      {
         "btw": 0.0001,
         "path": "python/fastapi/fastapi/applications.py",
         "score": 0.002,
@@ -22,18 +34,6 @@
         "path": "lua/cosmopolitan/all.lua",
         "score": 0.002,
         "state_mutation": 99.9978
-      },
-      {
-        "btw": 0.0,
-        "path": "lua/freebsd-src/core.lua",
-        "score": 0.002,
-        "state_mutation": 99.9994
-      },
-      {
-        "btw": 0.0,
-        "path": "ada/alire/alire-releases.adb",
-        "score": 0.001,
-        "state_mutation": 57.4417
       }
     ],
     "fragile_dependency_chain": [
@@ -72,32 +72,32 @@
       {
         "doc": 100.0,
         "path": "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl",
-        "pr": 10.62,
-        "score": 1062.0
+        "pr": 10.61,
+        "score": 1061.0
       },
       {
         "doc": 96.9697,
         "path": "python/fastapi/fastapi/applications.py",
-        "pr": 7.336,
-        "score": 711.37
+        "pr": 7.329,
+        "score": 710.691
       },
       {
         "doc": 95.2381,
         "path": "nim/nim_stdlib/collections_sequtils.nim",
-        "pr": 5.618,
-        "score": 535.048
+        "pr": 5.612,
+        "score": 534.476
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/exceptions.py",
-        "pr": 4.926,
-        "score": 492.6
+        "pr": 4.922,
+        "score": 492.2
       },
       {
         "doc": 100.0,
         "path": "elixir/elixir_stdlib/access.ex",
-        "pr": 4.88,
-        "score": 488.0
+        "pr": 4.876,
+        "score": 487.6
       }
     ]
   }

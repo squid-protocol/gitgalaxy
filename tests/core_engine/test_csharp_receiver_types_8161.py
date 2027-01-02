@@ -83,3 +83,28 @@ def test_a_library_typed_receiver_reaches_no_same_named_repo_method():
     }
     # `char.IsWhiteSpace` is the library's; `StringUtils.IsWhiteSpace` the repo's
     assert {(q, line) for src, callee, q, line in got if callee == "IsWhiteSpace"} == {("StringUtils", 17)}
+
+
+def test_element_receiver_names_only_one_element_of_a_named_value():
+    def got(call: str) -> str:
+        return O.element_receiver(call, call.rindex("Run"))
+
+    assert got("motors[0].Run()") == "motors[]"
+    assert got("motors?[ids[0]]!.Run()") == "motors[]"
+    assert got("this.motors[i].Run()") == "this.motors[]"
+    for other in ("Make()[0].Run()", "a.motors[0].Run()", "motors[0][1].Run()", "motors[1..].Run()", "motors.Run()"):
+        assert got(other) == "", other
+    assert got("new Motor[1].Run()") == ""
+
+
+def test_an_element_is_typed_only_from_a_declared_array():
+    text = "void F(Motor[] ms, List<Motor> list, string[] names) { var made = new Motor[2]; }"
+    got = O.receiver_types(
+        text, {"ms[]", "made[]", "list[]", "names[]", "this.f[]", "unknown[]"}, {"f": "Motor[]"}, "csharp"
+    )
+    assert got == {"ms[]": "Motor", "made[]": "Motor", "names[]": "string", "this.f[]": "Motor"}
+
+
+def test_an_untyped_element_stays_an_expression():
+    calls = _parse("class A\n{\n    void F()\n    {\n        things[0].Run();\n    }\n}\n")["functions"]
+    assert [f["calls_out_qualifiers"] for f in calls if f["name"].endswith("F")] == [{"Run": ["<expr>"]}]

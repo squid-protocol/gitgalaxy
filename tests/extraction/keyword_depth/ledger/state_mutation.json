@@ -319,6 +319,17 @@
     ]
    },
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 6 of 155 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "state_mutation-first-2027-01-02",
+   "date": "2027-01-02",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 41,
+   "total": 59,
+   "rules_sha": "62d2dd6574",
+   "set_sha256": "bab8cca7b94491671ebed31f77d9e10d382dff62892273165ab52d3861109994",
+   "note": "embedded_python, acs, agc_assembly, assembly, m4, yacc; 24 of 24 lookalikes left alone; the misses are xfail cases. No rule changed. The acs inventory was first written for the wrong language (IBM ACS) and replaced after the set came back"
   }
  ],
  "cells": {
@@ -957,11 +968,22 @@
      "date": "2027-01-02",
      "by": "churn worker for #12191",
      "authority": [
-      "https://www.ibm.com/docs/en/zos/latest?topic=routines-writing-acs"
+      "https://zdoom.org/wiki/ACS",
+      "docs/state_mutation_rule_contract.md"
      ],
      "forms": {
       "assignment": [
-       "SET &variable = value (the ACS language's one write statement)"
+       "name = value on an existing script, map, world or global variable"
+      ],
+      "compound": [
+       "+= -= *= /= %= &= |= ^= <<= >>=",
+       "++ / --"
+      ],
+      "element": [
+       "array[i] = value"
+      ],
+      "mutator": [
+       "actor state setters: SetActorProperty, SetUserVariable, GiveInventory, TakeInventory"
       ]
      }
     }

@@ -1,16 +1,16 @@
 {
  "format": "survivor-cell-catalog/1",
  "totals": {
-  "cells": 3451,
-  "unsolved": 1271,
-  "partially-solved": 747,
-  "solved": 1304,
-  "gone": 129,
-  "open": 13077,
-  "accounted": 22882,
-  "gaps": 87,
-  "uncataloged_shapes": 8797,
-  "uncataloged_open": 4317
+  "cells": 3456,
+  "unsolved": 1274,
+  "partially-solved": 735,
+  "solved": 1260,
+  "gone": 187,
+  "open": 13075,
+  "accounted": 22793,
+  "gaps": 86,
+  "uncataloged_shapes": 8792,
+  "uncataloged_open": 4331
  },
  "cells": [
   {
@@ -135,9 +135,9 @@
    "after": "\"XAA=\"));",
    "status": "partially-solved",
    "open": 80,
-   "accounted": 47,
+   "accounted": 46,
    "gaps": 0,
-   "case_count": 104,
+   "case_count": 103,
    "cases": [
     "asynccc-getaddr",
     "asynccc-getpol",
@@ -149,7 +149,6 @@
     "carddemo-copaus0c",
     "carddemo-dateutil",
     "carddemo-intcalc",
-    "carddemo-paudblod",
     "carddemo-signon",
     "carddemo-useradd",
     "carddemo-userdel",
@@ -449,8 +448,8 @@
    "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
    "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
    "status": "partially-solved",
-   "open": 39,
-   "accounted": 79,
+   "open": 40,
+   "accounted": 78,
    "gaps": 2,
    "case_count": 105,
    "cases": [
@@ -459,12 +458,12 @@
     "asynccc-updcsdb",
     "carddemo-acctupdate",
     "carddemo-cardupdate",
+    "carddemo-cbpaup0c",
     "carddemo-cbstm03a",
     "carddemo-cbstm03b",
     "carddemo-cobswait",
     "carddemo-dateutil",
     "carddemo-intcalc",
-    "carddemo-paudblod",
     "carddemo-readcust",
     "carddemo-readxref",
     "carddemo-signon",
@@ -1446,7 +1445,7 @@
    "before": "if (to >= 0) return GOTO | to;",
    "after": "if (to < 0) return GOTO | to;",
    "status": "partially-solved",
-   "open": 24,
+   "open": 23,
    "accounted": 214,
    "gaps": 0,
    "case_count": 97,
@@ -1524,122 +1523,6 @@
     "cruc-hc-named-counters",
     "cruc-hc-perform-range",
     "cruc-hc-readq-td",
-    "cruc-hc-resp-options",
-    "cruc-hc-terminal-receive",
-    "cruc-hx-attr-bytes",
-    "cruc-hx-extended-cursor",
-    "cruc-pc-aid-menu",
-    "cruc-pc-confirm",
-    "cruc-pc-detl",
-    "cruc-pc-immediate-a",
-    "cruc-pc-immediate-l",
-    "cruc-pc-immediate-s",
-    "cruc-pc-return-channel",
-    "cruc-pc-return-channel-b",
-    "cruc-pc-return-channel-l",
-    "cruc-pc-return-immediate-b",
-    "cruc-pc-wizard",
-    "genapp-lgacvs01",
-    "genapp-lgapvs01",
-    "genapp-lgdpvs01",
-    "genapp-lgicvs01",
-    "genapp-lgipvs01",
-    "genapp-lgsetup",
-    "genapp-lgstsq",
-    "genapp-lgucvs01",
-    "genapp-lgupvs01"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "cics-async-api-credit-card-application-example",
-    "cics-banking-sample-application-cbsa",
-    "cics-crucible",
-    "cics-genapp"
-   ],
-   "issue": 11612,
-   "mixed": true
-  },
-  {
-   "id": "c:bb062d9d",
-   "op": "NEG",
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (!(to >= 0)) return GOTO | to;",
-   "status": "partially-solved",
-   "open": 22,
-   "accounted": 202,
-   "gaps": 0,
-   "case_count": 94,
-   "cases": [
-    "asynccc-getaddr",
-    "asynccc-getpol",
-    "asynccc-updcsdb",
-    "carddemo-billpay",
-    "carddemo-cardlist",
-    "carddemo-coacct01",
-    "carddemo-copaua0c",
-    "carddemo-copaus0c",
-    "carddemo-copaus1c",
-    "carddemo-menu",
-    "carddemo-signon",
-    "carddemo-tranadd",
-    "carddemo-useradd",
-    "carddemo-userdel",
-    "carddemo-userupd",
-    "cbsa-bnkmenu",
-    "cbsa-crdtagy1",
-    "cbsa-crdtagy2",
-    "cbsa-crdtagy3",
-    "cbsa-crdtagy4",
-    "cbsa-creacc",
-    "cbsa-dbcrfun",
-    "cbsa-delacc",
-    "cbsa-delcus",
-    "cbsa-inqacc",
-    "cbsa-inqacccu",
-    "cbsa-xfrfun",
-    "cruc-ca-address-commarea",
-    "cruc-ca-address-cwa",
-    "cruc-ca-address-cwa-callee",
-    "cruc-ca-address-eib-commarea",
-    "cruc-ca-address-eib-commarea-callee",
-    "cruc-ca-address-twa-callee",
-    "cruc-ca-address-twa-tctua",
-    "cruc-ca-bll-cells",
-    "cruc-ca-channel-containers-callee",
-    "cruc-ca-channel-errors",
-    "cruc-ca-channel-xctl-target",
-    "cruc-ca-container-bit",
-    "cruc-gt-asab",
-    "cruc-gt-asnt",
-    "cruc-gt-assign-startcode",
-    "cruc-gt-chld",
-    "cruc-gt-http-inbound",
-    "cruc-gt-post-wait-event",
-    "cruc-gt-read",
-    "cruc-gt-rtrn",
-    "cruc-gt-send-text-terminal",
-    "cruc-gt-show",
-    "cruc-gt-start-options",
-    "cruc-gt-start-retrieve",
-    "cruc-gt-stxs",
-    "cruc-gt-terminal-coalesce",
-    "cruc-gt-unext",
-    "cruc-gt-urimap-browse",
-    "cruc-gt-web-client",
-    "cruc-gt-web-parse-url",
-    "cruc-gt-web-server-receive",
-    "cruc-gt-work",
-    "cruc-hc-abend-link",
-    "cruc-hc-counter-shared-namespace",
-    "cruc-hc-deedit-uctranst",
-    "cruc-hc-eoc-error",
-    "cruc-hc-file-read-set",
-    "cruc-hc-file-unlock",
-    "cruc-hc-handle-aid",
-    "cruc-hc-ignore-error",
-    "cruc-hc-inquire-deleteq",
-    "cruc-hc-map-not-in-mapset",
-    "cruc-hc-perform-range",
     "cruc-hc-resp-options",
     "cruc-hc-terminal-receive",
     "cruc-hx-attr-bytes",
@@ -2024,6 +1907,122 @@
    ],
    "issue": null,
    "mixed": false
+  },
+  {
+   "id": "c:bb062d9d",
+   "op": "NEG",
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "status": "partially-solved",
+   "open": 21,
+   "accounted": 202,
+   "gaps": 0,
+   "case_count": 94,
+   "cases": [
+    "asynccc-getaddr",
+    "asynccc-getpol",
+    "asynccc-updcsdb",
+    "carddemo-billpay",
+    "carddemo-cardlist",
+    "carddemo-coacct01",
+    "carddemo-copaua0c",
+    "carddemo-copaus0c",
+    "carddemo-copaus1c",
+    "carddemo-menu",
+    "carddemo-signon",
+    "carddemo-tranadd",
+    "carddemo-useradd",
+    "carddemo-userdel",
+    "carddemo-userupd",
+    "cbsa-bnkmenu",
+    "cbsa-crdtagy1",
+    "cbsa-crdtagy2",
+    "cbsa-crdtagy3",
+    "cbsa-crdtagy4",
+    "cbsa-creacc",
+    "cbsa-dbcrfun",
+    "cbsa-delacc",
+    "cbsa-delcus",
+    "cbsa-inqacc",
+    "cbsa-inqacccu",
+    "cbsa-xfrfun",
+    "cruc-ca-address-commarea",
+    "cruc-ca-address-cwa",
+    "cruc-ca-address-cwa-callee",
+    "cruc-ca-address-eib-commarea",
+    "cruc-ca-address-eib-commarea-callee",
+    "cruc-ca-address-twa-callee",
+    "cruc-ca-address-twa-tctua",
+    "cruc-ca-bll-cells",
+    "cruc-ca-channel-containers-callee",
+    "cruc-ca-channel-errors",
+    "cruc-ca-channel-xctl-target",
+    "cruc-ca-container-bit",
+    "cruc-gt-asab",
+    "cruc-gt-asnt",
+    "cruc-gt-assign-startcode",
+    "cruc-gt-chld",
+    "cruc-gt-http-inbound",
+    "cruc-gt-post-wait-event",
+    "cruc-gt-read",
+    "cruc-gt-rtrn",
+    "cruc-gt-send-text-terminal",
+    "cruc-gt-show",
+    "cruc-gt-start-options",
+    "cruc-gt-start-retrieve",
+    "cruc-gt-stxs",
+    "cruc-gt-terminal-coalesce",
+    "cruc-gt-unext",
+    "cruc-gt-urimap-browse",
+    "cruc-gt-web-client",
+    "cruc-gt-web-parse-url",
+    "cruc-gt-web-server-receive",
+    "cruc-gt-work",
+    "cruc-hc-abend-link",
+    "cruc-hc-counter-shared-namespace",
+    "cruc-hc-deedit-uctranst",
+    "cruc-hc-eoc-error",
+    "cruc-hc-file-read-set",
+    "cruc-hc-file-unlock",
+    "cruc-hc-handle-aid",
+    "cruc-hc-ignore-error",
+    "cruc-hc-inquire-deleteq",
+    "cruc-hc-map-not-in-mapset",
+    "cruc-hc-perform-range",
+    "cruc-hc-resp-options",
+    "cruc-hc-terminal-receive",
+    "cruc-hx-attr-bytes",
+    "cruc-hx-extended-cursor",
+    "cruc-pc-aid-menu",
+    "cruc-pc-confirm",
+    "cruc-pc-detl",
+    "cruc-pc-immediate-a",
+    "cruc-pc-immediate-l",
+    "cruc-pc-immediate-s",
+    "cruc-pc-return-channel",
+    "cruc-pc-return-channel-b",
+    "cruc-pc-return-channel-l",
+    "cruc-pc-return-immediate-b",
+    "cruc-pc-wizard",
+    "genapp-lgacvs01",
+    "genapp-lgapvs01",
+    "genapp-lgdpvs01",
+    "genapp-lgicvs01",
+    "genapp-lgipvs01",
+    "genapp-lgsetup",
+    "genapp-lgstsq",
+    "genapp-lgucvs01",
+    "genapp-lgupvs01"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "cics-async-api-credit-card-application-example",
+    "cics-banking-sample-application-cbsa",
+    "cics-crucible",
+    "cics-genapp"
+   ],
+   "issue": 11612,
+   "mixed": true
   },
   {
    "id": "c:d3c538cc",
@@ -2878,75 +2877,6 @@
    "mixed": false
   },
   {
-   "id": "c:cbed712b",
-   "op": "CON",
-   "before": "return 3;",
-   "after": "return 4;",
-   "status": "partially-solved",
-   "open": 17,
-   "accounted": 34,
-   "gaps": 2,
-   "case_count": 46,
-   "cases": [
-    "carddemo-acctupdate",
-    "carddemo-cbpaup0c",
-    "carddemo-cobtupdt",
-    "carddemo-dateutil",
-    "carddemo-dbunldgs",
-    "carddemo-paudbunl",
-    "carddemo-readcard",
-    "carddemo-readcust",
-    "carddemo-readxref",
-    "carddemo-signon",
-    "carddemo-sort-creastmt",
-    "carddemo-sort-tranrept",
-    "carddemo-useradd",
-    "carddemo-userdel",
-    "carddemo-userupd",
-    "cbsa-abndproc",
-    "cbsa-acctctrl",
-    "cbsa-crdtagy1",
-    "cbsa-crdtagy2",
-    "cbsa-crdtagy3",
-    "cbsa-crdtagy4",
-    "cbsa-custctrl",
-    "cbsa-updacc",
-    "cbsa-updcust",
-    "cruc-gt-post-wait-event",
-    "cruc-gt-web-parse-url",
-    "cruc-hc-handle-aid",
-    "cruc-hx-attr-bytes",
-    "cruc-hx-extended-cursor",
-    "cruc-pc-confirm",
-    "cruc-pc-immediate-a",
-    "cruc-pc-return-channel",
-    "cruc-pc-return-channel-b",
-    "cruc-pc-wizard",
-    "genapp-lgacvs01",
-    "genapp-lgapvs01",
-    "genapp-lgdpvs01",
-    "genapp-lgucvs01",
-    "genapp-lgupvs01",
-    "genapp-lgwebst5",
-    "mortgage-mpmt",
-    "mortgage-nbrvl",
-    "zecs-ecs001",
-    "zecs-zecs003",
-    "zecs-zecsnc",
-    "zecs-zecsplt"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "cics-banking-sample-application-cbsa",
-    "cics-crucible",
-    "cics-genapp",
-    "dbb-mortgage-application",
-    "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:4a8dc62b",
    "op": "CON",
    "before": "fN_WS_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(contN.resp())), 8, true, false, CS);",
@@ -3112,6 +3042,76 @@
     "zecs"
    ],
    "issue": 11612,
+   "mixed": false
+  },
+  {
+   "id": "c:cbed712b",
+   "op": "CON",
+   "before": "return 3;",
+   "after": "return 4;",
+   "status": "partially-solved",
+   "open": 16,
+   "accounted": 36,
+   "gaps": 2,
+   "case_count": 47,
+   "cases": [
+    "carddemo-acctupdate",
+    "carddemo-cbpaup0c",
+    "carddemo-cobtupdt",
+    "carddemo-dateutil",
+    "carddemo-dbunldgs",
+    "carddemo-paudblod",
+    "carddemo-paudbunl",
+    "carddemo-readcard",
+    "carddemo-readcust",
+    "carddemo-readxref",
+    "carddemo-signon",
+    "carddemo-sort-creastmt",
+    "carddemo-sort-tranrept",
+    "carddemo-useradd",
+    "carddemo-userdel",
+    "carddemo-userupd",
+    "cbsa-abndproc",
+    "cbsa-acctctrl",
+    "cbsa-crdtagy1",
+    "cbsa-crdtagy2",
+    "cbsa-crdtagy3",
+    "cbsa-crdtagy4",
+    "cbsa-custctrl",
+    "cbsa-updacc",
+    "cbsa-updcust",
+    "cruc-gt-post-wait-event",
+    "cruc-gt-web-parse-url",
+    "cruc-hc-handle-aid",
+    "cruc-hx-attr-bytes",
+    "cruc-hx-extended-cursor",
+    "cruc-pc-confirm",
+    "cruc-pc-immediate-a",
+    "cruc-pc-return-channel",
+    "cruc-pc-return-channel-b",
+    "cruc-pc-wizard",
+    "genapp-lgacvs01",
+    "genapp-lgapvs01",
+    "genapp-lgdpvs01",
+    "genapp-lgucvs01",
+    "genapp-lgupvs01",
+    "genapp-lgwebst5",
+    "mortgage-mpmt",
+    "mortgage-nbrvl",
+    "zecs-ecs001",
+    "zecs-zecs003",
+    "zecs-zecsnc",
+    "zecs-zecsplt"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "cics-banking-sample-application-cbsa",
+    "cics-crucible",
+    "cics-genapp",
+    "dbb-mortgage-application",
+    "zecs"
+   ],
+   "issue": null,
    "mixed": false
   },
   {
@@ -3651,69 +3651,6 @@
    "mixed": false
   },
   {
-   "id": "c:367d13c5",
-   "op": "CON",
-   "before": "return 5;",
-   "after": "return 6;",
-   "status": "partially-solved",
-   "open": 12,
-   "accounted": 34,
-   "gaps": 1,
-   "case_count": 41,
-   "cases": [
-    "carddemo-acctupdate",
-    "carddemo-cbpaup0c",
-    "carddemo-cbstm03a",
-    "carddemo-cbstm03b",
-    "carddemo-cobtupdt",
-    "carddemo-dbunldgs",
-    "carddemo-paudbunl",
-    "carddemo-readcard",
-    "carddemo-readcust",
-    "carddemo-readxref",
-    "carddemo-signon",
-    "carddemo-useradd",
-    "carddemo-userdel",
-    "carddemo-userupd",
-    "cbsa-abndproc",
-    "cbsa-acctctrl",
-    "cbsa-crdtagy1",
-    "cbsa-crdtagy2",
-    "cbsa-crdtagy3",
-    "cbsa-crdtagy4",
-    "cbsa-custctrl",
-    "cbsa-updacc",
-    "cbsa-updcust",
-    "cruc-ca-channel-browse",
-    "cruc-gt-post-wait-event",
-    "cruc-gt-web-parse-url",
-    "cruc-hc-file-unlock",
-    "cruc-hc-handle-aid",
-    "cruc-hc-ignore-error",
-    "cruc-hc-readq-td",
-    "cruc-hc-resp-options",
-    "cruc-pc-confirm",
-    "cruc-pc-immediate-a",
-    "cruc-pc-return-channel",
-    "cruc-pc-return-channel-b",
-    "cruc-pc-wizard",
-    "mortgage-mpmt",
-    "zecs-ecs001",
-    "zecs-zecs003",
-    "zecs-zecsnc",
-    "zecs-zecsplt"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "cics-banking-sample-application-cbsa",
-    "cics-crucible",
-    "dbb-mortgage-application",
-    "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:2245b2ef",
    "op": "CON",
    "before": "fN_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 4, true, false, CS);",
@@ -4034,6 +3971,70 @@
     "cics-crucible"
    ],
    "issue": 11612,
+   "mixed": false
+  },
+  {
+   "id": "c:367d13c5",
+   "op": "CON",
+   "before": "return 5;",
+   "after": "return 6;",
+   "status": "partially-solved",
+   "open": 11,
+   "accounted": 36,
+   "gaps": 1,
+   "case_count": 42,
+   "cases": [
+    "carddemo-acctupdate",
+    "carddemo-cbpaup0c",
+    "carddemo-cbstm03a",
+    "carddemo-cbstm03b",
+    "carddemo-cobtupdt",
+    "carddemo-dbunldgs",
+    "carddemo-paudblod",
+    "carddemo-paudbunl",
+    "carddemo-readcard",
+    "carddemo-readcust",
+    "carddemo-readxref",
+    "carddemo-signon",
+    "carddemo-useradd",
+    "carddemo-userdel",
+    "carddemo-userupd",
+    "cbsa-abndproc",
+    "cbsa-acctctrl",
+    "cbsa-crdtagy1",
+    "cbsa-crdtagy2",
+    "cbsa-crdtagy3",
+    "cbsa-crdtagy4",
+    "cbsa-custctrl",
+    "cbsa-updacc",
+    "cbsa-updcust",
+    "cruc-ca-channel-browse",
+    "cruc-gt-post-wait-event",
+    "cruc-gt-web-parse-url",
+    "cruc-hc-file-unlock",
+    "cruc-hc-handle-aid",
+    "cruc-hc-ignore-error",
+    "cruc-hc-readq-td",
+    "cruc-hc-resp-options",
+    "cruc-pc-confirm",
+    "cruc-pc-immediate-a",
+    "cruc-pc-return-channel",
+    "cruc-pc-return-channel-b",
+    "cruc-pc-wizard",
+    "mortgage-mpmt",
+    "zecs-ecs001",
+    "zecs-zecs003",
+    "zecs-zecsnc",
+    "zecs-zecsplt"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "cics-banking-sample-application-cbsa",
+    "cics-crucible",
+    "dbb-mortgage-application",
+    "zecs"
+   ],
+   "issue": null,
    "mixed": false
   },
   {
@@ -5968,9 +5969,9 @@
    "after": "return 2;",
    "status": "partially-solved",
    "open": 8,
-   "accounted": 67,
+   "accounted": 68,
    "gaps": 2,
-   "case_count": 73,
+   "case_count": 74,
    "cases": [
     "asynccc-getaddr",
     "asynccc-getpol",
@@ -5979,6 +5980,7 @@
     "carddemo-dateutil",
     "carddemo-dbunldgs",
     "carddemo-menu",
+    "carddemo-paudblod",
     "carddemo-paudbunl",
     "carddemo-signon",
     "carddemo-sort-combtran",
@@ -7319,59 +7321,6 @@
    "mixed": false
   },
   {
-   "id": "c:857a8c60",
-   "op": "DEL",
-   "before": "caBack = ca::toCaller;",
-   "after": "/* caBack = ca::toCaller; */",
-   "status": "partially-solved",
-   "open": 7,
-   "accounted": 27,
-   "gaps": 1,
-   "case_count": 31,
-   "cases": [
-    "carddemo-signon",
-    "carddemo-useradd",
-    "carddemo-userdel",
-    "carddemo-userupd",
-    "cbsa-abndproc",
-    "cbsa-crdtagy1",
-    "cbsa-crdtagy2",
-    "cbsa-crdtagy3",
-    "cbsa-crdtagy4",
-    "cbsa-dbcrfun",
-    "cruc-ca-bll-cells",
-    "cruc-gt-assign-startcode",
-    "cruc-hx-attr-bytes",
-    "cruc-hx-extended-cursor",
-    "cruc-pc-aid-menu",
-    "cruc-pc-confirm",
-    "cruc-pc-detl",
-    "cruc-pc-wizard",
-    "genapp-lgacvs01",
-    "genapp-lgapvs01",
-    "genapp-lgastat1",
-    "genapp-lgdpvs01",
-    "genapp-lgicvs01",
-    "genapp-lgipvs01",
-    "genapp-lgsetup",
-    "genapp-lgstsq",
-    "genapp-lgucvs01",
-    "genapp-lgupvs01",
-    "genapp-lgwebst5",
-    "zecs-zecsnc",
-    "zecs-zecsplt"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "cics-banking-sample-application-cbsa",
-    "cics-crucible",
-    "cics-genapp",
-    "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:a2125e4b",
    "op": "CON",
    "before": "return 4;",
@@ -8269,6 +8218,59 @@
    "mixed": false
   },
   {
+   "id": "c:857a8c60",
+   "op": "DEL",
+   "before": "caBack = ca::toCaller;",
+   "after": "/* caBack = ca::toCaller; */",
+   "status": "partially-solved",
+   "open": 6,
+   "accounted": 28,
+   "gaps": 0,
+   "case_count": 31,
+   "cases": [
+    "carddemo-signon",
+    "carddemo-useradd",
+    "carddemo-userdel",
+    "carddemo-userupd",
+    "cbsa-abndproc",
+    "cbsa-crdtagy1",
+    "cbsa-crdtagy2",
+    "cbsa-crdtagy3",
+    "cbsa-crdtagy4",
+    "cbsa-dbcrfun",
+    "cruc-ca-bll-cells",
+    "cruc-gt-assign-startcode",
+    "cruc-hx-attr-bytes",
+    "cruc-hx-extended-cursor",
+    "cruc-pc-aid-menu",
+    "cruc-pc-confirm",
+    "cruc-pc-detl",
+    "cruc-pc-wizard",
+    "genapp-lgacvs01",
+    "genapp-lgapvs01",
+    "genapp-lgastat1",
+    "genapp-lgdpvs01",
+    "genapp-lgicvs01",
+    "genapp-lgipvs01",
+    "genapp-lgsetup",
+    "genapp-lgstsq",
+    "genapp-lgucvs01",
+    "genapp-lgupvs01",
+    "genapp-lgwebst5",
+    "zecs-zecsnc",
+    "zecs-zecsplt"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "cics-banking-sample-application-cbsa",
+    "cics-crucible",
+    "cics-genapp",
+    "zecs"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:c7daba5d",
    "op": "LIT",
    "before": "\"ICAgICAgICAgIA==\"));",
@@ -8454,11 +8456,12 @@
    "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
    "status": "partially-solved",
    "open": 6,
-   "accounted": 5,
+   "accounted": 6,
    "gaps": 0,
-   "case_count": 10,
+   "case_count": 11,
    "cases": [
     "carddemo-cbstm03a",
+    "carddemo-paudblod",
     "carddemo-paudbunl",
     "cruc-ca-bll-cells",
     "genapp-lgacvs01",
@@ -9002,6 +9005,30 @@
    "mixed": false
   },
   {
+   "id": "c:3821b385",
+   "op": "LIT",
+   "before": "int resp8 = task.writeqTd(fN_STDQ_NAME.strip(), new String(DetCics.padded(fN_WRITE_MSG, (int) fN_WS_RECV_LEN, \"WRITEQ TD\", CS), CS));",
+   "after": "int resp8 = task.writeqTd(fN_STDQ_NAME.strip(), new String(DetCics.padded(fN_WRITE_MSG, (int) fN_WS_RECV_LEN, \"XRITEQ TD\", CS), CS));",
+   "status": "unsolved",
+   "open": 6,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 6,
+   "cases": [
+    "genapp-lgacvs01",
+    "genapp-lgapvs01",
+    "genapp-lgdpvs01",
+    "genapp-lgstsq",
+    "genapp-lgucvs01",
+    "genapp-lgupvs01"
+   ],
+   "estates": [
+    "cics-genapp"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:386d531f",
    "op": "ROR",
    "before": "Cobol.move(d.getCaRequestSpecific() == null ? \"\" : d.getCaRequestSpecific(), Field.alphanumeric(s, base + 18, 32482, false), CS);",
@@ -9130,6 +9157,30 @@
     "genapp-lgapvs01",
     "genapp-lgdpvs01",
     "genapp-lgipvs01",
+    "genapp-lgucvs01",
+    "genapp-lgupvs01"
+   ],
+   "estates": [
+    "cics-genapp"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:46b52b97",
+   "op": "LIT",
+   "before": "CicsTask.TsResult tsN = task.writeqTs(Cobol.text(fN_STSQ_NAME, CS).strip(), DetCics.toRegion(DetCics.padded(fN_WRITE_MSG, (int) fN_WS_RECV_LEN, \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult tsN = task.writeqTs(Cobol.text(fN_STSQ_NAME, CS).strip(), DetCics.toRegion(DetCics.padded(fN_WRITE_MSG, (int) fN_WS_RECV_LEN, \"XRITEQ TS\", CS), CS, REGION));",
+   "status": "unsolved",
+   "open": 6,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 6,
+   "cases": [
+    "genapp-lgacvs01",
+    "genapp-lgapvs01",
+    "genapp-lgdpvs01",
+    "genapp-lgstsq",
     "genapp-lgucvs01",
     "genapp-lgupvs01"
    ],
@@ -9616,30 +9667,6 @@
    "mixed": false
   },
   {
-   "id": "c:985c03a4",
-   "op": "LIT",
-   "before": "CicsTask.TsResult tsN = task.writeqTs(Cobol.text(fN_STSQ_NAME, CS).strip(), DetCics.toRegion(DetCics.padded(fN_WRITE_MSG, BigDecimal.valueOf(fN_WS_RECV_LEN).intValue(), \"WRITEQ TS\", CS), CS, REGION));",
-   "after": "CicsTask.TsResult tsN = task.writeqTs(Cobol.text(fN_STSQ_NAME, CS).strip(), DetCics.toRegion(DetCics.padded(fN_WRITE_MSG, BigDecimal.valueOf(fN_WS_RECV_LEN).intValue(), \"XRITEQ TS\", CS), CS, REGION));",
-   "status": "unsolved",
-   "open": 6,
-   "accounted": 0,
-   "gaps": 0,
-   "case_count": 6,
-   "cases": [
-    "genapp-lgacvs01",
-    "genapp-lgapvs01",
-    "genapp-lgdpvs01",
-    "genapp-lgstsq",
-    "genapp-lgucvs01",
-    "genapp-lgupvs01"
-   ],
-   "estates": [
-    "cics-genapp"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:988ffeb1",
    "op": "CON",
    "before": "if (plannedN[0] == 0) plannedN = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
@@ -9680,30 +9707,6 @@
    ],
    "estates": [
     "cics-crucible"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:a51d022e",
-   "op": "LIT",
-   "before": "int resp8 = task.writeqTd(fN_STDQ_NAME.strip(), new String(DetCics.padded(fN_WRITE_MSG, BigDecimal.valueOf(fN_WS_RECV_LEN).intValue(), \"WRITEQ TD\", CS), CS));",
-   "after": "int resp8 = task.writeqTd(fN_STDQ_NAME.strip(), new String(DetCics.padded(fN_WRITE_MSG, BigDecimal.valueOf(fN_WS_RECV_LEN).intValue(), \"XRITEQ TD\", CS), CS));",
-   "status": "unsolved",
-   "open": 6,
-   "accounted": 0,
-   "gaps": 0,
-   "case_count": 6,
-   "cases": [
-    "genapp-lgacvs01",
-    "genapp-lgapvs01",
-    "genapp-lgdpvs01",
-    "genapp-lgstsq",
-    "genapp-lgucvs01",
-    "genapp-lgupvs01"
-   ],
-   "estates": [
-    "cics-genapp"
    ],
    "issue": null,
    "mixed": false
@@ -17695,92 +17698,6 @@
    "mixed": false
   },
   {
-   "id": "c:4c989c90",
-   "op": "DEL",
-   "before": "initialState();",
-   "after": "/* initialState(); */",
-   "status": "partially-solved",
-   "open": 3,
-   "accounted": 29,
-   "gaps": 0,
-   "case_count": 29,
-   "cases": [
-    "asynccc-getpol",
-    "asynccc-updcsdb",
-    "carddemo-cbpaup0c",
-    "carddemo-cbstm03a",
-    "carddemo-cbstm03b",
-    "carddemo-cobswait",
-    "carddemo-cobtupdt",
-    "carddemo-dateutil",
-    "carddemo-dbunldgs",
-    "carddemo-paudblod",
-    "carddemo-paudbunl",
-    "carddemo-posttran",
-    "carddemo-readcard",
-    "carddemo-readcust",
-    "carddemo-readxref",
-    "carddemo-sort-combtran",
-    "carddemo-sort-creastmt",
-    "carddemo-sort-tranrept",
-    "cbsa-abndproc",
-    "cbsa-crdtagy1",
-    "cbsa-crdtagy2",
-    "cbsa-crdtagy3",
-    "cbsa-crdtagy4",
-    "cbsa-custctrl",
-    "cbsa-getcompy",
-    "cbsa-xfrfun",
-    "cruc-ca-channel-errors",
-    "mortgage-mpmt",
-    "mortgage-nbrvl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "cics-async-api-credit-card-application-example",
-    "cics-banking-sample-application-cbsa",
-    "cics-crucible",
-    "dbb-mortgage-application"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:48baf1a6",
-   "op": "CON",
-   "before": "return 7;",
-   "after": "return 8;",
-   "status": "partially-solved",
-   "open": 3,
-   "accounted": 11,
-   "gaps": 0,
-   "case_count": 14,
-   "cases": [
-    "carddemo-acctupdate",
-    "carddemo-cbpaup0c",
-    "carddemo-cbstm03a",
-    "carddemo-cobtupdt",
-    "carddemo-dbunldgs",
-    "carddemo-paudbunl",
-    "carddemo-useradd",
-    "carddemo-userdel",
-    "carddemo-userupd",
-    "cbsa-acctctrl",
-    "cruc-pc-return-channel-b",
-    "zecs-ecs001",
-    "zecs-zecs003",
-    "zecs-zecsplt"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "cics-banking-sample-application-cbsa",
-    "cics-crucible",
-    "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:2f03676f",
    "op": "ROR",
    "before": "Cobol.move(d.getAbndUtimeKey() == null ? BigDecimal.ZERO : new BigDecimal(d.getAbndUtimeKey().toString()), Field.packed(s, base + 0, 15, 0, true), CS);",
@@ -20112,6 +20029,27 @@
    "mixed": false
   },
   {
+   "id": "c:4fd8e22b",
+   "op": "LIT",
+   "before": "if (true) throw CobolAbend.user((int) fN_ABCODE, \"CEE3ABD\");",
+   "after": "if (true) throw CobolAbend.user((int) fN_ABCODE, \"XEE3ABD\");",
+   "status": "unsolved",
+   "open": 3,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 3,
+   "cases": [
+    "carddemo-dailyval",
+    "carddemo-readcard",
+    "carddemo-readxref"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:4fecc8ad",
    "op": "CON",
    "before": "Cobol.putText(Field.alphanumeric(s_WF_POLICY_INFO, 0, 1, false), fN_WF_REQUEST_ID, CS);",
@@ -22053,9 +21991,9 @@
    "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
    "status": "partially-solved",
    "open": 2,
-   "accounted": 105,
+   "accounted": 104,
    "gaps": 2,
-   "case_count": 94,
+   "case_count": 93,
    "cases": [
     "asynccc-getaddr",
     "asynccc-getpol",
@@ -22065,7 +22003,6 @@
     "carddemo-cobswait",
     "carddemo-dateutil",
     "carddemo-intcalc",
-    "carddemo-paudblod",
     "carddemo-signon",
     "carddemo-sort-combtran",
     "carddemo-sort-creastmt",
@@ -23031,6 +22968,57 @@
    "mixed": false
   },
   {
+   "id": "c:4c989c90",
+   "op": "DEL",
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "status": "partially-solved",
+   "open": 2,
+   "accounted": 30,
+   "gaps": 0,
+   "case_count": 29,
+   "cases": [
+    "asynccc-getpol",
+    "asynccc-updcsdb",
+    "carddemo-cbpaup0c",
+    "carddemo-cbstm03a",
+    "carddemo-cbstm03b",
+    "carddemo-cobswait",
+    "carddemo-cobtupdt",
+    "carddemo-dateutil",
+    "carddemo-dbunldgs",
+    "carddemo-paudblod",
+    "carddemo-paudbunl",
+    "carddemo-posttran",
+    "carddemo-readcard",
+    "carddemo-readcust",
+    "carddemo-readxref",
+    "carddemo-sort-combtran",
+    "carddemo-sort-creastmt",
+    "carddemo-sort-tranrept",
+    "cbsa-abndproc",
+    "cbsa-crdtagy1",
+    "cbsa-crdtagy2",
+    "cbsa-crdtagy3",
+    "cbsa-crdtagy4",
+    "cbsa-custctrl",
+    "cbsa-getcompy",
+    "cbsa-xfrfun",
+    "cruc-ca-channel-errors",
+    "mortgage-mpmt",
+    "mortgage-nbrvl"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "cics-async-api-credit-card-application-example",
+    "cics-banking-sample-application-cbsa",
+    "cics-crucible",
+    "dbb-mortgage-application"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:1e576f2d",
    "op": "CON",
    "before": "perform(3, 5);",
@@ -23085,6 +23073,42 @@
    ],
    "estates": [
     "cics-banking-sample-application-cbsa"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:48baf1a6",
+   "op": "CON",
+   "before": "return 7;",
+   "after": "return 8;",
+   "status": "partially-solved",
+   "open": 2,
+   "accounted": 13,
+   "gaps": 0,
+   "case_count": 15,
+   "cases": [
+    "carddemo-acctupdate",
+    "carddemo-cbpaup0c",
+    "carddemo-cbstm03a",
+    "carddemo-cobtupdt",
+    "carddemo-dbunldgs",
+    "carddemo-paudblod",
+    "carddemo-paudbunl",
+    "carddemo-useradd",
+    "carddemo-userdel",
+    "carddemo-userupd",
+    "cbsa-acctctrl",
+    "cruc-pc-return-channel-b",
+    "zecs-ecs001",
+    "zecs-zecs003",
+    "zecs-zecsplt"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "cics-banking-sample-application-cbsa",
+    "cics-crucible",
+    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -23331,35 +23355,6 @@
    ],
    "estates": [
     "cics-banking-sample-application-cbsa"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:cef0ea04",
-   "op": "CON",
-   "before": "return 13;",
-   "after": "return 14;",
-   "status": "partially-solved",
-   "open": 2,
-   "accounted": 9,
-   "gaps": 0,
-   "case_count": 10,
-   "cases": [
-    "carddemo-acctupdate",
-    "carddemo-cbpaup0c",
-    "carddemo-cbstm03a",
-    "carddemo-cbstm03b",
-    "carddemo-dailyval",
-    "carddemo-dbunldgs",
-    "carddemo-paudblod",
-    "zecs-ecs001",
-    "zecs-zecs003",
-    "zecs-zecsplt"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -24186,30 +24181,6 @@
    "mixed": false
   },
   {
-   "id": "c:8a4e5bdf",
-   "op": "CON",
-   "before": "return 17;",
-   "after": "return 18;",
-   "status": "partially-solved",
-   "open": 2,
-   "accounted": 3,
-   "gaps": 0,
-   "case_count": 5,
-   "cases": [
-    "carddemo-acctupdate",
-    "carddemo-cbpaup0c",
-    "carddemo-cbstm03a",
-    "zecs-ecs001",
-    "zecs-zecs003"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:da8ec0c0",
    "op": "DEL",
    "before": "fN_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS);",
@@ -24403,26 +24374,6 @@
    "estates": [
     "cics-async-api-credit-card-application-example",
     "cics-crucible"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:df129b8e",
-   "op": "CON",
-   "before": "perform(15, 15);",
-   "after": "perform(15, 16);",
-   "status": "partially-solved",
-   "open": 2,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -41725,6 +41676,47 @@
    "mixed": false
   },
   {
+   "id": "c:9c26ffab",
+   "op": "CON",
+   "before": "return 9;",
+   "after": "return 10;",
+   "status": "partially-solved",
+   "open": 1,
+   "accounted": 20,
+   "gaps": 0,
+   "case_count": 21,
+   "cases": [
+    "carddemo-acctupdate",
+    "carddemo-cbpaup0c",
+    "carddemo-cbstm03a",
+    "carddemo-cobtupdt",
+    "carddemo-dbunldgs",
+    "carddemo-paudblod",
+    "carddemo-paudbunl",
+    "carddemo-useradd",
+    "carddemo-userdel",
+    "carddemo-userupd",
+    "cbsa-acctctrl",
+    "cbsa-crdtagy1",
+    "cbsa-crdtagy2",
+    "cbsa-crdtagy3",
+    "cbsa-crdtagy4",
+    "cbsa-custctrl",
+    "cbsa-updacc",
+    "cbsa-updcust",
+    "zecs-ecs001",
+    "zecs-zecs003",
+    "zecs-zecsplt"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "cics-banking-sample-application-cbsa",
+    "zecs"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:0e86acc2",
    "op": "DEL",
    "before": "Cobol.store(fN_EIBRESP, BigDecimal.valueOf(DetCics.resp(received1.resp())), false, CS);",
@@ -41764,46 +41756,6 @@
    "mixed": false
   },
   {
-   "id": "c:9c26ffab",
-   "op": "CON",
-   "before": "return 9;",
-   "after": "return 10;",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 19,
-   "gaps": 0,
-   "case_count": 20,
-   "cases": [
-    "carddemo-acctupdate",
-    "carddemo-cbpaup0c",
-    "carddemo-cbstm03a",
-    "carddemo-cobtupdt",
-    "carddemo-dbunldgs",
-    "carddemo-paudbunl",
-    "carddemo-useradd",
-    "carddemo-userdel",
-    "carddemo-userupd",
-    "cbsa-acctctrl",
-    "cbsa-crdtagy1",
-    "cbsa-crdtagy2",
-    "cbsa-crdtagy3",
-    "cbsa-crdtagy4",
-    "cbsa-custctrl",
-    "cbsa-updacc",
-    "cbsa-updcust",
-    "zecs-ecs001",
-    "zecs-zecs003",
-    "zecs-zecsplt"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "cics-banking-sample-application-cbsa",
-    "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:fd23e3ef",
    "op": "LIT",
    "before": "\"AAAAAAAAAAwwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKzAwMDAwMDAwKzAwMDAwMDAwKzAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
@@ -41827,78 +41779,6 @@
    ],
    "estates": [
     "cics-banking-sample-application-cbsa"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:1aa010b7",
-   "op": "DEL",
-   "before": "resetPerform();",
-   "after": "/* resetPerform(); */",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 16,
-   "gaps": 0,
-   "case_count": 17,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-cbstm03a",
-    "carddemo-cbstm03b",
-    "carddemo-cobswait",
-    "carddemo-cobtupdt",
-    "carddemo-dateutil",
-    "carddemo-dbunldgs",
-    "carddemo-paudblod",
-    "carddemo-paudbunl",
-    "carddemo-readcard",
-    "carddemo-readcust",
-    "carddemo-readxref",
-    "carddemo-sort-combtran",
-    "carddemo-sort-creastmt",
-    "carddemo-sort-tranrept",
-    "mortgage-mpmt",
-    "mortgage-nbrvl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "dbb-mortgage-application"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:747a1bcf",
-   "op": "CON",
-   "before": "return 11;",
-   "after": "return 12;",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 16,
-   "gaps": 0,
-   "case_count": 16,
-   "cases": [
-    "carddemo-acctupdate",
-    "carddemo-cbpaup0c",
-    "carddemo-cbstm03a",
-    "carddemo-cbstm03b",
-    "carddemo-dbunldgs",
-    "carddemo-paudbunl",
-    "carddemo-userdel",
-    "carddemo-userupd",
-    "cbsa-acctctrl",
-    "cbsa-custctrl",
-    "cbsa-updacc",
-    "cbsa-updcust",
-    "zecs-ecs001",
-    "zecs-zecs003",
-    "zecs-zecsnc",
-    "zecs-zecsplt"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "cics-banking-sample-application-cbsa",
-    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -42286,6 +42166,35 @@
     "cics-genapp"
    ],
    "issue": 11612,
+   "mixed": false
+  },
+  {
+   "id": "c:cef0ea04",
+   "op": "CON",
+   "before": "return 13;",
+   "after": "return 14;",
+   "status": "partially-solved",
+   "open": 1,
+   "accounted": 10,
+   "gaps": 0,
+   "case_count": 10,
+   "cases": [
+    "carddemo-acctupdate",
+    "carddemo-cbpaup0c",
+    "carddemo-cbstm03a",
+    "carddemo-cbstm03b",
+    "carddemo-dailyval",
+    "carddemo-dbunldgs",
+    "carddemo-paudblod",
+    "zecs-ecs001",
+    "zecs-zecs003",
+    "zecs-zecsplt"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "zecs"
+   ],
+   "issue": null,
    "mixed": false
   },
   {
@@ -43185,6 +43094,34 @@
    "estates": [
     "aws-mainframe-modernization-carddemo",
     "cics-crucible"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:da50feb1",
+   "op": "CON",
+   "before": "return 12;",
+   "after": "return 13;",
+   "status": "partially-solved",
+   "open": 1,
+   "accounted": 7,
+   "gaps": 0,
+   "case_count": 8,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "cbsa-acctctrl",
+    "cbsa-custctrl",
+    "cbsa-updacc",
+    "cbsa-updcust",
+    "zecs-ecs001",
+    "zecs-zecsnc",
+    "zecs-zecsplt"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "cics-banking-sample-application-cbsa",
+    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -44555,6 +44492,31 @@
    "mixed": false
   },
   {
+   "id": "c:8a4e5bdf",
+   "op": "CON",
+   "before": "return 17;",
+   "after": "return 18;",
+   "status": "partially-solved",
+   "open": 1,
+   "accounted": 5,
+   "gaps": 0,
+   "case_count": 6,
+   "cases": [
+    "carddemo-acctupdate",
+    "carddemo-cbpaup0c",
+    "carddemo-cbstm03a",
+    "carddemo-paudblod",
+    "zecs-ecs001",
+    "zecs-zecs003"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "zecs"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:91a429b0",
    "op": "CON",
    "before": "private final Field fN_DFHPEN = Field.alphanumeric(s_DFHAID, 3, 1, false);",
@@ -45572,29 +45534,6 @@
    "mixed": false
   },
   {
-   "id": "c:51f46243",
-   "op": "LIT",
-   "before": "if (plannedN[0] == 0) plannedN = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(BigDecimal.valueOf(fN_WS_DELAY_AMT).intValue()), null), CicsTask.delayRange(null, null, null, Long.valueOf(BigDecimal.valueOf(fN_WS_DELA...",
-   "after": "if (plannedN[0] == 0) plannedN = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(BigDecimal.valueOf(fN_WS_DELAY_AMT).intValue()), null), CicsTask.delayRange(null, null, null, Long.valueOf(BigDecimal.valueOf(fN_WS_DELA...",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 4,
-   "gaps": 0,
-   "case_count": 5,
-   "cases": [
-    "cbsa-crdtagy1",
-    "cbsa-crdtagy2",
-    "cbsa-crdtagy3",
-    "cbsa-crdtagy4",
-    "cbsa-crdtagy5"
-   ],
-   "estates": [
-    "cics-banking-sample-application-cbsa"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:540b13b4",
    "op": "LIT",
    "before": "fN_ABND_APPLID = \" \";",
@@ -46416,6 +46355,26 @@
    "mixed": false
   },
   {
+   "id": "c:df129b8e",
+   "op": "CON",
+   "before": "perform(15, 15);",
+   "after": "perform(15, 16);",
+   "status": "partially-solved",
+   "open": 1,
+   "accounted": 3,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-paudblod"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:e71ac740",
    "op": "CON",
    "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), fN_SEVERITY);",
@@ -46751,28 +46710,6 @@
    "mixed": false
   },
   {
-   "id": "c:5e63ad86",
-   "op": "LIT",
-   "before": "\"ICAg\"));",
-   "after": "\"XCAg\"));",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 3,
-   "cases": [
-    "carddemo-paudblod",
-    "carddemo-paudbunl",
-    "cruc-gt-web-server-send"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "cics-crucible"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:5f2da28d",
    "op": "LIT",
    "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
@@ -46976,49 +46913,6 @@
    "estates": [
     "cics-crucible",
     "cics-genapp"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:c344505d",
-   "op": "LIT",
-   "before": "fN_PA_FRAUD_RPT_DATE = \" \";",
-   "after": "fN_PA_FRAUD_RPT_DATE = \"X \";",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 3,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod",
-    "carddemo-paudbunl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:c96cbe43",
-   "op": "CON",
-   "before": "perform(0, 16);",
-   "after": "perform(0, 17);",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 3,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod",
-    "zecs-ecs001"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -47574,46 +47468,6 @@
    "mixed": false
   },
   {
-   "id": "c:1be08f62",
-   "op": "CON",
-   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), fN_PA_DECLINED_AUTH_CNT);",
-   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 5, 0, true, false), fN_PA_DECLINED_AUTH_CNT);",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-copaus0c"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:1e71b9d0",
-   "op": "LIT",
-   "before": "\"AAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
-   "after": "\"XAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:25c2d50c",
    "op": "DEL",
    "before": "System.arraycopy(IMAGE_s_PCM1I, 0, s_PCM1I.bytes, 0, IMAGE_s_PCM1I.length);",
@@ -47629,26 +47483,6 @@
    ],
    "estates": [
     "cics-crucible"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:265c9885",
-   "op": "CON",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), fN_PA_AUTH_FRAUD, CS);",
-   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 1, false), fN_PA_AUTH_FRAUD, CS);",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -47789,26 +47623,6 @@
    ],
    "estates": [
     "cics-async-api-credit-card-application-example"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:351f1dec",
-   "op": "LIT",
-   "before": "fN_PA_MATCH_STATUS = \" \";",
-   "after": "fN_PA_MATCH_STATUS = \"X\";",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -48209,6 +48023,27 @@
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:5e63ad86",
+   "op": "LIT",
+   "before": "\"ICAg\"));",
+   "after": "\"XCAg\"));",
+   "status": "partially-solved",
+   "open": 1,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-paudbunl",
+    "cruc-gt-web-server-send"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "cics-crucible"
    ],
    "issue": null,
    "mixed": false
@@ -49220,26 +49055,6 @@
    "mixed": false
   },
   {
-   "id": "c:a7c07f47",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), fN_PA_AUTH_STATUS, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), fN_PA_AUTH_STATUS, CS); */",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:a8903ea3",
    "op": "LIT",
    "before": "throw new IllegalArgumentException(\"handleTransaction: the request is the COMMAREA as bytes (the region's EBCDIC) and the bytes beside it are in the port's page: pass one\");",
@@ -49255,26 +49070,6 @@
    ],
    "estates": [
     "cics-crucible"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:aa5b00ae",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), fN_PA_MERCHANT_ZIP, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), fN_PA_MERCHANT_ZIP, CS); */",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -49375,26 +49170,6 @@
    ],
    "estates": [
     "cics-banking-sample-application-cbsa"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:bc304d6a",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), fN_PA_ACQR_COUNTRY_CODE, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), fN_PA_ACQR_COUNTRY_CODE, CS); */",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -49945,27 +49720,6 @@
    "mixed": false
   },
   {
-   "id": "c:ed9deec8",
-   "op": "CON",
-   "before": "case 16: return p16();",
-   "after": "case 17: return p16();",
-   "status": "partially-solved",
-   "open": 1,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "zecs-ecs001"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:ee49a772",
    "op": "CON",
    "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 318, 10, false), fN_CUST_EFT_ACCOUNT_ID, CS);",
@@ -50318,25 +50072,6 @@
    "mixed": false
   },
   {
-   "id": "c:68d4205d",
-   "op": "LIT",
-   "before": "fN_P_DEBUG_FLAG = \" \";",
-   "after": "fN_P_DEBUG_FLAG = \"X\";",
-   "status": "unsolved",
-   "open": 1,
-   "accounted": 0,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-cbpaup0c"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:70fd1119",
    "op": "LIT",
    "before": "region.run(task, \"GTWRECV\", this::runTask);",
@@ -50351,6 +50086,25 @@
    ],
    "estates": [
     "cics-crucible"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:7c460cbf",
+   "op": "LIT",
+   "before": "fN_IMS_RETURN_CODE = \" \";",
+   "after": "fN_IMS_RETURN_CODE = \"X \";",
+   "status": "unsolved",
+   "open": 1,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-cbpaup0c"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -50408,6 +50162,25 @@
    ],
    "estates": [
     "cics-crucible"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:9065527c",
+   "op": "LIT",
+   "before": "fN_PA_AUTH_ID_CODE = \" \";",
+   "after": "fN_PA_AUTH_ID_CODE = \"X \";",
+   "status": "unsolved",
+   "open": 1,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-cbpaup0c"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -50546,6 +50319,25 @@
    "mixed": false
   },
   {
+   "id": "c:de6b10f8",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), fN_PA_MESSAGE_SOURCE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), fN_PA_MESSAGE_SOURCE, CS); */",
+   "status": "unsolved",
+   "open": 1,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-cbpaup0c"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:e257bd18",
    "op": "CON",
    "before": "private final Field fN_MN_VISITS = Field.zoned(s_WS_CA, 0, 4, 0, false, false, false);",
@@ -50628,9 +50420,9 @@
    "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
    "status": "solved",
    "open": 0,
-   "accounted": 130,
+   "accounted": 129,
    "gaps": 0,
-   "case_count": 91,
+   "case_count": 90,
    "cases": [
     "asynccc-asyncpnt",
     "asynccc-crdtchk",
@@ -50646,7 +50438,6 @@
     "carddemo-cbstm03b",
     "carddemo-cobswait",
     "carddemo-dateutil",
-    "carddemo-paudblod",
     "carddemo-signon",
     "carddemo-sort-combtran",
     "carddemo-sort-tranrept",
@@ -52449,6 +52240,43 @@
    "mixed": false
   },
   {
+   "id": "c:747a1bcf",
+   "op": "CON",
+   "before": "return 11;",
+   "after": "return 12;",
+   "status": "solved",
+   "open": 0,
+   "accounted": 18,
+   "gaps": 0,
+   "case_count": 17,
+   "cases": [
+    "carddemo-acctupdate",
+    "carddemo-cbpaup0c",
+    "carddemo-cbstm03a",
+    "carddemo-cbstm03b",
+    "carddemo-dbunldgs",
+    "carddemo-paudblod",
+    "carddemo-paudbunl",
+    "carddemo-userdel",
+    "carddemo-userupd",
+    "cbsa-acctctrl",
+    "cbsa-custctrl",
+    "cbsa-updacc",
+    "cbsa-updcust",
+    "zecs-ecs001",
+    "zecs-zecs003",
+    "zecs-zecsnc",
+    "zecs-zecsplt"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "cics-banking-sample-application-cbsa",
+    "zecs"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:f519f30c",
    "op": "DEL",
    "before": "fN_COMMAND_RESP = 0L;",
@@ -52470,6 +52298,42 @@
    ],
    "estates": [
     "cics-async-api-credit-card-application-example"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:1aa010b7",
+   "op": "DEL",
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "status": "solved",
+   "open": 0,
+   "accounted": 17,
+   "gaps": 0,
+   "case_count": 17,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-cbstm03a",
+    "carddemo-cbstm03b",
+    "carddemo-cobswait",
+    "carddemo-cobtupdt",
+    "carddemo-dateutil",
+    "carddemo-dbunldgs",
+    "carddemo-paudblod",
+    "carddemo-paudbunl",
+    "carddemo-readcard",
+    "carddemo-readcust",
+    "carddemo-readxref",
+    "carddemo-sort-combtran",
+    "carddemo-sort-creastmt",
+    "carddemo-sort-tranrept",
+    "mortgage-mpmt",
+    "mortgage-nbrvl"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "dbb-mortgage-application"
    ],
    "issue": null,
    "mixed": false
@@ -52765,31 +52629,6 @@
    "mixed": false
   },
   {
-   "id": "c:4d26a9c4",
-   "op": "LIT",
-   "before": "fN_WS_ERR_FLG = \"N\";",
-   "after": "fN_WS_ERR_FLG = \"X\";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 11,
-   "gaps": 0,
-   "case_count": 7,
-   "cases": [
-    "carddemo-menu",
-    "carddemo-paudblod",
-    "carddemo-signon",
-    "carddemo-tranview",
-    "carddemo-useradd",
-    "carddemo-userdel",
-    "carddemo-userupd"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:53add700",
    "op": "LIT",
    "before": "fN_WS_M03B_RC = \"00\";",
@@ -52837,6 +52676,30 @@
     "zecs"
    ],
    "issue": 11612,
+   "mixed": false
+  },
+  {
+   "id": "c:4d26a9c4",
+   "op": "LIT",
+   "before": "fN_WS_ERR_FLG = \"N\";",
+   "after": "fN_WS_ERR_FLG = \"X\";",
+   "status": "solved",
+   "open": 0,
+   "accounted": 10,
+   "gaps": 0,
+   "case_count": 6,
+   "cases": [
+    "carddemo-menu",
+    "carddemo-signon",
+    "carddemo-tranview",
+    "carddemo-useradd",
+    "carddemo-userdel",
+    "carddemo-userupd"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
    "mixed": false
   },
   {
@@ -54786,32 +54649,6 @@
    "mixed": false
   },
   {
-   "id": "c:da50feb1",
-   "op": "CON",
-   "before": "return 12;",
-   "after": "return 13;",
-   "status": "solved",
-   "open": 0,
-   "accounted": 7,
-   "gaps": 0,
-   "case_count": 7,
-   "cases": [
-    "cbsa-acctctrl",
-    "cbsa-custctrl",
-    "cbsa-updacc",
-    "cbsa-updcust",
-    "zecs-ecs001",
-    "zecs-zecsnc",
-    "zecs-zecsplt"
-   ],
-   "estates": [
-    "cics-banking-sample-application-cbsa",
-    "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:e2e94331",
    "op": "CON",
    "before": "private final Field fN_DFHCLEAR = Field.alphanumeric(s_DFHAID, 2, 1, false);",
@@ -55300,30 +55137,6 @@
    "mixed": false
   },
   {
-   "id": "c:c7eda9e9",
-   "op": "DEL",
-   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 6,
-   "gaps": 0,
-   "case_count": 6,
-   "cases": [
-    "carddemo-paudblod",
-    "carddemo-signon",
-    "carddemo-tranview",
-    "carddemo-useradd",
-    "carddemo-userdel",
-    "carddemo-userupd"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:d0c1ca50",
    "op": "DEL",
    "before": "fN_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
@@ -55709,29 +55522,6 @@
    ],
    "estates": [
     "cics-banking-sample-application-cbsa"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:36fec77b",
-   "op": "DEL",
-   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), fN_PA_DECLINED_AUTH_CNT);",
-   "after": "/* Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), fN_PA_DECLINED_AUTH_CNT); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 5,
-   "gaps": 0,
-   "case_count": 5,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-copaus0c",
-    "carddemo-dbunldgs",
-    "carddemo-paudblod",
-    "carddemo-paudbunl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -56826,6 +56616,29 @@
    "cases": [
     "carddemo-signon",
     "carddemo-tranlist",
+    "carddemo-useradd",
+    "carddemo-userdel",
+    "carddemo-userupd"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:c7eda9e9",
+   "op": "DEL",
+   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
+   "status": "solved",
+   "open": 0,
+   "accounted": 5,
+   "gaps": 0,
+   "case_count": 5,
+   "cases": [
+    "carddemo-signon",
+    "carddemo-tranview",
     "carddemo-useradd",
     "carddemo-userdel",
     "carddemo-userupd"
@@ -58105,6 +57918,29 @@
    "mixed": false
   },
   {
+   "id": "c:31b4d02c",
+   "op": "CON",
+   "before": "return 16;",
+   "after": "return 17;",
+   "status": "solved",
+   "open": 0,
+   "accounted": 4,
+   "gaps": 0,
+   "case_count": 4,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-cbstm03a",
+    "carddemo-paudblod",
+    "zecs-ecs001"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "zecs"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:335e9341",
    "op": "DEL",
    "before": "Cobol.store(fN_EIBRESP, BigDecimal.valueOf(DetCics.resp(received3.resp())), false, CS);",
@@ -58164,6 +58000,28 @@
     "carddemo-userdel",
     "carddemo-userlist",
     "carddemo-userupd"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:36fec77b",
+   "op": "DEL",
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), fN_PA_DECLINED_AUTH_CNT);",
+   "after": "/* Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), fN_PA_DECLINED_AUTH_CNT); */",
+   "status": "solved",
+   "open": 0,
+   "accounted": 4,
+   "gaps": 0,
+   "case_count": 4,
+   "cases": [
+    "carddemo-copaus0c",
+    "carddemo-dbunldgs",
+    "carddemo-paudblod",
+    "carddemo-paudbunl"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -58630,6 +58488,28 @@
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:51f46243",
+   "op": "LIT",
+   "before": "if (plannedN[0] == 0) plannedN = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(BigDecimal.valueOf(fN_WS_DELAY_AMT).intValue()), null), CicsTask.delayRange(null, null, null, Long.valueOf(BigDecimal.valueOf(fN_WS_DELA...",
+   "after": "if (plannedN[0] == 0) plannedN = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(BigDecimal.valueOf(fN_WS_DELAY_AMT).intValue()), null), CicsTask.delayRange(null, null, null, Long.valueOf(BigDecimal.valueOf(fN_WS_DELA...",
+   "status": "solved",
+   "open": 0,
+   "accounted": 4,
+   "gaps": 0,
+   "case_count": 4,
+   "cases": [
+    "cbsa-crdtagy1",
+    "cbsa-crdtagy2",
+    "cbsa-crdtagy3",
+    "cbsa-crdtagy4"
+   ],
+   "estates": [
+    "cics-banking-sample-application-cbsa"
    ],
    "issue": null,
    "mixed": false
@@ -59527,30 +59407,6 @@
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:7a60b0ee",
-   "op": "LIT",
-   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
-   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 4,
-   "gaps": 0,
-   "case_count": 4,
-   "cases": [
-    "asynccc-asyncpnt",
-    "asynccc-seqpnt",
-    "carddemo-paudblod",
-    "zecs-zecsnc"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "cics-async-api-credit-card-application-example",
-    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -61333,28 +61189,6 @@
    "mixed": false
   },
   {
-   "id": "c:d5bda84d",
-   "op": "CON",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), fN_PA_MATCH_STATUS, CS);",
-   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 2, false), fN_PA_MATCH_STATUS, CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 4,
-   "gaps": 0,
-   "case_count": 4,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-dbunldgs",
-    "carddemo-paudblod",
-    "carddemo-paudbunl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:d800cebd",
    "op": "CON",
    "before": "Cobol.move(d.getCdemoToTranid() == null ? \"\" : d.getCdemoToTranid(), Field.alphanumeric(s, base + 12, 4, false), CS);",
@@ -62163,6 +61997,27 @@
    "mixed": false
   },
   {
+   "id": "c:0937c901",
+   "op": "CON",
+   "before": "fN_PA_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), CS);",
+   "after": "fN_PA_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 10, false), CS);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 3,
+   "gaps": 0,
+   "case_count": 3,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-paudblod",
+    "carddemo-paudbunl"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:097bbd37",
    "op": "CON",
    "before": "Cobol.move(fN_IO_STAT1, fN_IO_STATUS_04.ref(1, Integer.valueOf(1)), CS);",
@@ -62333,28 +62188,6 @@
    "mixed": false
   },
   {
-   "id": "c:0dea0849",
-   "op": "CON",
-   "before": "perform(1, 2);",
-   "after": "perform(1, 3);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 3,
-   "gaps": 0,
-   "case_count": 3,
-   "cases": [
-    "carddemo-paudblod",
-    "zecs-ecs001",
-    "zecs-zecsplt"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:0eea34d6",
    "op": "CON",
    "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(fN_DB2_DATE_REFORMAT.storage(), fN_DB2_DATE_REFORMAT.offset() + 5, 2, 0, false, false, false), CS);",
@@ -62437,27 +62270,6 @@
    "mixed": false
   },
   {
-   "id": "c:16e3ab09",
-   "op": "CON",
-   "before": "fN_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), CS);",
-   "after": "fN_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 17, false), CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 3,
-   "gaps": 0,
-   "case_count": 3,
-   "cases": [
-    "carddemo-copaus0c",
-    "carddemo-dbunldgs",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:175f723c",
    "op": "LIT",
    "before": "fN_WS_RESULT = \"Date is invalid\";",
@@ -62492,25 +62304,6 @@
     "carddemo-readcard",
     "carddemo-readcust",
     "carddemo-readxref"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:1943963a",
-   "op": "DEL",
-   "before": "pack_f71_PENDING_AUTH_SUMMARY();",
-   "after": "/* pack_f71_PENDING_AUTH_SUMMARY(); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 3,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -62848,28 +62641,6 @@
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:31b4d02c",
-   "op": "CON",
-   "before": "return 16;",
-   "after": "return 17;",
-   "status": "solved",
-   "open": 0,
-   "accounted": 3,
-   "gaps": 0,
-   "case_count": 3,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-cbstm03a",
-    "zecs-ecs001"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -63499,25 +63270,6 @@
    "mixed": false
   },
   {
-   "id": "c:549a2761",
-   "op": "LIT",
-   "before": "if ((fN_WS_INFIL2_STATUS.equals(\" \") || fN_WS_INFIL2_STATUS.equals(\"00\"))) {",
-   "after": "if ((fN_WS_INFIL2_STATUS.equals(\"X \") || fN_WS_INFIL2_STATUS.equals(\"00\"))) {",
-   "status": "solved",
-   "open": 0,
-   "accounted": 3,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:553edacc",
    "op": "CON",
    "before": "Cobol.putText(Field.alphanumeric(s_CUSTFILE_STATUS, 0, 1, false), fN_CUSTFILE_STAT1, CS);",
@@ -63810,25 +63562,6 @@
    "mixed": false
   },
   {
-   "id": "c:66f308c9",
-   "op": "LIT",
-   "before": "if ((fN_WS_INFIL1_STATUS.equals(\" \") || fN_WS_INFIL1_STATUS.equals(\"00\"))) {",
-   "after": "if ((fN_WS_INFIL1_STATUS.equals(\"X \") || fN_WS_INFIL1_STATUS.equals(\"00\"))) {",
-   "status": "solved",
-   "open": 0,
-   "accounted": 3,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:6738b3d5",
    "op": "DEL",
    "before": "fN_TIMING = 0L;",
@@ -63845,6 +63578,28 @@
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:69e4f521",
+   "op": "CON",
+   "before": "protected int paragraphCount() { return 17; }",
+   "after": "protected int paragraphCount() { return 18; }",
+   "status": "solved",
+   "open": 0,
+   "accounted": 3,
+   "gaps": 0,
+   "case_count": 3,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-paudblod",
+    "zecs-ecs001"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -63970,6 +63725,28 @@
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:7a60b0ee",
+   "op": "LIT",
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 3,
+   "gaps": 0,
+   "case_count": 3,
+   "cases": [
+    "asynccc-asyncpnt",
+    "asynccc-seqpnt",
+    "zecs-zecsnc"
+   ],
+   "estates": [
+    "cics-async-api-credit-card-application-example",
+    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -64118,26 +63895,6 @@
    "estates": [
     "aws-mainframe-modernization-carddemo",
     "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:88a39422",
-   "op": "DEL",
-   "before": "Cobol.store(fN_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
-   "after": "/* Cobol.store(fN_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 3,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-dbunldgs",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -64555,27 +64312,6 @@
    "mixed": false
   },
   {
-   "id": "c:b51863a1",
-   "op": "CON",
-   "before": "fN_PA_AUTH_STATUS = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), CS);",
-   "after": "fN_PA_AUTH_STATUS = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 2, false), CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 3,
-   "gaps": 0,
-   "case_count": 3,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod",
-    "carddemo-paudbunl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:b570e9e9",
    "op": "CON",
    "before": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 1, false), fN_XREFFILE_STAT1, CS);",
@@ -64884,6 +64620,28 @@
    "mixed": false
   },
   {
+   "id": "c:c96cbe43",
+   "op": "CON",
+   "before": "perform(0, 16);",
+   "after": "perform(0, 17);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 3,
+   "gaps": 0,
+   "case_count": 3,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-paudblod",
+    "zecs-ecs001"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo",
+    "zecs"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:cb4c590a",
    "op": "CON",
    "before": "protected int paragraphCount() { return 11; }",
@@ -65143,8 +64901,8 @@
    "gaps": 0,
    "case_count": 3,
    "cases": [
+    "carddemo-cbpaup0c",
     "carddemo-dbunldgs",
-    "carddemo-paudblod",
     "carddemo-paudbunl"
    ],
    "estates": [
@@ -65191,27 +64949,6 @@
    ],
    "estates": [
     "cics-banking-sample-application-cbsa"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:e279299f",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), fN_PA_CARD_NUM, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), fN_PA_CARD_NUM, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 3,
-   "gaps": 0,
-   "case_count": 3,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-copaus0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -65829,26 +65566,6 @@
    "mixed": false
   },
   {
-   "id": "c:0118cdd7",
-   "op": "LIT",
-   "before": "fN_PA_AUTH_TYPE = \" \";",
-   "after": "fN_PA_AUTH_TYPE = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-paudblod",
-    "carddemo-paudbunl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:01842320",
    "op": "CON",
    "before": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 1, false), CS);",
@@ -65864,6 +65581,26 @@
    ],
    "estates": [
     "cics-crucible"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:01abc64e",
+   "op": "CON",
+   "before": "return Field.alphanumeric(s_FUNC_CODES, 28, 4, false);",
+   "after": "return Field.alphanumeric(s_FUNC_CODES, 28, 5, false);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-dbunldgs",
+    "carddemo-paudblod"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -66108,26 +65845,6 @@
    "mixed": false
   },
   {
-   "id": "c:0937c901",
-   "op": "CON",
-   "before": "fN_PA_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), CS);",
-   "after": "fN_PA_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 10, false), CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-paudblod",
-    "carddemo-paudbunl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:09fbe7f8",
    "op": "DEL",
    "before": "fN_WS_RANDOM_NUMBER = 0L;",
@@ -66247,26 +65964,6 @@
    "mixed": false
   },
   {
-   "id": "c:0cc8cc1c",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), fN_PA_MERCHANT_NAME, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), fN_PA_MERCHANT_NAME, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-dbunldgs",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:0d88d9d3",
    "op": "DEL",
    "before": "Cobol.store(fN_EIBRESP2, BigDecimal.valueOf(counter34[1]), false, CS);",
@@ -66287,41 +65984,21 @@
    "mixed": false
   },
   {
-   "id": "c:0e58118a",
-   "op": "LIT",
-   "before": "\"R1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
-   "after": "\"X1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
+   "id": "c:0dea0849",
+   "op": "CON",
+   "before": "perform(1, 2);",
+   "after": "perform(1, 3);",
    "status": "solved",
    "open": 0,
    "accounted": 2,
    "gaps": 0,
    "case_count": 2,
    "cases": [
-    "carddemo-dbunldgs",
-    "carddemo-paudblod"
+    "zecs-ecs001",
+    "zecs-zecsplt"
    ],
    "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:0e6f4fa6",
-   "op": "LIT",
-   "before": "fN_FUNC_GHU = \"GHU \";",
-   "after": "fN_FUNC_GHU = \"XHU \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-dbunldgs",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
+    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -66740,6 +66417,26 @@
    "mixed": false
   },
   {
+   "id": "c:16e3ab09",
+   "op": "CON",
+   "before": "fN_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), CS);",
+   "after": "fN_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 17, false), CS);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-copaus0c",
+    "carddemo-dbunldgs"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:18d61eeb",
    "op": "LIT",
    "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwIDAwMDAwMDAwMDAwMDAwMDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDA...",
@@ -66851,26 +66548,6 @@
    "cases": [
     "carddemo-cbstm03a",
     "carddemo-cbstm03b"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:1a82aa85",
-   "op": "LIT",
-   "before": "fN_PA_TRANSACTION_ID = \" \";",
-   "after": "fN_PA_TRANSACTION_ID = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-paudblod",
-    "carddemo-paudbunl"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -66995,6 +66672,26 @@
     "cics-genapp"
    ],
    "issue": 11612,
+   "mixed": false
+  },
+  {
+   "id": "c:1be08f62",
+   "op": "CON",
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), fN_PA_DECLINED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 5, 0, true, false), fN_PA_DECLINED_AUTH_CNT);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-copaus0c"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
    "mixed": false
   },
   {
@@ -67286,26 +66983,6 @@
    "cases": [
     "carddemo-cardlist",
     "carddemo-cardview"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:1fae3f98",
-   "op": "LIT",
-   "before": "fN_WS_IMS_PSB_SCHD_FLG = \" \";",
-   "after": "fN_WS_IMS_PSB_SCHD_FLG = \"X\";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-paudblod",
-    "carddemo-paudbunl"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -68088,26 +67765,6 @@
    "mixed": false
   },
   {
-   "id": "c:336f93ad",
-   "op": "LIT",
-   "before": "fN_FUNC_DLET = \"DLET\";",
-   "after": "fN_FUNC_DLET = \"XLET\";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-dbunldgs",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:33b7b904",
    "op": "CON",
    "before": "java.util.Map.entry(\"GMOOH010\", 7),",
@@ -68583,26 +68240,6 @@
    "mixed": false
   },
   {
-   "id": "c:3f95e3d6",
-   "op": "ROR",
-   "before": "while (!((!(Cobol.compareFigurative(fN_OPTIONI.ref(BigDecimal.valueOf(fN_WS_IDX).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) == 0) || fN_WS_IDX == 1L))) {",
-   "after": "while (!((!(Cobol.compareFigurative(fN_OPTIONI.ref(BigDecimal.valueOf(fN_WS_IDX).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) == 0) || fN_WS_IDX != 1L))) {",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-adminmenu",
-    "carddemo-menu"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:3fb959a3",
    "op": "CON",
    "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false), fN_SEC_USR_TYPE, CS);",
@@ -68817,26 +68454,6 @@
     "cics-crucible"
    ],
    "issue": 11612,
-   "mixed": false
-  },
-  {
-   "id": "c:4849aa20",
-   "op": "LIT",
-   "before": "fN_PA_MESSAGE_TYPE = \" \";",
-   "after": "fN_PA_MESSAGE_TYPE = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-copaua0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
    "mixed": false
   },
   {
@@ -70105,26 +69722,6 @@
    "mixed": false
   },
   {
-   "id": "c:63296b81",
-   "op": "LIT",
-   "before": "fN_PA_MESSAGE_SOURCE = \" \";",
-   "after": "fN_PA_MESSAGE_SOURCE = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-dbunldgs",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:637ce9d6",
    "op": "DEL",
    "before": "fN_WS_CUST_REC_LEN = 0L;",
@@ -70406,27 +70003,6 @@
    "mixed": false
   },
   {
-   "id": "c:69e4f521",
-   "op": "CON",
-   "before": "protected int paragraphCount() { return 17; }",
-   "after": "protected int paragraphCount() { return 18; }",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "zecs-ecs001"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo",
-    "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:6a044bbe",
    "op": "CON",
    "before": "private final Field fN_DMSGA = Field.alphanumeric(s_PCDTI, 35, 1, false);",
@@ -70677,26 +70253,6 @@
    "case_count": 1,
    "cases": [
     "carddemo-report"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:6e4cc430",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), fN_PA_AUTH_FRAUD, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), fN_PA_AUTH_FRAUD, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-copaus0c",
-    "carddemo-paudblod"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -70979,25 +70535,6 @@
     "cics-genapp"
    ],
    "issue": 11612,
-   "mixed": false
-  },
-  {
-   "id": "c:77d12c91",
-   "op": "DEL",
-   "before": "pack_f85_PENDING_AUTH_DETAILS();",
-   "after": "/* pack_f85_PENDING_AUTH_DETAILS(); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
    "mixed": false
   },
   {
@@ -71657,26 +71194,6 @@
    "mixed": false
   },
   {
-   "id": "c:8372a3bf",
-   "op": "DEL",
-   "before": "System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length);",
-   "after": "/* System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-dbunldgs",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:83cdf8d8",
    "op": "LIT",
    "before": "java.util.Map.entry(\"POPULATE-HEADER-INFO\", 6),",
@@ -72192,6 +71709,26 @@
    "mixed": false
   },
   {
+   "id": "c:91fd503a",
+   "op": "LIT",
+   "before": "fN_PA_ACQR_COUNTRY_CODE = \" \";",
+   "after": "fN_PA_ACQR_COUNTRY_CODE = \"X \";",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-paudblod"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:92829185",
    "op": "CON",
    "before": "fN_ST_FICO_SCORE = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 740, 20, false), CS);",
@@ -72249,26 +71786,6 @@
     "cics-crucible"
    ],
    "issue": 11612,
-   "mixed": false
-  },
-  {
-   "id": "c:94831df3",
-   "op": "AOR",
-   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
-   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() - 0, 2, false), CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-paudblod",
-    "carddemo-paudbunl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
    "mixed": false
   },
   {
@@ -72651,6 +72168,46 @@
    "mixed": false
   },
   {
+   "id": "c:9d758a1e",
+   "op": "CON",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), fN_PA_MERCHANT_STATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 3, false), fN_PA_MERCHANT_STATE, CS);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-paudblod",
+    "carddemo-paudbunl"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:9e5f2270",
+   "op": "DEL",
+   "before": "perform(0, 16);",
+   "after": "/* perform(0, 16); */",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-paudblod"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:9e691840",
    "op": "CON",
    "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 240, 50, false), fN_ST_ADD2, CS);",
@@ -72685,26 +72242,6 @@
    ],
    "estates": [
     "cics-crucible"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:9f5a4fb1",
-   "op": "LIT",
-   "before": "fN_PA_MERCHANT_ZIP = \" \";",
-   "after": "fN_PA_MERCHANT_ZIP = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-dbunldgs",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -73423,6 +72960,26 @@
    "mixed": false
   },
   {
+   "id": "c:b51863a1",
+   "op": "CON",
+   "before": "fN_PA_AUTH_STATUS = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), CS);",
+   "after": "fN_PA_AUTH_STATUS = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 2, false), CS);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-paudblod",
+    "carddemo-paudbunl"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:b5262101",
    "op": "CON",
    "before": "fN_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 8, false), CS);",
@@ -73678,6 +73235,26 @@
    "mixed": false
   },
   {
+   "id": "c:b7ccca21",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), fN_FUNC_ISRT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), fN_FUNC_ISRT, CS); */",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-dbunldgs",
+    "carddemo-paudblod"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:b7eabd47",
    "op": "LIT",
    "before": "java.util.Map.entry(\"WRITE-ALL\", 1),",
@@ -73872,46 +73449,6 @@
    ],
    "estates": [
     "zecs"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:bc74a270",
-   "op": "LIT",
-   "before": "if (true) throw CobolAbend.user(BigDecimal.valueOf(fN_ABCODE).intValue(), \"CEE3ABD\");",
-   "after": "if (true) throw CobolAbend.user(BigDecimal.valueOf(fN_ABCODE).intValue(), \"XEE3ABD\");",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-readcust",
-    "carddemo-readxref"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:bc7d9de6",
-   "op": "LIT",
-   "before": "fN_PA_MERCHANT_STATE = \" \";",
-   "after": "fN_PA_MERCHANT_STATE = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-cbpaup0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -74414,6 +73951,26 @@
    "mixed": false
   },
   {
+   "id": "c:c65bbcdf",
+   "op": "CON",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), fN_PA_AUTH_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 2, false), fN_PA_AUTH_STATUS, CS);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-paudbunl"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:c73e5803",
    "op": "DEL",
    "before": "Cobol.store(fN_EIBRESP, BigDecimal.valueOf(counter20[0]), false, CS);",
@@ -74674,26 +74231,6 @@
    "mixed": false
   },
   {
-   "id": "c:cccec4c0",
-   "op": "CON",
-   "before": "fN_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), CS);",
-   "after": "fN_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 16, false), CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-paudblod",
-    "carddemo-paudbunl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:cd10e718",
    "op": "DEL",
    "before": "k.setFdTrnxId(Cobol.text(Field.alphanumeric(s, 16, 16, false), CS));",
@@ -74746,26 +74283,6 @@
    "cases": [
     "carddemo-cbstm03a",
     "carddemo-cbstm03b"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:cec6a193",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), fN_PA_AUTH_ID_CODE, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), fN_PA_AUTH_ID_CODE, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-dbunldgs",
-    "carddemo-paudblod"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -75023,6 +74540,26 @@
    "cases": [
     "carddemo-cbstm03a",
     "carddemo-readcust"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:d5bda84d",
+   "op": "CON",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), fN_PA_MATCH_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 2, false), fN_PA_MATCH_STATUS, CS);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-dbunldgs",
+    "carddemo-paudbunl"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -75548,6 +75085,26 @@
    "mixed": false
   },
   {
+   "id": "c:e279299f",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), fN_PA_CARD_NUM, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), fN_PA_CARD_NUM, CS); */",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-copaus0c",
+    "carddemo-paudblod"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:e2898920",
    "op": "DEL",
    "before": "fN_APPL_RESULT = 0L;",
@@ -76039,6 +75596,26 @@
    ],
    "estates": [
     "cics-crucible"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:eeb3deec",
+   "op": "CON",
+   "before": "fN_PA_AUTH_ID_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), CS);",
+   "after": "fN_PA_AUTH_ID_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 7, false), CS);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 2,
+   "gaps": 0,
+   "case_count": 2,
+   "cases": [
+    "carddemo-cbpaup0c",
+    "carddemo-dbunldgs"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -76850,26 +76427,6 @@
    "mixed": false
   },
   {
-   "id": "c:fe67b88e",
-   "op": "LIT",
-   "before": "fN_PA_MERCHANT_ID = \" \";",
-   "after": "fN_PA_MERCHANT_ID = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 2,
-   "gaps": 0,
-   "case_count": 2,
-   "cases": [
-    "carddemo-copaus0c",
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:fe9c0f50",
    "op": "AOR",
    "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(fN_WS_DATE_TIME.storage(), fN_WS_DATE_TIME.offset() + 0, 15, 0, true), CS);",
@@ -76930,17 +76487,17 @@
    "mixed": false
   },
   {
-   "id": "c:00dd8bfd",
-   "op": "CON",
-   "before": "fN_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), CS);",
-   "after": "fN_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 5, false), CS);",
+   "id": "c:0118cdd7",
+   "op": "LIT",
+   "before": "fN_PA_AUTH_TYPE = \" \";",
+   "after": "fN_PA_AUTH_TYPE = \"X \";",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-cbpaup0c"
+    "carddemo-paudbunl"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -76960,25 +76517,6 @@
    "case_count": 1,
    "cases": [
     "carddemo-cbstm03a"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:01abc64e",
-   "op": "CON",
-   "before": "return Field.alphanumeric(s_FUNC_CODES, 28, 4, false);",
-   "after": "return Field.alphanumeric(s_FUNC_CODES, 28, 5, false);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-dbunldgs"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -77063,17 +76601,55 @@
    "mixed": false
   },
   {
-   "id": "c:0e267a7a",
-   "op": "LIT",
-   "before": "fN_PA_MERCHANT_NAME = \" \";",
-   "after": "fN_PA_MERCHANT_NAME = \"X \";",
+   "id": "c:0cc8cc1c",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), fN_PA_MERCHANT_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), fN_PA_MERCHANT_NAME, CS); */",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
+    "carddemo-dbunldgs"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:0e58118a",
+   "op": "LIT",
+   "before": "\"R1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
+   "after": "\"X1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
+   "status": "solved",
+   "open": 0,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-dbunldgs"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:0e6f4fa6",
+   "op": "LIT",
+   "before": "fN_FUNC_GHU = \"GHU \";",
+   "after": "fN_FUNC_GHU = \"XHU \";",
+   "status": "solved",
+   "open": 0,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-dbunldgs"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -77101,36 +76677,17 @@
    "mixed": false
   },
   {
-   "id": "c:13415c47",
-   "op": "CON",
-   "before": "fN_PA_MESSAGE_SOURCE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), CS);",
-   "after": "fN_PA_MESSAGE_SOURCE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 7, false), CS);",
+   "id": "c:1a82aa85",
+   "op": "LIT",
+   "before": "fN_PA_TRANSACTION_ID = \" \";",
+   "after": "fN_PA_TRANSACTION_ID = \"X \";",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:1961d9f3",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 62, 2, false), fN_PA_AUTH_RESP_CODE, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 62, 2, false), fN_PA_AUTH_RESP_CODE, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
+    "carddemo-paudbunl"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -77150,25 +76707,6 @@
    "case_count": 1,
    "cases": [
     "carddemo-cbstm03a"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:1c424b5f",
-   "op": "DEL",
-   "before": "fN_PA_DECLINED_AUTH_CNT = 0L;",
-   "after": "/* fN_PA_DECLINED_AUTH_CNT = 0L; */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -77207,6 +76745,44 @@
    "case_count": 1,
    "cases": [
     "carddemo-cbstm03a"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:1fae3f98",
+   "op": "LIT",
+   "before": "fN_WS_IMS_PSB_SCHD_FLG = \" \";",
+   "after": "fN_WS_IMS_PSB_SCHD_FLG = \"X\";",
+   "status": "solved",
+   "open": 0,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-paudbunl"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:265c9885",
+   "op": "CON",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), fN_PA_AUTH_FRAUD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 1, false), fN_PA_AUTH_FRAUD, CS);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-paudblod"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -77310,17 +76886,17 @@
    "mixed": false
   },
   {
-   "id": "c:32c9726f",
-   "op": "CON",
-   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
-   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() + 0, 3, false), CS);",
+   "id": "c:336f93ad",
+   "op": "LIT",
+   "before": "fN_FUNC_DLET = \"DLET\";",
+   "after": "fN_FUNC_DLET = \"XLET\";",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
+    "carddemo-dbunldgs"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -77348,44 +76924,6 @@
    "mixed": false
   },
   {
-   "id": "c:3b8eea11",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), fN_PA_MERCHANT_ID, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), fN_PA_MERCHANT_ID, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:3e487e51",
-   "op": "LIT",
-   "before": "fN_FUNC_GHNP = \"GHNP\";",
-   "after": "fN_FUNC_GHNP = \"XHNP\";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:3f70d051",
    "op": "CON",
    "before": "fN_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 0, false, false, CS);",
@@ -77405,17 +76943,17 @@
    "mixed": false
   },
   {
-   "id": "c:40666227",
+   "id": "c:4849aa20",
    "op": "LIT",
-   "before": "fN_PA_MERCHANT_CITY = \" \";",
-   "after": "fN_PA_MERCHANT_CITY = \"X \";",
+   "before": "fN_PA_MESSAGE_TYPE = \" \";",
+   "after": "fN_PA_MESSAGE_TYPE = \"X \";",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
+    "carddemo-copaua0c"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -77462,44 +77000,6 @@
    "mixed": false
   },
   {
-   "id": "c:4ec41ab9",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), fN_PA_AUTH_TYPE, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), fN_PA_AUTH_TYPE, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:4f964abd",
-   "op": "LIT",
-   "before": "fN_PA_CARD_EXPIRY_DATE = \" \";",
-   "after": "fN_PA_CARD_EXPIRY_DATE = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:51415aad",
    "op": "CON",
    "before": "private final Field fN_DMSGL = Field.binary(s_PCDTI, 33, 4, 0, true, false);",
@@ -77530,25 +77030,6 @@
    "case_count": 1,
    "cases": [
     "carddemo-intcalc"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:5235b900",
-   "op": "LIT",
-   "before": "fN_PA_CARD_NUM = \" \";",
-   "after": "fN_PA_CARD_NUM = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -77614,44 +77095,6 @@
    "mixed": false
   },
   {
-   "id": "c:59d7c805",
-   "op": "LIT",
-   "before": "fN_P_CHKP_FREQ = \" \";",
-   "after": "fN_P_CHKP_FREQ = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:5c368eee",
-   "op": "CON",
-   "before": "private final Field fN_ROOT_UNQUAL_SSA = Field.group(s_ROOT_UNQUAL_SSA, 0, 9);",
-   "after": "private final Field fN_ROOT_UNQUAL_SSA = Field.group(s_ROOT_UNQUAL_SSA, 0, 10);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:607c0473",
    "op": "CON",
    "before": "perform(21, 22);",
@@ -77671,17 +77114,17 @@
    "mixed": false
   },
   {
-   "id": "c:615ee75d",
+   "id": "c:63296b81",
    "op": "LIT",
-   "before": "\"AAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
-   "after": "\"XAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "before": "fN_PA_MESSAGE_SOURCE = \" \";",
+   "after": "fN_PA_MESSAGE_SOURCE = \"X \";",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
+    "carddemo-dbunldgs"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -77690,67 +77133,29 @@
    "mixed": false
   },
   {
-   "id": "c:61fee28c",
-   "op": "CON",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), fN_PA_MATCH_STATUS, CS);",
-   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), fN_PA_MATCH_STATUS, CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:623f677c",
-   "op": "LIT",
-   "before": "fN_WS_MORE_AUTHS_FLAG = \"N\";",
-   "after": "fN_WS_MORE_AUTHS_FLAG = \"X\";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:6257007d",
-   "op": "LIT",
-   "before": "fN_PA_AUTH_RESP_CODE = \" \";",
-   "after": "fN_PA_AUTH_RESP_CODE = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:625c2147",
+   "id": "c:63dd4106",
    "op": "DEL",
-   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length);",
-   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length); */",
+   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length); */",
+   "status": "solved",
+   "open": 0,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-paudblod"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:66f308c9",
+   "op": "LIT",
+   "before": "if ((fN_WS_INFIL1_STATUS.equals(\" \") || fN_WS_INFIL1_STATUS.equals(\"00\"))) {",
+   "after": "if ((fN_WS_INFIL1_STATUS.equals(\"X \") || fN_WS_INFIL1_STATUS.equals(\"00\"))) {",
    "status": "solved",
    "open": 0,
    "accounted": 1,
@@ -77785,6 +77190,25 @@
    "mixed": false
   },
   {
+   "id": "c:68d4205d",
+   "op": "LIT",
+   "before": "fN_P_DEBUG_FLAG = \" \";",
+   "after": "fN_P_DEBUG_FLAG = \"X\";",
+   "status": "solved",
+   "open": 0,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-paudblod"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:69e99469",
    "op": "ROR",
    "before": "Cobol.move(d.getPaAuthIdCode() == null ? \"\" : d.getPaAuthIdCode(), Field.alphanumeric(s, base + 76, 6, false), CS);",
@@ -77804,93 +77228,17 @@
    "mixed": false
   },
   {
-   "id": "c:6ae43edf",
-   "op": "CON",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), fN_PA_MESSAGE_TYPE, CS);",
-   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 7, false), fN_PA_MESSAGE_TYPE, CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:6b3861ba",
-   "op": "CON",
-   "before": "private final Field fN_CHILD_UNQUAL_SSA = Field.group(s_CHILD_UNQUAL_SSA, 0, 9);",
-   "after": "private final Field fN_CHILD_UNQUAL_SSA = Field.group(s_CHILD_UNQUAL_SSA, 0, 10);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:6e91cc29",
-   "op": "LIT",
-   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
-   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:72d0e2d5",
+   "id": "c:6e4cc430",
    "op": "DEL",
-   "before": "fN_WS_NO_DTL_DELETED = 0L;",
-   "after": "/* fN_WS_NO_DTL_DELETED = 0L; */",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), fN_PA_AUTH_FRAUD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), fN_PA_AUTH_FRAUD, CS); */",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:751969fe",
-   "op": "LIT",
-   "before": "fN_P_CHKP_DIS_FREQ = \" \";",
-   "after": "fN_P_CHKP_DIS_FREQ = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
+    "carddemo-copaus0c"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -77918,6 +77266,25 @@
    "mixed": false
   },
   {
+   "id": "c:77d12c91",
+   "op": "DEL",
+   "before": "pack_f85_PENDING_AUTH_DETAILS();",
+   "after": "/* pack_f85_PENDING_AUTH_DETAILS(); */",
+   "status": "solved",
+   "open": 0,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-paudblod"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:7b2bec55",
    "op": "DEL",
    "before": "System.arraycopy(IMAGE_s_CUSTFILE_STATUS, 0, s_CUSTFILE_STATUS.bytes, 0, IMAGE_s_CUSTFILE_STATUS.length);",
@@ -77929,44 +77296,6 @@
    "case_count": 1,
    "cases": [
     "carddemo-cbstm03a"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:7b4a1e09",
-   "op": "DEL",
-   "before": "System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:7c460cbf",
-   "op": "LIT",
-   "before": "fN_IMS_RETURN_CODE = \" \";",
-   "after": "fN_IMS_RETURN_CODE = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -78023,7 +77352,7 @@
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
+    "carddemo-cbpaup0c"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -78051,17 +77380,17 @@
    "mixed": false
   },
   {
-   "id": "c:85a55615",
-   "op": "LIT",
-   "before": "fN_WS_PGMNAME = \"IMSUNLOD\";",
-   "after": "fN_WS_PGMNAME = \"XMSUNLOD\";",
+   "id": "c:8372a3bf",
+   "op": "DEL",
+   "before": "System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length); */",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
+    "carddemo-dbunldgs"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -78108,6 +77437,25 @@
    "mixed": false
   },
   {
+   "id": "c:88a39422",
+   "op": "DEL",
+   "before": "Cobol.store(fN_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
+   "after": "/* Cobol.store(fN_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
+   "status": "solved",
+   "open": 0,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-dbunldgs"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:88fb8844",
    "op": "CON",
    "before": "private final Field fN_DLASTL = Field.binary(s_PCDTI, 19, 4, 0, true, false);",
@@ -78122,82 +77470,6 @@
    ],
    "estates": [
     "cics-crucible"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:8b8fcc55",
-   "op": "DEL",
-   "before": "System.arraycopy(IMAGE_s_IO_PCB_MASK, 0, s_IO_PCB_MASK.bytes, 0, IMAGE_s_IO_PCB_MASK.length);",
-   "after": "/* System.arraycopy(IMAGE_s_IO_PCB_MASK, 0, s_IO_PCB_MASK.bytes, 0, IMAGE_s_IO_PCB_MASK.length); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:8fc18165",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), fN_PA_MERCHANT_CATAGORY_CODE, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), fN_PA_MERCHANT_CATAGORY_CODE, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:9065527c",
-   "op": "LIT",
-   "before": "fN_PA_AUTH_ID_CODE = \" \";",
-   "after": "fN_PA_AUTH_ID_CODE = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:91fd503a",
-   "op": "LIT",
-   "before": "fN_PA_ACQR_COUNTRY_CODE = \" \";",
-   "after": "fN_PA_ACQR_COUNTRY_CODE = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
    ],
    "issue": null,
    "mixed": false
@@ -78241,6 +77513,25 @@
    "mixed": false
   },
   {
+   "id": "c:94831df3",
+   "op": "AOR",
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() - 0, 2, false), CS);",
+   "status": "solved",
+   "open": 0,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-paudbunl"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:97f759b1",
    "op": "LIT",
    "before": "if ((fN_CDEMO_TO_PROGRAM.equals(\"\\000\\000\\000\\000\\000\\000\\000\\000\") || fN_CDEMO_TO_PROGRAM.equals(\" \"))) {",
@@ -78260,74 +77551,17 @@
    "mixed": false
   },
   {
-   "id": "c:9ab30996",
-   "op": "CON",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), fN_PA_MERCHANT_CATAGORY_CODE, CS);",
-   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 5, false), fN_PA_MERCHANT_CATAGORY_CODE, CS);",
+   "id": "c:9f5a4fb1",
+   "op": "LIT",
+   "before": "fN_PA_MERCHANT_ZIP = \" \";",
+   "after": "fN_PA_MERCHANT_ZIP = \"X \";",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:9b6f39fc",
-   "op": "CON",
-   "before": "fN_PA_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), CS);",
-   "after": "fN_PA_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 23, false), CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:9d758a1e",
-   "op": "CON",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), fN_PA_MERCHANT_STATE, CS);",
-   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 3, false), fN_PA_MERCHANT_STATE, CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudbunl"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:9e5f2270",
-   "op": "DEL",
-   "before": "perform(0, 16);",
-   "after": "/* perform(0, 16); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-cbpaup0c"
+    "carddemo-dbunldgs"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -78412,82 +77646,6 @@
    "mixed": false
   },
   {
-   "id": "c:b0f85042",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), fN_PA_FRAUD_RPT_DATE, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), fN_PA_FRAUD_RPT_DATE, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:b406b8a6",
-   "op": "DEL",
-   "before": "System.arraycopy(IMAGE_s_FUNC_CODES, 0, s_FUNC_CODES.bytes, 0, IMAGE_s_FUNC_CODES.length);",
-   "after": "/* System.arraycopy(IMAGE_s_FUNC_CODES, 0, s_FUNC_CODES.bytes, 0, IMAGE_s_FUNC_CODES.length); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:b77e2f35",
-   "op": "LIT",
-   "before": "fN_FUNC_REPL = \"REPL\";",
-   "after": "fN_FUNC_REPL = \"XEPL\";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:b7ccca21",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), fN_FUNC_ISRT, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), fN_FUNC_ISRT, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-dbunldgs"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:ba2aa796",
    "op": "LIT",
    "before": "fN_CUST_LAST_NAME = \" \";",
@@ -78499,25 +77657,6 @@
    "case_count": 1,
    "cases": [
     "carddemo-cbstm03a"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:ba4033bf",
-   "op": "DEL",
-   "before": "fN_WS_DAY_DIFF = 0L;",
-   "after": "/* fN_WS_DAY_DIFF = 0L; */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -78545,25 +77684,6 @@
    "mixed": false
   },
   {
-   "id": "c:bcf9c61d",
-   "op": "LIT",
-   "before": "fN_PA_AUTH_ORIG_DATE = \" \";",
-   "after": "fN_PA_AUTH_ORIG_DATE = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
    "id": "c:bd1f8439",
    "op": "CON",
    "before": "fN_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 0, false, false, CS);",
@@ -78575,63 +77695,6 @@
    "case_count": 1,
    "cases": [
     "carddemo-dbunldgs"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:bd8e6145",
-   "op": "LIT",
-   "before": "fN_WS_CUSTID_STATUS = \" \";",
-   "after": "fN_WS_CUSTID_STATUS = \"X \";",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:be9739cf",
-   "op": "CON",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), fN_PA_CARD_EXPIRY_DATE, CS);",
-   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 5, false), fN_PA_CARD_EXPIRY_DATE, CS);",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-cbpaup0c"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:bebe35f7",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), fN_PA_MATCH_STATUS, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), fN_PA_MATCH_STATUS, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -78659,55 +77722,17 @@
    "mixed": false
   },
   {
-   "id": "c:c685daa3",
-   "op": "DEL",
-   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() + 0, 2, false), CS); */",
+   "id": "c:c344505d",
+   "op": "LIT",
+   "before": "fN_PA_FRAUD_RPT_DATE = \" \";",
+   "after": "fN_PA_FRAUD_RPT_DATE = \"X \";",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:c91be5c1",
-   "op": "DEL",
-   "before": "System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length);",
-   "after": "/* System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:cc30b4ce",
-   "op": "DEL",
-   "before": "fN_WS_NO_SUMRY_READ = 0L;",
-   "after": "/* fN_WS_NO_SUMRY_READ = 0L; */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
+    "carddemo-paudbunl"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -78735,93 +77760,17 @@
    "mixed": false
   },
   {
-   "id": "c:cef6dbae",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), fN_PA_TRANSACTION_ID, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), fN_PA_TRANSACTION_ID, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:d3425d41",
-   "op": "DEL",
-   "before": "fN_IDX = 0L;",
-   "after": "/* fN_IDX = 0L; */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:d49b09f9",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), fN_PA_MESSAGE_TYPE, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), fN_PA_MESSAGE_TYPE, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:de6b10f8",
-   "op": "DEL",
-   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), fN_PA_MESSAGE_SOURCE, CS);",
-   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), fN_PA_MESSAGE_SOURCE, CS); */",
-   "status": "solved",
-   "open": 0,
-   "accounted": 1,
-   "gaps": 0,
-   "case_count": 1,
-   "cases": [
-    "carddemo-paudblod"
-   ],
-   "estates": [
-    "aws-mainframe-modernization-carddemo"
-   ],
-   "issue": null,
-   "mixed": false
-  },
-  {
-   "id": "c:e4fd116c",
+   "id": "c:cccec4c0",
    "op": "CON",
-   "before": "fN_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), CS);",
-   "after": "fN_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 7, false), CS);",
+   "before": "fN_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), CS);",
+   "after": "fN_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 16, false), CS);",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
+    "carddemo-paudbunl"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -78830,17 +77779,36 @@
    "mixed": false
   },
   {
-   "id": "c:e7e09f19",
-   "op": "LIT",
-   "before": "\"ICAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
-   "after": "\"XCAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
+   "id": "c:cec6a193",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), fN_PA_AUTH_ID_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 56, 6, false), fN_PA_AUTH_ID_CODE, CS); */",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
+    "carddemo-dbunldgs"
+   ],
+   "estates": [
+    "aws-mainframe-modernization-carddemo"
+   ],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:d911ad57",
+   "op": "DEL",
+   "before": "fN_WS_TOT_REC_WRITTEN = 0L;",
+   "after": "/* fN_WS_TOT_REC_WRITTEN = 0L; */",
+   "status": "solved",
+   "open": 0,
+   "accounted": 1,
+   "gaps": 0,
+   "case_count": 1,
+   "cases": [
+    "carddemo-cbpaup0c"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -78906,20 +77874,20 @@
    "mixed": false
   },
   {
-   "id": "c:ec67290a",
+   "id": "c:ed9deec8",
    "op": "CON",
-   "before": "fN_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), CS).longValue();",
-   "after": "fN_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 53, 4, 0, true, false), CS).longValue();",
+   "before": "case 16: return p16();",
+   "after": "case 17: return p16();",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-cbpaup0c"
+    "zecs-ecs001"
    ],
    "estates": [
-    "aws-mainframe-modernization-carddemo"
+    "zecs"
    ],
    "issue": null,
    "mixed": false
@@ -79020,17 +77988,17 @@
    "mixed": false
   },
   {
-   "id": "c:fdbfa531",
-   "op": "DEL",
-   "before": "fN_WS_EXPIRY_DAYS = 0L;",
-   "after": "/* fN_WS_EXPIRY_DAYS = 0L; */",
+   "id": "c:fe67b88e",
+   "op": "LIT",
+   "before": "fN_PA_MERCHANT_ID = \" \";",
+   "after": "fN_PA_MERCHANT_ID = \"X \";",
    "status": "solved",
    "open": 0,
    "accounted": 1,
    "gaps": 0,
    "case_count": 1,
    "cases": [
-    "carddemo-paudblod"
+    "carddemo-copaus0c"
    ],
    "estates": [
     "aws-mainframe-modernization-carddemo"
@@ -79043,6 +78011,21 @@
    "op": "BDM",
    "before": "BigDecimal v3 = D8.add(BigDecimal.ZERO);",
    "after": "BigDecimal v3 = D8.subtract(BigDecimal.ZERO);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:00dd8bfd",
+   "op": "CON",
+   "before": "fN_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), CS);",
+   "after": "fN_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 5, false), CS);",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79088,6 +78071,21 @@
    "op": "LIT",
    "before": "CicsTask.TsResult tsN = task.writeqTs(fN_STSQ_NAME.strip(), DetCics.toRegion(DetCics.padded(fN_WRITE_MSG_H, 24, \"WRITEQ TS\", CS), CS, REGION));",
    "after": "CicsTask.TsResult tsN = task.writeqTs(fN_STSQ_NAME.strip(), DetCics.toRegion(DetCics.padded(fN_WRITE_MSG_H, 24, \"XRITEQ TS\", CS), CS, REGION));",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:0e267a7a",
+   "op": "LIT",
+   "before": "fN_PA_MERCHANT_NAME = \" \";",
+   "after": "fN_PA_MERCHANT_NAME = \"X \";",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79174,6 +78172,21 @@
    "mixed": false
   },
   {
+   "id": "c:13415c47",
+   "op": "CON",
+   "before": "fN_PA_MESSAGE_SOURCE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), CS);",
+   "after": "fN_PA_MESSAGE_SOURCE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 7, false), CS);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:1435dcdd",
    "op": "LIT",
    "before": "Cobol.move(\"BAD2\", fN_LG_TAG, CS);",
@@ -79249,6 +78262,36 @@
    "mixed": false
   },
   {
+   "id": "c:1943963a",
+   "op": "DEL",
+   "before": "pack_f71_PENDING_AUTH_SUMMARY();",
+   "after": "/* pack_f71_PENDING_AUTH_SUMMARY(); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:1961d9f3",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 62, 2, false), fN_PA_AUTH_RESP_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 62, 2, false), fN_PA_AUTH_RESP_CODE, CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:19630ffd",
    "op": "LIT",
    "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAgIDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
@@ -79313,6 +78356,36 @@
    "op": "DEL",
    "before": "fN_APPL_RESULT = Cobol.binary(v3, 9, true, false, CS);",
    "after": "/* fN_APPL_RESULT = Cobol.binary(v3, 9, true, false, CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:1c424b5f",
+   "op": "DEL",
+   "before": "fN_PA_DECLINED_AUTH_CNT = 0L;",
+   "after": "/* fN_PA_DECLINED_AUTH_CNT = 0L; */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:1e71b9d0",
+   "op": "LIT",
+   "before": "\"AAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
+   "after": "\"XAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79444,6 +78517,21 @@
    "mixed": false
   },
   {
+   "id": "c:32c9726f",
+   "op": "CON",
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() + 0, 3, false), CS);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:335b3cc0",
    "op": "DEL",
    "before": "fN_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), CS);",
@@ -79463,6 +78551,21 @@
    "op": "DEL",
    "before": "Cobol.move(fN_CA_POLICY_NUM, fN_WF_POLICY_NUM, CS);",
    "after": "/* Cobol.move(fN_CA_POLICY_NUM, fN_WF_POLICY_NUM, CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:351f1dec",
+   "op": "LIT",
+   "before": "fN_PA_MATCH_STATUS = \" \";",
+   "after": "fN_PA_MATCH_STATUS = \"X\";",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79523,6 +78626,66 @@
    "op": "CON",
    "before": "private final Field fN_WS_CALEN = Field.zoned(s_WS_HEADER, 31, 7, 0, false, false, false);",
    "after": "private final Field fN_WS_CALEN = Field.zoned(s_WS_HEADER, 31, 7, 1, false, false, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:3b8eea11",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), fN_PA_MERCHANT_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), fN_PA_MERCHANT_ID, CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:3e487e51",
+   "op": "LIT",
+   "before": "fN_FUNC_GHNP = \"GHNP\";",
+   "after": "fN_FUNC_GHNP = \"XHNP\";",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:3f95e3d6",
+   "op": "ROR",
+   "before": "while (!((!(Cobol.compareFigurative(fN_OPTIONI.ref(BigDecimal.valueOf(fN_WS_IDX).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) == 0) || fN_WS_IDX == 1L))) {",
+   "after": "while (!((!(Cobol.compareFigurative(fN_OPTIONI.ref(BigDecimal.valueOf(fN_WS_IDX).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) == 0) || fN_WS_IDX != 1L))) {",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:40666227",
+   "op": "LIT",
+   "before": "fN_PA_MERCHANT_CITY = \" \";",
+   "after": "fN_PA_MERCHANT_CITY = \"X \";",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79609,10 +78772,55 @@
    "mixed": false
   },
   {
+   "id": "c:4ec41ab9",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), fN_PA_AUTH_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), fN_PA_AUTH_TYPE, CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:4f964abd",
+   "op": "LIT",
+   "before": "fN_PA_CARD_EXPIRY_DATE = \" \";",
+   "after": "fN_PA_CARD_EXPIRY_DATE = \"X \";",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:50419053",
    "op": "CON",
    "before": "fN_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), CS);",
    "after": "fN_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 2, false), CS);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:5235b900",
+   "op": "LIT",
+   "before": "fN_PA_CARD_NUM = \" \";",
+   "after": "fN_PA_CARD_NUM = \"X \";",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79643,6 +78851,21 @@
    "op": "DEL",
    "before": "fN_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), CS);",
    "after": "/* fN_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:549a2761",
+   "op": "LIT",
+   "before": "if ((fN_WS_INFIL2_STATUS.equals(\" \") || fN_WS_INFIL2_STATUS.equals(\"00\"))) {",
+   "after": "if ((fN_WS_INFIL2_STATUS.equals(\"X \") || fN_WS_INFIL2_STATUS.equals(\"00\"))) {",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79729,10 +78952,40 @@
    "mixed": false
   },
   {
+   "id": "c:59d7c805",
+   "op": "LIT",
+   "before": "fN_P_CHKP_FREQ = \" \";",
+   "after": "fN_P_CHKP_FREQ = \"X \";",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:5b045c6f",
    "op": "CON",
    "before": "private final Field fN_PC_BACK = Field.alphanumeric(s_WS_STATE, 22, 1, false);",
    "after": "private final Field fN_PC_BACK = Field.alphanumeric(s_WS_STATE, 22, 2, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:5c368eee",
+   "op": "CON",
+   "before": "private final Field fN_ROOT_UNQUAL_SSA = Field.group(s_ROOT_UNQUAL_SSA, 0, 9);",
+   "after": "private final Field fN_ROOT_UNQUAL_SSA = Field.group(s_ROOT_UNQUAL_SSA, 0, 10);",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79789,10 +79042,10 @@
    "mixed": false
   },
   {
-   "id": "c:63ce838c",
-   "op": "CON",
-   "before": "private final Field fN_EM_POLNUM = Field.alphanumeric(s_ERROR_MSG, 30, 10, false);",
-   "after": "private final Field fN_EM_POLNUM = Field.alphanumeric(s_ERROR_MSG, 30, 11, false);",
+   "id": "c:615ee75d",
+   "op": "LIT",
+   "before": "\"AAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79804,10 +79057,70 @@
    "mixed": false
   },
   {
-   "id": "c:63dd4106",
+   "id": "c:61fee28c",
+   "op": "CON",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), fN_PA_MATCH_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), fN_PA_MATCH_STATUS, CS);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:623f677c",
+   "op": "LIT",
+   "before": "fN_WS_MORE_AUTHS_FLAG = \"N\";",
+   "after": "fN_WS_MORE_AUTHS_FLAG = \"X\";",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:6257007d",
+   "op": "LIT",
+   "before": "fN_PA_AUTH_RESP_CODE = \" \";",
+   "after": "fN_PA_AUTH_RESP_CODE = \"X \";",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:625c2147",
    "op": "DEL",
-   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length);",
-   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length); */",
+   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:63ce838c",
+   "op": "CON",
+   "before": "private final Field fN_EM_POLNUM = Field.alphanumeric(s_ERROR_MSG, 30, 10, false);",
+   "after": "private final Field fN_EM_POLNUM = Field.alphanumeric(s_ERROR_MSG, 30, 11, false);",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79849,6 +79162,36 @@
    "mixed": false
   },
   {
+   "id": "c:6ae43edf",
+   "op": "CON",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), fN_PA_MESSAGE_TYPE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 7, false), fN_PA_MESSAGE_TYPE, CS);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:6b3861ba",
+   "op": "CON",
+   "before": "private final Field fN_CHILD_UNQUAL_SSA = Field.group(s_CHILD_UNQUAL_SSA, 0, 9);",
+   "after": "private final Field fN_CHILD_UNQUAL_SSA = Field.group(s_CHILD_UNQUAL_SSA, 0, 10);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:6c4d6f2a",
    "op": "COR",
    "before": "if ((Cobol.compareFigurative(fN_CDEMO_TO_PROGRAM, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(fN_CDEMO_TO_PROGRAM, Figurative.SPACES, CS) == 0)) {",
@@ -79868,6 +79211,21 @@
    "op": "DEL",
    "before": "Cobol.move(BigDecimal.valueOf(fN_WS_RESP2), fN_LG_RESP2, CS);",
    "after": "/* Cobol.move(BigDecimal.valueOf(fN_WS_RESP2), fN_LG_RESP2, CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:6e91cc29",
+   "op": "LIT",
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79924,6 +79282,21 @@
    "mixed": false
   },
   {
+   "id": "c:72d0e2d5",
+   "op": "DEL",
+   "before": "fN_WS_NO_DTL_DELETED = 0L;",
+   "after": "/* fN_WS_NO_DTL_DELETED = 0L; */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:746b2a27",
    "op": "CON",
    "before": "private final Field fN_WS_TERMID = Field.alphanumeric(s_WS_HEADER, 20, 4, false);",
@@ -79943,6 +79316,21 @@
    "op": "CON",
    "before": "private final Field fN_LG_RESP2 = Field.zoned(s_WS_LOG, 7, 3, 0, false, false, false);",
    "after": "private final Field fN_LG_RESP2 = Field.zoned(s_WS_LOG, 7, 3, 1, false, false, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:751969fe",
+   "op": "LIT",
+   "before": "fN_P_CHKP_DIS_FREQ = \" \";",
+   "after": "fN_P_CHKP_DIS_FREQ = \"X \";",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -79988,6 +79376,21 @@
    "op": "CON",
    "before": "private final Field fN_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false);",
    "after": "private final Field fN_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 5, 0, false, false, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:7b4a1e09",
+   "op": "DEL",
+   "before": "System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length); */",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80104,10 +79507,40 @@
    "mixed": false
   },
   {
+   "id": "c:85a55615",
+   "op": "LIT",
+   "before": "fN_WS_PGMNAME = \"IMSUNLOD\";",
+   "after": "fN_WS_PGMNAME = \"XMSUNLOD\";",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:8901afb2",
    "op": "CON",
    "before": "Cobol.move(fN_DFHCOMMAREA.ref(1, Integer.valueOf(90)), fN_CA_DATA, CS);",
    "after": "Cobol.move(fN_DFHCOMMAREA.ref(1, Integer.valueOf(91)), fN_CA_DATA, CS);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:8b8fcc55",
+   "op": "DEL",
+   "before": "System.arraycopy(IMAGE_s_IO_PCB_MASK, 0, s_IO_PCB_MASK.bytes, 0, IMAGE_s_IO_PCB_MASK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_IO_PCB_MASK, 0, s_IO_PCB_MASK.bytes, 0, IMAGE_s_IO_PCB_MASK.length); */",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80138,6 +79571,21 @@
    "op": "DEL",
    "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(fN_CARDDEMO_COMMAREA.storage(), fN_CARDDEMO_COMMAREA.offset() + 34, 9, 0, false, false, false), CS);",
    "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(fN_CARDDEMO_COMMAREA.storage(), fN_CARDDEMO_COMMAREA.offset() + 34, 9, 0, false, false, false), CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:8fc18165",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), fN_PA_MERCHANT_CATAGORY_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), fN_PA_MERCHANT_CATAGORY_CODE, CS); */",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80209,10 +79657,55 @@
    "mixed": false
   },
   {
+   "id": "c:985c03a4",
+   "op": "LIT",
+   "before": "CicsTask.TsResult tsN = task.writeqTs(Cobol.text(fN_STSQ_NAME, CS).strip(), DetCics.toRegion(DetCics.padded(fN_WRITE_MSG, BigDecimal.valueOf(fN_WS_RECV_LEN).intValue(), \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult tsN = task.writeqTs(Cobol.text(fN_STSQ_NAME, CS).strip(), DetCics.toRegion(DetCics.padded(fN_WRITE_MSG, BigDecimal.valueOf(fN_WS_RECV_LEN).intValue(), \"XRITEQ TS\", CS), CS, REGION));",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:9ab30996",
+   "op": "CON",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), fN_PA_MERCHANT_CATAGORY_CODE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 5, false), fN_PA_MERCHANT_CATAGORY_CODE, CS);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:9ac6185d",
    "op": "CON",
    "before": "private final Field fN_DTRANO = Field.alphanumeric(s_PCDTI, 29, 4, false);",
    "after": "private final Field fN_DTRANO = Field.alphanumeric(s_PCDTI, 30, 4, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:9b6f39fc",
+   "op": "CON",
+   "before": "fN_PA_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), CS);",
+   "after": "fN_PA_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 23, false), CS);",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80299,6 +79792,21 @@
    "mixed": false
   },
   {
+   "id": "c:a51d022e",
+   "op": "LIT",
+   "before": "int resp8 = task.writeqTd(fN_STDQ_NAME.strip(), new String(DetCics.padded(fN_WRITE_MSG, BigDecimal.valueOf(fN_WS_RECV_LEN).intValue(), \"WRITEQ TD\", CS), CS));",
+   "after": "int resp8 = task.writeqTd(fN_STDQ_NAME.strip(), new String(DetCics.padded(fN_WRITE_MSG, BigDecimal.valueOf(fN_WS_RECV_LEN).intValue(), \"XRITEQ TD\", CS), CS));",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:a58dadbe",
    "op": "BDM",
    "before": "BigDecimal v7 = D12.add(BigDecimal.ZERO);",
@@ -80329,10 +79837,40 @@
    "mixed": false
   },
   {
+   "id": "c:a7c07f47",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), fN_PA_AUTH_STATUS, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), fN_PA_AUTH_STATUS, CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:a89eeb78",
    "op": "CON",
    "before": "private final Field fN_LINE_FAC = Field.alphanumeric(s_WS_LINE, 13, 4, false);",
    "after": "private final Field fN_LINE_FAC = Field.alphanumeric(s_WS_LINE, 13, 5, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:aa5b00ae",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), fN_PA_MERCHANT_ZIP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 149, 9, false), fN_PA_MERCHANT_ZIP, CS); */",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80374,6 +79912,21 @@
    "mixed": false
   },
   {
+   "id": "c:b0f85042",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), fN_PA_FRAUD_RPT_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), fN_PA_FRAUD_RPT_DATE, CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:b2791320",
    "op": "DEL",
    "before": "Cobol.move(D0, fN_TWO_BYTES_BINARY, CS);",
@@ -80393,6 +79946,36 @@
    "op": "CON",
    "before": "private final Field fN_CDEMO_FROM_PROGRAM = Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 8, false);",
    "after": "private final Field fN_CDEMO_FROM_PROGRAM = Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 9, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:b406b8a6",
+   "op": "DEL",
+   "before": "System.arraycopy(IMAGE_s_FUNC_CODES, 0, s_FUNC_CODES.bytes, 0, IMAGE_s_FUNC_CODES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FUNC_CODES, 0, s_FUNC_CODES.bytes, 0, IMAGE_s_FUNC_CODES.length); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:b77e2f35",
+   "op": "LIT",
+   "before": "fN_FUNC_REPL = \"REPL\";",
+   "after": "fN_FUNC_REPL = \"XEPL\";",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80449,6 +80032,21 @@
    "mixed": false
   },
   {
+   "id": "c:ba4033bf",
+   "op": "DEL",
+   "before": "fN_WS_DAY_DIFF = 0L;",
+   "after": "/* fN_WS_DAY_DIFF = 0L; */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:baef2d64",
    "op": "ROR",
    "before": "} else if ((Cobol.num(fN_SQLCODE, CS).compareTo(D0) < 0)) {",
@@ -80464,10 +80062,115 @@
    "mixed": false
   },
   {
+   "id": "c:bc304d6a",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), fN_PA_ACQR_COUNTRY_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), fN_PA_ACQR_COUNTRY_CODE, CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:bc74a270",
+   "op": "LIT",
+   "before": "if (true) throw CobolAbend.user(BigDecimal.valueOf(fN_ABCODE).intValue(), \"CEE3ABD\");",
+   "after": "if (true) throw CobolAbend.user(BigDecimal.valueOf(fN_ABCODE).intValue(), \"XEE3ABD\");",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:bc7d9de6",
+   "op": "LIT",
+   "before": "fN_PA_MERCHANT_STATE = \" \";",
+   "after": "fN_PA_MERCHANT_STATE = \"X \";",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:bcf9c61d",
+   "op": "LIT",
+   "before": "fN_PA_AUTH_ORIG_DATE = \" \";",
+   "after": "fN_PA_AUTH_ORIG_DATE = \"X \";",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:bd8e6145",
+   "op": "LIT",
+   "before": "fN_WS_CUSTID_STATUS = \" \";",
+   "after": "fN_WS_CUSTID_STATUS = \"X \";",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:bde5d2e4",
    "op": "CON",
    "before": "private final Field fN_WS_TERMID = Field.alphanumeric(s_WS_HEADER, 20, 4, false);",
    "after": "private final Field fN_WS_TERMID = Field.alphanumeric(s_WS_HEADER, 21, 4, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:be9739cf",
+   "op": "CON",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), fN_PA_CARD_EXPIRY_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 5, false), fN_PA_CARD_EXPIRY_DATE, CS);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:bebe35f7",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), fN_PA_MATCH_STATUS, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 173, 1, false), fN_PA_MATCH_STATUS, CS); */",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80539,6 +80242,21 @@
    "mixed": false
   },
   {
+   "id": "c:c685daa3",
+   "op": "DEL",
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(fN_PAUT_PCB_STATUS.storage(), fN_PAUT_PCB_STATUS.offset() + 0, 2, false), CS); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:c89fb6e5",
    "op": "CON",
    "before": "private final Field fN_TWO_BYTES_ALPHA = Field.group(s_TWO_BYTES_BINARY, 0, 2);",
@@ -80569,10 +80287,40 @@
    "mixed": false
   },
   {
+   "id": "c:c91be5c1",
+   "op": "DEL",
+   "before": "System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length); */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:c9f2753a",
    "op": "CON",
    "before": "private final Field fN_LG_TAG = Field.alphanumeric(s_WS_LOG, 0, 4, false);",
    "after": "private final Field fN_LG_TAG = Field.alphanumeric(s_WS_LOG, 0, 5, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:cc30b4ce",
+   "op": "DEL",
+   "before": "fN_WS_NO_SUMRY_READ = 0L;",
+   "after": "/* fN_WS_NO_SUMRY_READ = 0L; */",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80603,6 +80351,21 @@
    "op": "CON",
    "before": "private final Field fN_EM_TIME = Field.alphanumeric(s_ERROR_MSG, 9, 6, false);",
    "after": "private final Field fN_EM_TIME = Field.alphanumeric(s_ERROR_MSG, 9, 7, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:cef6dbae",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), fN_PA_TRANSACTION_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), fN_PA_TRANSACTION_ID, CS); */",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80659,6 +80422,21 @@
    "mixed": false
   },
   {
+   "id": "c:d3425d41",
+   "op": "DEL",
+   "before": "fN_IDX = 0L;",
+   "after": "/* fN_IDX = 0L; */",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:d40c03d7",
    "op": "CON",
    "before": "fN_WS_CURDATE_MM = Cobol.zoned(fN_WS_CURDATE_MONTH, 2, 0, false, false, CS);",
@@ -80674,10 +80452,10 @@
    "mixed": false
   },
   {
-   "id": "c:d8b53e61",
-   "op": "CON",
-   "before": "private final Field fN_LOG_RESP = Field.zoned(s_WS_LOG, 2, 2, 0, false, false, false);",
-   "after": "private final Field fN_LOG_RESP = Field.zoned(s_WS_LOG, 2, 3, 0, false, false, false);",
+   "id": "c:d49b09f9",
+   "op": "DEL",
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), fN_PA_MESSAGE_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), fN_PA_MESSAGE_TYPE, CS); */",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80689,10 +80467,10 @@
    "mixed": false
   },
   {
-   "id": "c:d911ad57",
-   "op": "DEL",
-   "before": "fN_WS_TOT_REC_WRITTEN = 0L;",
-   "after": "/* fN_WS_TOT_REC_WRITTEN = 0L; */",
+   "id": "c:d8b53e61",
+   "op": "CON",
+   "before": "private final Field fN_LOG_RESP = Field.zoned(s_WS_LOG, 2, 2, 0, false, false, false);",
+   "after": "private final Field fN_LOG_RESP = Field.zoned(s_WS_LOG, 2, 3, 0, false, false, false);",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80779,6 +80557,36 @@
    "mixed": false
   },
   {
+   "id": "c:e4fd116c",
+   "op": "CON",
+   "before": "fN_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), CS);",
+   "after": "fN_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 7, false), CS);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:e7e09f19",
+   "op": "LIT",
+   "before": "\"ICAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
+   "after": "\"XCAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA...",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
    "id": "c:e86977c2",
    "op": "LIT",
    "before": "fN_MQFMT_NONE = \" \";",
@@ -80813,6 +80621,21 @@
    "op": "CON",
    "before": "private final Field fN_EM_CUSNUM = Field.alphanumeric(s_ERROR_MSG, 46, 10, false);",
    "after": "private final Field fN_EM_CUSNUM = Field.alphanumeric(s_ERROR_MSG, 46, 11, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:ec67290a",
+   "op": "CON",
+   "before": "fN_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), CS).longValue();",
+   "after": "fN_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 53, 4, 0, true, false), CS).longValue();",
    "status": "gone",
    "open": 0,
    "accounted": 0,
@@ -80948,6 +80771,21 @@
    "op": "CON",
    "before": "private final Field fN_WRITE_MSG_E = Field.alphanumeric(s_WRITE_MSG, 0, 20, false);",
    "after": "private final Field fN_WRITE_MSG_E = Field.alphanumeric(s_WRITE_MSG, 0, 21, false);",
+   "status": "gone",
+   "open": 0,
+   "accounted": 0,
+   "gaps": 0,
+   "case_count": 0,
+   "cases": [],
+   "estates": [],
+   "issue": null,
+   "mixed": false
+  },
+  {
+   "id": "c:fdbfa531",
+   "op": "DEL",
+   "before": "fN_WS_EXPIRY_DAYS = 0L;",
+   "after": "/* fN_WS_EXPIRY_DAYS = 0L; */",
    "status": "gone",
    "open": 0,
    "accounted": 0,

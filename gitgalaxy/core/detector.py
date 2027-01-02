@@ -1539,8 +1539,8 @@ _CPP_TEMPLATE_ARGS = r"<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>"
 _CPP_TEMPLATE_QUALIFIER = re.compile(_CPP_TEMPLATE_ARGS + r"(?=[ \t]*::)")
 # #3837: in java `->` only ever ends a lambda's parameters (`() -> toJson(gson, x)`),
 # so a call right after it is bare, not one on an `<expr>` receiver. Kotlin, Groovy
-# and Scala read `->` the same way, but no compiler reference measures them yet.
-_LAMBDA_ARROW_LANGS = frozenset({"java"})
+# and Scala have no `->` member access either: `is Motor -> o.run()` is `o`'s (#11127).
+_LAMBDA_ARROW_LANGS = frozenset({"java", "kotlin", "groovy", "scala"})
 _QUALIFIER_SEPARATORS_NO_ARROW = tuple(s for s in _QUALIFIER_SEPARATORS if s != "->")
 # #10702: OCaml reads `->` as a match-arm / lambda arrow and `::` as list cons: only `Mod.f` is a qualifier.
 _DOT_ONLY_QUALIFIER_LANGS = frozenset({"ocaml"})

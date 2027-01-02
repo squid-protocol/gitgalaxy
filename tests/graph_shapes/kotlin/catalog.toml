@@ -496,10 +496,8 @@ id = "CALL-KT-024"
 kind = "call"
 title = "member call on a smart-cast value"
 shape = "call:selector+in-method"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app/Main.kt:go -> lib/Motor.kt:run", "lib/Motor.kt:make -> lib/Motor.kt:Motor"]
-observed = ["lib/Motor.kt:make -> lib/Motor.kt:Motor"]
 [case.files]
 "lib/Motor.kt" = "package lib\n\nopen class Motor {\n    fun run() {}\n}\n\nfun make(): Motor { return Motor() }\n"
 "lib/Alpha.kt" = "package lib\n\nclass Alpha {\n    fun run() {}\n}\n"
@@ -607,3 +605,27 @@ expect = ["app/Main.kt:<module> -> lib/Motor.kt:make", "lib/Motor.kt:make -> lib
 [case.files]
 "lib/Motor.kt" = "package lib\n\nopen class Motor {\n    fun run() {}\n}\n\nfun make(): Motor { return Motor() }\n"
 "app/Main.kt" = "package app\n\nimport lib.make\n\nclass App {\n    val motor by lazy { make() }\n}\n"
+
+[[case]]
+id = "CALL-KT-035"
+kind = "call"
+title = "member call on a value smart-cast by when and by an early return"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["App.kt:byWhen -> Motor.kt:run", "App.kt:guard -> Motor.kt:run"]
+[case.files]
+"Motor.kt" = "class Motor {\n    fun run() {}\n}\n"
+"Alpha.kt" = "class Alpha {\n    fun run() {}\n}\n"
+"App.kt" = "class App {\n    fun byWhen(o: Any) {\n        when (o) {\n            is Motor -> o.run()\n        }\n    }\n    fun guard(o: Any) {\n        if (o !is Motor) return\n        o.run()\n    }\n}\n"
+
+[[case]]
+id = "CALL-KT-036"
+kind = "call"
+title = "a call outside the smart-cast scope keeps the declared type"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["App.kt:go -> Alpha.kt:run"]
+[case.files]
+"Motor.kt" = "class Motor {\n    fun run() {}\n}\n"
+"Alpha.kt" = "class Alpha {\n    fun run() {}\n}\n"
+"App.kt" = "class App {\n    fun go(o: Alpha) {\n        if (o is Any) { println(1) }\n        o.run()\n    }\n}\n"

@@ -226,3 +226,34 @@ def test_scans_are_linear():
             O.param_types(text, 3, lang)
 
     assert_linear(run, 6000, 12000)
+
+
+def test_kotlin_smart_cast_types_a_receiver_only_when_every_call_is_inside_it():
+    def got(body: str) -> str:
+        return O.kotlin_smart_cast("fun f(o: Any) {\n" + body + "\n}\n", "o")
+
+    assert got("if (o is Motor) { o.run() }") == "Motor"
+    assert got("if (o is Motor && o.isOn()) o.run()") == "Motor"
+    assert got("if (o !is Motor) return\n o.run()") == "Motor"
+    assert got("when { o is Motor -> o.run()\n }") == "Motor"
+    for body in (
+        "if (o is Motor) { o.run() }\n o.stop()",
+        "if (o is Motor) { o.run() } else { o.stop() }",
+        "if (o is Motor || x) { o.run() }",
+        "if (!(o is Motor)) { o.run() }",
+        "when (o) {\n is Motor -> o.run()\n is Pump -> o.run()\n }",
+        "when (o) {\n is Motor, is Pump -> o.run()\n }",
+        "if (o is Motor) { o.run() }\n xs.map { o -> o }",
+        "if (o is Motor) { xs.map { o -> o.run() } }",
+        "if (o is Motor) { xs.map { a, o: Pump -> o.run() } }",
+    ):
+        assert got(body) == "", body
+
+
+@pytest.mark.parametrize("lang", ["kotlin", "groovy", "scala"])
+def test_a_lambda_arrow_is_no_receiver(lang):
+    body = "class A {\n    def f() {\n        xs.each { m -> m.run() }\n    }\n}\n"
+    if lang != "groovy":
+        body = body.replace("def f()", "fun f()" if lang == "kotlin" else "def f(): Unit =")
+    units = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(body, "")["functions"]
+    assert [u["calls_out_qualifiers"]["run"] for u in units if "run" in u["calls_out_qualifiers"]] == [["m"]]

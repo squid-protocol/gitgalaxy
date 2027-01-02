@@ -419,7 +419,7 @@
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": "6 instances",
       "zig/tigerbeetle/build.zig": "9 instances",
-      "zig/tigerbeetle/build_multiversion.zig": "2 instances",
+      "zig/tigerbeetle/build_multiversion.zig": "3 instances",
       "zig/tigerbeetle/cluster.zig": "2 instances",
       "zig/tigerbeetle/copyhound.zig": "1 instances",
       "zig/tigerbeetle/download.sh": "3 instances"

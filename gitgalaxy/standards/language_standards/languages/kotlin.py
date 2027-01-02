@@ -763,9 +763,9 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:Assert|Assertions)\.fail\b|\bkotlin\.test\.fail\b"
             # #12185: an imported `fail("..")` (a string message: `fail(msg)` may be a local function), the qualified
             # stdlib spellings, and the JVM / Android process exits.
-            r"|(?<![\w.])fail[ \t]*\([ \t\n]{0,40}\""
+            r"|(?<![\w.])fail[ \t]*(?:<(?:[^<>()\n]|<[^<>()\n]{0,40}>){1,80}>[ \t]*)?\([ \t\n]{0,40}\""
             # #12185: `fail()` / `fail(message)` count only when the file imports `fail` (`imported_ending_call`)
-            r"|(?<![\w.])fail[ \t]*\("
+            r"|(?<![\w.])fail[ \t]*(?:<(?:[^<>()\n]|<[^<>()\n]{0,40}>){1,80}>[ \t]*)?\("
             r"|\bkotlin\.(?:system\.exitProcess|error)[ \t]*\("
             r"|\bRuntime\.getRuntime\(\)\.exit\("
             r"|\bProcess\.killProcess[ \t]*\([ \t]*(?:android\.os\.)?Process\.myPid\(\)"

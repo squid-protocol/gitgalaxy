@@ -301,3 +301,49 @@ def test_kotlin_imported_fail_is_a_site_without_a_string(imported: str) -> None:
 )
 def test_kotlin_bare_fail_not_imported_is_no_site(code: str) -> None:
     assert run_snippet("kotlin", "panics_and_aborts", code) == 0
+
+
+_JUNIT3_KT = "import junit.framework.TestCase\nclass ATest : TestCase() {\n    fun testA() {\n        fail()\n    }\n}\n"
+
+
+@pytest.mark.parametrize(
+    ("lang", "code", "expected"),
+    [
+        # Swift: an NSException raised by a call, and a signal
+        ("swift", 'NSException(name: .genericException, reason: "closed").raise()', 1),
+        (
+            "swift",
+            'NSException(\n    name: NSExceptionName("Bad"),\n    reason: String(format: "id %d", id),\n    userInfo: nil\n).raise()',
+            1,
+        ),
+        ("swift", 'NSException.raise(.genericException, format: "bad %@", arguments: list)', 1),
+        ("swift", "pendingException?.raise()", 1),
+        ("swift", "raise(SIGABRT)", 1),
+        ("swift", 'let e = NSException(name: .genericException, reason: "closed")', 0),
+        ("swift", "bus.raise()", 0),
+        ("swift", "func raise(_ level: Int) {}", 0),
+        ("swift", "volume.raise(SIGNAL_LEVEL)", 0),
+        # Kotlin: a type argument, and JUnit 3's inherited fail
+        ("kotlin", 'val x = fail<String>("no route")', 1),
+        ("kotlin", "import org.junit.jupiter.api.fail\nfun t() {\n    val x = fail<Map<String, Int>>()\n}\n", 1),
+        ("kotlin", "fun t() {\n    val x = fail<String>()\n}\n", 0),
+        ("kotlin", "import kotlin.test.*\nfun <T> fail(): T = TODO\nfun t() {\n    fail<String>()\n}\n", 0),
+        ("kotlin", _JUNIT3_KT, 1),
+        ("kotlin", "val t = object : junit.framework.TestCase() {\n    fun a() {\n        fail()\n    }\n}\n", 1),
+        ("kotlin", _JUNIT3_KT.replace("junit.framework.TestCase", "com.example.TestCase"), 0),
+        ("kotlin", "import junit.framework.TestCase\nfun t(c: TestCase) {\n    fail()\n}\n", 0),
+        # Python: bare names only under their import
+        ("python", "from pytest import fail\n\ndef test_a():\n    fail()\n", 1),
+        ("python", "from pytest import (\n    fixture,\n    fail,\n)\n\ndef test_a():\n    fail('x')\n", 1),
+        ("python", "from os import _exit, getpid\n_exit(1)\n", 1),
+        ("python", "from os import _exit\nos._exit(1)\n", 1),
+        ("python", "def test_a():\n    fail('x')\n    _exit(1)\n", 0),
+        ("python", "from pytest import fail as boom\nfail('x')\n", 0),
+        ("python", "from jobs import fail\nfail(job)\n", 0),
+        ("python", "from pytest import fail\n\ndef fail(msg):\n    log(msg)\n\nfail('x')\n", 0),
+        ("python", "from pytest import fail\njob.fail()\n", 0),
+        ("python", "from pytest import fixture\nimport os\n_exit(2)\n", 0),
+    ],
+)
+def test_constructed_typed_and_imported_ending_calls(lang: str, code: str, expected: int) -> None:
+    assert run_snippet(lang, "panics_and_aborts", code) == expected, code

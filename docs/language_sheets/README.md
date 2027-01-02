@@ -136,7 +136,7 @@ reference tool exists, or the public corpus is small.
 | [proto](proto.md) | 1 of 4 stats that apply (3 n/a) | unclassified | 100% recall / 100% precision | n/a | n/a | n/a | not measured | not measured | not measured |
 | [r](r.md) | 3 of 7 stats | unclassified | not measured | 98.4% recall / 96.9% precision | not measured | 100% precision / 100% recall | 2 of 55 families: 2 80-97; 37 more decoy-tested only | not measured | not measured |
 | [td](td.md) | 1 of 4 stats that apply (3 n/a) | unclassified | 100% recall / 100% precision | n/a | n/a | n/a | not measured | not measured | not measured |
-| [yacc](yacc.md) | 2 of 7 stats | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (17) | 54 of 54 passed, 0 failed | not measured |
+| [yacc](yacc.md) | 2 of 7 stats | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (18) | 54 of 54 passed, 0 failed | not measured |
 | [yaml](yaml.md) | 2 of 6 stats that apply (1 n/a) | unclassified | 100% recall / 100% precision | not measured | n/a | not measured | decoy test only (23) | 57 of 57 passed, 0 failed | not measured |
 | [zscript](zscript.md) | 1 of 7 stats | unclassified | not measured | not measured | not measured | not measured | decoy test only (26) | 52 of 52 passed, 0 failed | not measured |
 

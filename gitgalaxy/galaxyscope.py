@@ -5730,6 +5730,12 @@ class Orchestrator:
                 file_data.pop("secret_values", None)
             return redactor
         self._learn_from_unscanned(redactor, records)
+        redactor.keep_names(
+            [
+                *(Path(f.get("path") or "").stem for f in files),
+                *(t.get("program") or "" for t in self.transactions or ()),
+            ]
+        )
         redactor.settle(files)
         own = (self.network_sensor.dependency_edges, self.call_sites, self.invocation_edges, self.transactions)
         weak = {

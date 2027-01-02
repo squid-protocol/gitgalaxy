@@ -49,7 +49,7 @@
   "Generated Java Compiles / compile (dsf)": 2.7,
   "Generated Java Compiles / compile (zecs)": 1.1,
   "Generated Java Compiles / compile (zopeneditor-sample)": 1.1,
-  "GitGalaxy Scanner (PR report) / GitGalaxy Scanner (report only)": 3.9,
+  "GitGalaxy Scanner (PR report) / GitGalaxy Scanner (report only)": 7.6,
   "GitGalaxy Smoke Tests / evidence report level deltas (advisory)": 2.3,
   "GitGalaxy Smoke Tests / full-suite": 0.1,
   "GitGalaxy Smoke Tests / full-suite part #/#": 79.7,
@@ -180,6 +180,10 @@
   {
    "key": "Golden Crucible Resilience Test / scan-cost",
    "reason": "The engine does more per file than it did on 2026-12-27 (secret redaction of outputs, widened keyword-family rules, temporal-verb and dispatch-role facts): language-crucible scan CPU 350 s -> 503 s on one box; rules unchanged since then cost the same. Measured in #12837."
+  },
+  {
+   "key": "GitGalaxy Scanner (PR report) / GitGalaxy Scanner (report only)",
+   "reason": "The PR scanner runs the released engine, pinned at v2.11.0 when 3.9 min was recorded and v2.14.x since 2026-12-31. Same tree, 4 cores, user+sys CPU: 294/314 s (v2.11.0), 521/572 s (v2.14.3), 514/517 s (v2.14.4). Added work: 273 more files mapped, wider rules, and learning secrets from files the scan leaves out (a security fix, about 25 s serial). No repeated work found. Measured in #12837."
   }
  ]
 }

@@ -82,7 +82,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | shell | 3 | V4~ | 1/1 | 0/3 | 6 | 4 | 2 | 8 | 0 |
 | solidity | 3 | V4~ | 2/2 | 0/4 | 8 | 6 | 6 | 8 | 0 |
 | sqlite | 3 | V4~ | 3/3 | 0/4 | 7 | 7 | 6 | 8 | 0 |
-| swift | 1 | V4 | 4/5 | 0/4 | 9 | 9 | 10 | 8 | 1 |
+| swift | 1 | V4 | 4/5 | 0/4 | 9 | 9 | 10 | 8 | 0 |
 | tcl | 3 | V4~ | 3/3 | 0/4 | 9 | 7 | 8 | 8 | 0 |
 | typescript | 3 | V4~ | 2/3 | 0/4 | 9 | 7 | 8 | 8 | 1 |
 | yacc | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -430,7 +430,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-panics_and_aborts-holdout-02` | holdout | fatal | fatalError call | counted |
 | `swift-panics_and_aborts-holdout-03` | holdout | fatal | preconditionFailure call | counted |
 | `swift-panics_and_aborts-holdout-04` | holdout | abort | abort process call | counted |
-| `swift-panics_and_aborts-holdout-05` | holdout | raise | NSException raise call | missed |
+| `swift-panics_and_aborts-holdout-05` | holdout | raise | NSException raise call | counted |
 | `swift-panics_and_aborts-holdout-06` | holdout | check | precondition guard check | left alone |
 | `swift-panics_and_aborts-holdout-07` | holdout | return | return Result.failure | left alone |
 | `swift-panics_and_aborts-holdout-08` | holdout | catch | do-catch handling error | left alone |

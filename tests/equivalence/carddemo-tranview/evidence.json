@@ -25,8 +25,8 @@
    "paths": [
     "tests/equivalence/carddemo-tranview/**"
    ],
-   "files": 1,
-   "sha256": "5bba71b7fa38803f7e2ddf6873e7ac3ca4a48f692df94aa4b101d3fbd7680cf4"
+   "files": 2,
+   "sha256": "2dd31742c2d59626ac3ce2222a894863296820857c2b46f5c7241b01d7b8b80e"
   },
   "harness": {
    "paths": [
@@ -59,10 +59,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "426972948accd8a83d20e1c2de7fe165fe1b31691163198114d0abd8accbf59a",
+   "sha256": "43603add23ca3911c959c0697d82f267abb50c4bea351b539a40e35ad8b71c6c",
    "components": {
     "harness:cics": "13c5c1855096612fceb0865ae0c79d622562f2dd985587c8b351af86ad699470",
-    "harness:core": "39a01949d68223a52dcbd16116aa22b156d5970c002b53e7073076415686363f"
+    "harness:core": "763b72cae47331f8430990d016d6e18f7d57c4102dbc77efd8439d813da4a208"
    }
   },
   "oracle": {
@@ -79,7 +79,7 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 62,
-   "sha256": "2e9bf6be3906fadb094ab1c92b413be5346a70676431d1e4492e13f585d13c4e",
+   "sha256": "4b4a8c446275c0abb26c162ada7ef1e0cba7f1179b6ee40d3299268a07bb9ae5",
    "components": {
     "oracle:cics-stub": "f19470c69ff93c734e51e5f1774117eed935a9c3da183e64ebfcf126c47ec708",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -91,7 +91,7 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 206,
-   "sha256": "ca352ca178d3d8e6f7c20596e2db727e36ed2a82db320df6831804499d3a6e13",
+   "sha256": "55a412651ef036778d35c35dac6cd17c063fb7bbc2aada83f8cebdbe097a74e8",
    "components": {
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
     "generator:core": "72082a111a5ecd915eda78266697d28e7634da69f5bea380ec08c57e7044f107",
@@ -205,12 +205,12 @@
    "path": "docs/language_status/cobolrt_rules.json",
    "sha256": "2354aba9a17db9ccebd2a285f4f52b756582f52698e56e32ca1c7b3f491be423"
   },
-  "digest": "adf92e5d4940eae89c8b237bc12082d794e34fc191f2a216b9a9c03ef719c7f5"
+  "digest": "b4aba9b2e088a6a5677ad203fa50594aa7ae639ae54da5c0512bb5e567d085db"
  },
  "proof": {
-  "at": "2027-01-02T00:09:00Z",
+  "at": "2027-01-02T06:48:19Z",
   "verdict": "proven",
-  "runs": 35,
+  "runs": 38,
   "fault_runs": 8,
   "environments": null,
   "outputs": {
@@ -517,6 +517,31 @@
      "ABEND",
      "RECEIVE-MAP"
     ]
+   },
+   "october-header": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RETURN",
+     "SEND-MAP"
+    ]
+   },
+   "low-value-selected": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RETURN",
+     "SEND-MAP"
+    ]
+   },
+   "stamped-selected": {
+    "equal": 3,
+    "records": 3,
+    "commands": [
+     "READ",
+     "RETURN",
+     "SEND-MAP"
+    ]
    }
   },
   "return_code_equal": null,
@@ -525,8 +550,8 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 35,
-   "passed": 35,
+   "runs": 38,
+   "passed": 38,
    "entry_points": [
     "handleLink (bytes)",
     "handleTransaction"
@@ -534,8 +559,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "c512b3348e05d9e635f786888e2cff3c4fe1c8d6+uncommitted",
-  "inputs_digest": "adf92e5d4940eae89c8b237bc12082d794e34fc191f2a216b9a9c03ef719c7f5"
+  "harness_commit": "fd72c6e770c4bff03a51343e760f9bd9f650b2d9+uncommitted",
+  "inputs_digest": "b4aba9b2e088a6a5677ad203fa50594aa7ae639ae54da5c0512bb5e567d085db"
  },
  "coverage": {
   "paragraphs": {
@@ -559,7 +584,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "adf92e5d4940eae89c8b237bc12082d794e34fc191f2a216b9a9c03ef719c7f5"
+  "inputs_digest": "b4aba9b2e088a6a5677ad203fa50594aa7ae639ae54da5c0512bb5e567d085db"
  },
  "reach": {
   "entry_points": [
@@ -648,7 +673,7 @@
   "compiler_options": null,
   "image": {
    "name": "gitgalaxy-gnucobol:3",
-   "id": "sha256:769c5f3ef28df22634623d6199496a26fdf34c96f32187afde10a91c4f1eb788",
+   "id": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
    "base": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
    "matches_pin": true,
    "mismatches": []
@@ -848,7 +873,7 @@
    },
    {
     "path": "tests/equivalence/ims/ggdli.c",
-    "sha256": "87092634627d235b98bfc9dcb30bc7c3205ea19d5038d88237c56ce76174d34e"
+    "sha256": "bb5f24f1164b5dbfeee223ff58a18ee1528a71ccfe2b8af16481356c4dc322ee"
    },
    {
     "path": "tests/equivalence/le/ceedays.c",

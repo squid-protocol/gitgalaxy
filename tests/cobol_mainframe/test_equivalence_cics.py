@@ -840,14 +840,15 @@ def test_a_facade_that_builds_its_own_task_fails_the_java_facade_side(tmp_path):
     assert proc.returncode == 1 and report["proven"] is False
     assert all(o["equal"] == o["records"] for o in report["outputs"].values())  # runTask: unchanged, passes
     facade = report["facade"]["outputs"]
-    # #11193: these two enter by handleLink, which the mutation leaves alone
+    # #11193: these enter by handleLink (with the bytes, or by reference), which the mutation leaves alone
     linked = ["pf3-linked-entry-no-area", "pf3-linked-entry-with-area"]
-    for name in linked:
+    by_reference = ["pf3-linked-entry-by-reference"]
+    for name in linked + by_reference:
         got = facade.pop(name)
         assert got["pass"] and not got.get("refused"), (name, got)
     assert facade and all(not o["pass"] and o.get("refused") for o in facade.values())
     entries = {e["method"]: e["scenarios"] for e in report["facade"]["entry_points"]}
-    assert entries == {"handleLink (bytes)": linked}
+    assert entries == {"handleLink (bytes)": linked, "handleLink": by_reference}
 
 
 # ---- #4449: the java-facade side's verdicts -------------------------------------------------------------------

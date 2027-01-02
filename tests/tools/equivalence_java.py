@@ -2012,8 +2012,10 @@ def _run_direct(project: Path, argline: str, shell: dict[str, str]) -> subproces
         return subprocess.CompletedProcess(
             args=[str(java_bin / "java"), *split_argline(argline), "-cp", full, "EquivalenceMain"],
             returncode=124,
-            stdout=exc.stdout or "",
-            stderr=((exc.stderr or "") + f"\njava EquivalenceMain timed out after {JAVA_DIRECT_TIMEOUT}s").lstrip(),
+            stdout=decode_output(exc.stdout),
+            stderr=(
+                decode_output(exc.stderr) + f"\njava EquivalenceMain timed out after {JAVA_DIRECT_TIMEOUT}s"
+            ).lstrip(),
         )
 
 

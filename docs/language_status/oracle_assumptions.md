@@ -8402,6 +8402,14 @@ that the health estate's own `CUSTOMER` table behaves the same.
     cannot checkpoint GSAM databases" (Application Programming, the list under "If your application program accesses GSAM
     databases"); the runtimes do not refuse a basic CHKP
     in a BMP that has a GSAM PCB, and model no restart. No burned program has both.
+  - **The CHKP ID is output, and it is compared (#11193).** IBM: "IMS sends the checkpoint ID to the z/OS console and
+    the SYSOUT listing in message DFS0540I", and "also records the checkpoint ID in the type X'41' IMS log record"
+    (Db2 12 for z/OS, "Finding the DL/I batch checkpoint ID",
+    https://www.ibm.com/docs/en/db2-for-zos/12?topic=program-finding-dli-batch-checkpoint-id), and a restart names it.
+    Each performed `EXEC DLI CHKP` appends its 8 ID bytes, in hex, to `chkp.log` on both sides (`GGDLICHKP`,
+    `DetDli.checkpoint`), and `equivalence.py` compares the two in call order. Not modelled: the message's text and
+    timestamp, and the log record. ASSUMPTION: a CHKP answered by a planned fault takes no checkpoint and records
+    nothing.
   - CALL 'CBLTDLI' in a BMP (#5233) is the same lane: a program with `PROCEDURE DIVISION USING io-pcb db-pcb ...` whose
     `ENTRY 'DLITCBL'` lists exactly the DB PCBs (PAUDBLOD: IMS enters a BMP at the header and passes the I/O PCB first,
     CMPAT=YES, so the ENTRY list is the header's minus its first) is read as a BMP on both sides (`stmt.Procedure.division_using`,

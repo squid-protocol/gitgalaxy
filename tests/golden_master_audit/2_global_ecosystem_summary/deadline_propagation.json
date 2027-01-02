@@ -107,7 +107,7 @@
       },
       "rust": {
         "absent": 1451,
-        "absent_io_exposed": 67,
+        "absent_io_exposed": 65,
         "carried": 2,
         "dropped": 0,
         "dropped_at_depth_1": 0,
@@ -134,7 +134,7 @@
     ],
     "Counts": {
       "absent": 13179,
-      "absent_io_exposed": 2913,
+      "absent_io_exposed": 2911,
       "carried": 570,
       "carried_to_external_boundary": 39,
       "dropped": 2,

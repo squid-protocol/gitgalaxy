@@ -1257,21 +1257,21 @@
       "crystal/SOURCES.md": 0.0
     },
     "crystal/crystal_stdlib_http": {
-      "crystal/crystal_stdlib_http/client.cr": 6.598,
+      "crystal/crystal_stdlib_http/client.cr": 6.554,
       "crystal/crystal_stdlib_http/client_response.cr": 6.692,
-      "crystal/crystal_stdlib_http/common.cr": 6.885,
-      "crystal/crystal_stdlib_http/content.cr": 6.156,
+      "crystal/crystal_stdlib_http/common.cr": 7.244,
+      "crystal/crystal_stdlib_http/content.cr": 6.65,
       "crystal/crystal_stdlib_http/cookie.cr": 5.868,
       "crystal/crystal_stdlib_http/cookies.cr": 6.088,
       "crystal/crystal_stdlib_http/formdata.cr": 6.101,
       "crystal/crystal_stdlib_http/formdata_builder.cr": 6.869,
       "crystal/crystal_stdlib_http/formdata_parser.cr": 5.785,
       "crystal/crystal_stdlib_http/formdata_part.cr": 5.493,
-      "crystal/crystal_stdlib_http/headers.cr": 5.62,
+      "crystal/crystal_stdlib_http/headers.cr": 5.505,
       "crystal/crystal_stdlib_http/log.cr": 6.607,
       "crystal/crystal_stdlib_http/params.cr": 3.267,
-      "crystal/crystal_stdlib_http/request.cr": 5.937,
-      "crystal/crystal_stdlib_http/server.cr": 6.82,
+      "crystal/crystal_stdlib_http/request.cr": 6.079,
+      "crystal/crystal_stdlib_http/server.cr": 6.776,
       "crystal/crystal_stdlib_http/server_context.cr": 6.785,
       "crystal/crystal_stdlib_http/server_handler.cr": 7.246,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 6.228
@@ -1776,7 +1776,7 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": 6.873,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": 6.17,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 6.988,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 6.044,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 6.114,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": 6.733,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": 6.624,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": 6.709
@@ -1843,7 +1843,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": 6.829,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": 6.982,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": 6.959,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": 5.31,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": 5.368,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": 6.327,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": 5.767,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": 5.294,
@@ -2014,13 +2014,13 @@
       "groovy/spock/SpockTransform.java": 5.978
     },
     "groovy/spock_core_groovy": {
-      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 8.396,
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 8.387,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": 5.844,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": 6.577,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": 6.467,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": 5.973,
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": 7.141,
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": 6.291,
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": 7.188,
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": 6.462,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": 5.727,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": 5.136,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": 7.202,
@@ -2059,7 +2059,7 @@
       "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": 5.451
     },
     "groovy/spock_specs": {
-      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": 3.806,
+      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": 4.475,
       "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": 4.837,
       "groovy/spock_specs/org_spockframework_datapipes_DataPipesIteratorSpec.groovy": 5.737,
       "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": 3.551,
@@ -3149,19 +3149,19 @@
       "objective-c/SOURCES.md": 0.0
     },
     "objective-c/afnetworking": {
-      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 5.747,
-      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 7.59,
-      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 9.013,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 6.062,
-      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 6.564,
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 6.985,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 6.22,
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 6.346,
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 7.608,
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 9.183,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 6.335,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 7.017,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 7.019,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 6.251,
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 7.614,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 6.585,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 6.218,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 5.968,
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 5.844,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 7.417,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 7.63,
       "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 6.227,
       "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 7.128
     },
@@ -3177,12 +3177,12 @@
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": 2.903,
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 5.401,
-      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 5.591,
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 7.4,
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": 9.788,
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 7.883,
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": 2.903,
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": 5.173,
-      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 6.548,
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 6.57,
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": 6.021,
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 7.667
     },
@@ -4163,12 +4163,12 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 7.666,
-      "scala/kafka/KafkaApis.scala": 7.694,
-      "scala/kafka/KafkaRaftManager.scala": 6.301,
-      "scala/kafka/LogManager.scala": 6.42,
-      "scala/kafka/Partition.scala": 5.873,
-      "scala/kafka/ReplicaManager.scala": 7.782,
-      "scala/kafka/SocketServer.scala": 6.252
+      "scala/kafka/KafkaApis.scala": 7.773,
+      "scala/kafka/KafkaRaftManager.scala": 6.53,
+      "scala/kafka/LogManager.scala": 6.564,
+      "scala/kafka/Partition.scala": 5.974,
+      "scala/kafka/ReplicaManager.scala": 7.8,
+      "scala/kafka/SocketServer.scala": 6.343
     },
     "scheme": {
       "scheme/SOURCES.md": 0.0
@@ -4753,7 +4753,7 @@
       "tcl/SOURCES.md": 0.0
     },
     "tcl/macports_port_api": {
-      "tcl/macports_port_api/fetch_common.tcl": 8.047,
+      "tcl/macports_port_api/fetch_common.tcl": 8.055,
       "tcl/macports_port_api/library.tcl": 6.69,
       "tcl/macports_port_api/portactivate.tcl": 5.679,
       "tcl/macports_port_api/portbuild.tcl": 5.435,
@@ -4769,14 +4769,14 @@
       "tcl/macports_port_api/portfetch.tcl": 7.402,
       "tcl/macports_port_api/portinstall.tcl": 6.689,
       "tcl/macports_port_api/portlint.tcl": 8.446,
-      "tcl/macports_port_api/portlivecheck.tcl": 9.026,
+      "tcl/macports_port_api/portlivecheck.tcl": 9.039,
       "tcl/macports_port_api/portload.tcl": 6.733,
       "tcl/macports_port_api/portmain.tcl": 8.77
     },
     "tcl/macports_registry": {
       "tcl/macports_registry/common.tcl": 3.01,
-      "tcl/macports_registry/depends.tcl": 5.271,
-      "tcl/macports_registry/entry.tcl": 5.334,
+      "tcl/macports_registry/depends.tcl": 5.367,
+      "tcl/macports_registry/entry.tcl": 5.389,
       "tcl/macports_registry/portimage.tcl": 7.759,
       "tcl/macports_registry/portuninstall.tcl": 7.409,
       "tcl/macports_registry/receipt_flat.tcl": 6.248,
@@ -4790,7 +4790,7 @@
       "tcl/sqlite/malloc_common.tcl": 5.569,
       "tcl/sqlite/speedtest.tcl": 4.412,
       "tcl/sqlite/tester.tcl": 8.304,
-      "tcl/sqlite/testrunner.tcl": 6.338
+      "tcl/sqlite/testrunner.tcl": 6.345
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0.0

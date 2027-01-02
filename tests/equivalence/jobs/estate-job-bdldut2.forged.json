@@ -31,6 +31,20 @@
    "recfm": "FB",
    "seed": "tests/equivalence/est-bdld-sort-bdldut2/sortjnf2.txt",
    "source": "made-up records (the estate ships no data), as the JNK030 step case's"
+  },
+  "PROD.BDLD.LOADLIB(BDLDRPT)": {
+   "job": "BDLDUT2",
+   "lrecl": 80,
+   "recfm": "FB",
+   "seed": "tests/equivalence/jobs/bdld-ut2-bdldrpt.txt",
+   "source": "a made-up load library member (the estate ships no load modules)"
+  },
+  "PROD.BDLD.LOADLIB(BDLDDB2)": {
+   "job": "BDLDUT2",
+   "lrecl": 80,
+   "recfm": "FB",
+   "seed": "tests/equivalence/jobs/bdld-ut2-bdlddb2.txt",
+   "source": "a made-up load library member (the estate ships no load modules)"
   }
  },
  "steps": [
@@ -39,6 +53,13 @@
    "job": "BDLDUT2",
    "jcl_steps": [
     "IDC010"
+   ]
+  },
+  {
+   "case": "bdldut2-ieb",
+   "job": "BDLDUT2",
+   "jcl_steps": [
+    "CPY020"
    ]
   },
   {
@@ -55,6 +76,18 @@
    "dd": "XREF",
    "job": "BDLDUT2",
    "dataset": "PROD.BDLD.XREF2"
+  },
+  {
+   "case": "bdldut2-ieb",
+   "dd": "PROD.BDLD.LOADBAK(BDLDRPT)",
+   "job": "BDLDUT2",
+   "dataset": "PROD.BDLD.LOADBAK(BDLDRPT)"
+  },
+  {
+   "case": "bdldut2-ieb",
+   "dd": "PROD.BDLD.LOADBAK(BDLDDB2)",
+   "job": "BDLDUT2",
+   "dataset": "PROD.BDLD.LOADBAK(BDLDDB2)"
   },
   {
    "case": "est-bdld-sort-bdldut2",

@@ -14,7 +14,7 @@ from _timing import assert_scales_linearly
 
 
 def kept(source: str) -> str:
-    return " ".join(module_text(source, source, "cpp").split())
+    return " ".join(module_text(source, source, "cpp").split()).removesuffix(";").rstrip()
 
 
 @pytest.mark.parametrize(
@@ -40,7 +40,15 @@ def test_an_initialiser_is_kept(source, expected):
         "int compute(int a, int b);",
         "void run(int a = compute(1));",
         "Motor motor(make());",
-        "struct A { int x = f(); A() = default; virtual void g() = 0; };",
+        "struct A { A() : a{f()}, b{g()} {} int a, b; };",
+        "struct A { void r() { int y = q(); } };",
+        "struct A { A() = default; virtual void g() = 0; };",
+        "struct S make() { int y = f(); }",
+        "void r() const { x{f()}; }",
+        "__interface I { void f(); };",
+        "enum class E { a = f() };",
+        "int x{[] { return f(); }()};",
+        "template <class T> T v{f()};",
         "A& operator=(const A& other);",
         "bool operator==(A a, A b);",
         "A& operator+=(int n);",
@@ -57,6 +65,35 @@ def test_an_initialiser_is_kept(source, expected):
 )
 def test_what_runs_nothing_at_file_scope_is_blanked(source):
     assert "(" not in kept(source)
+
+
+@pytest.mark.parametrize(
+    ("source", "calls"),
+    [
+        ("int x{compute()};", ["compute"]),
+        ("static int a[2]{f(), g()};", ["f", "g"]),
+        ("int a{f()}, b{g()};", ["f", "g"]),
+        ("int Foo::n{compute()};", ["compute"]),
+        ("struct A { int x = f(); int y{g()}; public: std::vector<int> v{h()}; };", ["f", "g", "h"]),
+        ("class A { struct C { int z = deep(); } c; };", ["deep"]),
+        # the module unit has no class: a bare call that may be a member draws nothing
+        ("struct A { int x = own(); static int own(); };", []),
+        ("struct A { static int own(); struct C { int z{own()}; } c; };", []),
+        ("struct A : B { int x = maybe(); int y = other.get(); int z = ns::make(); };", ["get", "make"]),
+        # two initialisers never join into one call
+        ("auto p = handler;\nint n = (a);", []),
+    ],
+)
+def test_the_module_unit_calls(source, calls):
+    units = StructuralExtractor("cpp", LANGUAGE_DEFINITIONS).splice(source, "")["functions"]
+    assert [c for u in units if u["name"] == "__global_context__" for c in u["calls_out_to"]] == calls
+
+
+def test_a_large_class_is_read_in_linear_time():
+    def source(n):
+        return "struct A {\n" + "  int x = f();\n  int y{g()};\n  void h(int a) { a++; }\n" * n + "};\n"
+
+    assert_scales_linearly(lambda n: module_text(source(n), source(n), "cpp"), 1500, 6000)
 
 
 @pytest.mark.parametrize(

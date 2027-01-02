@@ -443,3 +443,63 @@ expect = ["main.cpp:<module> -> motor.hpp:twice"]
 "motor.cpp" = "#include \"motor.hpp\"\nMotor motor;\nint Motor::run(int a) { return a; }\nint compute(int a, int b) { return a + b; }\nnamespace drv { int spin(int a) { return a; } }\n"
 "alpha.cpp" = "struct Alpha {\n    int run(int a) { return a; }\n    template <class T> T get(int a) { return T(a); }\n};\nnamespace other { int spin(int a) { return a; } }\n"
 "main.cpp" = "#include \"motor.hpp\"\nint total = twice<int>(1);\n"
+
+[[case]]
+id = "CALL-CPP-025"
+kind = "call"
+title = "call in a default member initialiser"
+shape = "call:name"
+status = "supported"
+expect = ["main.cpp:<module> -> motor.cpp:compute"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    int run(int a);\n};\nint compute(int a);\n"
+"motor.cpp" = "#include \"motor.hpp\"\nint Motor::run(int a) { return a; }\nint compute(int a) { return a; }\n"
+"main.cpp" = "#include \"motor.hpp\"\nclass Car {\n    int speed = compute(1);\n};\n"
+
+[[case]]
+id = "CALL-CPP-026"
+kind = "call"
+title = "call in a file-scope brace initialiser"
+shape = "call:name"
+status = "supported"
+expect = ["main.cpp:<module> -> motor.cpp:compute"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    int run(int a);\n};\nint compute(int a);\n"
+"motor.cpp" = "#include \"motor.hpp\"\nint Motor::run(int a) { return a; }\nint compute(int a) { return a; }\n"
+"main.cpp" = "#include \"motor.hpp\"\nint total{compute(1)};\n"
+
+[[case]]
+id = "CALL-CPP-027"
+kind = "call"
+title = "call in a brace default member initialiser"
+shape = "call:name"
+status = "supported"
+expect = ["main.cpp:<module> -> motor.cpp:compute"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    int run(int a);\n};\nint compute(int a);\n"
+"motor.cpp" = "#include \"motor.hpp\"\nint Motor::run(int a) { return a; }\nint compute(int a) { return a; }\n"
+"main.cpp" = "#include \"motor.hpp\"\nstruct Car {\npublic:\n    int speed{compute(1)};\n};\n"
+
+[[case]]
+id = "CALL-CPP-028"
+kind = "call"
+title = "constructor member list is not a module-level call"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["main.cpp:Car -> motor.cpp:compute"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    int run(int a);\n};\nint compute(int a);\n"
+"motor.cpp" = "#include \"motor.hpp\"\nint Motor::run(int a) { return a; }\nint compute(int a) { return a; }\n"
+"main.cpp" = "#include \"motor.hpp\"\nstruct Car {\n    int a;\n    int b;\n    Car() : a{compute(1)}, b{compute(2)} {}\n};\n"
+
+[[case]]
+id = "CALL-CPP-029"
+kind = "call"
+title = "a default member initialiser calling the class's own method draws no edge to the free function of that name"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    int run(int a);\n};\nint compute(int a);\n"
+"motor.cpp" = "#include \"motor.hpp\"\nint Motor::run(int a) { return a; }\nint compute(int a) { return a; }\n"
+"main.cpp" = "#include \"motor.hpp\"\nstruct Car {\n    static int compute(int a) { return a; }\n    int speed = compute(1);\n};\n"

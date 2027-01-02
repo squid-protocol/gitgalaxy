@@ -28,10 +28,14 @@ RELEASED_SCRIPTS = {
         cobol-schema-forge cobol-system-limits""".split()
     ),
     "2.14.2": frozenset({"gitgalaxy"}),
+    "2.14.3": frozenset({"gitgalaxy"}),
 }
 # What `gitgalaxy` runs in each of those releases that has it, as far as the templates use it.
 RELEASED_SUBCOMMANDS = {
     "2.14.2": frozenset(
+        {"scan", "check secrets", "check binaries", "check imports", "check apis", "logs pii", "logs search"}
+    ),
+    "2.14.3": frozenset(
         {"scan", "check secrets", "check binaries", "check imports", "check apis", "logs pii", "logs search"}
     ),
 }

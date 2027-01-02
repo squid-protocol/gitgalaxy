@@ -805,27 +805,27 @@ expect = []
 [[case]]
 id = "CALL-GO-057"
 kind = "call"
-title = "a call on an interface-typed field, parameter or local draws no edge to an unrelated type's method"
+title = "a call on an interface-typed field, parameter or local draws no edge to a type that does not implement it"
 shape = "call:selector+in-func"
 status = "supported"
 expect = []
 [case.files]
 "s.go" = "package main\n\ntype App struct {\n\ts Saver\n}\n\nfunc (a *App) Run() {\n\ta.s.Save()\n}\n\nfunc Use(s Saver) {\n\ts.Save()\n}\n\nfunc Local() {\n\tvar s Saver\n\ts.Save()\n}\n"
-"iface.go" = "package main\n\ntype Saver interface {\n\tSave()\n}\n"
+"iface.go" = "package main\n\ntype Saver interface {\n\tSave()\n\tLoad()\n}\n"
 "order.go" = "package main\n\ntype Order struct{}\n\nfunc (o *Order) Save() {}\n"
 
 [[case]]
 id = "CALL-GO-058"
 kind = "call"
-title = "another package's interface and an embedded interface draw no edge"
+title = "another package's interface and an embedded interface draw no edge to a type that does not implement it"
 shape = "call:selector+in-func"
 status = "supported"
 expect = []
 [case.files]
 "go.mod" = "module example.com/app\n\ngo 1.21\n"
 "s.go" = "package main\n\nimport \"example.com/app/store\"\n\ntype App struct {\n\tstore.Saver\n}\n\ntype Box struct {\n\tLocal\n}\n\nfunc Use(s store.Saver, b *Box) {\n\ts.Save()\n\tb.Save()\n}\n"
-"local.go" = "package main\n\ntype Local interface {\n\tSave()\n}\n"
-"store/saver.go" = "package store\n\ntype Saver interface {\n\tSave()\n}\n"
+"local.go" = "package main\n\ntype Local interface {\n\tSave()\n\tLoad()\n}\n"
+"store/saver.go" = "package store\n\ntype Saver interface {\n\tSave()\n\tLoad()\n}\n"
 "order.go" = "package main\n\ntype Order struct{}\n\nfunc (o *Order) Save() {}\n"
 
 [[case]]
@@ -851,3 +851,29 @@ expect = ["s.go:Use -> s.go:Save"]
 "go.mod" = "module example.com/app\n\ngo 1.21\n"
 "s.go" = "package main\n\ntype Saver struct{}\n\nfunc (s *Saver) Save() {}\n\nfunc Use(s *Saver) {\n\ts.Save()\n}\n"
 "store/saver.go" = "package store\n\ntype Saver interface {\n\tSave()\n}\n"
+
+[[case]]
+id = "CALL-GO-061"
+kind = "call"
+title = "a call on an interface with one implementation in the repository takes that type's method"
+shape = "call:selector+in-func"
+status = "supported"
+expect = ["s.go:Use -> order.go:Save"]
+[case.files]
+"s.go" = "package main\n\nfunc Use(s Saver) {\n\ts.Save()\n}\n"
+"iface.go" = "package main\n\ntype Saver interface {\n\tSave()\n\tLoad()\n}\n"
+"order.go" = "package main\n\ntype Order struct{}\n\nfunc (o *Order) Save() {}\n\nfunc (o *Order) Load() {}\n"
+"user.go" = "package main\n\ntype User struct{}\n\nfunc (u *User) Save() {}\n"
+
+[[case]]
+id = "CALL-GO-062"
+kind = "call"
+title = "a call on an interface with two implementations draws no edge"
+shape = "call:selector+in-func"
+status = "supported"
+expect = []
+[case.files]
+"s.go" = "package main\n\nfunc Use(s Saver) {\n\ts.Save()\n}\n"
+"iface.go" = "package main\n\ntype Saver interface {\n\tSave()\n}\n"
+"order.go" = "package main\n\ntype Order struct{}\n\nfunc (o *Order) Save() {}\n"
+"user.go" = "package main\n\ntype User struct{}\n\nfunc (u *User) Save() {}\n"

@@ -1108,6 +1108,15 @@ def _held_by_property(shape: str | None) -> bool:
     return (_object_of(shape) or "").startswith(".")
 
 
+def _set_arity_range(definition: _Definition, func: dict[str, Any]) -> None:
+    """[fewest, most (None: variadic), the header's parameter count] (#8161 P5), where the detector read one."""
+    rng = func.get("arity_range")
+    if isinstance(rng, list) and len(rng) in (2, 3):
+        definition.min_arity, definition.max_arity = int(rng[0]), (None if rng[1] is None else int(rng[1]))
+        if len(rng) == 3:
+            definition.arity = int(rng[2])
+
+
 class _Bucket:
     """Every definition of one name in one link group. The lookup sets are built
     on first use -- most names in a repository are never called by that name:
@@ -1252,20 +1261,21 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                 # signature -- no code runs there, so no call lands there. A
                 # class's declaration is kept aside (#3836, see _Bucket.signatures).
                 if owner_key is not None:
-                    index.setdefault((group, _key(leaf, lang)), _Bucket()).signatures.append(
-                        _Definition(
-                            path,
-                            dir_,
-                            parts,
-                            stem,
-                            name,
-                            int(func.get("start_line", 0) or 0),
-                            owner_key,
-                            "function",
-                            shape,
-                            pkg=pkg,
-                        )
+                    declaration = _Definition(
+                        path,
+                        dir_,
+                        parts,
+                        stem,
+                        name,
+                        int(func.get("start_line", 0) or 0),
+                        owner_key,
+                        "function",
+                        shape,
+                        int(func.get("args", 0) or 0),
+                        pkg=pkg,
                     )
+                    _set_arity_range(declaration, func)
+                    index.setdefault((group, _key(leaf, lang)), _Bucket()).signatures.append(declaration)
                 continue
             definition = _Definition(
                 path,
@@ -1292,12 +1302,7 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                 arg0_kind=func.get("cpp_arg0_kind") if lang == "cpp" else None,
             )
             definition.prop = bool(_PROPERTY_DECORATORS.intersection(func.get("decorated_by") or ()))
-            rng = func.get("arity_range")
-            if isinstance(rng, list) and len(rng) in (2, 3):
-                # [fewest, most (None: variadic), the header's parameter count] (#8161 P5)
-                definition.min_arity, definition.max_arity = int(rng[0]), (None if rng[1] is None else int(rng[1]))
-                if len(rng) == 3:
-                    definition.arity = int(rng[2])
+            _set_arity_range(definition, func)
             index.setdefault((group, _key(leaf, lang)), _Bucket()).add(definition)
         for cls in f.get("classes", []) or []:
             name = str(cls.get("name") or "")
@@ -1958,27 +1963,105 @@ def _swift_library_receiver(
     return not added or callee in _SWIFT_LIBRARY_MEMBERS
 
 
-def _go_interfaces(parsed_files: list[dict[str, Any]]) -> dict[str, set[str]]:
-    """#11127: interface name key -> the Go files declaring an interface of that name."""
-    found: dict[str, set[str]] = {}
-    for f in parsed_files:
-        if str(f.get("lang_id", "")).lower() == "go":
+class _GoInterfaces:
+    """#11127: the repo's Go interfaces and the method set of every type, by (package dir, type key).
+
+    A Go type implements an interface by having its methods. A call on an interface runs whatever value it holds, so
+    it links only when every implementation in the repo runs one and the same method."""
+
+    def __init__(self, parsed_files: list[dict[str, Any]], fields: _ClassFields) -> None:
+        # interface key -> (package dir, declared method keys, embedded interface keys)
+        self.declared: dict[str, list[tuple[str, set[str], list[str]]]] = {}
+        own: dict[tuple[str, str], set[str]] = {}
+        for f in parsed_files:
+            if str(f.get("lang_id", "")).lower() != "go":
+                continue
+            dir_ = _dirname(str(f.get("path", "")))
             for cls in f.get("classes", []) or []:
                 if cls.get("is_interface"):
-                    found.setdefault(_key(str(cls.get("name") or ""), "go"), set()).add(str(f.get("path", "")))
-    return found
+                    self.declared.setdefault(_key(str(cls.get("name") or ""), "go"), []).append(
+                        (
+                            dir_,
+                            {_key(m, "go") for m in cls.get("interface_methods") or ()},
+                            [_key(e, "go") for e in cls.get("interface_embeds") or ()],
+                        )
+                    )
+            for func in f.get("functions", []) or []:
+                leaf, prefix = _leaf(str(func.get("name") or ""))
+                owner = func.get("parent_class_name") or prefix
+                if leaf and owner and func.get("def_shape") != "signature":
+                    own.setdefault((dir_, _key(_leaf(owner)[0], "go")), set()).add(_key(leaf, "go"))
+        embedded = {
+            (_dirname(path), key): [_key(typ, "go") for name, typ in members.items() if name.startswith("*")]
+            for key, (path, members, _) in fields.items()
+        }
+        homes: dict[str, set[tuple[str, str]]] = {}
+        for tid in [*own, *embedded]:
+            homes.setdefault(tid[1], set()).add(tid)
+        # method key -> type -> the type whose method it runs (its own, else the shallowest embedded one's)
+        self.runs: dict[str, dict[tuple[str, str], tuple[str, str]]] = {}
+        self.methods: dict[tuple[str, str], set[str]] = {}
+        for tid in sorted({*own, *embedded}):
+            level, seen = [tid], {tid}
+            names = self.methods.setdefault(tid, set())
+            while level:
+                inner: list[tuple[str, str]] = []
+                for at in level:
+                    for method in own.get(at, ()):
+                        if method not in names:
+                            names.add(method)
+                            self.runs.setdefault(method, {})[tid] = at
+                    for key in embedded.get(at, ()):
+                        there = (at[0], key)
+                        if there not in own and there not in embedded:
+                            if len(homes.get(key, ())) != 1:
+                                continue
+                            there = next(iter(homes[key]))
+                        if there not in seen:
+                            seen.add(there)
+                            inner.append(there)
+                level = inner
+
+    def method_set(self, dir_: str, methods: set[str], embeds: list[str], seen: set[str]) -> set[str]:
+        """An interface's methods with those of the repo interfaces it embeds (a library one adds none)."""
+        found = set(methods)
+        for key in embeds:
+            if key not in seen:
+                seen.add(key)
+                decls = self.declared.get(key, [])
+                for d, inner, more in [x for x in decls if x[0] == dir_] or decls:
+                    found |= self.method_set(d, inner, more, seen)
+        return found
+
+    def definers(self, dirs: set[str], keys: list[str], method: str) -> set[tuple[str, str]]:
+        """The types whose `method` a call on the interfaces `keys` of `dirs` may run."""
+        found: set[tuple[str, str]] = set()
+        for key in keys:
+            for dir_, methods, embeds in self.declared.get(key, []):
+                if dir_ in dirs and (needed := self.method_set(dir_, methods, embeds, {key})):
+                    found |= {at for tid, at in self.runs.get(method, {}).items() if needed <= self.methods[tid]}
+        return found
 
 
 def _go_undeclared(
-    caller: "_File", key: str, scope: set[str] | None, owned: Callable[[str], "_Definition | None"]
+    caller: "_File", key: str, scope: set[str] | None, bucket: "_Bucket", owned: Callable[[str], "_Definition | None"]
 ) -> tuple[str, "_Definition | None"] | None:
     """#11127: a method the typed Go type `key` does not declare itself, looked for in the types it embeds,
-    shallowest first. An interface (the type, or an embedded one) runs whatever value it holds, so the call draws
-    nothing, never an unrelated type's same-named method. None: neither is in the chain."""
+    shallowest first. On an interface (the type, or an embedded one) the call draws the one method every
+    implementation in the repo runs, else nothing: never a same-named method of a type that does not implement it.
+    None: neither is in the chain."""
     dirs = {_dirname(p) for p in scope} if scope else {caller.dir}
+    go = caller.go_interfaces
     level, seen = [key], {key}
     while level:
-        if any(_dirname(p) in dirs for k in level for p in caller.go_interfaces.get(k, ())):
+        if go is not None and (found := [k for k in level if any(x[0] in dirs for x in go.declared.get(k, ()))]):
+            method = _key(_leaf(bucket.defs[0].name)[0], "go") if bucket.defs else ""
+            definers = go.definers(dirs, found, method)
+            if len(definers) == 1:
+                ((dir_, owner_key),) = definers
+                defs = [d for d in bucket.by_owner.get(owner_key, ()) if _dirname(d.path) == dir_]
+                if defs:
+                    return "typed", _nearest_of(defs, caller.parts) or min(defs, key=lambda d: d.path)
             return "none", None
         inner: list[str] = []
         for k in level:
@@ -2715,6 +2798,7 @@ class _File:
     __slots__ = (
         "ada_units",
         "aliases",
+        "call_arities",
         "class_files",
         "depth",
         "dir",
@@ -2787,9 +2871,11 @@ class _File:
         self.imported_dirs = {posixpath.basename(_dirname(p)) for p in imported}
         self.java_imports: tuple[str, ...] = ()
         self.ada_units: AdaUnits | None = None  # #10713: the library units, with `includes` the files this one sees
-        # #11127 (Go): the repo's struct field maps and interface name key -> files declaring it (shared, repo-wide)
+        # #11127 (Go): the repo's struct field maps and its interfaces (shared, repo-wide)
         self.go_fields: _ClassFields = {}
-        self.go_interfaces: dict[str, set[str]] = {}
+        self.go_interfaces: _GoInterfaces | None = None
+        # the current function's argument counts per callee (the detector's `calls_out_arities`)
+        self.call_arities: dict[str, list[int]] = {}
 
 
 _Cache = dict[tuple[str, str, int], _Definition | None]
@@ -3876,7 +3962,7 @@ def _resolve_one(
             if d is not None:
                 return "typed", d
         if caller.lang == "go":
-            promoted = _go_undeclared(caller, typed[qualifier][0], scope, owned)
+            promoted = _go_undeclared(caller, typed[qualifier][0], scope, bucket, owned)
             if promoted is not None:
                 return promoted
         if caller.lang in ("java", "kotlin"):
@@ -3886,6 +3972,10 @@ def _resolve_one(
                 declared = [
                     s for s in bucket.signatures if s.owner_key == owner_key and (scope is None or s.path in scope)
                 ]
+                if caller.lang == "kotlin" and any(d.shape == EXTENSION_SHAPE for d in bucket.defs):
+                    # a member wins over an extension only when the call's arguments fit it
+                    counts = caller.call_arities.get(declared[0].name.rsplit(".", 1)[-1], []) if declared else []
+                    declared = [s for s in declared if any(s.arity == n or s.fits(n) for n in counts)]
                 if declared:
                     return "typed", _nearest_of(declared, caller.parts) or min(declared, key=lambda s: s.path)
     head = qualifier.split(".", 1)[0]
@@ -4768,7 +4858,7 @@ def resolve_calls(
                         bucket_f[fname] = resolved_ft
     chain_fields = {lang: _class_fields(parsed_files, lang) for lang in _FIELD_CHAIN_LANGS}
     swift_fields = _swift_class_fields(parsed_files)
-    go_interfaces = _go_interfaces(parsed_files)
+    go_interfaces = _GoInterfaces(parsed_files, chain_fields["go"])
     php_returns = _php_returns(parsed_files)
     swift_names = _swift_type_names(parsed_files)
     # #11127: the types whose members some swift file writes; a library one (`extension String`) has no class row
@@ -5094,6 +5184,7 @@ def resolve_calls(
             # #11127: a held literal answers `this` only where its whole path is known (`.api.jobs`, not `.jobs`)
             caller.this_object = None if own_object and own_object.rfind(".") == 0 else own_object
             caller.singleton = shape.startswith(SINGLETON_NEW_SHAPE)
+            caller.call_arities = func.get("calls_out_arities") or {}
             caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:
                 # Out-of-line C++ methods in `.cc` files inherit member field types declared in the class header.

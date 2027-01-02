@@ -273,8 +273,10 @@ class _ClassInfoWithBounds(ClassInfo, total=False):
     qualified_name: str
     # #10123: Ruby modules the class `prepend`s, nearest first
     prepends: list[str]
-    # #11127: Go `type X interface`
+    # #11127: Go `type X interface`, the methods its body declares and the interfaces it embeds
     is_interface: bool
+    interface_methods: list[str]
+    interface_embeds: list[str]
     # #10123: Ruby modules a concern's `included do` includes / prepends into the including class
     concern_includes: list[str]
     concern_prepends: list[str]
@@ -9292,7 +9294,13 @@ class StructuralExtractor:
                 )
                 class_body_spans[id(classes[-1])] = (start_idx, end_idx)
                 if self.primary_lang_id == "go" and match.group(0).endswith("interface"):
-                    classes[-1]["is_interface"] = True  # #11127: a call on it picks no concrete method
+                    classes[-1]["is_interface"] = True  # #11127: a call on it runs an implementation's method
+                    body = class_safe_stream[match.end() : end_idx]
+                    members = [s.strip() for s in re.split(r"[\n;]", body[body.find("{") + 1 : body.rfind("}")])]
+                    classes[-1]["interface_methods"] = [m[1] for s in members if (m := re.match(r"(\w+)[ \t]*\(", s))]
+                    classes[-1]["interface_embeds"] = [
+                        m[1] for s in members if (m := re.fullmatch(r"(?:\w+\.)?(\w+)", s))
+                    ]
                 if self.primary_lang_id == "php" and not inheritance:
                     # #8161 (PR 5): `class C extends B` and the traits its body `use`s, so `$this->m()` walks to
                     # an inherited (or trait) method

@@ -248,8 +248,12 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w.$@])writeLines\([^\n]{1,200}?\b(?:stderr|stdout)\(\)"
         ),
         "explicit_casts": re.compile(
-            r"(?<![\w$@])as\.[A-Za-z]\w*\(|(?<![\w.$@])(?:as_(?:tibble|date|datetime|integer|numeric|character)"
-            r"|storage\.mode|type\.convert|parse_number|parse_integer)\("
+            r"(?<![\w$@])as\.[A-Za-z]\w*\(|(?<![\w.$@])(?:as_(?:tibble|date|datetime|integer|numeric|character"
+            r"|factor|double|logical|vector|string|list|label)"
+            r"|storage\.mode|type\.convert|parse_(?:number|integer|double|logical|date|datetime|factor|time)"
+            # #12203: `as(x, "T")`, flattening, text and number forms, and lubridate's parsers
+            r"|as|unlist|toString|strtoi|strptime|factor|numeric_version|data\.matrix"
+            r"|(?:ymd|ydm|mdy|myd|dmy|dym)(?:_h(?:ms?)?)?)\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![\w.$@])(?:charToRaw|rawToChar|utf8ToInt|intToUtf8|iconv|enc2utf8|enc2native|stri_encode)[ \t]*\("
         ),

@@ -567,7 +567,12 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         # Forceful type coercion bypassing the safety engine. Strictly defining known Fortran intrinsic type conversion functions.
         "explicit_casts": re.compile(
-            r"(?i)\b(?:int|real|cmplx|dble|achar|char|iachar|ichar)[ \t]*\([^)]*\)"
+            # #12203: a type spec (`real(dp) :: x`, `real(8) function f`, `type(real(8))`, `implicit real(a-h)`) declares
+            # and converts nothing: it is followed by `::` or a name, which a call never is.
+            r"(?i)(?<!implicit )(?<!type\()(?<!class\()(?<!procedure\()"
+            r"\b(?:int|real|cmplx|dble|achar|char|iachar|ichar|nint|floor|ceiling|float|ifix|idint|idnint|sngl|dfloat|dcmplx|logical)"
+            r"(?![ \t]*\((?:[^()\n]|\([^()\n]{0,80}\)){0,80}\)[ \t]*(?:::|[A-Za-z_]|,[^\n]{0,150}::))"
+            r"[ \t]*\([^)]{0,2000}\)"
             # #12170: a reinterpretation is a site here and of safety_bypasses (ruling 2026-12-28).
             r"|" + _REINTERPRETS
         ),

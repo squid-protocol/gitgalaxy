@@ -49,7 +49,7 @@ We test this with made-up secrets. For v2.14.3, a separate AI agent that had not
 - Lines `gitgalaxy logs search` prints or saves to a file. It shows the log as it is.
 - Personal data, such as a card number or a social security number in a comment.
 - A password that only another file defines, in the output of `change`, `evolution` and `check apis`. These commands look at one text at a time.
-- Reports and databases that v2.14.1 or earlier made. Delete them.
+- Reports and databases that v2.14.2 or earlier made. Delete them.
 
 **Hidden does not mean reported.** `check secrets` and `scan --fail-on-secrets` report fewer kinds of secret than the reports hide. A build can pass while a password is hidden in its report.
 

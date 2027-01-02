@@ -23636,7 +23636,7 @@
     "stale_inputs": [
      "harness"
     ],
-    "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
+    "stale_since": "734fd51b2ad58621081d502fce650b154bdac49a",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -23644,7 +23644,7 @@
     "cases": [
      {
       "case": "carddemo-tranview",
-      "case_scenarios": 31,
+      "case_scenarios": 35,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -23674,23 +23674,21 @@
        },
        "db2": false,
        "facade": {
-        "passed": 31,
-        "runs": 31
+        "passed": 35,
+        "runs": 35
        },
-       "fault_runs": 4,
+       "fault_runs": 8,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
+       "oracle_image": "sha256:769c5f3ef28df22634623d6199496a26fdf34c96f32187afde10a91c4f1eb788",
        "oracle_matches_pin": true,
-       "records_compared": 80,
-       "records_equal": 80,
-       "runs": 31,
-       "scenarios": 31,
-       "scenarios_equal": 31,
+       "records_compared": 87,
+       "records_equal": 87,
+       "runs": 35,
+       "scenarios": 35,
+       "scenarios_equal": 35,
        "stale_inputs": [
-        "harness",
-        "generator",
-        "rules"
+        "harness"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -23754,7 +23752,7 @@
     ],
     "chosen": {
      "case": "carddemo-tranview",
-     "case_scenarios": 31,
+     "case_scenarios": 35,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -23784,23 +23782,21 @@
       },
       "db2": false,
       "facade": {
-       "passed": 31,
-       "runs": 31
+       "passed": 35,
+       "runs": 35
       },
-      "fault_runs": 4,
+      "fault_runs": 8,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
+      "oracle_image": "sha256:769c5f3ef28df22634623d6199496a26fdf34c96f32187afde10a91c4f1eb788",
       "oracle_matches_pin": true,
-      "records_compared": 80,
-      "records_equal": 80,
-      "runs": 31,
-      "scenarios": 31,
-      "scenarios_equal": 31,
+      "records_compared": 87,
+      "records_equal": 87,
+      "runs": 35,
+      "scenarios": 35,
+      "scenarios_equal": 35,
       "stale_inputs": [
-       "harness",
-       "generator",
-       "rules"
+       "harness"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -24216,7 +24212,7 @@
     "harness",
     "det_mutation:case"
    ],
-   "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
+   "stale_since": "734fd51b2ad58621081d502fce650b154bdac49a",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -25816,8 +25812,10 @@
        },
        "scenarios": 1,
        "scenarios_equal": 1,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -25922,8 +25920,10 @@
       },
       "scenarios": 1,
       "scenarios_equal": 1,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -25935,8 +25935,9 @@
     "accounted": 67,
     "chosen": 130,
     "current": true,
-    "det_port": "raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
+     "generator",
      "survivors"
     ],
     "killed": 54,
@@ -25951,7 +25952,7 @@
     "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -27222,7 +27223,7 @@
     "stale_inputs": [
      "harness"
     ],
-    "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
+    "stale_since": "f45300a98f6533dd89c12a2fb4ddda0ac8083afb",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -27230,7 +27231,7 @@
     "cases": [
      {
       "case": "carddemo-adminmenu",
-      "case_scenarios": 40,
+      "case_scenarios": 45,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -27264,23 +27265,21 @@
        },
        "db2": false,
        "facade": {
-        "passed": 40,
-        "runs": 40
+        "passed": 45,
+        "runs": 45
        },
-       "fault_runs": 5,
+       "fault_runs": 9,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
+       "oracle_image": "sha256:c37f49711f0f7fb43640fae82e7f90357a79dddf998afe56998ecff51924fabe",
        "oracle_matches_pin": true,
-       "records_compared": 104,
-       "records_equal": 104,
-       "runs": 40,
-       "scenarios": 40,
-       "scenarios_equal": 40,
+       "records_compared": 113,
+       "records_equal": 113,
+       "runs": 45,
+       "scenarios": 45,
+       "scenarios_equal": 45,
        "stale_inputs": [
-        "harness",
-        "generator",
-        "rules"
+        "harness"
        ],
        "status_at_build": "stale",
        "verdict": "all equal"
@@ -27349,7 +27348,7 @@
     ],
     "chosen": {
      "case": "carddemo-adminmenu",
-     "case_scenarios": 40,
+     "case_scenarios": 45,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -27383,23 +27382,21 @@
       },
       "db2": false,
       "facade": {
-       "passed": 40,
-       "runs": 40
+       "passed": 45,
+       "runs": 45
       },
-      "fault_runs": 5,
+      "fault_runs": 9,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
+      "oracle_image": "sha256:c37f49711f0f7fb43640fae82e7f90357a79dddf998afe56998ecff51924fabe",
       "oracle_matches_pin": true,
-      "records_compared": 104,
-      "records_equal": 104,
-      "runs": 40,
-      "scenarios": 40,
-      "scenarios_equal": 40,
+      "records_compared": 113,
+      "records_equal": 113,
+      "runs": 45,
+      "scenarios": 45,
+      "scenarios_equal": 45,
       "stale_inputs": [
-       "harness",
-       "generator",
-       "rules"
+       "harness"
       ],
       "status_at_build": "stale",
       "verdict": "all equal"
@@ -27846,7 +27843,7 @@
     "translator",
     "harness"
    ],
-   "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
+   "stale_since": "f45300a98f6533dd89c12a2fb4ddda0ac8083afb",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -27972,7 +27969,7 @@
     "stale_inputs": [
      "harness"
     ],
-    "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
+    "stale_since": "f45300a98f6533dd89c12a2fb4ddda0ac8083afb",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -27980,7 +27977,7 @@
     "cases": [
      {
       "case": "carddemo-menu",
-      "case_scenarios": 24,
+      "case_scenarios": 29,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -28012,19 +28009,19 @@
        },
        "db2": false,
        "facade": {
-        "passed": 22,
-        "runs": 22
+        "passed": 27,
+        "runs": 27
        },
-       "fault_runs": 4,
+       "fault_runs": 8,
        "java_failed": false,
        "option_differences": [],
        "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
-       "records_compared": 52,
-       "records_equal": 52,
-       "runs": 22,
-       "scenarios": 22,
-       "scenarios_equal": 22,
+       "records_compared": 61,
+       "records_equal": 61,
+       "runs": 27,
+       "scenarios": 27,
+       "scenarios_equal": 27,
        "stale_inputs": [
         "harness",
         "generator",
@@ -28084,7 +28081,7 @@
     ],
     "chosen": {
      "case": "carddemo-menu",
-     "case_scenarios": 24,
+     "case_scenarios": 29,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -28116,19 +28113,19 @@
       },
       "db2": false,
       "facade": {
-       "passed": 22,
-       "runs": 22
+       "passed": 27,
+       "runs": 27
       },
-      "fault_runs": 4,
+      "fault_runs": 8,
       "java_failed": false,
       "option_differences": [],
       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
-      "records_compared": 52,
-      "records_equal": 52,
-      "runs": 22,
-      "scenarios": 22,
-      "scenarios_equal": 22,
+      "records_compared": 61,
+      "records_equal": 61,
+      "runs": 27,
+      "scenarios": 27,
+      "scenarios_equal": 27,
       "stale_inputs": [
        "harness",
        "generator",
@@ -28546,7 +28543,7 @@
     "translator",
     "harness"
    ],
-   "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
+   "stale_since": "f45300a98f6533dd89c12a2fb4ddda0ac8083afb",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -29046,6 +29043,8 @@
   "oracle_images_of_records": [
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
    "sha256:0deca31a3a5226b912855d2baff858c79c427e1a7b20661029fbae3f92788d88",
+   "sha256:769c5f3ef28df22634623d6199496a26fdf34c96f32187afde10a91c4f1eb788",
+   "sha256:c37f49711f0f7fb43640fae82e7f90357a79dddf998afe56998ecff51924fabe",
    "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
@@ -29096,7 +29095,7 @@
   "levels_stale": 42,
   "levels_stale_survey": 42,
   "programs": 44,
-  "records_current": 3,
+  "records_current": 2,
   "refused_whole": 0,
   "source_unread": 0,
   "translated_whole": 42,
@@ -29106,7 +29105,7 @@
  "survey_translator": {
   "current": false,
   "fingerprint": "ed1b9de5dda71046386556318da7651bac69ae41d087c8296c49be5b2e95547b",
-  "now": "8e91a668cac9f56b75cdea22dd647ffc8f63d51ab13f5714718d5f6dc828aae9",
+  "now": "c599b0903115680afecbbb2e09c58fb61e85ce851b6e4306c87eaccdf6104bf2",
   "why": "the translator changed since the survey ran"
  }
 }

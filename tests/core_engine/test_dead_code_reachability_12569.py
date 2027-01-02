@@ -244,6 +244,9 @@ def test_only_the_unreached_units_are_flagged(flags, name):
     assert {u for u in dead | live if seen[u]} == dead
 
 
+@pytest.mark.slow(
+    reason="a full scan and a delta scan of every case (about 17 s on CI when a split part runs it alone)"
+)
 def test_a_delta_scan_flags_the_same_functions(repo, full_db, flags):
     (repo / "other.py").write_text("def unrelated():\n    return 1\n", encoding="utf-8")
     _git(repo, "commit", "-qam", "touch an unrelated file")

@@ -260,7 +260,13 @@ class TaskControlCommands:
         if "SET" in opts:
             out.append(f"{ind}if ({r}.handle() != 0) DetCics.setPointer({self.pointer(opts['SET'])}, {r}.handle());")
         if "REQID" not in opts:
-            out.append(f"{ind}if ({r}.handle() != 0) DetCics.putPadded({self.field('EIBREQID')}, {r}.reqid(), CS);")
+            from gitgalaxy.tools.cobol_to_java.det import expr as E
+
+            lt = self.g.lift(E.Ref("EIBREQID", ["DFHEIBLK"]))
+            if lt and lt[0] == "X":
+                out.append(f"{ind}if ({r}.handle() != 0) {lt[1]} = Cobol.fit({r}.reqid(), {lt[2].size});")
+            else:
+                out.append(f"{ind}if ({r}.handle() != 0) DetCics.putPadded({self.field('EIBREQID')}, {r}.reqid(), CS);")
         return [*out, *self.outcome(opts, f"DetCics.resp({r}.resp())", f"{r}.resp2()", ind)]
 
     def wait_event(self, opts: dict, ind: str) -> list[str]:

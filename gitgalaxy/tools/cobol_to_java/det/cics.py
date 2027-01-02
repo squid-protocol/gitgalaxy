@@ -602,8 +602,10 @@ class Cics(
         HANDLE CONDITION label, or (NOHANDLE aside) takes CICS's default action, an abend."""
         out = [f"{ind}{u}" for u in self._unpacks]  # #10822: the typed INTO items, before any store or jump
         self._unpacked = self._unpacked or bool(self._unpacks)
-        out += [f"{ind}Cobol.store({self.g.eib('EIBRESP')}, BigDecimal.valueOf({resp}), false, CS);",
-                f"{ind}Cobol.store({self.g.eib('EIBRESP2')}, BigDecimal.valueOf({resp2}), false, CS);"]  # fmt: skip
+        out += [
+            f"{ind}{self.g.eib_set_num('EIBRESP', resp)}",
+            f"{ind}{self.g.eib_set_num('EIBRESP2', resp2)}",
+        ]
         if self.rcode_cmd:  # #5126 (X64): as the stub's GGCRCOD, before a condition's jump; unstated, the field is left
             out.append(f"{ind}if ({resp} != 0 && task.rcode() != null) {self.g.eib('EIBRCODE')}.putRaw(task.rcode());")
         if "RESP" in opts:
@@ -927,7 +929,7 @@ class Cics(
                 if self.handle_abend and " ".join(words) != "UNLOCK":  # #6271 (X70): an injected file abend
                     lines = [*lines, *self.abend_exit(ind)]  # went to this program's exit, or unwound past this level
                 if self.eibds_read:
-                    return [f"{ind}Cobol.move({self.text(file)}, {self.g.eib('EIBDS')}, CS);", *lines]
+                    return [f"{ind}{self.g.eib_set_text('EIBDS', self.text(file))}", *lines]
         return lines
 
     def overrun_bytes(self, opts: dict) -> None:

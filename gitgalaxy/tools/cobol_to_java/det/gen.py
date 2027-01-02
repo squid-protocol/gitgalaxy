@@ -1151,6 +1151,9 @@ class Gen:
     def int_expr(self, e) -> str:
         if isinstance(e, E.Lit) and isinstance(e.value, Decimal):
             return str(int(e.value))
+        lo = self.lift(e)
+        if lo and lo[0] == "BIN":
+            return f"(int) {lo[1]}"
         return f"{self.num(e)}.intValue()"
 
     def never_written(self, it: L.Item) -> bool:
@@ -1997,9 +2000,11 @@ class Gen:
             kept = abs(v) % (Decimal(10) ** whole)  # high-order digits beyond the PICTURE go
             kept = kept.quantize(Decimal(1).scaleb(-scale), rounding="ROUND_DOWN")  # so do low-order ones
             return not (v.is_signed() and kept == 0)
+        if isinstance(src, E.Ref) and self.eib_number(src):
+            return True  # CICS's EIB numbers are never negative, whether lifted or byte-backed
         ls = self.lift(src)
-        if ls is None:  # an item's bytes may be negative zero, or truncate to it; CICS's EIB numbers are never negative
-            return isinstance(src, E.Ref) and self.eib_number(src)
+        if ls is None:  # an item's bytes may be negative zero, or truncate to it
+            return False
         _kind, _name, s = ls
         if ls[0] == "BIN":  # a long holds what its bytes hold, past its PICTURE's digits
             return {2: 5, 4: 10, 8: 19}[s.size] <= whole and scale >= 0
@@ -2181,6 +2186,32 @@ class Gen:
 
     def eib(self, name: str) -> str:
         return self.field_expr(E.Ref(name, ["DFHEIBLK"]))
+
+    def eib_set_num(self, name: str, expr: str, *, trunc: bool = False) -> str:
+        """Write a numeric DFHEIBLK field: plain assignment when lifted (#12842), else Cobol.store."""
+        lt = self.lift(E.Ref(name, ["DFHEIBLK"]))
+        if lt and lt[0] == "BIN":
+            if trunc:
+                it = lt[2]
+                return f"{lt[1]} = Cobol.binary(BigDecimal.valueOf({expr}), {it.digits}, {_b(it.signed)}, false, CS);"
+            return f"{lt[1]} = {expr};"
+        if lt and lt[0] == "NUM":
+            return f"{lt[1]} = BigDecimal.valueOf({expr});"
+        return f"Cobol.store({self.eib(name)}, BigDecimal.valueOf({expr}), false, CS);"
+
+    def eib_set_text(self, name: str, expr: str) -> str:
+        """Write an alphanumeric DFHEIBLK field from a Java String: Cobol.fit when lifted (#12842), else Cobol.move."""
+        lt = self.lift(E.Ref(name, ["DFHEIBLK"]))
+        if lt and lt[0] == "X":
+            return f"{lt[1]} = Cobol.fit({expr}, {lt[2].size});"
+        return f"Cobol.move({expr}, {self.eib(name)}, CS);"
+
+    def eib_set_aid(self, src: str) -> str:
+        """Write EIBAID from a DFHAID constant Field: Cobol.text when lifted (#12842), else Cobol.move."""
+        lt = self.lift(E.Ref("EIBAID", ["DFHEIBLK"]))
+        if lt and lt[0] == "X":
+            return f"{lt[1]} = Cobol.text({src}, CS);"
+        return f"Cobol.move({src}, {self.eib('EIBAID')}, CS);"
 
     # ---- values -----------------------------------------------------------------------------------------------------
     def const(self, v: Decimal) -> str:

@@ -185,20 +185,20 @@
   {
    "estate": "cics-crucible",
    "program": "cases/pseudo-conversational/pc-return-channel/src/PCRCA.cbl",
-   "state": "stale",
+   "state": "current",
    "statements": 23,
    "loc": 66,
    "mutants": 772,
    "chosen": 772,
-   "killed": 187,
-   "survived": 572,
+   "killed": 189,
+   "survived": 570,
    "accounted": 323,
-   "unaccounted": 249
+   "unaccounted": 247
   },
   {
    "estate": "cics-crucible",
    "program": "cases/pseudo-conversational/pc-aid-menu/src/PCMENU.cbl",
-   "state": "drifted",
+   "state": "current",
    "statements": 32,
    "loc": 75,
    "mutants": 661,
@@ -263,7 +263,7 @@
   {
    "estate": "cics-crucible",
    "program": "cases/pseudo-conversational/pc-return-immediate/src/PCIMMA.cbl",
-   "state": "drifted",
+   "state": "current",
    "statements": 34,
    "loc": 87,
    "mutants": 600,
@@ -280,11 +280,11 @@
    "statements": 21,
    "loc": 108,
    "mutants": 482,
-   "chosen": 404,
+   "chosen": 405,
    "killed": 158,
-   "survived": 242,
+   "survived": 243,
    "accounted": 123,
-   "unaccounted": 119
+   "unaccounted": 120
   },
   {
    "estate": "cics-crucible",
@@ -319,11 +319,11 @@
    "statements": 72,
    "loc": 154,
    "mutants": 578,
-   "chosen": 510,
+   "chosen": 512,
    "killed": 229,
-   "survived": 275,
+   "survived": 277,
    "accounted": 169,
-   "unaccounted": 106
+   "unaccounted": 108
   },
   {
    "estate": "zecs",
@@ -341,7 +341,7 @@
   {
    "estate": "cics-crucible",
    "program": "cases/ghost-tasks/gt-assign-startcode/src/GTASGN.cbl",
-   "state": "drifted",
+   "state": "current",
    "statements": 27,
    "loc": 93,
    "mutants": 548,
@@ -380,7 +380,7 @@
   {
    "estate": "cics-crucible",
    "program": "cases/ghost-tasks/gt-start-options/src/GTOPTS.cbl",
-   "state": "drifted",
+   "state": "current",
    "statements": 31,
    "loc": 115,
    "mutants": 630,
@@ -393,7 +393,7 @@
   {
    "estate": "cics-crucible",
    "program": "cases/ghost-tasks/gt-post-wait-event/src/GTPOST.cbl",
-   "state": "drifted",
+   "state": "current",
    "statements": 36,
    "loc": 110,
    "mutants": 492,
@@ -406,7 +406,7 @@
   {
    "estate": "cics-crucible",
    "program": "cases/condition-handling/hc-handle-aid/src/HCAID.cbl",
-   "state": "drifted",
+   "state": "current",
    "statements": 46,
    "loc": 114,
    "mutants": 542,
@@ -462,11 +462,11 @@
    "statements": 22,
    "loc": 84,
    "mutants": 342,
-   "chosen": 323,
+   "chosen": 324,
    "killed": 107,
-   "survived": 212,
+   "survived": 213,
    "accounted": 133,
-   "unaccounted": 79
+   "unaccounted": 80
   },
   {
    "estate": "cics-crucible",
@@ -521,6 +521,19 @@
    "unaccounted": 69
   },
   {
+   "estate": "zecs",
+   "program": "Source/ZECSNC.asm",
+   "state": "current",
+   "statements": 54,
+   "loc": 300,
+   "mutants": 544,
+   "chosen": 442,
+   "killed": 182,
+   "survived": 249,
+   "accounted": 181,
+   "unaccounted": 68
+  },
+  {
    "estate": "cics-crucible",
    "program": "cases/commarea-mismatch/ca-address-eib-commarea/src/CAEBSB.cbl",
    "state": "current",
@@ -531,19 +544,6 @@
    "killed": 38,
    "survived": 91,
    "accounted": 25,
-   "unaccounted": 66
-  },
-  {
-   "estate": "zecs",
-   "program": "Source/ZECSNC.asm",
-   "state": "current",
-   "statements": 54,
-   "loc": 300,
-   "mutants": 544,
-   "chosen": 445,
-   "killed": 185,
-   "survived": 249,
-   "accounted": 183,
    "unaccounted": 66
   },
   {
@@ -579,8 +579,8 @@
    "statements": 40,
    "loc": 84,
    "mutants": 1441,
-   "chosen": 142,
-   "killed": 49,
+   "chosen": 141,
+   "killed": 48,
    "survived": 92,
    "accounted": 31,
    "unaccounted": 61
@@ -601,7 +601,7 @@
   {
    "estate": "cics-crucible",
    "program": "cases/ghost-tasks/gt-web-client/src/GTWCLI.cbl",
-   "state": "drifted",
+   "state": "current",
    "statements": 15,
    "loc": 73,
    "mutants": 358,
@@ -670,11 +670,11 @@
    "statements": 25,
    "loc": 53,
    "mutants": 400,
-   "chosen": 155,
-   "killed": 47,
-   "survived": 106,
+   "chosen": 156,
+   "killed": 49,
+   "survived": 105,
    "accounted": 50,
-   "unaccounted": 56
+   "unaccounted": 55
   },
   {
    "estate": "cics-crucible",
@@ -744,7 +744,7 @@
   {
    "estate": "cics-crucible",
    "program": "cases/ghost-tasks/gt-start-retrieve/src/GTSTART.cbl",
-   "state": "drifted",
+   "state": "current",
    "statements": 13,
    "loc": 62,
    "mutants": 433,
@@ -782,6 +782,19 @@
   },
   {
    "estate": "cics-crucible",
+   "program": "cases/condition-handling/hc-named-counters/src/HCCNTR.cbl",
+   "state": "current",
+   "statements": 90,
+   "loc": 199,
+   "mutants": 838,
+   "chosen": 142,
+   "killed": 51,
+   "survived": 89,
+   "accounted": 42,
+   "unaccounted": 47
+  },
+  {
+   "estate": "cics-crucible",
    "program": "cases/commarea-mismatch/ca-channel-browse/src/CABRERR.cbl",
    "state": "current",
    "statements": 10,
@@ -791,19 +804,6 @@
    "killed": 31,
    "survived": 101,
    "accounted": 55,
-   "unaccounted": 46
-  },
-  {
-   "estate": "cics-crucible",
-   "program": "cases/condition-handling/hc-named-counters/src/HCCNTR.cbl",
-   "state": "current",
-   "statements": 90,
-   "loc": 199,
-   "mutants": 838,
-   "chosen": 141,
-   "killed": 51,
-   "survived": 88,
-   "accounted": 42,
    "unaccounted": 46
   },
   {
@@ -826,11 +826,11 @@
    "statements": 44,
    "loc": 276,
    "mutants": 1182,
-   "chosen": 130,
-   "killed": 50,
-   "survived": 76,
+   "chosen": 128,
+   "killed": 49,
+   "survived": 75,
    "accounted": 32,
-   "unaccounted": 44
+   "unaccounted": 43
   },
   {
    "estate": "cics-crucible",
@@ -860,6 +860,19 @@
   },
   {
    "estate": "cics-crucible",
+   "program": "cases/commarea-mismatch/ca-container-ccsid/src/CACCBIT.cbl",
+   "state": "current",
+   "statements": 25,
+   "loc": 64,
+   "mutants": 399,
+   "chosen": 149,
+   "killed": 48,
+   "survived": 99,
+   "accounted": 58,
+   "unaccounted": 41
+  },
+  {
+   "estate": "cics-crucible",
    "program": "cases/condition-handling/hc-inquire-deleteq/src/HCINQD.cbl",
    "state": "current",
    "statements": 55,
@@ -885,32 +898,6 @@
    "unaccounted": 40
   },
   {
-   "estate": "cics-crucible",
-   "program": "cases/commarea-mismatch/ca-container-ccsid/src/CACCBIT.cbl",
-   "state": "current",
-   "statements": 25,
-   "loc": 64,
-   "mutants": 399,
-   "chosen": 147,
-   "killed": 47,
-   "survived": 98,
-   "accounted": 58,
-   "unaccounted": 40
-  },
-  {
-   "estate": "aws-mainframe-modernization-carddemo",
-   "program": "app/app-authorization-ims-db2-mq/cbl/CBPAUP0C.cbl",
-   "state": "drifted",
-   "statements": 110,
-   "loc": 386,
-   "mutants": 627,
-   "chosen": 130,
-   "killed": 64,
-   "survived": 59,
-   "accounted": 22,
-   "unaccounted": 37
-  },
-  {
    "estate": "cics-banking-sample-application-cbsa",
    "program": "src/base/cobol_src/UPDCUST.cbl",
    "state": "current",
@@ -930,8 +917,8 @@
    "statements": 70,
    "loc": 152,
    "mutants": 605,
-   "chosen": 155,
-   "killed": 60,
+   "chosen": 152,
+   "killed": 57,
    "survived": 92,
    "accounted": 55,
    "unaccounted": 37
@@ -1008,8 +995,8 @@
    "statements": 37,
    "loc": 110,
    "mutants": 473,
-   "chosen": 139,
-   "killed": 48,
+   "chosen": 138,
+   "killed": 47,
    "survived": 89,
    "accounted": 56,
    "unaccounted": 33
@@ -1132,6 +1119,19 @@
    "unaccounted": 21
   },
   {
+   "estate": "aws-mainframe-modernization-carddemo",
+   "program": "app/app-authorization-ims-db2-mq/cbl/CBPAUP0C.cbl",
+   "state": "drifted",
+   "statements": 110,
+   "loc": 386,
+   "mutants": 627,
+   "chosen": 131,
+   "killed": 61,
+   "survived": 63,
+   "accounted": 43,
+   "unaccounted": 20
+  },
+  {
    "estate": "cics-crucible",
    "program": "cases/condition-handling/hc-eoc-error/src/HCEOE.cbl",
    "state": "current",
@@ -1224,6 +1224,19 @@
   },
   {
    "estate": "cics-crucible",
+   "program": "cases/condition-handling/hc-counter-shared-namespace/src/HCCNSP.cbl",
+   "state": "current",
+   "statements": 118,
+   "loc": 235,
+   "mutants": 920,
+   "chosen": 153,
+   "killed": 75,
+   "survived": 76,
+   "accounted": 65,
+   "unaccounted": 11
+  },
+  {
+   "estate": "cics-crucible",
    "program": "cases/commarea-mismatch/ca-bll-cells/src/CABLL.cbl",
    "state": "current",
    "statements": 28,
@@ -1232,18 +1245,18 @@
    "chosen": 107,
    "killed": 46,
    "survived": 60,
-   "accounted": 49,
-   "unaccounted": 11
+   "accounted": 50,
+   "unaccounted": 10
   },
   {
    "estate": "cics-crucible",
    "program": "cases/condition-handling/hc-abend-link/src/HCSUB.cbl",
-   "state": "drifted",
+   "state": "current",
    "statements": 18,
    "loc": 50,
    "mutants": 266,
-   "chosen": 112,
-   "killed": 62,
+   "chosen": 113,
+   "killed": 63,
    "survived": 48,
    "accounted": 38,
    "unaccounted": 10
@@ -1263,16 +1276,16 @@
   },
   {
    "estate": "cics-crucible",
-   "program": "cases/condition-handling/hc-counter-shared-namespace/src/HCCNSP.cbl",
+   "program": "cases/condition-handling/hc-deedit-uctranst/src/HCDEED.cbl",
    "state": "current",
-   "statements": 118,
-   "loc": 235,
-   "mutants": 920,
-   "chosen": 151,
-   "killed": 74,
-   "survived": 75,
-   "accounted": 65,
-   "unaccounted": 10
+   "statements": 75,
+   "loc": 174,
+   "mutants": 864,
+   "chosen": 173,
+   "killed": 83,
+   "survived": 88,
+   "accounted": 79,
+   "unaccounted": 9
   },
   {
    "estate": "cics-crucible",
@@ -1289,19 +1302,6 @@
   },
   {
    "estate": "cics-crucible",
-   "program": "cases/condition-handling/hc-deedit-uctranst/src/HCDEED.cbl",
-   "state": "current",
-   "statements": 75,
-   "loc": 174,
-   "mutants": 864,
-   "chosen": 174,
-   "killed": 84,
-   "survived": 88,
-   "accounted": 80,
-   "unaccounted": 8
-  },
-  {
-   "estate": "cics-crucible",
    "program": "cases/hex-attributes/hx-attr-bytes/src/HXATTR.cbl",
    "state": "current",
    "statements": 35,
@@ -1312,6 +1312,19 @@
    "survived": 284,
    "accounted": 276,
    "unaccounted": 8
+  },
+  {
+   "estate": "cics-crucible",
+   "program": "cases/condition-handling/hc-dcounters/src/HCDCNT.cbl",
+   "state": "current",
+   "statements": 98,
+   "loc": 221,
+   "mutants": 876,
+   "chosen": 125,
+   "killed": 62,
+   "survived": 62,
+   "accounted": 55,
+   "unaccounted": 7
   },
   {
    "estate": "cics-crucible",
@@ -1327,17 +1340,17 @@
    "unaccounted": 7
   },
   {
-   "estate": "cics-crucible",
-   "program": "cases/condition-handling/hc-dcounters/src/HCDCNT.cbl",
+   "estate": "aws-mainframe-modernization-carddemo",
+   "program": "app/cbl/CBSTM03A.CBL",
    "state": "current",
-   "statements": 98,
-   "loc": 221,
-   "mutants": 876,
-   "chosen": 122,
-   "killed": 60,
-   "survived": 61,
-   "accounted": 55,
-   "unaccounted": 6
+   "statements": 424,
+   "loc": 924,
+   "mutants": 4163,
+   "chosen": 4163,
+   "killed": 1605,
+   "survived": 2317,
+   "accounted": 2313,
+   "unaccounted": 4
   },
   {
    "estate": "cics-async-api-credit-card-application-example",
@@ -1407,12 +1420,12 @@
   {
    "estate": "cics-crucible",
    "program": "cases/condition-handling/hc-abend-link/src/HCMAIN.cbl",
-   "state": "drifted",
+   "state": "current",
    "statements": 24,
    "loc": 71,
    "mutants": 803,
-   "chosen": 143,
-   "killed": 61,
+   "chosen": 145,
+   "killed": 63,
    "survived": 79,
    "accounted": 76,
    "unaccounted": 3
@@ -1476,11 +1489,63 @@
    "statements": 344,
    "loc": 1026,
    "mutants": 2556,
-   "chosen": 180,
+   "chosen": 181,
    "killed": 121,
-   "survived": 55,
+   "survived": 56,
    "accounted": 55,
-   "unaccounted": 0
+   "unaccounted": 1
+  },
+  {
+   "estate": "aws-mainframe-modernization-carddemo",
+   "program": "app/cbl/CBACT02C.cbl",
+   "state": "current",
+   "statements": 63,
+   "loc": 178,
+   "mutants": 295,
+   "chosen": 104,
+   "killed": 47,
+   "survived": 49,
+   "accounted": 48,
+   "unaccounted": 1
+  },
+  {
+   "estate": "aws-mainframe-modernization-carddemo",
+   "program": "app/cbl/CBACT03C.cbl",
+   "state": "current",
+   "statements": 64,
+   "loc": 178,
+   "mutants": 276,
+   "chosen": 99,
+   "killed": 45,
+   "survived": 47,
+   "accounted": 46,
+   "unaccounted": 1
+  },
+  {
+   "estate": "aws-mainframe-modernization-carddemo",
+   "program": "app/cbl/CBTRN01C.cbl",
+   "state": "current",
+   "statements": 216,
+   "loc": 494,
+   "mutants": 992,
+   "chosen": 134,
+   "killed": 88,
+   "survived": 44,
+   "accounted": 43,
+   "unaccounted": 1
+  },
+  {
+   "estate": "aws-mainframe-modernization-carddemo",
+   "program": "app/cbl/COADM01C.cbl",
+   "state": "current",
+   "statements": 80,
+   "loc": 288,
+   "mutants": 1444,
+   "chosen": 151,
+   "killed": 91,
+   "survived": 58,
+   "accounted": 57,
+   "unaccounted": 1
   },
   {
    "estate": "aws-mainframe-modernization-carddemo",
@@ -1489,8 +1554,8 @@
    "statements": 370,
    "loc": 1032,
    "mutants": 3889,
-   "chosen": 160,
-   "killed": 111,
+   "chosen": 163,
+   "killed": 114,
    "survived": 46,
    "accounted": 46,
    "unaccounted": 0
@@ -1541,10 +1606,10 @@
    "statements": 88,
    "loc": 369,
    "mutants": 581,
-   "chosen": 401,
-   "killed": 234,
-   "survived": 159,
-   "accounted": 159,
+   "chosen": 138,
+   "killed": 66,
+   "survived": 64,
+   "accounted": 64,
    "unaccounted": 0
   },
   {
@@ -1563,7 +1628,7 @@
   {
    "estate": "aws-mainframe-modernization-carddemo",
    "program": "app/app-transaction-type-db2/cbl/COBTUPDT.cbl",
-   "state": "current",
+   "state": "drifted",
    "statements": 58,
    "loc": 237,
    "mutants": 429,
@@ -1632,36 +1697,10 @@
    "statements": 190,
    "loc": 430,
    "mutants": 963,
-   "chosen": 132,
-   "killed": 102,
+   "chosen": 131,
+   "killed": 101,
    "survived": 27,
    "accounted": 27,
-   "unaccounted": 0
-  },
-  {
-   "estate": "aws-mainframe-modernization-carddemo",
-   "program": "app/cbl/CBACT02C.cbl",
-   "state": "current",
-   "statements": 63,
-   "loc": 178,
-   "mutants": 295,
-   "chosen": 104,
-   "killed": 48,
-   "survived": 48,
-   "accounted": 48,
-   "unaccounted": 0
-  },
-  {
-   "estate": "aws-mainframe-modernization-carddemo",
-   "program": "app/cbl/CBACT03C.cbl",
-   "state": "current",
-   "statements": 64,
-   "loc": 178,
-   "mutants": 276,
-   "chosen": 100,
-   "killed": 46,
-   "survived": 47,
-   "accounted": 47,
    "unaccounted": 0
   },
   {
@@ -1684,23 +1723,10 @@
    "statements": 64,
    "loc": 178,
    "mutants": 377,
-   "chosen": 105,
+   "chosen": 104,
    "killed": 46,
-   "survived": 51,
-   "accounted": 51,
-   "unaccounted": 0
-  },
-  {
-   "estate": "aws-mainframe-modernization-carddemo",
-   "program": "app/cbl/CBSTM03A.CBL",
-   "state": "current",
-   "statements": 424,
-   "loc": 924,
-   "mutants": 4163,
-   "chosen": 4163,
-   "killed": 1605,
-   "survived": 2317,
-   "accounted": 2317,
+   "survived": 50,
+   "accounted": 50,
    "unaccounted": 0
   },
   {
@@ -1714,19 +1740,6 @@
    "killed": 302,
    "survived": 121,
    "accounted": 121,
-   "unaccounted": 0
-  },
-  {
-   "estate": "aws-mainframe-modernization-carddemo",
-   "program": "app/cbl/CBTRN01C.cbl",
-   "state": "current",
-   "statements": 216,
-   "loc": 494,
-   "mutants": 992,
-   "chosen": 133,
-   "killed": 88,
-   "survived": 43,
-   "accounted": 43,
    "unaccounted": 0
   },
   {
@@ -1770,19 +1783,6 @@
   },
   {
    "estate": "aws-mainframe-modernization-carddemo",
-   "program": "app/cbl/COADM01C.cbl",
-   "state": "current",
-   "statements": 80,
-   "loc": 288,
-   "mutants": 1444,
-   "chosen": 153,
-   "killed": 89,
-   "survived": 62,
-   "accounted": 62,
-   "unaccounted": 0
-  },
-  {
-   "estate": "aws-mainframe-modernization-carddemo",
    "program": "app/cbl/COBIL00C.cbl",
    "state": "current",
    "statements": 190,
@@ -1814,8 +1814,8 @@
    "statements": 500,
    "loc": 1459,
    "mutants": 4066,
-   "chosen": 148,
-   "killed": 97,
+   "chosen": 150,
+   "killed": 99,
    "survived": 50,
    "accounted": 50,
    "unaccounted": 0
@@ -1854,9 +1854,9 @@
    "loc": 308,
    "mutants": 1488,
    "chosen": 168,
-   "killed": 108,
-   "survived": 58,
-   "accounted": 58,
+   "killed": 110,
+   "survived": 56,
+   "accounted": 56,
    "unaccounted": 0
   },
   {
@@ -4672,19 +4672,19 @@
   {
    "estate": "aws-mainframe-modernization-carddemo",
    "programs": 44,
-   "current": 37,
-   "drifted": 5,
+   "current": 36,
+   "drifted": 6,
    "stale": 0,
    "not-measured": 2,
    "out-of-scope": 0,
    "statements": 10193,
    "loc": 30175,
    "mutants": 89352,
-   "chosen": 17926,
-   "killed": 9382,
-   "survived": 8073,
-   "accounted": 6949,
-   "unaccounted": 1124,
+   "chosen": 17666,
+   "killed": 9217,
+   "survived": 7978,
+   "accounted": 6862,
+   "unaccounted": 1116,
    "loc_missing": 0
   },
   {
@@ -4716,29 +4716,29 @@
    "statements": 6562,
    "loc": 26036,
    "mutants": 47096,
-   "chosen": 8192,
-   "killed": 3342,
-   "survived": 4631,
+   "chosen": 8190,
+   "killed": 3341,
+   "survived": 4630,
    "accounted": 3791,
-   "unaccounted": 840,
+   "unaccounted": 839,
    "loc_missing": 0
   },
   {
    "estate": "cics-crucible",
    "programs": 139,
-   "current": 58,
-   "drifted": 10,
-   "stale": 1,
+   "current": 69,
+   "drifted": 0,
+   "stale": 0,
    "not-measured": 70,
    "out-of-scope": 0,
    "statements": 4347,
    "loc": 11900,
    "mutants": 34420,
-   "chosen": 19598,
-   "killed": 7057,
-   "survived": 12204,
+   "chosen": 19608,
+   "killed": 7062,
+   "survived": 12209,
    "accounted": 8145,
-   "unaccounted": 4059,
+   "unaccounted": 4064,
    "loc_missing": 0
   },
   {
@@ -4824,29 +4824,29 @@
    "statements": 1504,
    "loc": 4757,
    "mutants": 2749,
-   "chosen": 2650,
-   "killed": 1202,
+   "chosen": 2647,
+   "killed": 1199,
    "survived": 1374,
-   "accounted": 968,
-   "unaccounted": 406,
+   "accounted": 966,
+   "unaccounted": 408,
    "loc_missing": 0
   },
   {
    "estate": "all",
    "programs": 359,
-   "current": 129,
-   "drifted": 23,
-   "stale": 9,
+   "current": 139,
+   "drifted": 14,
+   "stale": 8,
    "not-measured": 136,
    "out-of-scope": 62,
    "statements": 28497,
    "loc": 98478,
    "mutants": 189770,
-   "chosen": 64516,
-   "killed": 27459,
-   "survived": 35757,
-   "accounted": 22680,
-   "unaccounted": 13077,
+   "chosen": 64261,
+   "killed": 27295,
+   "survived": 35666,
+   "accounted": 22591,
+   "unaccounted": 13075,
    "loc_missing": 0
   }
  ]

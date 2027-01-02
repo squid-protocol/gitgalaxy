@@ -10,16 +10,16 @@
 
 | estate | programs | current | drifted | stale | not-measured | out-of-scope | statements | LOC | mutants | sampled | killed | survived | accounted | unaccounted |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| aws-mainframe-modernization-carddemo | 44 | 37 | 5 | 0 | 2 | 0 | 10193 | 30175 | 89352 | 17926 | 9382 | 8073 | 6949 | 1124 |
+| aws-mainframe-modernization-carddemo | 44 | 36 | 6 | 0 | 2 | 0 | 10193 | 30175 | 89352 | 17666 | 9217 | 7978 | 6862 | 1116 |
 | cics-async-api-credit-card-application-example | 10 | 10 | 0 | 0 | 0 | 0 | 144 | 1445 | 5342 | 5342 | 3432 | 1880 | 1086 | 794 |
-| cics-banking-sample-application-cbsa | 31 | 7 | 8 | 8 | 8 | 0 | 6562 | 26036 | 47096 | 8192 | 3342 | 4631 | 3791 | 840 |
-| cics-crucible | 139 | 58 | 10 | 1 | 70 | 0 | 4347 | 11900 | 34420 | 19598 | 7057 | 12204 | 8145 | 4059 |
+| cics-banking-sample-application-cbsa | 31 | 7 | 8 | 8 | 8 | 0 | 6562 | 26036 | 47096 | 8190 | 3341 | 4630 | 3791 | 839 |
+| cics-crucible | 139 | 69 | 0 | 0 | 70 | 0 | 4347 | 11900 | 34420 | 19608 | 7062 | 12209 | 8145 | 4064 |
 | cics-genapp | 31 | 11 | 0 | 0 | 20 | 0 | 2340 | 8982 | 10234 | 10234 | 2640 | 7433 | 1699 | 5734 |
 | dbb-mortgage-application | 6 | 2 | 0 | 0 | 4 | 0 | 263 | 4925 | 577 | 574 | 404 | 162 | 42 | 120 |
 | estate-crucible | 62 | 0 | 0 | 0 | 0 | 62 | 1541 | 4073 |  |  |  |  |  |  |
 | example-health-apis | 29 | 0 | 0 | 0 | 29 | 0 | 1603 | 6185 |  |  |  |  |  |  |
-| zecs | 7 | 4 | 0 | 0 | 3 | 0 | 1504 | 4757 | 2749 | 2650 | 1202 | 1374 | 968 | 406 |
-| all | 359 | 129 | 23 | 9 | 136 | 62 | 28497 | 98478 | 189770 | 64516 | 27459 | 35757 | 22680 | 13077 |
+| zecs | 7 | 4 | 0 | 0 | 3 | 0 | 1504 | 4757 | 2749 | 2647 | 1199 | 1374 | 966 | 408 |
+| all | 359 | 139 | 14 | 8 | 136 | 62 | 28497 | 98478 | 189770 | 64261 | 27295 | 35666 | 22591 | 13075 |
 
 ## Programs
 
@@ -39,70 +39,69 @@
 | cics-async-api-credit-card-application-example | `src/SEQPNT.cbl` | current | 47 | 344 | 1732 | 1732 | 1164 | 558 | 235 | 323 |
 | cics-genapp | `base/src/lgipvs01.cbl` | current | 31 | 149 | 537 | 537 | 149 | 379 | 79 | 300 |
 | cics-crucible | `cases/pseudo-conversational/pc-wizard/src/PCCONF.cbl` | current | 47 | 110 | 1011 | 1011 | 379 | 620 | 337 | 283 |
-| cics-crucible | `cases/pseudo-conversational/pc-return-channel/src/PCRCA.cbl` | stale | 23 | 66 | 772 | 772 | 187 | 572 | 323 | 249 |
-| cics-crucible | `cases/pseudo-conversational/pc-aid-menu/src/PCMENU.cbl` | drifted | 32 | 75 | 661 | 661 | 255 | 391 | 161 | 230 |
+| cics-crucible | `cases/pseudo-conversational/pc-return-channel/src/PCRCA.cbl` | current | 23 | 66 | 772 | 772 | 189 | 570 | 323 | 247 |
+| cics-crucible | `cases/pseudo-conversational/pc-aid-menu/src/PCMENU.cbl` | current | 32 | 75 | 661 | 661 | 255 | 391 | 161 | 230 |
 | cics-crucible | `cases/pseudo-conversational/pc-wizard/src/PCWIZ.cbl` | current | 39 | 83 | 668 | 668 | 276 | 383 | 174 | 209 |
 | cics-genapp | `base/src/lgstsq.cbl` | current | 26 | 126 | 382 | 382 | 89 | 287 | 81 | 206 |
 | zecs | `Source/ZECS003.cbl` | current | 73 | 463 | 1110 | 1110 | 471 | 607 | 408 | 199 |
 | cics-crucible | `cases/pseudo-conversational/pc-return-channel/src/PCRCB.cbl` | current | 45 | 98 | 550 | 550 | 199 | 341 | 191 | 150 |
-| cics-crucible | `cases/pseudo-conversational/pc-return-immediate/src/PCIMMA.cbl` | drifted | 34 | 87 | 600 | 600 | 223 | 363 | 228 | 135 |
-| cics-crucible | `cases/ghost-tasks/gt-web-server-receive/src/GTWRECV.cbl` | current | 21 | 108 | 482 | 404 | 158 | 242 | 123 | 119 |
+| cics-crucible | `cases/pseudo-conversational/pc-return-immediate/src/PCIMMA.cbl` | current | 34 | 87 | 600 | 600 | 223 | 363 | 228 | 135 |
+| cics-crucible | `cases/ghost-tasks/gt-web-server-receive/src/GTWRECV.cbl` | current | 21 | 108 | 482 | 405 | 158 | 243 | 123 | 120 |
 | cics-crucible | `cases/pseudo-conversational/pc-return-channel/src/PCRCL.cbl` | current | 12 | 35 | 327 | 327 | 58 | 264 | 154 | 110 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/DELCUS.cbl` | stale | 140 | 761 | 7277 | 150 | 35 | 114 | 6 | 108 |
-| cics-crucible | `cases/ghost-tasks/gt-web-parse-url/src/GTWPARS.cbl` | current | 72 | 154 | 578 | 510 | 229 | 275 | 169 | 106 |
+| cics-crucible | `cases/ghost-tasks/gt-web-parse-url/src/GTWPARS.cbl` | current | 72 | 154 | 578 | 512 | 229 | 277 | 169 | 108 |
 | zecs | `Source/ECS001.cbl` | current | 105 | 422 | 771 | 771 | 415 | 339 | 235 | 104 |
-| cics-crucible | `cases/ghost-tasks/gt-assign-startcode/src/GTASGN.cbl` | drifted | 27 | 93 | 548 | 548 | 225 | 311 | 210 | 101 |
+| cics-crucible | `cases/ghost-tasks/gt-assign-startcode/src/GTASGN.cbl` | current | 27 | 93 | 548 | 548 | 225 | 311 | 210 | 101 |
 | cics-crucible | `cases/condition-handling/hc-ignore-error/src/HCIGN.cbl` | current | 33 | 89 | 430 | 430 | 176 | 246 | 148 | 98 |
 | cics-crucible | `cases/ghost-tasks/gt-urimap-browse/src/GTUBROW.cbl` | current | 35 | 131 | 531 | 458 | 173 | 277 | 182 | 95 |
-| cics-crucible | `cases/ghost-tasks/gt-start-options/src/GTOPTS.cbl` | drifted | 31 | 115 | 630 | 630 | 212 | 404 | 312 | 92 |
-| cics-crucible | `cases/ghost-tasks/gt-post-wait-event/src/GTPOST.cbl` | drifted | 36 | 110 | 492 | 492 | 214 | 270 | 179 | 91 |
-| cics-crucible | `cases/condition-handling/hc-handle-aid/src/HCAID.cbl` | drifted | 46 | 114 | 542 | 542 | 254 | 275 | 188 | 87 |
+| cics-crucible | `cases/ghost-tasks/gt-start-options/src/GTOPTS.cbl` | current | 31 | 115 | 630 | 630 | 212 | 404 | 312 | 92 |
+| cics-crucible | `cases/ghost-tasks/gt-post-wait-event/src/GTPOST.cbl` | current | 36 | 110 | 492 | 492 | 214 | 270 | 179 | 91 |
+| cics-crucible | `cases/condition-handling/hc-handle-aid/src/HCAID.cbl` | current | 46 | 114 | 542 | 542 | 254 | 275 | 188 | 87 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/CREACC.cbl` | stale | 292 | 1247 | 6268 | 132 | 40 | 91 | 5 | 86 |
 | cics-crucible | `cases/commarea-mismatch/ca-address-eib-commarea/src/CAEBCA.cbl` | current | 40 | 148 | 927 | 151 | 42 | 108 | 24 | 84 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/INQACCCU.cbl` | drifted | 186 | 882 | 3665 | 128 | 39 | 88 | 6 | 82 |
-| cics-crucible | `cases/ghost-tasks/gt-web-server-send/src/GTWSEND.cbl` | current | 22 | 84 | 342 | 323 | 107 | 212 | 133 | 79 |
+| cics-crucible | `cases/ghost-tasks/gt-web-server-send/src/GTWSEND.cbl` | current | 22 | 84 | 342 | 324 | 107 | 213 | 133 | 80 |
 | cics-crucible | `cases/commarea-mismatch/ca-address-commarea/src/CAADDR.cbl` | current | 34 | 119 | 847 | 139 | 40 | 98 | 22 | 76 |
 | cics-crucible | `cases/ghost-tasks/gt-assign-startcode/src/GTASNT.cbl` | current | 14 | 56 | 328 | 328 | 107 | 217 | 143 | 74 |
 | cics-crucible | `cases/commarea-mismatch/ca-address-commarea/src/CAADSB.cbl` | current | 12 | 51 | 268 | 137 | 34 | 100 | 28 | 72 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/DELACC.cbl` | drifted | 134 | 649 | 1385 | 144 | 66 | 77 | 8 | 69 |
+| zecs | `Source/ZECSNC.asm` | current | 54 | 300 | 544 | 442 | 182 | 249 | 181 | 68 |
 | cics-crucible | `cases/commarea-mismatch/ca-address-eib-commarea/src/CAEBSB.cbl` | current | 16 | 68 | 316 | 131 | 38 | 91 | 25 | 66 |
-| zecs | `Source/ZECSNC.asm` | current | 54 | 300 | 544 | 445 | 185 | 249 | 183 | 66 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/XFRFUN.cbl` | stale | 426 | 1924 | 3436 | 150 | 80 | 69 | 6 | 63 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/INQCUST.cbl` | current | 162 | 711 | 2144 | 132 | 63 | 68 | 6 | 62 |
-| cics-crucible | `cases/commarea-mismatch/ca-channel-containers/src/CACHAN.cbl` | current | 40 | 84 | 1441 | 142 | 49 | 92 | 31 | 61 |
+| cics-crucible | `cases/commarea-mismatch/ca-channel-containers/src/CACHAN.cbl` | current | 40 | 84 | 1441 | 141 | 48 | 92 | 31 | 61 |
 | cics-crucible | `cases/commarea-mismatch/ca-channel-containers/src/CACHSUB.cbl` | current | 54 | 96 | 540 | 159 | 67 | 90 | 29 | 61 |
-| cics-crucible | `cases/ghost-tasks/gt-web-client/src/GTWCLI.cbl` | drifted | 15 | 73 | 358 | 353 | 127 | 222 | 161 | 61 |
+| cics-crucible | `cases/ghost-tasks/gt-web-client/src/GTWCLI.cbl` | current | 15 | 73 | 358 | 353 | 127 | 222 | 161 | 61 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/BNKMENU.cbl` | current | 366 | 1311 | 4003 | 145 | 81 | 61 | 1 | 60 |
 | dbb-mortgage-application | `zBuilder/MortgageApplication/cobol/epsmpmt.cbl` | current | 27 | 154 | 271 | 271 | 188 | 78 | 18 | 60 |
 | dbb-mortgage-application | `zBuilder/MortgageApplication/cobol/epsnbrvl.cbl` | current | 52 | 186 | 306 | 303 | 216 | 84 | 24 | 60 |
 | cics-crucible | `cases/ghost-tasks/gt-start-options/src/GTREAD.cbl` | current | 10 | 48 | 313 | 313 | 108 | 201 | 142 | 59 |
-| cics-crucible | `cases/commarea-mismatch/ca-channel-containers/src/CACHXB.cbl` | current | 25 | 53 | 400 | 155 | 47 | 106 | 50 | 56 |
+| cics-crucible | `cases/commarea-mismatch/ca-channel-containers/src/CACHXB.cbl` | current | 25 | 53 | 400 | 156 | 49 | 105 | 50 | 55 |
 | cics-crucible | `cases/ghost-tasks/gt-terminal-coalesce/src/GTTERM.cbl` | current | 18 | 66 | 411 | 406 | 131 | 268 | 214 | 54 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/CRECUST.cbl` | drifted | 321 | 1440 | 5352 | 119 | 56 | 61 | 8 | 53 |
 | cics-crucible | `cases/ghost-tasks/gt-send-text-terminal/src/GTSTXT.cbl` | current | 8 | 46 | 352 | 347 | 85 | 255 | 202 | 53 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/DBCRFUN.cbl` | drifted | 148 | 861 | 1621 | 150 | 81 | 64 | 12 | 52 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/INQACC.cbl` | stale | 227 | 1004 | 2260 | 127 | 62 | 64 | 14 | 50 |
-| cics-crucible | `cases/ghost-tasks/gt-start-retrieve/src/GTSTART.cbl` | drifted | 13 | 62 | 433 | 426 | 142 | 277 | 229 | 48 |
+| cics-crucible | `cases/ghost-tasks/gt-start-retrieve/src/GTSTART.cbl` | current | 13 | 62 | 433 | 426 | 142 | 277 | 229 | 48 |
 | cics-crucible | `cases/pseudo-conversational/pc-aid-menu/src/PCDETL.cbl` | current | 11 | 35 | 295 | 225 | 94 | 126 | 78 | 48 |
 | cics-crucible | `cases/commarea-mismatch/ca-channel-browse/src/CABROW.cbl` | current | 108 | 192 | 691 | 151 | 68 | 81 | 34 | 47 |
+| cics-crucible | `cases/condition-handling/hc-named-counters/src/HCCNTR.cbl` | current | 90 | 199 | 838 | 142 | 51 | 89 | 42 | 47 |
 | cics-crucible | `cases/commarea-mismatch/ca-channel-browse/src/CABRERR.cbl` | current | 10 | 28 | 316 | 135 | 31 | 101 | 55 | 46 |
-| cics-crucible | `cases/condition-handling/hc-named-counters/src/HCCNTR.cbl` | current | 90 | 199 | 838 | 141 | 51 | 88 | 42 | 46 |
 | cics-crucible | `cases/commarea-mismatch/ca-channel-containers/src/CACHERR.cbl` | current | 10 | 30 | 333 | 140 | 34 | 105 | 60 | 45 |
-| cics-banking-sample-application-cbsa | `src/base/cobol_src/CRDTAGY5.cbl` | current | 44 | 276 | 1182 | 130 | 50 | 76 | 32 | 44 |
+| cics-banking-sample-application-cbsa | `src/base/cobol_src/CRDTAGY5.cbl` | current | 44 | 276 | 1182 | 128 | 49 | 75 | 32 | 43 |
 | cics-crucible | `cases/commarea-mismatch/ca-address-twa-tctua/src/CATWSB.cbl` | current | 10 | 43 | 251 | 132 | 24 | 106 | 64 | 42 |
 | cics-crucible | `cases/commarea-mismatch/ca-address-cwa/src/CACWSB.cbl` | current | 8 | 38 | 249 | 127 | 22 | 103 | 62 | 41 |
+| cics-crucible | `cases/commarea-mismatch/ca-container-ccsid/src/CACCBIT.cbl` | current | 25 | 64 | 399 | 149 | 48 | 99 | 58 | 41 |
 | cics-crucible | `cases/condition-handling/hc-inquire-deleteq/src/HCINQD.cbl` | current | 55 | 159 | 772 | 169 | 60 | 106 | 65 | 41 |
 | cics-crucible | `cases/commarea-mismatch/ca-address-cwa/src/CACWAD.cbl` | current | 34 | 91 | 688 | 151 | 45 | 102 | 62 | 40 |
-| cics-crucible | `cases/commarea-mismatch/ca-container-ccsid/src/CACCBIT.cbl` | current | 25 | 64 | 399 | 147 | 47 | 98 | 58 | 40 |
-| aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/CBPAUP0C.cbl` | drifted | 110 | 386 | 627 | 130 | 64 | 59 | 22 | 37 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/UPDCUST.cbl` | current | 64 | 365 | 650 | 650 | 344 | 287 | 250 | 37 |
-| cics-crucible | `cases/condition-handling/hc-file-unlock/src/HCUNLK.cbl` | current | 70 | 152 | 605 | 155 | 60 | 92 | 55 | 37 |
+| cics-crucible | `cases/condition-handling/hc-file-unlock/src/HCUNLK.cbl` | current | 70 | 152 | 605 | 152 | 57 | 92 | 55 | 37 |
 | cics-crucible | `cases/condition-handling/hc-map-not-in-mapset/src/HCMAB.cbl` | current | 17 | 66 | 381 | 151 | 45 | 105 | 68 | 37 |
 | zecs | `Source/ZECSPLT.cbl` | current | 27 | 169 | 324 | 324 | 131 | 179 | 142 | 37 |
 | cics-crucible | `cases/commarea-mismatch/ca-address-twa-tctua/src/CATWAD.cbl` | current | 43 | 113 | 744 | 148 | 45 | 100 | 65 | 35 |
 | cics-crucible | `cases/ghost-tasks/gt-start-retrieve/src/GTWORK.cbl` | current | 13 | 45 | 249 | 249 | 69 | 176 | 141 | 35 |
 | cics-crucible | `cases/ghost-tasks/gt-http-inbound/src/GTHECHO.cbl` | current | 5 | 37 | 248 | 248 | 65 | 179 | 145 | 34 |
-| cics-crucible | `cases/condition-handling/hc-terminal-receive/src/HCTERM.cbl` | current | 37 | 110 | 473 | 139 | 48 | 89 | 56 | 33 |
+| cics-crucible | `cases/condition-handling/hc-terminal-receive/src/HCTERM.cbl` | current | 37 | 110 | 473 | 138 | 47 | 89 | 56 | 33 |
 | cics-crucible | `cases/ghost-tasks/gt-terminal-coalesce/src/GTSHOW.cbl` | current | 11 | 38 | 265 | 258 | 84 | 170 | 137 | 33 |
 | cics-crucible | `cases/condition-handling/hc-perform-range/src/HCQREAD.cbl` | current | 30 | 92 | 423 | 154 | 59 | 93 | 61 | 32 |
 | cics-crucible | `cases/condition-handling/hc-readq-td/src/HCRQTD.cbl` | current | 35 | 109 | 504 | 143 | 43 | 95 | 63 | 32 |
@@ -112,6 +111,7 @@
 | cics-crucible | `cases/ghost-tasks/gt-start-options/src/GTRTRN.cbl` | current | 10 | 37 | 228 | 228 | 56 | 168 | 141 | 27 |
 | cics-async-api-credit-card-application-example | `src/CSSTATUS.cbl` | current | 8 | 103 | 438 | 438 | 330 | 105 | 80 | 25 |
 | cics-crucible | `cases/ghost-tasks/gt-urimap-browse/src/GTUNEXT.cbl` | current | 3 | 22 | 207 | 207 | 37 | 166 | 145 | 21 |
+| aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/CBPAUP0C.cbl` | drifted | 110 | 386 | 627 | 131 | 61 | 63 | 43 | 20 |
 | cics-crucible | `cases/condition-handling/hc-eoc-error/src/HCEOE.cbl` | current | 15 | 44 | 290 | 126 | 46 | 76 | 56 | 20 |
 | cics-crucible | `cases/condition-handling/hc-resp-options/src/HCOPT.cbl` | current | 53 | 149 | 705 | 194 | 92 | 98 | 82 | 16 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/CRDTAGY1.cbl` | stale | 44 | 274 | 930 | 930 | 306 | 599 | 586 | 13 |
@@ -119,55 +119,55 @@
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/CRDTAGY4.cbl` | stale | 44 | 277 | 930 | 930 | 306 | 599 | 586 | 13 |
 | cics-crucible | `cases/ghost-tasks/gt-start-options/src/GTCHLD.cbl` | current | 2 | 17 | 187 | 187 | 30 | 153 | 141 | 12 |
 | cics-crucible | `cases/pseudo-conversational/pc-return-immediate/src/PCIMMB.cbl` | current | 12 | 42 | 184 | 184 | 86 | 92 | 80 | 12 |
-| cics-crucible | `cases/commarea-mismatch/ca-bll-cells/src/CABLL.cbl` | current | 28 | 77 | 367 | 107 | 46 | 60 | 49 | 11 |
-| cics-crucible | `cases/condition-handling/hc-abend-link/src/HCSUB.cbl` | drifted | 18 | 50 | 266 | 112 | 62 | 48 | 38 | 10 |
+| cics-crucible | `cases/condition-handling/hc-counter-shared-namespace/src/HCCNSP.cbl` | current | 118 | 235 | 920 | 153 | 75 | 76 | 65 | 11 |
+| cics-crucible | `cases/commarea-mismatch/ca-bll-cells/src/CABLL.cbl` | current | 28 | 77 | 367 | 107 | 46 | 60 | 50 | 10 |
+| cics-crucible | `cases/condition-handling/hc-abend-link/src/HCSUB.cbl` | current | 18 | 50 | 266 | 113 | 63 | 48 | 38 | 10 |
 | cics-crucible | `cases/condition-handling/hc-counter-increment-wrap/src/HCCWRP.cbl` | current | 98 | 200 | 764 | 141 | 67 | 72 | 62 | 10 |
-| cics-crucible | `cases/condition-handling/hc-counter-shared-namespace/src/HCCNSP.cbl` | current | 118 | 235 | 920 | 151 | 74 | 75 | 65 | 10 |
+| cics-crucible | `cases/condition-handling/hc-deedit-uctranst/src/HCDEED.cbl` | current | 75 | 174 | 864 | 173 | 83 | 88 | 79 | 9 |
 | cics-crucible | `cases/condition-handling/hc-file-read-set/src/HCRDST.cbl` | current | 77 | 169 | 642 | 158 | 82 | 67 | 58 | 9 |
-| cics-crucible | `cases/condition-handling/hc-deedit-uctranst/src/HCDEED.cbl` | current | 75 | 174 | 864 | 174 | 84 | 88 | 80 | 8 |
 | cics-crucible | `cases/hex-attributes/hx-attr-bytes/src/HXATTR.cbl` | current | 35 | 91 | 605 | 605 | 313 | 284 | 276 | 8 |
+| cics-crucible | `cases/condition-handling/hc-dcounters/src/HCDCNT.cbl` | current | 98 | 221 | 876 | 125 | 62 | 62 | 55 | 7 |
 | cics-crucible | `cases/hex-attributes/hx-extended-cursor/src/HXEXT.cbl` | current | 26 | 70 | 479 | 479 | 231 | 241 | 234 | 7 |
-| cics-crucible | `cases/condition-handling/hc-dcounters/src/HCDCNT.cbl` | current | 98 | 221 | 876 | 122 | 60 | 61 | 55 | 6 |
+| aws-mainframe-modernization-carddemo | `app/cbl/CBSTM03A.CBL` | current | 424 | 924 | 4163 | 4163 | 1605 | 2317 | 2313 | 4 |
 | cics-async-api-credit-card-application-example | `src/CRDTCHK.cbl` | current | 7 | 93 | 186 | 186 | 133 | 52 | 48 | 4 |
 | cics-async-api-credit-card-application-example | `src/CSSTATS2.cbl` | current | 8 | 108 | 219 | 219 | 157 | 61 | 57 | 4 |
 | cics-async-api-credit-card-application-example | `src/GETADDR.cbl` | current | 10 | 105 | 205 | 205 | 64 | 140 | 136 | 4 |
 | cics-async-api-credit-card-application-example | `src/GETNAME.cbl` | current | 6 | 94 | 164 | 164 | 120 | 43 | 39 | 4 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/BANKDATA.cbl` | drifted | 464 | 1463 | 1968 | 150 | 128 | 21 | 17 | 4 |
-| cics-crucible | `cases/condition-handling/hc-abend-link/src/HCMAIN.cbl` | drifted | 24 | 71 | 803 | 143 | 61 | 79 | 76 | 3 |
+| cics-crucible | `cases/condition-handling/hc-abend-link/src/HCMAIN.cbl` | current | 24 | 71 | 803 | 145 | 63 | 79 | 76 | 3 |
 | cics-crucible | `cases/pseudo-conversational/pc-return-immediate/src/PCIMMS.cbl` | current | 5 | 29 | 214 | 214 | 51 | 159 | 156 | 3 |
 | cics-banking-sample-application-cbsa | `src/base/cobol_src/CRDTAGY2.cbl` | stale | 44 | 274 | 914 | 914 | 306 | 583 | 581 | 2 |
 | cics-crucible | `cases/condition-handling/hc-terminal-eoc/src/HCEOC.cbl` | current | 19 | 61 | 322 | 119 | 45 | 71 | 69 | 2 |
 | cics-crucible | `cases/pseudo-conversational/pc-return-immediate/src/PCIMML.cbl` | current | 7 | 39 | 173 | 173 | 81 | 87 | 85 | 2 |
-| aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/COPAUA0C.cbl` | current | 344 | 1026 | 2556 | 180 | 121 | 55 | 55 | 0 |
-| aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/COPAUS0C.cbl` | current | 370 | 1032 | 3889 | 160 | 111 | 46 | 46 | 0 |
+| aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/COPAUA0C.cbl` | current | 344 | 1026 | 2556 | 181 | 121 | 56 | 55 | 1 |
+| aws-mainframe-modernization-carddemo | `app/cbl/CBACT02C.cbl` | current | 63 | 178 | 295 | 104 | 47 | 49 | 48 | 1 |
+| aws-mainframe-modernization-carddemo | `app/cbl/CBACT03C.cbl` | current | 64 | 178 | 276 | 99 | 45 | 47 | 46 | 1 |
+| aws-mainframe-modernization-carddemo | `app/cbl/CBTRN01C.cbl` | current | 216 | 494 | 992 | 134 | 88 | 44 | 43 | 1 |
+| aws-mainframe-modernization-carddemo | `app/cbl/COADM01C.cbl` | current | 80 | 288 | 1444 | 151 | 91 | 58 | 57 | 1 |
+| aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/COPAUS0C.cbl` | current | 370 | 1032 | 3889 | 163 | 114 | 46 | 46 | 0 |
 | aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/COPAUS1C.cbl` | drifted | 193 | 604 | 3390 | 161 | 92 | 66 | 66 | 0 |
 | aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/COPAUS2C.cbl` | drifted | 56 | 244 | 1089 | 150 | 99 | 50 | 50 | 0 |
 | aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/DBUNLDGS.CBL` | current | 67 | 366 | 526 | 127 | 62 | 57 | 57 | 0 |
-| aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/PAUDBLOD.CBL` | current | 88 | 369 | 581 | 401 | 234 | 159 | 159 | 0 |
+| aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/PAUDBLOD.CBL` | current | 88 | 369 | 581 | 138 | 66 | 64 | 64 | 0 |
 | aws-mainframe-modernization-carddemo | `app/app-authorization-ims-db2-mq/cbl/PAUDBUNL.CBL` | current | 73 | 317 | 515 | 110 | 46 | 57 | 57 | 0 |
-| aws-mainframe-modernization-carddemo | `app/app-transaction-type-db2/cbl/COBTUPDT.cbl` | current | 58 | 237 | 429 | 129 | 62 | 59 | 59 | 0 |
+| aws-mainframe-modernization-carddemo | `app/app-transaction-type-db2/cbl/COBTUPDT.cbl` | drifted | 58 | 237 | 429 | 129 | 62 | 59 | 59 | 0 |
 | aws-mainframe-modernization-carddemo | `app/app-transaction-type-db2/cbl/COTRTLIC.cbl` | drifted | 632 | 2098 | 5140 | 150 | 111 | 37 | 37 | 0 |
 | aws-mainframe-modernization-carddemo | `app/app-transaction-type-db2/cbl/COTRTUPC.cbl` | drifted | 436 | 1702 | 3177 | 150 | 95 | 54 | 54 | 0 |
 | aws-mainframe-modernization-carddemo | `app/app-vsam-mq/cbl/COACCT01.cbl` | current | 205 | 620 | 1903 | 162 | 88 | 70 | 70 | 0 |
 | aws-mainframe-modernization-carddemo | `app/app-vsam-mq/cbl/CODATE01.cbl` | current | 182 | 524 | 1635 | 126 | 72 | 53 | 53 | 0 |
-| aws-mainframe-modernization-carddemo | `app/cbl/CBACT01C.cbl` | current | 190 | 430 | 963 | 132 | 102 | 27 | 27 | 0 |
-| aws-mainframe-modernization-carddemo | `app/cbl/CBACT02C.cbl` | current | 63 | 178 | 295 | 104 | 48 | 48 | 48 | 0 |
-| aws-mainframe-modernization-carddemo | `app/cbl/CBACT03C.cbl` | current | 64 | 178 | 276 | 100 | 46 | 47 | 47 | 0 |
+| aws-mainframe-modernization-carddemo | `app/cbl/CBACT01C.cbl` | current | 190 | 430 | 963 | 131 | 101 | 27 | 27 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/CBACT04C.cbl` | current | 294 | 652 | 1391 | 137 | 98 | 37 | 37 | 0 |
-| aws-mainframe-modernization-carddemo | `app/cbl/CBCUS01C.cbl` | current | 64 | 178 | 377 | 105 | 46 | 51 | 51 | 0 |
-| aws-mainframe-modernization-carddemo | `app/cbl/CBSTM03A.CBL` | current | 424 | 924 | 4163 | 4163 | 1605 | 2317 | 2317 | 0 |
+| aws-mainframe-modernization-carddemo | `app/cbl/CBCUS01C.cbl` | current | 64 | 178 | 377 | 104 | 46 | 50 | 50 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/CBSTM03B.CBL` | current | 53 | 230 | 444 | 444 | 302 | 121 | 121 | 0 |
-| aws-mainframe-modernization-carddemo | `app/cbl/CBTRN01C.cbl` | current | 216 | 494 | 992 | 133 | 88 | 43 | 43 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/CBTRN02C.cbl` | current | 339 | 731 | 1615 | 153 | 108 | 42 | 42 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/CBTRN03C.cbl` | current | 315 | 649 | 1408 | 152 | 121 | 29 | 29 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/COACTVWC.cbl` | current | 275 | 941 | 3173 | 150 | 97 | 50 | 50 | 0 |
-| aws-mainframe-modernization-carddemo | `app/cbl/COADM01C.cbl` | current | 80 | 288 | 1444 | 153 | 89 | 62 | 62 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/COBIL00C.cbl` | current | 190 | 572 | 1928 | 157 | 97 | 57 | 57 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/COBSWAIT.cbl` | current | 4 | 41 | 45 | 45 | 21 | 20 | 20 | 0 |
-| aws-mainframe-modernization-carddemo | `app/cbl/COCRDLIC.cbl` | current | 500 | 1459 | 4066 | 148 | 97 | 50 | 50 | 0 |
+| aws-mainframe-modernization-carddemo | `app/cbl/COCRDLIC.cbl` | current | 500 | 1459 | 4066 | 150 | 99 | 50 | 50 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/COCRDSLC.cbl` | current | 263 | 887 | 2607 | 134 | 77 | 55 | 55 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/COCRDUPC.cbl` | current | 488 | 1560 | 4286 | 150 | 109 | 40 | 40 | 0 |
-| aws-mainframe-modernization-carddemo | `app/cbl/COMEN01C.cbl` | current | 91 | 308 | 1488 | 168 | 108 | 58 | 58 | 0 |
+| aws-mainframe-modernization-carddemo | `app/cbl/COMEN01C.cbl` | current | 91 | 308 | 1488 | 168 | 110 | 56 | 56 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/CORPT00C.cbl` | current | 220 | 649 | 2515 | 165 | 99 | 65 | 65 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/COSGN00C.cbl` | current | 71 | 260 | 1296 | 1296 | 620 | 663 | 663 | 0 |
 | aws-mainframe-modernization-carddemo | `app/cbl/COTRN00C.cbl` | current | 294 | 699 | 2996 | 156 | 117 | 37 | 37 | 0 |

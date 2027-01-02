@@ -561,7 +561,7 @@ class SecurityLens:
                 + r")?VALUE"
                 + _COBOL_SEP
                 + r"['\"][^'\"\s]+['\"]|"
-                r"-----BEGIN (?:RSA |DSA |EC |OPENSSH |PGP |ENCRYPTED )?(?:PRIVATE KEY|MESSAGE|CERTIFICATE)-----|"
+                r"-----BEGIN (?:RSA |DSA |EC |OPENSSH |PGP |ENCRYPTED )?(?:PRIVATE KEY|MESSAGE)-----|"
                 r"\b(?:sk_live|rk_live)_[0-9a-zA-Z]{24,99}\b|"
                 r"\bghp_[0-9a-zA-Z]{36}\b|"
                 r"\bxox[baprs]-[0-9a-zA-Z]{10,48}\b|"

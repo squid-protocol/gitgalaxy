@@ -16,7 +16,8 @@ We scanned a Python file containing each of these lines:
 | `subprocess.run(cmd, shell=True)` | No |
 | `pickle.loads(blob)` | No |
 | `db_password = "C0rrect-Horse-Battery!"` | Yes |
-| `password = "hunter2"` | No. Values under 16 characters are not reported |
+| `password = "Zk82hsQpLw"` | Not in the report. `--fail-on-secrets` and `gitgalaxy check secrets` do fail on it |
+| `password = "hunter2"` | No. Passwords under 8 characters are not reported |
 | An SQL query built by joining strings | Only as a database call. The unsafe joining is not noticed |
 
 Several of the missed lines are more dangerous than the ones it caught. Other languages have gaps like these too.

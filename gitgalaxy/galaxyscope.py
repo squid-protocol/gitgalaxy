@@ -121,6 +121,7 @@ from gitgalaxy.security.redaction import (
     Redactor,
     find_secrets,
     guard_logs,
+    quoted_passwords,
     redact_loose,
     values_regex,
 )
@@ -3222,6 +3223,20 @@ class Orchestrator:
                 if "ai_guardrails" in file_data.get("telemetry", {}):
                     del file_data["telemetry"]["ai_guardrails"]
 
+    def _holds_quoted_password(self, rel_path: str) -> bool:
+        """Whether the file writes out a password too short for the scored secrets rule. Read from disk, so an unchanged
+        file of a delta scan is judged like any other, and only for --fail-on-secrets: no score or report depends on it."""
+        if not rel_path or path_allowlisted(rel_path, self.config.get("ALLOWLIST_PATHS", [])):
+            return False
+        if is_password_file(rel_path) and not self.config.get("APERTURE_CONFIG", {}).get(READ_ENV_FILES):
+            return False  # not opened without permission; the scan says so
+        try:
+            declared = resolve_declared_encoding(rel_path, self.config.get("SOURCE_ENCODING"))
+            return quoted_passwords(read_source(str(on_disk(self.root, rel_path)), declared=declared).text) > 0
+        except (OSError, ValueError) as e:
+            logger.warning(f"Could not read {rel_path} to look for a password: {e}")
+            return False
+
     def _enforce_policy_gates(self, repository_graph: list[dict[str, Any]] | None) -> None:
         """Phase 10.6, shared by the full and the delta scan: sets `policy_failed`, which main() turns into exit 1.
 
@@ -3276,6 +3291,8 @@ class Orchestrator:
                             warning_msg = ctx.get("warning", "")
                             if warning_msg and "CRITICAL CREDENTIAL LEAK DETECTED" in str(warning_msg):
                                 has_secrets = True
+
+                        has_secrets = has_secrets or self._holds_quoted_password(file_data.get("path", ""))
 
                     if has_secrets:
                         logger.critical(

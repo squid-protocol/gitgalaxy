@@ -6,21 +6,14 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 284 | 1,247,284 | supported 63.8%, partly supported 14.5%, untested 21.7% |
+| calls | 284 | 1,247,284 | supported 78.3%, untested 21.7% |
 | imports | 3 | 181,725 | supported 100% |
 
 ![kotlin](kotlin.svg)
 
 ## Next in the priority order
 
-- calls: #11127: CALL-KT-024 (`call:selector+in-method`) (1.0% of its calls, score 0.029)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-lambda+multiline+trailing-lambda`, `call:other+in-lambda`, `call:selector+in-method+trailing-lambda` and 2 more) (8.7% of its calls, score 0.007)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:selector+in-method` | 181,123 | 18 | Partly supported | CALL-KT-004, CALL-KT-005, CALL-KT-024, CALL-KT-025, CALL-KT-026, CALL-KT-027, CALL-KT-029, CALL-KT-030, CALL-KT-032, CALL-KT-033, CALL-KT-034 |
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-lambda+multiline+trailing-lambda`, `call:other+in-lambda`, `call:selector+in-method+trailing-lambda` and 2 more) (8.7% of its calls, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 

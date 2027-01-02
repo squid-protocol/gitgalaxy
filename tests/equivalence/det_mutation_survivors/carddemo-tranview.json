@@ -84,6 +84,30 @@
    "reason": "f55_CURDATEL is an output-only BMS length descriptor; cursor is never placed on the header date."
   },
   {
+   "id": "a09e1b8047",
+   "op": "CON",
+   "line": 228,
+   "before": "private final Field f67_TITLE02L = Field.binary(s_COTRN1AI, 100, 4, 0, true, false);",
+   "after": "private final Field f67_TITLE02L = Field.binary(s_COTRN1AI, 100, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f67_TITLE02L is only stored as a text length and read as == -1, which no scale makes true (map-length-scale)",
+   "tried": [
+    "map-length-scale"
+   ]
+  },
+  {
+   "id": "b3dcda2885",
+   "op": "CON",
+   "line": 232,
+   "before": "private final Field f76_CURTIMEA = Field.alphanumeric(s_COTRN1AI, 149, 1, false);",
+   "after": "private final Field f76_CURTIMEA = Field.alphanumeric(s_COTRN1AI, 149, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute CURTIMEA: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "9e4088a344",
    "op": "CON",
    "line": 234,
@@ -100,6 +124,18 @@
    "after": "private final Field f108_TCATCDI = Field.alphanumeric(s_COTRN1AI, 247, 5, false);",
    "verdict": "equivalent",
    "reason": "f108_TCATCDI BMS input field is output-only in tranview and never read as input."
+  },
+  {
+   "id": "6800e40c92",
+   "op": "CON",
+   "line": 249,
+   "before": "private final Field f109_TRNSRCL = Field.binary(s_COTRN1AI, 251, 4, 0, true, false);",
+   "after": "private final Field f109_TRNSRCL = Field.binary(s_COTRN1AI, 251, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f109_TRNSRCL is only stored as a text length and read as == -1, which no scale makes true (map-length-scale)",
+   "tried": [
+    "map-length-scale"
+   ]
   },
   {
    "id": "c88aa5708f",
@@ -129,6 +165,30 @@
    "reason": "f220_CARDNUMC BMS color attribute byte is default and unobservable in screen comparisons."
   },
   {
+   "id": "3b3181a45c",
+   "op": "CON",
+   "line": 299,
+   "before": "private final Field f210_TRNIDINH = Field.alphanumeric(s_COTRN1AI, 167, 1, false);",
+   "after": "private final Field f210_TRNIDINH = Field.alphanumeric(s_COTRN1AI, 167, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute TRNIDINH: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f476563257",
+   "op": "CON",
+   "line": 302,
+   "before": "private final Field f216_TRNIDH = Field.alphanumeric(s_COTRN1AI, 190, 1, false);",
+   "after": "private final Field f216_TRNIDH = Field.alphanumeric(s_COTRN1AI, 190, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute TRNIDH: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "3b2a069a4b",
    "op": "CON",
    "line": 313,
@@ -136,6 +196,66 @@
    "after": "private final Field f262_TPROCDTC = Field.alphanumeric(s_COTRN1AI, 374, 2, false);",
    "verdict": "equivalent",
    "reason": "f262_TPROCDTC BMS color attribute byte is default and unobservable in screen comparisons."
+  },
+  {
+   "id": "39f9a65ce7",
+   "op": "CON",
+   "line": 317,
+   "before": "private final Field f246_TDESCH = Field.alphanumeric(s_COTRN1AI, 273, 1, false);",
+   "after": "private final Field f246_TDESCH = Field.alphanumeric(s_COTRN1AI, 273, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute TDESCH: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9f1322d35e",
+   "op": "CON",
+   "line": 320,
+   "before": "private final Field f252_TRNAMTH = Field.alphanumeric(s_COTRN1AI, 340, 1, false);",
+   "after": "private final Field f252_TRNAMTH = Field.alphanumeric(s_COTRN1AI, 340, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute TRNAMTH: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f17f713f61",
+   "op": "CON",
+   "line": 322,
+   "before": "private final Field f256_TORIGDTC = Field.alphanumeric(s_COTRN1AI, 357, 1, false);",
+   "after": "private final Field f256_TORIGDTC = Field.alphanumeric(s_COTRN1AI, 357, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute TORIGDTC: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3325fe681c",
+   "op": "CON",
+   "line": 326,
+   "before": "private final Field f264_TPROCDTH = Field.alphanumeric(s_COTRN1AI, 376, 1, false);",
+   "after": "private final Field f264_TPROCDTH = Field.alphanumeric(s_COTRN1AI, 376, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute TPROCDTH: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8d92f5be45",
+   "op": "CON",
+   "line": 337,
+   "before": "private final Field f286_MZIPC = Field.alphanumeric(s_COTRN1AI, 476, 1, false);",
+   "after": "private final Field f286_MZIPC = Field.alphanumeric(s_COTRN1AI, 476, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute MZIPC: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
   },
   {
    "id": "2ac2218dad",
@@ -147,6 +267,54 @@
    "reason": "f353_TRAN_MERCHANT_ZIP field length increment adds a trailing space that is truncated or unread by output fields."
   },
   {
+   "id": "445a39847d",
+   "op": "CON",
+   "line": 357,
+   "before": "private final Field f364_DFHOPID = Field.alphanumeric(s_DFHAID, 5, 1, false);",
+   "after": "private final Field f364_DFHOPID = Field.alphanumeric(s_DFHAID, 5, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHOPID at (5, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3, DFHPF4, DFHPF5) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c07b9baf52",
+   "op": "CON",
+   "line": 364,
+   "before": "private final Field f371_DFHPF1 = Field.alphanumeric(s_DFHAID, 12, 1, false);",
+   "after": "private final Field f371_DFHPF1 = Field.alphanumeric(s_DFHAID, 12, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF1 at (12, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3, DFHPF4, DFHPF5) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b9b70b6e58",
+   "op": "CON",
+   "line": 369,
+   "before": "private final Field f376_DFHPF6 = Field.alphanumeric(s_DFHAID, 17, 1, false);",
+   "after": "private final Field f376_DFHPF6 = Field.alphanumeric(s_DFHAID, 17, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF6 at (17, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3, DFHPF4, DFHPF5) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5505b89653",
+   "op": "CON",
+   "line": 370,
+   "before": "private final Field f377_DFHPF7 = Field.alphanumeric(s_DFHAID, 18, 1, false);",
+   "after": "private final Field f377_DFHPF7 = Field.alphanumeric(s_DFHAID, 18, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF7 at (18, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3, DFHPF4, DFHPF5) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "996df7c4ba",
    "op": "CON",
    "line": 370,
@@ -154,6 +322,30 @@
    "after": "private final Field f369_DFHPA2 = Field.alphanumeric(s_DFHAID, 10, 2, false);",
    "verdict": "unreachable",
    "reason": "PA2 key constant in s_DFHAID is never referenced by active key handlers in test scenarios."
+  },
+  {
+   "id": "80c8a085af",
+   "op": "CON",
+   "line": 373,
+   "before": "private final Field f380_DFHPF10 = Field.alphanumeric(s_DFHAID, 21, 1, false);",
+   "after": "private final Field f380_DFHPF10 = Field.alphanumeric(s_DFHAID, 22, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF10 at (22, 1) as without (EIBAID is compared only with DFHENTER, DFHPF3, DFHPF4, DFHPF5) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "09e8223d24",
+   "op": "CON",
+   "line": 375,
+   "before": "private final Field f382_DFHPF12 = Field.alphanumeric(s_DFHAID, 23, 1, false);",
+   "after": "private final Field f382_DFHPF12 = Field.alphanumeric(s_DFHAID, 24, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF12 at (24, 1) as without (EIBAID is compared only with DFHENTER, DFHPF3, DFHPF4, DFHPF5) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
   },
   {
    "id": "f3708d0004",
@@ -172,6 +364,78 @@
    "after": "private final Field f387_DFHPF17 = Field.alphanumeric(s_DFHAID, 28, 2, false);",
    "verdict": "unreachable",
    "reason": "PF17 key constant in s_DFHAID is never referenced by active key handlers in test scenarios."
+  },
+  {
+   "id": "792830ed64",
+   "op": "CON",
+   "line": 391,
+   "before": "private final Field f468_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f468_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
+   "verdict": "equivalent",
+   "reason": "f468_EIBTRNID is only stored into: bytes 9..12 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7a87ef1f34",
+   "op": "CON",
+   "line": 392,
+   "before": "private final Field f469_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f469_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f469_EIBTASKN is only stored into: bytes 12..15 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b23423c9ff",
+   "op": "CON",
+   "line": 392,
+   "before": "private final Field f469_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f469_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "f469_EIBTASKN is only stored into: bytes 13..16 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "2b1b6a7415",
+   "op": "CON",
+   "line": 396,
+   "before": "private final Field f494_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
+   "after": "private final Field f494_EIBRESP = Field.binary(s_DFHEIBLK, 77, 8, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f494_EIBRESP is only stored into: bytes 77..80 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ce98472326",
+   "op": "CON",
+   "line": 397,
+   "before": "private final Field f495_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f495_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f495_EIBRESP2 is only stored into: bytes 80..83 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "f9c69b70dc",
+   "op": "CON",
+   "line": 397,
+   "before": "private final Field f495_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f495_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f495_EIBRESP2 is only stored into: bytes 80..83 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
   },
   {
    "id": "415f31a5ef",
@@ -213,6 +477,54 @@
    ]
   },
   {
+   "id": "4a2d13a896",
+   "op": "CON",
+   "line": 470,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 25, false), f25_CDEMO_CUST_LNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 26, false), f25_CDEMO_CUST_LNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "f25_CDEMO_CUST_LNAME always holds exactly 25 characters and putText pads nothing: the 26-byte write copies the same 25 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "65ad52282d",
+   "op": "CON",
+   "line": 474,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 160, 16, false), f35_CDEMO_CT01_TRNID_FIRST, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 160, 17, false), f35_CDEMO_CT01_TRNID_FIRST, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f12_CARDDEMO_COMMAREA: bytes 176-176 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6594fce86a",
+   "op": "CON",
+   "line": 475,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 176, 16, false), f36_CDEMO_CT01_TRNID_LAST, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 176, 17, false), f36_CDEMO_CT01_TRNID_LAST, CS);",
+   "verdict": "equivalent",
+   "reason": "f36_CDEMO_CT01_TRNID_LAST always holds exactly 16 characters and putText pads nothing: the 17-byte write copies the same 16 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ff36a57b79",
+   "op": "CON",
+   "line": 476,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 200, 1, false), f38_CDEMO_CT01_NEXT_PAGE_FLG, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 200, 2, false), f38_CDEMO_CT01_NEXT_PAGE_FLG, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f12_CARDDEMO_COMMAREA: bytes 201-201 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "0a6d65a78c",
    "op": "CON",
    "line": 484,
@@ -241,6 +553,18 @@
    "after": "f25_CDEMO_CUST_LNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 26, false), CS);",
    "verdict": "equivalent",
    "reason": "f25_CDEMO_CUST_LNAME is read only by putText into 25-byte items, which copy its first 25 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e07dfe1aee",
+   "op": "CON",
+   "line": 493,
+   "before": "f28_CDEMO_ACCT_STATUS = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 129, 1, false), CS);",
+   "after": "f28_CDEMO_ACCT_STATUS = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 129, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f28_CDEMO_ACCT_STATUS is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -282,11 +606,71 @@
    ]
   },
   {
+   "id": "bd7583ccd5",
+   "op": "CON",
+   "line": 505,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f304_WS_CURDATE_YEAR, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 1, 4, 0, false, false, false), f304_WS_CURDATE_YEAR, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ea292ae483",
+   "op": "DEL",
+   "line": 506,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 2, 0, false, false, false), f305_WS_CURDATE_MONTH, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 2, 0, false, false, false), f305_WS_CURDATE_MONTH, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "66f3b55b46",
+   "op": "DEL",
+   "line": 507,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 2, 0, false, false, false), f306_WS_CURDATE_DAY, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 2, 0, false, false, false), f306_WS_CURDATE_DAY, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "04dc6fc2d2",
    "op": "DEL",
    "line": 508,
    "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f309_WS_CURTIME_HOURS, false, CS);",
    "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f309_WS_CURTIME_HOURS, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a8a62b8745",
+   "op": "CON",
+   "line": 509,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 10, 2, 0, false, false, false), f310_WS_CURTIME_MINUTE, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 11, 2, 0, false, false, false), f310_WS_CURTIME_MINUTE, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "bbd59a1d9e",
+   "op": "CON",
+   "line": 510,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 12, 2, 0, false, false, false), f311_WS_CURTIME_SECOND, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 13, 2, 0, false, false, false), f311_WS_CURTIME_SECOND, false, CS);",
    "verdict": "equivalent",
    "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
    "tried": [
@@ -315,6 +699,42 @@
    "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f312_WS_CURTIME_MILSEC, false, CS); */",
    "verdict": "equivalent",
    "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "20796aa2c8",
+   "op": "CON",
+   "line": 544,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 0, 16, false), f344_TRAN_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 0, 17, false), f344_TRAN_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f343_TRAN_RECORD: bytes 16-16 of s_TRAN_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ad1a38d49f",
+   "op": "CON",
+   "line": 546,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 22, 10, false), f347_TRAN_SOURCE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 22, 11, false), f347_TRAN_SOURCE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f343_TRAN_RECORD: bytes 32-32 of s_TRAN_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b26e800af5",
+   "op": "CON",
+   "line": 548,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 152, 50, false), f351_TRAN_MERCHANT_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 152, 51, false), f351_TRAN_MERCHANT_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f343_TRAN_RECORD: bytes 202-202 of s_TRAN_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -357,6 +777,54 @@
    "reason": "caWhole assignment is unreachable because exactCommarea truncation is not enabled for carddemo-tranview."
   },
   {
+   "id": "f5eb4880c5",
+   "op": "CON",
+   "line": 573,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 0, 16, false), f344_TRAN_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 0, 17, false), f344_TRAN_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "f344_TRAN_ID always holds exactly 16 characters and putText pads nothing: the 17-byte write copies the same 16 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "49494715a8",
+   "op": "DEL",
+   "line": 579,
+   "before": "f344_TRAN_ID = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 0, 16, false), CS);",
+   "after": "/* f344_TRAN_ID = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 0, 16, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f344_TRAN_ID() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "8389dacdbf",
+   "op": "CON",
+   "line": 579,
+   "before": "f344_TRAN_ID = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 0, 16, false), CS);",
+   "after": "f344_TRAN_ID = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 0, 17, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f344_TRAN_ID() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "9581409507",
+   "op": "CON",
+   "line": 579,
+   "before": "f344_TRAN_ID = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 0, 16, false), CS);",
+   "after": "f344_TRAN_ID = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 1, 16, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f344_TRAN_ID() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "cbb89c6f70",
    "op": "DEL",
    "line": 585,
@@ -382,6 +850,42 @@
    "after": "f9_WS_USR_MODIFIED = \"X\";",
    "verdict": "equivalent",
    "reason": "f9_WS_USR_MODIFIED set in reset() is immediately overwritten in p0() (MAIN-PARA) before any read."
+  },
+  {
+   "id": "19cfae0c58",
+   "op": "CON",
+   "line": 612,
+   "before": "java.util.Map.entry(\"READ-TRANSACT-FILE\", 6),",
+   "after": "java.util.Map.entry(\"READ-TRANSACT-FILE\", 7),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4eccdd5fd2",
+   "op": "LIT",
+   "line": 613,
+   "before": "java.util.Map.entry(\"POPULATE-HEADER-INFO\", 5),",
+   "after": "java.util.Map.entry(\"XOPULATE-HEADER-INFO\", 5),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d272811e7b",
+   "op": "CON",
+   "line": 615,
+   "before": "java.util.Map.entry(\"SEND-TRNVIEW-SCREEN\", 3),",
+   "after": "java.util.Map.entry(\"SEND-TRNVIEW-SCREEN\", 4),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
   },
   {
    "id": "beb8a0663f",
@@ -556,6 +1060,30 @@
    "reason": "Goback control-flow exception is caught internally by runTask; super() call behavior is completely unobservable."
   },
   {
+   "id": "622cb8870e",
+   "op": "AOR",
+   "line": 808,
+   "before": "Cobol.store(f466_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f466_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f466_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ae7732c1b6",
+   "op": "AOR",
+   "line": 808,
+   "before": "Cobol.store(f466_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f466_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f466_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "6b9ac9df07",
    "op": "AOR",
    "line": 848,
@@ -619,6 +1147,30 @@
    "reason": "isErrFlgOn() checks f6_WS_ERR_FLG.equals(\"Y\"); setting \"X\" vs \"N\" returns false under both values."
   },
   {
+   "id": "59f50bf824",
+   "op": "CON",
+   "line": 939,
+   "before": "protected int paragraphCount() { return 9; }",
+   "after": "protected int paragraphCount() { return 10; }",
+   "verdict": "equivalent",
+   "reason": "`next == 9` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 8 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d5fb94db65",
+   "op": "CON",
+   "line": 1035,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "equivalent",
+   "reason": "line 1035 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  },
+  {
    "id": "29ce4895e5",
    "op": "COR",
    "line": 1051,
@@ -635,6 +1187,18 @@
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "unreachable",
    "reason": "Condition check after XCTL is unreachable because XCTL returns NORMAL and terminates via Goback."
+  },
+  {
+   "id": "3becb27a62",
+   "op": "DEL",
+   "line": 1131,
+   "before": "Cobol.store(f494_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr1)), false, CS);",
+   "after": "/* Cobol.store(f494_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr1)), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f494_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
   },
   {
    "id": "c91426ed47",
@@ -657,6 +1221,18 @@
     "tv-first-read-ioerr",
     "tv-first-read-notfnd",
     "tv-full-width-record"
+   ]
+  },
+  {
+   "id": "dcc6c48c57",
+   "op": "DEL",
+   "line": 1334,
+   "before": "Cobol.store(f495_EIBRESP2, BigDecimal.valueOf(read10.resp2()), false, CS);",
+   "after": "/* Cobol.store(f495_EIBRESP2, BigDecimal.valueOf(read10.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f495_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   }
  ]

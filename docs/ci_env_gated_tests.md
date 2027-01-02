@@ -64,8 +64,10 @@ None: the two tests that failed on their first CI run (#5954) are fixed and no s
 | Variable | File | Cost | Why no workflow |
 |---|---|---|---|
 | `GITGALAXY_DLI_50M=1` (and Docker, JDK 17, the CardDemo corpus) | `tests/cobol_mainframe/test_cbpaup0c_50m_11193.py` (#11193) | two runs of CardDemo CBPAUP0C over 50,000,000 IMS summaries: about 15 minutes and 16 GB of disk a run, 15 GB of Java memory | too big for a runner |
+| `GITGALAXY_DLI_10M=1` (and Docker, JDK 17, the CardDemo corpus) | `tests/cobol_mainframe/test_cbpaup0c_10m_chkp_11193.py` (#11193) | three runs of CardDemo CBPAUP0C over 10,000,000 IMS basic checkpoints, about half an hour in all | too long for a runner |
 
 ```sh
 eval "$(python tests/tools/equivalence_env.py --shell)"
 GITGALAXY_DLI_50M=1 tests/tools/box/heavy-run.sh python -m pytest -s tests/cobol_mainframe/test_cbpaup0c_50m_11193.py
+GITGALAXY_DLI_10M=1 tests/tools/box/heavy-run.sh python -m pytest -s tests/cobol_mainframe/test_cbpaup0c_10m_chkp_11193.py
 ```

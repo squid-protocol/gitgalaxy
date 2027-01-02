@@ -413,10 +413,8 @@ id = "CALL-CS-025"
 kind = "call"
 title = "member call on an array element"
 shape = "call:other+in-method"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["Main.cs:Go -> Motor.cs:Run"]
-observed = ["Main.cs:Go -> Alpha.cs:Run"]
 [case.files]
 "Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
 "Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
@@ -532,3 +530,27 @@ expect = ["Program.cs:<module> -> Motor.cs:Motor", "Program.cs:<module> -> Motor
 [case.files]
 "Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
 "Program.cs" = "using System;\n\nvar motor = new Motor();\nmotor.Run();\n"
+
+[[case]]
+id = "CALL-CS-034"
+kind = "call"
+title = "member call on an element of an array field or parameter"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["Main.cs:Field -> Motor.cs:Run", "Main.cs:Param -> Motor.cs:Run"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = "public class App\n{\n    private Motor[] motors;\n    public void Field(int i)\n    {\n        this.motors?[i].Run();\n    }\n    public void Param(Motor[,] grid)\n    {\n        grid[0, 1].Run();\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-035"
+kind = "call"
+title = "an element of a library or jagged array is not a repo class"
+shape = "call:other+in-method"
+status = "supported"
+expect = []
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = "public class App\n{\n    public void Go(System.IO.Stream[] streams, Motor[][] banks)\n    {\n        streams[0].Run();\n        banks[0].Run();\n    }\n}\n"

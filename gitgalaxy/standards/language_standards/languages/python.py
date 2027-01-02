@@ -1123,7 +1123,7 @@ DEFINITION: dict[str, Any] = {
             # #12198 (owner ruling 2026-12-28): `self.assertX(` of a `def assertX(` in the same file is the file's own helper
             "test": "outside_literals+own_test_helper",
             # #12185: a bare `fail(` / `_exit(` is pytest's / os's only when imported
-            "panics_and_aborts": "imported_ending_call",
+            "panics_and_aborts": "outside_literals+imported_ending_call",
             "vectorized_math": "outside_literals",
             "bitwise_ops": "outside_literals+python_bitwise_per_operator",
             "high_risk_execution": "outside_literals+typed_receiver",

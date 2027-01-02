@@ -303,7 +303,9 @@ def test_kotlin_bare_fail_not_imported_is_no_site(code: str) -> None:
     assert run_snippet("kotlin", "panics_and_aborts", code) == 0
 
 
-_JUNIT3_KT = "import junit.framework.TestCase\nclass ATest : TestCase() {\n    fun testA() {\n        fail()\n    }\n}\n"
+_JUNIT3_KT = (
+    "import junit.framework.TestCase\nclass ATest : TestCase() {\n    fun testA() {\n        fail()\n    }\n}\n"
+)
 
 
 @pytest.mark.parametrize(

@@ -442,6 +442,7 @@ def test_python_vectorized_math_declares_outside_literals_filter():
     assert PY_RULES["_scope_filters"] == {
         "high_risk_execution": "outside_literals+typed_receiver",  # #12189: a kill on a receiver bound to a process
         "test": "outside_literals+own_test_helper",  # #12198: `self.assertX(` of the file's own `def assertX(`
+        "panics_and_aborts": "outside_literals+imported_ending_call",  # #12185: bare `fail(` / `_exit(`
         "vectorized_math": "outside_literals",
         "bitwise_ops": "outside_literals+python_bitwise_per_operator",
     }

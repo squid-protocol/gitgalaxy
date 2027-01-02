@@ -224,6 +224,9 @@ APERTURE_CONFIG = {
         "3rd-party",
         "vendored",
         ".npm",
+        "site-packages",  # installed Python packages
+        "elm-stuff",  # Elm's downloaded packages and build cache
+        "_deps",  # CMake FetchContent's downloads
         # 3. Virtual Environments
         # #4542: only the unambiguous names. `env`, `.env` and `virtualenv` are also real source
         # directory names; aperture.looks_like_virtualenv excludes one only when it carries a
@@ -262,6 +265,8 @@ APERTURE_CONFIG = {
         "Debug",
         "cmake-build-debug",
         "CMakeFiles",
+        "cdk.out",  # AWS CDK's synthesized templates and bundled code
+        "storybook-static",  # Storybook's default build output
         # 6. Testing Output & Coverage Reports
         "coverage",
         ".nyc_output",

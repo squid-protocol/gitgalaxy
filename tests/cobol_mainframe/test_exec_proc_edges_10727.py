@@ -49,6 +49,11 @@ def test_an_instream_procedure_shadows_a_member_only_in_its_own_job():
     assert _edges(job, _file("MYPROC.prc", MEMBER)) == [("RUNJOB.jcl", "MYPROC.prc", "exec", 1)]
 
 
+def test_the_label_on_a_members_own_proc_statement_shadows_nothing():
+    caller = _file("proc/REPORT.prc", "//MYPROC   PROC\n//A EXEC PROC=MYPROC\n//         PEND\n")
+    assert _edges(caller, _file("proc/MYPROC.prc", MEMBER)) == [("proc/REPORT.prc", "proc/MYPROC.prc", "exec", 1)]
+
+
 def test_symbolic_names_and_other_languages_draw_nothing():
     job = _file("RUNJOB.jcl", JOB + "//A EXEC &PNAME\n//B EXEC MYPROC\n")
     assert _edges(job, _file("MYPROC.cbl", MEMBER, lang="cobol")) == []

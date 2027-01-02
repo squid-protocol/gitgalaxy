@@ -75,7 +75,13 @@ DEFINITION: dict[str, Any] = {
         "state_mutation": re.compile(
             r"(?:^|[;{}])[ \t]*[A-Za-z_]\w*(?:\[[^\]\n]{0,80}\])*"
             r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
-            r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_(]",
+            r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_(]"
+            # #12191: engine calls that write an actor, line, thing, sector, player or user field, or add to an
+            # inventory. `SetCVar` is `io`'s, `SetGravity` and its like are `system_config_mutation`'s, `TakeInventory`
+            # and `ClearInventory` are `cleanup`'s. The `:` guard skips `-5:Name(4)` in a `special` declaration.
+            r"|(?<![:\w])(?<!void )(?<!int )(?<!bool )(?<!str )"
+            r"(?i:Set(?:Actor|Line|Thing|Sector|Player)[A-Za-z]{1,30}|SetUser(?:Variable|Array)"
+            r"|SetAmmoCapacity|SetWeapon|Give(?:Actor)?Inventory)[ \t]*\(",
             re.M,
         ),
         # 12. dead_code: commented-out statements.

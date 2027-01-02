@@ -66,15 +66,15 @@ construct that stands in for a write, and that substitution is deliberate:
 
 | language | stands in for a writing statement |
 |---|---|
-| `assembly` | a read-modify-write mnemonic in instruction position: `xchg`, `cmpxchg`, `xadd`, `inc`, `dec`, `neg`, `not` |
-| `agc_assembly` | a store mnemonic: `TS`, `DXCH`, `XCH`, `INCR`, `AUG`, `DIM`, `STORE`... |
+| `assembly` | a read-modify-write mnemonic in instruction position: `xchg`, `cmpxchg`, `xadd`, `inc`, `dec`, `neg`, `not`, each with or without a `lock` prefix; and an instruction whose destination is memory: an Intel `mov [rdi], eax`, an AT&T `movl %eax, (%rbx)`, a string store, an ARM `str`/`stp`, a RISC `sw` (#12191). A register destination and a load are not counted; a bare symbol destination with no `ptr` or brackets is not seen |
+| `agc_assembly` | a store mnemonic: `TS`, `DXCH`, `XCH`, `INCR`, `AUG`, `DIM`, `ADS`, `STORE`, `STODL`, `STOVL`, `SSP`, `SXA`... (`WRITE`/`WAND`/`WOR` are `io`) |
 | `cobol` | the verb that performs the write: `MOVE`, `COMPUTE`, `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `SET`, `INITIALIZE`, `STRING`, `UNSTRING`, `INSPECT` (REPLACING and CONVERTING write the item, TALLYING a counter; #12131), `EXEC CICS PUT CONTAINER` |
 | `sqlite` | a data-modifying statement: `UPDATE`, `ALTER TABLE`, `REPLACE INTO`, `INSERT OR REPLACE`, `ON CONFLICT DO UPDATE`, `json_set()` and friends |
 | `jcl` | `// SET X=` (also `globals`, by design) |
 | `makefile` | `+=` and `!=` -- the forms that modify an existing variable; `=`/`:=`/`?=` define one |
 | `dockerfile` | the shell payload of a `RUN` step: `export X=` |
 | `yaml` | an `env:` block (the step/job environment) and `export X=` inside a `run:` |
-| `m4` | `pushdef`, `m4_append`, `m4_set_add`... (`popdef` is `cleanup`) |
+| `m4` | `pushdef`, `m4_append`, `m4_set_add`, `m4_set_remove`, `m4_copy_force`, `m4_rename_force`, `AS_VAR_SET`/`APPEND`/`ARITH`/`COPY`... (`popdef` is `cleanup`) |
 | `scheme` | the `set!` family in operator position |
 | `haskell` | the operation on a mutable cell: `writeIORef`, `modifyIORef`, `writeTVar`, `putMVar`, `modify`, `put`... |
 | `dart` | the framework's write sites `setState(`/`notifyListeners(`/`markNeedsBuild(` alongside ordinary assignment, cascade writes (`..x = v`) and `??=` wherever it sits (#11125). Still counted, one line not being enough to tell: a constructor initializer-list entry and a declaration split before its name |

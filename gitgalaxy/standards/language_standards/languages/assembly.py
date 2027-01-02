@@ -25,6 +25,52 @@ _ASM_DST = r"(?:" + _ASM_REG + r"|(?:(?:byte|word|dword|qword)[ \t]+(?:ptr[ \t]+
 
 _NOT_DIRECTIVE = r"(?<!\.)"
 
+# #12191: `state_mutation` is a read-modify-write mnemonic, or a store whose DESTINATION is memory. Each arm is read
+# at one instruction position (so one statement is one hit). A register destination, a load, `cmp` / `test` and `push`
+# are not counted.
+_ASM_STATEMENT = r"^[ \t]*(?:[A-Za-z_.$@][\w.$@]*:[ \t]*)?(?:(?:lock|xacquire|xrelease);?[ \t]+)?"
+_ASM_RMW = r"(?:xchg|cmpxchg(?:8b|16b)?|xadd|inc|dec|neg|not)[bwlq]?\b"
+# x86 mnemonics that write their destination operand.
+_ASM_X86_WRITE = (
+    r"(?:mov|movnti|movdq[au]|mov[au]p[sd]|movs[sd]|mov[dq]|vmov[a-z0-9]{1,8}"
+    r"|add|adc|sub|sbb|and|or|xor|shl|shr|sal|sar|rol|ror|rcl|rcr|bts|btr|btc|pop|set[a-z]{1,3}|fstp?|fisttp|fistp?)"
+)
+# Intel / NASM / MASM: the destination comes first and is `<size> ptr ...`, `[...]` or `table[...]`.
+_ASM_SIZE = r"(?:byte|word|dword|qword|tbyte|tword|oword|xmmword|ymmword|zmmword)[ \t]+"
+_ASM_INTEL_STORE = (
+    _ASM_X86_WRITE
+    + r"[ \t]+(?:"
+    + _ASM_SIZE
+    + r"ptr[ \t]|(?:"
+    + _ASM_SIZE
+    + r")?(?:[c-gs]s:[ \t]*)?(?:[A-Za-z_]\w{0,60})?\[)"
+)
+# AT&T: the destination is the LAST operand, a memory reference `disp(%base,%index,scale)`.
+_ASM_ATT_STORE = (
+    _ASM_X86_WRITE
+    + r"[bwlq]?[ \t]+(?:[^;#\n]{0,60},[ \t]*)?(?:%[c-gs]s:)?[\w.$@+\-*]{0,60}\((?=[ \t]*[%,])[^)\n]{1,40}\)"
+    r"(?=[ \t]*(?:$|[#;]|//|/\*))"
+)
+# x86 string stores: the destination is implicit (`[rdi]`).
+_ASM_STRING_STORE = r"(?:rep[a-z]{0,2}[ \t]+(?:stos|movs)[bwdq]|(?:stos[bwdq]|movs[bwq])(?=[ \t]*(?:$|[#;])))\b"
+# ARM / AArch64 stores and atomics: the memory operand is the `[...]` (a register list `{...}` for `stm`).
+_ASM_ARM_STORE = (
+    r"(?:(?:str(?:s?[bh]|d)?|stur[bh]?|stp|stnp|stlr[bh]?|stl?xr[bh]?|stl?xp|vstr|vst[1-4]|st[1-4]"
+    r"|(?:ld(?:add|clr|eor|set)|swp|cas)(?:al|a|l)?[bh]?)(?:\.(?:[wn]|\d{1,2}))?[ \t]+[^;\n]{0,80}\["
+    r"|(?:stm(?:ia|ib|da|db|fd|ea|fa|ed)?|vstm(?:ia|db)?)(?:\.w)?[ \t]+[^;\n]{0,40}\{)"
+)
+# RISC-V, MIPS and PowerPC stores: `sw rs, off(base)`.
+_ASM_RISC_STORE = (
+    r"(?:c\.)?(?:s[bhwd](?:sp|c1|l|r)?|fs[bhwdq](?:sp)?|st[bhwd](?:u|x|ux)?|sc\.[wd](?:\.[a-z]{2,4})?"
+    r"|amo[a-z]{3,4}\.[wd](?:\.[a-z]{2,4})?)[ \t]+[^;\n]{0,80}\([^)\n]{1,40}\)"
+)
+_ASM_STATE_MUTATION = (
+    _ASM_STATEMENT
+    + r"(?:"
+    + r"|".join((_ASM_RMW, _ASM_INTEL_STORE, _ASM_ATT_STORE, _ASM_STRING_STORE, _ASM_ARM_STORE, _ASM_RISC_STORE))
+    + r")"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "x86-64 (NASM/GAS) & ARMv8 (AArch64) - Backwards Compatible",
@@ -227,12 +273,11 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # 11. flux (State Mutation)
-        # Explicit memory/register swaps and atomic increments.
+        # Read-modify-write mnemonics and writes into memory.
         "state_mutation": re.compile(
-            # #2765 contract (fallback family): a read-modify-write mnemonic in
-            # instruction position. Anchoring to the statement start keeps `inc` from
-            # matching the `.inc` of an `include` directive.
-            r"^[ \t]*(?:[A-Za-z_.$@][\w.$@]*:[ \t]*)?(?:xchg|cmpxchg|xadd|inc|dec|neg|not)\b",
+            # #2765 contract (fallback family), #12191: see `_ASM_STATE_MUTATION`. Anchoring to the statement start
+            # keeps `inc` from matching the `.inc` of an `include` directive.
+            _ASM_STATE_MUTATION,
             re.I | re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)

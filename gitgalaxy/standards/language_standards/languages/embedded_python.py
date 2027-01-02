@@ -251,7 +251,9 @@ DEFINITION: dict[str, Any] = {
             + r"[ \t]+=|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
             r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?(?<!\bos)\.(?:append|appendleft|extend|update|setdefault|pop|popleft|popitem|remove|discard|add|insert|clear|sort|reverse)\s*\("
             r"|\bdel[ \t]+[\w.]{1,100}[ \t]*\["  # #12170: python twin
-            r"|\.value\s*\(\s*[^)\s]|\.(?:on|off|high|low|toggle)\s*\(\s*\)",
+            r"|\.value\s*\(\s*[^)\s]|\.(?:on|off|high|low|toggle)\s*\(\s*\)"
+            # #12191: peripheral setters (PWM, ADC, DAC). With no argument they are getters.
+            r"|\.(?:duty|duty_u16|duty_ns|freq|atten|width|write_u16)[ \t]*\([ \t]*[^)\s]",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)

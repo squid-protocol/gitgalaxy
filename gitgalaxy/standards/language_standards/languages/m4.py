@@ -140,7 +140,10 @@ DEFINITION: dict[str, Any] = {
         "state_mutation": re.compile(
             # #2765 contract: `popdef` restores a definition and is the `cleanup` rule's
             # token (count contract corollary 4); `pushdef`/`m4_append` write one.
-            r"\b(?:pushdef|m4_pushdef|m4_append|m4_append_uniq|m4_combine|m4_set_add|m4_set_add_all|m4_list_append)\b"
+            # #12191: also the forced copy / rename over a macro, a set element removal and m4sh's shell-variable
+            # writes. A second `define` of a name is a write too, but one statement cannot show the name exists: open.
+            r"\b(?:pushdef|m4_pushdef|m4_append|m4_append_uniq|m4_combine|m4_set_add|m4_set_add_all|m4_list_append"
+            r"|m4_copy_force|m4_rename_force|m4_set_remove|AS_VAR_(?:SET|APPEND|ARITH|COPY))\b"
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
         # Commented-out macro definitions.

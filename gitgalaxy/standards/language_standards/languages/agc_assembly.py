@@ -171,7 +171,8 @@ DEFINITION: dict[str, Any] = {
         # 11. flux (State Mutation)
         # Direct state mutation and register storage.
         "state_mutation": re.compile(
-            r"\b(TS|DXCH|LXCH|QXCH|XCH|INCR|AUG|DIM|WRSUB|AUGMENT|DIMINISH|STORE|STQ|STCALL|DAS)\b",
+            # #12191: `ADS` adds into storage; `STODL` / `STOVL` / `SSP` / `SXA` are the interpretive stores.
+            r"\b(TS|DXCH|LXCH|QXCH|XCH|INCR|AUG|DIM|ADS|WRSUB|AUGMENT|DIMINISH|STORE|STQ|STCALL|STODL|STOVL|SSP|SXA|DAS)\b",
             re.I,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)

@@ -12,7 +12,9 @@ What it compares with tests/ci_time_baseline.json:
   * `jobs`: runner-minutes per run of each job kind (the parts of a matrix added up), from its latest runs.
     Nightly runs on main where the workflow has them: they do the same work every night, so the FASTEST of the latest
     three is taken (a slow hosted runner stretches every step alike; a real slowdown is in all three). Otherwise the
-    median of the latest pull-request runs (a workflow deleted from main is not measured, nor the nightlies of a removed schedule) in which the job did real work (over PR_MIN_WORK minutes).
+    median of the latest pull-request runs in which the job did real work (over PR_MIN_WORK minutes). What main no longer
+    runs is not measured: a deleted workflow, the nightlies of a removed schedule, a job the latest night does not list,
+    and a job whose name the checked-out workflow file no longer declares (renamed or split, no run of it yet).
   * `test_files`: seconds per test file in the latest nightly full suite (the `test-times-part-*` artifacts).
 
 A finding is a job over JOB_RATIO x its baseline and JOB_SLACK_MIN minutes more, a job not in the baseline that costs over
@@ -49,6 +51,9 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BASELINE = REPO_ROOT / "tests" / "ci_time_baseline.json"
 CRON = re.compile(r"(?m)^[ \t]*-[ \t]*cron:")
+JOB_ID = re.compile(r"  ([A-Za-z_][\w-]*):\s*(#.*)?")
+EXPRESSION = re.compile(r"\$\{\{.*?\}\}")
+SUFFIX = r"( \(.*\))?( / .*)?"  # what GitHub adds: the matrix values, the job of a reusable workflow
 SELF = "CI time watch"
 SUITE = "GitGalaxy Smoke Tests"
 
@@ -314,6 +319,39 @@ def declared(flow: dict[str, Any]) -> tuple[bool, bool]:
     return True, bool(CRON.search(file.read_text(encoding="utf-8")))
 
 
+def job_names(flow: dict[str, Any]) -> re.Pattern[str] | None:
+    """A pattern for the job kinds the checked-out workflow file declares, or None when they cannot all be read.
+
+    Read without yaml (the watch runs on a bare python3). None keeps every measured job: a file this cannot follow must
+    not hide one from the watch.
+    """
+    path = flow.get("path", "")
+    file = REPO_ROOT / path
+    if not path.startswith(".github/workflows/") or not file.is_file():
+        return None
+    names: dict[str, str] = {}
+    job_id, in_jobs = "", False
+    for line in file.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line.startswith(" "):
+            in_jobs = line.split("#")[0].rstrip() == "jobs:"
+        elif in_jobs and len(line) - len(line.lstrip(" ")) == 2:
+            found = JOB_ID.fullmatch(line)
+            if not found:
+                return None
+            job_id = found[1]
+            names[job_id] = job_id
+        elif in_jobs and job_id and line.startswith("    name:"):
+            value = line.split(":", 1)[1].strip()
+            quoted = value[:1] in ("'", '"')
+            value = value[1:].rsplit(value[0], 1)[0] if quoted else value.split(" #")[0].rstrip()
+            # a name continued on the next lines (block scalar) could be anything
+            names[job_id] = "${{ any }}" if value[:1] in ("", ">", "|") else value
+    patterns = [".*".join(re.escape(kind(part)) for part in EXPRESSION.split(n)) + SUFFIX for n in names.values()]
+    return re.compile("|".join(f"(?:{p})" for p in patterns)) if patterns else None
+
+
 def measure(gh: GitHub) -> tuple[dict[str, Any], dict[str, tuple[int, str]]]:
     """(the measured times, job key -> (workflow id, the event it was measured on))."""
     now: dict[str, Any] = {"jobs": {}, "latest": {}, "test_files": {}, "suite_s": 0}
@@ -341,10 +379,11 @@ def measure(gh: GitHub) -> tuple[dict[str, Any], dict[str, tuple[int, str]]]:
                 k: m for k, m in fastest_kinds([kinds[r["id"]] for r in nights]).items() if k in listed
             }
             now["latest"] |= {f"{w['name']} / {k}": round(m, 1) for k, m in kinds[nights[0]["id"]].items()}
+        declares = job_names(w)
         for event, by_kind in found.items():  # the nightly comes last: where both ran a job, its time is the one kept
             for k, m in by_kind.items():
                 key = f"{w['name']} / {k}"
-                if m > 0 and key not in VARIABLE:
+                if m > 0 and key not in VARIABLE and (declares is None or declares.fullmatch(k)):
                     now["jobs"][key], source[key] = m, (w["id"], event)
         if w["name"] == SUITE and nights:
             files = per_file(gh.test_times(nights[0]["id"]))

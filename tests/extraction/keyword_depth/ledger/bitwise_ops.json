@@ -345,6 +345,18 @@
    "rules_sha": "0f517f7eb6",
    "set_sha256": "eac9a2477f3a6db0581d0826eb8034471d3e881bd834c61e3b55d520dbd7a44a",
    "note": "ACS, AGC assembly, assembly, Fortran, R, yacc and ZScript. Score of the rules as on main. 93 of 93 after the rule changes. The V2 inventory was committed before the set was opened; R rawShift was added to it from a miss."
+  },
+  {
+   "id": "bitwise_ops-first-2027-01-01-matlab-embedded",
+   "date": "2027-01-01",
+   "kind": "first",
+   "writer": "claude-haiku-5-5",
+   "found": 19,
+   "total": 19,
+   "pr": 12817,
+   "rules_sha": "931c26b8bc",
+   "set_sha256": "62049bc356eeeb3990384d748099dcf2c913d3ed308cf4a8618fca786ca513de",
+   "note": "MATLAB and embedded Python; cases by a fresh Haiku run with no tools that saw only the brief (the Gemini writers were out of quota). Score of the rules as on main: 19 of 19, 7 of 8 lookalikes left alone (a set-display union counts, before and after). The V2 inventory was committed before the set was opened. The rule changes come from the inventory, not from a miss."
   }
  ],
  "cells": {
@@ -1052,6 +1064,66 @@
        "<<=",
        ">>=",
        ">>>="
+      ]
+     }
+    }
+   }
+  },
+  "matlab": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-01",
+     "authority": [
+      "https://www.mathworks.com/help/matlab/bit-wise-operations.html",
+      "https://www.mathworks.com/help/fixedpoint/bitwise-operations.html"
+     ],
+     "forms": {
+      "mask": [
+       "bitand(a, b)",
+       "bitor(a, b)",
+       "bitxor(a, b)"
+      ],
+      "complement": [
+       "bitcmp(a)"
+      ],
+      "shift": [
+       "bitshift(a, n)",
+       "bitsll(a, n)",
+       "bitsrl(a, n)",
+       "bitsra(a, n)"
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "embedded_python": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-01",
+     "authority": [
+      "https://docs.python.org/3/reference/expressions.html",
+      "https://docs.micropython.org/en/latest/reference/constrained.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
       ]
      }
     }

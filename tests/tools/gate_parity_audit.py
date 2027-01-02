@@ -37,6 +37,10 @@ equivalence, so every corpus file x surface must produce the identical
 `[(span, groups)]` list as a whole-text finditer. Its printed metric is the
 surviving-line rate -- the fraction of lines the heavy pattern still sweeps.
 
+The #12616 leg makes the same exact-equivalence claim for every rule that derives a start gate
+(rule_prefilter.start_gated_finditer). It runs with no limit on positions, so a file where production would fall back
+to the plain scan still tests the gate.
+
 USAGE
     python tests/tools/gate_parity_audit.py                 # both corpora
     python tests/tools/gate_parity_audit.py --corpus rosetta
@@ -63,9 +67,11 @@ from rule_probe import corpus_files  # noqa: E402
 from gitgalaxy.core.prism import Prism  # noqa: E402
 from gitgalaxy.core.rule_prefilter import (  # noqa: E402
     build_line_gate,
+    build_start_gate,
     derive_literal_gate,
     fold_haystack,
     line_gated_finditer,
+    start_gated_finditer,
 )
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS  # noqa: E402
@@ -111,6 +117,7 @@ def audit(corpus: str) -> tuple[dict, list[dict]]:
                 )
                 continue
             line_rules.append((name, lang_rules[name], gate))
+        start_rules = [(name, pat, gate) for name, pat, _ in rules if (gate := build_start_gate(pat)) is not None]
         gated_rules = sum(1 for _n, _p, g in rules if g is not None)
         stats = {
             "files": 0,
@@ -122,6 +129,9 @@ def audit(corpus: str) -> tuple[dict, list[dict]]:
             "line_checks": 0,
             "line_total": 0,
             "line_surviving": 0,
+            "start_gate_rules": len(start_rules),
+            "start_checks": 0,
+            "start_matches": 0,
         }
 
         for _corpus_name, root, path in corpus_files(lang, corpus):
@@ -149,6 +159,26 @@ def audit(corpus: str) -> tuple[dict, list[dict]]:
                                 "surface": surface,
                                 "gate": list(gate[0]),
                                 "first_match": first.group(0)[:120],
+                            }
+                        )
+            for rule_name, pattern, start_gate in start_rules:
+                for surface, text in (("raw", src), ("code_stream", code_stream)):
+                    expected = [m.regs for m in pattern.finditer(text)]
+                    actual = [m.regs for m in start_gated_finditer(pattern, start_gate, text, 2 * len(text) + 1)]
+                    stats["start_checks"] += 1
+                    stats["start_matches"] += len(expected)
+                    if actual != expected:
+                        odd = min(set(expected) ^ set(actual))
+                        violations.append(
+                            {
+                                "kind": "start_gate_parity",
+                                "lang": lang,
+                                "rule": rule_name,
+                                "file": str(path.relative_to(root)),
+                                "surface": surface,
+                                "gate": [scanner.pattern for _, scanner in start_gate],
+                                "first_match": f"{len(expected)} expected, {len(actual)} found; first difference at "
+                                f"{odd[0]}: {text[odd[0][0] : odd[0][1]][:120]!r}",
                             }
                         )
             for rule_name, pattern, line_gate in line_rules:
@@ -216,6 +246,12 @@ def main(argv: list[str] | None = None) -> int:
                 f"{s['line_total']:10d} {s['line_surviving']:10d} {pct:8.1f}%"
             )
 
+    print(
+        f"\nstart gates (#12616): {sum(s['start_gate_rules'] for s in report.values())} rules, "
+        f"{sum(s['start_checks'] for s in report.values())} exact-parity checks, "
+        f"{sum(s['start_matches'] for s in report.values())} matches compared"
+    )
+
     if args.json:
         args.json.write_text(json.dumps({"report": report, "violations": violations}, indent=2))
         print(f"wrote {args.json}")
@@ -230,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         return 1
     print("zero violations: every gate rejection corresponds to zero real matches,")
-    print("and every line-gated sweep is exactly equivalent to its whole-text finditer.")
+    print("and every line- or start-gated sweep is exactly equivalent to its whole-text finditer.")
     return 0
 
 

@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1821 | 151 | 350 | 49 | 47 | 1217 | 7 | 0 |
-| wave 1: core languages | 407 | 0 | 0 | 0 | 12 | 390 | 5 | 0 |
+| all waves | 1823 | 152 | 348 | 49 | 50 | 1217 | 7 | 0 |
+| wave 1: core languages | 408 | 0 | 0 | 0 | 13 | 390 | 5 | 0 |
 | wave 2: CICS-estate languages | 174 | 2 | 10 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1240 | 149 | 340 | 48 | 30 | 671 | 2 | 0 |
+| wave 3: the rest | 1241 | 150 | 338 | 48 | 32 | 671 | 2 | 0 |
 
 ## By family, in rank order
 
@@ -34,7 +34,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 0 | 8 | 0 | 0 | 48 | 0 | 0 | 252/280 |
 | 16 | [`ipc_rpc_bridges`](families/ipc_rpc_bridges.md) | #12204 | 55 | 0 | 29 | 0 | 4 | 15 | 7 | 0 | 176/195 |
 | 17 | [`test`](families/test.md) | #12198 | 55 | 0 | 7 | 0 | 0 | 48 | 0 | 0 | 261/301 |
-| 18 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 54 | 0 | 3 | 0 | 10 | 41 | 0 | 0 | 319/329 (was 279) |
+| 18 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 54 | 0 | 1 | 0 | 12 | 41 | 0 | 0 | 319/329 (was 279) |
 | 19 | [`concurrency`](families/concurrency.md) | #12199 | 53 | 5 | 0 | 0 | 4 | 44 | 0 | 0 | 238/248 |
 | 20 | [`listeners`](families/listeners.md) | #12201 | 53 | 18 | 0 | 0 | 4 | 31 | 0 | 0 | 59/66 (was 13) |
 | 21 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 52 | 0 | 29 | 0 | 0 | 23 | 0 | 0 | 57/59 (was 33) |
@@ -49,7 +49,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 30 | [`auth_middleware`](families/auth_middleware.md) | #12214 | 40 | 0 | 19 | 0 | 0 | 21 | 0 | 0 | 115/168 |
 | 31 | [`ssr_boundaries`](families/ssr_boundaries.md) | #12213 | 37 | 18 | 0 | 0 | 0 | 19 | 0 | 0 | 74/124 |
 | 32 | [`pointers`](families/pointers.md) | #12212 | 36 | 0 | 0 | 17 | 0 | 19 | 0 | 0 | 122/141 |
-| 33 | [`system_config_mutation`](families/system_config_mutation.md) | #12216 | 17 | 15 | 0 | 0 | 0 | 2 | 0 | 0 | 13/29 |
+| 33 | [`system_config_mutation`](families/system_config_mutation.md) | #12216 | 19 | 16 | 0 | 0 | 1 | 2 | 0 | 0 | 13/29 |
 | 34 | [`inline_asm`](families/inline_asm.md) | #12215 | 13 | 8 | 0 | 0 | 0 | 5 | 0 | 0 | 29/30 (was 28) |
 | 35 | [`hardcoded_secrets`](families/hardcoded_secrets.md) | #12217 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 36 | [`exfiltration_camouflage`](families/exfiltration_camouflage.md) | #12218 | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 19/26 (was 7) |
@@ -99,6 +99,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `auth_middleware` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `ssr_boundaries` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `pointers` | V4 | - | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
+| `system_config_mutation` | - | - | - | - | - | V3~ | - | - | - | - | - | - |
 | `inline_asm` | - | - | - | - | V4~ | - | V4~ | - | - | - | - | V4~ |
 | `exfiltration_camouflage` | V4~ | V4~ | - | - | - | - | - | - | - | - | - | - |
 | `lazy_evaluation` | V4~ | V4~ | - | - | - | - | - | - | - | - | - | - |

@@ -140,9 +140,10 @@ DEFINITION: dict[str, Any] = {
             + _STMT_START
             + r"(?:SUBMIT|SUB|OSHELL|CONSOLE[ \t]+(?:SYSCMD|SSCMD)\()"
             # #12189: CALL runs a load module, EXEC another CLIST or exec, TSOEXEC an authorized command.
+            # TSO CANCEL ends another batch job, with or without PURGE.
             + r"|"
             + _STMT_START
-            + r"(?:CALL|EXEC|EX|TSOEXEC)[ \t]+(?!=)[^ \t\n]"
+            + r"(?:CALL|EXEC|EX|TSOEXEC|CANCEL)[ \t]+(?!=)[^ \t\n]"
             + r"|"
             + _ISPF
             + r"SELECT[ \t]+(?:PGM|CMD)\(",

@@ -376,6 +376,7 @@
       "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 3
     },
     "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": 0,
       "tcl/macports_port_api/portbump.tcl": 0,
       "tcl/macports_port_api/portchecksum.tcl": 0,
       "tcl/macports_port_api/portdestroot.tcl": 0,
@@ -390,7 +391,7 @@
     },
     "tcl/sqlite": {
       "tcl/sqlite/tester.tcl": 3,
-      "tcl/sqlite/testrunner.tcl": 19
+      "tcl/sqlite/testrunner.tcl": 20
     },
     "typescript/playwright": {
       "typescript/playwright/frames.ts": 2

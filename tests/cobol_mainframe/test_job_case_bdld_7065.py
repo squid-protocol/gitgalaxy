@@ -192,14 +192,16 @@ def test_bdldut2s_idc010_leaves_its_records_under_the_new_name(monkeypatch, rena
         assert "was not renamed" in entry["stopped"]
 
 
-@pytest.mark.parametrize("equal, verdict", [(True, "ASSUMED"), (False, "NOT_PROVEN")])
-def test_bdldut2_is_assumed_and_never_proven_while_cpy020_is_left_out(equal, verdict):
-    """#12139: CPY020 (IEBCOPY) is no chain step, so two equal steps do not prove the job (register X93)."""
+@pytest.mark.parametrize("equal", [True, False])
+def test_bdldut2_is_assumed_and_never_proven(equal):
+    """#12139: CPY020 is an `ieb` step on an ASSUMED model (register X93), so the job is never proven, and only equal steps
+    count it as assumed."""
     info = next(c for c in s2_job_proofs.discover_job_cases() if c["case"] == "estate-job-bdldut2")
     rep = {"steps": [{"case": case, "ok": equal} for case in info["step_cases"]]}
+    next(s for s in rep["steps"] if s["case"] == "bdldut2-ieb")["assumed"] = ["X93"]  # as the ieb step reports
     said = "PROVEN" if equal else "NOT_PROVEN"
     row = s2_job_proofs.result_row(info, rep, equal, said, len(info["step_cases"]) if equal else 0)
-    assert (row["verdict"], row["passed"], row["proven_jobs"]) == (verdict, False, [])
+    assert (row["verdict"], row["passed"], row["proven_jobs"]) == ("ASSUMED", False, [])
     assert row.get("assumed_jobs", []) == (["BDLDUT2"] if equal else [])
     key = ("estate-crucible", "BDLDUT2")
-    assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X93" and key not in s2_job_proofs.ASSUMED_CREDIT
+    assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X93" and key in s2_job_proofs.ASSUMED_CREDIT

@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "6971d46f4",
+  "commit": "2246fdc70",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -25,6 +25,8 @@
     "carddemo-job-s4-authorizations",
     "carddemo-job-s4-billpay",
     "carddemo-job-s4-billpay.forged",
+    "carddemo-job-s4-business-day",
+    "carddemo-job-s4-business-day (derived)",
     "carddemo-job-s4-first-day",
     "carddemo-job-s4-first-day (derived)",
     "carddemo-job-s4-first-day-sorttest.forged",
@@ -59,6 +61,7 @@
     "estate-job-bdldrst",
     "estate-job-bdldset.forged",
     "estate-job-bdldsys",
+    "estate-job-bdldut2.forged",
     "estate-job-bdldut3.forged",
     "estate-job-bdldutil.forged",
     "genapp-job-genadb2",
@@ -168,6 +171,9 @@
         },
         "BDLDRST": {
           "register": "X99"
+        },
+        "BDLDUT2": {
+          "register": "X93"
         },
         "BDLDUT3": {
           "register": "X97"

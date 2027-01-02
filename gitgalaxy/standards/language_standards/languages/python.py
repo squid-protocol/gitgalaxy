@@ -251,6 +251,32 @@ _PY_CONVERSION_CALL = (
 )
 
 
+# The `bitwise_ops` rule, shared with embedded_python (#12200). Its further operators on a line are counted by the
+# detector's `python_bitwise_per_operator` scope filter.
+_PY_BITWISE_OPS = re.compile(
+    # Lines that cannot hold a bitwise value expression are skipped whole (#8863): a `def` header, a
+    # `name: A | B` parameter / annotation, a `->` return annotation, a `| X` continuation or a
+    # `A | B,` / `A | B = default` parameter line (type unions). On any other line the operator counts
+    # outside a string literal (`&` / `^` / `<<` inside a literal, a C-code template or a URL
+    # query is text, not an operator); `| None` stays excluded. On a line with a brace, an operator
+    # after a string is still missed.
+    # #9585: a type union is a chain of type terms. A `|` continuation whose operand is a number, a
+    # group, a display, a unary operator or a call is a value, and so is a line holding two terms
+    # separated only by blank space (`return a`, `if x else b`) or a number outside a subscript.
+    # `(?![ \t]*+...)`: every branch reads the indent the same from its end, so possessive is exact (#3641)
+    r"(?m:^(?![ \t]*+(?:(?:async[ \t]+)?def\b|[\w.]+[ \t]*:[^=\n]*\||[^\n]*->"
+    r"|[ \t]*\|(?![ \t]*(?:[\d({\[~+\-]|[\w.]+[ \t]*\())"
+    # up to the first `|` (a later one adds nothing, and trying each is quadratic), then on to `,` / `=`
+    r"|(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t])*\|(?!=)"
+    r"(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t|])*(?:,|=(?!=))))"
+    # #12200: then any text up to the first quote, or, on a line with no brace (a dict or set union has them), text and
+    # closed string literals (`d["k"] >> 1`; `Annotated[..]` / `Literal[..]` lines are type unions). `outside_literals` drops
+    # a match inside a literal.
+    r"(?:[^\"'\n]*?|(?![^\n]{0,500}?\b(?:Annotated|Literal)\[)(?:[^\"'{}\n]|\"[^\"\\\n]{0,200}\"|'[^'\\\n]{0,200}')*?))"
+    r"(?:<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b))"
+)
+
+
 # #12186: the `safety` forms python and its embedded twin share. Non-finite checks, `math.` / `cmath.` qualified or
 # import-bound (never `np.isnan`, never a `def`), and asyncio's installed loop failure handler.
 _PY_NONFINITE = r"(?:\bc?math\s*\.\s*|(?<![.\w])(?<!def ))(?:isfinite|isnan|isinf)\s*\("
@@ -988,25 +1014,7 @@ DEFINITION: dict[str, Any] = {
         # #8861: the contract's and / or operators too (`a & b`, `a | b`, `m &= x`); a `| None` /
         # `None |` type union is not a bitwise operator on values. Characters inside strings still
         # count (documented behaviour, #2535 / #8866).
-        "bitwise_ops": re.compile(
-            # Lines that cannot hold a bitwise value expression are skipped whole (#8863): a `def` header, a
-            # `name: A | B` parameter / annotation, a `->` return annotation, a `| X` continuation or a
-            # `A | B,` / `A | B = default` parameter line (type unions). On any other line the operator counts
-            # only before the first quote character (`&` / `^` / `<<` inside a string literal, a C-code
-            # template or a URL query is text, not an operator); `| None` stays excluded. An operator after
-            # a string on the same line is missed: the documented cost of having no per-family string
-            # shield (#2535).
-            # #9585: a type union is a chain of type terms. A `|` continuation whose operand is a number, a
-            # group, a display, a unary operator or a call is a value, and so is a line holding two terms
-            # separated only by blank space (`return a`, `if x else b`) or a number outside a subscript.
-            # `(?![ \t]*+...)`: every branch reads the indent the same from its end, so possessive is exact (#3641)
-            r"(?m:^(?![ \t]*+(?:(?:async[ \t]+)?def\b|[\w.]+[ \t]*:[^=\n]*\||[^\n]*->"
-            r"|[ \t]*\|(?![ \t]*(?:[\d({\[~+\-]|[\w.]+[ \t]*\())"
-            # up to the first `|` (a later one adds nothing, and trying each is quadratic), then on to `,` / `=`
-            r"|(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t])*\|(?!=)"
-            r"(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t|])*(?:,|=(?!=))))[^\"'\n]*?)"
-            r"(?:<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b))"
-        ),
+        "bitwise_ops": _PY_BITWISE_OPS,
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             # #12170: acquire / release, `with <lock>:`, a file lock, and waiting on or signalling a condition, event or barrier. Creating a lock is

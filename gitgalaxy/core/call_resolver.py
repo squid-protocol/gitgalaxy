@@ -630,6 +630,41 @@ _BUILTIN_INSTANCE_METHODS_RUBY = frozenset(
 _BUILTIN_INSTANCE_METHODS_GO = frozenset(
     {"Close", "Error", "String", "Lock", "Unlock", "RLock", "RUnlock", "Load", "Store", "Next", "Err"}
 )
+# #11127 (CALL-RS-083): the Iterator, Option and Result adapters. A chain writes them on a value the scan cannot type,
+# so on a call result they draw nothing (an ambiguous link is still a link); on a named receiver they are demoted like
+# the other std names. Not `get` / `insert` / `next` / `parse`: real repos call their own by those names too.
+_RUST_CHAIN_ADAPTERS = frozenset(
+    {
+        "collect",
+        "sum",
+        "product",
+        "count",
+        "map",
+        "filter",
+        "filter_map",
+        "flat_map",
+        "fold",
+        "try_fold",
+        "enumerate",
+        "zip",
+        "rev",
+        "copied",
+        "cloned",
+        "peekable",
+        "take_while",
+        "skip_while",
+        "position",
+        "partition",
+        "max_by_key",
+        "min_by_key",
+        "map_err",
+        "map_or",
+        "map_or_else",
+        "and_then",
+        "ok_or",
+        "ok_or_else",
+    }
+)
 _BUILTIN_INSTANCE_METHODS_RUST = frozenset(
     {
         "len",
@@ -662,6 +697,7 @@ _BUILTIN_INSTANCE_METHODS_RUST = frozenset(
         "starts_with",
         "ends_with",
         "trim",
+        *_RUST_CHAIN_ADAPTERS,
     }
 )
 _BUILTIN_INSTANCE_METHODS_CPP = frozenset(
@@ -1769,7 +1805,7 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
-_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala", "dart", "php")
+_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala", "dart", "php", "rust")
 # `T`, `E2`: a type parameter by convention, whose bound the walk does not read
 _TYPE_PARAMETER = re.compile(r"[A-Z][0-9]?\Z")
 _ClassFields = dict[str, tuple[str, dict[str, str], tuple[str, ...]]]
@@ -1791,6 +1827,18 @@ def _class_fields(parsed_files: list[dict[str, Any]], lang: str) -> _ClassFields
                 raw = tuple(str(i) for i in f.get("raw_imports") or ())
                 found[key] = (str(f.get("path", "")), cls.get("field_types") or {}, raw)
     return {k: v for k, v in found.items() if k not in shared and v[1]}
+
+
+# the names every Rust file has without a `use`: a glob import cannot turn one into a repo alias
+_RUST_PRELUDE = frozenset({"Box", "Option", "Result", "String", "Vec"})
+
+
+def _rust_crate_may_name(ft: str, raw: tuple[str, ...]) -> bool:
+    """#11127: whether a `use` of a path in this crate may bring `ft` in, say a `type` alias of a repo class."""
+    local = [i for i in raw if i.startswith(("crate::", "super::", "self::"))]
+    if any(i.endswith("::" + ft) for i in raw):
+        return any(i.endswith("::" + ft) for i in local)
+    return ft not in _RUST_PRELUDE and any(i.endswith("::*") for i in local)
 
 
 def _field_type_visible(home: str, ft: str, owner_path: str, raw: tuple[str, ...], seen: set[str], lang: str) -> bool:
@@ -1970,7 +2018,7 @@ def _field_walk(
         if qualifier and lang == "kotlin" and _is_class(index, group, leaf, lang):
             return None  # a fully qualified repo class: which one the walk does not read
         if not _is_class(index, group, ft, lang):
-            return ft
+            return None if lang == "rust" and _rust_crate_may_name(ft, raw) else ft
         # a type name several classes share, or one the declaring file cannot see, types nothing
         same = index.get((group, _key(ft, lang)))
         homes = [d.path for d in same.defs if d.kind == "class"] if same else []
@@ -3876,6 +3924,13 @@ def _resolve_one(
         if step in ("file", "import"):
             return step, d
         return "none", None
+    if (
+        caller.lang == "rust"
+        and qualifier == "<expr>"
+        and bucket.defs
+        and _leaf(bucket.defs[0].name)[0] in _RUST_CHAIN_ADAPTERS
+    ):
+        return "none", None  # #11127: `xs.iter().copied().collect::<Vec<u32>>()` is std's, not a repo `collect`
     cset = bucket.methods
     step, d = _ladder(cset, caller, True, cache)
     if (
@@ -5090,7 +5145,7 @@ def resolve_calls(
                 lineage = list(dict.fromkeys((*lineage, *typed["this"])))
             typed_scope: dict[str, set[str]] = {}
             library_fields: dict[str, str] = {}  # #11127: chain -> the no-class type of its last field
-            own_head = "self" if lang == "go" else "this"
+            own_head = "self" if lang in ("go", "rust") else "this"
             if chain_fields.get(lang):
                 for dq in {q for qs in qualifier_map.values() for q in qs if q and "." in q}:
                     # `db.users` starts at the type of `db`; `this.db.users` at the caller's own class
@@ -5116,7 +5171,7 @@ def resolve_calls(
                         if lang == "php":
                             hit, _, use_path = hit.partition("|")
                             receiver_types = {**receiver_types, dq: hit, ORIGIN_PREFIX + dq: use_path}
-                        elif lang in ("java", "csharp"):  # no repo method that shares the name answers it
+                        elif lang in ("java", "csharp", "rust"):  # no repo method that shares the name answers it
                             receiver_types = {**receiver_types, dq: hit}
                         elif lang in ("go", "kotlin", "scala", "dart"):
                             library_fields[dq] = hit

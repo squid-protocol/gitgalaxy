@@ -215,7 +215,7 @@
     "| memory | 24425 | 1218 | 10 | `typescript/typescript_compiler/checker.ts` |",
     "| cleanup | 6956 | 863 | 2 | `zig/zig/Sema.zig` |",
     "| guards | 68870 | 1977 | 21 | `zig/zig/Sema.zig` |",
-    "| danger | 31703 | 1799 | 15 | `zig/zig/Sema.zig` |",
+    "| danger | 31707 | 1800 | 15 | `zig/zig/Sema.zig` |",
     "| concurrency | 5585 | 576 | 1 | `typescript/playwright/frames.ts` |",
     "| connectivity | 30681 | 1697 | 12 | `typescript/typescript_compiler/types.ts` |",
     "| io | 10992 | 1119 | 5 | `fortran/wrf/regtest.csh` |",

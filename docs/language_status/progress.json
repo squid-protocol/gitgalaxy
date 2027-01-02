@@ -1,5 +1,5 @@
 {
- "commit": "97e60a250",
+ "commit": "312f946ac",
  "components": {
   "capabilities": {
    "groups": [
@@ -522,7 +522,7 @@
     "scenarios": 315
    },
    "estate_crucible": {
-    "horrors": 176,
+    "horrors": 178,
     "level_cap": {
      "level": "L4",
      "why": "the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)"
@@ -744,9 +744,9 @@
      {
       "about": "VSAM AIX, ESDS, RRDS",
       "app": "AIXA",
-      "built": 21,
+      "built": 23,
       "built_pct": 100.0,
-      "constructs": 21,
+      "constructs": 23,
       "first_run": {
        "date": "2026-11-20",
        "engine": "d4598ae21",
@@ -767,7 +767,7 @@
         "whole": 3
        }
       },
-      "horrors": 23,
+      "horrors": 25,
       "issues": [
        4894
       ],
@@ -811,8 +811,8 @@
       },
       "name": "Alternate Index Archipelago",
       "next": [],
-      "pass": 23,
-      "programs": 17,
+      "pass": 25,
+      "programs": 19,
       "region": 2,
       "system": null
      },
@@ -965,29 +965,29 @@
       "system": null
      }
     ],
-    "pass": 174,
-    "ref": "v0.12.0"
+    "pass": 176,
+    "ref": "v0.13.0"
    }
   },
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 9211,
-     "closed": 37,
-     "closed_caught": 7677,
-     "closed_survived": 6650,
-     "equivalent": 8157,
-     "l5": 37,
-     "l6": 8,
+     "caught": 9217,
+     "closed": 32,
+     "closed_caught": 5773,
+     "closed_survived": 4139,
+     "equivalent": 8165,
+     "l5": 32,
+     "l6": 7,
      "measured": 42,
      "mutants": 89352,
-     "old_rule": 22,
+     "old_rule": 20,
      "programs": 44,
      "raw_pct": 53.6,
      "ready": 0,
-     "sampled": 17663,
+     "sampled": 17666,
      "sampled_pct": 19.8,
-     "survived": 7981,
+     "survived": 7978,
      "unreachable": 768
     },
     "cics-async-api-credit-card-application-example": {
@@ -1010,7 +1010,7 @@
      "unreachable": 117
     },
     "cics-banking-sample-application-cbsa": {
-     "caught": 3342,
+     "caught": 3341,
      "closed": 5,
      "closed_caught": 794,
      "closed_survived": 922,
@@ -1023,9 +1023,9 @@
      "programs": 31,
      "raw_pct": 41.9,
      "ready": 0,
-     "sampled": 8192,
+     "sampled": 8190,
      "sampled_pct": 17.4,
-     "survived": 4631,
+     "survived": 4630,
      "unreachable": 879
     },
     "cics-genapp": {
@@ -1086,7 +1086,7 @@
      "unreachable": 0
     },
     "zecs": {
-     "caught": 1202,
+     "caught": 1199,
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
@@ -1097,17 +1097,17 @@
      "mutants": 2749,
      "old_rule": 0,
      "programs": 7,
-     "raw_pct": 46.7,
+     "raw_pct": 46.6,
      "ready": 0,
-     "sampled": 2650,
-     "sampled_pct": 96.4,
+     "sampled": 2647,
+     "sampled_pct": 96.3,
      "survived": 1374,
      "unreachable": 342
     }
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 7057,
+     "caught": 7062,
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
@@ -1120,29 +1120,29 @@
      "programs": 139,
      "raw_pct": 36.6,
      "ready": 0,
-     "sampled": 19598,
-     "sampled_pct": 56.9,
-     "survived": 12204,
+     "sampled": 19608,
+     "sampled_pct": 57.0,
+     "survived": 12209,
      "unreachable": 559
     }
    },
    "total": {
-    "caught": 20231,
-    "closed": 45,
-    "closed_caught": 8628,
-    "closed_survived": 7803,
-    "equivalent": 15918,
-    "l5": 45,
-    "l6": 16,
+    "caught": 20233,
+    "closed": 40,
+    "closed_caught": 6724,
+    "closed_survived": 5292,
+    "equivalent": 15926,
+    "l5": 40,
+    "l6": 15,
     "measured": 92,
     "mutants": 155350,
-    "old_rule": 22,
+    "old_rule": 20,
     "programs": 158,
     "raw_pct": 46.3,
     "ready": 0,
-    "sampled": 44655,
+    "sampled": 44653,
     "sampled_pct": 28.7,
-    "survived": 23461,
+    "survived": 23457,
     "unreachable": 2120
    }
   },
@@ -1459,7 +1459,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-02T11:18:32Z",
+  "as_of": "2027-01-02T12:13:38Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1497,8 +1497,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 610,
-   "open": 32,
+   "closed": 611,
+   "open": 31,
    "total": 642
   },
   "measured": true,
@@ -1707,9 +1707,9 @@
     "total": 21
    },
    {
-    "closed": 14,
+    "closed": 15,
     "number": 33,
-    "open": 7,
+    "open": 6,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
     "total": 21
    },
@@ -1885,16 +1885,16 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 37,
-    "l6": 8,
+    "l5": 32,
+    "l6": 7,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 5,
-     "L5": 29,
-     "L6": 8
+     "L4": 10,
+     "L5": 25,
+     "L6": 7
     },
     "netted": {
      "infeasible_netted": 151,
@@ -2876,16 +2876,16 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 45,
-   "l6": 16,
+   "l5": 40,
+   "l6": 15,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 108,
-    "L5": 29,
-    "L6": 16
+    "L4": 113,
+    "L5": 25,
+    "L6": 15
    },
    "netted": {
     "infeasible_netted": 498,

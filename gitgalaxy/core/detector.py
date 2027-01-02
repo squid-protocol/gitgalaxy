@@ -273,6 +273,8 @@ class _ClassInfoWithBounds(ClassInfo, total=False):
     qualified_name: str
     # #10123: Ruby modules the class `prepend`s, nearest first
     prepends: list[str]
+    # #11127: Go `type X interface`
+    is_interface: bool
     # #10123: Ruby modules a concern's `included do` includes / prepends into the including class
     concern_includes: list[str]
     concern_prepends: list[str]

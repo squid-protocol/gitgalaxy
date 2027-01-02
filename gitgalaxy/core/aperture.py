@@ -834,6 +834,7 @@ class ApertureFilter:
         self._comment_syntax = self._build_comment_syntax()
 
         self.ignore_patterns = self._load_gitignore_patterns()
+        self._gitignore_dirs: dict[str, bool] = {}  # _gitignored: directory -> ignored
 
         self.logger.info(f"Aperture Filter Online | Tracking {len(self.whitelisted_extensions)} valid extensions.")
 
@@ -1715,6 +1716,8 @@ class ApertureFilter:
         deny, ignore_dirs, ignore_paths = self._pattern_matchers()
         if deny.match(filename):
             return _GENERIC_IGNORE_REASON
+        if any(p.startswith("!") for p in self.ignore_patterns):
+            return _GENERIC_IGNORE_REASON if self._gitignored(rel_path, is_dir) else None
         if ignore_dirs and any(ignore_dirs.match(p + "/") for p in parts):
             return _GENERIC_IGNORE_REASON
         if ignore_paths and (ignore_paths.match(rel_path) or ignore_paths.match(filename)):
@@ -1798,6 +1801,31 @@ class ApertureFilter:
                 ),
             )
         return hit[1]
+
+    def trust_git(self) -> None:
+        """#12923: the scan's file list is `git ls-files`. Git never ignores a file it tracks, whatever .gitignore says."""
+        self.ignore_patterns = []
+
+    def _gitignored(self, rel_path: str, is_dir: bool) -> bool:
+        """#12923: git's answer for a .gitignore that has `!` lines: the last line that matches a path decides, and
+        everything under an ignored directory is ignored."""
+        parent, _, name = rel_path.rpartition("/")
+        if parent:
+            hit = self._gitignore_dirs.get(parent)
+            if hit is None:
+                hit = self._gitignore_dirs[parent] = self._gitignored(parent, True)
+            if hit:
+                return True
+        for line in reversed(self.ignore_patterns):
+            pattern = line.removeprefix("!")
+            if pattern.endswith("/") and not is_dir:
+                continue
+            pattern = pattern.rstrip("/")
+            anchored = pattern.startswith("/")
+            pattern = pattern.lstrip("/")
+            if fnmatch.fnmatch(rel_path, pattern) or (not anchored and fnmatch.fnmatch(name, pattern)):
+                return not line.startswith("!")
+        return False
 
     def _load_gitignore_patterns(self) -> list[str]:
         """Reads local .gitignore files to identify un-tracked noise."""

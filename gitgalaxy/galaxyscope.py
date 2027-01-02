@@ -463,6 +463,8 @@ def _init_worker(
         }
     )
 
+    if git_tracked:
+        _worker_state["filter"].trust_git()
     _worker_state["guidestar"].scan_project_config()
 
 
@@ -3748,6 +3750,10 @@ class Orchestrator:
             if self.dependency_cache is not None:
                 self.dependency_cache.close()
 
+            if not files_mapped_count and total_unparsable:
+                logger.warning(
+                    f"EMPTY_SCAN: all {len(total_unparsable)} files were left out. See the excluded files for why."
+                )
             logger.info(f"--- PIPELINE_SUCCESS: {files_mapped_count} files mapped in {duration}s ---")
             logger.info(f"--- ENGINE_TELEMETRY: Processed {total_loc:,} lines of code at {loc_per_sec:,} LOC/s ---")
             logger.info(f"--- ARCHIVES_SEALED: {gpu_output} & {audit_output} ---")
@@ -3842,6 +3848,7 @@ class Orchestrator:
                 )
                 git_paths = [p for p in raw_output.split("\0") if p]
                 self.git_tracked_files = set(git_paths)
+                self.filter.trust_git()
 
             # --- FAST I/O: ThreadPool for os.stat operations ---
             def _inspect_path(rel_path):

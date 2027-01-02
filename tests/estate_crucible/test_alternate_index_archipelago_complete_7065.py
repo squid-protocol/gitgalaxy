@@ -49,6 +49,12 @@ def test_the_file_status_horrors_added_at_v0_9_0_are_listed():
     assert {f"H-0{n}" for n in range(129, 139)} <= listed
 
 
+def test_the_file_status_horrors_added_at_v0_13_0_are_listed():
+    """AIXAFRL (22 / 23 / 24 over an RRDS) and AIXAFES (41 / 42 / 47 / 48 / 49 over an ESDS)."""
+    listed = {h for c in AIXA["constructs"] for h in c["horrors"]}
+    assert {"H-0127", "H-0128"} <= listed
+
+
 def test_the_first_time_run_is_recorded_once_with_scan_and_translate():
     run = AIXA["first_run"]
     assert run["date"] and run["engine"] and run["key"]

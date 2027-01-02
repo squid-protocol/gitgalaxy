@@ -278,8 +278,9 @@ _C_SAFETY_CALLS = (
 # hardware line (`reset_control_assert(`) checks nothing; `x_assert_not_reached(` and `x_assert_fail(` are the ending, not the check.
 _C_PROJECT_ASSERTS = (
     # the two cheap tests come first: a name right before `(`, holding the word
-    r"\b(?=\w{5,100}+[ \t]*+\()(?=\w{0,60}?(?:ASSERT|[Aa]ssert))" + _C_CALL_SITE
-    + r"(?!\w{0,60}TEST_ASSERT)"
+    r"\b(?=\w{5,100}+[ \t]*+\()(?=\w{0,60}?(?:ASSERT|[Aa]ssert))"
+    + _C_CALL_SITE
+    + r"(?!\w{0,60}(?:TEST_ASSERT|_assert_(?:cs|ss|line|pin|gpio|intx?|nmi)[ \t]*\())"
     r"(?!(?:CU|TEST|UNITY|CPPUNIT|XCT|FUZZ|KUNIT|BOOST_TEST)_?\w{0,60}[ \t]*\(|(?:cr|ck|cl|clar|mu|munit|kunit|ztest|lok|ut|test)_|XCT|zassert)"
     r"(?!\w{0,60}(?:reset|RESET|rst_|RST_|irq_|IRQ_|[Dd]e_?assert|DE_?ASSERT|[Uu]n_?assert|UN_?ASSERT))"
     r"(?!\w{0,60}(?:ASSERT|[Aa]ssert)(?:ion)?_?(?:[Nn]ot_?[Rr]each|NOT_?REACH|[Ff]ail|FAIL|[Hh]andler|HANDLER|[Hh]ook|[Ee]nable|ENABLE|[Dd]isable|[Cc]ount|[Ll]evel|ONLY))"

@@ -41,6 +41,15 @@ NAMES = [
     "deploy/id_ed25519_sk",
     "deploy/id_rsa.bak",
     "deploy/putty.ppk",
+    "certs/server.pem",
+    "certs/server.pem.bak",
+    "certs/tls.key",
+    "vpn/office.ovpn",
+    "store.p12",
+    "signing.pfx",
+    "app.jks",
+    "release.keystore",
+    "vault.kdbx",
     "terraform.tfvars",
     "prod.auto.tfvars.json",
     "terraform.tfstate",
@@ -170,6 +179,46 @@ def test_the_other_checks_leave_them_closed(tmp_path: Path, tool: str) -> None:
     assert _leaked(written) == []
 
 
+def _gate(tmp_path: Path, files: dict[str, str], *command: str) -> tuple[int, str]:
+    for name, text in files.items():
+        (tmp_path / "repo").mkdir(exist_ok=True)
+        (tmp_path / "repo" / name).write_text(text)
+    env = {**os.environ, "PYTHONPATH": str(ROOT), "GITGALAXY_LICENSE_KEY": "COMMUNITY_FREE_TIER"}
+    (tmp_path / "gate").mkdir(exist_ok=True)
+    done = subprocess.run(
+        [sys.executable, "-m", "gitgalaxy.cli", *command],
+        capture_output=True,
+        encoding="utf-8",
+        env=env,
+        cwd=tmp_path / "gate",
+    )
+    return done.returncode, done.stdout + done.stderr
+
+
+PRIVATE = "-----BEGIN PRIVATE " + "KEY-----\nTm90IGEga2V5\n-----END PRIVATE " + "KEY-----\n"
+PUBLIC = "-----BEGIN CERTIFICATE-----\nTm90IGEgY2VydA==\n-----END CERTIFICATE-----\n"
+
+
+@pytest.mark.parametrize(
+    "name, text, plain, allowed",
+    [
+        ("server.pem", PRIVATE, 0, 1),  # closed: only its text tells a private key from a certificate
+        ("server.pem", PUBLIC, 0, 0),
+        ("store.p12", PRIVATE, 1, 1),  # always private: its name is enough to fail the build
+    ],
+)
+def test_what_each_secrets_check_says_of_a_key_file(
+    tmp_path: Path, name: str, text: str, plain: int, allowed: int
+) -> None:
+    repo, files = str(tmp_path / "repo"), {"main.py": "def one():\n    return 1\n", name: text}
+    code, printed = _gate(tmp_path, files, "scan", repo, "--fail-on-secrets")
+    assert code == plain, printed[-1500:]
+    assert name in printed  # a closed file is named, not passed over in silence
+    assert _gate(tmp_path, files, "scan", repo, "--fail-on-secrets", "--read-env-files")[0] == allowed
+    if text == PRIVATE:
+        assert _gate(tmp_path, files, "check", "secrets", repo)[0] == 1
+
+
 def test_the_flag_gives_permission(tmp_path: Path) -> None:
     """With the flag the scan opens an ignored `.env` to learn its password, and then hides the copy in a comment."""
     repo = _repo(tmp_path, "ignored")
@@ -189,6 +238,7 @@ def test_these_names_are_password_files(name: str) -> None:
 @pytest.mark.parametrize(
     "name",
     ["env.py", ".environment", "environment.yml", "env", "src/env/a.py", ".env/bin/a", "a.envelope"]
+    + ["server.crt", "ca.cer", "server.pem.pub", "pem.py", "a.keys", "keystore.py", "src/key/a.py", "signing.key.md"]
     + ["id_rsa.pub", "config.json", "app/config.json", "kube/config", "settings.xml", "secrets.yaml", "variables.tf"]
     + ["service-accounts.md", "service_account.py", "serviceaccount.yaml", "my_id_rsa_helper.py", "settings.json"],
 )

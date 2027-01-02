@@ -634,11 +634,14 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc (Manual Memory Management)
         # #12170 (ruling 2026-12-27): a sized request: `Array.new(n)`, `String.new(capacity:)`, IO::Buffer, Fiddle and FFI memory,
         # a buffer's `resize`. `Worker.new` and `Class#allocate` are no sites.
+        # #12208: `Fiddle.malloc` / `realloc`, a mapped or string-backed IO::Buffer and a pre-sized `[nil] * n`. The collector's
+        # controls (`GC.start`) and `ObjectSpace` request nothing.
         "memory_alloc": re.compile(
-            r"\b(ObjectSpace|GC\.start|GC\.disable|GC\.enable|FFI::MemoryPointer)\b"
+            r"\bFFI::MemoryPointer\b|\bFiddle\.(?:malloc|realloc)\b"
+            r"|(?<![\w)\]])\[(?:0(?:\.0)?|-1|nil|false|true)\][ \t]*\*[ \t]*\w"
             r"|\bArray\.new[ \t]*\("
             + SIZED_ARG
-            + r"|\bString\.new[ \t]*\([^)\n]{0,60}capacity:|\bIO::Buffer\.(?:new|for)\b|\bFiddle::Pointer\.malloc\b"
+            + r"|\bString\.new[ \t]*\([^)\n]{0,60}capacity:|\bIO::Buffer\.(?:new|for|map|string)\b|\bFiddle::Pointer\.malloc\b"
             r"|\b\w{0,30}[Bb]u(?:f|ffer)\w{0,10}\.resize[ \t]*\("
         ),
         # 37. inline_asm

@@ -437,6 +437,12 @@ DEFINITION: dict[str, Any] = {
             # #12170: and expr's `?:` choice.
             r"\b(?:if|elseif|else|switch|while|for|foreach)\b|(?<=[\w)\]\"}][ \t])\?(?=[ \t][^\n?]{0,200}[ \t]:[ \t])"
         ),
+        # #12592: expr's lazy `&&` / `||`, only where an expr operand follows (`$x`, `[cmd]`, `(`, `!`, a string,
+        # a brace, a number, a boolean word or a math function), so SQL's `||` before a column name or a `'` string
+        # inside a braced query is not one.
+        "short_circuit": re.compile(
+            r"(?:&&|\|\|)(?=[\s\\]{0,80}(?:[$\[(!\"{~+\-0-9]|(?:true|false|yes|no)\b|[a-z_]\w{0,30}\())"
+        ),
         # 2. args (Calls & Signatures With Arguments)
         # Safely captures the parameter list `{...}` immediately following a proc name.
         "args": re.compile(

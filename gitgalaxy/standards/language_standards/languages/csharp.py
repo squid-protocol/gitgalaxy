@@ -905,14 +905,22 @@ DEFINITION: dict[str, Any] = {
             r"|(?m:^[ \t]{0,64}\*(?=[A-Za-z_]\w{0,128}(?:\+\+|--)?[ \t]{0,8}[-+*/|&^]?=(?!=)))"
         ),
         # 36. memory_alloc (Manual Memory Management)
+        # #12208: a pool's `Rent`, not the pool type; `ref struct` and `scoped ref` request nothing. Memory-mapped files, the
+        # string-to-native copies and an assigned `.Capacity`.
         "memory_alloc": re.compile(
-            r"\b(Marshal\.AllocHGlobal|GC\.AllocateArray|MemoryPool|ArrayPool<[^>]*>\.Shared\.Rent|ref\s+struct|scoped\s+ref)\b"
+            r"\b(?:Marshal\.AllocHGlobal|GC\.AllocateArray)\b"
+            r"|\b(?:ArrayPool|MemoryPool)<[^<>\n]{0,60}(?:<[^<>\n]{0,60}>)?[^<>\n]{0,20}>\.Shared\.Rent\b"
+            r"|\b\w{0,30}[Pp]ool\.Rent[ \t]*\("
+            r"|\bMemoryMappedFile\.Create(?:New|FromFile|OrOpen)\b"
+            r"|\bMarshal\.(?:StringTo(?:BSTR|(?:HGlobal|CoTaskMem)(?:Ansi|Auto|Uni|UTF8))"
+            r"|SecureStringTo(?:BSTR|(?:GlobalAlloc|CoTaskMem)(?:Ansi|Unicode)))\b"
+            r"|\.[ \t]*Capacity[ \t]*=(?![=>])(?![ \t]*0\b)"
             # #12170 (ruling 2026-12-27): an array with a dimension, a sized collection or builder, resizes, the native allocators
             # and the other GC array allocators. `new UserSession()` and `Activator.CreateInstance` are no sites.
             r"|\bnew[ \t]+[\w.]{1,60}(?:<[^<>\n]{0,40}>)?[ \t]*(?:\[[ \t]*(?!0[ \t]*\])[^\]\s][^\]\n]{0,60}\]){1,4}"
-            r"|\bnew[ \t]+(?:List|Dictionary|HashSet|Queue|Stack|StringBuilder|MemoryStream|ArrayList)(?:<[^<>\n]{0,60}>)?[ \t]*\("
+            r"|\bnew[ \t]+(?:List|Dictionary|HashSet|Queue|Stack|StringBuilder|MemoryStream|ArrayList|SortedList|PriorityQueue|ConcurrentDictionary)(?:<[^<>\n]{0,60}>)?[ \t]*\("
             + SIZED_ARG
-            + r"|\b(?:Array\.Resize|stackalloc|NativeMemory\.(?:Alloc|AllocZeroed|Realloc|AlignedAlloc)|Marshal\.(?:AllocCoTaskMem|ReAllocHGlobal)|Array\.CreateInstance"
+            + r"|\b(?:Array\.Resize|stackalloc|NativeMemory\.(?:Alloc|AllocZeroed|Realloc|AlignedAlloc|AlignedRealloc)|Marshal\.(?:AllocCoTaskMem|ReAllocHGlobal)|Array\.CreateInstance"
             r"|GC\.AllocateUninitializedArray)\b|\.[ \t]*EnsureCapacity[ \t]*\("
         ),
         # 37. inline_asm

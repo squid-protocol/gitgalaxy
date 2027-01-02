@@ -23,6 +23,11 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7  # do not adopt a release in its first week
+    ignore:
+      # held below 2 on purpose (#11988, #11379): 2.x fails the translator's import and a test pins the bound, so its PR
+      # can only sit red (#12777). Take it by hand, with the baselines it moves.
+      - dependency-name: "tree-sitter-language-pack"
+        update-types: ["version-update:semver-major"]
     labels:
       - "python"
 
@@ -46,6 +51,11 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7  # do not adopt a release in its first week
+    ignore:
+      # held below 2 on purpose (#11988, #11379): 2.x fails the translator's import and a test pins the bound, so its PR
+      # can only sit red (#12777). Take it by hand, with the baselines it moves.
+      - dependency-name: "tree-sitter-language-pack"
+        update-types: ["version-update:semver-major"]
     labels:
       - "python"
     groups:

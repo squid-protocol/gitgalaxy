@@ -9301,7 +9301,7 @@ class StructuralExtractor:
                         m[1] for s in iface_lines if (m := re.match(r"(\w+)[ \t]*\(", s))
                     ]
                     classes[-1]["interface_embeds"] = [
-                        m[1] for s in members if (m := re.fullmatch(r"(?:\w+\.)?(\w+)", s))
+                        m[1] for s in iface_lines if (m := re.fullmatch(r"(?:\w+\.)?(\w+)", s))
                     ]
                 if self.primary_lang_id == "php" and not inheritance:
                     # #8161 (PR 5): `class C extends B` and the traits its body `use`s, so `$this->m()` walks to

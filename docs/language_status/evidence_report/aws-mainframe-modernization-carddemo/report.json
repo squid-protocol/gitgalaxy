@@ -25935,25 +25935,24 @@
     "accounted": 35,
     "chosen": 130,
     "current": true,
-    "det_port": "raw 50% (61/123 caught; 130 of 627 mutants, seed 4); 27 of 62 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 50% (61/123 caught; 130 of 627 mutants, seed 4); 27 of 62 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py); f27c49a9d6 (tests/cobol_mainframe/test_cbpaup0c_10m_chkp_11193.py) (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
-     "generator"
+     "generator",
+     "survivors"
     ],
     "killed": 61,
     "l5": false,
     "l6": false,
     "mutants": 627,
     "old_rule": false,
-    "orphaned_gaps": [
-     "f27c49a9d6"
-    ],
+    "orphaned_gaps": [],
     "score": 0.4959,
     "stale_inputs": [],
     "survived": 62,
     "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (61/123 caught; 130 of 627 mutants, seed 4); 27 of 62 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (61/123 caught; 130 of 627 mutants, seed 4); 27 of 62 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py); f27c49a9d6 (tests/cobol_mainframe/test_cbpaup0c_10m_chkp_11193.py) (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,

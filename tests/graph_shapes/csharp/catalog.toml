@@ -554,3 +554,60 @@ expect = []
 "Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
 "Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
 "Main.cs" = "public class App\n{\n    public void Go(System.IO.Stream[] streams, Motor[][] banks)\n    {\n        streams[0].Run();\n        banks[0].Run();\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-036"
+kind = "call"
+title = "creation of a generic class in a method"
+shape = "call:new+in-method+type-args"
+status = "supported"
+expect = ["Main.cs:Go -> Box.cs:Box"]
+[case.files]
+"Box.cs" = "public class Box<T>\n{\n    public Box() { }\n}\n"
+"Order.cs" = "public class Order\n{\n}\n"
+"Main.cs" = "public class App\n{\n    public void Go()\n    {\n        var box = new Box<Order>();\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-037"
+kind = "call"
+title = "bare call in an expression-bodied property"
+shape = "call:name"
+status = "supported"
+expect = ["Main.cs:<module> -> Main.cs:Compute"]
+[case.files]
+"Alpha.cs" = "public class Alpha\n{\n    public static int Compute() { return 0; }\n}\n"
+"Main.cs" = "public class App\n{\n    public int V => Compute();\n\n    private int Compute()\n    {\n        return 1;\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-038"
+kind = "call"
+title = "object creation in a method with arguments over several lines"
+shape = "call:new+in-method+multiline"
+status = "supported"
+expect = ["Main.cs:Go -> Motor.cs:Motor"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public Motor(int speed, int gear) { }\n}\n"
+"Main.cs" = "public class App\n{\n    public void Go()\n    {\n        var motor = new Motor(\n            1,\n            2);\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-039"
+kind = "call"
+title = "bare call in a property accessor"
+shape = "call:name+in-accessor"
+status = "supported"
+expect = ["Main.cs:<module> -> Main.cs:Compute"]
+[case.files]
+"Alpha.cs" = "public class Alpha\n{\n    public static int Compute() { return 0; }\n}\n"
+"Main.cs" = "public class App\n{\n    public int V\n    {\n        get { return Compute(); }\n    }\n\n    private int Compute()\n    {\n        return 1;\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-040"
+kind = "call"
+title = "creation of a generic class in a field initialiser"
+shape = "call:new+type-args"
+status = "supported"
+expect = ["Main.cs:<module> -> Box.cs:Box"]
+[case.files]
+"Box.cs" = "public class Box<T>\n{\n    public Box() { }\n}\n"
+"Order.cs" = "public class Order\n{\n}\n"
+"Main.cs" = "public class App\n{\n    private Box<Order> box = new Box<Order>();\n}\n"

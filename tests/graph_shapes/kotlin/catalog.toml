@@ -667,3 +667,60 @@ expect = ["App.kt:go -> Alpha.kt:run"]
 "Motor.kt" = "class Motor {\n    fun run() {}\n}\n"
 "Alpha.kt" = "class Alpha {\n    fun run() {}\n}\n"
 "App.kt" = "class App {\n    fun go(o: Alpha) {\n        if (o is Any) { println(1) }\n        o.run()\n    }\n}\n"
+
+[[case]]
+id = "CALL-KT-037"
+kind = "call"
+title = "a multiline call with a trailing lambda, unqualified, inside a lambda in a method"
+shape = "call:name+in-lambda+multiline+trailing-lambda"
+status = "supported"
+expect = ["Main.kt:go -> Main.kt:helper", "Main.kt:go -> Main.kt:wrap"]
+[case.files]
+"Main.kt" = "class Main {\n    fun helper(tag: String, block: () -> Unit) {}\n    fun wrap(block: () -> Unit) {}\n    fun go() {\n        val f = {\n            helper(\"a\") {\n                println(1)\n            }\n            wrap {\n                println(2)\n            }\n        }\n        f()\n    }\n}\n"
+
+[[case]]
+id = "CALL-KT-038"
+kind = "call"
+title = "a call on a non-null asserted parameter inside a lambda"
+shape = "call:other+in-lambda"
+status = "gap"
+issue = 11127
+expect = ["S.kt:go -> Order.kt:save"]
+observed = ["S.kt:go -> Alpha.kt:save"]
+[case.files]
+"S.kt" = "fun go(o: Order?) {\n    val f = { o!!.save() }\n    f()\n}\n"
+"Alpha.kt" = "class Alpha {\n    fun save() {}\n}\n"
+"Order.kt" = "class Order {\n    fun save() {}\n}\n"
+
+[[case]]
+id = "CALL-KT-039"
+kind = "call"
+title = "a member call with a trailing lambda on a typed parameter, with a namesake elsewhere"
+shape = "call:selector+in-method+trailing-lambda"
+status = "supported"
+expect = ["S.kt:go -> Repo.kt:transaction"]
+[case.files]
+"S.kt" = "fun go(repo: Repo) {\n    repo.transaction { println(1) }\n}\n"
+"Alpha.kt" = "class Alpha {\n    fun transaction(block: () -> Unit) {}\n}\n"
+"Repo.kt" = "class Repo {\n    fun transaction(block: () -> Unit) {}\n}\n"
+
+[[case]]
+id = "CALL-KT-040"
+kind = "call"
+title = "an object expression in a method calls its superclass constructor"
+shape = "call:new+in-method"
+status = "supported"
+expect = ["Main.kt:go -> Listener.kt:Listener"]
+[case.files]
+"Main.kt" = "fun go() {\n    val l = object : Listener() {}\n}\n"
+"Listener.kt" = "open class Listener {\n}\n"
+
+[[case]]
+id = "CALL-KT-041"
+kind = "call"
+title = "a multiline call with a trailing lambda, unqualified, in a method"
+shape = "call:name+in-method+multiline+trailing-lambda"
+status = "supported"
+expect = ["Main.kt:go -> Main.kt:helper", "Main.kt:go -> Main.kt:wrap"]
+[case.files]
+"Main.kt" = "class Main {\n    fun helper(tag: String, block: () -> Unit) {}\n    fun wrap(block: () -> Unit) {}\n    fun go() {\n        helper(\"a\") {\n            println(1)\n        }\n        wrap {\n            println(2)\n        }\n    }\n}\n"

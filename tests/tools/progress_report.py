@@ -432,7 +432,9 @@ def det_mutation_component(
             r["ready"] += bool(m.get("l5")) and not m.get("current")
             r["caught"] += m.get("killed") or 0
             r["survived"] += m.get("survived") or 0
-            if p["level"] in LEVELS[5:] or m.get("l5"):  # finished: every planted bug caught or explained (current or not)
+            if p["level"] in LEVELS[5:] or m.get(
+                "l5"
+            ):  # finished: every planted bug caught or explained (current or not)
                 r["closed"] += 1
                 r["closed_caught"] += m.get("killed") or 0
                 r["closed_survived"] += m.get("survived") or 0
@@ -447,7 +449,9 @@ def det_mutation_component(
             "measured": r["measured"],
             "l5": sum(1 for p in rep["programs"] if p["level"] in LEVELS[5:]),
             "l6": sum(1 for p in rep["programs"] if p["level"] == "L6"),
-            "old_rule": sum(1 for p in rep["programs"] if p["level"] == "L5" and (p.get("mutation") or {}).get("old_rule")),
+            "old_rule": sum(
+                1 for p in rep["programs"] if p["level"] == "L5" and (p.get("mutation") or {}).get("old_rule")
+            ),
             "ready": r["ready"],
             "caught": r["caught"],
             "survived": r["survived"],
@@ -513,14 +517,28 @@ def open_world_ladders(report: dict[str, Any] | None) -> dict[str, dict[str, Any
 
 
 def level_systems(open_world_system: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """The measured S ladder per level app (#7065). The records hold ONE row for the level estate, so it is a level's own
-    row only while one app is measured; with a second app it must be split first, and this raises until it is."""
-    row = open_world_system.get(s1_wired.LEVEL_ESTATE)
-    if not row:
-        return {}
-    if len(s1_wired.LEVEL_APPS) != 1:
-        raise RuntimeError(f"split the {s1_wired.LEVEL_ESTATE} job row per app first: {s1_wired.LEVEL_APPS} (#7065)")
-    return {s1_wired.LEVEL_APPS[0]: row["system"]}
+    """The measured S ladder per level app (#7065), from `open_world_system`'s per-app rows."""
+    return {app: row["system"] for app, row in open_world_system.items()}
+
+
+def level_app_records(
+    s1_row: dict[str, Any], class_row: dict[str, Any]
+) -> dict[str, tuple[dict[str, Any], dict[str, Any], set[str]]]:
+    """The level estate's S1 and job-class records split per level app (#12901): {app: (s1 row, class row, job names)}.
+    S2-S4 records name jobs only, so they are split by these names: a name two apps share raises, as does a record
+    with no per-app rows (re-write it with `s1_wired.py` / `job_class.py --write`)."""
+    apps = s1_row.get("apps")
+    if not apps or not class_row.get("apps"):
+        raise RuntimeError(f"the {s1_wired.LEVEL_ESTATE} S1 and job-class records have no per-app rows: re-write them")
+    out: dict[str, tuple[dict[str, Any], dict[str, Any], set[str]]] = {}
+    seen: set[str] = set()
+    for app, row in sorted(apps.items()):
+        names = set(row["census_jobs"])
+        if shared := seen & names:
+            raise RuntimeError(f"{s1_wired.LEVEL_ESTATE} job names in two level apps: {sorted(shared)}")
+        seen |= names
+        out[app] = (row, class_row["apps"][app], names)
+    return out
 
 
 def estate_levels(
@@ -951,34 +969,53 @@ def build(
         if name in per:
             per[name]["size"] = size
 
-    def system_of(name: str, n: int | None) -> dict[str, Any]:
-        s1_row = (s1 or {}).get(name)
+    def system_of(
+        name: str,
+        n: int | None,
+        s1_row: dict[str, Any] | None,
+        classes: dict[str, Any] | None,
+        only: set[str] | None = None,  # a level app's job names (#12901): the estate's records cut to them
+    ) -> dict[str, Any]:
+        def mine(records: dict[str, Any] | None) -> list[str]:
+            return [j for j in (records or {}).get(name) or [] if only is None or j in only]
+
+        def named(records: dict[str, Any] | None) -> dict[str, Any]:
+            return {j: v for j, v in ((records or {}).get(name) or {}).items() if only is None or j in only}
+
         return system_ladder(
             n,
-            (jobs or {}).get(name, []),
-            proven=(s2 or {}).get(name),
+            mine(jobs),
+            proven=mine(s2) if s2 is not None and name in s2 else None,
             wired=s1_row.get("wired_jobs") if s1_row is not None else None,
             s1_counts=s1_row.get("counts") if s1_row is not None else None,
-            classes=(job_classes or {}).get(name),
+            classes=classes,
             wired_keys=s1_row.get("wired_keys") if s1_row is not None else None,
-            unprovable=(s2_unprovable or {}).get(name),
-            assumed=(s2_assumed or {}).get(name),
-            assumed_credit=s2_job_proofs.credited_on_assumption(name, (s2_assumed or {}).get(name)),
-            s3_assumed=set((s3_assumed or {}).get(name) or {}),
-            s4_assumed=set((s4_assumed or {}).get(name) or {}),
-            s3=None if s3 is None else s3.get(name, []),
-            s4=None if s4 is None else s4.get(name, []),
-            s5_assumed=set((s5_assumed or {}).get(name) or {}),
-            s5=None if s5 is None else s5.get(name, []),
+            unprovable=named(s2_unprovable) or None,
+            assumed=named(s2_assumed) or None,
+            assumed_credit=s2_job_proofs.credited_on_assumption(name, named(s2_assumed)),
+            s3_assumed=set(named(s3_assumed)),
+            s4_assumed=set(named(s4_assumed)),
+            s3=None if s3 is None else mine(s3),
+            s4=None if s4 is None else mine(s4),
+            s5_assumed=set(named(s5_assumed)),
+            s5=None if s5 is None else mine(s5),
         )
 
     for name, e in per.items():  # #8888: the S ladder beside each estate's L ladder; no size recorded -> not measured
-        e["system"] = system_of(name, (e.get("size") or {}).get("jcl_jobs"))
+        n_jobs = (e.get("size") or {}).get("jcl_jobs")
+        e["system"] = system_of(name, n_jobs, (s1 or {}).get(name), (job_classes or {}).get(name))
         if one_way := (s4_one_way or {}).get(name):
             e["system"]["s4_one_way"] = one_way
     level = s1_wired.LEVEL_ESTATE  # #7065: a development estate, shown in its own row and in no total
     level_row = (s1 or {}).get(level)
-    open_world_system = {level: {"system": system_of(level, level_row["counts"]["jobs"])}} if level_row else {}
+    open_world_system = {}  # one row per level app (#12901)
+    if level_row:
+        split = level_app_records(level_row, (job_classes or {}).get(level) or {})
+        for app, (s1_app, class_app, names) in split.items():
+            row = system_of(level, s1_app["counts"]["jobs"], s1_app, class_app, only=names)
+            if one_way := [j for j in (s4_one_way or {}).get(level) or [] if j in names]:
+                row["s4_one_way"] = one_way
+            open_world_system[app] = {"system": row}
     if sizes:
         keys = ("program_lines", "copybooks", "copybook_lines", "jcl_members", "jcl_jobs", "jcl_cond_jobs",
                 "jcl_checked_jobs")  # fmt: skip
@@ -1108,6 +1145,7 @@ def _frac(c: dict[str, Any] | None, start: bool = False) -> str:
 def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> list[str]:
     """System ladder (S0-S5, #8888) table beside the per-program L0-L5 ladder."""
     rows = [(n, e["system"]) for n, e in estates.items() if e.get("system")]
+    level_rows = [n.split("/")[1] for n, _ in rows if n.startswith(f"{s1_wired.LEVEL_ESTATE}/")]
     if not rows:
         return []
     out = [
@@ -1120,10 +1158,10 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         f"wired at S1 (owner ruling 2026-12-07). Source: {source}.",
         *(
             [
-                f"`{s1_wired.LEVEL_ESTATE}` is our own synthetic estate, its level apps {', '.join(s1_wired.LEVEL_APPS)} only "
+                f"`{s1_wired.LEVEL_ESTATE}` is our own synthetic estate, its level apps {', '.join(level_rows)} only "
                 "(#7065): written to be hard, not a customer's, and in no total."
             ]
-            if s1_wired.LEVEL_ESTATE in estates
+            if level_rows
             else []
         ),
         "",
@@ -1163,7 +1201,11 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         ]
         assumed += [
             f"`{name}` {job} (register {why['register']}, {why['issue']}"
-            + (", counted apart as assumed)" if s2_job_proofs.credited_on_assumption(name, {job: why}) else ")")
+            + (
+                ", counted apart as assumed)"
+                if s2_job_proofs.credited_on_assumption(name.split("/")[0], {job: why})
+                else ")"
+            )
             for job, why in (sy.get("assumed") or {}).items()
         ]
     if ahead:
@@ -1339,7 +1381,11 @@ def render(rep: dict[str, Any]) -> str:
         *_test_estate_lines(lad["test_estates"]),
         *_open_world_lines(rep["components"]["crucibles"]["estate_crucible"]),
         *_system_ladder_lines(
-            {**lad["estates"], **(lad.get("open_world_system") or {})}, rep["sources"].get("system", "")
+            {
+                **lad["estates"],
+                **{f"{s1_wired.LEVEL_ESTATE}/{app}": row for app, row in (lad.get("open_world_system") or {}).items()},
+            },
+            rep["sources"].get("system", ""),
         ),
         *_fresh_lines(rep.get("fresh") or {}, rep["sources"].get("fresh", "")),
         "## L5: what it rests on",

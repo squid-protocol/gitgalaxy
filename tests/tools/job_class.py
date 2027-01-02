@@ -533,6 +533,23 @@ def measure_estate(root: Path, estate: str) -> Result:
     return Result(estate, out, *_side_census(root))
 
 
+def _app_rows(r: Result) -> dict[str, dict[str, Any]]:
+    """The level estate's counts and operating jobs per level app (#12901): what each app's S row is counted over."""
+    out = {}
+    for app in sorted({s1_wired.app_of(j.file) for j in r.jobs}):
+        jobs, elsewhere, fragments, empty = (
+            [x for x in xs if s1_wired.app_of(x if isinstance(x, str) else x.file) == app]
+            for xs in (r.jobs, r.jcl_elsewhere, r.jcl_fragments, r.jcl_ext_without_jcl)
+        )
+        part = Result(r.estate, jobs, elsewhere, fragments, empty)
+        out[app] = {"counts": part.counts(), "operating_keys": _operating_keys(part)}
+    return out
+
+
+def _operating_keys(r: Result) -> dict[str, str]:
+    return {f"{j.file}#{j.ordinal}": j.job for j in r.jobs if j.cls == "operating"}
+
+
 def fixture_payload(results: list[Result]) -> dict[str, Any]:
     return {
         "format": FORMAT,
@@ -542,7 +559,7 @@ def fixture_payload(results: list[Result]) -> dict[str, Any]:
                 "counts": r.counts(),
                 "operating_jobs": sorted(j.job for j in r.jobs if j.cls == "operating"),
                 # file#ordinal -> job name, the same key s1_wired.py records: names repeat across files, keys do not
-                "operating_keys": {f"{j.file}#{j.ordinal}": j.job for j in r.jobs if j.cls == "operating"},
+                "operating_keys": _operating_keys(r),
                 "unclassified": [
                     {"file": j.file, "job": j.job, "reason": j.reason} for j in r.jobs if j.cls == "unclassified"
                 ],
@@ -550,6 +567,7 @@ def fixture_payload(results: list[Result]) -> dict[str, Any]:
                 "jcl_ext_without_jcl": r.jcl_ext_without_jcl,
                 # the named reason each such file is not a job; "" would mean it is still unsettled
                 "jcl_ext_settled": {f: JCL_EXT_NOT_JCL.get(r.estate, {}).get(f, "") for f in r.jcl_ext_without_jcl},
+                **({"apps": _app_rows(r)} if r.estate == s1_wired.LEVEL_ESTATE else {}),
             }
             for r in results
         },

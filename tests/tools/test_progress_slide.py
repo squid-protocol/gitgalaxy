@@ -533,7 +533,7 @@ def test_a_level_app_with_measured_jobs_is_drawn_from_the_record_never_as_not_me
     assert {lv["app"] for lv in measured} == set(s1_wired.LEVEL_APPS)  # every measured app reaches its row
     for lv in measured:
         sy = lv["system"]
-        assert sy == report["ladder"]["open_world_system"][s1_wired.LEVEL_ESTATE]["system"]
+        assert sy == report["ladder"]["open_world_system"][lv["app"]]["system"]
         # a job credited on an assumption is recorded at S1 and drawn at the rung it reaches (owner 2026-12-24)
         from_s1, s2_a, s3_a = (sy.get(k) or 0 for k in ("assumed_from_s1", "s2_assumed", "s3_assumed"))
         assert from_s1 == s2_a + s3_a and not sy.get("assumed_from_s4")  # a higher assumed rung needs its own shift

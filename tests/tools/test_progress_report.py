@@ -607,15 +607,36 @@ def test_a_one_way_s4_credit_is_labelled():
     assert said({**sy, "s4_one_way": ["A"]})[0].endswith("and not back: `e` A.")
 
 
-def test_the_level_estate_has_its_own_system_row_and_is_in_no_estate_total(report):
+def test_each_level_app_has_its_own_system_row_and_is_in_no_estate_total(report):
     import s1_wired
 
-    rep = report
     level = s1_wired.LEVEL_ESTATE
-    assert level not in rep["ladder"]["estates"]
-    sy = rep["ladder"]["open_world_system"][level]["system"]
-    assert sum(v or 0 for v in sy["levels"].values()) == sy["of"] == sy["classes"]["operating"]
-    assert f"| `{level}` | {sy['jobs']} |" in pr.render(rep)
+    assert level not in report["ladder"]["estates"]
+    rows = report["ladder"]["open_world_system"]
+    assert set(rows) == set(s1_wired.LEVEL_APPS)
+    text = pr.render(report)
+    for app, row in rows.items():
+        sy = row["system"]
+        assert sum(v or 0 for v in sy["levels"].values()) == sy["of"] == sy["classes"]["operating"]
+        assert f"| `{level}/{app}` | {sy['jobs']} |" in text
+
+
+def test_the_level_estate_records_are_split_per_app_and_the_apps_add_up():
+    """#12901: one row per level app in each record; a job name two apps share cannot be split, so it raises."""
+    import job_class
+    import s1_wired
+
+    level = s1_wired.LEVEL_ESTATE
+    s1_row, class_row = (m.load(m.RECORD)[level] for m in (s1_wired, job_class))
+    split = pr.level_app_records(s1_row, class_row)
+    assert set(split) == set(s1_wired.LEVEL_APPS)
+    assert sum(a["counts"]["jobs"] for a, _, _ in split.values()) == s1_row["counts"]["jobs"]
+    assert sorted(k for _, c, _ in split.values() for k in c["operating_keys"]) == sorted(class_row["operating_keys"])
+    twice = {"apps": {"A": {"census_jobs": ["J"]}, "B": {"census_jobs": ["J"]}}}
+    with pytest.raises(RuntimeError, match="two level apps"):
+        pr.level_app_records(twice, {"apps": {"A": {}, "B": {}}})
+    with pytest.raises(RuntimeError, match="no per-app rows"):
+        pr.level_app_records({}, class_row)
 
 
 def test_s4_moves_only_an_s3_job_up_and_is_not_measured_without_a_record():

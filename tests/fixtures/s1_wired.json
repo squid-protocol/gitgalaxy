@@ -341,22 +341,28 @@
     },
     "estate-crucible": {
       "counts": {
-        "jobs": 17,
+        "jobs": 25,
         "not_measured": 0,
-        "tested": 17,
-        "no_hole": 15,
+        "tested": 25,
+        "no_hole": 22,
         "holes_by_kind": {
-          "build": 1,
+          "build": 2,
           "utility": 1
         },
-        "flow_matches": 17,
+        "flow_matches": 25,
         "flow": {
           "modelled_tests": 2,
-          "modelled_no_tests": 15
+          "modelled_no_tests": 23
         },
-        "wired_both": 15
+        "wired_both": 22
       },
       "census_jobs": [
+        "AIXADEF",
+        "AIXADF2",
+        "AIXADF3",
+        "AIXADF4",
+        "AIXARU2",
+        "AIXARUN",
         "BDLDADD",
         "BDLDCHK",
         "BDLDCKJ",
@@ -373,9 +379,17 @@
         "BDLDUT3",
         "BDLDUT4",
         "BDLDUT5",
-        "BDLDUTIL"
+        "BDLDUTIL",
+        "MQSALNK",
+        "MQSARUN"
       ],
       "wired_jobs": [
+        "AIXADEF",
+        "AIXADF2",
+        "AIXADF3",
+        "AIXADF4",
+        "AIXARU2",
+        "AIXARUN",
         "BDLDADD",
         "BDLDCHK",
         "BDLDCKJ",
@@ -390,9 +404,16 @@
         "BDLDSYS",
         "BDLDUT2",
         "BDLDUT3",
-        "BDLDUTIL"
+        "BDLDUTIL",
+        "MQSARUN"
       ],
       "wired_keys": [
+        "estate/apps/AIXA/jcl/AIXADEF.jcl#0",
+        "estate/apps/AIXA/jcl/AIXADF2.jcl#0",
+        "estate/apps/AIXA/jcl/AIXADF3.jcl#0",
+        "estate/apps/AIXA/jcl/AIXADF4.jcl#0",
+        "estate/apps/AIXA/jcl/AIXARU2.jcl#0",
+        "estate/apps/AIXA/jcl/AIXARUN.jcl#0",
         "estate/apps/BDLD/jcl/BDLDADD.jcl#0",
         "estate/apps/BDLD/jcl/BDLDCHK.jcl#0",
         "estate/apps/BDLD/jcl/BDLDCKJ.jcl#0",
@@ -407,8 +428,146 @@
         "estate/apps/BDLD/jcl/BDLDSYS.jcl#0",
         "estate/apps/BDLD/jcl/BDLDUT2.jcl#0",
         "estate/apps/BDLD/jcl/BDLDUT3.jcl#0",
-        "estate/apps/BDLD/jcl/BDLDUTIL.jcl#0"
-      ]
+        "estate/apps/BDLD/jcl/BDLDUTIL.jcl#0",
+        "estate/apps/MQSA/jcl/MQSARUN.jcl#0"
+      ],
+      "apps": {
+        "AIXA": {
+          "counts": {
+            "jobs": 6,
+            "not_measured": 0,
+            "tested": 6,
+            "no_hole": 6,
+            "holes_by_kind": {},
+            "flow_matches": 6,
+            "flow": {
+              "modelled_no_tests": 6
+            },
+            "wired_both": 6
+          },
+          "census_jobs": [
+            "AIXADEF",
+            "AIXADF2",
+            "AIXADF3",
+            "AIXADF4",
+            "AIXARU2",
+            "AIXARUN"
+          ],
+          "wired_jobs": [
+            "AIXADEF",
+            "AIXADF2",
+            "AIXADF3",
+            "AIXADF4",
+            "AIXARU2",
+            "AIXARUN"
+          ],
+          "wired_keys": [
+            "estate/apps/AIXA/jcl/AIXADEF.jcl#0",
+            "estate/apps/AIXA/jcl/AIXADF2.jcl#0",
+            "estate/apps/AIXA/jcl/AIXADF3.jcl#0",
+            "estate/apps/AIXA/jcl/AIXADF4.jcl#0",
+            "estate/apps/AIXA/jcl/AIXARU2.jcl#0",
+            "estate/apps/AIXA/jcl/AIXARUN.jcl#0"
+          ]
+        },
+        "BDLD": {
+          "counts": {
+            "jobs": 17,
+            "not_measured": 0,
+            "tested": 17,
+            "no_hole": 15,
+            "holes_by_kind": {
+              "build": 1,
+              "utility": 1
+            },
+            "flow_matches": 17,
+            "flow": {
+              "modelled_tests": 2,
+              "modelled_no_tests": 15
+            },
+            "wired_both": 15
+          },
+          "census_jobs": [
+            "BDLDADD",
+            "BDLDCHK",
+            "BDLDCKJ",
+            "BDLDGDG",
+            "BDLDINC",
+            "BDLDNITE",
+            "BDLDOUT",
+            "BDLDOVR",
+            "BDLDPRCJ",
+            "BDLDRST",
+            "BDLDSET",
+            "BDLDSYS",
+            "BDLDUT2",
+            "BDLDUT3",
+            "BDLDUT4",
+            "BDLDUT5",
+            "BDLDUTIL"
+          ],
+          "wired_jobs": [
+            "BDLDADD",
+            "BDLDCHK",
+            "BDLDCKJ",
+            "BDLDGDG",
+            "BDLDINC",
+            "BDLDNITE",
+            "BDLDOUT",
+            "BDLDOVR",
+            "BDLDPRCJ",
+            "BDLDRST",
+            "BDLDSET",
+            "BDLDSYS",
+            "BDLDUT2",
+            "BDLDUT3",
+            "BDLDUTIL"
+          ],
+          "wired_keys": [
+            "estate/apps/BDLD/jcl/BDLDADD.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDCHK.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDCKJ.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDGDG.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDINC.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDNITE.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDOUT.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDOVR.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDPRCJ.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDRST.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDSET.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDSYS.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDUT2.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDUT3.jcl#0",
+            "estate/apps/BDLD/jcl/BDLDUTIL.jcl#0"
+          ]
+        },
+        "MQSA": {
+          "counts": {
+            "jobs": 2,
+            "not_measured": 0,
+            "tested": 2,
+            "no_hole": 1,
+            "holes_by_kind": {
+              "build": 1
+            },
+            "flow_matches": 2,
+            "flow": {
+              "modelled_no_tests": 2
+            },
+            "wired_both": 1
+          },
+          "census_jobs": [
+            "MQSALNK",
+            "MQSARUN"
+          ],
+          "wired_jobs": [
+            "MQSARUN"
+          ],
+          "wired_keys": [
+            "estate/apps/MQSA/jcl/MQSARUN.jcl#0"
+          ]
+        }
+      }
     },
     "example-health-apis": {
       "counts": {

@@ -75,8 +75,15 @@ ESTATES = (
 # Open World level apps on the system ladder (#7065): development estates (owner 2026-12-18, #11407) that sit inside the
 # estate-crucible checkout, at its pin. Named by their corpus, as their job cases are; beside the training estates, never in them.
 LEVEL_ESTATE = "estate-crucible"
-LEVEL_APPS = ("BDLD",)
+LEVEL_APPS = ("AIXA", "BDLD", "MQSA")
 RECORDED = (*ESTATES, LEVEL_ESTATE)
+
+
+def app_of(file: str) -> str:
+    """The level app a level-estate file belongs to (`estate/apps/<APP>/...`, the layout `estate_dir` copies)."""
+    return file.split("/")[2]
+
+
 ANSWER_CASES = {
     "aws-mainframe-modernization-carddemo": REPO / "tests" / "equivalence" / "jcl" / "carddemo" / "scenarios.json"
 }
@@ -350,14 +357,30 @@ def fixture_payload(results: list[Result]) -> dict[str, Any]:
     """Compact per-estate S1 record for tests/fixtures/s1_wired.json (read by progress_report.py)."""
     estates: dict[str, Any] = {}
     for r in sorted(results, key=lambda x: x.estate):
-        estates[r.estate] = {
-            "counts": r.counts(),
-            "census_jobs": sorted({name for _, name in r.census}),
-            "wired_jobs": sorted({j.job for j in r.jobs if j.no_hole and j.flow in FLOW_MET}),
-            # file#ordinal per wired job: a job name repeats across files (GenApp's five GENACSD), the key does not
-            "wired_keys": sorted(f"{j.file}#{j.ordinal}" for j in r.jobs if j.no_hole and j.flow in FLOW_MET),
-        }
+        estates[r.estate] = _row(r)
+        if r.estate == LEVEL_ESTATE:  # #12901: each level app has its own S row
+            estates[r.estate]["apps"] = {
+                app: _row(
+                    Result(
+                        r.estate,
+                        [c for c in r.census if app_of(c[0]) == app],
+                        [j for j in r.jobs if app_of(j.file) == app],
+                    )
+                )
+                for app in sorted({app_of(file) for file, _ in r.census})
+            }
     return {"format": FORMAT, "estates": estates}
+
+
+def _row(r: Result) -> dict[str, Any]:
+    wired = [j for j in r.jobs if j.no_hole and j.flow in FLOW_MET]
+    return {
+        "counts": r.counts(),
+        "census_jobs": sorted({name for _, name in r.census}),
+        "wired_jobs": sorted({j.job for j in wired}),
+        # file#ordinal per wired job: a job name repeats across files (GenApp's five GENACSD), the key does not
+        "wired_keys": sorted(f"{j.file}#{j.ordinal}" for j in wired),
+    }
 
 
 def main(argv: list[str] | None = None) -> int:

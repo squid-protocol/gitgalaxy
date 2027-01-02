@@ -441,6 +441,7 @@ docs/function_call_graph.md	tests/tools/test_neighbourhood.py
 docs/function_signal_columns.md	tests/tools/test_function_signal_audit.py
 docs/gitgalaxy_architecture_brief.md	tests/tools/test_generated_branch.py
 docs/globals_rule_contract.md	gitgalaxy
+docs/graph_accuracy.md	tests/tools/language_sheets.py
 docs/graph_shape_mining.md	tests/tools/graph_shape_miner.py,tests/tools/test_graph_shapes.py
 docs/graph_shapes	tests/tools/graph_shape_coverage.py
 docs/graph_shapes/	tests/tools/generated_docs.py,tests/tools/graph_shape_coverage.py,tests/tools/test_generated_branch.py,tests/tools/test_graph_shape_coverage.py

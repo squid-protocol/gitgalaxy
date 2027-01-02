@@ -1672,7 +1672,7 @@
       "fortran/stdlib_fortran/example_ansi_example_ansi_color.f90": "Mixed Snippets",
       "fortran/stdlib_fortran/example_bitsets_example_bitsets_read_bitset.f90": "Guard/Const-Heavy Files",
       "fortran/stdlib_fortran/example_hashmaps_example_hashmaps_fnv_1_hasher.f90": "Annotation/Test-Heavy Files",
-      "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": "Annotation/Test-Heavy Files",
+      "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": "Mixed Snippets",
       "fortran/stdlib_fortran/example_linalg_example_is_symmetric.f90": "Annotation/Test-Heavy Files",
       "fortran/stdlib_fortran/example_linalg_example_state1.f90": "Mixed Snippets",
       "fortran/stdlib_fortran/example_quadrature_example_simps_weights.f90": "Annotation/Test-Heavy Files",

@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "languages"))
@@ -486,6 +487,75 @@ SITES = {
         "[NSDecimalNumber decimalNumberWithString:s]",
         "[NSNumber numberWithUnsignedChar:c]",
     ],
+    "fortran": [
+        "i = nint(x)",
+        "i = floor(x)",
+        "i = ceiling(x)",
+        "x = float(i)",
+        "i = ifix(x)",
+        "x = sngl(d)",
+        "z = dcmplx(a)",
+        "b = logical(l, kind=1)",
+        "x = real(i)",
+        "x = real(a, dp)",
+        "i = int(x, int64)",
+        "if (real(n) > 0.5) then",
+        "y = f(int(x), value)",
+        "c = achar(65)",
+    ],
+    "matlab": [
+        "s = num2str(n);",
+        "n = str2double(s);",
+        "c = num2cell(A);",
+        "s = table2struct(T);",
+        "h = dec2hex(n);",
+        "f = str2func(s);",
+        "s = string(x);",
+        "c = char(x);",
+        "c = categorical(x);",
+        "d = datenum(s);",
+        "x = int32(y);",
+    ],
+    "r": [
+        'x <- as(obj, "matrix")',
+        'x <- methods::as(obj, "numeric")',
+        "x <- as_factor(v)",
+        "x <- unlist(l)",
+        "x <- toString(v)",
+        'n <- strtoi("ff", 16L)',
+        'd <- strptime(s, "%Y")',
+        "f <- factor(x)",
+        "d <- ymd(s)",
+        "d <- lubridate::mdy_hms(s)",
+        "x <- parse_double(s)",
+        "d <- readr::parse_date(s)",
+        "m <- data.matrix(df)",
+    ],
+    "zig": [
+        "const s = std.mem.asBytes(&x);",
+        "const b = mem.toBytes(x);",
+        "const v = std.mem.bytesToValue(T, b);",
+        "const s = std.mem.sliceAsBytes(arr);",
+        "const x = std.math.cast(u8, y);",
+        "const h = std.fmt.bytesToHex(d, .lower);",
+        "const u = try std.unicode.utf8ToUtf16LeAlloc(a, s);",
+        "const u = try std.unicode.utf16LeToUtf8Alloc(a, s);",
+        "const e = std.enums.fromInt(E, n);",
+        "const u = try std.Uri.parse(s);",
+        "const a = try std.net.Address.parseIp(s, 0);",
+    ],
+    "solidity": [
+        "to = payable(msg.sender);",
+        "bool b = bool(x);",
+        "uint128 y = x.toUint128();",
+        "y = SafeCast.toInt96(x);",
+        "s = Strings.toHexString(x);",
+        "s = x.toString();",
+        "p = UD60x18.wrap(x);",
+        "n = Price.unwrap(p);",
+        "IERC20(token).transfer(a, 1);",
+        "bytes4 s = bytes4(h);",
+    ],
 }
 
 LOOKALIKES = {
@@ -789,6 +859,52 @@ LOOKALIKES = {
         "[[NSNumber alloc] initWithInt:3]",
         "@selector(description)",
     ],
+    "fortran": [
+        "real(dp) :: x",
+        "real(kind=8) :: x",
+        "real(selected_real_kind(15)) :: x",
+        "real(c_double) x",
+        "real(8) function f(x)",
+        "real(8), intent(in) :: x",
+        "logical(c_bool) :: ok",
+        "implicit real(a-h, o-z)",
+        "type(real(8)) :: x",
+        "procedure(real(dp)) :: f",
+        "x = [real(dp) :: 1, 2]",
+        "x = anint(y)",
+        "read(s, *) n",
+    ],
+    "matlab": [
+        "x = obj.single(2);",
+        "s = obj.string(x);",
+        "tf = ischar(s);",
+        "d = datetime('now');",
+        "n = floor(x);",
+    ],
+    "r": [
+        "is.factor(x)",
+        "x <- data.frame(m)",
+        "x <- format(n)",
+        "assert(x)",
+        "as.x <- function(v) v",
+    ],
+    "zig": [
+        "const s = std.mem.span(ptr);",
+        "const s = try std.fmt.allocPrint(a, f, .{n});",
+        "if (std.unicode.utf8ValidateSlice(s)) {}",
+        "const ok = std.mem.eql(u8, a, b);",
+    ],
+    "solidity": [
+        "bytes memory b = new bytes(3);",
+        "function f() external payable {",
+        "event IPaid(address indexed a);",
+        "error IBad(uint256 x);",
+        "emit ITransfer(a, b);",
+        "contract C is IBase(1) {",
+        "function IERC20() external;",
+        "abi.decode(data, (uint256));",
+        "returns (uint256)",
+    ],
 }
 
 
@@ -838,6 +954,11 @@ def test_a_lookalike_is_left_alone(lang: str, line: str) -> None:
         ("scala", "x.asInstanceOf[Long].toOption", 2),
         ("objective-c", "NSString *s = @(n.intValue);", 2),
         ("objective-c", "NSString *s = [self description];", 1),
+        ("fortran", "x = real(nint(y))", 1),
+        ("matlab", "s = string(num2str(n));", 2),
+        ("r", "x <- as.numeric(unlist(l))", 2),
+        ("zig", "const v = @as(u32, std.mem.bytesToValue(u32, b));", 2),
+        ("solidity", "a = payable(address(x));", 2),
     ],
 )
 def test_neighbouring_conversions(lang: str, line: str, expected: int) -> None:
@@ -889,7 +1010,36 @@ def test_neighbouring_conversions(lang: str, line: str, expected: int) -> None:
         ("scala", ".to(" + " " * 50000),
         ("objective-c", "a" + " " * 50000 + "description"),
         ("objective-c", "NS" + "a" * 50000),
+        ("fortran", "real(" * 20000),
+        ("fortran", "real(" + "(a)" * 20000),
+        ("fortran", "real(a)," + " " * 50000),
+        ("matlab", "char" + " " * 50000),
+        ("r", "ymd_h" + "m" * 50000),
+        ("zig", "Address.parse" + " " * 50000),
+        ("solidity", "I" + "A" * 50000),
+        ("solidity", ".toUint" + "1" * 50000),
     ],
 )
 def test_conversion_arms_are_redos_immune(lang: str, payload: str) -> None:
     assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"]["explicit_casts"], payload)
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("import a.B as C", 0),
+        ("import static java.lang.Math.max as Mx", 0),
+        ("    import java.util.List as JList;", 0),
+        ("def x = y as String", 1),
+        ("import a.B as C\ndef x = y as C", 1),
+        ('def s = "value as String"', 0),
+    ],
+)
+def test_a_groovy_import_alias_is_not_a_cast(source: str, expected: int) -> None:
+    counts = StructuralExtractor("groovy", LANGUAGE_DEFINITIONS).coding_analysis([("groovy", source + "\n", 0)])[0]
+    assert counts.get("explicit_casts", 0) == expected
+
+
+@pytest.mark.parametrize("line", ["const s = std.mem.asBytes(&x);", "const v = std.mem.bytesToValue(T, b);"])
+def test_a_zig_reinterpretation_is_also_a_safety_bypass(line: str) -> None:
+    assert len(LANGUAGE_DEFINITIONS["zig"]["rules"]["safety_bypasses"].findall(line)) == 1

@@ -418,9 +418,13 @@ DEFINITION: dict[str, Any] = {
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            r"\b(?:cast|typecast|int8|uint8|int16|uint16|int32|uint32|int64|uint64|single|double|logical)\s*\("
+            # #12203: the converter functions (number, text, cell, struct, table, date); `obj.single(..)` is a method
+            r"(?<![\w.])(?:cast|typecast|int8|uint8|int16|uint16|int32|uint32|int64|uint64|single|double|logical"
+            r"|string|char|cellstr|categorical|datenum|num2str|str2double|str2num|int2str|mat2str|num2cell|cell2mat"
+            r"|cell2struct|struct2cell|array2table|cell2table|struct2table|table2struct|table2array|table2cell"
+            r"|func2str|str2func|dec2hex|hex2dec|dec2bin|bin2dec|convertStringsToChars|convertCharsToStrings)\s*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            r"|(?<![.\w@])(?:unicode2native|native2unicode|char(?=[ \t]*\([ \t]*(?:\w{0,20}(?:[bB]yte|[rR]aw|[bB]uf)|uint8\(|fread\()))[ \t]*\("
+            r"|(?<![.\w@])(?:unicode2native|native2unicode)[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # BUG FIX (Rule 3, Annotation & Execution Isolation): the bare `error`

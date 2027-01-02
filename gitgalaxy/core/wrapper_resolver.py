@@ -22,7 +22,7 @@
 #     CPython; other languages' allocation vocabulary -- JS `new`, Go `make` --
 #     is a different thing and was not). Functions (<= 12 LOC, aligned, branches
 #     ALLOWED: real allocator wrappers guard size/NULL, and the no-branch filter
-#     dropped 507 of CPython's call sites), function-like `#define` aliases, and
+#     dropped 507 of CPython's call sites), `#define` aliases, and
 #     the closure between them (curl's `Curl_safefree` -> `curlx_free`, CPython's
 #     `PyMem_New` -> `PyMem_Malloc`), bounded at `CLOSURE_DEPTH` rounds.
 #   - Resolution, for call sites AND closure edges alike: an unqualified call

@@ -103,15 +103,22 @@ _JVM_TELEMETRY = (
 )
 # memory_alloc (#12170, ruling 2026-12-27): an array with a dimension, a sized collection or builder, NIO buffers, Arrays.copyOf, a manual
 # capacity request, a reflective array, a foreign-memory arena and Unsafe. `new Foo()` is no site.
+# #12208: the capacity factories (`HashMap.newHashMap(n)`) and `FileChannel.map`; the `SegmentAllocator` type word requests nothing.
 _JVM_COLLECTION = r"(?:ArrayList|LinkedList|HashMap|HashSet|LinkedHashMap|ArrayDeque|StringBuilder|StringBuffer|Vector|PriorityQueue|ConcurrentHashMap|ByteArrayOutputStream)"
+# Read by java, kotlin and groovy only: scala.py splices the constant above into its own rule.
+_JVM_MORE_COLLECTIONS = r"(?:LinkedHashSet|IdentityHashMap|WeakHashMap|ArrayBlockingQueue|LinkedBlockingQueue|LinkedBlockingDeque|PriorityBlockingQueue)"
 _JVM_MEMORY_ALLOC = (
-    r"\b(?:Arena\.ofConfined|Arena\.ofShared|Arena\.ofAuto|Arena\.global|SegmentAllocator|allocateFrom|ByteBuffer\.allocateDirect)\b"
+    r"\b(?:Arena\.ofConfined|Arena\.ofShared|Arena\.ofAuto|Arena\.global|allocateFrom|ByteBuffer\.allocateDirect)\b"
     r"|\b(?:Byte|Char|Short|Int|Long|Float|Double)Buffer\.allocate(?:Direct)?[ \t]*\("
     r"|\bArrays\.copyOf(?:Range)?[ \t]*\(|\bArray\.newInstance[ \t]*\(|\.[ \t]*(?:ensureCapacity|allocateMemory|reallocateMemory)[ \t]*\("
     r"|\b\w{0,30}[Aa]rena\.allocate\w{0,10}[ \t]*\("
-    r"|\bnew[ \t]+"
+    r"|\.[ \t]*new(?:HashMap|HashSet|LinkedHashMap|LinkedHashSet|WeakHashMap)[ \t]*\((?![ \t]*(?:0[ \t]*)?\))"
+    r"|\.[ \t]*map[ \t]*\(\s{0,40}(?:FileChannel\.)?MapMode\."
+    r"|\bnew[ \t]+(?:"
     + _JVM_COLLECTION
-    + r"(?:<[^<>\n]{0,60}>)?[ \t]*\("
+    + r"|"
+    + _JVM_MORE_COLLECTIONS
+    + r")(?:<[^<>\n]{0,60}>)?[ \t]*\("
     + SIZED_ARG
     + r"|\bnew[ \t]+[\w.]{1,60}(?:<[^<>\n]{0,40}>)?[ \t]*(?:\[[ \t]*(?!0[ \t]*\])[^\]\s][^\]\n]{0,60}\]){1,4}"
 )

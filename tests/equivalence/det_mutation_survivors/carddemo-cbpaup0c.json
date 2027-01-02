@@ -80,23 +80,6 @@
    ]
   },
   {
-   "id": "7c291951e0",
-   "op": "CON",
-   "line": 87,
-   "before": "private final Field f23_WK_CHKPT_ID = Field.group(s_WS_VARIABLES, 85, 8);",
-   "after": "private final Field f23_WK_CHKPT_ID = Field.group(s_WS_VARIABLES, 86, 8);",
-   "verdict": "harness-gap",
-   "reason": "the CHKP ID group starts one byte late, so the ID logged by EXEC DLI CHKP differs; the DL/I runtime records no checkpoint ID, so no run can show it",
-   "tried": [
-    "blank-card",
-    "count-two-one-expired",
-    "day-difference-past-picture",
-    "declined-count-past-picture",
-    "every-summary-checkpoint",
-    "short-card-checkpoint"
-   ]
-  },
-  {
    "id": "e40780e2c3",
    "op": "CON",
    "line": 92,
@@ -1418,23 +1401,6 @@
    "after": "Cobol.store(Field.zoned(s_WS_VARIABLES, 89, 4, 1, false, false, false), f25_WK_CHKPT_ID_CTR, false, CS);",
    "verdict": "equivalent",
    "reason": "WK-CHKPT-ID-CTR is always zero, and zero stored into the four bytes with one decimal place gives the same digits 0000 as with none.",
-   "tried": [
-    "checkpoint-each-summary",
-    "declined-expired-debug",
-    "first-chkp-error",
-    "first-gnp-error",
-    "gnp-status-gp",
-    "no-expiry-debug"
-   ]
-  },
-  {
-   "id": "261c8c2858",
-   "op": "DEL",
-   "line": 260,
-   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
-   "verdict": "harness-gap",
-   "reason": "without the initial image of WS-VARIABLES the CHKP ID loses its RMAD filler: the ID is an argument of EXEC DLI CHKP, which IMS logs for restart, and the DL/I runtime records no checkpoint ID",
    "tried": [
     "checkpoint-each-summary",
     "declined-expired-debug",

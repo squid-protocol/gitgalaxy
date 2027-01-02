@@ -437,6 +437,9 @@ A translator fix is never a hand edit of a port.
   `compareText(a, b, CS)` silently skips (#11898, #11956).
 - `promote_single_paragraph_locals` drops a lifted item's PIC comment: a pass that needs widths collects them first
   (#11949).
+- A pass that moves statements into a new method can change later passes that ask which method uses a field
+  (`idiomatic.promote_single_paragraph_locals`): compare the Java with the switch off and on, not only the proofs
+  (#12876).
 - An idiomatic rewrite that emits a call to a member marked internal in `docs/language_status/cobolrt_api.json` marks it
   public and updates the summary counts; `test_det_idiomatic*` alone does not catch it (#12149).
 - `det/sql.py` translates EXEC SQL only when the project holds its generated `repository/db2/*Repository.java`: a probe
@@ -540,6 +543,10 @@ A translator fix is never a hand edit of a port.
 - DL/I fault planning: a planned status drops the hold position (a DLET reached only after it never reads its segment); an
   empty fault `sysin` / `parm` is dropped on the Java side only (use one blank); a CHKP drops database position, so frequency
   `0000 ` rereads the first root until a planned status ends the loop (#12078).
+  So an attack input that checkpoints after every summary while keeping one loops forever in both COBOL and Java,
+  and reads as `port-differs` (#12913).
+- Every `run["outputs"]` entry in `equivalence.py` needs `equal`, `records` and `diffs`: the report writers read them
+  only when a run differs, so a passing proof hides the crash (a mutation `error`, "no report (exit 1)") (#12869).
 - A blank card in a batch fault run is `"\n"`, not `""` (the empty string gives Java the case's base SYSIN)
   (#11903).
 - An injected RETRIEVE LENGERR delivers no data (over-long start data raises a real one). A second authorization for one

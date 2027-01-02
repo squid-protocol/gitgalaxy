@@ -1,5 +1,5 @@
 {
- "commit": "cb2048762",
+ "commit": "78f1d6dfa",
  "components": {
   "capabilities": {
    "groups": [
@@ -1459,7 +1459,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-02T08:34:06Z",
+  "as_of": "2027-01-02T09:11:21Z",
   "core": {
    "closed": 315,
    "open": 58,
@@ -1791,9 +1791,9 @@
     "total": 197
    },
    {
-    "closed": 26,
+    "closed": 27,
     "number": 47,
-    "open": 17,
+    "open": 16,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 43
    },
@@ -1820,13 +1820,13 @@
    }
   ],
   "sweep": {
-   "closed": 148,
-   "open": 23,
+   "closed": 149,
+   "open": 22,
    "total": 171
   },
   "title_counts": {
    "cics": {
-    "closed": 154,
+    "closed": 155,
     "total": 164
    },
    "cobol": {

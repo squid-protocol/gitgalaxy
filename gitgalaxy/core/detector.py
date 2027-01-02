@@ -7811,6 +7811,72 @@ def _python_ending_matches(code: str, matches: list[re.Match[str]]) -> list[re.M
     return [m for m in matches if m.group(0) not in _PYTHON_ENDING_SOURCES or m.group(0) in imported]
 
 
+# #12185: JavaScript / TypeScript bare ending names, each counted only when the file imports it from its module
+_JS_BARE_ENDING = re.compile(r"(exit|fail|unreachable)[ \t]*\(")
+_JS_NAMED_IMPORT = re.compile(
+    r"(?m)^[ \t]*import[ \t]*\{([^{}]{0,400})\}[ \t\n]{0,40}from[ \t]*[\"']([^\"'\n]{1,200})[\"']"
+)
+_JS_NAMED_REQUIRE = re.compile(
+    r"\b(?:const|let|var)[ \t]*\{([^{}]{0,400})\}[ \t]*=[ \t]*require\([ \t]*[\"']([^\"'\n]{1,200})[\"']"
+)
+_JS_ASSERT_MODULE = re.compile(
+    r"(?:node:)?assert(?:/strict)?|(?:jsr:)?@std/assert(?:[@/][^\"'\n]{0,80})?|https://deno\.land/std[^\"'\n]{0,100}assert[^\"'\n]{0,40}"
+)
+# #12185: Groovy's bare `fail` is a test framework's only under a static import or in a test base class
+_GROOVY_FAIL_IMPORT = re.compile(
+    r"(?m)^[ \t]*import[ \t]+static[ \t]+(?:org\.junit\.Assert|org\.junit\.jupiter\.api\.Assertions|"
+    r"junit\.framework\.(?:Assert|TestCase)|org\.testng\.Assert|groovy\.test\.GroovyAssert)\.(?:\*|fail(?!\w))"
+)
+_GROOVY_TEST_CLASS = re.compile(r"\bextends[ \t\n]{1,40}(?:[\w.]{0,80}\.)?(?:Specification|GroovyTestCase|TestCase)\b")
+_GROOVY_FAIL_DEF = re.compile(r"\b(?:def|void)[ \t]+fail[ \t]*\(")
+# #12185: a ScalaTest / munit suite file, where a bare `fail` or `cancel("...")` stops the running test
+_SCALA_SUITE = re.compile(
+    r"(?m)^[ \t]*import[ \t]+(?:org\.scalatest|munit)\b|\bextends[ \t\n]{1,40}\w{0,60}(?:Suite|Spec)\b"
+)
+_SCALA_SUITE_ONLY = re.compile(r"fail|cancel[ \t]*\([ \t]*")
+
+
+def _js_ending_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop a bare `exit(` / `fail(` / `unreachable(` the file does not import under that name (#12185)."""
+    if not any(_JS_BARE_ENDING.fullmatch(m.group(0)) for m in matches):
+        return matches
+    imported: set[str] = set()
+    for pattern, rename in ((_JS_NAMED_IMPORT, " as "), (_JS_NAMED_REQUIRE, ":")):
+        for found in pattern.finditer(code):
+            names = {part.strip() for part in found.group(1).split(",") if rename not in part}
+            module = found.group(2)
+            if module in ("process", "node:process"):
+                imported |= names & {"exit"}
+            elif _JS_ASSERT_MODULE.fullmatch(module):
+                imported |= names & {"fail", "unreachable"}
+    kept = []
+    for m in matches:
+        bare = _JS_BARE_ENDING.fullmatch(m.group(0))
+        if not bare or bare.group(1) in imported:
+            kept.append(m)
+    return kept
+
+
+def _groovy_ending_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop the matches on an import line, and a bare `fail` outside a test framework's reach (#12185)."""
+    bare_fail = (_GROOVY_FAIL_IMPORT.search(code) or _GROOVY_TEST_CLASS.search(code)) and not _GROOVY_FAIL_DEF.search(
+        code
+    )
+    return [
+        m
+        for m in matches
+        if not _ENDING_IMPORT_HEAD.match(code, code.rfind("\n", 0, m.start()) + 1, m.start())
+        and (m.group(0) != "fail" or bare_fail)
+    ]
+
+
+def _scala_ending_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Keep a `fail` with no parentheses, or a `cancel("...")`, only in a test suite file (#12185)."""
+    if _SCALA_SUITE.search(code):
+        return matches
+    return [m for m in matches if not _SCALA_SUITE_ONLY.fullmatch(m.group(0))]
+
+
 def _imported_ending_matches(seg_lang: str, code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
     """Drop the matches on an import statement, and the bare ending calls the file does not import (#12185).
 
@@ -7820,6 +7886,12 @@ def _imported_ending_matches(seg_lang: str, code: str, matches: list[re.Match[st
     """
     if seg_lang == "python":
         return _python_ending_matches(code, matches)
+    if seg_lang in ("javascript", "typescript"):
+        return _js_ending_matches(code, matches)
+    if seg_lang == "groovy":
+        return _groovy_ending_matches(code, matches)
+    if seg_lang == "scala":
+        return _scala_ending_matches(code, matches)
     kept: list[tuple[re.Match[str], str]] = []
     declared: set[str] = set()
     for m in matches:

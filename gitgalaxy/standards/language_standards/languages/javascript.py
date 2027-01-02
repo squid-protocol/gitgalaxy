@@ -388,6 +388,7 @@ DEFINITION: dict[str, Any] = {
             # #9834: also drops a keyword that names a class method (`if(cond) {` directly in a class body)
             "branch": "outside_literals_js_class_member",
             "short_circuit": "outside_literals",
+            "panics_and_aborts": "outside_literals+imported_ending_call",  # #12185
             # #9857: a `/**` or tag inside a string, template text or regex literal is text, not a doc comment
             "doc": "outside_literals_anchor",
         },
@@ -980,8 +981,10 @@ DEFINITION: dict[str, Any] = {
             + _NOT_DECL_OPENED
             + r"|\bprocess\.(?:exit|abort)\b"
             + _NOT_DECL
-            # #12185: an assertion library's unconditional fail and Deno's process exit. A bare `fail(` stays uncounted.
+            # #12185: an assertion library's unconditional fail and Deno's process exit
             + r"|(?<![.$])\b(?:(?:chai\.)?(?:assert(?:\.strict)?|expect)\.fail|Deno\.exit)[ \t]*\("
+            # #12185: bare names that count only when imported (detector `imported_ending_call`)
+            r"|(?<![.$\w])(?:exit|fail|unreachable)[ \t]*\(" + _NOT_DECL_OPENED
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9841: `delay` counts as a call (`await delay(100)`), not as a name. #9834: `sleep(ms) {` declares a method.

@@ -343,6 +343,7 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {
             "branch": "outside_literals",
             "short_circuit": "outside_literals",
+            "panics_and_aborts": "outside_literals+imported_ending_call",  # #12185
             "args": "outside_literals",  # #9784
             # #11125: a plain `=` directly inside `(` names an argument, over any number of lines
             "state_mutation": "outside_literals+named_argument",
@@ -832,8 +833,12 @@ DEFINITION: dict[str, Any] = {
         # 41. panics_and_aborts (Error Exits: throw/panic/abort/sys.error/exit) Aborting context.
         "panics_and_aborts": re.compile(
             # #12170: calls, not a name spelled `exit`; the `???` marker, a halt, and a test framework's `fail(` (ruling 2026-12-11)
-            r"\bthrow\b|\bsys\.(?:error|exit)\b|\bSystem\.exit\b|(?<!def )\b(?:panic|abort|exit)[ \t]*\(|(?<![?\w])\?\?\?(?!\?)"
-            r"|\bgetRuntime(?:\(\))?\.(?:halt|exit)[ \t]*\(|(?<![\w.])(?<!def )fail[ \t]*\("
+            r"\bthrow\b|\bsys\.(?:error|exit)\b|\bSystem\.exit\b|(?<![\w.])(?<!def )(?:panic|abort|exit)[ \t]*\(|\b(?:process|Platform|Exit)\.exit[ \t]*\(|(?<![?\w])\?\?\?(?!\?)"
+            r"|\bgetRuntime(?:\(\))?\.(?:halt|exit)[ \t]*\(|(?<![\w.])(?<!def )fail(?:\[[^\[\]\n]{0,80}\])?[ \t]*\("
+            # #12185: a qualified or library `fail` / `abort`
+            r"|\b(?:Assertions|Assert|this)\.fail(?:\[[^\[\]\n]{0,80}\])?[ \t]*\(|\bAssumptions\.abort[ \t]*\("
+            # #12185: only in a suite file (detector `imported_ending_call`)
+            r"|(?<![\w.$])(?<!def )(?<!val )fail(?=[ \t]*(?:\}|(?m:$)))|(?<![\w.])(?<!def )cancel[ \t]*\([ \t]*(?=s?\")"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (Forced waits/sleep).
         # #9332: any receiver (`time.sleep(ms)`, `TimeUnit.X.sleep`), a blocking `Await`, a park, and the forced delays.

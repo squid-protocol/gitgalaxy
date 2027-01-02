@@ -261,6 +261,7 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {
             "branch": "outside_literals",
             "short_circuit": "outside_literals",
+            "panics_and_aborts": "outside_literals+imported_ending_call",  # #12185
             # #10807: the chain keeps the literal default, then an indented declaration needs `declare global`
             "globals": "outside_literals+ts_declare_global",
         },
@@ -1287,7 +1288,10 @@ DEFINITION: dict[str, Any] = {
             + r"|(?<![.$])\babort[ \t]*\("
             + _TS_NOT_DECL
             + r"|\bprocess\.(?:exit|abort)\b"
-            r"|(?<![.$])\b(?:(?:chai\.)?(?:assert(?:\.strict)?|expect)\.fail|Deno\.exit)[ \t]*\("
+            + _NOT_DECL
+            + r"|(?<![.$])\b(?:(?:chai\.)?(?:assert(?:\.strict)?|expect)\.fail|Deno\.exit)[ \t]*\("
+            # #12185: bare names that count only when imported (detector `imported_ending_call`)
+            r"|(?<![.$\w])(?:exit|fail|unreachable)[ \t]*\(" + _TS_NOT_DECL
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #8863: a call -- `delay` is also a parameter, a getter and a property name.

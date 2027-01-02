@@ -87,6 +87,7 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {
             "branch": "outside_literals",
             "short_circuit": "outside_literals",
+            "panics_and_aborts": "outside_literals+imported_ending_call",  # #12185
             # #12203: the `as` of `import a.B as C` is an alias, not a cast (the filter Kotlin uses, #9425)
             "explicit_casts": "outside_literals+kotlin_import_alias",
         },
@@ -762,9 +763,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(
-            r"\b(throw|System\.exit|GradleException)\b"
+            # #12185: `map.throw` and a `throw:` key are no raise; `throw new GradleException` is one site
+            r"(?<!\.)\bthrow\b(?![ \t]*:)|\bSystem\.exit\b|(?<!throw new )\bGradleException\b"
             # #12170: a halt, and a test framework's unconditional fail (ruling 2026-12-11)
-            r"|\bRuntime\.(?:runtime|getRuntime\(\))\.(?:halt|exit)\b|\b(?:Assert|Assertions)\.fail\b"
+            r"|\bRuntime\.(?:runtime|getRuntime\(\))\.(?:halt|exit)\b|\b(?:Assert|Assertions|GroovyAssert)\.fail\b|\bAssumptions\.abort\b"
+            # #12185: a bare `fail(...)` / `fail "..."`, counted only for a test framework's (detector `imported_ending_call`)
+            r"|(?<![\w.$])fail(?=[ \t]*\(|[ \t]+[\"'])"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(

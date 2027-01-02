@@ -349,3 +349,64 @@ _JUNIT3_KT = (
 )
 def test_constructed_typed_and_imported_ending_calls(lang: str, code: str, expected: int) -> None:
     assert run_snippet(lang, "panics_and_aborts", code) == expected, code
+
+
+_JS_ASSERT = 'import { fail, unreachable } from "@std/assert";\n'
+_SPOCK = "class ASpec extends Specification {\n    def run() {\n        %s\n    }\n}\n"
+
+
+@pytest.mark.parametrize(
+    ("lang", "code", "expected"),
+    [
+        # TypeScript / JavaScript: runtime exits, and bare names only under their import
+        *[
+            (lang, code, expected)
+            for lang in ("javascript", "typescript")
+            for code, expected in [
+                ('import { exit } from "node:process";\nexit(1);', 1),
+                ('const { exit } = require("process");\nexit(1);', 1),
+                (_JS_ASSERT + 'fail("x");\nunreachable();', 2),
+                ('import { unreachable } from "https://deno.land/std@0.224.0/assert/mod.ts";\nunreachable();', 1),
+                ('import { fail } from "node:assert";\nfail("x");', 1),
+                ("exit(1);", 0),
+                ('fail("x");', 0),
+                ("unreachable();", 0),
+                ('import { exit as quit } from "process";\nexit(1);', 0),
+                ('import { fail } from "./jobs";\nfail("x");', 0),
+                (_JS_ASSERT + 'job.fail("x");', 0),
+                ('const s = "Deno.exit(1)"; // process.exit(1)', 0),
+            ]
+        ],
+        ("typescript", "interface Job {\n  exit(): void;\n}", 0),
+        # Groovy: a framework's bare fail, qualified fails, and no double count or member name
+        ("groovy", 'import static org.junit.Assert.fail\nfail "x"', 1),
+        ("groovy", 'import static org.junit.jupiter.api.Assertions.*\nfail("x")', 1),
+        ("groovy", _SPOCK % 'fail("x")', 1),
+        ("groovy", 'GroovyAssert.fail("x")', 1),
+        ("groovy", 'Assumptions.abort("x")', 1),
+        ("groovy", 'throw new GradleException("x")', 1),
+        ("groovy", 'new GradleException("x")', 1),
+        ("groovy", 'fail("x")', 0),
+        ("groovy", _SPOCK % 'job.fail("x")', 0),
+        ("groovy", "class ASpec extends Specification {\n    def fail(m) {}\n    def run() { fail(1) }\n}\n", 0),
+        ("groovy", "import static org.junit.Assert.fail\nimport org.gradle.api.GradleException", 0),
+        ("groovy", "def x = map.throw\ndef y = [throw: 1]", 0),
+        # Scala: typed and qualified fails, suite-only forms, and another object's abort / exit
+        ("scala", 'fail[Int]("x")', 1),
+        ("scala", 'Assertions.fail("x")', 1),
+        ("scala", 'org.scalatest.Assertions.fail("x")', 1),
+        ("scala", 'this.fail("x")', 1),
+        ("scala", 'Assumptions.abort("x")', 1),
+        ("scala", "Platform.exit()", 1),
+        ("scala", "Exit.exit(1)", 1),
+        ("scala", "import org.scalatest.flatspec.AnyFlatSpec\nx match {\n  case _ => fail\n}\n", 1),
+        ("scala", 'class ASuite extends FunSuite {\n  cancel("x")\n}\n', 1),
+        ("scala", "queue.abort()", 0),
+        ("scala", "dialog.exit()", 0),
+        ("scala", "val x = fail", 0),
+        ("scala", 'cancel("x")', 0),
+        ("scala", "import org.scalatest.funsuite.AnyFunSuite\ntimer.cancel()\ndef fail: Unit = ()\n", 0),
+    ],
+)
+def test_framework_and_runtime_ending_forms(lang: str, code: str, expected: int) -> None:
+    assert run_snippet(lang, "panics_and_aborts", code + "\n") == expected, code

@@ -1,0 +1,17 @@
+{
+  "kind": "job",
+  "job": "AIXARUN",
+  "corpus": "estate-crucible",
+  "notes": "#12901: AIXA job AIXARUN, KSD010, RRD020, ESD030 in JCL order, the step cases reused. No step reads a data set an earlier step of this job writes (ORDER, SLOTS and LOG are distinct), so there is no feed. The estate ships no data: every input is MADE-UP (see the step cases). The oracle is GnuCOBOL, not z/OS.",
+  "steps": [
+    {
+      "case": "est-aixa-aixaksd"
+    },
+    {
+      "case": "est-aixa-aixarrd"
+    },
+    {
+      "case": "est-aixa-aixaesd"
+    }
+  ]
+}

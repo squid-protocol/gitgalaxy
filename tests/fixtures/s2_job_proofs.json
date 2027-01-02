@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "133cfe8a1",
+  "commit": "bb93a5f1a",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -169,6 +169,7 @@
     },
     "estate-crucible": {
       "proven_jobs": [
+        "AIXARUN",
         "BDLDCKJ",
         "BDLDGDG",
         "BDLDINC",
@@ -180,6 +181,7 @@
         "BDLDUTIL"
       ],
       "passing_cases": [
+        "estate-job-aixarun",
         "estate-job-bdldckj",
         "estate-job-bdldgdg",
         "estate-job-bdldinc",
@@ -1147,6 +1149,23 @@
       ],
       "proven_jobs": [
         "BANKDATA"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "estate-job-aixarun",
+      "corpus": "estate-crucible",
+      "declared_jobs": [
+        "AIXARUN"
+      ],
+      "steps": 3,
+      "steps_passed": 3,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "AIXARUN"
       ],
       "failed_jobs": [],
       "not_reached": [],

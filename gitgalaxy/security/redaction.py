@@ -396,14 +396,16 @@ STEMS = (
 class Found(NamedTuple):
     """The secrets of one file. `strong` values are safe to replace anywhere. A `weak` one (`PAYROLL`) is also an
     ordinary word, so it is replaced only in this file's free-text fields. A `loose` one (`EndGame1`) may be a name in the
-    code: it is replaced in the free text of every file, and never in a name, path or import."""
+    code: it is replaced in the free text of every file, and never in a name, path or import. A `near` one only stands
+    close to a word like `signon`: it is treated as `loose`, unless the scan knows it as the name of a program."""
 
     strong: frozenset[str]
     weak: frozenset[str]
     loose: frozenset[str] = frozenset()
+    near: frozenset[str] = frozenset()
 
     def every(self) -> frozenset[str]:
-        return self.strong | self.weak | self.loose
+        return self.strong | self.weak | self.loose | self.near
 
 
 def _mixed(value: str) -> bool:
@@ -798,6 +800,7 @@ def find_secrets(text: str, language: str | None = None) -> Found:
     strong: set[str] = set()
     weak: set[str] = set()
     loose: set[str] = set()
+    close: set[str] = set()
     mainframe = language is None or language in _MAINFRAME_LANGUAGES
     found = list(_values(text, mainframe))
     if language == "" or (not mainframe and _CONTROL_LANGUAGE.search(text)):
@@ -812,11 +815,8 @@ def find_secrets(text: str, language: str | None = None) -> Found:
         if quoted:
             found.extend(_values(quoted.replace('\\\\\\"', '"').replace('\\"', '"').replace("\\n", "\n"), False))
     for prose in _prose_of(text, language):
-        for value in (
-            *in_prose(prose),
-            *near_credentials(prose),
-            *random_words(prose),
-        ):  # a sentence is weak evidence: never strong enough to rename code
+        close.update(v for v in near_credentials(prose) if not _holds_no_secret(v, quoted=True))
+        for value in (*in_prose(prose), *random_words(prose)):  # weak evidence: never strong enough to rename code
             digits = value.replace("-", "").isdigit()  # a PIN or a recovery code
             if digits or not _holds_no_secret(value, quoted=True):
                 (loose if dense(value) else weak).add(value)
@@ -839,7 +839,9 @@ def find_secrets(text: str, language: str | None = None) -> Found:
         pieces = re.split(r"['\"=~<>!,;@\s]+", value)
         if len(pieces) > 1 and not HASHES.match(value):
             strong.update(p for p in pieces if len(p) >= 8 and _mixed(p))
-    return Found(frozenset(strong), frozenset(weak), frozenset(loose - strong))
+    return Found(
+        frozenset(strong), frozenset(weak), frozenset(loose - strong), frozenset(close - strong - weak - loose)
+    )
 
 
 def redact_loose(text: str) -> str:
@@ -989,6 +991,8 @@ class Redactor:
     def __init__(self) -> None:
         self._strong: set[str] = set()
         self._loose: set[str] = set()
+        self._near: set[str] = set()
+        self._names: frozenset[str] = frozenset()
         self._loose_pattern: re.Pattern[str] | None = None
         self._words: set[str] = set()
         self._words_pattern: re.Pattern[str] | None = None
@@ -1007,6 +1011,9 @@ class Redactor:
         if found and not found.loose <= self._loose:
             self._loose |= found.loose
             self._stale = True
+        if found and not found.near <= self._near:
+            self._near |= found.near
+            self._stale = True
         if found and not found.strong <= self._strong:
             for value in found.strong - self._strong:
                 self._fronts.setdefault(value[:6].lower(), set()).add(value.lower())
@@ -1014,6 +1021,12 @@ class Redactor:
                 self._longest = max(self._longest, len(value))
             self._strong |= found.strong
             self._stale = True
+
+    def keep_names(self, names: Iterable[str]) -> None:
+        """Programs and files of this scan: `COSGN00C` beside `Signon Screen` is a name, and its file's path shows it
+        anyway. Only a `near` value is given back; one written as a password anywhere (`password is X`) stays hidden."""
+        self._names = frozenset(n.lower() for n in names)
+        self._stale = True
 
     def settle(self, records: Iterable[Any]) -> None:
         """Decide which plain-word passwords may be hidden in every file's text. A word the project's own comments use
@@ -1041,7 +1054,9 @@ class Redactor:
             long = _any_of((v for v in self._strong if len(v) >= STRONG), bounded=False)
             short = _any_of((v for v in self._strong if len(v) < STRONG), bounded=True)
             self._pattern, self._stale = re.compile("|".join(filter(None, (long, short))) or r"(?!)", re.I), False
-            self._loose_pattern = values_regex(self._loose, bounded=True)
+            self._loose_pattern = values_regex(
+                self._loose | {v for v in self._near if v.lower() not in self._names}, bounded=True
+            )
             self._clean.clear()
             self._plain_keys.clear()
         done = self._clean.get(value)

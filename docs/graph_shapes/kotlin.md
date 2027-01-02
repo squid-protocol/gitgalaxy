@@ -20,7 +20,7 @@
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:selector+in-method` | 181,123 | 18 | Partly supported | CALL-KT-004, CALL-KT-005, CALL-KT-024, CALL-KT-025, CALL-KT-026, CALL-KT-027, CALL-KT-029, CALL-KT-030 |
+| `call:selector+in-method` | 181,123 | 18 | Partly supported | CALL-KT-004, CALL-KT-005, CALL-KT-024, CALL-KT-025, CALL-KT-026, CALL-KT-027, CALL-KT-029, CALL-KT-030, CALL-KT-032, CALL-KT-033, CALL-KT-034 |
 
 ## Most-written untested shapes (most repositories first)
 

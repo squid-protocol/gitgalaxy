@@ -45,7 +45,7 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">1,000,000</text>
 <rect x="64.0" y="145.3" width="9.2" height="136.7" rx="2" fill="#3568c0"><title>call:name+in-method: 293,482 uses in 19 repos (bare-name-call); Supported; CALL-KT-001, CALL-KT-006, CALL-KT-007</title></rect>
-<rect x="75.2" y="150.6" width="9.2" height="131.4" rx="2" fill="#cd9000"><title>call:selector+in-method: 181,123 uses in 18 repos (receiver-qualified-call); Partly supported; CALL-KT-004, CALL-KT-005, CALL-KT-024, CALL-KT-025, CALL-KT-026, CALL-KT-027, CALL-KT-029, CALL-KT-030</title></rect>
+<rect x="75.2" y="150.6" width="9.2" height="131.4" rx="2" fill="#cd9000"><title>call:selector+in-method: 181,123 uses in 18 repos (receiver-qualified-call); Partly supported; CALL-KT-004, CALL-KT-005, CALL-KT-024, CALL-KT-025, CALL-KT-026, CALL-KT-027, CALL-KT-029, CALL-KT-030, CALL-KT-032, CALL-KT-033, CALL-KT-034</title></rect>
 <rect x="86.3" y="152.0" width="9.2" height="130.0" rx="2" fill="#3568c0"><title>call:name+in-lambda: 158,495 uses in 19 repos (bare-name-call); Supported; CALL-KT-014, CALL-KT-031</title></rect>
 <rect x="97.5" y="159.1" width="9.2" height="122.9" rx="2" fill="#3568c0"><title>call:selector+in-lambda: 82,593 uses in 19 repos (receiver-qualified-call); Supported; CALL-KT-015</title></rect>
 <rect x="108.6" y="165.8" width="9.2" height="116.2" rx="2" fill="#3568c0"><title>call:new: 44,566 uses in 19 repos (bare-name-call); Supported; CALL-KT-021</title></rect>

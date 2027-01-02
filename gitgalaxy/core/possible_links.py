@@ -200,7 +200,7 @@ def _screens(files: dict[str, dict[str, Any]]) -> Iterator[tuple[str, str]]:
             if row.get("kind") != "MAP":
                 continue
             # without MAPSET the map's own name is the mapset's (CICS TS, SEND MAP / RECEIVE MAP)
-            name = row.get("qualifier") or (None if row.get("qualifier_operand") else row.get("resource_name"))
+            name = row.get("qualifier") or (None if row.get("qualifier_operand") else row.get("name"))
             hit = nearest_path(mapsets.get(nfc(_literal(name)), []), path) if name else None
             if hit and hit != path:
                 yield path, hit

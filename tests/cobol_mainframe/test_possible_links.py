@@ -126,6 +126,8 @@ def test_a_program_links_to_its_screens() -> None:
     send = "           EXEC CICS SEND MAP('MENUMAP') MAPSET('{}') END-EXEC.\n"
     assert _links(_program("PGMA", "", send.format("MENUSET")), screen) == [("screen", "PGMA.cbl", "MENU.bms")]
     assert _links(_program("PGMA", "", send.format("GONESET")), screen) == []
+    own_name = "           EXEC CICS SEND MAP('MENUSET') END-EXEC.\n"  # no MAPSET: the map's name is the mapset's
+    assert _links(_program("PGMA", "", own_name), screen) == [("screen", "PGMA.cbl", "MENU.bms")]
 
 
 def test_a_deck_links_to_the_programs_it_defines() -> None:

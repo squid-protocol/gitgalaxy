@@ -5,8 +5,8 @@
  "case": "zecs-zecs003",
  "entry": {
   "program": "ZECS003",
-  "commit": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
-  "date": "2026-12-28",
+  "commit": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+  "date": "2027-01-02",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 1110,
@@ -14,8 +14,8 @@
   "chosen": 1110,
   "coverage": "proven on 45 scenarios, covering 21/21 paragraphs and 30/30 branches",
   "counts": {
-   "killed": 439,
-   "timeout": 32,
+   "killed": 438,
+   "timeout": 33,
    "survived": 607,
    "stillborn": 32,
    "error": 0,
@@ -44,7 +44,6 @@
    "0aeaec1f82",
    "0aef880e1a",
    "0b9d6ab9b2",
-   "0bac6dbe0a",
    "0d34f05e09",
    "0d8b7945ea",
    "0ea1d81c12",
@@ -67,6 +66,7 @@
    "1940a8547c",
    "195f59cde0",
    "19aad2faab",
+   "1a504276d5",
    "1be1e43d82",
    "1c4c9888bc",
    "1dc8aa6f73",
@@ -187,7 +187,6 @@
    "55e0c0996b",
    "56540b1b3c",
    "56ee1539af",
-   "574473fda1",
    "574efc585c",
    "57517431ff",
    "5819623f63",
@@ -240,7 +239,6 @@
    "714968b6c7",
    "718b92f2b4",
    "7286617392",
-   "73c1d1b15a",
    "73fa9061c4",
    "7408865192",
    "741d19cce6",
@@ -261,6 +259,7 @@
    "7c97e5a843",
    "7cc6f14658",
    "7d87d53f87",
+   "7dac5c79dd",
    "7e17cbb366",
    "7f86a5b3bd",
    "7f8d8377f8",
@@ -294,13 +293,14 @@
    "8d976cbd59",
    "8e0934dcfc",
    "8e0bee89d3",
+   "8ea9a8b8c5",
+   "8edc47dcd8",
    "8f7579844a",
    "8f836f78ba",
    "8fe72a9aab",
    "8ffb5abe08",
    "91a0cacfea",
    "91d3c682ba",
-   "9269a4edc7",
    "929158f4cb",
    "92d5a95fc5",
    "933eafe93e",
@@ -317,10 +317,8 @@
    "99b36e37b9",
    "9a232e301a",
    "9b1a380ef0",
-   "9c2bb8ac6e",
    "9d78c08d76",
    "9ebc859032",
-   "9efde86543",
    "9f0ddc60d9",
    "9f4f62b6a7",
    "9f65f00496",
@@ -340,6 +338,7 @@
    "a938717d90",
    "a99d18d1b1",
    "aa75c47d35",
+   "aaffb50e4a",
    "ab7a39acfc",
    "ad179ec748",
    "ad5480284f",
@@ -401,6 +400,7 @@
    "c595b7924a",
    "c620c82bf3",
    "c6b9c96454",
+   "c7a7e1968d",
    "c7cbe742f5",
    "c7de196816",
    "c84b395544",
@@ -449,7 +449,6 @@
    "e598582f10",
    "e62738fec0",
    "e7226735a9",
-   "e724aba3f7",
    "e8915dd5ff",
    "e8d0468f00",
    "e986651c74",
@@ -457,6 +456,7 @@
    "e9c293bc07",
    "ead2635b62",
    "ebc177b854",
+   "ed306c4422",
    "ed8ff79fe8",
    "ef87d88478",
    "f003312636",
@@ -514,13 +514,13 @@
    "9ee50fb93b",
    "a8466f3871",
    "aa45793dc5",
-   "bb277b0559",
+   "b09b0187d3",
+   "b7d6bd6e76",
    "c1be2fe55a",
    "c29226bb82",
    "ca86df4964",
    "cd97c1e0aa",
    "d194f2860d",
-   "d8b9ddfd47",
    "dee901a6de",
    "e0585a82a5",
    "ed9e88164c",
@@ -4890,16 +4890,6 @@
     "twins": 1
    },
    {
-    "id": "0c45fafdd6",
-    "op": "LIT",
-    "file": "service/Zecs003Service.java",
-    "line": 1037,
-    "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, BigDecimal.valueOf(f26_ZF_LENGTH).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-    "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, BigDecimal.valueOf(f26_ZF_LENGTH).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"XICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-    "method": "p5",
-    "twins": 1
-   },
-   {
     "id": "0ccc234c71",
     "op": "DEL",
     "file": "service/Zecs003Service.java",
@@ -5137,16 +5127,6 @@
     "before": "Cobol.putText(Field.alphanumeric(s_DC_CONTROL, 8, 2, false), f87_DC_CRLF, CS);",
     "after": "Cobol.putText(Field.alphanumeric(s_DC_CONTROL, 9, 2, false), f87_DC_CRLF, CS);",
     "method": "pack_f84_DC_CONTROL",
-    "twins": 1
-   },
-   {
-    "id": "3431327011",
-    "op": "CON",
-    "file": "service/Zecs003Service.java",
-    "line": 1155,
-    "before": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), BigDecimal.valueOf(f92_THE_OTHER_DC_LENGTH).intValue(), 16, Integer.valueOf(BigDecimal.valueOf(f98_URL_HOST_NAME_LENGTH).intValue()), 80, null, 0, null, 0);",
-    "after": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), BigDecimal.valueOf(f92_THE_OTHER_DC_LENGTH).intValue(), 16, Integer.valueOf(BigDecimal.valueOf(f98_URL_HOST_NAME_LENGTH).intValue()), 81, null, 0, null, 0);",
-    "method": "p11",
     "twins": 1
    },
    {
@@ -5450,16 +5430,6 @@
     "twins": 1
    },
    {
-    "id": "62b1846c28",
-    "op": "CON",
-    "file": "service/Zecs003Service.java",
-    "line": 1155,
-    "before": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), BigDecimal.valueOf(f92_THE_OTHER_DC_LENGTH).intValue(), 16, Integer.valueOf(BigDecimal.valueOf(f98_URL_HOST_NAME_LENGTH).intValue()), 80, null, 0, null, 0);",
-    "after": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), BigDecimal.valueOf(f92_THE_OTHER_DC_LENGTH).intValue(), 16, Integer.valueOf(BigDecimal.valueOf(f98_URL_HOST_NAME_LENGTH).intValue()), 80, null, 0, null, 1);",
-    "method": "p11",
-    "twins": 1
-   },
-   {
     "id": "640d9539af",
     "op": "CON",
     "file": "service/Zecs003Service.java",
@@ -5680,16 +5650,6 @@
     "twins": 1
    },
    {
-    "id": "80803bdf43",
-    "op": "LIT",
-    "file": "service/Zecs003Service.java",
-    "line": 1037,
-    "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, BigDecimal.valueOf(f26_ZF_LENGTH).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-    "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, BigDecimal.valueOf(f26_ZF_LENGTH).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \"X no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-    "method": "p5",
-    "twins": 1
-   },
-   {
     "id": "826b8afbce",
     "op": "DEL",
     "file": "service/Zecs003Service.java",
@@ -5777,16 +5737,6 @@
     "before": "f114_ZF_ZEROES = Cobol.num(Field.binary(s_ZF_RECORD, 12, 8, 0, false, false), CS).longValue();",
     "after": "f114_ZF_ZEROES = Cobol.num(Field.binary(s_ZF_RECORD, 12, 8, 1, false, false), CS).longValue();",
     "method": "unpack_f108_ZF_KEY_16",
-    "twins": 1
-   },
-   {
-    "id": "8fa499c219",
-    "op": "CON",
-    "file": "service/Zecs003Service.java",
-    "line": 1291,
-    "before": "int[] web26 = task.webSend(Cobol.text(pack_f14_CRLF(), CS), BigDecimal.valueOf(f5_TWO).intValue(), Cobol.text(pack_f105_TEXT_PLAIN(), CS), BigDecimal.valueOf(f76_SEND_ACTION).intValue(), BigDecimal.valueOf(f75_HTTP_STATUS_200).intValue(), Cobol.text(pack_f74_HTTP_OK(), CS), -1, 1);",
-    "after": "int[] web26 = task.webSend(Cobol.text(pack_f14_CRLF(), CS), BigDecimal.valueOf(f5_TWO).intValue(), Cobol.text(pack_f105_TEXT_PLAIN(), CS), BigDecimal.valueOf(f76_SEND_ACTION).intValue(), BigDecimal.valueOf(f75_HTTP_STATUS_200).intValue(), Cobol.text(pack_f74_HTTP_OK(), CS), -1, 2);",
-    "method": "p19",
     "twins": 1
    },
    {
@@ -5880,16 +5830,6 @@
     "twins": 1
    },
    {
-    "id": "a1a916075b",
-    "op": "CON",
-    "file": "service/Zecs003Service.java",
-    "line": 1155,
-    "before": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), BigDecimal.valueOf(f92_THE_OTHER_DC_LENGTH).intValue(), 16, Integer.valueOf(BigDecimal.valueOf(f98_URL_HOST_NAME_LENGTH).intValue()), 80, null, 0, null, 0);",
-    "after": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), BigDecimal.valueOf(f92_THE_OTHER_DC_LENGTH).intValue(), 17, Integer.valueOf(BigDecimal.valueOf(f98_URL_HOST_NAME_LENGTH).intValue()), 80, null, 0, null, 0);",
-    "method": "p11",
-    "twins": 1
-   },
-   {
     "id": "a4c46a4fb5",
     "op": "DEL",
     "file": "service/Zecs003Service.java",
@@ -5930,16 +5870,6 @@
     "twins": 1
    },
    {
-    "id": "aef022ad20",
-    "op": "CON",
-    "file": "service/Zecs003Service.java",
-    "line": 1037,
-    "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, BigDecimal.valueOf(f26_ZF_LENGTH).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-    "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, BigDecimal.valueOf(f26_ZF_LENGTH).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 256; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-    "method": "p5",
-    "twins": 1
-   },
-   {
     "id": "afcb1f5c29",
     "op": "CON",
     "file": "service/Zecs003Service.java",
@@ -5957,16 +5887,6 @@
     "before": "Cobol.putBinary(Field.binary(s_ZF_RECORD, 28, 4, 0, false, false), f117_ZF_SEGMENTS);",
     "after": "Cobol.putBinary(Field.binary(s_ZF_RECORD, 28, 5, 0, false, false), f117_ZF_SEGMENTS);",
     "method": "pack_f107_ZF_RECORD",
-    "twins": 1
-   },
-   {
-    "id": "b388717496",
-    "op": "LIT",
-    "file": "service/Zecs003Service.java",
-    "line": 1037,
-    "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, BigDecimal.valueOf(f26_ZF_LENGTH).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-    "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, BigDecimal.valueOf(f26_ZF_LENGTH).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"XC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-    "method": "p5",
     "twins": 1
    },
    {
@@ -6150,16 +6070,6 @@
     "twins": 1
    },
    {
-    "id": "caf736b593",
-    "op": "CON",
-    "file": "service/Zecs003Service.java",
-    "line": 1248,
-    "before": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(pack_f102_WEB_PATH(), CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(pack_f13_CLEAR_ALL(), CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 0, Cobol.text(held24, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
-    "after": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(pack_f102_WEB_PATH(), CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(pack_f13_CLEAR_ALL(), CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 1, Cobol.text(held24, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
-    "method": "p15",
-    "twins": 1
-   },
-   {
     "id": "cc4e1d0b48",
     "op": "CON",
     "file": "service/Zecs003Service.java",
@@ -6200,16 +6110,6 @@
     "twins": 1
    },
    {
-    "id": "d05698cf7d",
-    "op": "CON",
-    "file": "service/Zecs003Service.java",
-    "line": 1155,
-    "before": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), BigDecimal.valueOf(f92_THE_OTHER_DC_LENGTH).intValue(), 16, Integer.valueOf(BigDecimal.valueOf(f98_URL_HOST_NAME_LENGTH).intValue()), 80, null, 0, null, 0);",
-    "after": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), BigDecimal.valueOf(f92_THE_OTHER_DC_LENGTH).intValue(), 16, Integer.valueOf(BigDecimal.valueOf(f98_URL_HOST_NAME_LENGTH).intValue()), 80, null, 1, null, 0);",
-    "method": "p11",
-    "twins": 1
-   },
-   {
     "id": "d0bddd6672",
     "op": "CON",
     "file": "service/Zecs003Service.java",
@@ -6217,16 +6117,6 @@
     "before": "Cobol.putText(Field.alphanumeric(s_ZF_RECORD, 6, 2, false), f111_ZF_KEY_NC, CS);",
     "after": "Cobol.putText(Field.alphanumeric(s_ZF_RECORD, 6, 3, false), f111_ZF_KEY_NC, CS);",
     "method": "pack_f108_ZF_KEY_16",
-    "twins": 1
-   },
-   {
-    "id": "d0f26aefd9",
-    "op": "LIT",
-    "file": "service/Zecs003Service.java",
-    "line": 1037,
-    "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, BigDecimal.valueOf(f26_ZF_LENGTH).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-    "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, BigDecimal.valueOf(f26_ZF_LENGTH).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"XEAD RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-    "method": "p5",
     "twins": 1
    },
    {
@@ -6598,23 +6488,133 @@
     "after": "Cobol.putText(Field.alphanumeric(s_ZF_FCT, 0, 5, false), f23_ZF_TRANID, CS);",
     "method": "pack_f22_ZF_FCT",
     "twins": 1
+   },
+   {
+    "id": "04bf0641af",
+    "op": "CON",
+    "file": "service/Zecs003Service.java",
+    "line": 1291,
+    "before": "int[] web26 = task.webSend(Cobol.text(pack_f14_CRLF(), CS), (int) f5_TWO, Cobol.text(pack_f105_TEXT_PLAIN(), CS), (int) f76_SEND_ACTION, (int) f75_HTTP_STATUS_200, Cobol.text(pack_f74_HTTP_OK(), CS), -1, 1);",
+    "after": "int[] web26 = task.webSend(Cobol.text(pack_f14_CRLF(), CS), (int) f5_TWO, Cobol.text(pack_f105_TEXT_PLAIN(), CS), (int) f76_SEND_ACTION, (int) f75_HTTP_STATUS_200, Cobol.text(pack_f74_HTTP_OK(), CS), -1, 2);",
+    "method": "p19",
+    "twins": 1
+   },
+   {
+    "id": "0f832b113b",
+    "op": "LIT",
+    "file": "service/Zecs003Service.java",
+    "line": 1037,
+    "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, (int) f26_ZF_LENGTH, false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+    "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, (int) f26_ZF_LENGTH, false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \"X no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+    "method": "p5",
+    "twins": 1
+   },
+   {
+    "id": "3339295043",
+    "op": "CON",
+    "file": "service/Zecs003Service.java",
+    "line": 1037,
+    "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, (int) f26_ZF_LENGTH, false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+    "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, (int) f26_ZF_LENGTH, false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 256; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+    "method": "p5",
+    "twins": 1
+   },
+   {
+    "id": "3dca93d3e4",
+    "op": "CON",
+    "file": "service/Zecs003Service.java",
+    "line": 1155,
+    "before": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), (int) f92_THE_OTHER_DC_LENGTH, 16, Integer.valueOf((int) f98_URL_HOST_NAME_LENGTH), 80, null, 0, null, 0);",
+    "after": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), (int) f92_THE_OTHER_DC_LENGTH, 16, Integer.valueOf((int) f98_URL_HOST_NAME_LENGTH), 81, null, 0, null, 0);",
+    "method": "p11",
+    "twins": 1
+   },
+   {
+    "id": "40678b25bc",
+    "op": "LIT",
+    "file": "service/Zecs003Service.java",
+    "line": 1037,
+    "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, (int) f26_ZF_LENGTH, false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+    "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, (int) f26_ZF_LENGTH, false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"XEAD RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+    "method": "p5",
+    "twins": 1
+   },
+   {
+    "id": "5ebf6d1d83",
+    "op": "LIT",
+    "file": "service/Zecs003Service.java",
+    "line": 1037,
+    "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, (int) f26_ZF_LENGTH, false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+    "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, (int) f26_ZF_LENGTH, false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"XC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+    "method": "p5",
+    "twins": 1
+   },
+   {
+    "id": "88e6ddc4ca",
+    "op": "LIT",
+    "file": "service/Zecs003Service.java",
+    "line": 1037,
+    "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, (int) f26_ZF_LENGTH, false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+    "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, (int) f26_ZF_LENGTH, false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"XICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+    "method": "p5",
+    "twins": 1
+   },
+   {
+    "id": "a66c8862bd",
+    "op": "CON",
+    "file": "service/Zecs003Service.java",
+    "line": 1248,
+    "before": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, (int) f79_WEB_METHOD, Cobol.text(pack_f102_WEB_PATH(), CS), (int) f80_WEB_PATH_LENGTH, Cobol.text(pack_f13_CLEAR_ALL(), CS), (int) f4_SEVEN, null, 0, Cobol.text(held24, CS), (int) f103_CONVERSE_LENGTH, (int) f100_WEB_STATUS_LENGTH, CS);",
+    "after": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, (int) f79_WEB_METHOD, Cobol.text(pack_f102_WEB_PATH(), CS), (int) f80_WEB_PATH_LENGTH, Cobol.text(pack_f13_CLEAR_ALL(), CS), (int) f4_SEVEN, null, 1, Cobol.text(held24, CS), (int) f103_CONVERSE_LENGTH, (int) f100_WEB_STATUS_LENGTH, CS);",
+    "method": "p15",
+    "twins": 1
+   },
+   {
+    "id": "d3b0d8a31d",
+    "op": "CON",
+    "file": "service/Zecs003Service.java",
+    "line": 1155,
+    "before": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), (int) f92_THE_OTHER_DC_LENGTH, 16, Integer.valueOf((int) f98_URL_HOST_NAME_LENGTH), 80, null, 0, null, 0);",
+    "after": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), (int) f92_THE_OTHER_DC_LENGTH, 17, Integer.valueOf((int) f98_URL_HOST_NAME_LENGTH), 80, null, 0, null, 0);",
+    "method": "p11",
+    "twins": 1
+   },
+   {
+    "id": "ee0fcb76de",
+    "op": "CON",
+    "file": "service/Zecs003Service.java",
+    "line": 1155,
+    "before": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), (int) f92_THE_OTHER_DC_LENGTH, 16, Integer.valueOf((int) f98_URL_HOST_NAME_LENGTH), 80, null, 0, null, 0);",
+    "after": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), (int) f92_THE_OTHER_DC_LENGTH, 16, Integer.valueOf((int) f98_URL_HOST_NAME_LENGTH), 80, null, 0, null, 1);",
+    "method": "p11",
+    "twins": 1
+   },
+   {
+    "id": "f45b59b2e1",
+    "op": "CON",
+    "file": "service/Zecs003Service.java",
+    "line": 1155,
+    "before": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), (int) f92_THE_OTHER_DC_LENGTH, 16, Integer.valueOf((int) f98_URL_HOST_NAME_LENGTH), 80, null, 0, null, 0);",
+    "after": "CicsTask.WebParsed web15 = task.webParse(Cobol.text(pack_f88_THE_OTHER_DC(), CS), (int) f92_THE_OTHER_DC_LENGTH, 16, Integer.valueOf((int) f98_URL_HOST_NAME_LENGTH), 80, null, 1, null, 0);",
+    "method": "p11",
+    "twins": 1
    }
   ],
   "inputs": {
-   "port": "57d144d169ad3bb87e1a332350392f6a00720b2ce080d680a4ca0e8268e2622a",
-   "runtime": "13b608b91e449501ae56c24ee889c098dda63287eefc320456abeb0d026cc7e3",
-   "generator": "209a6ff47ade4b5e4023d974046dadd14dc1548ca0dfe006e637a7929561ce3b",
+   "port": "4b5376f00b618d225e00b9e2b692380376a5b29ffd807b5a2516d5f28bfea47d",
+   "runtime": "dc389c5ca99bb73cb3788b190cbac0cc019e28ed564613aa25bb4a437a83d825",
+   "generator": "21b2f53889235a75b408c637ff974ce9be85e0f7617a9caa9b28950dc0a9664e",
    "case": "f2a24ebd573bcd41a1e00248d3b16462d885302332ce7ef7d44e2b70da188ed9",
    "corpus": "09feecf8028c77a136bbff56380f9babddf0b2e28fbb6a7ad7ba456273989ff6",
-   "harness": "603d6e4092fcd32b5dc2f886dd0ab3e1dfad8cc9f531e61dc16a41a6d78cd465",
-   "oracle": "75ec968fc9614c6fe81660ca4eccede2b424e3d5710e44299cba1e5b18d54e85",
-   "survivors": "4c75315577a4dc3a5ce25b5d40f5be61244c5367892215acd7337ee844c8c0a7"
+   "harness": "43603add23ca3911c959c0697d82f267abb50c4bea351b539a40e35ad8b71c6c",
+   "oracle": "4b4a8c446275c0abb26c162ada7ef1e0cba7f1179b6ee40d3299268a07bb9ae5",
+   "survivors": "50e7223ed6923977c82382327346aac505ae01b29aa04c3389ddc8ed232b168d"
   },
   "components": {
    "generator": {
-    "generator:core": "a1de328e61ea586cde3a0c1e56342dccd7700d8f76343bc6d1c98ace4df30a76",
+    "generator:core": "72082a111a5ecd915eda78266697d28e7634da69f5bea380ec08c57e7044f107",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "e89e3feda8ec7eb4364be6b4d97a22b03a8232535efca7ada29cae74dbbb6256",
+    "generator:det/cics": "e9a9c8d2b3475d3370641ebc003f69b519440b7a477ac8da4d8da24b505acce4",
     "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
     "generator:det/cics_conditions": "189b6337c7666bd6c7972769dc91687ecac1a5cded158148ea75dc0757161343",
     "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
@@ -6625,7 +6625,7 @@
     "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
     "generator:det/cics_system": "aec911e7a8d032de61ea9127d27fdbfe94d9df94806a7b8c50bafe4681351f2d",
-    "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
+    "generator:det/cics_taskcontrol": "6ee96139432951c20a3eeb372120ea8fda336162210e992f7f30d18a6445ed94",
     "generator:det/cics_terminal": "a1aa4a046e2f0ea4514695b7cd88caaae9c6a20c02a4621dd373c8834eb30d99",
     "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
@@ -6638,20 +6638,20 @@
     "generator:det/stmt": "010061dfe5ee77aeeab83c43cab967ea77e15da58588c54406f4ffa41da2f0f5"
    },
    "harness": {
-    "harness:cics": "640ae213d1a5238cdaaa50e32b245b16b47fee5e7035778ae0d8b79c526d3edf",
-    "harness:core": "b0dda7f70be20b1159c8f1c96833111bc1e1c2e3aedef8e44755342f32458c6d"
+    "harness:cics": "13c5c1855096612fceb0865ae0c79d622562f2dd985587c8b351af86ad699470",
+    "harness:core": "763b72cae47331f8430990d016d6e18f7d57c4102dbc77efd8439d813da4a208"
    },
    "oracle": {
-    "oracle:cics-stub": "ae4f3d5f35c8b8464c7c5681bffea0c4e305378d22ebf955f790fdc1d0b4e14e",
+    "oracle:cics-stub": "f19470c69ff93c734e51e5f1774117eed935a9c3da183e64ebfcf126c47ec708",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
-    "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
+    "oracle:le": "f943de893ff1325ecfd8245d2835c7735edbe6b4f7f7d4598e9dadcbbeb95a5f"
    }
   },
-  "every": "001ccf4cf9 00c7557100 0114d89772 01937e87b1 0193e0a2f8 01e3136b47 0234d80784 0250b2f21b 027aff2659 02b4f2e910 0340b7bb8b 0389f13f19 03e824be7c 04039acda7 042bbf320d 0435a7006c 049930fe03 04df9a96a8 056bf3d446 0578db4f42 05a01567aa 062051a2a9 06bfe8b77b 07723e6295 07cc70c93c 080c93950b 08209dc870 0830ab27a5 084e807598 086234db93 08823e577f 08b5fafb62 08c6d2e30c 08e2746f6f 090d9b9c1a 09440dd50f 095256bbaa 095b1cc88e 09641f181a 0964a5387f 097d1c1de5 09e432ee9d 0a0cb478b1 0a504d983d 0a66885c42 0aa619c858 0ace443935 0aeaa50df4 0aeaec1f82 0aef880e1a 0b19e1dd2e 0b2ebb7d00 0b9d6ab9b2 0bac6dbe0a 0bb495bb2b 0bec731fd5 0c29196a82 0c45fafdd6 0ccc234c71 0cedc1e666 0d27484014 0d34f05e09 0d47ae1513 0d8b7945ea 0dbe0429c0 0de91f512e 0df556b5f6 0e11fec774 0e1aeed934 0e3bd1d015 0e8fd5a1a2 0e920d631b 0ea1d81c12 0ea1fc81f6 104c8197ca 1064823afe 10ab072750 10e57f954b 11198bf762 1154a7c592 115e78f965 116923a410 118df3e680 11bf46e2ca 11c3451f39 129f9f69e3 12a383f44a 12b969e099 1381a1cd84 13821ca7f6 13a18400ab 13b114d78b 13e80c9858 13f79b444b 13fc9fd5e2 14226e880f 145709e5ab 148ebe4646 14d057d72c 14e11d74fd 15e13c3fe1 161c909122 170b7d0b02 1710291b35 172528c88a 17375f0877 17577f6b77 17a61cad14 17b1e6e4b2 17d7adcb7b 18d0e2eb2b 18f0060081 18f62f1738 192d8dbce5 1940a8547c 195f59cde0 19aad2faab 1a07311b87 1a6f6044f8 1af1dab37d 1bb1bc1dcc 1bc5a6d092 1be1e43d82 1c3523cf6d 1c4c9888bc 1c4cf93bad 1d0a5523be 1dc6b9b4c6 1dc8aa6f73 1de5ee0ff3 1e36bed14d 1ee13cb374 1f2d6a19a6 1f7e88f9fb 207545897c 20d9f1e94f 2104a510e1 21283e09f0 2137b08989 21856761c3 220165f2d7 22070dc82e 220cd2faf6 2225492be3 22642d142b 22943c670a 22e704a788 230f5bf249 2314ef2a19 2324a958f8 23367efa4f 2361811a83 2386fffc65 239094f767 239fd2e0f8 23bea0eeb2 23c4865779 23d35bba05 23da902aa5 23e293dac9 2422a2e4a8 2456960d5d 2584229ae5 25cbfccafe 25ffd0ba15 2665de7b7c 27250bac23 272f0b4249 27e1e93a4b 27f106cb57 27f17ceab4 281ecd7394 283dc2b2f4 2868c83e1d 2883753d26 28aa9e9214 28d5697b4d 2919eb3b56 291c81daee 2943b7f0fa 294e6b61db 2a192b283d 2a6d9db7f5 2a6e3e6b49 2a8bbc490b 2a96cb27b5 2aa6ab1391 2af6440d85 2b0ba1bf4c 2b26e3d70d 2b75536e61 2b9a9817e7 2be3f08c03 2be858bee1 2c4ceb83c6 2c6dcabfa7 2c8d227916 2cf6c4815a 2cfeb8cbe2 2d08306e83 2d181cf07c 2d28398a61 2d2a4c9a23 2d318471cc 2d8674558e 2e8fed20ca 2e9ffa5ea9 2ea2a7c369 2ea52453d1 2ec1028b85 2f513de683 2f58798c15 301fa5564a 30241131a9 3026ef08fa 3087352398 30cf451f1b 3128a093af 312a00e147 3148041d69 316ec1daf2 3174083928 319decf2b3 31dd55fbfa 31e62644fc 31ede2606f 3254ba39d9 327cf1707a 32f54a7f90 331d771eeb 334ca7790c 3354625eef 3368961dec 33e08c2221 33ee697c74 340c976548 3412548c1a 3431327011 351c340f72 3522d331dd 356f2e7c81 35774cd09e 35e30856e2 35fe395e8f 367d500a9d 36f2f6d290 374d7994c3 378b4ff9c0 378cfde7b9 37f7e41fa2 382d079cd0 3851424eee 388ed63928 38b02888e6 39205e70e2 393268c2b2 398f5779ec 39a9371817 39eaca6495 3a01e6689e 3a061e89fb 3a67162315 3ab074a7f7 3b16e9dc53 3b2b4c234a 3b52ab9625 3b94affad7 3b9e2fc829 3ba94a9535 3c17fae7f5 3c2b4928c4 3c594c5a38 3c99051a1f 3c9fb359d8 3cef1233b7 3cef3eba6d 3d7437f1df 3d80dba724 3e34f01f05 3ea8def4a7 3f4e9983d6 3f85785f04 3fbd12908b 3fc171ee46 3fdf20532d 4038ee3d71 4051d3be62 4089b30d78 41661e3ea4 41d65efc59 4221625ae2 42433c1897 42f425702a 4310a2b7fb 43d15357b4 446cae775f 44840c6655 44b634cf39 451279e403 453623f27b 453b607b17 453ed1c2f7 4557c15e6f 455967b9cc 4577969423 45d3c2c779 462ae2634c 467b2c27e5 469921baf2 46993f49c5 4763e55433 47a6637957 47b21e34ab 47e9f90322 483eaaf05f 485679f584 48be192d48 48e34c0bea 48fb449c3e 49008e08a3 490cedcf3e 490fc7d4f7 4917dda566 49894bb6ab 49af4fe226 49be01c4ad 49e294124e 4a0d0876ca 4a2fa6efdc 4a37f0ebf2 4a93ca8ef7 4aa918e2c8 4b5491f140 4b8fce53e8 4bb2913610 4bc5315247 4be02f7668 4c00d3bd9d 4c07f4fc25 4c6aec06af 4cc01f1b4f 4d1b2ac5fe 4d782e2c4b 4db01dea51 4dc290efd2 4dc48b7dda 4e31e3819d 4e7b3a1888 4f68900a7c 4f7e4b8cf0 4f8e73650e 4fa382dc47 4ff8b2dcf9 500ba342bd 5011c4e658 502a4e3ccd 504aa0433d 50698410af 50810b7b1e 50ac4bbcd9 50d837d189 51357b0264 5143d86396 51728f74d8 526748b1d6 52748c4464 52fc241a82 535cf7a451 53691beca3 53882a3c02 53af63a7de 53ec45a077 5469c80c99 5480e99cc9 54f69f7dfe 553dba10c6 554c0baf76 5585b70ced 55e0c0996b 561c41ef49 56540b1b3c 56a2d66a74 56af3a90ed 56ee1539af 5727c4ead1 574466d4f2 574473fda1 574efc585c 57517431ff 57c7904656 5819623f63 582b698800 583985ad5d 58421c2b56 585f145400 596a5d54be 59cc92e17d 5a0ddad748 5aab556da1 5ad490a454 5b3863a673 5c0ad22a40 5c914ed87b 5c99dbd998 5cb9e26eb9 5cf6fe6226 5d277c3315 5de4308203 5e45dd7909 5e7737ad8f 5e99f9cee5 5ec594b33b 5f576fa387 5faa4993d4 60335a6fd1 60682cc8f6 6097b6a650 6132c3b3bc 61380717ea 61878c6ccd 619bcb993c 61a056e1ed 627e9a1626 62b1846c28 63062841c6 637d00a739 640d9539af 643b095a1b 64843ac733 662b13093a 662e21d881 66faac7426 671b580d17 6766530424 679e1b77c5 680f9f69ef 6821b8684d 6841c176b1 685427dd05 68575b6ace 68c3ebb24f 68cd472958 6974ba620d 698e4e9b34 69dcf8c0e1 6a632d4031 6a6dc213df 6aac5e7884 6ab7620fa8 6b4c5dd79d 6b74d0348a 6b8d93ecd0 6b92916d68 6bf3732ac9 6c09ebd95a 6c69f2134c 6c6f8939b0 6c7fb36f01 6cc0484366 6cfb2ace2e 6d0348d61a 6d1a996cf4 6da8532c70 6dcdd2d8fd 6dea9759b4 6e1219141e 6f04288bec 6f123d9d7b 6f4666457b 6f8c85e0c5 6fe894be3e 7010b43544 701eacba86 702d6a64eb 705f38c6b0 7068110f78 70a63fc4a9 70a6e6866b 70ac232b6a 70aecc0764 70df8d95fa 7115e70b4d 713186664d 714968b6c7 718b92f2b4 71a5e7e4bc 71f4521174 7234d51f8b 7286617392 72b01f520b 72cd8ef95c 72d2e2fbbe 7388ee6961 73bfbbeaab 73c1d1b15a 73fa9061c4 7408865192 741a992666 741d19cce6 74357e5562 7469c9539c 74cdd1147b 74f685f945 752701b747 75933c7bed 759ba093a9 75c1bcd63c 76055c1c51 76c5b4a6ca 76ce265f8b 76dbc54573 76fdfb3eff 772175b9ac 77241fe75d 7783a5bf7c 77aa6d84d4 77d52ca69e 78163d0c1d 785a2729af 797359b762 79af995a81 79e8e633a8 7a15c4647d 7a1f252c09 7a9d9a1e4b 7ae97d7a03 7b0bde7cf8 7b35d0c6be 7bc8cd8203 7c49655a7e 7c97e5a843 7c9a15c9a2 7cc6f14658 7d400d6815 7d87d53f87 7da747fdbd 7db9fa15aa 7e17cbb366 7e1b8885a7 7e4a092c2a 7eb94e0a19 7ed74d28bc 7f44d2bc5a 7f86a5b3bd 7f8d8377f8 7fa335d5b6 7fbf0ce323 7ff82eae05 7fff6ba471 8061fa5691 80803bdf43 80a2caca03 8122d9c86b 8128529511 813c6712ae 81843f7e70 81be302560 8230092626 826b8afbce 828c683b5b 829731afd7 834666749c 8368cf212c 83723eb344 8375a933f1 8397315290 8411d5fd04 84182a0f06 842bf6345a 842c884fe3 84a7b7a80f 84ab80cde5 84f0b4eafb 851680eff6 85499cebbd 85850e5e2f 85e5c035a4 86179686b5 868d411aeb 86e40f9559 86f8ec6b91 875ebca2d5 87eccddf68 87f967884c 87fd53dfb8 8855f0eaf2 8889f59b06 899847fc81 89a0a6c595 89b8649a1c 89bb477805 89ce8c54f0 89f58c6148 8a26fb3a92 8a60d1f098 8a6cb833e8 8a78595500 8a9b1662f8 8a9db5126a 8af90a7063 8ba0228779 8cd4f1838f 8d0a598d47 8d29e10792 8d34964ee8 8d799b3a8c 8d976cbd59 8dbcab041b 8dedd380e4 8df9767fe2 8e0934dcfc 8e0bee89d3 8e6344e420 8f7579844a 8f80ba36ca 8f836f78ba 8fa499c219 8fe72a9aab 8ffb5abe08 9035b54649 9072433948 9138828934 91a0cacfea 91d3c682ba 925618bc6a 9269a4edc7 929158f4cb 92a7a7f05e 92c4e7858e 92d5a95fc5 92d9cb64e7 933eafe93e 93625bf802 93910b10ad 93cad285a8 93d489f33b 93dc0c8460 943eaa3444 94aa4460e0 94b0a1b4df 94ebb2e0be 94f9fc1800 95169e408f 95f7907397 9606ad5cf8 9632fff693 9680c9257c 96a621cd1b 96a66a010b 96c199b2a8 96f37daaa6 970f8f9e1b 9724178940 979056e31e 9795c48c95 97b3246871 9804fe30e1 9820cb1659 984d7b35ab 98d4ded058 99b36e37b9 99ea66b7e4 9a232e301a 9ad8292cc0 9af28770c1 9b1a380ef0 9be96bcc36 9c2bb8ac6e 9c4b17cee1 9c69b56ab6 9d2ac99620 9d78c08d76 9da3eb52bb 9dbe463408 9dbf489d2b 9e623c7305 9ebc859032 9ee50fb93b 9efde86543 9f0a28d04d 9f0ddc60d9 9f4f62b6a7 9f65f00496 a00ea10ad7 a02457a136 a052d6be91 a0be5c1782 a184dd08b2 a1a916075b a1ba5cd0c2 a241f965a1 a26df492ed a2afa144a5 a2dcef1d30 a2fccdc352 a3594c5f1f a458614fd0 a4c2cbdef3 a4c46a4fb5 a4d16c291c a569216de5 a5b3414ed9 a5c5f207fa a5d62b8d70 a5f2a286c6 a602221a3c a612eec57d a61401e278 a658a52b8b a727150890 a77860bd02 a7c54828e3 a7dbbc8f92 a7e9c40e98 a7f7bd0f26 a81ce17fd8 a81fadf92b a8466f3871 a85d77946e a86242ca51 a877748dbd a8b3f45706 a8ca6a6a1a a8ce43a665 a938717d90 a99d18d1b1 a9b9162eca a9ee076337 aa45793dc5 aa75c47d35 aa78278f0d aabfce2f68 ab7a39acfc aba368b579 ac139970c7 ac32d7ca5b ac8b021e06 accf6f6f9d accfb7cbdf ad179ec748 ad5480284f ad7d8815d4 ae22078990 ae4888c615 ae6d8a5f2a aec1b23e72 aef022ad20 aefcd1eda8 af1f026aa5 af2fe666a5 af4577c613 af5c072819 af76e1a6d8 af850b3803 afbe202088 afcb1f5c29 aff3a58abe b03db3d81a b04e37df98 b06d21b87f b076755cf2 b07896d3f7 b0b77b9362 b114147d61 b131cd39c4 b16d750b1d b2475ade9e b294ec588c b2a48a2947 b3160b2bce b388717496 b3f68e4337 b41f7acfc1 b441f37f04 b489876f14 b51b2b6b58 b535d00804 b56c1c725c b59e6119f6 b6c823208e b6cccffe8e b715fe999c b740d01a51 b7544a9236 b780a5b61b b7a2bc8d6b b7fca03d36 b84a22bb7d b887bc6055 b8dbff2f12 b929226cd1 b92e0f997a b97e33b75c ba2f4446b0 bb148eae95 bb277b0559 bc0c1a1771 bc3f60e976 bc460f547b bc841913af bc8bb3950c bc9bbc746a bd06812b0d bd72b93891 bdac6c10e9 bde7ae7ad3 be1c0ad581 be1fc08862 be23c448a9 be5da3d5e8 be5f102446 be918f7d3f bedb2024e9 bee732bbc2 bee8132123 befc850c1f bf0e16f325 bf47380694 bf626b93bd bf7d825940 bf821ebf99 bfe9f2ca4d c037b75f0a c064a0c5b1 c073a880ca c0c401df60 c0f7216406 c12d6e4307 c1b38246a6 c1be2fe55a c1f9017ce8 c2241104cf c23def5c9b c254b87601 c28d1302e0 c29226bb82 c2a53409db c326411bbd c35da3d8a4 c3892a7fcc c389b56b30 c3b236a0f7 c3b6ec28e4 c40869be54 c4420a77c7 c4cf6556bf c4d2910599 c4e73dcec6 c4f6e1a59a c4f7a2cce7 c4f94518ea c5457b4aff c567c159ba c595b7924a c5a13caa53 c5acf0f724 c620c82bf3 c65a851ad5 c6b9c96454 c6f03473a8 c7cbe742f5 c7de196816 c807b1130e c81f1349a9 c82013e59e c82959df37 c84b395544 c897423fff c8b6f5dcf7 c96eef10ff c9852ee1e5 c997ba723a c9cdd92608 c9db248982 c9e971636f ca2fd8b67c ca4e369a62 ca86df4964 ca942690e4 caf736b593 cb016971da cb2a32fb1f cb2f60b2d5 cb4b35a6bc cb4c5b4069 cb61279804 cbe14359d8 cc0d5e40ba cc4e1d0b48 cc80f03b46 cd3dc81e31 cd97c1e0aa cdc9e17a07 ce2eb9f42b ce32730f9c cece4bfa4d cf07fdce1c cf45650a1a cf8cf31b19 cf95c8591e d02a152e16 d0325051b3 d0403e945d d042754006 d04c88f86a d04d0f65dd d05698cf7d d05855abd6 d0bddd6672 d0f26aefd9 d1143e5035 d1367ce424 d1482f46f2 d1586d9e23 d194f2860d d1b283d5a7 d22e567aa1 d27bb0dafc d283b2f6f8 d2fb1c3633 d3469796a6 d36c87d54c d36e34c004 d420623c51 d4208a209f d423d09cfc d45a2a0507 d4bc73359f d59e8a9514 d5e2168256 d5fd17aa15 d62e6cec00 d63f624fac d6590e65e0 d676614074 d691f02b34 d70e0a7b8b d72500c94a d7288e1912 d77f226d0d d7a474e5f7 d7cfd573eb d7de74127a d80a586495 d8196f4008 d819ea4cc1 d8b75ca209 d8b9ddfd47 d9e15a4803 da0e2b2034 da211308fd da39c87f8e da7a107cd8 da9009b231 dab1f5d584 dae92cb0c4 db2bd606fa db732fe82d db818cce64 dc11b239d9 dc8fd441fc dca3b7a4d8 dcb1b23d1f dcb9dbf329 dcc2eaa9f3 dcc3e993ff dcf15f7657 dd2487f5b6 dd321b3639 dd3ee2e363 dd5feafd17 dd77ac7eb8 ddd83bf8f2 de25717950 de8d9a8682 deaf5cacb3 dee901a6de df5aca6fce df5ec268c1 dfb49306b5 dfc92ccba6 e006b35272 e0585a82a5 e08cf4c409 e0f18d1d32 e139182ab0 e199720edf e1b1045612 e1b40e64a7 e1dc79e8fd e2350f9ea3 e25c505c2d e26c6b21e5 e4dc551567 e4ec681020 e51ed28058 e598582f10 e5b4febe3c e5dac401f5 e5f39ae660 e62738fec0 e67bb5ebe4 e7226735a9 e724aba3f7 e726a998bd e81f381af1 e8915dd5ff e8d0468f00 e95679c339 e986651c74 e9c11029a5 e9c293bc07 e9d55f5802 ea5d051736 ea88ca3dc8 eac8f882c6 ead2635b62 eaf153aeec eaf711983e ebc177b854 ec55c49c21 ec66c18e91 ec7c233dbf ed516fafc9 ed5de2748d ed8befd306 ed8ff79fe8 ed9e88164c edc5147b78 eef668e964 ef7afa11a8 ef87d88478 eff29ac0e1 f003312636 f00e5ffbca f01f4ce05c f0d04c5a8d f12a830a34 f142ea21e6 f15abf5cfd f15b95d92d f15ba44051 f170929eb8 f18419d52e f225267294 f23d016406 f27b7814d5 f294c21952 f2a48b2490 f2ca3699c1 f36ab66711 f3872dcd81 f3900caffe f3b3b6258e f42e6c678e f456562e74 f4b78743c3 f4d8dbe8fd f4f83836f1 f514a5f89a f51dcc88f2 f54d1c8e6e f5711fa9fb f5f76f5c4b f6045ed549 f65c747c34 f6a1d4d6f2 f71cf56379 f74dbb1bbe f7ce51c3ca f7d23be5c8 f7f58a21fc f8a9ad1e9b f904d402d0 f91d59eaa4 f9291c0149 f995a091f9 f996bc254e fa4bfcfec4 faadf5feb0 fab9d6b290 fb03ae7861 fb3992f9aa fb8755f525 fbb4e12a43 fc2a632921 fc300c2cb8 fc518f85eb fc63a3dd1c fca92c06d5 fcbb728ebd fcf32e5838 fd23d373b7 fd2c0f51ef fd3470f639 fd4d1da818 fdb9a8420c fdcca5bdbb fe10661414 feed132c89 fef50f9e32 ff27b28b68 ff45d0cb08 ff6115ec4e ff6adf125b ff78bb1cfd ff85da7810 ff9bea7e82 ffa4bdceac ffb7bff4cb",
+  "every": "001ccf4cf9 00c7557100 0114d89772 01937e87b1 0193e0a2f8 01e3136b47 0234d80784 0250b2f21b 027aff2659 02b4f2e910 0340b7bb8b 0389f13f19 03e824be7c 04039acda7 042bbf320d 0435a7006c 049930fe03 04bf0641af 04df9a96a8 056bf3d446 0578db4f42 05a01567aa 062051a2a9 06bfe8b77b 07723e6295 07cc70c93c 080c93950b 08209dc870 0830ab27a5 084e807598 086234db93 08823e577f 08b5fafb62 08c6d2e30c 08e2746f6f 090d9b9c1a 09440dd50f 095256bbaa 095b1cc88e 09641f181a 0964a5387f 097d1c1de5 09e432ee9d 0a0cb478b1 0a504d983d 0a66885c42 0aa619c858 0ace443935 0aeaa50df4 0aeaec1f82 0aef880e1a 0b19e1dd2e 0b2ebb7d00 0b9d6ab9b2 0bb495bb2b 0bec731fd5 0c29196a82 0ccc234c71 0cedc1e666 0d27484014 0d34f05e09 0d47ae1513 0d8b7945ea 0dbe0429c0 0de91f512e 0df556b5f6 0e11fec774 0e1aeed934 0e3bd1d015 0e8fd5a1a2 0e920d631b 0ea1d81c12 0ea1fc81f6 0f832b113b 104c8197ca 1064823afe 10ab072750 10e57f954b 11198bf762 1154a7c592 115e78f965 116923a410 118df3e680 11bf46e2ca 11c3451f39 129f9f69e3 12a383f44a 12b969e099 1381a1cd84 13821ca7f6 13a18400ab 13b114d78b 13e80c9858 13f79b444b 13fc9fd5e2 14226e880f 145709e5ab 148ebe4646 14d057d72c 14e11d74fd 15e13c3fe1 161c909122 170b7d0b02 1710291b35 172528c88a 17375f0877 17577f6b77 17a61cad14 17b1e6e4b2 17d7adcb7b 18d0e2eb2b 18f0060081 18f62f1738 192d8dbce5 1940a8547c 195f59cde0 19aad2faab 1a07311b87 1a504276d5 1a6f6044f8 1af1dab37d 1bb1bc1dcc 1bc5a6d092 1be1e43d82 1c3523cf6d 1c4c9888bc 1c4cf93bad 1d0a5523be 1dc6b9b4c6 1dc8aa6f73 1de5ee0ff3 1e36bed14d 1ee13cb374 1f2d6a19a6 1f7e88f9fb 207545897c 20d9f1e94f 2104a510e1 21283e09f0 2137b08989 21856761c3 220165f2d7 22070dc82e 220cd2faf6 2225492be3 22642d142b 22943c670a 22e704a788 230f5bf249 2314ef2a19 2324a958f8 23367efa4f 2361811a83 2386fffc65 239094f767 239fd2e0f8 23bea0eeb2 23c4865779 23d35bba05 23da902aa5 23e293dac9 2422a2e4a8 2456960d5d 2584229ae5 25cbfccafe 25ffd0ba15 2665de7b7c 27250bac23 272f0b4249 27e1e93a4b 27f106cb57 27f17ceab4 281ecd7394 283dc2b2f4 2868c83e1d 2883753d26 28aa9e9214 28d5697b4d 2919eb3b56 291c81daee 2943b7f0fa 294e6b61db 2a192b283d 2a6d9db7f5 2a6e3e6b49 2a8bbc490b 2a96cb27b5 2aa6ab1391 2af6440d85 2b0ba1bf4c 2b26e3d70d 2b75536e61 2b9a9817e7 2be3f08c03 2be858bee1 2c4ceb83c6 2c6dcabfa7 2c8d227916 2cf6c4815a 2cfeb8cbe2 2d08306e83 2d181cf07c 2d28398a61 2d2a4c9a23 2d318471cc 2d8674558e 2e8fed20ca 2e9ffa5ea9 2ea2a7c369 2ea52453d1 2ec1028b85 2f513de683 2f58798c15 301fa5564a 30241131a9 3026ef08fa 3087352398 30cf451f1b 3128a093af 312a00e147 3148041d69 316ec1daf2 3174083928 319decf2b3 31dd55fbfa 31e62644fc 31ede2606f 3254ba39d9 327cf1707a 32f54a7f90 331d771eeb 3339295043 334ca7790c 3354625eef 3368961dec 33e08c2221 33ee697c74 340c976548 3412548c1a 351c340f72 3522d331dd 356f2e7c81 35774cd09e 35e30856e2 35fe395e8f 367d500a9d 36f2f6d290 374d7994c3 378b4ff9c0 378cfde7b9 37f7e41fa2 382d079cd0 3851424eee 388ed63928 38b02888e6 39205e70e2 393268c2b2 398f5779ec 39a9371817 39eaca6495 3a01e6689e 3a061e89fb 3a67162315 3ab074a7f7 3b16e9dc53 3b2b4c234a 3b52ab9625 3b94affad7 3b9e2fc829 3ba94a9535 3c17fae7f5 3c2b4928c4 3c594c5a38 3c99051a1f 3c9fb359d8 3cef1233b7 3cef3eba6d 3d7437f1df 3d80dba724 3dca93d3e4 3e34f01f05 3ea8def4a7 3f4e9983d6 3f85785f04 3fbd12908b 3fc171ee46 3fdf20532d 4038ee3d71 4051d3be62 40678b25bc 4089b30d78 41661e3ea4 41d65efc59 4221625ae2 42433c1897 42f425702a 4310a2b7fb 43d15357b4 446cae775f 44840c6655 44b634cf39 451279e403 453623f27b 453b607b17 453ed1c2f7 4557c15e6f 455967b9cc 4577969423 45d3c2c779 462ae2634c 467b2c27e5 469921baf2 46993f49c5 4763e55433 47a6637957 47b21e34ab 47e9f90322 483eaaf05f 485679f584 48be192d48 48e34c0bea 48fb449c3e 49008e08a3 490cedcf3e 490fc7d4f7 4917dda566 49894bb6ab 49af4fe226 49be01c4ad 49e294124e 4a0d0876ca 4a2fa6efdc 4a37f0ebf2 4a93ca8ef7 4aa918e2c8 4b5491f140 4b8fce53e8 4bb2913610 4bc5315247 4be02f7668 4c00d3bd9d 4c07f4fc25 4c6aec06af 4cc01f1b4f 4d1b2ac5fe 4d782e2c4b 4db01dea51 4dc290efd2 4dc48b7dda 4e31e3819d 4e7b3a1888 4f68900a7c 4f7e4b8cf0 4f8e73650e 4fa382dc47 4ff8b2dcf9 500ba342bd 5011c4e658 502a4e3ccd 504aa0433d 50698410af 50810b7b1e 50ac4bbcd9 50d837d189 51357b0264 5143d86396 51728f74d8 526748b1d6 52748c4464 52fc241a82 535cf7a451 53691beca3 53882a3c02 53af63a7de 53ec45a077 5469c80c99 5480e99cc9 54f69f7dfe 553dba10c6 554c0baf76 5585b70ced 55e0c0996b 561c41ef49 56540b1b3c 56a2d66a74 56af3a90ed 56ee1539af 5727c4ead1 574466d4f2 574efc585c 57517431ff 57c7904656 5819623f63 582b698800 583985ad5d 58421c2b56 585f145400 596a5d54be 59cc92e17d 5a0ddad748 5aab556da1 5ad490a454 5b3863a673 5c0ad22a40 5c914ed87b 5c99dbd998 5cb9e26eb9 5cf6fe6226 5d277c3315 5de4308203 5e45dd7909 5e7737ad8f 5e99f9cee5 5ebf6d1d83 5ec594b33b 5f576fa387 5faa4993d4 60335a6fd1 60682cc8f6 6097b6a650 6132c3b3bc 61380717ea 61878c6ccd 619bcb993c 61a056e1ed 627e9a1626 63062841c6 637d00a739 640d9539af 643b095a1b 64843ac733 662b13093a 662e21d881 66faac7426 671b580d17 6766530424 679e1b77c5 680f9f69ef 6821b8684d 6841c176b1 685427dd05 68575b6ace 68c3ebb24f 68cd472958 6974ba620d 698e4e9b34 69dcf8c0e1 6a632d4031 6a6dc213df 6aac5e7884 6ab7620fa8 6b4c5dd79d 6b74d0348a 6b8d93ecd0 6b92916d68 6bf3732ac9 6c09ebd95a 6c69f2134c 6c6f8939b0 6c7fb36f01 6cc0484366 6cfb2ace2e 6d0348d61a 6d1a996cf4 6da8532c70 6dcdd2d8fd 6dea9759b4 6e1219141e 6f04288bec 6f123d9d7b 6f4666457b 6f8c85e0c5 6fe894be3e 7010b43544 701eacba86 702d6a64eb 705f38c6b0 7068110f78 70a63fc4a9 70a6e6866b 70ac232b6a 70aecc0764 70df8d95fa 7115e70b4d 713186664d 714968b6c7 718b92f2b4 71a5e7e4bc 71f4521174 7234d51f8b 7286617392 72b01f520b 72cd8ef95c 72d2e2fbbe 7388ee6961 73bfbbeaab 73fa9061c4 7408865192 741a992666 741d19cce6 74357e5562 7469c9539c 74cdd1147b 74f685f945 752701b747 75933c7bed 759ba093a9 75c1bcd63c 76055c1c51 76c5b4a6ca 76ce265f8b 76dbc54573 76fdfb3eff 772175b9ac 77241fe75d 7783a5bf7c 77aa6d84d4 77d52ca69e 78163d0c1d 785a2729af 797359b762 79af995a81 79e8e633a8 7a15c4647d 7a1f252c09 7a9d9a1e4b 7ae97d7a03 7b0bde7cf8 7b35d0c6be 7bc8cd8203 7c49655a7e 7c97e5a843 7c9a15c9a2 7cc6f14658 7d400d6815 7d87d53f87 7da747fdbd 7dac5c79dd 7db9fa15aa 7e17cbb366 7e1b8885a7 7e4a092c2a 7eb94e0a19 7ed74d28bc 7f44d2bc5a 7f86a5b3bd 7f8d8377f8 7fa335d5b6 7fbf0ce323 7ff82eae05 7fff6ba471 8061fa5691 80a2caca03 8122d9c86b 8128529511 813c6712ae 81843f7e70 81be302560 8230092626 826b8afbce 828c683b5b 829731afd7 834666749c 8368cf212c 83723eb344 8375a933f1 8397315290 8411d5fd04 84182a0f06 842bf6345a 842c884fe3 84a7b7a80f 84ab80cde5 84f0b4eafb 851680eff6 85499cebbd 85850e5e2f 85e5c035a4 86179686b5 868d411aeb 86e40f9559 86f8ec6b91 875ebca2d5 87eccddf68 87f967884c 87fd53dfb8 8855f0eaf2 8889f59b06 88e6ddc4ca 899847fc81 89a0a6c595 89b8649a1c 89bb477805 89ce8c54f0 89f58c6148 8a26fb3a92 8a60d1f098 8a6cb833e8 8a78595500 8a9b1662f8 8a9db5126a 8af90a7063 8ba0228779 8cd4f1838f 8d0a598d47 8d29e10792 8d34964ee8 8d799b3a8c 8d976cbd59 8dbcab041b 8dedd380e4 8df9767fe2 8e0934dcfc 8e0bee89d3 8e6344e420 8ea9a8b8c5 8edc47dcd8 8f7579844a 8f80ba36ca 8f836f78ba 8fe72a9aab 8ffb5abe08 9035b54649 9072433948 9138828934 91a0cacfea 91d3c682ba 925618bc6a 929158f4cb 92a7a7f05e 92c4e7858e 92d5a95fc5 92d9cb64e7 933eafe93e 93625bf802 93910b10ad 93cad285a8 93d489f33b 93dc0c8460 943eaa3444 94aa4460e0 94b0a1b4df 94ebb2e0be 94f9fc1800 95169e408f 95f7907397 9606ad5cf8 9632fff693 9680c9257c 96a621cd1b 96a66a010b 96c199b2a8 96f37daaa6 970f8f9e1b 9724178940 979056e31e 9795c48c95 97b3246871 9804fe30e1 9820cb1659 984d7b35ab 98d4ded058 99b36e37b9 99ea66b7e4 9a232e301a 9ad8292cc0 9af28770c1 9b1a380ef0 9be96bcc36 9c4b17cee1 9c69b56ab6 9d2ac99620 9d78c08d76 9da3eb52bb 9dbe463408 9dbf489d2b 9e623c7305 9ebc859032 9ee50fb93b 9f0a28d04d 9f0ddc60d9 9f4f62b6a7 9f65f00496 a00ea10ad7 a02457a136 a052d6be91 a0be5c1782 a184dd08b2 a1ba5cd0c2 a241f965a1 a26df492ed a2afa144a5 a2dcef1d30 a2fccdc352 a3594c5f1f a458614fd0 a4c2cbdef3 a4c46a4fb5 a4d16c291c a569216de5 a5b3414ed9 a5c5f207fa a5d62b8d70 a5f2a286c6 a602221a3c a612eec57d a61401e278 a658a52b8b a66c8862bd a727150890 a77860bd02 a7c54828e3 a7dbbc8f92 a7e9c40e98 a7f7bd0f26 a81ce17fd8 a81fadf92b a8466f3871 a85d77946e a86242ca51 a877748dbd a8b3f45706 a8ca6a6a1a a8ce43a665 a938717d90 a99d18d1b1 a9b9162eca a9ee076337 aa45793dc5 aa75c47d35 aa78278f0d aabfce2f68 aaffb50e4a ab7a39acfc aba368b579 ac139970c7 ac32d7ca5b ac8b021e06 accf6f6f9d accfb7cbdf ad179ec748 ad5480284f ad7d8815d4 ae22078990 ae4888c615 ae6d8a5f2a aec1b23e72 aefcd1eda8 af1f026aa5 af2fe666a5 af4577c613 af5c072819 af76e1a6d8 af850b3803 afbe202088 afcb1f5c29 aff3a58abe b03db3d81a b04e37df98 b06d21b87f b076755cf2 b07896d3f7 b09b0187d3 b0b77b9362 b114147d61 b131cd39c4 b16d750b1d b2475ade9e b294ec588c b2a48a2947 b3160b2bce b3f68e4337 b41f7acfc1 b441f37f04 b489876f14 b51b2b6b58 b535d00804 b56c1c725c b59e6119f6 b6c823208e b6cccffe8e b715fe999c b740d01a51 b7544a9236 b780a5b61b b7a2bc8d6b b7d6bd6e76 b7fca03d36 b84a22bb7d b887bc6055 b8dbff2f12 b929226cd1 b92e0f997a b97e33b75c ba2f4446b0 bb148eae95 bc0c1a1771 bc3f60e976 bc460f547b bc841913af bc8bb3950c bc9bbc746a bd06812b0d bd72b93891 bdac6c10e9 bde7ae7ad3 be1c0ad581 be1fc08862 be23c448a9 be5da3d5e8 be5f102446 be918f7d3f bedb2024e9 bee732bbc2 bee8132123 befc850c1f bf0e16f325 bf47380694 bf626b93bd bf7d825940 bf821ebf99 bfe9f2ca4d c037b75f0a c064a0c5b1 c073a880ca c0c401df60 c0f7216406 c12d6e4307 c1b38246a6 c1be2fe55a c1f9017ce8 c2241104cf c23def5c9b c254b87601 c28d1302e0 c29226bb82 c2a53409db c326411bbd c35da3d8a4 c3892a7fcc c389b56b30 c3b236a0f7 c3b6ec28e4 c40869be54 c4420a77c7 c4cf6556bf c4d2910599 c4e73dcec6 c4f6e1a59a c4f7a2cce7 c4f94518ea c5457b4aff c567c159ba c595b7924a c5a13caa53 c5acf0f724 c620c82bf3 c65a851ad5 c6b9c96454 c6f03473a8 c7a7e1968d c7cbe742f5 c7de196816 c807b1130e c81f1349a9 c82013e59e c82959df37 c84b395544 c897423fff c8b6f5dcf7 c96eef10ff c9852ee1e5 c997ba723a c9cdd92608 c9db248982 c9e971636f ca2fd8b67c ca4e369a62 ca86df4964 ca942690e4 cb016971da cb2a32fb1f cb2f60b2d5 cb4b35a6bc cb4c5b4069 cb61279804 cbe14359d8 cc0d5e40ba cc4e1d0b48 cc80f03b46 cd3dc81e31 cd97c1e0aa cdc9e17a07 ce2eb9f42b ce32730f9c cece4bfa4d cf07fdce1c cf45650a1a cf8cf31b19 cf95c8591e d02a152e16 d0325051b3 d0403e945d d042754006 d04c88f86a d04d0f65dd d05855abd6 d0bddd6672 d1143e5035 d1367ce424 d1482f46f2 d1586d9e23 d194f2860d d1b283d5a7 d22e567aa1 d27bb0dafc d283b2f6f8 d2fb1c3633 d3469796a6 d36c87d54c d36e34c004 d3b0d8a31d d420623c51 d4208a209f d423d09cfc d45a2a0507 d4bc73359f d59e8a9514 d5e2168256 d5fd17aa15 d62e6cec00 d63f624fac d6590e65e0 d676614074 d691f02b34 d70e0a7b8b d72500c94a d7288e1912 d77f226d0d d7a474e5f7 d7cfd573eb d7de74127a d80a586495 d8196f4008 d819ea4cc1 d8b75ca209 d9e15a4803 da0e2b2034 da211308fd da39c87f8e da7a107cd8 da9009b231 dab1f5d584 dae92cb0c4 db2bd606fa db732fe82d db818cce64 dc11b239d9 dc8fd441fc dca3b7a4d8 dcb1b23d1f dcb9dbf329 dcc2eaa9f3 dcc3e993ff dcf15f7657 dd2487f5b6 dd321b3639 dd3ee2e363 dd5feafd17 dd77ac7eb8 ddd83bf8f2 de25717950 de8d9a8682 deaf5cacb3 dee901a6de df5aca6fce df5ec268c1 dfb49306b5 dfc92ccba6 e006b35272 e0585a82a5 e08cf4c409 e0f18d1d32 e139182ab0 e199720edf e1b1045612 e1b40e64a7 e1dc79e8fd e2350f9ea3 e25c505c2d e26c6b21e5 e4dc551567 e4ec681020 e51ed28058 e598582f10 e5b4febe3c e5dac401f5 e5f39ae660 e62738fec0 e67bb5ebe4 e7226735a9 e726a998bd e81f381af1 e8915dd5ff e8d0468f00 e95679c339 e986651c74 e9c11029a5 e9c293bc07 e9d55f5802 ea5d051736 ea88ca3dc8 eac8f882c6 ead2635b62 eaf153aeec eaf711983e ebc177b854 ec55c49c21 ec66c18e91 ec7c233dbf ed306c4422 ed516fafc9 ed5de2748d ed8befd306 ed8ff79fe8 ed9e88164c edc5147b78 ee0fcb76de eef668e964 ef7afa11a8 ef87d88478 eff29ac0e1 f003312636 f00e5ffbca f01f4ce05c f0d04c5a8d f12a830a34 f142ea21e6 f15abf5cfd f15b95d92d f15ba44051 f170929eb8 f18419d52e f225267294 f23d016406 f27b7814d5 f294c21952 f2a48b2490 f2ca3699c1 f36ab66711 f3872dcd81 f3900caffe f3b3b6258e f42e6c678e f456562e74 f45b59b2e1 f4b78743c3 f4d8dbe8fd f4f83836f1 f514a5f89a f51dcc88f2 f54d1c8e6e f5711fa9fb f5f76f5c4b f6045ed549 f65c747c34 f6a1d4d6f2 f71cf56379 f74dbb1bbe f7ce51c3ca f7d23be5c8 f7f58a21fc f8a9ad1e9b f904d402d0 f91d59eaa4 f9291c0149 f995a091f9 f996bc254e fa4bfcfec4 faadf5feb0 fab9d6b290 fb03ae7861 fb3992f9aa fb8755f525 fbb4e12a43 fc2a632921 fc300c2cb8 fc518f85eb fc63a3dd1c fca92c06d5 fcbb728ebd fcf32e5838 fd23d373b7 fd2c0f51ef fd3470f639 fd4d1da818 fdb9a8420c fdcca5bdbb fe10661414 feed132c89 fef50f9e32 ff27b28b68 ff45d0cb08 ff6115ec4e ff6adf125b ff78bb1cfd ff85da7810 ff9bea7e82 ffa4bdceac ffb7bff4cb",
   "refreshed": {
-   "from": "2026-12-27",
+   "from": "2026-12-28",
    "survivors_rerun": 0,
-   "fresh": 265,
+   "fresh": 20,
    "stale": []
   }
  }

@@ -29,7 +29,7 @@
 /.coverage	tests/tools/coverage_map.py
 /.crucible_venvs	tests/tools/crucible_check.py
 /.engine_test_map.json	tests/tools/coverage_map.py
-/.env	tests/security_auditing
+/.env	tests/core_engine,tests/security_auditing
 /.env.staging	tests/security_auditing
 /.galaxyscope.yaml	tests/ast_accuracy_audit.py,tests/tools/self_scan.py,tests/tools/tree_sitter_accuracy_audit.py
 /.git	tests/security_auditing,tests/tools/box,tests/tools/pr_gates.py
@@ -790,6 +790,7 @@ shapes.md	tests/cobol_mainframe
 signal_contracts.md	tests/signal_contract_audit.py,tests/test_signal_contract_sheet.py
 signal_coverage_verdicts.md	tests/core_engine
 signals.md	tests/core_engine
+signing.key.md	tests/security_auditing
 space.md	tests/extraction
 src/harness_report.md	tests/tools/test_harness_report.py
 stray.md	tests/tools/test_evidence_report.py

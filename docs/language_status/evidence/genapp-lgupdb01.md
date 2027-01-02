@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2027-01-01T11:56:54Z, harness `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e+uncommitted` |
-| inputs digest | `62dd0f8779c0a28f8a3e3506632f8b4cb4e49955e8cf1fcf9885b7c9e84867b5` |
+| proof | proven at 2027-01-02T11:15:01Z, harness `664495d8e0001ddd947253bf95ea67e928a7d0ef` |
+| inputs digest | `fece08972ed2ff7faec0cf402f917fa9e4312a1d53849523dffc1c84fd8bee4c` |
 | port | 5 files `3a56c81823132ad0` |
 | case | 2 files `9ea9d5299c0c5eaf` |
 | corpus | cics-genapp @ `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` `c5e4d52071fad96b` |
@@ -17,11 +17,11 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `294b325426022875` |
 | runtime options | `95d95b29ee402f9e` (cics 3, db2 10, le 3): cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS via the compile OPTFILE, db2.bind.CURRENTDATA=NO, db2.bind.DYNAMICRULES=BIND, db2.bind.ISOLATION=CS, db2.bind.VALIDATE=BIND, db2.ccsid.EBCDIC_CCSID=285, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (SQL via the program's PROCESS SQL card), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 27 files `4ca18d11b9062670` |
-| oracle | 62 files `2e9bf6be3906fadb` |
-| generator | 205 files `9335176ba26672ae` |
-| rules |  `0e78a0e950efcd7a` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:0deca31a3a52` (matches pin: True) |
+| harness | 27 files `43603add23ca3911` |
+| oracle | 62 files `4b4a8c446275c0ab` |
+| generator | 206 files `21b2f53889235a75` |
+| rules |  `2354aba9a17db9cc` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:0d93461dc115` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
 ## Proof outputs

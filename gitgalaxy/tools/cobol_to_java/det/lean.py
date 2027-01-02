@@ -61,6 +61,7 @@ _PURE = frozenset(
         "taskNumber",
         "resp",
         "resp2",
+        "transferResp2",
         "calen",
         "fixedBytes",
         "BigDecimal",

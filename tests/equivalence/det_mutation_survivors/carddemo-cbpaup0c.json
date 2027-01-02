@@ -2497,23 +2497,6 @@
    ]
   },
   {
-   "id": "f27c49a9d6",
-   "op": "CON",
-   "line": 699,
-   "before": "f10_WS_NO_CHKP = Cobol.zoned(f10_WS_NO_CHKP.add(t21), 8, 0, false, false, CS);",
-   "after": "f10_WS_NO_CHKP = Cobol.zoned(f10_WS_NO_CHKP.add(t21), 8, 1, false, false, CS);",
-   "verdict": "case-gap",
-   "reason": "a scale of 1 leaves WS-NO-CHKP 7 integer digits: it shows only after 10**7 checkpoints with a display frequency no smaller count reaches, which no case or outside test runs",
-   "tried": [
-    "blank-card",
-    "count-two-one-expired",
-    "day-difference-past-picture",
-    "declined-count-past-picture",
-    "every-summary-checkpoint",
-    "short-card-checkpoint"
-   ]
-  },
-  {
    "id": "35f4afa32a",
    "op": "ROR",
    "line": 701,

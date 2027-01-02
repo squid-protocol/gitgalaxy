@@ -4885,18 +4885,18 @@
       "typescript/typescript_compiler/checker.ts": -1.588,
       "typescript/typescript_compiler/emitter.ts": 0.037,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": -1.399,
+      "typescript/typescript_compiler/parser.ts": -1.436,
       "typescript/typescript_compiler/types.ts": 1.7
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
-      "typescript/vscode/async.ts": -1.24,
-      "typescript/vscode/codeEditorWidget.ts": -1.729,
+      "typescript/vscode/async.ts": -1.232,
+      "typescript/vscode/codeEditorWidget.ts": -1.731,
       "typescript/vscode/eslint.config.js": 0.621,
       "typescript/vscode/extHost.api.impl.ts": 0.589,
       "typescript/vscode/gulpfile.vscode.ts": 0.689,
       "typescript/vscode/instantiationService.ts": -2.593,
-      "typescript/vscode/ipc.ts": -1.568,
+      "typescript/vscode/ipc.ts": -1.609,
       "typescript/vscode/lifecycle.ts": -1.967,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 1.362

@@ -35401,27 +35401,27 @@
     },
     "call_resolution": {
       "c": {
-        "fn:bare-name-call": 4962,
+        "fn:bare-name-call": 4963,
         "fn:callee-not-written": 134,
         "fn:caller-not-extracted": 78,
         "fn:not-extracted": 99
       },
       "cpp": {
-        "fn:bare-name-call": 82,
+        "fn:bare-name-call": 83,
         "fn:callee-not-written": 13,
         "fn:caller-not-extracted": 28,
         "fn:chained-call": 21,
         "fn:constructor-call": 4,
-        "fn:not-extracted": 987,
+        "fn:not-extracted": 985,
         "fn:other-call-shape": 11,
-        "fn:receiver-qualified-call": 46,
-        "fn:scoped-call": 194,
+        "fn:receiver-qualified-call": 45,
+        "fn:scoped-call": 199,
         "fp:bare-name-call": 18,
         "fp:callee-not-written": 1,
         "fp:chained-call": 2,
-        "fp:receiver-qualified-call": 14,
+        "fp:receiver-qualified-call": 15,
         "fp:scoped-call": 5,
-        "fp:wrong-overload": 8
+        "fp:wrong-overload": 7
       },
       "csharp": {
         "fn:bare-name-call": 387,
@@ -35441,10 +35441,10 @@
         "fn:caller-not-extracted": 6,
         "fn:chained-call": 49,
         "fn:not-extracted": 500,
-        "fn:receiver-qualified-call": 365,
+        "fn:receiver-qualified-call": 362,
         "fn:self-receiver-call": 15,
         "fp:chained-call": 13,
-        "fp:receiver-qualified-call": 109,
+        "fp:receiver-qualified-call": 99,
         "fp:wrong-overload": 3
       },
       "java": {

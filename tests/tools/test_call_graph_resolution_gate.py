@@ -426,6 +426,66 @@ def test_go_callgraph_resolves_calls_with_the_type_checker(tmp_path):
     assert g["files"] == 2
 
 
+def test_go_callgraph_labels_a_call_no_site_names_as_dynamic(tmp_path):
+    import shutil
+
+    if shutil.which("go") is None or callgraph_refs._go_version() is None:
+        pytest.skip("no Go 1.24+ toolchain on PATH")
+    (tmp_path / "go.mod").write_text("module example.com/m\n\ngo 1.22\n")
+    (tmp_path / "main.go").write_text(
+        "package main\n\n"
+        "type Speaker interface{ Speak() int }\n\n"
+        "type Dog struct{}\n\n"
+        "func (d *Dog) Speak() int { return 1 }\n\n"  # 7
+        "func hook() int { return 2 }\n\n"  # 9
+        "func iface(s Speaker) int { return s.Speak() }\n\n"  # 11: interface only
+        "func value(f func() int) int { return f() }\n\n"  # 13: func value only
+        "func both(s Speaker, d *Dog) int { return s.Speak() + d.Speak() }\n\n"  # 15: one direct site
+        "func main() { d := &Dog{}; iface(d); value(hook); go both(d, d); defer hook() }\n"  # 17
+    )
+    g = callgraph_refs.go_contract(tmp_path)
+    assert {(a[1], b[1], k) for a, b, k in g["edge_kinds"]} == {
+        ("iface", "Speak", "dynamic"),
+        ("value", "hook", "dynamic"),
+    }
+    assert {("both", "Speak"), ("main", "both"), ("main", "hook")} <= {(a[1], b[1]) for a, b, _ in g["edges"]}
+
+
+@pytest.mark.parametrize(
+    ("tool", "edges", "recall"),
+    [
+        # C: `open` is defined in two files, so a -> open (linked) and a -> open (missed) both leave the count
+        ("libclang", 2, 50.0),
+        # any other reference: every named edge counts
+        ("libclang (c++)", 4, 50.0),
+    ],
+)
+def test_direct_call_recall_reads_the_reference_not_the_engine(monkeypatch, tool, edges, recall):
+    a, one, two = ("m.c", "a", 1), ("m.c", "one", 5), ("m.c", "two", 9)
+    unix, win, mac = ("unix.c", "open", 1), ("win.c", "open", 1), ("m.c", "viamacro", 13)
+    raw = {
+        "defs": [list(k) for k in (a, one, two, unix, win, mac)],
+        "edges": [[list(a), list(k)] for k in (one, two, unix, win, mac)],
+        "external": [],
+        "edge_kinds": [[list(a), list(mac), "macro"]],
+    }
+    links = [("m.c", "a", 1, n, "file", p, n, ln, "call") for p, n, ln in (one, unix)]
+    _fake_db(monkeypatch, links)
+    out = cgr._score(tool, [("r", callgraph_refs.load_contract(raw), None)])
+    assert (out["direct_edges"], out["direct_recall_pct"]) == (edges, recall)
+    assert (out["pyan_edges"], out["recall_pct"]) == (5, 40.0)  # the gated recall still counts every edge
+
+
+def test_direct_call_recall_is_baselined_and_printed_with_its_denominator():
+    for lang in ("c", "cpp", "go"):
+        row = json.loads(cgr.BASELINES[lang].read_text())
+        assert 0 < row["direct_edges"] < row["pyan_edges"]
+        assert row["direct_recall_pct"] >= row["recall_pct"]
+        text = cgr.render(row, lang)
+        assert f"of {row['direct_edges']} direct calls, out of {row['pyan_edges']} reference edges in all" in text
+    assert "direct_recall_pct" not in cgr.GATED
+
+
 def test_clang_callgraph_resolves_c_calls_across_translation_units(tmp_path):
     import clang_callgraph
 

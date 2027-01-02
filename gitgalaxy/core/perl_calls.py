@@ -25,10 +25,10 @@ _NOT_AFTER_SIGIL = rf"(?<![{_SIGILS}>:\w-])"
 _SUB = re.compile(rf"{_NOT_AFTER_SIGIL}sub{_GAP}({_NAME})(?![\w:])")
 
 # `use Module LIST;` and `Module->import(LIST);`, read from the unshielded file: the shield blanks a `qw` list
-_USE = re.compile(
-    rf"^[ \t]{{0,40}}use{_GAP}({_QUALIFIED})(?![\w:])(?:{_GAP}v?\d[\d._]{{0,20}})?([^;]{{0,2000}});", re.M
-)
-_IMPORT_CALL = re.compile(rf"^[ \t]{{0,40}}({_QUALIFIED})->import(?!\w)([^;]{{0,2000}});", re.M)
+# the head of each statement; `_statement_rest` reads on to its `;`
+_USE = re.compile(rf"^[ \t]{{0,40}}use{_GAP}({_QUALIFIED})(?![\w:])", re.M)
+_IMPORT_CALL = re.compile(rf"^[ \t]{{0,40}}({_QUALIFIED})->import(?!\w)", re.M)
+_VERSION = re.compile(r"v?\d[\d._]{0,20}")
 _QW_BODIES = (
     r"\(([^()]{0,2000})\)",
     r"\[([^\[\]]{0,2000})\]",
@@ -39,7 +39,7 @@ _QW_BODIES = (
 _LIST_ITEM = re.compile(rf"(?<!\w)qw\s{{0,8}}(?:{'|'.join(_QW_BODIES)})|'([^'\n]{{0,100}})'|\"([^\"\n]{{0,100}})\"")
 _BETWEEN_ITEMS = re.compile(r"[\s,()]*")
 # the names a module exports unasked (`@EXPORT`, never `@EXPORT_OK`)
-_EXPORTS = re.compile(r"^[ \t]{0,40}(?:our[ \t]{1,20}|push[ \t(]{1,20})?@EXPORT(?!\w)\s{0,20}[=,]([^;]{0,2000});", re.M)
+_EXPORTS = re.compile(r"^[ \t]{0,40}(?:our[ \t]{1,20}|push[ \t(]{1,20})?@EXPORT(?!\w)[ \t]{0,20}[=,]", re.M)
 
 # a name standing alone: no sigil before it, no `::` or quote beside it
 _WORD = re.compile(rf"(?<![{_SIGILS}\w:'-])({_NAME})(?![\w:'])")
@@ -91,12 +91,23 @@ def _listed(text: str) -> list[str] | None:
     return [w for w in words if w.isidentifier()]
 
 
+def _statement_rest(code: str, start: int) -> str | None:
+    """The text from `start` to the `;` ending the statement, or None when none is near."""
+    end = code.find(";", start, start + 2000)
+    return None if end < 0 else code[start:end].strip()
+
+
 def _imports(code: str) -> Iterator[tuple[str, list[str] | None]]:
     """(module, the names it is asked for); None asks for the default exports. `use M ()` asks for nothing."""
-    for pattern, empty_is_default in ((_USE, False), (_IMPORT_CALL, True)):
+    for pattern, is_call in ((_USE, False), (_IMPORT_CALL, True)):
         for m in pattern.finditer(code):
-            text = m.group(2).strip()
-            if not text or (empty_is_default and text == "()"):
+            text = _statement_rest(code, m.end())
+            if text is None:
+                continue
+            version = None if is_call else _VERSION.match(text)
+            if version:
+                text = text[version.end() :].strip()
+            if not text or (is_call and text == "()"):
                 yield m.group(1), None
             else:
                 yield m.group(1), _listed(text) or []
@@ -117,7 +128,7 @@ def import_bindings(code: str) -> tuple[dict[str, str], set[str], set[str]]:
         for name in names:
             if named.setdefault(name, module) != module:
                 clash.add(name)
-    exported = {n for m in _EXPORTS.finditer(code) for n in _listed(m.group(1)) or ()}
+    exported = {n for m in _EXPORTS.finditer(code) for n in _listed(_statement_rest(code, m.end()) or "") or ()}
     return {n: mod for n, mod in named.items() if n not in clash}, defaults, exported
 
 

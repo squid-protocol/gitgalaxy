@@ -14,6 +14,7 @@ from gitgalaxy.core.reachability_facts import yacc_symbol_references
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .c import _C_PROJECT_ASSERTS
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -98,7 +99,9 @@ DEFINITION: dict[str, Any] = {
         # answer is 1 each. The two changes only make sense together.
         "class_start": re.compile(r"^[ \t]*%union\b(?:[ \t]+([a-zA-Z_]\w*))?", re.M),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        "safety": re.compile(r"\b(assert|YYABORT|YYACCEPT|YYERROR)\b"),
+        "safety": re.compile(
+            r"\b(assert|YYABORT|YYACCEPT|YYERROR)\b|" + _C_PROJECT_ASSERTS  # #12186: an action block is C
+        ),
         "safety_bypasses": re.compile(r"\bgoto\b|\bvoid\s*\*"),
         "high_risk_execution": re.compile(r"\b(abort|exit|YYNOMEM)\b"),
         "io": re.compile(r"\b(fopen|fread|fwrite|yyin|yyout|fprintf)\b"),

@@ -396,6 +396,9 @@
     "typescript/playwright": {
       "typescript/playwright/frames.ts": 2
     },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": 5
+    },
     "yaml/serenity_composite_actions": {
       "yaml/serenity_composite_actions/setup_action.yml": 11
     },

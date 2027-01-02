@@ -3,6 +3,7 @@
 import pytest
 from _timing import assert_scales_linearly
 
+from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 
@@ -110,3 +111,44 @@ def test_ruby_defined_on_a_variable_is_reflection():
 def test_new_arms_stay_linear(lang, key, unit):
     rule = LANGUAGE_DEFINITIONS[lang]["rules"][key]
     assert_scales_linearly(lambda n: list(rule.finditer(unit * n)), 1000, 8000)
+
+
+def kept_globals(code):
+    """The `globals` count of the real extractor, which applies the `ts_declare_global` scope filter."""
+    return StructuralExtractor("typescript", LANGUAGE_DEFINITIONS).splice(code, "")["equations"]["globals"]
+
+
+@pytest.mark.parametrize(
+    "code,expected",
+    [
+        ("declare global {\n  var foo: string;\n}\n", 1),
+        ("declare global {\n  let a: A;\n  const b: B;\n  declare var c: C;\n}\n", 3),
+        ('declare module "m" {\n  declare global {\n    var foo: string;\n  }\n}\n', 1),
+        ("declare global\n{\n\tvar foo: string;\n}\n", 1),
+        ('declare global {\n  // }\n  var a: "}";\n  var b: { x: 1 };\n}\n', 2),
+        ("declare const __DEV__: boolean;\ndeclare var jQuery: any;\ndeclare let x: number;\n", 3),
+        # Not a binding of the global scope.
+        ("declare global {\n  interface Window { foo: string }\n}\n", 0),
+        ("declare global {\n  namespace N {\n    const x: number;\n  }\n}\n", 0),
+        ("declare global {\n  /*\n  var old: string;\n  */\n}\n", 0),
+        ("declare global {\n}\nfunction f() {\n  const local = 1;\n}\n", 0),
+        ('declare module "m" {\n  const x: number;\n}\n', 0),
+        ("function f() {\n  var local = 1;\n}\n", 0),
+        ('log("call window.foo");\nconst t = `\ndeclare const x: number;\n`;\n', 0),
+        ("declare const enum E { A }\nexport declare const y: number;\nconst z = 1;\n", 0),
+    ],
+)
+def test_typescript_ambient_globals(code, expected):
+    assert kept_globals(code) == expected, code
+
+
+def test_scala_suppression_annotations():
+    for name in ["SuppressLint", "SuppressWarnings", "SuppressFBWarnings"]:
+        for code in [f'@{name}("x")', f'@android.annotation.{name}("x")']:
+            assert hits("scala", "safety_bypasses", code) == 1, code
+        assert hits("scala", "safety_bypasses", f'@{name}Extra("x")') == 0
+
+
+@pytest.mark.parametrize("unit", ["declare global {\n", 'declare global { "', "declare global {\n  var a: A;\n"])
+def test_declare_global_walk_stays_linear(unit):
+    assert_scales_linearly(lambda n: kept_globals(unit * n), 500, 4000)

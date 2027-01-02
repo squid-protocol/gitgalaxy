@@ -435,15 +435,15 @@
      ],
      "forms": {
       "allocator": [
-       "libc.malloc (ctypes, open)"
+       "libc.malloc (ctypes)"
       ],
       "buffer": [
        "bytearray(size)",
        "array.array(typecode, items) (open for a bare size name)",
        "ctypes.create_string_buffer",
-       "(ctypes.c_int * n)() (open)",
-       "[x] * n and b'\\0' * n (open)",
-       "bytes(n) (open)"
+       "(ctypes.c_int * n)()",
+       "[x] * n (b'\\0' * n open: string contents are masked)",
+       "bytes(n)"
       ],
       "resize": [
        "ctypes.resize"
@@ -451,7 +451,7 @@
       "mapped": [
        "mmap.mmap",
        "shared_memory.SharedMemory",
-       "multiprocessing.Array / RawArray (open)"
+       "multiprocessing.Array / RawArray"
       ]
      },
      "not_applicable": {
@@ -487,7 +487,7 @@
       ],
       "capacity": [
        "new ArrayList<>(capacity)",
-       "HashMap.newHashMap(n) (open)"
+       "HashMap.newHashMap(n)"
       ],
       "resize": [
        "ensureCapacity",
@@ -495,7 +495,7 @@
       ],
       "mapped": [
        "ByteBuffer.allocateDirect",
-       "FileChannel.map (open)"
+       "FileChannel.map"
       ]
      },
      "not_applicable": {
@@ -523,7 +523,7 @@
        "Marshal.AllocHGlobal / AllocCoTaskMem",
        "NativeMemory.Alloc",
        "stackalloc",
-       "Marshal.StringToHGlobal* (open)"
+       "Marshal.StringToHGlobal*"
       ],
       "buffer": [
        "new T[n]",
@@ -533,15 +533,15 @@
       "capacity": [
        "new List<T>(capacity)",
        "EnsureCapacity",
-       ".Capacity = n (open)"
+       ".Capacity = n"
       ],
       "resize": [
        "Array.Resize",
        "ReAllocHGlobal",
-       "NativeMemory.Realloc / AlignedRealloc (AlignedRealloc open)"
+       "NativeMemory.Realloc / AlignedRealloc"
       ],
       "mapped": [
-       "MemoryMappedFile.CreateNew / CreateFromFile (open)"
+       "MemoryMappedFile.CreateNew / CreateFromFile"
       ]
      },
      "not_applicable": {
@@ -549,7 +549,7 @@
      },
      "borders": [
       "releasing storage is cleanup's (ruling 2026-12-29)",
-      "open: `ref struct`, `scoped ref` and `MemoryPool` words are counted though they request nothing"
+      "a pool counts at `Rent`; the `MemoryPool` type, `ref struct` and `scoped ref` request nothing"
      ]
     }
    }
@@ -566,23 +566,23 @@
      ],
      "forms": {
       "allocator": [
-       "Fiddle.malloc (open)",
+       "Fiddle.malloc",
        "FFI::MemoryPointer"
       ],
       "buffer": [
        "Array.new(n)",
        "String.new(capacity:)",
-       "[nil] * n and \"\\0\" * n (open)"
+       "[nil] * n (\"\\0\" * n open: string contents are masked)"
       ],
       "capacity": [
        "String.new(capacity:)"
       ],
       "resize": [
-       "Fiddle.realloc (open)",
+       "Fiddle.realloc",
        "IO::Buffer resize"
       ],
       "mapped": [
-       "IO::Buffer.map / mmap (open)"
+       "IO::Buffer.map / mmap"
       ]
      },
      "not_applicable": {
@@ -608,7 +608,7 @@
      "forms": {
       "allocator": [
        "FFI::new",
-       "$ffi->new() (open)"
+       "$ffi->new()"
       ],
       "buffer": [
        "new SplFixedArray(n)",
@@ -623,7 +623,7 @@
       ],
       "mapped": [
        "shmop_open",
-       "shm_attach (open)"
+       "shm_attach"
       ]
      },
      "not_applicable": {
@@ -632,7 +632,7 @@
      "borders": [
       "releasing storage is cleanup's (ruling 2026-12-29)",
       "extension image and library buffers are not ruled in",
-      "open: `new \\SplFixedArray` with a leading backslash"
+      "an FFI instance is read by its name, `$ffi`"
      ]
     }
    }

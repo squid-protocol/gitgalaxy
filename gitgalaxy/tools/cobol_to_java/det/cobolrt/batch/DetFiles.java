@@ -422,8 +422,11 @@ public final class DetFiles {
         private boolean changed;
         private int lastRead = -1;
         private Path heldPath;
-        /** #11410: the file is open in a mode other than I-O (REWRITE is then status 49). */
-        private boolean openNotIo;
+        /** The open mode's rights (IBM file status 47, 48, 49): READ needs INPUT or I-O, WRITE needs OUTPUT or EXTEND
+         *  on a sequential file, REWRITE needs I-O. All false while the file is closed. */
+        private boolean readable;
+        private boolean writable;
+        private boolean updatable;
         private boolean opened;
         private boolean closeRan;
 
@@ -463,7 +466,9 @@ public final class DetFiles {
             if (!st.startsWith("0")) {
                 return st;
             }
-            openNotIo = !mode.equals("I-O");
+            readable = input;
+            writable = !input;
+            updatable = mode.equals("I-O");
             opened = true;
             try {
                 if (input) {
@@ -521,7 +526,6 @@ public final class DetFiles {
             }
             String st = files.close(dd, () -> {
                 closeRan = true;
-                openNotIo = false;
                 if (out != null) {
                     out.close();
                     out = null;
@@ -541,14 +545,17 @@ public final class DetFiles {
             });
             if (st.startsWith("0")) {
                 opened = false;
+                readable = false;
+                writable = false;
+                updatable = false;
             }
             return st;
         }
 
         @Override
         public String readNext() {
-            if (!opened) {
-                // IBM file status 47: READ of a file that is not open
+            if (!readable) {
+                // IBM file status 47: READ of a file not open INPUT or I-O (#7065, AIXAFES)
                 String planned = files.planned(dd, CobolFiles.Op.READ);
                 return planned != null ? planned : "47";
             }
@@ -573,8 +580,8 @@ public final class DetFiles {
 
         @Override
         public String write(int length) {
-            if (!opened) {
-                // IBM file status 48: WRITE of a file that is not open
+            if (!writable) {
+                // IBM file status 48: WRITE of a sequential file not open OUTPUT or EXTEND (#7065, AIXAFES)
                 String planned = files.planned(dd, CobolFiles.Op.WRITE);
                 return planned != null ? planned : "48";
             }
@@ -592,12 +599,12 @@ public final class DetFiles {
         // [rule RT-FILE-FILE-STATUS]
         @Override
         public String rewrite(int length) {
-            if (held == null && openNotIo) {
+            if (!updatable) {
                 String planned = files.planned(dd, CobolFiles.Op.REWRITE);
                 return planned != null ? planned : "49";
             }
             if (held == null) {
-                throw new UnsupportedOperationException("REWRITE of a sequential file not open I-O");
+                throw new UnsupportedOperationException("REWRITE of a concatenated sequential file");
             }
             int at = lastRead;
             lastRead = -1;
@@ -644,6 +651,11 @@ public final class DetFiles {
         private boolean changed;
         private int lastRead = -1;
         private Path heldPath;
+        /** The open mode's rights (IBM file status 47, 48, 49): READ needs INPUT or I-O, WRITE needs OUTPUT or EXTEND
+         *  on a sequential file, REWRITE needs I-O. All false while the file is closed. */
+        private boolean readable;
+        private boolean writable;
+        private boolean updatable;
 
         public VarSequential(CobolFiles files, String dd, Supplier<Path> path, Storage rec, int offset, int min,
                 int max) {
@@ -679,6 +691,9 @@ public final class DetFiles {
             if (!st.startsWith("0")) {
                 return st;
             }
+            readable = input;
+            writable = !input;
+            updatable = mode.equals("I-O");
             opened = true;
             try {
                 if (input) {
@@ -746,6 +761,9 @@ public final class DetFiles {
             });
             if (closed.startsWith("0")) {
                 opened = false;
+                readable = false;
+                writable = false;
+                updatable = false;
             }
             return closed;
         }
@@ -768,8 +786,8 @@ public final class DetFiles {
 
         @Override
         public String readNext() {
-            if (!opened) {
-                // IBM file status 47: READ of a file that is not open
+            if (!readable) {
+                // IBM file status 47: READ of a file not open INPUT or I-O (#7065, AIXAFES)
                 String planned = files.planned(dd, CobolFiles.Op.READ);
                 return planned != null ? planned : "47";
             }
@@ -801,8 +819,8 @@ public final class DetFiles {
 
         @Override
         public String write(int length) {
-            if (!opened) {
-                // IBM file status 48: WRITE of a file that is not open
+            if (!writable) {
+                // IBM file status 48: WRITE of a sequential file not open OUTPUT or EXTEND (#7065, AIXAFES)
                 String planned = files.planned(dd, CobolFiles.Op.WRITE);
                 return planned != null ? planned : "48";
             }
@@ -823,8 +841,10 @@ public final class DetFiles {
         // [rule RT-FILE-FILE-STATUS]
         @Override
         public String rewrite(int length) {
-            if (held == null) {
-                throw new UnsupportedOperationException("REWRITE of a variable-length file not open I-O");
+            if (!updatable) {
+                // IBM file status 49: REWRITE of a file not open I-O
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : "49";
             }
             int at = lastRead;
             lastRead = -1;

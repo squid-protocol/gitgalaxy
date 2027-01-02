@@ -25083,9 +25083,9 @@
         "getMockImageSource@16": 6
       },
       "dockerfile/moby/builder/dockerfile/imageprobe.go": {
-        "Probe@55": 1,
+        "Probe@55": 0,
         "Probe@78": 0,
-        "Reset@43": 1,
+        "Reset@43": 0,
         "Reset@74": 0,
         "newImageProber@27": 4
       },
@@ -25311,7 +25311,7 @@
         "SortByNames@92": 1,
         "SortByPos@87": 1,
         "SortBySums@97": 2,
-        "Sum@31": 1,
+        "Sum@31": 2,
         "Swap@84": 0
       },
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": {
@@ -25320,15 +25320,15 @@
       },
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": {
         "GetSums@296": 2,
-        "Hash@116": 0,
-        "Hash@155": 0,
-        "Name@154": 1,
+        "Hash@116": 1,
+        "Hash@155": 2,
+        "Name@154": 2,
         "NewTHash@131": 3,
         "NewTarSum@47": 10,
         "NewTarSumForLabel@64": 2,
         "NewTarSumHash@53": 3,
         "Read@191": 3,
-        "Sum@283": 0,
+        "Sum@283": 6,
         "Version@120": 2,
         "encodeHeader@157": 1,
         "initTarSum@171": 1
@@ -25371,8 +25371,8 @@
         "containsVersion@99": 1
       },
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": {
-        "Close@16": 0,
-        "Flush@20": 1
+        "Close@16": 1,
+        "Flush@20": 0
       }
     },
     "dockerfile/moby/builder/remotecontext/urlutil": {
@@ -35170,10 +35170,10 @@
         "clone@181": 0,
         "enqueue@69": 0,
         "execute@55": 0,
-        "isCanceled@80": 0,
+        "isCanceled@80": 1,
         "isExecuted@78": 0,
         "newCall@184": 0,
-        "request@28": 0,
+        "request@28": 1,
         "tag@110": 0,
         "tag@118": 0,
         "tag@131": 0,
@@ -35213,11 +35213,11 @@
         "convert@13": 0
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": {
-        "fromResponseBody@17": 0,
+        "fromResponseBody@17": 1,
         "fromResponseBody@25": 0,
         "fromResponseBody@37": 0,
         "serializer@22": 6,
-        "toRequestBody@18": 0,
+        "toRequestBody@18": 1,
         "toRequestBody@30": 0,
         "toRequestBody@42": 0
       },
@@ -35258,19 +35258,19 @@
       },
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": {
         "before@44": 0,
-        "body@31": 0,
+        "body@31": 2,
         "body@52": 0,
         "body@70": 0,
         "bodyFailure@84": 0,
         "failure@104": 0,
-        "failure@33": 0,
+        "failure@33": 1,
         "failure@56": 0,
         "response@126": 0,
-        "response@35": 0,
+        "response@35": 2,
         "response@61": 0,
         "responseFailure@140": 0,
         "responseWildcard@160": 0,
-        "responseWildcard@37": 0,
+        "responseWildcard@37": 1,
         "responseWildcard@66": 0
       },
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": {

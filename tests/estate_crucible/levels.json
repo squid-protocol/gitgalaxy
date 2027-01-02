@@ -56,7 +56,7 @@
         "source": "gitgalaxy#7065"
       },
       "latest_translate": {"date": "2026-12-07", "engine": "f33d19a11", "key": "v0.11.0", "programs": 16, "whole": 7, "holes": 9, "refused": 0, "statements": 318, "translated": 286, "detail": "development data, not the first-time number. whole: AIXAESD, AIXAESU, AIXAKS2, AIXAKS3, AIXAMOD, AIXAUXF, AIXAUXR. The 9 with holes are the CICS READ RBA / READ RRN, the alternate-key START and the RELATIVE-file verbs of the first run, plus the programs added since. Translate only (det_survey.py --no-compile): nothing run or proven"},
-      "members_at_pin": {"cobol": 17, "jcl": 6},
+      "members_at_pin": {"cobol": 19, "jcl": 6},
       "constructs": [
         {"name": "KSDS alternate key WITH DUPLICATES, START / READ NEXT", "horrors": ["H-0076"]},
         {"name": "RRDS with a RELATIVE KEY outside the record", "horrors": ["H-0077"]},
@@ -78,7 +78,9 @@
         {"name": "variable-length records: file status 44 / 04", "horrors": ["H-0134"]},
         {"name": "REWRITE with a changed record length: file status 44 (ESDS), 00 (KSDS)", "horrors": ["H-0135", "H-0136"]},
         {"name": "z/OS UNIX byte-stream OPEN I-O / REWRITE: file status 37 / 49", "horrors": ["H-0137", "H-0138"]},
-        {"name": "file status 21, 43 and 46 told apart after sequential access to a KSDS", "horrors": ["H-0126"]}
+        {"name": "file status 21, 43 and 46 told apart after sequential access to a KSDS", "horrors": ["H-0126"]},
+        {"name": "file status 22, 23 and 24 told apart over an RRDS", "horrors": ["H-0127"]},
+        {"name": "logic-error file status 41 / 42 / 47 / 48 / 49 over an ESDS", "horrors": ["H-0128"]}
       ]
     },
     {

@@ -28,6 +28,11 @@ _ONE_DATUM = (
     r"|['`]?[(\[][^()\[\]\n]{0,120}(?:[(\[][^()\[\]\n]{0,120}[)\]][^()\[\]\n]{0,120}){0,6}[)\]])"
 )
 _BLANK = r"[ \t\n\r]{1,40}"
+# #12203: the type names of a `<from>-><to>` conversion procedure.
+_CAST_TYPES = (
+    r"(?:exact-integer|double-flonum|hash-table|bytevector|inexact|integer|keyword|number|string|symbol|vector|fixnum"
+    r"|flonum|stream|syntax|datum|alist|bytes|digit|exact|char|date|hash|list|path|real|set|fx|fl)"
+)
 # The console's own ports, and any other port (ruling 2026-12-27: a console write is debug_prints', a file write is io's).
 _NOT_CONSOLE = r"(?!\(?current-(?:output|error)-port\b|\(?console-(?:output|error)-port\b|#t\b|\*)"
 _PORT_OPERAND = (
@@ -789,7 +794,20 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         # Type coercions crossing memory boundaries.
         "explicit_casts": re.compile(
-            r"(?<![^ \t\n\r(\[])(number->string|string->number|symbol->string|string->symbol|list->vector|vector->list|char->integer|integer->char|exact->inexact|inexact->exact)(?![^ \t)\]\n\r])"
+            # #12203: `<type>-><type>` over a closed list of types, so a program's own `node->string` is none.
+            r"(?<![^ \t\n\r(\[])(?<!set-who! )(?<!define \()(?<!define\* \()(?<!define/who \()"
+            r"(?:"
+            + _CAST_TYPES
+            + r")->(?:"
+            + _CAST_TYPES
+            + r")"
+            + _END
+            + r"|(?<![^ \t\n\r(\[])(?<!define \()digit-value"
+            + _END
+            # R6RS / R7RS `(exact x)` / `(inexact x)`: head position with an argument.
+            + r"|"
+            + _HEAD
+            + r"(?:in)?exact(?=[ \t\n\r]{1,40}[^ \t\n\r)\]])"
             r"|" + _HEAD + r"cast[ \t\n]+" + _ONE_DATUM + r"[ \t\n]+_\w"  # #12170: a reinterpretation is a cast too
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<![^ \t\n\r(\[])(?<!set-who! )(?<!define \()(?:string->(?:utf-?8|utf-?16|bytes/(?:utf-8|latin-1|locale)|bytevector)|(?:utf-?8|utf-?16|bytes|bytevector)->string(?:/(?:utf-8|latin-1|locale))?)(?![^ \t)\]\n\r])"

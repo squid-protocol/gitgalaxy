@@ -273,6 +273,10 @@ class _ClassInfoWithBounds(ClassInfo, total=False):
     qualified_name: str
     # #10123: Ruby modules the class `prepend`s, nearest first
     prepends: list[str]
+    # #11127: Go `type X interface`, the methods its body declares and the interfaces it embeds
+    is_interface: bool
+    interface_methods: list[str]
+    interface_embeds: list[str]
     # #10123: Ruby modules a concern's `included do` includes / prepends into the including class
     concern_includes: list[str]
     concern_prepends: list[str]
@@ -9289,6 +9293,16 @@ class StructuralExtractor:
                     }
                 )
                 class_body_spans[id(classes[-1])] = (start_idx, end_idx)
+                if self.primary_lang_id == "go" and match.group(0).endswith("interface"):
+                    classes[-1]["is_interface"] = True  # #11127: a call on it runs an implementation's method
+                    body = class_safe_stream[match.end() : end_idx]
+                    iface_lines = [s.strip() for s in re.split(r"[\n;]", body[body.find("{") + 1 : body.rfind("}")])]
+                    classes[-1]["interface_methods"] = [
+                        m[1] for s in iface_lines if (m := re.match(r"\A(\w+)[ \t]*\(", s))
+                    ]
+                    classes[-1]["interface_embeds"] = [
+                        m[1] for s in iface_lines if (m := re.fullmatch(r"\A(?:\w+\.)?(\w+)\Z", s))
+                    ]
                 if self.primary_lang_id == "php" and not inheritance:
                     # #8161 (PR 5): `class C extends B` and the traits its body `use`s, so `$this->m()` walks to
                     # an inherited (or trait) method
@@ -17262,6 +17276,12 @@ class StructuralExtractor:
                 if not indented_candidate or start in keep:
                     kept.append(m)
             return kept
+        if filter_name == "ts_declare_global":
+            if filter_name not in cache:
+                cache[filter_name] = self._ts_declare_global_member_offsets(code)
+            keep = cache[filter_name]
+            # Only an indented line-start match needs a `declare global` block around it (#10807).
+            return [m for m in matches if m.start() in keep or not self._is_indented_line_start(code, m.start())]
         if filter_name == "go_package_main":
             # #5897: in a `package main` file nothing can be imported, so a lowercase
             # name carries no visibility decision -- `encapsulation` counted 950 of
@@ -17749,6 +17769,58 @@ class StructuralExtractor:
             elif c in ")}]" and stack:
                 stack.pop()
             i += 1
+        return members
+
+    @staticmethod
+    def _is_indented_line_start(code: str, offset: int) -> bool:
+        return (offset == 0 or code[offset - 1] == "\n") and code[offset : offset + 1] in (" ", "\t")
+
+    # #10807: the header of a TypeScript global augmentation, up to its opening brace.
+    _TS_DECLARE_GLOBAL_RE: ClassVar[re.Pattern[str]] = re.compile(r"^[ \t]*declare[ \t]+global[ \t\r\n]{0,200}\{", re.M)
+
+    def _ts_declare_global_member_offsets(self, code: str) -> set[int]:
+        """Line-start offsets of the direct members of each `declare global { }` block.
+
+        Braces in strings and comments are skipped. Each character is walked once:
+        a header inside an already walked block is ignored.
+        """
+        members: set[int] = set()
+        walked = 0
+        n = len(code)
+        for header in self._TS_DECLARE_GLOBAL_RE.finditer(code):
+            if header.start() < walked:
+                continue
+            i = header.end()
+            depth = 1
+            while i < n and depth:
+                c = code[i]
+                if c == "\n":
+                    if depth == 1:
+                        members.add(i + 1)
+                elif c in "\"'`":
+                    i += 1
+                    while i < n and code[i] != c and (c == "`" or code[i] != "\n"):
+                        i += 2 if code[i] == "\\" else 1
+                    if i < n and code[i] == "\n":
+                        continue
+                elif code.startswith("//", i):
+                    end = code.find("\n", i)
+                    i = n if end < 0 else end
+                    continue
+                elif code.startswith("/*", i):
+                    end = code.find("*/", i + 2)
+                    end = n if end < 0 else end + 2
+                    # A line that starts inside a comment is not a member line.
+                    if depth == 1 and "\n" in code[i:end]:
+                        members.add(code.rfind("\n", i, end) + 1)
+                    i = end
+                    continue
+                elif c == "{":
+                    depth += 1
+                elif c == "}":
+                    depth -= 1
+                i += 1
+            walked = i
         return members
 
     # #3197: a COBOL line whose content is only one of these keywords plus its

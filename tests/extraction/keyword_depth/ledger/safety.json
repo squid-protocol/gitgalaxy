@@ -447,6 +447,20 @@
     ]
    },
    "note": "V4 slice 3 (javascript; typescript took only the twin arms). Old rules = origin/main at the freeze. One look, totals only; the javascript part of the #12486 sealed answers. 0 of 4 lookalikes counted, 0 before. One miss is Object.freeze, which safety contract Q9 gives to immutability_locks; the figures are the sealed answers', unchanged."
+  },
+  {
+   "id": "safety-hidden-2027-01-01-projassert",
+   "date": "2027-01-01",
+   "kind": "hidden",
+   "writer": "claude-sonnet",
+   "found": 17,
+   "total": 30,
+   "old_found": 3,
+   "old_total": 30,
+   "pr": 12879,
+   "rules_sha": "5c054c5d34",
+   "set_sha256": "4411cb4110e1c1cd3c430dedbd4c2f222925185d4ef54f65e49fd947b5d54798",
+   "note": "One group only: a project's own assertion names. Old rules = origin/main at the freeze. 1 of 24 lookalikes counted, 0 before. The scorer printed the cases at the look, so the set is spent. After the look one exclusion was added (chip-select and similar hardware lines); no miss was fixed. set_sha256 is of the file after ids and the scorer's own keys were added; its cases are unchanged. Per language, found / lookalikes counted: c 7/10, 1/8; cpp 4/10, 0/8; objective-c 6/10, 0/8. Not given as `cells`, because one group would replace those cells' whole-family scores."
   }
  ],
  "cells": {

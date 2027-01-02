@@ -10,8 +10,8 @@ from gitgalaxy.core.detector import _count_names_in, _name_boundary_pattern
 from gitgalaxy.core.rule_prefilter import (
     START_GATE_MIN_CHARS,
     build_start_gate,
+    gated_finditer,
     large_text_finditer,
-    large_text_gated_finditer,
     start_gated_finditer,
 )
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -100,8 +100,8 @@ def test_a_text_the_gate_cannot_thin_falls_back_to_the_plain_scan(text):
 def test_a_large_text_without_a_required_literal_is_not_scanned():
     text = "hay stack\n" * (START_GATE_MIN_CHARS // 10 + 1)
     pattern = re.compile(r"\b(\w+)\.lock\(")
-    assert large_text_gated_finditer(pattern, text) == []
-    assert _regs(large_text_gated_finditer(pattern, text + "a.lock(")) == _regs(pattern.finditer(text + "a.lock("))
+    assert gated_finditer(pattern, text) == []
+    assert _regs(gated_finditer(pattern, text + "a.lock(")) == _regs(pattern.finditer(text + "a.lock("))
 
 
 # ------------------------------------------------------------------------------ #12615

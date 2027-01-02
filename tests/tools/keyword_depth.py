@@ -257,7 +257,7 @@ def cmd_unmark(_args: argparse.Namespace) -> int:
             rows = ",\n".join(json.dumps(case, ensure_ascii=False) for case in cases)
             path.write_text(f"[\n{rows}\n]\n", encoding="utf-8")
         dropped += len(met)
-    print(f"{dropped} stale xfail mark(s) dropped" + ("; now run `ledger render`" if dropped else ""))
+    print(f"{dropped} stale xfail mark(s) dropped")
     return 0
 
 

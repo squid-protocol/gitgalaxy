@@ -69,7 +69,7 @@ with a group (`docs/ci.md`, "Golden groups"). Bless yourself only when the PR ed
 - **Do not pause churn; hold only the PR that can collide** (owner, 2026-12-30). `churn stop` only stops new launches: the
   shepherd still merges open PRs. Before the bless, list the open PRs that touch `tests/golden_*`
   (`gh pr list --json number,mergeable,labels,files`) and check with `git merge-tree` which really conflict. If one could
-  merge inside your bless and CI time, add `shepherd:hold` to it with a comment giving the reason and an end time. Take it
+  merge inside your bless and CI time, add `shepherd:hold` to it with a comment giving the reason and a line `Hold until: <UTC time, like 2027-01-02T14:30Z>`. Take it
   off when yours merges or the time is up. A PR about to merge goes first. Get the merge OK before the bless.
 - **Never wait on load average.** Processes stuck on disk raise it while the CPU is idle. Read `/proc/pressure/cpu`: under
   about 10 for `avg60` is quiet. Give every wait a time limit, and report when it runs out.

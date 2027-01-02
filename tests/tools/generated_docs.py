@@ -12,7 +12,7 @@ publishes them to the `generated` branch (tests/tools/generated_branch.py). No w
     render                  write the pages into the working tree (git-ignored; for reading locally)
 
 Published copies: https://github.com/squid-protocol/gitgalaxy/tree/generated/docs/language_status, .../docs/language_sheets and
-.../docs/self_scan (the two keyword-family charts), and .../docs/graph_shapes (the graph-shape coverage
+.../docs/self_scan (the two keyword-family charts), .../docs/keyword_depth (the vocabulary-depth pages), and .../docs/graph_shapes (the graph-shape coverage
 pages)
 """
 
@@ -101,6 +101,26 @@ def _keyword_depth_matrix() -> str:
     return keyword_depth_matrix_svg.render(kdl.all_cells())
 
 
+def _keyword_depth_page(name: str) -> Callable[[], str]:
+    """One keyword-depth page (the matrix, the round log, one page per family), from the rules, cases and ledger files (#12802)."""
+
+    def render() -> str:
+        from tests.tools import keyword_depth_ledger as kdl
+
+        return kdl.render_page(kdl.all_cells(), name)
+
+    return render
+
+
+def _keyword_depth_names() -> list[str]:
+    from tests.tools import keyword_depth_ledger as kdl
+
+    return kdl.page_names(kdl.all_cells())
+
+
+KEYWORD_DEPTH = "docs/keyword_depth/"
+
+
 def _language_sheet(name: str) -> Callable[[], str]:
     """One file of the language sheets (the index, the three matrices, one sheet per language), rendered from docs/language_sheets/notes and the committed ledgers."""
 
@@ -165,6 +185,7 @@ PAGES: dict[str, Callable[[], str]] = {
     "docs/self_scan/family_validity_chart.svg": _family_chart("summary"),
     "docs/self_scan/family_validity_matrix.svg": _family_chart("matrix"),
     "docs/keyword_depth/matrix.svg": _keyword_depth_matrix,  # #12170: the vocabulary-depth ladder, family x language
+    **{KEYWORD_DEPTH + name: _keyword_depth_page(name) for name in _keyword_depth_names()},
     **{SHEETS + name: _language_sheet(name) for name in _sheet_names()},
     # alignment audit 2026-11-29: which tool writes, and which workflow reads, each data file at tests/ root.
     "docs/agents/baselines-register.md": _baselines_register,

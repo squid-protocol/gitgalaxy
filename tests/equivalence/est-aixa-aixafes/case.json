@@ -1,0 +1,21 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAFES",
+ "program_source": "estate/apps/AIXA/cobol/AIXAFES.cbl",
+ "copy_dirs": [],
+ "job": null,
+ "step": null,
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "LOGESD": {
+   "input": "@case/seed.txt",
+   "organization": "sequential",
+   "reclen": 60,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAFES.cbl",
+   "record": "LOG-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA): AIXAFES opens the audit-log ESDS the wrong way on purpose (no JCL in the estate runs it, so no job or step is stated; the DD is LOGESD). IBM (Enterprise COBOL for z/OS 6.4 Language Reference, File status key): OPEN of an open file is 41, WRITE on a file open INPUT is 48, REWRITE on one not open I-O is 49, CLOSE of a closed file is 42, READ on a file open OUTPUT is 47. All five arise from the program's own statements: no fault is planned. The last OPEN OUTPUT leaves the log empty. Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS."
+}

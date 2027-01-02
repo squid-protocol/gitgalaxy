@@ -126,7 +126,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 38
+   "tests": 47
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -171,7 +171,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 22
+   "tests": 30
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -207,7 +207,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 29
+   "tests": 38
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -1660,7 +1660,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 38
+   "tests": 47
   },
   "carddemo-billpay": {
    "generated": [],
@@ -1797,7 +1797,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 22
+   "tests": 30
   },
   "carddemo-report": {
    "generated": [],
@@ -1841,7 +1841,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 29
+   "tests": 38
   },
   "carddemo-useradd": {
    "generated": [],

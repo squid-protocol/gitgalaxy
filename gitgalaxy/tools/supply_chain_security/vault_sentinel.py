@@ -19,7 +19,7 @@ from gitgalaxy.core.source_text import read_source
 from gitgalaxy.security.long_lines import chunk_long_lines
 from gitgalaxy.security.mainframe_secrets import mainframe_secret_hits
 from gitgalaxy.security.password_files import READ_ENV_FILES
-from gitgalaxy.security.redaction import redact_loose
+from gitgalaxy.security.redaction import quoted_passwords, redact_loose
 from gitgalaxy.security.secret_text import EXTRA_SECRETS, has_url_password
 from gitgalaxy.security.security_lens import SecurityLens
 from gitgalaxy.standards.config_resolver import path_allowlisted, resolve_config, vendor_included
@@ -166,6 +166,7 @@ def main():
 
             sec_results = security.scan_content(chunk_long_lines(content))
             extra_hits = sum(1 for pattern in EXTRA_SECRETS if pattern.search(content)) + mainframe_secret_hits(content)
+            extra_hits += quoted_passwords(content)
             if file_path.name.lower() in GATE_MANIFEST_NAMES and has_url_password([content]):
                 extra_hits += 1  # a dependency address with a password in it (#12621)
 

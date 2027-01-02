@@ -4250,7 +4250,7 @@
     }
    },
    "level": "L6",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 121,
     "chosen": 444,
@@ -4429,9 +4429,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -4504,7 +4506,7 @@
     }
    },
    "level": "L6",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 20,
     "chosen": 45,
@@ -4683,9 +4685,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -4955,7 +4959,7 @@
     }
    },
    "level": "L6",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 663,
     "chosen": 1296,
@@ -5467,9 +5471,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5687,7 +5693,7 @@
     }
    },
    "level": "L6",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 652,
     "chosen": 1339,
@@ -6076,9 +6082,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -6335,7 +6343,7 @@
     }
    },
    "level": "L6",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 646,
     "chosen": 1566,
@@ -6741,9 +6749,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -6978,7 +6988,7 @@
     }
    },
    "level": "L6",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 660,
     "chosen": 1461,
@@ -7383,9 +7393,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -7540,7 +7552,7 @@
     }
    },
    "level": "L6",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 141,
     "chosen": 330,
@@ -7719,9 +7731,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -7988,8 +8002,10 @@
        },
        "scenarios": 48,
        "scenarios_equal": 48,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -8138,20 +8154,25 @@
       },
       "scenarios": 48,
       "scenarios_equal": 48,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 46,
     "chosen": 163,
     "current": true,
-    "det_port": "raw 71% (114/160 caught; 163 of 3889 mutants, seed 0, old rule); every survivor accounted for (46)",
+    "det_port": "raw 71% (114/160 caught; 163 of 3889 mutants, seed 0, old rule); every survivor accounted for (46) (recorded generator differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator"
+    ],
     "killed": 114,
     "l5": true,
     "l6": false,
@@ -8638,9 +8659,11 @@
     "summary": "uses 7 rules; 4 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER, RT-NUM-NONDIGIT-ARITHMETIC, RT-NUM-NONDIGIT-GET-SIGN); 7 uncalibrated",
     "total_rules": 7
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8832,8 +8855,10 @@
        },
        "scenarios": 42,
        "scenarios_equal": 42,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -8940,15 +8965,17 @@
       },
       "scenarios": 42,
       "scenarios_equal": 42,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 66,
     "chosen": 161,
@@ -9440,9 +9467,11 @@
     "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
     "total_rules": 4
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9610,8 +9639,10 @@
        },
        "scenarios": 42,
        "scenarios_equal": 42,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -9706,7 +9737,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 50,
     "chosen": 150,
@@ -10021,9 +10052,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10096,7 +10129,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 57,
     "chosen": 127,
@@ -10277,9 +10310,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10364,7 +10399,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 64,
     "chosen": 138,
@@ -10545,9 +10580,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10620,7 +10657,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 57,
     "chosen": 110,
@@ -10801,9 +10838,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10919,7 +10958,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 59,
     "chosen": 129,
@@ -11104,9 +11143,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -11354,7 +11395,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 37,
     "chosen": 150,
@@ -11838,9 +11879,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12212,7 +12255,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 54,
     "chosen": 150,
@@ -12731,9 +12774,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12843,7 +12888,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 70,
     "chosen": 162,
@@ -13183,9 +13228,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13289,7 +13336,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 53,
     "chosen": 126,
@@ -13636,9 +13683,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13781,7 +13830,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 27,
     "chosen": 131,
@@ -13962,9 +14011,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -14118,7 +14169,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 37,
     "chosen": 137,
@@ -14299,9 +14350,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -14455,7 +14508,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 50,
     "chosen": 104,
@@ -14636,9 +14689,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -14792,7 +14847,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 42,
     "chosen": 153,
@@ -14973,9 +15028,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -15118,7 +15175,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 29,
     "chosen": 152,
@@ -15299,9 +15356,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -15667,7 +15726,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 50,
     "chosen": 150,
@@ -16184,9 +16243,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -16493,7 +16554,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 57,
     "chosen": 157,
@@ -16960,9 +17021,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -17195,7 +17258,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 50,
     "chosen": 150,
@@ -17704,9 +17767,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -18006,7 +18071,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 55,
     "chosen": 134,
@@ -18523,9 +18588,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -18795,7 +18862,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 40,
     "chosen": 150,
@@ -19335,9 +19402,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -19619,7 +19688,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 65,
     "chosen": 165,
@@ -20010,9 +20079,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -20286,7 +20357,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 37,
     "chosen": 156,
@@ -20709,9 +20780,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -20964,7 +21037,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 50,
     "chosen": 166,
@@ -21399,9 +21472,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -21675,7 +21750,7 @@
     }
    },
    "level": "L5",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 34,
     "chosen": 134,
@@ -22098,9 +22173,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -22273,8 +22350,10 @@
        },
        "scenarios": 1,
        "scenarios_equal": 1,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -22379,21 +22458,24 @@
       },
       "scenarios": 1,
       "scenarios_equal": 1,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 43,
     "chosen": 131,
     "current": true,
-    "det_port": "raw 49% (61/124 caught; 131 of 627 mutants, seed 4); 20 of 63 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them) (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 49% (61/124 caught; 131 of 627 mutants, seed 4); 20 of 63 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them) (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
+     "generator",
      "survivors"
     ],
     "killed": 61,
@@ -22410,7 +22492,7 @@
     "unaccounted": 20
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 49% (61/124 caught; 131 of 627 mutants, seed 4); 20 of 63 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them) (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 49% (61/124 caught; 131 of 627 mutants, seed 4); 20 of 63 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them) (recorded generator, survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -22638,9 +22720,11 @@
     "summary": "uses 5 rules; 2 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
     "total_rules": 5
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -22891,8 +22975,10 @@
        },
        "scenarios": 44,
        "scenarios_equal": 44,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -23006,20 +23092,25 @@
       },
       "scenarios": 44,
       "scenarios_equal": 44,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 55,
     "chosen": 181,
     "current": true,
-    "det_port": "raw 68% (121/177 caught; 181 of 2556 mutants, seed 0); 1 of 56 survivors unaccounted, of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): 3152768062 (PA-RQ-MERCHANT-CATAGORY-CODE PIC X(04), no VALUE clause (CCPAURQY): the task's first request message cut after the amount, so the item is read before anything sets it)",
+    "det_port": "raw 68% (121/177 caught; 181 of 2556 mutants, seed 0); 1 of 56 survivors unaccounted, of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): 3152768062 (PA-RQ-MERCHANT-CATAGORY-CODE PIC X(04), no VALUE clause (CCPAURQY): the task's first request message cut after the amount, so the item is read before anything sets it) (recorded generator differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator"
+    ],
     "killed": 121,
     "l5": false,
     "l6": false,
@@ -23032,7 +23123,7 @@
     "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 68% (121/177 caught; 181 of 2556 mutants, seed 0); 1 of 56 survivors unaccounted, of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): 3152768062 (PA-RQ-MERCHANT-CATAGORY-CODE PIC X(04), no VALUE clause (CCPAURQY): the task's first request message cut after the amount, so the item is read before anything sets it))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 68% (121/177 caught; 181 of 2556 mutants, seed 0); 1 of 56 survivors unaccounted, of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): 3152768062 (PA-RQ-MERCHANT-CATAGORY-CODE PIC X(04), no VALUE clause (CCPAURQY): the task's first request message cut after the amount, so the item is read before anything sets it) (recorded generator differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -23440,9 +23531,11 @@
     "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
     "total_rules": 4
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -23596,7 +23689,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 48,
     "chosen": 104,
@@ -23777,9 +23870,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -23933,7 +24028,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 46,
     "chosen": 99,
@@ -24114,9 +24209,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -24285,8 +24382,10 @@
        },
        "scenarios": 2,
        "scenarios_equal": 2,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -24391,20 +24490,25 @@
       },
       "scenarios": 2,
       "scenarios_equal": 2,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 2313,
     "chosen": 4163,
     "current": true,
-    "det_port": "raw 41% (1605/3922 caught; 4163 of 4163 mutants, seed 0); 4 of 2317 survivors unaccounted, of which 2 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): f6287a0ed1 (ACCT-ID PIC 9(11) (ACCTFILE record): account '0000000090X' with an XREF record pointing to it (non-digit data in a numeric DISPLAY item)); 6e64d5a4cd (CUST-FICO-CREDIT-SCORE PIC 9(3) (CUSTFILE record): FICO score '1X3' (non-digit data in a numeric DISPLAY item), customer 902 with an XREF record pointing to it)",
+    "det_port": "raw 41% (1605/3922 caught; 4163 of 4163 mutants, seed 0); 4 of 2317 survivors unaccounted, of which 2 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): f6287a0ed1 (ACCT-ID PIC 9(11) (ACCTFILE record): account '0000000090X' with an XREF record pointing to it (non-digit data in a numeric DISPLAY item)); 6e64d5a4cd (CUST-FICO-CREDIT-SCORE PIC 9(3) (CUSTFILE record): FICO score '1X3' (non-digit data in a numeric DISPLAY item), customer 902 with an XREF record pointing to it) (recorded generator differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator"
+    ],
     "killed": 1605,
     "l5": false,
     "l6": false,
@@ -24417,7 +24521,7 @@
     "unaccounted": 4
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (1605/3922 caught; 4163 of 4163 mutants, seed 0); 4 of 2317 survivors unaccounted, of which 2 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): f6287a0ed1 (ACCT-ID PIC 9(11) (ACCTFILE record): account '0000000090X' with an XREF record pointing to it (non-digit data in a numeric DISPLAY item)); 6e64d5a4cd (CUST-FICO-CREDIT-SCORE PIC 9(3) (CUSTFILE record): FICO score '1X3' (non-digit data in a numeric DISPLAY item), customer 902 with an XREF record pointing to it))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (1605/3922 caught; 4163 of 4163 mutants, seed 0); 4 of 2317 survivors unaccounted, of which 2 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): f6287a0ed1 (ACCT-ID PIC 9(11) (ACCTFILE record): account '0000000090X' with an XREF record pointing to it (non-digit data in a numeric DISPLAY item)); 6e64d5a4cd (CUST-FICO-CREDIT-SCORE PIC 9(3) (CUSTFILE record): FICO score '1X3' (non-digit data in a numeric DISPLAY item), customer 902 with an XREF record pointing to it) (recorded generator differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -24644,9 +24748,11 @@
     "summary": "uses 5 rules; 1 differs, 4 matched; differs (RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
     "total_rules": 5
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -24789,7 +24895,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 43,
     "chosen": 134,
@@ -24970,9 +25076,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -25302,7 +25410,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 16,
     "chosen": 2304,
@@ -25853,9 +25961,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -26176,7 +26286,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 57,
     "chosen": 151,
@@ -26606,9 +26716,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -26892,7 +27004,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 56,
     "chosen": 168,
@@ -27290,9 +27402,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -27559,7 +27673,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "accounted": 46,
     "chosen": 145,
@@ -27959,9 +28073,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -28448,12 +28564,12 @@
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
   ],
   "corpus_ref": "59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e",
-  "coverage_from": "det-sweep coverage ledger, freshness at build time",
+  "coverage_from": "det-sweep coverage ledger freshness recomputed now",
   "crucible_baseline_ref": "v0.19.0 (d0e7ebe9)",
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
    "cics": "v0.19.0",
-   "estate": "v0.12.0",
+   "estate": "v0.13.0",
    "language": "v1.9.0"
   },
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
@@ -28463,7 +28579,7 @@
    "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
-  "record_status_from": "evidence.py status at build time",
+  "record_status_from": "evidence.py status, recomputed now",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
@@ -28474,7 +28590,7 @@
    }
   },
   "translator_commit": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
-  "translator_from": "translator fingerprint as stored with the survey"
+  "translator_from": "translator fingerprint compared with the tree now"
  },
  "summary": {
   "cics_programs": 25,
@@ -28493,24 +28609,24 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 0,
-   "L5": 0,
-   "L6": 0
+   "L4": 10,
+   "L5": 25,
+   "L6": 7
   },
   "histogram_stale_survey": {
    "L0": 0,
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 0,
-   "L5": 0,
-   "L6": 0
+   "L4": 10,
+   "L5": 25,
+   "L6": 7
   },
   "holes": 10,
-  "levels_stale": 0,
-  "levels_stale_survey": 0,
+  "levels_stale": 42,
+  "levels_stale_survey": 42,
   "programs": 44,
-  "records_current": 30,
+  "records_current": 25,
   "refused_whole": 0,
   "source_unread": 0,
   "translated_whole": 42,
@@ -28518,7 +28634,9 @@
   "with_record": 30
  },
  "survey_translator": {
-  "current": true,
-  "fingerprint": "2f48a1e9f9c54a54ff086f136c2f0f6dbb144c0f468877c3bc0a7e16804b7d48"
+  "current": false,
+  "fingerprint": "2f48a1e9f9c54a54ff086f136c2f0f6dbb144c0f468877c3bc0a7e16804b7d48",
+  "now": "cc3fc16056a6dde3a34df2e3af07b3bc6741884d0e74b68ef9c90bb9573bcb8a",
+  "why": "the translator changed since the survey ran"
  }
 }

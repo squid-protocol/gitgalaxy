@@ -3991,7 +3991,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -4233,9 +4233,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -4354,7 +4356,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -4596,9 +4598,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -4729,7 +4733,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -4971,9 +4975,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5081,7 +5087,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -5323,9 +5329,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -5742,7 +5750,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -6204,9 +6212,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -6310,7 +6320,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -6749,9 +6759,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -6896,7 +6908,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -7138,9 +7150,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -7303,7 +7317,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -7545,9 +7559,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -7677,7 +7693,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -7919,9 +7935,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8029,7 +8047,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -8271,9 +8289,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8381,7 +8401,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -8650,9 +8670,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -8800,7 +8822,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -9266,9 +9288,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9365,7 +9389,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -9634,9 +9658,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -9744,7 +9770,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -9986,9 +10012,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10096,7 +10124,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -10338,9 +10366,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -10462,7 +10492,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -10940,9 +10970,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -11050,7 +11082,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -11319,9 +11351,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -11473,7 +11507,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -11742,9 +11776,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -11879,7 +11915,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -12170,9 +12206,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12282,7 +12320,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -12760,9 +12798,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -12897,7 +12937,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -13279,9 +13319,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13389,7 +13431,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -13658,9 +13700,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -13779,7 +13823,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -14048,9 +14092,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -14160,7 +14206,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -14638,9 +14684,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -14737,7 +14785,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -15006,9 +15054,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -15105,7 +15155,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -15374,9 +15424,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -15486,7 +15538,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -15964,9 +16016,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -16208,7 +16262,7 @@
     }
    },
    "level": "L3",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -16590,9 +16644,11 @@
     "paragraphs_unrun": 2,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -16727,7 +16783,7 @@
     }
    },
    "level": "L3",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -17109,9 +17165,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
+   "stale_inputs": [
+    "translator"
+   ],
+   "stale_since": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
+   "survey_stale": true,
    "translation": {
     "gap_classes": [],
     "hole_count": 0,
@@ -17133,18 +17191,18 @@
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
   ],
   "corpus_ref": "9cfe321e2028f4f91a780bbb7d4cbb8393565f76",
-  "coverage_from": "det-sweep coverage ledger, freshness at build time",
+  "coverage_from": "det-sweep coverage ledger freshness recomputed now",
   "crucible_baseline_ref": "v0.19.0 (d0e7ebe9)",
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
    "cics": "v0.19.0",
-   "estate": "v0.12.0",
+   "estate": "v0.13.0",
    "language": "v1.9.0"
   },
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [],
   "pin_manifest": "tests/crucible_pins.toml",
-  "record_status_from": "evidence.py status at build time",
+  "record_status_from": "evidence.py status, recomputed now",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
@@ -17155,7 +17213,7 @@
    }
   },
   "translator_commit": "664495d8e0001ddd947253bf95ea67e928a7d0ef",
-  "translator_from": "translator fingerprint as stored with the survey"
+  "translator_from": "translator fingerprint compared with the tree now"
  },
  "summary": {
   "cics_programs": 29,
@@ -17173,8 +17231,8 @@
    "L0": 0,
    "L1": 0,
    "L2": 0,
-   "L3": 0,
-   "L4": 0,
+   "L3": 2,
+   "L4": 27,
    "L5": 0,
    "L6": 0
   },
@@ -17182,14 +17240,14 @@
    "L0": 0,
    "L1": 0,
    "L2": 0,
-   "L3": 0,
-   "L4": 0,
+   "L3": 2,
+   "L4": 27,
    "L5": 0,
    "L6": 0
   },
   "holes": 0,
-  "levels_stale": 0,
-  "levels_stale_survey": 0,
+  "levels_stale": 29,
+  "levels_stale_survey": 29,
   "programs": 29,
   "records_current": 0,
   "refused_whole": 0,
@@ -17199,7 +17257,9 @@
   "with_record": 0
  },
  "survey_translator": {
-  "current": true,
-  "fingerprint": "2f48a1e9f9c54a54ff086f136c2f0f6dbb144c0f468877c3bc0a7e16804b7d48"
+  "current": false,
+  "fingerprint": "2f48a1e9f9c54a54ff086f136c2f0f6dbb144c0f468877c3bc0a7e16804b7d48",
+  "now": "cc3fc16056a6dde3a34df2e3af07b3bc6741884d0e74b68ef9c90bb9573bcb8a",
+  "why": "the translator changed since the survey ran"
  }
 }

@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `664495d8e0001ddd947253bf95ea67e928a7d0ef` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `664495d8e0001ddd947253bf95ea67e928a7d0ef` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
-The translation survey matches the translator in the tree (translator fingerprint `2f48a1e9f9c5`).
+> **Stale survey.** The translation survey ran at commit `664495d8e0001ddd947253bf95ea67e928a7d0ef` and the translator changed since the survey ran: the translator in the tree has fingerprint `cc3fc16056a6`. The 6 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
 
 ## How to read this report
 
@@ -42,15 +42,16 @@ The translation survey matches the translator in the tree (translator fingerprin
 | level | programs | of which stale (awaiting re-check) |
 |---|---|---|
 | L0 | 0 | 0 |
-| L1 | 1 | 0 |
+| L1 | 1 | 1 |
 | L2 | 0 | 0 |
 | L3 | 0 | 0 |
-| L4 | 5 | 0 |
+| L4 | 5 | 5 |
 | L5 | 0 | 0 |
 | L6 | 0 | 0 |
 
-- stale (`*`, last measured): 0 of 6 programs; the rest are current
-- L2+: 5 (0 awaiting re-check); L3+: 5 (0 awaiting re-check); L4+: 5 (0 awaiting re-check)
+- stale (`*`, last measured): 6 of 6 programs; the rest are current
+- of which stale because the translation survey predates the translator: 6
+- L2+: 5 (5 awaiting re-check); L3+: 5 (5 awaiting re-check); L4+: 5 (5 awaiting re-check)
 
 - programs: 6 (with an EXEC CICS command: 3; source not read: 0)
 - translated whole: 6; refused whole: 0; holes left: 0
@@ -86,16 +87,18 @@ From `tests/equivalence/estate_options/dbb-mortgage-application.json`: 9 values 
 
 | program | level | translated / statements | holes | case | det port | scenarios | record | paragraphs | branches (raw) | branches (net of infeasible) | det-port mutation (raw) | det-port mutation | CICS commands oracle-backed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| zBuilder/MortgageApplication/cobol/epscmort.cbl | L4 | 61/61 | 0 | mortgage-cmort | equal | 16 | none | 6/6 (100.0%) | 19/21 (90.5%) | 19/19 (100.0%) | — | not measured (no det_mutation/ entry) | 5/5 |
-| zBuilder/MortgageApplication/cobol/epscsmrt.cbl | L4 | 13/13 | 0 | mortgage-csmrt | equal | 6 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not measured (no det_mutation/ entry) | — |
-| zBuilder/MortgageApplication/cobol/epsmlist.cbl | L4 | 51/51 | 0 | mortgage-mlist | equal | 10 | none | 6/6 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) | — | not measured (no det_mutation/ entry) | 3/6 |
-| zBuilder/MortgageApplication/cobol/epsmpmt.cbl | L4 | 27/27 | 0 | mortgage-mpmt | equal | None | none | 4/4 (100.0%) | 12/12 (100.0%) | 12/12 (100.0%) | 71% | raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 60 of 78 survivors unaccounted | — |
-| zBuilder/MortgageApplication/cobol/epsnbrvl.cbl | L4 | 52/52 | 0 | mortgage-nbrvl | equal | None | none | 3/3 (100.0%) | 22/22 (100.0%) | 22/22 (100.0%) | 72% | raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 60 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them) | — |
-| zBuilder/MortgageApplication/cobol/epscsmrd.cbl | L1 | 59/59 | 0 | — | — | — | — | not measured | not measured | not measured | — | not measured (no det_mutation/ entry) | 2/9 |
+| zBuilder/MortgageApplication/cobol/epscmort.cbl | L4* | 61/61 | 0 | mortgage-cmort | equal | 16 | none | 6/6 (100.0%) | 19/21 (90.5%) | 19/19 (100.0%) | — | not measured (no det_mutation/ entry) | 5/5 |
+| zBuilder/MortgageApplication/cobol/epscsmrt.cbl | L4* | 13/13 | 0 | mortgage-csmrt | equal | 6 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not measured (no det_mutation/ entry) | — |
+| zBuilder/MortgageApplication/cobol/epsmlist.cbl | L4* | 51/51 | 0 | mortgage-mlist | equal | 10 | none | 6/6 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) | — | not measured (no det_mutation/ entry) | 3/6 |
+| zBuilder/MortgageApplication/cobol/epsmpmt.cbl | L4* | 27/27 | 0 | mortgage-mpmt | equal | None | none | 4/4 (100.0%) | 12/12 (100.0%) | 12/12 (100.0%) | 71% | raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 60 of 78 survivors unaccounted | — |
+| zBuilder/MortgageApplication/cobol/epsnbrvl.cbl | L4* | 52/52 | 0 | mortgage-nbrvl | equal | None | none | 3/3 (100.0%) | 22/22 (100.0%) | 22/22 (100.0%) | 72% | raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 60 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them) | — |
+| zBuilder/MortgageApplication/cobol/epscsmrd.cbl | L1* | 59/59 | 0 | — | — | — | — | not measured | not measured | not measured | — | not measured (no det_mutation/ entry) | 2/9 |
 
 ## Per program
 
-### zBuilder/MortgageApplication/cobol/epscmort.cbl -- L4
+### zBuilder/MortgageApplication/cobol/epscmort.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
 
 - **Executed equivalent** on the 16 scenarios of mortgage-cmort against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -122,7 +125,9 @@ From `tests/equivalence/estate_options/dbb-mortgage-application.json`: 9 values 
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** 2 branch outcomes unrun; ASSUMED / DIFFERS entries named: X27, X31, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### zBuilder/MortgageApplication/cobol/epscsmrt.cbl -- L4
+### zBuilder/MortgageApplication/cobol/epscsmrt.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of mortgage-csmrt against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -142,7 +147,9 @@ From `tests/equivalence/estate_options/dbb-mortgage-application.json`: 9 values 
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### zBuilder/MortgageApplication/cobol/epsmlist.cbl -- L4
+### zBuilder/MortgageApplication/cobol/epsmlist.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
 
 - **Executed equivalent** on the 10 scenarios of mortgage-mlist against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -172,7 +179,9 @@ From `tests/equivalence/estate_options/dbb-mortgage-application.json`: 9 values 
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X31, X42, X52; commands without oracle backing: ENDBR, READNEXT, STARTBR; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### zBuilder/MortgageApplication/cobol/epsmpmt.cbl -- L4
+### zBuilder/MortgageApplication/cobol/epsmpmt.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of mortgage-mpmt against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 60 of 78 survivors unaccounted)
@@ -188,7 +197,9 @@ From `tests/equivalence/estate_options/dbb-mortgage-application.json`: 9 values 
 - **Det-port mutation:** raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 60 of 78 survivors unaccounted
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### zBuilder/MortgageApplication/cobol/epsnbrvl.cbl -- L4
+### zBuilder/MortgageApplication/cobol/epsnbrvl.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
 
 - **Executed equivalent** on the batch runs of mortgage-nbrvl against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 60 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them))
@@ -204,7 +215,9 @@ From `tests/equivalence/estate_options/dbb-mortgage-application.json`: 9 values 
 - **Det-port mutation:** raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 60 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### zBuilder/MortgageApplication/cobol/epscsmrd.cbl -- L1
+### zBuilder/MortgageApplication/cobol/epscsmrd.cbl -- L1*
+
+- **Stale level:** L1 is the last measurement, stale since `664495d8e000` (translator); not yet re-checked
 
 - **Next level needs:** held at L1 (owner, 2026-12-21, #11679): it translates whole with no hole, but the oracle cannot compile the source for any scenario -- it statically CALLs its sibling EPSCSMRI, whose IBM XML PARSE GnuCOBOL 3.1.2 does not implement -- so no equivalence case can run it. An oracle model of XML PARSE would be assumption-only and carries no L2+ claim without a per-program ruling (definition_of_done.md section 4; registers X82-X86): the rung waits on the z/OS calibration of #6492
 - **Translation:** 59/59 statements, 0 holes; whole: yes
@@ -252,7 +265,7 @@ From the spec entries of the commands the programs use, with the register's stat
 
 - translator commit (the survey's): `664495d8e0001ddd947253bf95ea67e928a7d0ef`
 - corpus pin: `dbb-mortgage-application` at `ce2c1be58eb049e000c6627bd8273263fef0c606`
-- crucible pins: cics `v0.19.0`, estate `v0.12.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
+- crucible pins: cics `v0.19.0`, estate `v0.13.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
 - oracle base image: `debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251`
 - oracle images the evidence records ran on: none

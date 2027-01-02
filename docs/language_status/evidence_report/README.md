@@ -12,16 +12,16 @@ These files are derived output, published on the `generated` branch and not comm
 
 | estate | programs | L0 | L1 | L2 | L3 | L4 | L5 | L6 |
 |---|---|---|---|---|---|---|---|---|
-| [aws-mainframe-modernization-carddemo](aws-mainframe-modernization-carddemo/report.md) | 44 | 2 | 0 | 0 | 0 | 10 | 25 | 7 |
-| [cics-async-api-credit-card-application-example](cics-async-api-credit-card-application-example/report.md) | 10 | 0 | 0 | 0 | 0 | 7 | 0 | 3 |
-| [cics-banking-sample-application-cbsa](cics-banking-sample-application-cbsa/report.md) | 31 | 0 | 0 | 0 | 0 | 26 | 0 | 5 |
-| [cics-crucible](cics-crucible/report.md) | 139 | 0 | 0 | 0 | 0 | 139 | 0 | 0 |
-| [cics-genapp](cics-genapp/report.md) | 31 | 0 | 0 | 0 | 0 | 31 | 0 | 0 |
-| [dbb-mortgage-application](dbb-mortgage-application/report.md) | 6 | 0 | 1 | 0 | 0 | 5 | 0 | 0 |
-| [estate-crucible](estate-crucible/report.md) | 62 | 0 | 0 | 0 | 0 | 62 | n/a | n/a |
-| [example-health-apis](example-health-apis/report.md) | 29 | 0 | 0 | 0 | 2 | 27 | 0 | 0 |
-| [zecs](zecs/report.md) | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 |
-| total | 359 | 2 | 1 | 0 | 2 | 314 | 25 | 15 |
+| [aws-mainframe-modernization-carddemo](aws-mainframe-modernization-carddemo/report.md) | 44 | 2 | 0 | 0 | 0 | 10 (10 stale) | 25 (25 stale) | 7 (7 stale) |
+| [cics-async-api-credit-card-application-example](cics-async-api-credit-card-application-example/report.md) | 10 | 0 | 0 | 0 | 0 | 7 (7 stale) | 0 | 3 (3 stale) |
+| [cics-banking-sample-application-cbsa](cics-banking-sample-application-cbsa/report.md) | 31 | 0 | 0 | 0 | 0 | 26 (26 stale) | 0 | 5 (5 stale) |
+| [cics-crucible](cics-crucible/report.md) | 139 | 0 | 0 | 0 | 0 | 139 (139 stale) | 0 | 0 |
+| [cics-genapp](cics-genapp/report.md) | 31 | 0 | 0 | 0 | 0 | 31 (31 stale) | 0 | 0 |
+| [dbb-mortgage-application](dbb-mortgage-application/report.md) | 6 | 0 | 1 (1 stale) | 0 | 0 | 5 (5 stale) | 0 | 0 |
+| [estate-crucible](estate-crucible/report.md) | 62 | 0 | 0 | 0 | 0 | 62 (62 stale) | n/a | n/a |
+| [example-health-apis](example-health-apis/report.md) | 29 | 0 | 0 | 0 | 2 (2 stale) | 27 (27 stale) | 0 | 0 |
+| [zecs](zecs/report.md) | 7 | 0 | 0 | 0 | 0 | 7 (7 stale) | 0 | 0 |
+| total | 359 | 2 | 1 (1 stale) | 0 | 2 (2 stale) | 314 (314 stale) | 25 (25 stale) | 15 (15 stale) |
 
 estate-crucible: the levels above L4 are n/a: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407).
 

@@ -780,6 +780,284 @@
      }
     }
    }
+  },
+  "typescript": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-02",
+     "by": "churn worker for #12191",
+     "authority": [
+      "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value",
+       "destructuring assignment to existing names",
+       "cast or non-null lvalue: (x as T).y = v, x!.y = v"
+      ],
+      "compound": [
+       "+= -= *= /= %= **= <<= >>= >>>= &= |= ^=",
+       "logical assignment &&= ||= ??=",
+       "++ / --"
+      ],
+      "element": [
+       "obj.prop =",
+       "arr[i] =",
+       "this.#field =",
+       "delete obj.key"
+      ],
+      "mutator": [
+       "Array push/pop/shift/unshift/splice/sort/reverse/fill/copyWithin",
+       "Map and Set set/add/delete/clear",
+       "DOM appendChild/removeChild/replaceChild/insertBefore/setAttribute/classList.add"
+      ],
+      "buffer": [
+       "TypedArray set",
+       "DataView setUint8 family",
+       "Buffer write family"
+      ],
+      "cell": [
+       "Atomics.store/add/exchange/compareExchange",
+       "Object.assign / Object.defineProperty",
+       "Reflect.set / Reflect.deleteProperty"
+      ]
+     }
+    }
+   }
+  },
+  "scala": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-02",
+     "by": "churn worker for #12191",
+     "authority": [
+      "https://docs.scala-lang.org/scala3/book/control-structures.html",
+      "https://docs.scala-lang.org/overviews/collections-2.13/concrete-mutable-collection-classes.html",
+      "https://docs.scala-lang.org/overviews/collections-2.13/overview.html"
+     ],
+     "forms": {
+      "assignment": [
+       "re-assignment of a var",
+       "setter sugar obj.field = v"
+      ],
+      "compound": [
+       "+= -= *= /= %= &= |= ^= <<= >>= >>>= on a var (Scala has no ++ / --)"
+      ],
+      "element": [
+       "arr(i) = v and map(k) = v (update sugar)"
+      ],
+      "mutator": [
+       "mutable collections += -= ++= --=",
+       "append/prepend/addOne/addAll/insert/remove/clear/update/put/getOrElseUpdate",
+       "sortInPlace/filterInPlace/mapInPlace",
+       "enqueue/dequeue/push/pop"
+      ],
+      "buffer": [
+       "StringBuilder append / ++= / insert / setCharAt",
+       "System.arraycopy, java.util.Arrays.fill"
+      ],
+      "cell": [
+       "Atomic* set/getAndSet/compareAndSet/incrementAndGet/updateAndGet",
+       "Java reflective Field.set"
+      ]
+     }
+    }
+   }
+  },
+  "groovy": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-02",
+     "by": "churn worker for #12191",
+     "authority": [
+      "https://docs.groovy-lang.org/latest/html/documentation/core-operators.html",
+      "https://docs.groovy-lang.org/latest/html/groovy-jdk/java/util/List.html"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value on an existing name",
+       "multiple assignment (a, b) = list"
+      ],
+      "compound": [
+       "+= -= *= /= %= **= <<= >>= >>>= &= |= ^=",
+       "elvis assignment ?=",
+       "++ / --"
+      ],
+      "element": [
+       "obj.prop =",
+       "obj.@field =",
+       "list[i] = and map['k'] =",
+       "dynamic property obj.\"$name\" ="
+      ],
+      "mutator": [
+       "list add/addAll/remove/removeAt/removeLast/clear/push/pop/sort/reverse(true)/unique/removeAll/retainAll",
+       "left shift append: list << item",
+       "map put/putAll/putAt/remove"
+      ],
+      "buffer": [
+       "StringBuilder append and <<",
+       "Arrays.fill"
+      ],
+      "cell": [
+       "Atomic* set/incrementAndGet/compareAndSet",
+       "setProperty / metaClass property write"
+      ]
+     }
+    }
+   }
+  },
+  "embedded_python": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-02",
+     "by": "churn worker for #12191",
+     "authority": [
+      "https://docs.python.org/3/reference/simple_stmts.html",
+      "https://docs.micropython.org/en/latest/library/machine.html",
+      "https://docs.micropython.org/en/latest/library/framebuf.html"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value on an existing name (a first binding is not counted, #11125)",
+       "global / nonlocal rebinding"
+      ],
+      "compound": [
+       "augmented assignment: += -= *= /= //= %= **= @= &= |= ^= >>= <<="
+      ],
+      "element": [
+       "obj.attr =",
+       "seq[i] = and slice assignment, memoryview included",
+       "del d[k]",
+       "machine.mem8/16/32[addr] ="
+      ],
+      "mutator": [
+       "list append/extend/insert/remove/pop/clear/sort/reverse",
+       "dict update/setdefault/pop/popitem/clear",
+       "set add/discard/remove"
+      ],
+      "buffer": [
+       "struct.pack_into",
+       "readinto / recv_into filling a caller's buffer",
+       "framebuf pixel/fill/text/line/rect/blit/scroll"
+      ],
+      "cell": [
+       "Pin value(x)/on()/off()/toggle()/high()/low()",
+       "peripheral setters with an argument: PWM duty_u16/freq, DAC write",
+       "setattr"
+      ]
+     }
+    }
+   }
+  },
+  "acs": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-02",
+     "by": "churn worker for #12191",
+     "authority": [
+      "https://www.ibm.com/docs/en/zos/latest?topic=routines-writing-acs"
+     ],
+     "forms": {
+      "assignment": [
+       "SET &variable = value (the ACS language's one write statement)"
+      ]
+     }
+    }
+   }
+  },
+  "agc_assembly": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-02",
+     "by": "churn worker for #12191",
+     "authority": [
+      "https://www.ibiblio.org/apollo/assembly_language_manual.html",
+      "docs/state_mutation_rule_contract.md"
+     ],
+     "forms": {
+      "assignment": [
+       "store: TS, DXCH, XCH, LXCH, QXCH",
+       "interpretive store: STORE, STODL, STOVL, STCALL, STQ"
+      ],
+      "compound": [
+       "read-modify-write of erasable memory: INCR, AUG, DIM, ADS"
+      ],
+      "element": [
+       "indexed store: INDEX followed by a store"
+      ],
+      "cell": [
+       "output channel writes: WRITE, WAND, WOR"
+      ]
+     }
+    }
+   }
+  },
+  "assembly": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-02",
+     "by": "churn worker for #12191",
+     "authority": [
+      "https://www.felixcloutier.com/x86/",
+      "docs/state_mutation_rule_contract.md"
+     ],
+     "forms": {
+      "compound": [
+       "in-place arithmetic mnemonics: inc, dec, neg, not, xadd"
+      ],
+      "cell": [
+       "xchg, cmpxchg"
+      ]
+     }
+    }
+   }
+  },
+  "m4": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-02",
+     "by": "churn worker for #12191",
+     "authority": [
+      "https://www.gnu.org/software/m4/manual/m4.html",
+      "https://www.gnu.org/software/autoconf/manual/autoconf.html"
+     ],
+     "forms": {
+      "mutator": [
+       "pushdef (popdef is cleanup)",
+       "m4_append / m4_append_uniq",
+       "m4_set_add / m4_set_add_all / m4_set_remove"
+      ]
+     }
+    }
+   }
+  },
+  "yacc": {
+   "attest": {
+    "inventory": {
+     "date": "2027-01-02",
+     "by": "churn worker for #12191",
+     "authority": [
+      "https://pubs.opengroup.org/onlinepubs/9699919799/utilities/yacc.html",
+      "docs/state_mutation_rule_contract.md"
+     ],
+     "forms": {
+      "assignment": [
+       "C assignment inside an action block, $$ = included"
+      ],
+      "compound": [
+       "C compound assignment and ++ / -- inside an action"
+      ],
+      "element": [
+       "writes through ->, [i] and a dereferenced pointer inside an action"
+      ],
+      "buffer": [
+       "memcpy / strcpy / sprintf into an existing buffer inside an action"
+      ]
+     }
+    }
+   }
   }
  }
 }

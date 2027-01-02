@@ -4175,7 +4175,7 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
-      "scheme/racket/cpnanopass.ss": 0.303,
+      "scheme/racket/cpnanopass.ss": 0.288,
       "scheme/racket/eval.c": -1.139,
       "scheme/racket/fun.c": -0.672,
       "scheme/racket/io.ss": 1.46,
@@ -4186,7 +4186,7 @@
       "scheme/racket_scheme/LICENSE.txt": 0.0,
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": -0.438,
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 0.24,
-      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 0.678,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 0.557,
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 0.43,
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": -0.042,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 0.097,
@@ -4789,8 +4789,8 @@
       "tcl/sqlite/README.md": 0.0,
       "tcl/sqlite/malloc_common.tcl": 1.658,
       "tcl/sqlite/speedtest.tcl": 0.433,
-      "tcl/sqlite/tester.tcl": -0.102,
-      "tcl/sqlite/testrunner.tcl": -1.145
+      "tcl/sqlite/tester.tcl": -0.062,
+      "tcl/sqlite/testrunner.tcl": -1.026
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0.0

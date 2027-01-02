@@ -568,6 +568,12 @@ _LINK = (
     "    @U();",
     "}",
 )
+_LINK_EIB = (
+    *_LINK[:5],
+    "    eibresp = DetCics.resp(@R);",
+    "    eibresp2 = task.transferResp2();",
+    *_LINK[7:],
+)
 # (the program is a literal, or a data name as the health programs write it)
 _LINKS_TO = re.compile(r"\A// EXEC CICS LINK PROGRAM\(('?[\w-]+'?)\) COMMAREA\(([A-Z0-9-]+)\) [^\n]*END-EXEC")
 
@@ -581,6 +587,7 @@ class _Link:
     record: str
     port: str
     write_back: str
+    plain_eib: bool = False
 
     @property
     def end(self) -> int:
@@ -599,18 +606,24 @@ def _link(lines: list[str], i: int) -> _Link | None:
     if not (said and packed and sent and checked):
         return None
     names = {"@R": sent[1], "@P": sent[2], "@E": checked[1], "@U": f"unpack_{packed[1]}"}
-    for offset, want in enumerate(_LINK):
-        for mark, name in names.items():
-            want = want.replace(mark, name)
-        if lines[i + offset] != pad + want:
-            return None
-    return _Link(i, said[1], said[2], sent[2], f"unpack_{packed[1]}")
+    for template, plain_eib in ((_LINK, False), (_LINK_EIB, True)):
+        ok = True
+        for offset, want in enumerate(template):
+            for mark, name in names.items():
+                want = want.replace(mark, name)
+            if lines[i + offset] != pad + want:
+                ok = False
+                break
+        if ok:
+            return _Link(i, said[1], said[2], sent[2], f"unpack_{packed[1]}", plain_eib)
+    return None
 
 
-def _queue_helper() -> str:
+def _queue_helper(plain_eib: bool = False) -> str:
     # the sites pass lambdas, not method references: idiomatic.py's leaf test reads `name(` as the call (#10909)
     names = {"@R": "reply", "@E": "exit", "ports.@P()": "link.get()", "@U()": "writeBack.run()"}
-    body = "\n".join(f"        {line}" for line in _LINK)
+    template = _LINK_EIB if plain_eib else _LINK
+    body = "\n".join(f"        {line}" for line in template)
     for mark, name in names.items():
         body = body.replace(mark, name)
     return (
@@ -649,7 +662,7 @@ def incident_reports(java: str) -> tuple[str, int]:
     if len(reports) != 1:
         return java, 0
     close, links = reports[0]
-    out = [*lines[: close + 1], "", *_queue_helper().split("\n"), *lines[close + 1 :]]
+    out = [*lines[: close + 1], "", *_queue_helper(links[0].plain_eib).split("\n"), *lines[close + 1 :]]
     for x in reversed(links):
         pad = lines[x.start][: -len("try {")]
         out[x.start : x.end] = [f"{pad}{_QUEUE_HELPER}(() -> ports.{x.port}(), () -> {x.write_back}());"]
@@ -661,11 +674,12 @@ def incident_reports(java: str) -> tuple[str, int]:
 _CHECKED_HELPER = "linkReturned"
 # what follows a LINK's port call: the statements of `_LINK`'s `try`
 _CHECKED = tuple(line[4:] for line in _LINK[1:-3])
+_CHECKED_EIB = tuple(line[4:] for line in _LINK_EIB[1:-3])
 _PORT_CALL = re.compile(r"\A( +)String (\w+) = (ports\.\w+\(\)|link\.get\(\));")
 
 
-def _checked(lines: list[str], i: int) -> tuple[str, str] | None:
-    """(indent, port call) when line i starts a LINK's call and checks, and nothing later reads what they declare."""
+def _checked(lines: list[str], i: int) -> tuple[str, str, bool] | None:
+    """(indent, port call, plain_eib) when line i starts a LINK's call and checks, and nothing later reads what they declare."""
     sent = _PORT_CALL.fullmatch(lines[i])
     if sent is None or i + len(_CHECKED) > len(lines):
         return None
@@ -673,9 +687,16 @@ def _checked(lines: list[str], i: int) -> tuple[str, str] | None:
     declared = re.fullmatch(rf"{pad}String (\w+) = task\.abendExit\(\);", lines[i + 1])
     if declared is None:
         return None
-    for offset, want in enumerate(_CHECKED):
-        if lines[i + offset] != pad + want.replace("ports.@P()", call).replace("@R", reply).replace("@E", declared[1]):
-            return None
+    matched_eib: bool | None = None
+    for template, plain_eib in ((_CHECKED, False), (_CHECKED_EIB, True)):
+        if all(
+            lines[i + offset] == pad + want.replace("ports.@P()", call).replace("@R", reply).replace("@E", declared[1])
+            for offset, want in enumerate(template)
+        ):
+            matched_eib = plain_eib
+            break
+    if matched_eib is None:
+        return None
     # the report's helper is a LINK by construction; anywhere else the statement's own comment says so
     said = next((x.strip() for x in reversed(lines[:i]) if x.strip().startswith(("// ", "/**"))), "")
     if call != "link.get()" and not said.startswith("// EXEC CICS LINK "):
@@ -685,11 +706,12 @@ def _checked(lines: list[str], i: int) -> tuple[str, str] | None:
             break
         if _word(reply, line) or _word(declared[1], line):
             return None
-    return pad, call
+    return pad, call, matched_eib
 
 
-def _checked_helper() -> list[str]:
-    body = [f"        {line}".replace("String @R = ports.@P();", "") for line in _CHECKED]
+def _checked_helper(plain_eib: bool = False) -> list[str]:
+    template = _CHECKED_EIB if plain_eib else _CHECKED
+    body = [f"        {line}".replace("String @R = ports.@P();", "") for line in template]
     body = [line.replace("@R", "reply").replace("@E", "exit") for line in body if line.strip()]
     return [
         "    /** What follows every LINK: a task that abended or ended goes no further, then EIBRESP and EIBRESP2. */",
@@ -707,12 +729,16 @@ def checked_links(java: str) -> tuple[str, int]:
     found = {i: hit for i in range(len(lines)) if (hit := _checked(lines, i)) is not None}
     if len(found) < 2:  # one site: a helper says nothing the site did not
         return java, 0
+    plain_eib = next(iter(found.values()))[2]
+    if any(hit[2] != plain_eib for hit in found.values()):
+        return java, 0
     close = next(k for k in range(min(found), len(lines)) if lines[k] == "    }")
     shift = close + 1
-    lines[shift:shift] = ["", *_checked_helper()]
-    grown = len(_checked_helper()) + 1
+    helper = _checked_helper(plain_eib)
+    lines[shift:shift] = ["", *helper]
+    grown = len(helper) + 1
     for i in sorted(found, reverse=True):
-        pad, call = found[i]
+        pad, call, _ = found[i]
         at = i + grown if i > close else i
         lines[at : at + len(_CHECKED)] = [f"{pad}{_CHECKED_HELPER}({call});"]
     return "\n".join(lines), len(found)

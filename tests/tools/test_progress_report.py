@@ -708,3 +708,12 @@ def test_the_page_shows_the_level_apps_with_their_cap():
     lines = "\n".join(pr._open_world_lines(cc))
     assert "#11407" in lines and "capped at L4" in lines
     assert "| Batch Badlands | `BDLD` | 2 | 0 | 0 | 0 | 0 | 2 | n/a | n/a | 2 |" in lines
+
+
+def test_the_whole_sentence_is_counted_never_fixed_text():
+    def lv(n, whole):
+        return {"ladder": {"programs": n, "translated_whole": whole}}
+
+    assert pr.open_world_whole([lv(3, 3), lv(17, 17)]) == "All 20 programs now translate whole."
+    assert pr.open_world_whole([lv(3, 3), lv(17, 5)]) == "8 of 20 programs translate whole so far."
+    assert pr.open_world_whole([{"ladder": None}]) == "No level app is surveyed yet."

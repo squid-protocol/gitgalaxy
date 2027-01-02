@@ -1,0 +1,34 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAFRL",
+ "program_source": "estate/apps/AIXA/cobol/AIXAFRL.cbl",
+ "copy_dirs": [],
+ "job": null,
+ "step": null,
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SLOTS": {
+   "input": "@case/seed.txt",
+   "organization": "relative",
+   "reclen": 40,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAFRL.cbl",
+   "record": "SLOT-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA): AIXAFRL claims slots in an RRDS (no JCL in the estate runs it, so no job or step is stated; the DD is SLOTS). Each dataset line is a four-digit slot number then the 40-byte record; slots 5 and 12 are taken. The first WRITE of slot 3 stores it (00), the second answers 22 (slot occupied), and the READ of empty slot 9 answers 23: all from the program's own statements. IBM (Enterprise COBOL for z/OS 6.4 Language Reference, File status key): 24 is a WRITE beyond the externally defined boundary of a relative file; the program never causes it, so the fault answers the first WRITE 24. Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS.",
+ "faults": [
+  {
+   "name": "write-beyond-file",
+   "plan": [
+    {
+     "dd": "SLOTS",
+     "op": "WRITE",
+     "nth": 1,
+     "status": "24"
+    }
+   ]
+  }
+ ]
+}

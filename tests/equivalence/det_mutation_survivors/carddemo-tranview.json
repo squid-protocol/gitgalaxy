@@ -132,6 +132,33 @@
    ]
   },
   {
+   "id": "23cddbcffb",
+   "op": "LIT",
+   "line": 107,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 107: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "37a2c5696d",
    "op": "LIT",
    "line": 107,
@@ -139,6 +166,60 @@
    "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
    "verdict": "equivalent",
    "reason": "Storage image IMAGE_s_WS_MISC_STORAGE chunk mutation is unobservable as working-storage fields are initialized or overwritten before use."
+  },
+  {
+   "id": "7267c52a8a",
+   "op": "LIT",
+   "line": 118,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 118: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "5656c00ff2",
+   "op": "LIT",
+   "line": 119,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 119: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
   },
   {
    "id": "ca929c46e6",
@@ -169,6 +250,195 @@
    ]
   },
   {
+   "id": "37ee11ca30",
+   "op": "LIT",
+   "line": 128,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 128: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "5b8c1b956a",
+   "op": "LIT",
+   "line": 129,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 129: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "aaad42f49c",
+   "op": "LIT",
+   "line": 130,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 130: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "d2863977fd",
+   "op": "LIT",
+   "line": 132,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 132: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "a01999f47f",
+   "op": "LIT",
+   "line": 133,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 133: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "05ac78bcaf",
+   "op": "LIT",
+   "line": 140,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 140: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "56f295e4b9",
+   "op": "LIT",
+   "line": 143,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 143: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "6ffc71a73d",
    "op": "LIT",
    "line": 146,
@@ -176,6 +446,33 @@
    "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
    "verdict": "equivalent",
    "reason": "Storage image IMAGE_s_WS_MISC_STORAGE chunk mutation is unobservable as working-storage fields are initialized or overwritten before use."
+  },
+  {
+   "id": "c3660c8f64",
+   "op": "LIT",
+   "line": 152,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 152: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
   },
   {
    "id": "33d437ca6f",
@@ -215,6 +512,60 @@
    "reason": "Storage image IMAGE_s_WS_MISC_STORAGE chunk mutation is unobservable as working-storage fields are initialized or overwritten before use."
   },
   {
+   "id": "1a9fb43abd",
+   "op": "LIT",
+   "line": 157,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 157: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "ddc250536d",
+   "op": "LIT",
+   "line": 161,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 161: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "d56a0a7ae5",
    "op": "LIT",
    "line": 162,
@@ -240,6 +591,87 @@
     "dto-pf3",
     "low-value-selected",
     "october-header"
+   ]
+  },
+  {
+   "id": "3b9c483a6a",
+   "op": "LIT",
+   "line": 165,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 165: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "026efa6e1d",
+   "op": "LIT",
+   "line": 168,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 168: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "f9713c9479",
+   "op": "LIT",
+   "line": 189,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 189: one byte of the DFHCOMMAREA initial image; the program reads DFHCOMMAREA(1:EIBCALEN) only, which the passed COMMAREA replaces.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -422,6 +854,33 @@
    ]
   },
   {
+   "id": "9cfea92da7",
+   "op": "CON",
+   "line": 254,
+   "before": "private final Field f120_TDESCI = Field.alphanumeric(s_COTRN1AI, 275, 60, false);",
+   "after": "private final Field f120_TDESCI = Field.alphanumeric(s_COTRN1AI, 275, 61, false);",
+   "verdict": "equivalent",
+   "reason": "Shifts or widens one map field's declared bytes: an O field is written and sent through the same shifted field, received input is overwritten before SEND, attribute and colour bytes stay LOW-VALUES, and a byte past the BMS LENGTH never reaches the terminal.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "c88aa5708f",
    "op": "CON",
    "line": 254,
@@ -438,6 +897,60 @@
    "after": "private final Field f150_MNAMEI = Field.alphanumeric(s_COTRN1AI, 411, 31, false);",
    "verdict": "equivalent",
    "reason": "f150_MNAMEI BMS input field is output-only in tranview and never read as input."
+  },
+  {
+   "id": "cca112f800",
+   "op": "CON",
+   "line": 262,
+   "before": "private final Field f136_TPROCDTA = Field.alphanumeric(s_COTRN1AI, 373, 1, false);",
+   "after": "private final Field f136_TPROCDTA = Field.alphanumeric(s_COTRN1AI, 374, 1, false);",
+   "verdict": "equivalent",
+   "reason": "Shifts or widens one map field's declared bytes: an O field is written and sent through the same shifted field, received input is overwritten before SEND, attribute and colour bytes stay LOW-VALUES, and a byte past the BMS LENGTH never reaches the terminal.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "1a66e3a043",
+   "op": "CON",
+   "line": 263,
+   "before": "private final Field f138_TPROCDTI = Field.alphanumeric(s_COTRN1AI, 378, 10, false);",
+   "after": "private final Field f138_TPROCDTI = Field.alphanumeric(s_COTRN1AI, 378, 11, false);",
+   "verdict": "equivalent",
+   "reason": "Shifts or widens one map field's declared bytes: an O field is written and sent through the same shifted field, received input is overwritten before SEND, attribute and colour bytes stay LOW-VALUES, and a byte past the BMS LENGTH never reaches the terminal.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
   },
   {
    "id": "63b9c4a3d3",
@@ -658,6 +1171,60 @@
    ]
   },
   {
+   "id": "29868bf819",
+   "op": "CON",
+   "line": 351,
+   "before": "private final Field f350_TRAN_MERCHANT_ID = Field.zoned(s_TRAN_RECORD, 143, 9, 0, false, false, false);",
+   "after": "private final Field f350_TRAN_MERCHANT_ID = Field.zoned(s_TRAN_RECORD, 143, 9, 1, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "TRAN-MERCHANT-ID is only moved to MIDI; the numeric-to-alphanumeric move truncates on the right, giving the same nine digits.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "9c74d24980",
+   "op": "CON",
+   "line": 351,
+   "before": "private final Field f350_TRAN_MERCHANT_ID = Field.zoned(s_TRAN_RECORD, 143, 9, 0, false, false, false);",
+   "after": "private final Field f350_TRAN_MERCHANT_ID = Field.zoned(s_TRAN_RECORD, 143, 10, 0, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "TRAN-MERCHANT-ID is only moved to MIDI; the numeric-to-alphanumeric move truncates on the right, giving the same nine digits.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "fe6537798f",
    "op": "CON",
    "line": 354,
@@ -859,6 +1426,33 @@
    "reason": "f469_EIBTASKN is only stored into: bytes 13..16 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "8daf2001c6",
+   "op": "CON",
+   "line": 394,
+   "before": "private final Field f473_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f473_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is stored and read through the same declared field, so one decimal place changes the stored bytes and not the value either reader gets back.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -1264,6 +1858,60 @@
    ]
   },
   {
+   "id": "4778e0bd11",
+   "op": "CON",
+   "line": 523,
+   "before": "f312_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "f312_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 15, 2, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "WS-CURTIME-MILSEC is never moved to a map field or the COMMAREA.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "d678e06c09",
+   "op": "DEL",
+   "line": 523,
+   "before": "f312_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "/* f312_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-CURTIME-MILSEC is never moved to a map field or the COMMAREA.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "20796aa2c8",
    "op": "CON",
    "line": 544,
@@ -1273,6 +1921,33 @@
    "reason": "pack_f343_TRAN_RECORD: bytes 16-16 of s_TRAN_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5d5127eb96",
+   "op": "DEL",
+   "line": 545,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 16, 2, false), f345_TRAN_TYPE_CD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 16, 2, false), f345_TRAN_TYPE_CD, CS); */",
+   "verdict": "equivalent",
+   "reason": "The dropped putText packs the record area before READ, which replaces the whole record; no WRITE or REWRITE follows.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -1316,6 +1991,33 @@
    ]
   },
   {
+   "id": "5ffb8bfc35",
+   "op": "DEL",
+   "line": 547,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 32, 100, false), f348_TRAN_DESC, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 32, 100, false), f348_TRAN_DESC, CS); */",
+   "verdict": "equivalent",
+   "reason": "The dropped putText packs the record area before READ, which replaces the whole record; no WRITE or REWRITE follows.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "b26e800af5",
    "op": "CON",
    "line": 548,
@@ -1325,6 +2027,33 @@
    "reason": "pack_f343_TRAN_RECORD: bytes 202-202 of s_TRAN_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8619ed56a1",
+   "op": "DEL",
+   "line": 549,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 202, 50, false), f352_TRAN_MERCHANT_CITY, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 202, 50, false), f352_TRAN_MERCHANT_CITY, CS); */",
+   "verdict": "equivalent",
+   "reason": "The dropped putText packs the record area before READ, which replaces the whole record; no WRITE or REWRITE follows.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -1353,6 +2082,33 @@
     "dto-pf3",
     "low-value-selected",
     "october-header"
+   ]
+  },
+  {
+   "id": "1c923bff17",
+   "op": "DEL",
+   "line": 553,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 304, 26, false), f356_TRAN_PROC_TS, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRAN_RECORD, 304, 26, false), f356_TRAN_PROC_TS, CS); */",
+   "verdict": "equivalent",
+   "reason": "The dropped putText packs the record area before READ, which replaces the whole record; no WRITE or REWRITE follows.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -1418,6 +2174,33 @@
     "dto-pf3",
     "low-value-selected",
     "october-header"
+   ]
+  },
+  {
+   "id": "d67ee0a745",
+   "op": "CON",
+   "line": 567,
+   "before": "f355_TRAN_ORIG_TS = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 278, 26, false), CS);",
+   "after": "f355_TRAN_ORIG_TS = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 278, 27, false), CS);",
+   "verdict": "equivalent",
+   "reason": "TRAN-ORIG-TS is moved only to TORIGDTI, PIC X(10), so a 27th byte is truncated away.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -1636,6 +2419,33 @@
    ]
   },
   {
+   "id": "ff9b588f54",
+   "op": "LIT",
+   "line": 604,
+   "before": "case \"TRANSACT\" -> new DetCics.Store<TranRecord>(tranRecordRepository::findAll, e -> e.toRecord(CS), b -> TranRecord.fromRecord(b, CS), e -> task.write(\"TRANSACT\", () -> tranRecordRepository.save(e)), e -> task.write(\"TRANSACT\", () -> tranRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> tranRecordRepository.findById(id_TranRecord(rec))).withLengths(CicsTask.recordLengths(\"TranRecord\"));",
+   "after": "case \"TRANSACT\" -> new DetCics.Store<TranRecord>(tranRecordRepository::findAll, e -> e.toRecord(CS), b -> TranRecord.fromRecord(b, CS), e -> task.write(\"TRANSACT\", () -> tranRecordRepository.save(e)), e -> task.write(\"XRANSACT\", () -> tranRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> tranRecordRepository.findById(id_TranRecord(rec))).withLengths(CicsTask.recordLengths(\"TranRecord\"));",
+   "verdict": "unreachable",
+   "reason": "The literal is inside the write lambda of the file definition; COTRN01C issues no WRITE to TRANSACT.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "5d13aec632",
    "op": "LIT",
    "line": 605,
@@ -1661,6 +2471,33 @@
     "dto-pf3",
     "low-value-selected",
     "october-header"
+   ]
+  },
+  {
+   "id": "ba2fac6e42",
+   "op": "LIT",
+   "line": 605,
+   "before": "default -> throw new Hole(\"CICS file \" + n + \": no store in the generated project\");",
+   "after": "default -> throw new Hole(\"XICS file \" + n + \": no store in the generated project\");",
+   "verdict": "unreachable",
+   "reason": "The default text of a translator hole, on an arm this program's translation (95/95, no holes) never reaches.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -1752,6 +2589,33 @@
    ]
   },
   {
+   "id": "2319dce190",
+   "op": "CON",
+   "line": 646,
+   "before": "Cobol.move(d.getCdemoAcctStatus() == null ? \"\" : d.getCdemoAcctStatus(), Field.alphanumeric(s, base + 129, 1, false), CS);",
+   "after": "Cobol.move(d.getCdemoAcctStatus() == null ? \"\" : d.getCdemoAcctStatus(), Field.alphanumeric(s, base + 129, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The account status packed two bytes long spills into the card number's first byte, which the next statement packs over it.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "beb8a0663f",
    "op": "AOR",
    "line": 646,
@@ -1786,6 +2650,33 @@
    "after": "case \"XULL\" -> Cobol.move(f359_DFHNULL, f474_EIBAID, CS);",
    "verdict": "unreachable",
    "reason": "NULL key case in runTask AID switch is never pressed in any test scenario."
+  },
+  {
+   "id": "a9691db21f",
+   "op": "CON",
+   "line": 651,
+   "before": "Cobol.move(d.getCdemoCt01TrnidLast() == null ? \"\" : d.getCdemoCt01TrnidLast(), Field.alphanumeric(s, base + 176, 16, false), CS);",
+   "after": "Cobol.move(d.getCdemoCt01TrnidLast() == null ? \"\" : d.getCdemoCt01TrnidLast(), Field.alphanumeric(s, base + 176, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "TRNID-LAST packed one byte long at base+176 spills into the page number at base+192, which is packed straight after it.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
   },
   {
    "id": "349e498132",
@@ -1925,6 +2816,60 @@
    "reason": "exactCommarea check is false in both operands as exactCommarea is false and commarea length equals storage length."
   },
   {
+   "id": "8604f247d9",
+   "op": "LIT",
+   "line": 724,
+   "before": "f11_WS_TRAN_DATE = \"00/00/00\";",
+   "after": "f11_WS_TRAN_DATE = \"X0/00/00\";",
+   "verdict": "equivalent",
+   "reason": "WS-TRAN-DATE's initial value is never read: the field is only used after a transaction date has been moved into it, or not at all.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "211f165f33",
+   "op": "LIT",
+   "line": 725,
+   "before": "f14_CDEMO_FROM_TRANID = \"    \";",
+   "after": "f14_CDEMO_FROM_TRANID = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "The changed initial COMMAREA value is replaced by DFHCOMMAREA when a COMMAREA arrives, and with none the XCTL passes no COMMAREA, so it is never seen.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "0d8b7f376f",
    "op": "ROR",
    "line": 727,
@@ -1941,6 +2886,33 @@
    "after": "if (!(caWhole == null)) {",
    "verdict": "unreachable",
    "reason": "IndexOutOfBoundsException catch block is unreachable because COTRN01C does not index past commarea."
+  },
+  {
+   "id": "0ce2fd2b0a",
+   "op": "LIT",
+   "line": 765,
+   "before": "f341_CCDA_MSG_THANK_YOU = \"Thank you for using CardDemo application...       \";",
+   "after": "f341_CCDA_MSG_THANK_YOU = \"Xhank you for using CardDemo application...       \";",
+   "verdict": "equivalent",
+   "reason": "CCDA-MSG-THANK-YOU is declared and initialised by the COPY, and no statement of COTRN01C reads it.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
   },
   {
    "id": "4cdff29076",
@@ -1982,6 +2954,33 @@
     "tv-first-read-ioerr",
     "tv-first-read-notfnd",
     "tv-full-width-record"
+   ]
+  },
+  {
+   "id": "26cfe91060",
+   "op": "LIT",
+   "line": 771,
+   "before": "f351_TRAN_MERCHANT_NAME = \"                                                  \";",
+   "after": "f351_TRAN_MERCHANT_NAME = \"X                                                 \";",
+   "verdict": "equivalent",
+   "reason": "TRAN-MERCHANT-NAME reaches the screen only after a successful READ has replaced the record, so its initial value is never seen.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -2036,6 +3035,33 @@
    "reason": "Goback control-flow exception is caught internally by runTask; super() call behavior is completely unobservable."
   },
   {
+   "id": "e5b6a65414",
+   "op": "DEL",
+   "line": 801,
+   "before": "heldKey.clear();",
+   "after": "/* heldKey.clear(); */",
+   "verdict": "equivalent",
+   "reason": "The held READ UPDATE key is read only by REWRITE or DELETE, and COTRN01C issues neither.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "622cb8870e",
    "op": "AOR",
    "line": 808,
@@ -2057,6 +3083,60 @@
    "reason": "f466_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "59db5dbc21",
+   "op": "LIT",
+   "line": 829,
+   "before": "case \"PF8\" -> Cobol.move(f378_DFHPF8, f474_EIBAID, CS);",
+   "after": "case \"XF8\" -> Cobol.move(f378_DFHPF8, f474_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "Without this case label EIBAID stays blank instead of that AID; the program tests only the AIDs it names, and this is not one of them.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "69c35288a8",
+   "op": "LIT",
+   "line": 837,
+   "before": "case \"PF16\" -> Cobol.move(f386_DFHPF16, f474_EIBAID, CS);",
+   "after": "case \"XF16\" -> Cobol.move(f386_DFHPF16, f474_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "Without this case label EIBAID stays blank instead of that AID; the program tests only the AIDs it names, and this is not one of them.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -2116,6 +3196,33 @@
    ]
   },
   {
+   "id": "7187a7b190",
+   "op": "LIT",
+   "line": 845,
+   "before": "case \"PF24\" -> Cobol.move(f394_DFHPF24, f474_EIBAID, CS);",
+   "after": "case \"XF24\" -> Cobol.move(f394_DFHPF24, f474_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "Without this case label EIBAID stays blank instead of that AID; the program tests only the AIDs it names, and this is not one of them.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "6b9ac9df07",
    "op": "AOR",
    "line": 848,
@@ -2170,6 +3277,33 @@
    "reason": "PerformExit depth mismatch check is unreachable because nested perform exit mismatch never occurs."
   },
   {
+   "id": "bf27143ee1",
+   "op": "LIT",
+   "line": 887,
+   "before": "CicsTask task = region.linked(\"COTRN01C\", request);",
+   "after": "CicsTask task = region.linked(\"XOTRN01C\", request);",
+   "verdict": "harness-gap",
+   "reason": "The program name given to linked() or run() selects a service only in a deployed region; the proof runs this facade whatever the name says.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "d27a7a0f33",
    "op": "LIT",
    "line": 888,
@@ -2190,6 +3324,7 @@
     "atk-pf5",
     "atk-pf9",
     "atk-plain-entry",
+    "atk-stamped-selected",
     "dto-enter",
     "dto-first-entry",
     "dto-pf3",
@@ -2300,6 +3435,60 @@
     "dto-pf3",
     "low-value-selected",
     "october-header"
+   ]
+  },
+  {
+   "id": "484d69b0e4",
+   "op": "CON",
+   "line": 1011,
+   "before": "perform(2, 2);",
+   "after": "perform(2, 3);",
+   "verdict": "equivalent",
+   "reason": "PERFORM 2 THRU 3: paragraph 2 always ends the task by XCTL (or abends), so control never falls on into paragraph 3.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "74763b5f0c",
+   "op": "CON",
+   "line": 1019,
+   "before": "perform(2, 2);",
+   "after": "perform(2, 3);",
+   "verdict": "equivalent",
+   "reason": "PERFORM 2 THRU 3: paragraph 2 always ends the task by XCTL (or abends), so control never falls on into paragraph 3.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -2474,6 +3663,33 @@
    ]
   },
   {
+   "id": "2005618b11",
+   "op": "CON",
+   "line": 1137,
+   "before": "return 3;",
+   "after": "return 4;",
+   "verdict": "equivalent",
+   "reason": "The paragraph is performed only as its own range (or XCTL ends the task first), so the next-paragraph index it returns is ignored.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
    "id": "0a79ca0287",
    "op": "CON",
    "line": 1199,
@@ -2483,6 +3699,33 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "abc5f2c0c4",
+   "op": "LIT",
+   "line": 1218,
+   "before": "if (typed7.get(\"TITLE01\") != null) {",
+   "after": "if (typed7.get(\"XITLE01\") != null) {",
+   "verdict": "equivalent",
+   "reason": "The received value is not stored in its input field; that field is filled again by the header or option build before the map is sent.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -2511,6 +3754,60 @@
     "dto-pf3",
     "low-value-selected",
     "october-header"
+   ]
+  },
+  {
+   "id": "462453021f",
+   "op": "CON",
+   "line": 1281,
+   "before": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp8), 9, true, false, CS);",
+   "after": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp8), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CICS RESP values have at most three digits, so a ten-digit store keeps the same value as WS-RESP-CD S9(09).",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
+   ]
+  },
+  {
+   "id": "db0c7b6543",
+   "op": "CON",
+   "line": 1302,
+   "before": "f315_WS_CURDATE_MM = Cobol.zoned(f305_WS_CURDATE_MONTH, 2, 0, false, false, CS);",
+   "after": "f315_WS_CURDATE_MM = Cobol.zoned(f305_WS_CURDATE_MONTH, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The source holds at most two digits, so a three-digit zoned value moved into the two-digit item keeps the same digits.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {
@@ -2565,6 +3862,33 @@
     "dto-pf3",
     "low-value-selected",
     "october-header"
+   ]
+  },
+  {
+   "id": "41496ae16a",
+   "op": "CON",
+   "line": 1362,
+   "before": "return 7;",
+   "after": "return 8;",
+   "verdict": "equivalent",
+   "reason": "The paragraph is performed only as its own range (or XCTL ends the task first), so the next-paragraph index it returns is ignored.",
+   "tried": [
+    "atk-link-pf3",
+    "atk-pa1",
+    "atk-pen",
+    "atk-pf10",
+    "atk-pf13",
+    "atk-pf19",
+    "atk-pf21",
+    "atk-pf22",
+    "atk-pf4",
+    "atk-pf5",
+    "atk-pf9",
+    "atk-plain-entry",
+    "atk-stamped-selected",
+    "dto-enter",
+    "dto-first-entry",
+    "dto-pf3"
    ]
   },
   {

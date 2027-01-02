@@ -14,7 +14,8 @@
    "input": "app/data/ASCII/dailytran.txt",
    "entity": "TranRecord",
    "copybook": "app/cpy/CVTRA05Y.cpy",
-   "record": "TRAN-RECORD"
+   "record": "TRAN-RECORD",
+   "append": "@case/dailytran-9999.txt"
   }
  },
  "commarea": {
@@ -497,7 +498,8 @@
     {"name": "send-map-invmpsz", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CT00", "CDEMO-FROM-PROGRAM": "COTRN00C", "CDEMO-PGM-CONTEXT": 1}, "receive": {"COTRN1A": {"TRNIDINI": ""}}, "faults": [{"cmd": "SEND-MAP", "map": "COTRN1A", "resp": "INVMPSZ"}], "why": "#11193: a re-sent screen fails with INVMPSZ; no RETURN TRANSID follows"},
     {"name": "send-map-tsioerr", "aid": "DFHPF2", "commarea": {"CDEMO-FROM-TRANID": "CT00", "CDEMO-FROM-PROGRAM": "COTRN00C", "CDEMO-PGM-CONTEXT": 1}, "receive": {"COTRN1A": {"TRNIDINI": ""}}, "faults": [{"cmd": "SEND-MAP", "map": "COTRN1A", "resp": "TSIOERR"}], "why": "#11193: the invalid-key screen fails with TSIOERR"},
     {"name": "october-header", "aid": "DFHENTER", "clock": "2022/10/18 10:30:15.00", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 0}, "why": "#11193: the screen header's month has two significant digits only from October on; the case's clock is in July"},
-    {"name": "low-value-selected", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 0, "CDEMO-CT01-TRN-SELECTED": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"}, "why": "#11193: a first entry whose CDEMO-CT01-TRN-SELECTED is LOW-VALUES does not run PROCESS-ENTER-KEY"}
+    {"name": "low-value-selected", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CC00", "CDEMO-FROM-PROGRAM": "COSGN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 0, "CDEMO-CT01-TRN-SELECTED": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"}, "why": "#11193: a first entry whose CDEMO-CT01-TRN-SELECTED is LOW-VALUES does not run PROCESS-ENTER-KEY"},
+    {"name": "stamped-selected", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CT00", "CDEMO-FROM-PROGRAM": "COTRN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 0, "CDEMO-CT01-TRN-SELECTED": "9999999999999999"}, "why": "#11193: a selected transaction with a processing date (dailytran.txt holds none), so the screen's TPROCDT shows it"}
   ],
  "notes": "CardDemo's view-transaction screen (transaction CT01, program COTRN01C): entered from the transaction list with a selected transaction it reads it and shows every field (the amount through an edited picture); ENTER looks one up, PF3 returns, PF4 clears, PF5 goes to the list. The TRANSACT file is loaded from CardDemo's own dailytran.txt (the same 350-byte layout, CVTRA05Y / CVTRA06Y, that POSTTRAN posts into it). Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."
 }

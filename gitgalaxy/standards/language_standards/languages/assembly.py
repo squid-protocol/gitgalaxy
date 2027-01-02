@@ -365,7 +365,21 @@ DEFINITION: dict[str, Any] = {
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(r"\b(?:call|bl)\s+(?:printf|puts|sys_write)\b", re.I),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"(?i)\b(?:byte|word|dword|qword)[ \t]+ptr\b"),
+        # #12203: a conversion or extension instruction (the string moves `movsb` / `movsd` are not), or a size override
+        # (`dword ptr [x]`, NASM `dword [x]`). The instruction takes the override on its own line with it: one site.
+        "explicit_casts": re.compile(
+            r"(?<![^\n])[ \t]*(?:[\w.$@?]{1,80}:[ \t]*)?"
+            r"(?:v?f?cvt[a-z0-9]{0,20}(?:\.[a-z0-9]{1,4}){0,3}|[su]cvtf"
+            r"|mov[sz]x|movsxd|movz(?:b[wlq]|w[lq])|movs(?:b[wlq]|w[lq]|lq)"
+            r"|cbw|cwde|cdqe|cwd|cdq|cqo|cbtw|cwtl|cwtd|cltd|cltq|cqto"
+            r"|[su]xt[bhw](?:16)?(?:\.w)?|[sz]ext\.[bhw]|fild|fist(?:tp|p)?)"
+            r"(?![\w.:])(?![ \t]+(?:d[bwdq]|equ)\b)"
+            r"(?:[^\n;]{0,80}?(?:\b(?:byte|word|dword|qword|tbyte|fword|oword|xmmword|ymmword|zmmword)[ \t]+ptr\b"
+            r"|(?<![.\w])(?:byte|word|dword|qword|tword|oword|yword|zword)[ \t]*\[))?"
+            r"|\b(?:byte|word|dword|qword|tbyte|fword|oword|xmmword|ymmword|zmmword)[ \t]+ptr\b"
+            r"|(?<![.\w])(?:byte|word|dword|qword|tword|oword|yword|zword)[ \t]*\[",
+            re.I,
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # Hard execution destruction and unrecoverable hardware exceptions. [cite: 780]
         "panics_and_aborts": re.compile(r"(?i)\b(?:hlt|ud2|brk|svc|int[ \t]+3)\b"),

@@ -14,7 +14,7 @@ from gitgalaxy.core.reachability_facts import yacc_symbol_references
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
-from .c import _C_PROJECT_ASSERTS
+from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS, _C_ENCODING_CALLS, _C_PROJECT_ASSERTS
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -191,7 +191,15 @@ DEFINITION: dict[str, Any] = {
         "debug_prints": re.compile(r"\b(printf|fprintf|vprintf|puts|yyerror)\b"),
         "explicit_casts": re.compile(
             r"\([ \t]{0,20}(?:int|char|short|long|float|double|void|unsigned|signed|[A-Z]\w*)"
-            r"[ \t]{0,20}\*?[ \t]{0,20}\)[ \t]{0,20}[a-zA-Z_$]"
+            r"[ \t]{0,20}\*?[ \t]{0,20}\)[ \t]{0,20}(?=[a-zA-Z_$])"
+            # #12203: a multi-word, `_t`, tagged or pointer type, the C++ named casts and C's conversion calls
+            r"|(?<!sizeof)(?<!sizeof )\([ \t]{0,20}(?:(?:const|volatile)[ \t]{1,4})?"
+            r"(?:(?:unsigned|signed|long|short)(?:[ \t]{1,4}(?:int|char|long|short|double)){1,3}"
+            r"|[a-z_]\w{0,60}_t|(?:struct|union|enum)[ \t]{1,4}\w{1,60}|[a-zA-Z_]\w{0,60}(?=[ \t]{0,4}\*))"
+            r"(?:[ \t]{0,4}\*){0,3}[ \t]{0,20}\)[ \t]{0,20}(?=[a-zA-Z_$(&*\"0-9])"
+            r"|\b(?:static|dynamic|reinterpret|const)_cast[ \t]*<"
+            r"|(?=[abcmsw])" + _C_CONVERSION_GUARD + r"(?:" + _C_CONVERSIONS + r")[ \t]*\("
+            r"|" + _C_ENCODING_CALLS
         ),
         "panics_and_aborts": re.compile(r"\b(abort|exit|YYABORT)\b"),
         "thread_sleeps": None,

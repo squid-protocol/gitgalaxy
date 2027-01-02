@@ -171,9 +171,15 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         "telemetry": None,
         "debug_prints": re.compile(r"\b(?:A_Log(?:Int|Float)?|A_PrintBold|Printf(?:Ex)?|DPrintf)[ \t]*\(", re.I),
-        # 40. explicit_casts: primitive conversions and `Class<T>(x)`.
+        # 40. explicit_casts: primitive conversions and `Class<T>(x)`. #12203: the id-type casts, `String.ToInt` / `ToDouble`,
+        # and a class cast of an engine base class (a user class's `MyClass(x)` reads as a call: open). Not a declaration
+        # (`void Weapon(..)`) or a method of that name.
         "explicit_casts": re.compile(
-            r"\b(?:int|uint|float|double|bool|name|string|sound|color|state)[ \t]*\(|\bClass[ \t]*<[^<>\n]{1,40}>[ \t]*\(",
+            r"\b(?:int|uint|float|double|bool|name|string|sound|color|state|SpriteID|TextureID|TranslationID)[ \t]*\("
+            r"|\bClass[ \t]*<[^<>\n]{1,40}>[ \t]*\("
+            r"|\.To(?:Int|Double)[ \t]*\("
+            r"|(?<![\w.])(?:(?<!\w[ \t])|(?<=\breturn[ \t]))(?:Actor|PlayerPawn|Inventory|Weapon|Ammo|CustomInventory"
+            r"|StateProvider|Powerup|Thinker)[ \t]*\((?![ \t]*\))",
             re.I,
         ),
         "panics_and_aborts": re.compile(r"\bThrowAbortException\b", re.I),

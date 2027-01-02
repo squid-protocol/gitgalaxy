@@ -118,8 +118,9 @@ configured what.
 Even with the detection pass, these stay blind and belong on this page:
 - **Object-like macro redirects.** `#define malloc(size) Curl_cmalloc(size)` (curl 8.17) or
   `#define xmalloc malloc` silently re-points an existing name. The literal call is still counted,
-  so the count is right, but *which* allocator runs is invisible. Function-like *aliases* under a
-  new name are **not** blind: epic step 2 (#3324) measured them on curl 8.18, where the
+  so the count is right, but *which* allocator runs is invisible. This is about redefining a name the
+  rule already counts. *Aliases* under a new name are **not** blind, whether function-like or bare
+  (`#define curlx_malloc malloc`, curl's form since early 2026): epic step 2 (#3324) measured them on curl 8.18, where the
   `curlx_*` alias layer carries 1,625 allocator call sites and literal plus aliases stays
   continuous (+4%) across the refactor that dropped the literal count 82%.
 - **Function-pointer tables reached only through a pointer.** CPython's `_PyMem_RawMalloc` is

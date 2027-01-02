@@ -258,7 +258,12 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
+        "_scope_filters": {
+            "branch": "outside_literals",
+            "short_circuit": "outside_literals",
+            # #10807: the chain keeps the literal default, then an indented declaration needs `declare global`
+            "globals": "outside_literals+ts_declare_global",
+        },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
         "calls_out": CALLS_OUT_TYPESCRIPT,
@@ -1052,6 +1057,11 @@ DEFINITION: dict[str, Any] = {
             # <Global>element` -- every crucible hit); the unambiguous handle is
             # `globalThis.`.
             r"\b(?:window|document|navigator|globalThis)\.(?=[\w$])|\bprocess\.env\b|\bimport\.meta\.env\b"
+            # #10807: an ambient binding. `declare var` at column 0, and an indented declaration only as a direct
+            # member of `declare global { }` (the `ts_declare_global` scope filter). The header is not a hit (C4).
+            r"|^declare[ \t]+(?:var|let|const(?![ \t]+enum\b))(?=[ \t]+[\w$\[{])"
+            r"|^[ \t]+(?:declare[ \t]+)?(?:var|let|const(?![ \t]+enum\b))(?=[ \t]+[\w$\[{])",
+            re.M,
         ),
         # 19. decorators (Decorators / Annotations)
         # #8863: a decorator opens a statement, a parameter or an argument list; `@` inside a word, a template literal or

@@ -159,8 +159,8 @@ paths:
   `crucible_pins.py bump estate` does not mention `levels.json`, and the levels-members test skips without a clone at the
   new tag: run it with `ESTATE_CRUCIBLE_PATH` on one (#9980). Writing `\uXXXX` through a heredoc can leave raw invisible
   characters (ruff RUF001): rewrite with Python (#8207).
-  A new family rule leaves the pages under `docs/keyword_depth/` stale (`test_keyword_depth_ledger.py` fails): run
-  `python tests/tools/keyword_depth.py ledger render`; `keyword_depth_ledger.py` run directly does nothing (#12682).
+  The pages under `docs/keyword_depth/` (not `plan.md`) are git-ignored and published by main (#12802); to read them locally run
+  `python tests/tools/keyword_depth.py ledger render`. `keyword_depth_ledger.py` run directly does nothing (#12682).
   `site/tools/docs_languages.py` takes no arguments, so even `--help` rewrites `site/docs/languages.json` (#12682).
 * **A strict test for a rule a sibling PR adds fails until that PR merges:** check `merged_at` (#8650).
 * **WebFetch cannot read large ibm.com/docs JCL topic pages:** ask for a local excerpt instead of retrying.

@@ -129,6 +129,12 @@ so a file with three sections and forty variables read 3. The rule now counts
 `.comm sym,4`; 70 → 226 on the same files) and the plant moves from
 `section .data` to `region dd 1`.
 
+TypeScript's `declare global {` is such a header (#10807). The `var` / `let` /
+`const` members directly in the block are ambient bindings and count, as does a
+`declare var|let|const` at column 0. The header, the `interface` and `namespace`
+members of the block, and `declare const enum` do not. A member on the header's
+own line is a known miss.
+
 **C5 · One owner.** Process control through the ambient class is
 `high_risk_execution`'s: csharp's `\bEnvironment\.` prefix counted the planted
 `Environment.Exit(payload)` (the other open cell); the prefix now excludes

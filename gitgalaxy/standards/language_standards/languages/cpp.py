@@ -41,6 +41,7 @@ from .c import (
     _C_MATH_FUNCS,
     _C_NOT_CONSOLE,
     _C_POINTER_CAST,
+    _C_PROJECT_ASSERTS,
     _C_RAW_SUPPRESSIONS,
     _C_REFLECTION_CALLS,
     _C_REGEX_CALLS,
@@ -677,6 +678,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\.|->)[ \t]{0,20}(?:at(?=[ \t]{0,20}\((?![ \t]{0,20}\)))|has_value(?=[ \t]{0,20}\())"
             r"|" + _C_CALL_SITE + r"(?:set_terminate|set_new_handler|Expects|Ensures|BOOST_(?:STATIC_)?ASSERT(?:_MSG)?"
             r"|(?:ABSL_(?:RAW_|INTERNAL_)?)?D?CHECK_(?:EQ|NE|LE|LT|GE|GT|NOTNULL|OK|STREQ|STRNE|STRCASEEQ|STRCASENE|NEAR|DOUBLE_EQ|FLOAT_EQ|INDEX|BOUNDS)|ABSL_(?:RAW_|INTERNAL_)?D?CHECK|DCHECK)(?=[ \t]*\()"
+            r"|" + _C_PROJECT_ASSERTS
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowing errors or bypassing types. EXCLUDES standard casting (Phase 5).

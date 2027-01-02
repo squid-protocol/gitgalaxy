@@ -101,6 +101,35 @@ def test_c_candidates_macros_and_the_literal_shield():
     assert "NOT_ALLOC" not in macros, "no rule hit and no call: nothing a wrapper could be"
 
 
+BARE_ALIASES = """\
+#define curlx_malloc malloc
+#  define curlx_strdup (strdup) /* the C library's */
+#define curlx_calloc\tcalloc // plain
+#define tool_malloc curlx_malloc
+#define curlx_realloc Curl_crealloc
+#define MAX_NAME NAME_LIMIT
+#define strdup _strdup
+#define same same
+#define BUFSIZE 1024
+#define ptr_type char *
+#define call_it malloc(4)
+int main(void) { return 0; }
+"""
+
+
+def test_a_bare_alias_of_an_allocator_is_a_macro_fact():
+    """curl's 2026 tree: `#define curlx_malloc malloc` has no parameter list, so 1,000 call sites had no wrapper."""
+    macros = {m["name"]: (m["hits"], m["called"]) for m in _facts("c", BARE_ALIASES)["macros"]}
+    assert macros == {
+        "curlx_malloc": (["memory_alloc"], ["malloc"]),
+        "curlx_strdup": (["memory_alloc"], ["strdup"]),
+        "curlx_calloc": (["memory_alloc"], ["calloc"]),
+        "tool_malloc": ([], ["curlx_malloc"]),
+        "curlx_realloc": ([], ["Curl_crealloc"]),
+        # Not MAX_NAME (a constant), not strdup (the literal rule counts its calls already), not a value, type or call.
+    }
+
+
 def test_a_language_without_a_preprocessor_records_no_macros():
     facts = _facts("python", "def log_it(message):\n    print(message)\n\n\ndef main():\n    log_it('x')\n")
     assert facts["macros"] == []

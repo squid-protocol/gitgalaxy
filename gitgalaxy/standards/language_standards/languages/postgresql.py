@@ -321,10 +321,15 @@ DEFINITION: dict[str, Any] = {
         # explicit_casts: `::type` and CAST(expr AS type) (linear form, not the
         # ReDoS-prone adjacent-quantifier idiom -- see db2_sql's explicit_casts).
         "explicit_casts": re.compile(
-            r"::[ \t]*[a-zA-Z_]\w{0,30}"
-            r"|\bCAST[ \t]*\([^()]{0,500}(?:\([^()]{0,300}\)[^()]{0,300}){0,10}[ \t]+AS[ \t]+[a-zA-Z_]\w{0,30}"
+            r"::[ \t]*\"?[a-zA-Z_]\w{0,30}"
+            r"|\bCAST[ \t]*\([^()]{0,500}(?:\([^()]{0,300}\)[^()]{0,300}){0,10}[ \t]+AS[ \t]+\"?[a-zA-Z_]\w{0,30}"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            r"|\bconvert_(?:to|from)[ \t]*\(",
+            r"|\bconvert_(?:to|from)[ \t]*\("
+            # #12203: conversion functions (text to number / date, the type-named casts, text and array), not their
+            # definitions. Formatting (`to_char`) is no cast; `to_json` is serialization_parsing's.
+            r"|(?<![\w$])(?<!FUNCTION )(?<!FUNCTION public\.)(?<!FUNCTION pg_catalog\.)"
+            r"(?:to_number|to_date|to_timestamp|to_hex|int[248]|float[48]|string_to_array|array_to_string|chr|ascii)"
+            r"[ \t]*\(",
             re.I,
         ),
         # panics_and_aborts: RAISE EXCEPTION and a bare re-raise (ASSERT is a check, not an abort: owner ruling, #8862).

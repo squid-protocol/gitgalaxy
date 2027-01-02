@@ -1,6 +1,6 @@
 {
  "format": "estate-crucible-baseline/1",
- "pinned_ref": "v0.12.0",
+ "pinned_ref": "v0.13.0",
  "key_generator": {
   "version": "0.4.0",
   "seed": 1,
@@ -133,6 +133,8 @@
   "H-0124": "PASS",
   "H-0125": "PASS",
   "H-0126": "PASS",
+  "H-0127": "PASS",
+  "H-0128": "PASS",
   "H-0129": "PASS",
   "H-0130": "PASS",
   "H-0131": "PASS",
@@ -186,21 +188,21 @@
  },
  "channels": {
   "programs": {
-   "pass": 114,
+   "pass": 116,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "units": {
-   "pass": 329,
+   "pass": 335,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "edges": {
-   "pass": 511,
+   "pass": 521,
    "fail": 0,
    "missing": 1,
    "phantom": 2,
@@ -221,14 +223,14 @@
    "unscored": 0
   },
   "data_items": {
-   "pass": 1507,
+   "pass": 1520,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "layouts": {
-   "pass": 857,
+   "pass": 864,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -326,14 +328,14 @@
    "unscored": 0
   },
   "file_control": {
-   "pass": 34,
+   "pass": 36,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "entry_points": {
-   "pass": 114,
+   "pass": 116,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -347,7 +349,7 @@
    "unscored": 0
   },
   "data_moves": {
-   "pass": 598,
+   "pass": 611,
    "fail": 0,
    "missing": 0,
    "phantom": 5,
@@ -411,5 +413,5 @@
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @38 procedure PRODPROC.CUSTBAL": "unscored",
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @42 procedure CUSTAUDT": "unscored"
  },
- "checks_total": 6122
+ "checks_total": 6177
 }

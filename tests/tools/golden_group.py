@@ -78,6 +78,19 @@ WHOLE_GRAPH = tuple(
             r"^2\. .+/unreferenced_functions_ratio$",
             r"^2\. .+/unreferenced_functions_count$",
         ),
+        # one number, rounded to 3 places: two members each tipped it over the edge and together they did not (#12899)
+        (
+            "repository composition z-score",
+            r"^2\. .+/(Repository Composition Fit \(Z-Score\)|Architectural Drift \(Z-Score\)|repo_macro_species/z_score"
+            r"|repo_composition_z)$|^12\. .+/Graph SQLite/Meta/repo_z_score$",
+            r"^2\. .+/File Composition Distribution/|" + _DB[1:] + r"PageRank/[^/]+@\d+$",
+        ),
+        # the graph sqlite writes that number into every file's row, so each row's digest moves with it
+        (
+            "graph row with the z-score",
+            r"^12\. .+/Graph SQLite/Artifacts/",
+            r"^12\. .+/Graph SQLite/Meta/repo_z_score$",
+        ),
     )
 )
 ATTRIBUTION = "🤖 Generated with [Claude Code](https://claude.com/claude-code)"

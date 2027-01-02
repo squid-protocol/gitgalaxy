@@ -129,7 +129,7 @@ def test_the_unpack_runs_before_the_outcome(tmp_path: Path) -> None:
     for item in ("wsTs", "wsTd", "wsRec"):
         # packed as the operand, unpacked once, and before the command's EIBRESP store
         assert f"pack_{item}()" in java
-        assert re.search(rf"unpack_{item}\(\);\n\s+Cobol\.store\(eibresp,", java), item
+        assert re.search(rf"unpack_{item}\(\);\n\s+(?:Cobol\.store\(eibresp,|eibresp = )", java), item
 
 
 def _packed_first(java: str, item: str) -> bool:
@@ -154,7 +154,7 @@ def test_every_into_command_keeps_its_area_typed(tmp_path: Path) -> None:
     assert "pack_wsNum()" not in res.java  # (a typed number that receives text stays bytes)
     for item in ITEMS:
         assert _packed_first(res.java, item), item
-        assert re.search(rf"unpack_{item}\(\);\n\s+Cobol\.store\(eibresp,", res.java), item
+        assert re.search(rf"unpack_{item}\(\);\n\s+(?:Cobol\.store\(eibresp,|eibresp = )", res.java), item
     assert "packed_wsAlt()" in res.java  # (the plain alias's operand; its holder is what is packed and read back)
 
 
@@ -227,7 +227,9 @@ def test_the_other_areas_a_command_writes_stay_typed(tmp_path: Path) -> None:
     # #10822: a date of digits alone (no DATESEP) into a number, then only read (WRITEQ TS FROM): typed
     assert "WS-NUMDATE" in reasons and "unpack_wsNumdate();" in res.java
     for item in ("wsDate", "wsTime", "wsRtr", "wsTdt", "wsChild", "wsDoc", "wsHost"):
-        assert re.search(rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+Cobol\.store\(eibresp,", res.java), item
+        assert re.search(
+            rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+(?:Cobol\.store\(eibresp,|eibresp = )", res.java
+        ), item
 
 
 def test_a_typed_number_is_assigned_with_no_bytes(tmp_path: Path) -> None:
@@ -342,7 +344,9 @@ def test_only_an_operand_the_command_writes_is_read_back(tmp_path: Path) -> None
         assert f"unpack_{item}();" in java, item
         assert _packed_first(java, item), item
     for item in ("wsNext", "wsPrev"):
-        assert re.search(rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+Cobol\.store\(eibresp,", java), item
+        assert re.search(
+            rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+(?:Cobol\.store\(eibresp,|eibresp = )", java
+        ), item
     for item in READ_ONLY:
         assert f"unpack_{item}();" not in java, item
 
@@ -445,10 +449,12 @@ def test_the_areas_written_through_other_options_stay_typed(tmp_path: Path) -> N
         assert _packed_first(res.java, item), item
         assert f"unpack_{item}();" in res.java, item
     for item in ("wsCname", "wsBase", "wsMod", "wsHval", "wsStat"):
-        assert re.search(rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+Cobol\.store\(eibresp,", res.java), item
+        assert re.search(
+            rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+(?:Cobol\.store\(eibresp,|eibresp = )", res.java
+        ), item
     # DEEDIT reads and writes its field, with no task call: packed once (length and data), read back before EIBRESP
     assert re.search(
-        r"Field (held\d+) = pack_wsDee\(\);[\s\S]*?deedit\(\1, \1\.length\(\)[^\n]*\n\s+unpack_wsDee\(\);\n\s+Cobol\.store\(eibresp,",
+        r"Field (held\d+) = pack_wsDee\(\);[\s\S]*?deedit\(\1, \1\.length\(\)[^\n]*\n\s+unpack_wsDee\(\);\n\s+(?:Cobol\.store\(eibresp,|eibresp = )",
         res.java,
     )
     assert "packed_wsAlt()" in res.java

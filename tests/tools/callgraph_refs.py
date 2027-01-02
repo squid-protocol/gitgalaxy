@@ -75,7 +75,8 @@ class RefGraph:
     vendored  repo-relative directory prefixes the gate scores as vendored (scope_vendored):
               no def, edge or engine link with an end in one is counted
     kinds     (caller_key, callee_key) -> the edge's call kind when the adapter reports one
-              other than `named` (clang_callgraph: ctor, dtor, conversion, operator, macro; #8161)
+              other than `named` (clang_callgraph: ctor, dtor, conversion, operator, macro; #8161;
+              go_callgraph: dynamic, a call through an interface or a func value)
     indexed   when not None, the only files scored (the contract's `indexed`): an engine link with an
               end anywhere else is out of scope, as a vendored one is (#8161: LAWS M3 for C#, Kotlin, PHP)
     """

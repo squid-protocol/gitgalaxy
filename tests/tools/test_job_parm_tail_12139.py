@@ -44,12 +44,12 @@ def test_anything_else_is_refused(step: dict, case: dict, why: str):
 
 
 @pytest.mark.parametrize(("job", "parm"), [("BDLDADD", "DAILY"), ("BDLDPRCJ", "MONTHLY"), ("BDLDRST", "MONTHLY")])
-def test_the_job_case_is_listed_assumed_never_proven(job: str, parm: str):
+def test_the_job_case_is_credited_as_assumed_never_proven(job: str, parm: str):
     path = REPO / "tests" / "equivalence" / "jobs" / f"estate-job-{job.lower()}.json"
     case = json.loads(path.read_text(encoding="utf-8"))
     assert case["steps"][-1]["parm"] == parm and case["steps"][-1]["assume"] == {"parm_tail_spaces": 8}
     key = ("estate-crucible", job)
-    assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X99" and key not in s2_job_proofs.ASSUMED_CREDIT
+    assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X99" and key in s2_job_proofs.ASSUMED_CREDIT
     record = json.loads((REPO / "tests" / "fixtures" / "s2_job_proofs.json").read_text(encoding="utf-8"))
     estate = record["estates"]["estate-crucible"]
     assert job not in estate["proven_jobs"] and job in estate["assumed_jobs"]
@@ -70,3 +70,9 @@ def test_the_job_case_launches_the_generated_job(job: str, step: str, config: st
     (forged,) = [s["forged_job"] for s in case["steps"] if "forged_job" in s]
     assert (forged["job"], forged["step"], forged["config"]) == (job, step, config)
     assert list(forged["whole_job"]["starts"]) == [start] and forged["whole_job"]["writes"]
+
+
+def test_the_owner_credited_the_six_batch_badlands_jobs():
+    """Owner 2027-01-01 (#12139): BDLDUT2 earns it once CPY020 runs equal (X93), with the other five."""
+    got = {job for estate, job in s2_job_proofs.ASSUMED_CREDIT if estate == "estate-crucible"}
+    assert got == {"BDLDADD", "BDLDCHK", "BDLDPRCJ", "BDLDRST", "BDLDUT2", "BDLDUT3"}

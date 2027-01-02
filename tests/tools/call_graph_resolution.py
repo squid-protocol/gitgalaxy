@@ -402,6 +402,19 @@ def _verdict(ref: RefGraph, ks: tuple, kd: tuple) -> str:
     return "unconfirmed"
 
 
+def _direct_edges(reference: str, ref: RefGraph, edges: set[tuple]) -> set[tuple]:
+    """The reference edges direct-call recall is taken over: a call whose text names its callee (kind `named`).
+
+    For C also only a callee name the reference defines in ONE file: with several (one per platform, or unrelated
+    `static` helpers) which file is meant depends on the build, and the engine keeps every copy as a `variant` row.
+    The rule reads the reference alone, never what the engine linked, so it drops hits and misses alike."""
+    out = {e for e in edges if ref.kind(e) == "named"}
+    if reference == REFERENCE["c"]:
+        files = collections.Counter(name for _path, name in ref.defs)
+        out = {e for e in out if files[e[1][1]] == 1}
+    return out
+
+
 def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
     """Engine links vs a reference graph. `repos` yields (name, RefGraph, engine db[, repo root]);
     with a root, each strict-precision and recall miss is also counted by shape family."""
@@ -424,6 +437,7 @@ def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
     # #8161: `variant` edges (report-only): their verdicts, and recall with them added to the confident links
     variant_counts: collections.Counter = collections.Counter()
     recall_variant_hits = 0
+    direct_hits = direct_total = 0
     labelled = False
     pyan_denom: collections.Counter = collections.Counter()
     families: collections.Counter = collections.Counter()
@@ -510,6 +524,9 @@ def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
             fkind_hits[fkind] += len(mapped_edges & linked)
         ambiguous_hits += len((mapped_edges & mine_amb) - mine)
         labelled = labelled or bool(ref.kinds)
+        direct = _direct_edges(reference, ref, mapped_edges)
+        direct_total += len(direct)
+        direct_hits += len(direct & mine)
         for e in mapped_edges:
             ref_kind_edges[ref.kind(e)] += 1
             # a labelled kind is reached by a call edge or (#8161 P3) the engine's `ctor` edge
@@ -630,6 +647,8 @@ def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
         labelled_hits = sum(n for k, n in ref_kind_hits.items() if k != "named")
         kinds["recall_named_pct"] = share(ref_kind_hits["named"], ref_kind_edges["named"])
         kinds["recall_labelled_kinds_pct"] = share(labelled_hits, labelled_edges)
+        kinds["direct_recall_pct"] = share(direct_hits, direct_total)
+        kinds["direct_edges"] = direct_total
     if reference == "pyan3" and pyan_denom:
         artifacts = pyan_denom["artifact_init_self"] + pyan_denom["artifact_line_mismatch"]
         adj_denom = recall_total - artifacts
@@ -784,6 +803,10 @@ def gated_metrics(py: dict[str, Any]) -> dict[str, Any]:
             out.pop(k)
         for k in ("reference_precision_pct", "reference_judged", "recall_all_kinds_pct"):
             out.pop(k)
+    if "direct_recall_pct" in py:
+        # reported and baselined, not gated: recall over direct calls only (_direct_edges)
+        out["direct_recall_pct"] = py["direct_recall_pct"]
+        out["direct_edges"] = py["direct_edges"]
     if "families" in py:
         out.update({k: py[k] for k in ("families", "family_fp", "family_fn")})
     if "pyan_denominator" in py:
@@ -857,6 +880,11 @@ def render(current: dict[str, Any], lang: str = "python") -> str:
             f"\nconfident links {reference} resolves outside the repo (not gated): {current['confident_external']}; "
             f"strict precision counting them wrong {pct(current['confident_strict_precision_pct'])}; "
             f"unmapped (an end {reference} has no function for) {current['confident_unmapped']}"
+        )
+    if current.get("direct_recall_pct") is not None:
+        lines.append(
+            f"\ndirect-call recall (not gated): {pct(current['direct_recall_pct'])} of {current['direct_edges']} direct "
+            f"calls, out of {current['pyan_edges']} reference edges in all"
         )
     if current.get("confident_overload_blind_precision_pct") is not None:
         lines.append(

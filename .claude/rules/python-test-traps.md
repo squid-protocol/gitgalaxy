@@ -386,3 +386,5 @@ paths:
 - A new directory or harness module under `tests/equivalence/` that the det sweep never reads goes in
   `tests/tools/det_sweep_plan.py`'s ignore lists, with the reachability test in `tests/tools/test_det_sweep_plan.py`
   covering it (#12625).
+- Two branches that each add the same module-level name can merge with no git conflict, and the later binding silently
+  wins: rerun mypy after merging main (#12871).

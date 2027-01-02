@@ -596,14 +596,28 @@ class Cics(
         it = self.g.resolve(r)
         return it.size * (1 if r.subscripts else it.occurs)
 
+    def _eib_num(self, name: str, expr: str) -> str:
+        fn = getattr(self.g, "eib_set_num", None)
+        if fn is not None:
+            return fn(name, expr)
+        return f"Cobol.store({self.g.eib(name)}, BigDecimal.valueOf({expr}), false, CS);"
+
+    def _eib_text(self, name: str, expr: str) -> str:
+        fn = getattr(self.g, "eib_set_text", None)
+        if fn is not None:
+            return fn(name, expr)
+        return f"Cobol.move({expr}, {self.g.eib(name)}, CS);"
+
     # -- RESP
     def outcome(self, opts: dict, resp: str, resp2: str, ind: str) -> list[str]:
         """After a command: EIBRESP, (EIBRCODE,) then RESP / RESP2 when given; else a condition other than NORMAL goes to its
         HANDLE CONDITION label, or (NOHANDLE aside) takes CICS's default action, an abend."""
         out = [f"{ind}{u}" for u in self._unpacks]  # #10822: the typed INTO items, before any store or jump
         self._unpacked = self._unpacked or bool(self._unpacks)
-        out += [f"{ind}Cobol.store({self.g.eib('EIBRESP')}, BigDecimal.valueOf({resp}), false, CS);",
-                f"{ind}Cobol.store({self.g.eib('EIBRESP2')}, BigDecimal.valueOf({resp2}), false, CS);"]  # fmt: skip
+        out += [
+            f"{ind}{self._eib_num('EIBRESP', resp)}",
+            f"{ind}{self._eib_num('EIBRESP2', resp2)}",
+        ]
         if self.rcode_cmd:  # #5126 (X64): as the stub's GGCRCOD, before a condition's jump; unstated, the field is left
             out.append(f"{ind}if ({resp} != 0 && task.rcode() != null) {self.g.eib('EIBRCODE')}.putRaw(task.rcode());")
         if "RESP" in opts:
@@ -631,6 +645,10 @@ class Cics(
         if cls in self.codecs:
             return cls
         d = self.gp.dto(cls)
+        own = self.own_codec(cls, d)
+        if own is not None:
+            self.codecs[cls] = own
+            return cls
         self.codecs[cls] = []  # (recursion guard)
         lines_in = [f"    private void in_{cls}({cls} d, Storage s, int base) {{", "        if (d == null) {",
                     "            return;", "        }"]  # fmt: skip
@@ -678,6 +696,28 @@ class Cics(
                             f"    private {cls} out_{cls}(Storage s, int base) {{", f"        {cls} d = new {cls}();",
                             f"        fill_{cls}(d, s, base);", "        return d;", "    }", ""]  # fmt: skip
         return cls
+
+    def own_codec(self, cls: str, d: Dto) -> list[str] | None:
+        """Proto `classes` (#10900): the three conversions of a DTO by its own methods (readRecord / toRecord, which the
+        generator writes only for a layout it can lay out exactly), or None: it has none, or its width there is not the
+        port's. A field nobody changed goes back as it came. A POINTER is as wide as the port's storage has it. Under
+        TRUNC(OPT) a class with a binary item keeps the port's code: its load stops on a value past the PICTURE."""
+        if not self.g.dto_classes or d.parts:
+            return None
+        if self.g.trunc_opt and any(item_for(x).usage == "BINARY" for x in d.leaves):
+            return None
+        text = self.gp._file("dto/contract", cls).read_text(encoding="utf-8")
+        size = d.record + d.wider if d.record is not None else None
+        if size is None or "public void readRecord(byte[] full" not in text:
+            return None
+        wide = f", {POINTER_BYTES}" if any(x.usage == "POINTER" for x in d.leaves) else ""
+        area = f"Field.group(s, base, {size})"
+        return [f"    private void in_{cls}({cls} d, Storage s, int base) {{", "        if (d != null) {",
+                f"            {area}.putRaw(d.toRecord(CS{wide}));", "        }", "    }", "",
+                f"    private void fill_{cls}({cls} d, Storage s, int base) {{",
+                f"        d.readRecord({area}.raw(), CS{wide});", "    }", "",
+                f"    private {cls} out_{cls}(Storage s, int base) {{",
+                f"        return {cls}.fromRecord({area}.raw(), CS{wide});", "    }", ""]  # fmt: skip
 
     def table_in(self, leaf: Leaf, it: L.Item, cap: str, at: int) -> str:
         """#5565: a List property into storage -- occurrence i at `at + i * size`; an absent or short list leaves the
@@ -901,7 +941,7 @@ class Cics(
                 if self.handle_abend and " ".join(words) != "UNLOCK":  # #6271 (X70): an injected file abend
                     lines = [*lines, *self.abend_exit(ind)]  # went to this program's exit, or unwound past this level
                 if self.eibds_read:
-                    return [f"{ind}Cobol.move({self.text(file)}, {self.g.eib('EIBDS')}, CS);", *lines]
+                    return [f"{ind}{self._eib_text('EIBDS', self.text(file))}", *lines]
         return lines
 
     def overrun_bytes(self, opts: dict) -> None:

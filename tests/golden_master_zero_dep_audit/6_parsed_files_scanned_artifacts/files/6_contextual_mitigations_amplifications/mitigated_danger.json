@@ -376,12 +376,13 @@
       "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": "1 instances"
     },
     "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": "1 instances",
       "tcl/macports_port_api/portbump.tcl": "2 instances",
       "tcl/macports_port_api/portchecksum.tcl": "1 instances",
       "tcl/macports_port_api/portdestroot.tcl": "1 instances",
       "tcl/macports_port_api/portfetch.tcl": "2 instances",
       "tcl/macports_port_api/portinstall.tcl": "1 instances",
-      "tcl/macports_port_api/portlivecheck.tcl": "4 instances",
+      "tcl/macports_port_api/portlivecheck.tcl": "5 instances",
       "tcl/macports_port_api/portmain.tcl": "3 instances"
     },
     "tcl/macports_registry": {
@@ -390,10 +391,13 @@
     },
     "tcl/sqlite": {
       "tcl/sqlite/tester.tcl": "8 instances",
-      "tcl/sqlite/testrunner.tcl": "18 instances"
+      "tcl/sqlite/testrunner.tcl": "19 instances"
     },
     "typescript/playwright": {
       "typescript/playwright/frames.ts": "1 instances"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "1 instances"
     },
     "yaml/serenity_composite_actions": {
       "yaml/serenity_composite_actions/setup_action.yml": "12 instances"

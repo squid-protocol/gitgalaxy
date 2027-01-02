@@ -17,7 +17,7 @@ For standard PR gating, use the **3-job sentinel pipeline**: `check secrets`, `c
 
 > **The import gate blocks no import until you list some.** Add `BLACKLISTED_IMPORTS` under `galaxyscope:` in `.galaxyscope.yaml`, and pass `args: '--config .galaxyscope.yaml'`. It also fails on a file whose `secrets_risk` is 50 or more.
 
-> **Moving from an older pin?** The Action installs v2.14.2. Older pins installed v2.11.0, which could write secrets from your code into its reports, and whose import gate never failed a build ([#8428](https://github.com/squid-protocol/gitgalaxy/issues/8428)). A build that passed may now fail. The older command names, such as `vault-sentinel`, still work.
+> **Moving from an older pin?** The Action installs v2.14.4. Pins that install v2.14.2 or earlier can write secrets from your code into their reports, and v2.14.3 hides some mainframe program names. With v2.11.0 the import gate never failed a build ([#8428](https://github.com/squid-protocol/gitgalaxy/issues/8428)). A build that passed may now fail. The older command names, such as `vault-sentinel`, still work.
 
 Rather than pasting the workflow here (which is exactly how our version pins drifted out of sync last time), use the maintained template directly:
 
@@ -42,7 +42,7 @@ If you also want GitGalaxy to keep an LLM-readable architecture brief up to date
           fetch-depth: 0 # Required to calculate historical Volatility/Churn
 
       - name: Generate GalaxyScope LLM Brief
-        uses: squid-protocol/gitgalaxy@45db81d8960f58a89c24fe8fc4d01bbef0f85d40 # as the template
+        uses: squid-protocol/gitgalaxy@e5ed295f6adb8f135d81a0c50902bab85c49341f # as the template
         with:
           tool: 'scan'
           target: '.'
@@ -119,7 +119,7 @@ Generate a physical-verified CycloneDX SBOM to attach to a release. SBOM generat
 
 ```yaml
       - name: Generate Physical SBOM
-        uses: squid-protocol/gitgalaxy@45db81d8960f58a89c24fe8fc4d01bbef0f85d40 # as the template
+        uses: squid-protocol/gitgalaxy@e5ed295f6adb8f135d81a0c50902bab85c49341f # as the template
         with:
           tool: 'scan'
           target: '.'
@@ -137,7 +137,7 @@ Run the AI guardrails (Phase 5) as part of the scan, for a repository with an AI
 
 ```yaml
       - name: AI Guardrail Audit
-        uses: squid-protocol/gitgalaxy@45db81d8960f58a89c24fe8fc4d01bbef0f85d40 # as the template
+        uses: squid-protocol/gitgalaxy@e5ed295f6adb8f135d81a0c50902bab85c49341f # as the template
         with:
           tool: 'scan'
           target: '.'
@@ -149,7 +149,7 @@ Automatically audit Pull Requests to ensure developers aren't silently exposing 
 
 ```yaml
       - name: Shadow API Audit
-        uses: squid-protocol/gitgalaxy@45db81d8960f58a89c24fe8fc4d01bbef0f85d40 # as the template
+        uses: squid-protocol/gitgalaxy@e5ed295f6adb8f135d81a0c50902bab85c49341f # as the template
         with:
           tool: 'check apis'
           target: '.'

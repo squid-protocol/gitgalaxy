@@ -14,6 +14,9 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
@@ -626,3 +629,69 @@ def test_embedded_python_state_mutation_ignores_non_unpacking_commas_9597(src):
 @pytest.mark.parametrize("evil", ["a" + ", a" * 5000, "(a" + " " * 5000, "a," + " " * 5000, "(" + "a, " * 5000])
 def test_embedded_python_state_mutation_unpacking_redos_immunity_9597(evil):
     assert_redos_immune(EP_RULES["state_mutation"], evil)
+
+
+def _embedded_bitwise_count(code: str) -> int:
+    """`bitwise_ops` through the real Prism + StructuralExtractor pipeline, scope filters included."""
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(code, "embedded_python")
+    res = StructuralExtractor("embedded_python", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=code
+    )
+    return int(res["equations"].get("bitwise_ops", 0))
+
+
+# #12200: the python twin's rule and per-operator count: every operator and augmented form once.
+@pytest.mark.parametrize(
+    "src,expected",
+    [
+        ("m = a & b", 1),
+        ("m = a | b", 1),
+        ("m = a ^ b", 1),
+        ("m = ~a", 1),
+        ("m = a << 2", 1),
+        ("m = a >> 2", 1),
+        ("m &= b", 1),
+        ("m |= b", 1),
+        ("m ^= b", 1),
+        ("m <<= 1", 1),
+        ("m >>= 1", 1),
+        ("value = (r << 16) | (g << 8) | b", 4),
+        ("flags &= ~0x1", 2),
+    ],
+)
+def test_embedded_python_bitwise_ops_counts_each_operator(src, expected):
+    assert _embedded_bitwise_count(src) == expected
+
+
+# #12200: type unions, annotations and string contents are not sites.
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def read(pin: int | None = None) -> bytes | str:\n    pass",
+        "timeout: int | str = 5",
+        "x: int | None",
+        "y = None | int",
+        'print("value & 0xFF << 2")',
+        "url = 'a=1&b=2|c^d~e'",
+        'doc = """\nmask = a & b\n"""',
+        "ok = a and not b or c",
+    ],
+)
+def test_embedded_python_bitwise_ops_ignores_types_and_strings(src):
+    assert _embedded_bitwise_count(src) == 0
+
+
+# #12200: an operator after a closed string on the line is a site; a dict union is not.
+@pytest.mark.parametrize(
+    "src,expected",
+    [
+        ('state["loop_max_us"] = int(lm >> 1)', 1),
+        ("mask = regs['ctrl'] & 0x0F", 1),
+        ('flags = cfg.get("mode", 0) | 0x80', 1),
+        ('merged = {"host": host} | {"port": port}', 0),
+        ('Annotated[Cat, Tag("cat")] | Annotated[Dog, Tag("dog")],', 0),
+        ('label = "a|b" + "c&d"', 0),
+    ],
+)
+def test_embedded_python_bitwise_ops_after_a_string(src, expected):
+    assert _embedded_bitwise_count(src) == expected

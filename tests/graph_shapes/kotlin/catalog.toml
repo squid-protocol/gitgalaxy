@@ -138,7 +138,7 @@ kind = "call"
 title = "call through super"
 shape = "call:super+in-method"
 status = "supported"
-expect = ["Main.kt:go -> Main.kt:helper"]
+expect = ["Main.kt:<module> -> Main.kt:Base", "Main.kt:go -> Main.kt:helper"]
 [case.files]
 "Main.kt" = "open class Base {\n    open fun helper() {}\n}\nclass Main : Base() {\n    fun go() { super.helper() }\n}\n"
 
@@ -450,10 +450,8 @@ id = "CALL-KT-021"
 kind = "call"
 title = "superclass constructor call in a class header"
 shape = "call:new"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["app/Main.kt:<module> -> lib/Motor.kt:Motor", "lib/Motor.kt:make -> lib/Motor.kt:Motor"]
-observed = ["lib/Motor.kt:make -> lib/Motor.kt:Motor"]
 [case.files]
 "lib/Motor.kt" = "package lib\n\nopen class Motor {\n    fun run() {}\n}\n\nfun make(): Motor { return Motor() }\n"
 "lib/Alpha.kt" = "package lib\n\nclass Alpha {\n    fun run() {}\n}\n"
@@ -464,10 +462,8 @@ id = "CALL-KT-022"
 kind = "call"
 title = "call in a top-level property initialiser"
 shape = "call:name"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["app/Main.kt:<module> -> lib/Motor.kt:make", "lib/Motor.kt:make -> lib/Motor.kt:Motor"]
-observed = ["lib/Motor.kt:make -> lib/Motor.kt:Motor"]
 [case.files]
 "lib/Motor.kt" = "package lib\n\nopen class Motor {\n    fun run() {}\n}\n\nfun make(): Motor { return Motor() }\n"
 "lib/Alpha.kt" = "package lib\n\nclass Alpha {\n    fun run() {}\n}\n"
@@ -478,10 +474,8 @@ id = "CALL-KT-023"
 kind = "call"
 title = "call in a custom getter"
 shape = "call:name+in-accessor"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["app/Main.kt:<module> -> lib/Motor.kt:make", "lib/Motor.kt:make -> lib/Motor.kt:Motor"]
-observed = ["lib/Motor.kt:make -> lib/Motor.kt:Motor"]
 [case.files]
 "lib/Motor.kt" = "package lib\n\nopen class Motor {\n    fun run() {}\n}\n\nfun make(): Motor { return Motor() }\n"
 "lib/Alpha.kt" = "package lib\n\nclass Alpha {\n    fun run() {}\n}\n"
@@ -529,7 +523,7 @@ kind = "call"
 title = "a method on a field of the own field (this.db.users.save)"
 shape = "call:selector+in-method"
 status = "supported"
-expect = ["S.kt:add -> Repo.kt:save"]
+expect = ["Db.kt:<module> -> Repo.kt:Repo", "S.kt:add -> Repo.kt:save"]
 [case.files]
 "S.kt" = "class S(private val db: Db) {\n    fun add(u: String) {\n        this.db.users.save(u)\n    }\n}\n"
 "Db.kt" = "class Db {\n    val users: Repo = Repo()\n}\n"
@@ -542,7 +536,7 @@ kind = "call"
 title = "the same chain from a parameter or a bare property"
 shape = "call:selector+in-method"
 status = "supported"
-expect = ["S.kt:add -> Repo.kt:save", "S.kt:put -> Repo.kt:save"]
+expect = ["Db.kt:<module> -> Repo.kt:Repo", "S.kt:add -> Repo.kt:save", "S.kt:put -> Repo.kt:save"]
 [case.files]
 "S.kt" = "class S(private val db: Db) {\n    fun add(d: Db, u: String) {\n        d.users.save(u)\n    }\n    fun put(u: String) {\n        db.users.save(u)\n    }\n}\n"
 "Db.kt" = "class Db {\n    val users: Repo = Repo()\n}\n"
@@ -568,7 +562,7 @@ kind = "call"
 title = "a chain through an inherited, nullable field"
 shape = "call:selector+in-method+nullsafe"
 status = "supported"
-expect = ["S.kt:add -> Repo.kt:save"]
+expect = ["Db.kt:<module> -> Base.kt:Base", "S.kt:add -> Repo.kt:save"]
 [case.files]
 "S.kt" = "class S(private val db: Db?) {\n    fun add(u: String) {\n        this.db?.users?.save(u)\n    }\n}\n"
 "Db.kt" = "class Db : Base()\n"
@@ -582,7 +576,7 @@ kind = "call"
 title = "a chain three properties deep"
 shape = "call:selector+in-method"
 status = "supported"
-expect = ["S.kt:add -> Repo.kt:save"]
+expect = ["Db.kt:<module> -> Store.kt:Store", "S.kt:add -> Repo.kt:save", "Store.kt:<module> -> Repo.kt:Repo"]
 [case.files]
 "S.kt" = "class S(private val db: Db) {\n    fun add(u: String) {\n        this.db.store.users.save(u)\n    }\n}\n"
 "Db.kt" = "class Db {\n    val store = Store()\n}\n"
@@ -602,3 +596,52 @@ expect = []
 "Db.kt" = "import org.lib.Store\n\nclass Db {\n    val users: Store = Store()\n}\n"
 "Repo.kt" = "class Repo {\n    fun save(u: String) {}\n}\n"
 "Other.kt" = "class Other {\n    fun save(u: String) {}\n}\n"
+
+[[case]]
+id = "CALL-KT-031"
+kind = "call"
+title = "call in a by-lazy delegate"
+shape = "call:name+in-lambda"
+status = "supported"
+expect = ["app/Main.kt:<module> -> lib/Motor.kt:make", "lib/Motor.kt:make -> lib/Motor.kt:Motor"]
+[case.files]
+"lib/Motor.kt" = "package lib\n\nopen class Motor {\n    fun run() {}\n}\n\nfun make(): Motor { return Motor() }\n"
+"app/Main.kt" = "package app\n\nimport lib.make\n\nclass App {\n    val motor by lazy { make() }\n}\n"
+
+[[case]]
+id = "CALL-KT-032"
+kind = "call"
+title = "a call on an interface-typed property or parameter takes the interface's method"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["S.kt:run -> Saver.kt:save", "S.kt:use -> Saver.kt:save"]
+[case.files]
+"S.kt" = "class App(private val s: Saver) {\n    fun run() {\n        s.save()\n    }\n}\n\nfun use(s: Saver?) {\n    s?.save()\n}\n"
+"Saver.kt" = "interface Saver {\n    fun save()\n}\n"
+"Order.kt" = "class Order {\n    fun save() {}\n}\n"
+
+[[case]]
+id = "CALL-KT-033"
+kind = "call"
+title = "an abstract method, and one inherited from a parent interface, take the call"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["S.kt:use -> Base.kt:save", "S.kt:use -> Saver.kt:flush"]
+[case.files]
+"S.kt" = "fun use(b: Base, c: Child) {\n    b.save()\n    c.flush()\n}\n"
+"Base.kt" = "abstract class Base {\n    abstract fun save()\n}\n"
+"Child.kt" = "interface Child : Saver\n"
+"Saver.kt" = "interface Saver {\n    fun flush()\n}\n"
+"Order.kt" = "class Order {\n    fun save() {}\n    fun flush() {}\n}\n"
+
+[[case]]
+id = "CALL-KT-034"
+kind = "call"
+title = "an interface method with a body is an ordinary target"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["S.kt:use -> Saver.kt:save"]
+[case.files]
+"S.kt" = "fun use(s: Saver) {\n    s.save()\n}\n"
+"Saver.kt" = "interface Saver {\n    fun save() {}\n}\n"
+"Order.kt" = "class Order {\n    fun save() {}\n}\n"

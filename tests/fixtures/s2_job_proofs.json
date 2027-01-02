@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "1bae8412b",
+  "commit": "133cfe8a1",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -1366,17 +1366,17 @@
       "declared_jobs": [
         "BDLDUT2"
       ],
-      "steps": 2,
+      "steps": 3,
       "steps_passed": 2,
       "verdict": "ASSUMED",
       "passed": false,
+      "assumed_jobs": [
+        "BDLDUT2"
+      ],
       "proven_jobs": [],
       "failed_jobs": [],
       "not_reached": [],
-      "stopped": [],
-      "assumed_jobs": [
-        "BDLDUT2"
-      ]
+      "stopped": []
     },
     {
       "case": "estate-job-bdldut3",

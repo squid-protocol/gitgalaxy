@@ -1,15 +1,29 @@
 # Changelog
 
-## v2.14.3 (unreleased)
+## v2.14.4 (2027-01-02)
+
+Fixes a mistake in v2.14.3 that hid some program names, keeps more credential files closed, and adds links between mainframe programs.
+
+- **Fixed: v2.14.3 hid some program names as if they were passwords.** A name with letters and digits near a word like "signon" was taken for a password and hidden in every report, such as `COSGN00C` in AWS CardDemo. A name that belongs to a scanned file or a CICS program definition now stays. A value written as a password is still hidden everywhere.
+- **Security: a scan leaves more credential files closed.** Private SSH keys, Terraform variables and state (`.tfvars`, `.tfstate`), service account keys, and files such as `.aws/credentials`, `.docker/config.json` and `.kube/config` now stay closed unless you add `--read-env-files`. **This can let a build pass that used to fail:** `scan --fail-on-secrets` no longer looks inside them, and prints a warning that names files it left closed. A Kubernetes `secrets.yaml` is still checked.
+- **Added: links between mainframe programs that a scan used to miss.** A scan now follows a CICS transfer or a `CALL` through a field or a menu table, and links programs to their screens and CSD decks to their programs. In the database these are the link kinds `possible`, `screen` and `csd`. **Importance and blast-radius numbers change for mainframe code.**
+- **Changed: five more build and dependency folders are skipped:** `site-packages`, `elm-stuff`, `_deps`, `cdk.out` and `storybook-static`.
+- **Changed: counts and scores can differ from v2.14.3 on the same code.** Rules for type conversions and a few risky calls were corrected in several languages.
+- **Fixed: very large files scan faster.**
+
+## v2.14.3 (2027-01-01)
 
 A security release. After v2.14.2, seven AI agents tried to get made-up passwords past the redaction, and some got through. Upgrade, then delete the reports and databases older versions made. [Known limits](https://gitgalaxy.io/docs/accuracy/known-limits/) lists what can still get through.
 
 - **Security: passwords people write in words are hidden.** Examples are "log in as admin with password ...", `ops / ...`, a table of logins, and an example command such as `sqlcmd -P ...`. So are passwords passed to a login call or compared in code, about 50 more token formats, session cookies, password hashes, and more mainframe logon statements.
-- **Security: passwords defined in files the scan does not read are hidden too.** A comment that repeats a password from an ignored `.env`, an `.ini` or a notebook used to show it. The scan now reads such small settings files only to learn what to hide. They still do not appear in the results.
+- **Security: a scan no longer opens password files.** Earlier versions opened `.env`, `.netrc`, `.pypirc` and similar files during a scan. Now they stay closed unless you add `--read-env-files`, and a test fails if any part of a scan opens one. **This can let a build pass that used to fail:** `scan --fail-on-secrets` no longer looks inside files such as `.env.staging`. `gitgalaxy check secrets` still does.
+- **Security: passwords defined in settings files the scan leaves out are hidden too.** A comment that repeats a password from an `.ini` or a notebook used to show it. The scan now reads such small files only to learn what to hide. With `--read-env-files` it does the same for password files and for settings files Git ignores.
 - **Security: code no longer ends up in a function's description.** In Python, Ruby, MATLAB and Elixir, a function that started with a `#` or `%` comment had the lines of code after it stored as its description.
 - **Security: `activity` hides secrets, and a comment after a package in `requirements.txt` no longer reaches the SBOM.**
 - **Fixed: ordinary text that was hidden by mistake**, such as `USING DB2`, `INTERVAL(90)` and `base32-encoded`.
-- **Unchanged: what fails a build.** `check secrets` and `scan --fail-on-secrets` report the same secrets as in v2.14.2.
+- **Unchanged: which kinds of secret fail a build.** `check secrets` and `scan --fail-on-secrets` recognize the same ones as v2.14.2.
+- **Changed: counts and scores can differ from v2.14.2 on the same code.** Rules were corrected for several kinds of keyword and call, in many languages.
+- **Changed: without a license key, a scan no longer waits five seconds.** It prints a two-line notice and runs.
 
 ## v2.14.2 (2026-12-31)
 

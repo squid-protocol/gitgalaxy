@@ -23,6 +23,7 @@ from .java import (
     _JVM_BRIDGE_CALLS,
     _JVM_BYTES_TEXT,
     _JVM_LISTENER_CALLS,
+    _JVM_MEMORY_ALLOC,
     _JVM_RISK_CALLS,
     _JVM_SCIENTIFIC_LIBS,
     _JVM_SERIALIZATION,
@@ -83,7 +84,12 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
+        "_scope_filters": {
+            "branch": "outside_literals",
+            "short_circuit": "outside_literals",
+            # #12203: the `as` of `import a.B as C` is an alias, not a cast (the filter Kotlin uses, #9425)
+            "explicit_casts": "outside_literals+kotlin_import_alias",
+        },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,  # #3359 C1 annotation guard; #4124 `X<T>(`
         # #3359 (contract C2): keywords and special forms, never calls
@@ -362,7 +368,7 @@ DEFINITION: dict[str, Any] = {
             r"\bcatch\s*\([^()]{1,160}\)\s*\{\s*\}"
             r"|\([A-Z][\w.]{0,80}<(?![ \t]*\?[ \t]*>)(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>(?:\[\])*\)\s*(?!->)(?=[A-Za-z_$(])"
             r"|(?<![=!]=)(?<![=!]= )(?<!\bcase )\bnull\b(?![ \t]*[=!]=)"
-            r"|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|@SafeVarargs\b|\.get\(\)|\bIOUtils\.closeQuietly[ \t]*\("
+            r"|catch\s*\(\s*(?:Exception|Throwable)\b|@(?:\w{1,60}\.){0,8}Suppress(?:Warnings|Lint|FBWarnings)\b|@SneakyThrows|@SafeVarargs\b|\.get\(\)|\bIOUtils\.closeQuietly[ \t]*\("
             r"|\bas[ \t]+[A-Z][\w.]{0,80}<(?![ \t]*\?[ \t]*>)(?=[^<>\n])"  # #12170: a coercion to a generic type is unchecked
             r"|\bTypeCheckingMode\.SKIP\b|@(?:groovy\.transform\.)?CompileDynamic\b"
             r"|\.orElseThrow\s*\(\s*\)|\.setAccessible\s*\(\s*true\b|\.accessible[ \t]*=[ \t]*true\b|\.reinterpret\s*\("
@@ -699,7 +705,8 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": None,
         # 36. memory_alloc
-        "memory_alloc": None,
+        # #12600: the JVM's sized-buffer and allocator calls, as java and kotlin, plus Groovy's paren-less `ByteBuffer.allocate n`.
+        "memory_alloc": re.compile(_JVM_MEMORY_ALLOC + r"|\bByteBuffer\.allocate[ \t]+(?!0\b)(?=[\w$])"),
         # 37. inline_asm
         "inline_asm": None,
         # serialization_parsing (#12594): the groovy.json / groovy.xml / groovy.yaml / groovy.toml calls (a slurper or parser
@@ -744,6 +751,12 @@ DEFINITION: dict[str, Any] = {
             r"|\.to(?:Integer|Long|Float|Double|Short|BigDecimal|BigInteger|Boolean|Character|String|List|Set|Array|URI|URL)[ \t]*\([ \t]*\)"
             r"|\bnew[ \t]+(?:java\.math\.)?Big(?:Decimal|Integer)[ \t]*\(|[cC]lass\.cast[ \t]*\("
             r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|YearMonth|Date)\.parse[ \t]*\("
+            # #12203: a cast to a primitive, `asType`, the boxed values, and more of the GDK's and java's conversions
+            r"|\bas[ \t]+(?:int|long|short|byte|char|float|double|boolean)\b|\.asType[ \t]*\("
+            r"|\.(?:(?:int|long|short|byte|float|double|boolean)Value|toMap|toCharArray|toByteArray|asList|asBoolean|toInstant|toDate|toPath|toFile)"
+            r"[ \t]*\([ \t]*\)"
+            r"|\b(?:Byte|Short|Integer|Long|Float|Double)\.(?:toString|toHexString|toOctalString|toBinaryString)[ \t]*\([ \t]*[^ \t)]"
+            r"|\bUUID\.fromString[ \t]*\(|\bURI\.create[ \t]*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|" + _JVM_BYTES_TEXT + r"|(?<=[\w)][\"'])\.bytes\b(?![ \t]*\()"
         ),
@@ -791,6 +804,13 @@ DEFINITION: dict[str, Any] = {
             # #12170: a guaranteed-teardown region, a connection dropped, a pool stopped, a file or directory removed (java's arms)
             r"|\btry[ \t\n]*\(|\bfinally\b|\.[ \t]*(?:shutdownNow|disconnect|deleteOnExit)[ \t]*\(|\.[ \t]*with(?:Auto)?Closeable[ \t]*[({]"
             r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\bdeleteDir[ \t]*\([ \t]*\)|\bcloseQuietly[ \t]*\("
+        ),
+        # #12595: java's arms, plus the find (`=~`) and match (`==~`) operators, the pattern operator (`~/x/`, `~"x"`: it
+        # builds the Pattern) and the GDK methods given a slashy or pattern argument (a closure argument is no regex).
+        "regex_execution": re.compile(
+            _JAVA_DEFINITION["rules"]["regex_execution"].pattern + r"|(?<![=!<>])==~|(?<![=!<>~])=~"
+            r"|(?<![=~])~(?=/(?![/*=])|\$/|[\"'])"
+            r"|\.[ \t]*(?:find|findAll)[ \t]*\([ \t]*(?=~?/(?![/*])|~[\"'])|\.[ \t]*(?:eachMatch|findGroups)[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b"),

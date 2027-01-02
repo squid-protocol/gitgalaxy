@@ -347,3 +347,17 @@ or channel receive.
 
 **C++** counts `.value_or(` / `->value_or(`. **Kotlin**: a declaration whose first parameter is typed
 (`fun <T> Result<T>.onFailure(action: ...)`) is not a site; a zero-parameter `fun X.check()` is still counted.
+
+## C, C++, Objective-C, yacc: a project's own assertion (#12186)
+
+The contract counts "a runtime assertion call". C projects rarely call `assert` itself: they name their own. So a call counts
+when its name carries the whole word: `DEBUGASSERT(`, `WINPR_ASSERT(`, `GIT_ASSERT_ARG(`, `Assert(`, `serverAssert(`,
+`ossl_assert(`, `av_assert0(`, `assert_param(`. A project-named compile-time form counts too, as `static_assert` does.
+
+Not sites: a definition or prototype, a member call, `ASSERTING` / `Assertion...` names, a handler, counter or level, the
+ending itself (`x_assert_not_reached(`, `x_assert_fail(`) and driving a hardware line (`reset_control_assert(`,
+`gpio_assert_cs(`). Test-framework names stay with `test`: `TEST_ASSERT`, `CU_`, `cl_`, `ck_`, `cr_`, and every prefix-less
+`ASSERT_X(`, so a project's own `ASSERT_BOUNDS(` is not counted.
+
+Known gaps: most prefix-less `assert_x(` names (`assert_pager_state(`), and assertions whose name does not say so
+(`TORCH_CHECK(`, `ERR_FAIL_COND(`, Unreal's `check(`).

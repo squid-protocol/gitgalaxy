@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -92,6 +92,184 @@ def _field_lines(layout: dict) -> tuple[list[str], bool]:
     return lines, requires_list
 
 
+def _is_pointer(f: Any) -> bool:
+    return not f.pic and (f.usage or "").upper() == "POINTER"
+
+
+def _laid_out(layout: dict, dbcs_page: str | None, pointers: bool = False) -> tuple[list, str | None]:
+    """(fields, None) when a codec can lay the record out exactly, else ([], why not): see commarea_codec. `pointers`:
+    the codec has a form for a POINTER (record_codec)."""
+    from gitgalaxy.tools.cobol_to_java.cobol_to_java_repository_forge import RepositoryForge, _codec_kind
+
+    width = layout.get("bytes")
+    raw = layout.get("fields", [])
+    if any(f.get("dialect") == "pli" or f.get("bits") is not None for f in raw):
+        return [], "a PL/I structure (its types are not COBOL PICTUREs)"
+    if not width:
+        return [], "the record's width is not known"
+    fields = RepositoryForge._fields(layout) if raw else []
+    if not fields:
+        return [], "no named field is known"
+    end = 0
+    for f in sorted(fields, key=lambda f: f.offset if f.offset is not None else -1):
+        kind = _codec_kind(f) if f.offset is not None and f.bytes else None
+        if pointers and _is_pointer(f) and f.offset is not None and f.bytes:
+            kind = "pointer"
+        if f.occurs:
+            return [], f"{f.cobol} is an OCCURS table"
+        if kind is None:
+            return [], f"{f.cobol} has no PICTURE or width (POINTER / COMP-1 / COMP-2)"
+        if kind == "display1" and not dbcs_page:
+            return [], f"{f.cobol} is DISPLAY-1 and no data.dbcs_code_page is declared"
+        if f.offset < end:
+            return [], f"{f.cobol} overlaps the item before it (REDEFINES)"
+        end = f.offset + f.bytes
+    return (fields, None) if end <= width else ([], "its items end past its width")
+
+
+def record_codec(cls: str, layout: dict, records: str, dbcs_page: str | None = None, lombok: bool = True) -> Any:
+    """#10900: `fromRecord(byte[], Charset)` / `toRecord(Charset)` of a DTO, as the entities have them (RepositoryForge
+    _codec): the object keeps the bytes it was read from, so a field nobody changed is written back as it came, whatever
+    it held. Every DTO whose layout can be laid out exactly has them; another says why not. They are no COMMAREA
+    conversion: a facade converts by toCommarea / fromCommarea (commarea_codec), which the runtime looks up by name.
+    A Java record cannot keep the bytes beside its components: it is read and written by value alone.
+    A POINTER is IBM's 4 bytes (LP(32)). A program compiled for 64 bits, as GnuCOBOL compiles the reference runs, lays it
+    out in 8 and every item after it further on: a class with a POINTER has both methods with that width as well."""
+    from gitgalaxy.tools.cobol_to_java.cobol_to_java_repository_forge import _codec_get, _codec_put
+
+    fields, why = _laid_out(layout, dbcs_page, pointers=True)
+    if why:
+        return lambda _is_record: ["", f"    // No fromRecord / toRecord: {why}."]
+    width = layout["bytes"]
+    taken = {f.java for f in fields}
+    kept = "sourceBytes"
+    while kept in taken:
+        kept += "X"
+
+    def q(code: str) -> str:
+        return code.replace("CobolRecords.", f"{records}.")
+
+    pointers = [f for f in fields if _is_pointer(f)]
+    own = pointers[0].bytes if pointers else 0
+
+    def at(offset: int) -> str:
+        """`offset` in the caller's layout: past every POINTER before it, each `wider` bytes wider than IBM's."""
+        before = sum(p.offset < offset for p in pointers)
+        return f"{offset}" + (f" + {before} * wider" if before else "")
+
+    def get(f: Any, rec: str) -> str:
+        if _is_pointer(f):
+            return f"{records}.pointer({rec}, {at(f.offset)}, pointerBytes)"
+        return q(_codec_get(replace(f, offset=at(f.offset)), dbcs_page, rec))
+
+    def put(f: Any) -> str:
+        if _is_pointer(f):
+            return f"{records}.putPointer(rec, {at(f.offset)}, pointerBytes, this.{f.java})"
+        return q(_codec_put(replace(f, offset=at(f.offset)), f"this.{f.java}", dbcs_page))
+
+    size = at(width)
+    wide = ", int pointerBytes" if pointers else ""
+    wider = [f"        int wider = pointerBytes - {own};"] if pointers else []
+
+    def from_record() -> list[str]:
+        out = ["", f"    /** This record from its {width} bytes, each field at its COBOL offset, in the character set `text`. Bytes",
+               "     *  that are missing read as spaces; a number field that holds no number reads as null. */"]  # fmt: skip
+        if pointers:
+            out += [f"    public static {cls} fromRecord(byte[] rec, java.nio.charset.Charset text) {{",
+                    f"        return fromRecord(rec, text, {own});", "    }", "",
+                    "    /** The same, from a program whose pointers are `pointerBytes` wide (8 when compiled for 64 bits). A pointer",
+                    "     *  reads as its hexadecimal digits, and as null when it is NULL or missing. */"]  # fmt: skip
+        out += [f"    public static {cls} fromRecord(byte[] rec, java.nio.charset.Charset text{wide}) {{", *wider,
+                f"        byte[] full = {records}.blank({size}, text);",
+                f"        System.arraycopy(rec, 0, full, 0, Math.min(rec.length, {size}));"]  # fmt: skip
+        for f in pointers:
+            out += [f"        if (rec.length < {at(f.offset)} + pointerBytes) {{",
+                    f"            {records}.putPointer(full, {at(f.offset)}, pointerBytes, null);", "        }"]  # fmt: skip
+        return out
+
+    def to_record(doc: list[str]) -> list[str]:
+        out = ["", *doc]
+        if pointers:
+            out += ["    public byte[] toRecord(java.nio.charset.Charset text) {",
+                    f"        return toRecord(text, {own});", "    }", "",
+                    "    /** The same, for a program whose pointers are `pointerBytes` wide. */"]  # fmt: skip
+        return [*out, f"    public byte[] toRecord(java.nio.charset.Charset text{wide}) {{", *wider]
+
+    def methods(is_record: bool) -> list[str]:
+        numbers = [f for f in fields if f.jtype != "String"]
+        gets = [get(f, "full") for f in fields]
+        puts = [put(f) for f in fields]
+        if is_record:
+            return [
+                *from_record(),
+                f"        return new {cls}(",
+                *[f"                {g}," for g in gets[:-1]],
+                f"                {gets[-1]});",
+                "    }",
+                *to_record(
+                    [f"    /** The {width} bytes of this record; FILLER as spaces, a number that is null as zeros. */"]
+                ),
+                f"        byte[] rec = {records}.blank({size}, text);",
+                *[f"        {p};" for p in puts],
+                "        return rec;",
+                "    }",
+            ]
+        hidden = (["    @lombok.Getter(lombok.AccessLevel.NONE)", "    @lombok.Setter(lombok.AccessLevel.NONE)",
+                   "    @lombok.EqualsAndHashCode.Exclude", "    @lombok.ToString.Exclude"] if lombok else [])  # fmt: skip
+        # the bytes kept are of use only to a layout of the same width
+        reads = f"{kept} != null && {kept}.length == {size}" if pointers else f"{kept} != null"
+        fresh = "read == null" if pointers else f"{kept} == null"
+        source = "read" if pointers else kept
+        store: list[str] = [f"        byte[] read = {reads} ? {kept} : null;"] if pointers else []
+        store.append(f"        byte[] rec = {source} != null ? {source}.clone() : {records}.blank({size}, text);")
+        for f, p in zip(fields, puts, strict=True):
+            store += [f"        if ({fresh} || !java.util.Objects.equals(this.{f.java}, {get(f, source)})) {{",
+                      f"            {p};", "        }"]  # fmt: skip
+        out = [
+            "",
+            "    /** The bytes this record was read from: a field that is unchanged is written back as it came. */",
+            *hidden,
+            f"    private byte[] {kept};",
+            *from_record(),
+            f"        {cls} r = new {cls}();",
+            f"        r.readRecord(full, text{', pointerBytes' if pointers else ''});",
+            "        return r;",
+            "    }",
+            "",
+            f"    /** Every field of this object read again from the {width} bytes `full`, as fromRecord reads a new one. */",
+            f"    public void readRecord(byte[] full, java.nio.charset.Charset text{wide}) {{",
+            *wider,
+            *[f"        this.{f.java} = {g};" for f, g in zip(fields, gets, strict=True)],
+            f"        this.{kept} = full.clone();",
+            "    }",
+            *to_record(
+                [
+                    f"    /** The {width} bytes of this record: those it was read from, with each changed field written again. In a new",
+                    "     *  one FILLER is spaces and a number that is null is zeros. */",
+                ]
+            ),
+            *store,
+            "        return rec;",
+            "    }",
+        ]
+        if numbers:
+            out += [
+                "",
+                "    /** The COBOL names of the number fields whose bytes held no number, and that nobody has set since. */",
+                "    public java.util.List<String> fieldsWithoutNumber() {",
+                "        java.util.List<String> names = new java.util.ArrayList<>();",
+                *[
+                    f'        if ({kept} != null && this.{f.java} == null) {{ names.add("{f.cobol}"); }}'
+                    for f in numbers
+                ],
+                "        return names;",
+                "    }",
+            ]
+        return out
+
+    return methods
+
+
 def commarea_codec(cls: str, layout: dict, records: str, dbcs_page: str | None = None) -> Any:
     """#4449: `toCommarea()` / `fromCommarea(byte[])` -- the COMMAREA DTO as the bytes of its layout, each field at its
     COBOL offset, through the entities' CobolRecords (`records`: its qualified name) in the record charset -- as a
@@ -100,28 +278,12 @@ def commarea_codec(cls: str, layout: dict, records: str, dbcs_page: str | None =
     or items that overlap (REDEFINES: which one holds the bytes is the program's choice, not the layout's).
     fromCommarea reads the first bytes of a record at least as wide -- what a program reading the passed bytes
     through its own record sees -- and refuses a shorter one: those bytes were never passed."""
-    from gitgalaxy.tools.cobol_to_java.cobol_to_java_repository_forge import (
-        RepositoryForge,
-        _codec_get,
-        _codec_kind,
-        _codec_put,
-    )
+    from gitgalaxy.tools.cobol_to_java.cobol_to_java_repository_forge import _codec_get, _codec_put
 
-    width = layout.get("bytes")
-    raw = layout.get("fields", [])
-    if not width or not raw or any(f.get("dialect") == "pli" or f.get("bits") is not None for f in raw):
+    fields, why = _laid_out(layout, dbcs_page)
+    if why:
         return None
-    fields = RepositoryForge._fields(layout)
-    if not fields:
-        return None
-    end = 0
-    for f in sorted(fields, key=lambda f: f.offset if f.offset is not None else -1):
-        kind = _codec_kind(f) if f.offset is not None and f.bytes else None
-        if f.occurs or kind is None or (kind == "display1" and not dbcs_page) or f.offset < end:
-            return None
-        end = f.offset + f.bytes
-    if end > width:
-        return None
+    width = layout["bytes"]
 
     def q(code: str) -> str:
         return code.replace("CobolRecords.", f"{records}.")
@@ -1742,6 +1904,7 @@ class CicsForge:
         self._by_signature: dict[tuple, str] = {}
         self._shape: dict[str, tuple] = {}  # DTO name -> (bytes, field count) of the layout it was made from
         self._codecs: dict[str, Any] = {}  # #4449: DTO name -> its layout codec (toCommarea / fromCommarea)
+        self._records: dict[str, Any] = {}  # #10900: DTO name -> its fromRecord / toRecord
         self._partition: dict[str, tuple] = {}  # #4449: DTO name -> how its layout cuts its bytes (layout_partition)
         self.programs = {key: self._plan(key, sk) for key, sk in sorted(skeletons.items()) if is_cics_program(sk)}
         self._plan_opaque_commareas()
@@ -1786,8 +1949,10 @@ class CicsForge:
             if f.get("name") and f.get("name").upper() != "FILLER"
         ]
         records = f"{self.package}.entity.vsam.CobolRecords"
-        codec = commarea_codec(name, layout, records, getattr(self.target.data, "dbcs_code_page", None))  # #4449
+        dbcs_page = getattr(self.target.data, "dbcs_code_page", None)
+        codec = commarea_codec(name, layout, records, dbcs_page)  # #4449
         self.dtos[name] = Dto(name, javadoc, body, requires_list, [use] if use else [], facts=dto_facts)
+        self._records[name] = record_codec(name, layout, records, dbcs_page, self.target.lombok)  # #10900
         if codec is not None:  # written only into the DTOs a facade converts between (_plan_conversations)
             self._codecs[name] = codec
             self._partition[name] = layout_partition(layout)
@@ -2166,7 +2331,7 @@ class CicsForge:
                 d.requires_list,
                 self.target,
                 javadoc=d.doc(),
-                methods=d.methods,
+                methods=self._methods(name, d),
             )
             if self.trace:
                 file_path = java_path(self.package, DTO_SUBPACKAGE, name)
@@ -2188,6 +2353,11 @@ class CicsForge:
                     field_var = java_identifier(fact["name"])
                     self.trace.record(file_path, f"{name}#{field_var}", "dto-field", [field_fact])
         return sources
+
+    def _methods(self, name: str, d: Dto) -> Any:
+        """The DTO's own methods (d.methods), after its record codec when it is a record of its own."""
+        made = [m for m in (self._records.get(name), d.methods) if m is not None]
+        return (lambda is_record: [line for m in made for line in m(is_record)]) if made else None
 
     def _body(self, prog: CicsProgram) -> tuple[str | None, str | None]:
         """(request type, response type) of a transaction / link endpoint."""

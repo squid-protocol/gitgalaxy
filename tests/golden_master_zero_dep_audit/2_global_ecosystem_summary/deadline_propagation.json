@@ -26,22 +26,22 @@
         "re-created": 0
       },
       "csharp": {
-        "absent": 576,
+        "absent": 569,
         "absent_io_exposed": 15,
         "carried": 18,
         "dropped": 1,
         "dropped_at_depth_1": 1,
-        "entry_points_total": 605,
+        "entry_points_total": 598,
         "partial": 10,
         "re-created": 0
       },
       "go": {
         "absent": 430,
         "absent_io_exposed": 25,
-        "carried": 13,
+        "carried": 14,
         "dropped": 0,
         "dropped_at_depth_1": 0,
-        "entry_points_total": 446,
+        "entry_points_total": 447,
         "partial": 2,
         "re-created": 1
       },
@@ -76,12 +76,12 @@
         "re-created": 0
       },
       "kotlin": {
-        "absent": 66,
+        "absent": 63,
         "absent_io_exposed": 8,
         "carried": 1,
         "dropped": 0,
         "dropped_at_depth_1": 0,
-        "entry_points_total": 67,
+        "entry_points_total": 64,
         "partial": 0,
         "re-created": 0
       },
@@ -106,12 +106,12 @@
         "re-created": 0
       },
       "rust": {
-        "absent": 1450,
-        "absent_io_exposed": 67,
+        "absent": 1451,
+        "absent_io_exposed": 65,
         "carried": 2,
         "dropped": 0,
         "dropped_at_depth_1": 0,
-        "entry_points_total": 1452,
+        "entry_points_total": 1453,
         "partial": 0,
         "re-created": 0
       },
@@ -133,13 +133,13 @@
       "Functions in 'unsupported_languages' were not analysed. They are not entry points here, and nothing is known about their deadlines."
     ],
     "Counts": {
-      "absent": 13185,
-      "absent_io_exposed": 2913,
-      "carried": 570,
+      "absent": 13176,
+      "absent_io_exposed": 2911,
+      "carried": 571,
       "carried_to_external_boundary": 39,
       "dropped": 2,
       "dropped_at_depth_1": 1,
-      "entry_points_total": 13779,
+      "entry_points_total": 13771,
       "partial": 21,
       "re-created": 1,
       "work_budget_exhausted": false
@@ -1026,7 +1026,7 @@
       }
     ],
     "Frontier Depth Histogram": {
-      "0": 56,
+      "0": 57,
       "1": 86,
       "10": 1,
       "11": 4,

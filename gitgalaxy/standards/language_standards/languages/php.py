@@ -22,6 +22,12 @@ from .._shared_patterns import (
 )
 from .._tree_and_bytes import ARGS, SETID_CALL
 
+# #12197: timer calls are both thread_sleeps and concurrency (ruling 2026-12-11), so both rules read this one list.
+_TIMER_CALLS = (
+    r"\bEventLoop::(?:delay|repeat)[ \t]*\(|\b\w{0,20}[lL]oop->(?:delay|repeat)[ \t]*\("
+    r"|(?<!function )\bswoole_timer_(?:after|tick)[ \t]*\(|\bTimer::add[ \t]*\(|\bnew[ \t]+\\?Ev(?:Timer|Periodic)\b"
+)
+
 # #12190: static-analyser suppressions are comments, counted from the raw text; the string arms consume quoted text
 # (one line each).
 _PHP_RAW_SUPPRESSIONS = (
@@ -429,7 +435,8 @@ DEFINITION: dict[str, Any] = {
             r"\bnew[ \t]+\\?(?:Fiber|(?:[\w\\]{1,60}\\)?(?:Promise|Deferred))\b|\bFiber::suspend\b|\$\w{0,30}[fF]iber->(?:start|resume)[ \t]*\(|\bcurl_multi_exec[ \t]*\(|\bpcntl_fork[ \t]*\(|(?<![\w>:$])(?<!function )(?:go|async)[ \t]*\("
             r"|\b(?:Coroutine|Timer)::(?:create|run|go|after|tick)[ \t]*\(|\bLoop::(?:add(?:Periodic)?Timer|futureTick|delay|repeat|defer)[ \t]*\("
             r"|(?<!function )\bawait(?:All|Any|AnyN|First)?[ \t]*\(|\bHttp::pool[ \t]*\(|->(?:get|post|put|patch|delete|request|send)Async[ \t]*\("
-            r"|\b\w{1,60}Job::dispatch\w{0,20}[ \t]*\(|(?<![\w>:$])dispatch[ \t]*\([ \t]*new\b|\b(?:Bus::dispatch|Queue::(?:push|later))\w{0,12}[ \t]*\("
+            r"|\b\w{1,60}Job::dispatch\w{0,20}[ \t]*\(|(?<![\w>:$])dispatch[ \t]*\([ \t]*new\b|\b(?:Bus::dispatch|Queue::(?:push|later))\w{0,12}[ \t]*\(|"
+            + _TIMER_CALLS
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `view\s*\(`/`render\s*\(` both end on `(` (non-word),
@@ -642,8 +649,11 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc
         # #12170 (ruling 2026-12-27): `new Foo` is an ordinary object, not a site. Sized requests: SplFixedArray, FFI native memory,
         # `array_fill` and `array_pad` pre-sizing.
+        # #12208: a held FFI's `new`, `shm_attach`, the global-namespace `\SplFixedArray` and `SplFixedArray::fromArray`.
         "memory_alloc": re.compile(
-            r"\bnew[ \t]+SplFixedArray\b|->[ \t]*(?:setSize|allocate)[ \t]*\(|\bFFI::new[ \t]*\(|\b(?:array_fill|array_pad|shmop_open)[ \t]*\(",
+            r"\bnew[ \t]+\\?SplFixedArray\b|\bSplFixedArray::fromArray[ \t]*\("
+            r"|->[ \t]*(?:setSize|allocate)[ \t]*\(|\bFFI::new[ \t]*\(|\$(?:this->)?ffi->new[ \t]*\("
+            r"|\b(?:array_fill|array_pad|shmop_open|shm_attach)[ \t]*\(",
             re.I,
         ),
         # 37. inline_asm
@@ -713,7 +723,13 @@ DEFINITION: dict[str, Any] = {
         # the event-loop timers (ReactPHP, Swoole) and Laravel's `Sleep::for`.
         "thread_sleeps": re.compile(
             r"(?<![\w$])(?<!function )(?:sleep|usleep|time_nanosleep|time_sleep_until|pcntl_sigtimedwait|pcntl_alarm)[ \t]*\("
-            r"|(?:->|\bLoop::)add(?:Periodic)?Timer[ \t]*\(|\bTimer::(?:after|tick)[ \t]*\(|\bSleep::(?:for|until)[ \t]*\("
+            r"|(?:->|\bLoop::)add(?:Periodic)?Timer[ \t]*\(|\bTimer::(?:after|tick)[ \t]*\("
+            r"|\bSleep::(?:for|until|sleep|usleep)[ \t]*\(|\bLoop::(?:delay|repeat)[ \t]*\("
+            # #12197: Amp's `delay()`, a select with a non-zero limit, and Laravel's delayed jobs and mail
+            r"|(?<![\w$>:])(?<!function )delay[ \t]*\("
+            r"|(?<!function )\b(?:stream|socket)_select[ \t]*\((?:[^,()\n]{1,40},){3}[ \t]*(?:\$\w|[1-9])"
+            r"|->delay[ \t]*\([ \t]*(?:now[ \t]*\(|\\?Carbon\b)|->later[ \t]*\([ \t]*now[ \t]*\(|\bQueue::later(?:On)?[ \t]*\(|"
+            + _TIMER_CALLS
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #2899: `&` no longer matches HTML entities (&amp;, &#123;) inside the string

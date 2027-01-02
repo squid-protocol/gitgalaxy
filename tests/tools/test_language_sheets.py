@@ -570,8 +570,14 @@ def test_the_language_card_carries_the_context_and_the_what_was_possible_block()
 
 
 def test_real_cards_name_the_sample_and_the_source(built):
+    import graph_coverage_chart
+
     text = built["matrix.svg"]
-    assert "tests/call_graph_resolution_c_baseline.json" in text and "7,249 confident links judged" in text
+    c = json.loads((ls.REPO_ROOT / "tests" / "call_graph_resolution_c_baseline.json").read_text())
+    assert "tests/call_graph_resolution_c_baseline.json" in text
+    assert f"{c['confident_judged']:,} confident links judged" in text
+    detail = dict(ls._resolution_detail(c, graph_coverage_chart.resolution_cells()["c"]))["Direct calls"]
+    assert f"{c['direct_recall_pct']}% recall over the {c['direct_edges']:,} reference edges" in detail
     assert "Weakest 5" in text and "Disagreements" in text
 
 

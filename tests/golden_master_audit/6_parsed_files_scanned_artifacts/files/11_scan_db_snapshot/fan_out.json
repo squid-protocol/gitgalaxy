@@ -24979,7 +24979,7 @@
         "getFromImage@274": 2,
         "getImageMount@141": 2,
         "getImageOrStage@240": 3,
-        "initializeStage@160": 5,
+        "initializeStage@160": 4,
         "parsePortSpec@576": 3,
         "parsePortSpecs@550": 1,
         "prependEnvOnCmd@421": 1,
@@ -25104,7 +25104,7 @@
         "hostConfigFromOptions@343": 0,
         "performCopy@123": 10,
         "probeAndCreate@321": 2,
-        "probeCache@308": 2,
+        "probeCache@308": 1,
         "withArgsEscaped@225": 0,
         "withCmd@219": 0,
         "withCmdComment@233": 1,
@@ -25315,7 +25315,7 @@
         "Swap@84": 0
       },
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": {
-        "TestSortFileInfoSums@16": 7,
+        "TestSortFileInfoSums@16": 8,
         "newFileInfoSums@5": 0
       },
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": {
@@ -25328,27 +25328,27 @@
         "NewTarSumForLabel@64": 2,
         "NewTarSumHash@53": 2,
         "Read@191": 2,
-        "Sum@283": 3,
+        "Sum@283": 4,
         "Version@120": 0,
         "encodeHeader@157": 1,
-        "initTarSum@171": 0
+        "initTarSum@171": 1
       },
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": {
         "Benchmark1kFilesTar@638": 1,
         "Benchmark1kFilesTarGzip@643": 1,
         "Benchmark1mbSingleFileTar@628": 1,
         "Benchmark1mbSingleFileTarGzip@633": 1,
-        "Benchmark9kTar@565": 1,
-        "Benchmark9kTarGzip@596": 1,
-        "TestEmptyTar@236": 3,
+        "Benchmark9kTar@565": 2,
+        "Benchmark9kTarGzip@596": 2,
+        "TestEmptyTar@236": 4,
         "TestIteration@417": 1,
         "TestNewTarSumForLabel@210": 2,
         "TestNewTarSumForLabelInvalid@195": 1,
-        "TestTarSums@328": 4,
+        "TestTarSums@328": 7,
         "TestTarSumsReadSize@301": 2,
-        "benchmarkTar@647": 2,
+        "benchmarkTar@647": 3,
         "emptyTarSum@180": 1,
-        "renderSumForHeader@530": 1,
+        "renderSumForHeader@530": 2,
         "sizedTar@135": 0
       },
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": {
@@ -35201,7 +35201,7 @@
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": {
-        "convert@11": 0
+        "convert@11": 1
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": {
         "asConverterFactory@49": 0,
@@ -35210,7 +35210,7 @@
         "responseBodyConverter@20": 1
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": {
-        "convert@13": 0
+        "convert@13": 1
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": {
         "fromResponseBody@17": 0,
@@ -35260,16 +35260,16 @@
         "before@44": 0,
         "body@31": 0,
         "body@52": 0,
-        "body@70": 0,
-        "bodyFailure@84": 0,
-        "failure@104": 0,
+        "body@70": 1,
+        "bodyFailure@84": 1,
+        "failure@104": 1,
         "failure@33": 0,
         "failure@56": 0,
-        "response@126": 0,
+        "response@126": 1,
         "response@35": 0,
         "response@61": 0,
-        "responseFailure@140": 0,
-        "responseWildcard@160": 0,
+        "responseFailure@140": 1,
+        "responseWildcard@160": 1,
         "responseWildcard@37": 0,
         "responseWildcard@66": 0
       },
@@ -35297,7 +35297,7 @@
         "bodyNullable@50": 0,
         "bodyThrowsOnNull@119": 0,
         "bodyWithCallType@69": 0,
-        "cancelationWorks@233": 0,
+        "cancelationWorks@233": 1,
         "checkedExceptionsAreNotSynchronouslyThrownForBody@321": 0,
         "checkedExceptionsAreNotSynchronouslyThrownForResponse@347": 0,
         "dispatch@395": 0,
@@ -35330,7 +35330,7 @@
         "onFailure@101": 0,
         "onFailure@57": 0,
         "onFailure@79": 0,
-        "onResponse@36": 0,
+        "onResponse@36": 1,
         "onResponse@71": 0,
         "onResponse@97": 0,
         "suspendAndThrow@118": 1
@@ -48922,7 +48922,7 @@
         "derive_entity_event@546": 0,
         "derive_event@528": 0,
         "derive_from_template@782": 0,
-        "derive_from_world@723": 2,
+        "derive_from_world@723": 1,
         "derive_map_entities@211": 2,
         "derive_message@552": 0,
         "derive_query_data@486": 0,
@@ -49594,14 +49594,14 @@
         "deserialize_in_place@366": 0,
         "deserialize_in_place_body@332": 1,
         "deserialize_in_place_body@377": 0,
-        "deserialize_seq@451": 6,
-        "deserialize_seq_in_place@554": 7,
+        "deserialize_seq@451": 5,
+        "deserialize_seq_in_place@554": 5,
         "deserialize_transparent@383": 0,
         "deserialize_try_from@435": 1,
         "effective_style@841": 0,
         "expand_derive_deserialize@25": 7,
         "expr_is_missing@766": 2,
-        "expr_is_missing_seq@808": 2,
+        "expr_is_missing_seq@808": 1,
         "field_i@658": 0,
         "generics_with_de_lifetime@174": 0,
         "has_flatten@850": 0,
@@ -50070,8 +50070,8 @@
         "new@182": 0,
         "new@753": 0,
         "next@1732": 0,
-        "poll_recv@650": 1,
-        "poll_recv_many@722": 1,
+        "poll_recv@650": 0,
+        "poll_recv_many@722": 0,
         "recv@243": 0,
         "recv_many@319": 0,
         "release@1855": 0,
@@ -50736,7 +50736,7 @@
         "set_lr@213": 0,
         "set_ptr@502": 0,
         "set_sp@1075": 3,
-        "set_sp_unchecked@1088": 2,
+        "set_sp_unchecked@1088": 3,
         "set_u128@642": 0,
         "set_u16x8@678": 0,
         "set_u32@490": 0,

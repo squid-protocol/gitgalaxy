@@ -202,6 +202,52 @@ def _blank_matches_patterns(text: str) -> str:
 # nothing. The scan walks the balanced braces (at most `_ENUM_SPAN` chars; the first enum that does not close inside
 # that stops the scan, so unclosed input stays linear) and blanks each depth-1 name that follows `{` or `,` and is
 # followed by `(`. A discriminant's call (`D = f(),`) and a const call inside a payload type keep their names.
+# #11127: the body of a `quote!` is the code the macro WRITES, not code this function runs: `quote! { helper(); }` calls
+# nothing here. A `quote_spanned!` runs the expression in front of its `=>`.
+_QUOTE_OPEN = re.compile(r"\b(?:parse_)?quote(?P<spanned>_spanned)?!\s{0,8}[(\[{]")
+_QUOTE_SPAN = 20000
+
+
+def _quote_end(text: str, opener: int) -> tuple[int, int]:
+    """(index of the closer matching `text[opener]`, index past the first top-level `=>`); -1 for either not found."""
+    depth = 0
+    arrow = -1
+    k = opener
+    while k < min(len(text), opener + _QUOTE_SPAN):
+        c = text[k]
+        if c in "\"'":
+            k = _skip_literal(text, k)
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+            if not depth:
+                return k, arrow
+        elif depth == 1 and arrow < 0 and text.startswith("=>", k):
+            arrow = k + 2
+        k += 1
+    return -1, arrow
+
+
+def _blank_quote_bodies(text: str) -> str:
+    """`text` with the tokens inside every `quote!` / `parse_quote!` (and `_spanned`) blanked, newlines kept."""
+    if "quote" not in text:
+        return text
+    chars = list(text)
+    done = 0
+    for m in _QUOTE_OPEN.finditer(text):
+        if m.start() < done:
+            continue
+        end, arrow = _quote_end(text, m.end() - 1)
+        if end < 0:
+            break  # unterminated: leave the rest as written, and never rescan it
+        start = arrow if m.group("spanned") and arrow >= 0 else m.end()
+        chars[start:end] = [c if c == "\n" else " " for c in chars[start:end]]
+        done = end + 1
+    return "".join(chars)
+
+
 _ENUM_OPEN = re.compile(r"\benum\s+[^\W\d]\w*[^{};=()]{0,300}\{")
 _ENUM_SPAN = 20000
 _VARIANT_PAREN = re.compile(r"(?P<pat>[^\W\d]\w*+)\s{0,40}\(")  # `.match` only; `*+` is exact (#3641)
@@ -239,7 +285,8 @@ def _blank_enum_variants(text: str) -> str:
 
 
 def _blank_binding_patterns(text: str) -> str:
-    """`text` with every attribute, tuple-struct header, enum tuple-variant name, and the pattern of every `let` / `for` binding, match arm, fn parameter list and closure parameter list blanked."""
+    """`text` with every `quote!` body, attribute, tuple-struct header, enum tuple-variant name, and the pattern of every `let` / `for` binding, match arm, fn parameter list and closure parameter list blanked."""
+    text = _blank_quote_bodies(text)
     text = _INTERPOLATION.sub(_blank_interpolation, _ATTRIBUTE.sub(_blank_attribute, text))
     text = _blank_enum_variants(_STRUCT_DECL.sub(_blank_pattern_span, text))
     text = _FOR_BINDING.sub(_blank_pattern_span, _LET_BINDING.sub(_blank_pattern_span, text))
@@ -672,6 +719,11 @@ DEFINITION: dict[str, Any] = {
             # fallible and combined forms
             r"|\.collect::<|\.(?:sum|product)(?:::<[^()\n]{1,60}>)?\(\)"
             r"|\.(?:filter_map|try_for_each|try_fold|find_map|map_while|take_while|skip_while|partition(?=\s*\(\s*(?:move[ \t]+)?\|))\s*\("
+            # #12207: keyed extremes, the fallible forms, the argument-less aggregates (`a.max(b)` is not one), and
+            # names that are a transform only with a closure (`cursor.position()`, `scanner.scan(text)`)
+            r"|\.(?:max_by|max_by_key|min_by|min_by_key|rfold|try_reduce|try_find|try_collect|collect_into|map_windows)\s*\("
+            r"|\.(?:count|max|min)\(\)|\.(?:position|rposition|inspect)\s*\(\s*(?:move[ \t]+)?\|"
+            r"|\.scan\s*\([^|;\n]{0,60}\|"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): the primitive type names `f32` / `f64` are not sites; the float methods are

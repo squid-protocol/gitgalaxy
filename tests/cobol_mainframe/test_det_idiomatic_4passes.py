@@ -57,8 +57,9 @@ IDIOMATIC_COBOL = """       IDENTIFICATION DIVISION.
 """
 
 
-def test_all_four_idiomatic_passes_and_javac(tmp_path: Path) -> None:
+def test_all_four_idiomatic_passes_and_javac(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """All 4 passes run together cleanly and produce javac-compilable Java + Java 17 record DTOs."""
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-lean")  # (#10900: what this checks is the emitter's own shape)
     src = tmp_path / "BILL01.cbl"
     src.write_text(IDIOMATIC_COBOL, encoding="utf-8")
 

@@ -1121,3 +1121,25 @@ def test_groovy_step_load_and_binding_patterns_are_redos_immune():
     for pattern in (_GV_FILE_BIND, _GV_LOADED):
         for payload in ("a" * 20000, "a = " * 5000, "a" + " " * 20000 + "= load"):
             assert_redos_immune(pattern, payload)
+
+
+@pytest.mark.parametrize(
+    ("src", "hits"),
+    [
+        ("def b = ByteBuffer.allocateDirect(1024)", 1),
+        ("def b = ByteBuffer.allocateDirect 1024", 1),
+        ("def b = ByteBuffer.allocate(size)", 1),
+        ("def b = ByteBuffer.allocate size", 1),
+        ("byte[] buf = new byte[8192]", 1),
+        ("def l = new ArrayList<String>(100)", 1),
+        ("def c = Arrays.copyOf(src, n)", 1),
+        ("def a = Arena.ofConfined()", 1),
+        ("def o = new Foo()", 0),
+        ("def l = new ArrayList()", 0),
+        ("byte[] empty = new byte[0]", 0),
+        ("ByteBuffer.wrap(bytes)", 0),
+        ("def x = pool.allocated", 0),
+    ],
+)
+def test_groovy_memory_alloc_sized_requests_12600(src, hits):
+    assert len(GROOVY_RULES["memory_alloc"].findall(src)) == hits

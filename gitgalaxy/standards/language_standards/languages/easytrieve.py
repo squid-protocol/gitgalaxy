@@ -75,9 +75,14 @@ DEFINITION: dict[str, Any] = {
         "safety_bypasses": None,
         # #12170: a hyphen is a name character (`WS-EXIT-NAME`, `WS-READ-BUF`), so the keywords are guarded against it.
         # Dynamic SQL and whole-store destruction are cobol's EXEC SQL family; SQL OPEN / FETCH / SELECT ... move data.
+        # #12189: the LE abend, TSO/E and z/OS UNIX process services and the Db2 command procedures, as cobol and pli count.
         "high_risk_execution": re.compile(
             r"(?<![-\w])(?:STOP|EXIT)(?![-\w])"
-            r"|^[ \t]*SQL[ \t]+(?:PREPARE|EXECUTE|TRUNCATE|DROP[ \t]+DATABASE)(?![-\w])",
+            r"|(?<![-\w])CALL[ \t]+['\"]?(?:CEE3ABD|CEE3AB2|ILBOABN0|CEESGL|IKJEFTSR|IRXJCL|IRXEXEC"
+            r"|BPX[14](?:SPN|EXC|EXI))(?![-\w])"
+            r"|^[ \t]*SQL[ \t]+(?:PREPARE|EXECUTE|TRUNCATE|DROP[ \t]+DATABASE"
+            r"|CALL[ \t]+SYSPROC[ \t]*\.[ \t]*(?:ADMIN_CMD|DSNUTIL[SUV]|ADMIN_TASK_ADD|ADMIN_JOB_SUBMIT"
+            r"|ADMIN_COMMAND_(?:UNIX|DB2|DSN|MVS)))(?![-\w])",
             re.I | re.M,
         ),
         "io": re.compile(
@@ -145,6 +150,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # DISPLAY is the console / SYSPRINT write; per the contract it is not also io.
         "debug_prints": re.compile(r"(?<![-\w])DISPLAY(?![-\w])", re.I),
+        # #12596: the system-defined clock fields and the date macros (Broadcom 11.6 reference). A hyphen is a name
+        # character, so `WS-SYSDATE` / `SYSDATE-SAVE` are user fields.
+        "time_date_logic": re.compile(r"(?<![-\w])(?:SYSDATE(?:-LONG)?|SYSTIME|%DATE(?:CALC|CONV|VAL))(?![-\w])", re.I),
         # A column-1 "*" header tag naming who owns the program (comment surface).
         "ownership": re.compile(
             r"^[ \t]*\*+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)"

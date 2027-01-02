@@ -437,6 +437,12 @@ DEFINITION: dict[str, Any] = {
             # #12170: and expr's `?:` choice.
             r"\b(?:if|elseif|else|switch|while|for|foreach)\b|(?<=[\w)\]\"}][ \t])\?(?=[ \t][^\n?]{0,200}[ \t]:[ \t])"
         ),
+        # #12592: expr's lazy `&&` / `||`, only where an expr operand follows (`$x`, `[cmd]`, `(`, `!`, a string,
+        # a brace, a number, a boolean word or a math function), so SQL's `||` before a column name or a `'` string
+        # inside a braced query is not one.
+        "short_circuit": re.compile(
+            r"(?:&&|\|\|)(?=[\s\\]{0,80}(?:[$\[(!\"{~+\-0-9]|(?:true|false|yes|no)\b|[a-z_]\w{0,30}\())"
+        ),
         # 2. args (Calls & Signatures With Arguments)
         # Safely captures the parameter list `{...}` immediately following a proc name.
         "args": re.compile(
@@ -504,7 +510,14 @@ DEFINITION: dict[str, Any] = {
             # #12170: a command pipeline opened as a channel, and `subst`, which runs the commands in its text.
             r"|\bopen[ \t]+(?:\"\||\{\||\||\[[ \t]*list[ \t]+\|)|"
             + _TCL_CMD
-            + r"subst(?![\w:-])(?![^\n;\]]{0,60}-nocommands)"
+            + r"subst(?![\w:-])(?![^\n;\]]{0,60}-nocommands)|"
+            # #12189: `load` of a native library, and `source` of a path held in a variable
+            + _TCL_CMD
+            + r"load[ \t]+(?:-(?:global|lazy)[ \t]+|--[ \t]+){0,3}"
+            r"(?:\"?\$|[^\n;]{0,100}?(?:\.(?:so|dll|dylib)\b|\[info[ \t]+sharedlibextension\]))|"
+            + _TCL_CMD
+            + r"source[ \t]+(?:-encoding[ \t]+[\w-]{1,32}[ \t]+)?"
+            r"\$(?:\{[^{}\n]{1,80}\}|[\w:]{1,80}(?:\([^()\n]{0,80}\))?)(?=[ \t\r]*(?:$|[;\]}]))"
             # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
             r"|(?<![\w:-])file[ \t]+delete[ \t]+-force\b|(?<![\w:-])file[ \t]+attributes[ \t][^\n;\]]{1,120}?-permissions[ \t]+(?:0?o?[2-7][0-7]{3}\b|[ugoa]{0,4}[+=][rwxXt]{0,5}s)",
             re.M,
@@ -649,6 +662,12 @@ DEFINITION: dict[str, Any] = {
             # #12170: introspection of procedures, frames and objects; a class changed after its definition.
             r"|\binfo[ \t]+(?:procs|commands|body|args|default|level|frame|vars|locals|globals|class|object)\b|\boo::(?:objdefine|define)\b"
         ),
+        # system_config_mutation (#12598): the core `registry` command's writes, in command position. `get`, `keys`,
+        # `type`, `values` and `broadcast` change nothing. Not counted: `exec`-run utilities and `twapi` services.
+        "system_config_mutation": re.compile(
+            _TCL_CMD + r"registry[ \t]+(?:-(?:32|64)bit[ \t]+)?(?:set|delete)(?=[ \t])",
+            re.M,
+        ),
         # 24. import (Dependency Inclusions)
         # Package and module loading.
         "import": re.compile(r"^[ \t]*(?:package[ \t]+require|source|load)\b", re.M),
@@ -775,6 +794,14 @@ DEFINITION: dict[str, Any] = {
             r"|\bhttp::cleanup\b|\$\{?[\w:]{1,80}\}?[ \t]+destroy\b|\binterp[ \t]+delete\b|\bnamespace[ \t]+delete\b"
             r"|\bthread::(?:mutex|rwmutex|cond)[ \t]+destroy\b|\bfinally[ \t]*\{"
         ),  # #2888/#2843: file delete destroys external state
+        # #12595: `regexp` / `regsub` in command position, and the `-regexp` mode of `switch`, `lsearch` and `array names`.
+        # `string match` is a glob, not a regular expression.
+        "regex_execution": re.compile(
+            r"(?:^|(?<=[\[{;]))[ \t]*(?:::)?(?:regexp|regsub)(?=[ \t]+[^\s=])"
+            r"|\b(?:switch|lsearch)(?:[ \t]+(?:-(?!regexp\b)(?:\w+|-)|\d+)){0,8}[ \t]+-regexp(?![\w-])"
+            r"|\barray[ \t]+names[ \t]+\S{1,80}[ \t]+-regexp(?![\w-])",
+            re.M,
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Internal namespaces and private `_` prefixed procs.
         # #2766: contract-level absence. `namespace eval` defines a namespace

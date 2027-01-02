@@ -11,11 +11,8 @@ short_circuit:
   missing:
     abap: "AND, OR"
     batch: "&&, ||"
-    fsharp: "&&, ||"
     glsl: "&&, ||"
     hcl: "&&, ||"
-    ocaml: "&&, ||"
-    tcl: "&& and || in expr"
     yacc: "&&, || in C actions"
   unchecked:
     clist: "AND, OR"
@@ -59,13 +56,8 @@ serialization_parsing:
   absent: [acs, agc_assembly, assembly, bms, clist, csd, css, easytrieve, glsl, hlo, html, jcl, m4, markdown, mlir, rexx, yacc, zscript]
 regex_execution:
   missing:
-    abap: "FIND REGEX"
-    apex: "Pattern.compile"
     batch: "FINDSTR /R"
-    groovy: "=~, ==~"
     m4: "regexp, patsubst"
-    scheme: "regexp-match"
-    tcl: "regexp, regsub"
     yacc: "Lex pattern rules"
   unchecked:
     css: "Does obsolete @document regexp(\"...\") still count?"
@@ -74,10 +66,8 @@ regex_execution:
 time_date_logic:
   missing:
     abap: "sy-datum, GET TIME"
-    agc_assembly: "TIME1, TIME2 counters"
     apex: "Datetime.now()"
     batch: "%DATE%, %TIME%"
-    easytrieve: "SYSDATE"
     groovy: "LocalDate.now()"
     scheme: "current-seconds"
     tcl: "clock seconds"
@@ -103,10 +93,8 @@ ipc_rpc_bridges:
 system_config_mutation:
   missing:
     batch: "reg add, sc config"
-    csharp: "Registry.SetValue"
     db2_sql: "ALTER BUFFERPOOL"
     python: "winreg.SetValueEx"
-    tcl: "registry set"
   unchecked:
     abap: "Do profile-parameter changes via function module/class count as standard?"
     apex: "Metadata.Operations.enqueueDeployment"
@@ -727,7 +715,6 @@ pointers:
   absent: [acs, apex, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, elixir, erlang, groovy, hcl, hlo, html, javascript, jcl, livecode, m4, makefile, markdown, perl, postgresql, shell, solidity, sqlite, tcl, typescript, yaml, zscript]
 memory_alloc:
   missing:
-    groovy: "ByteBuffer.allocateDirect"
     mlir: "memref.alloc"
   unchecked:
     elixir: "Do :ets.new or :atomics.new(10, []) count as explicit allocation?"
@@ -788,7 +775,6 @@ ui_framework:
   absent: [ada, batch, csd, db2_sql, fortran, glsl, hlo, jcl, m4, makefile, markdown, mlir, postgresql, solidity, sqlite, yacc]
 macros:
   missing:
-    css: "Sass @mixin"
     glsl: "#define, #ifdef"
   unchecked:
     groovy: "macro { }"
@@ -973,7 +959,6 @@ bitwise_ops:
     batch: "SET /A x&y"
     glsl: "&, |, <<"
     hlo: "and, shift-left"
-    m4: "&, |, << in eval"
     mlir: "arith.andi"
   unchecked:
     easytrieve: "AND, OR, XOR in assignment"

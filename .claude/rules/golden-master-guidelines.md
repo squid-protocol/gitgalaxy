@@ -8,8 +8,7 @@ description: "Guidelines and traps to avoid when updating golden masters"
 stay red and ci-gate waits. Once it has `shepherd:merge` and every other check is green, `golden-group.yml` combines it with
 other owed PRs, blesses once on GitHub's runners and merges them together. `golden:needs-fix` means the bless disagreed with
 what the members showed: read the comment, fix the PR it names. A PR that edits a workflow cannot join: bless it as below.
-When it lists only PageRank or ratio entries, check whether main's golden output changed after the member's check ran. If so,
-merge main into the member for a fresh record before looking for an engine bug (#12683).
+Map positions, PageRank and the unreferenced ratio no longer cause it by themselves: if it lists one, its cause did not move.
 
 **CRITICAL INSTRUCTION: Bless only via `tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes`** (both legs, CI-matched venvs). Never run `update_golden_master.py` from a personal venv (py3.12 vs the CI pin gave ~2.9k phantom diffs, #4258).
 
@@ -71,7 +70,10 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
   queue 40+ minutes behind another worker's `pr_gates` or `proof_sweep`, so start it at once and do other work
   (#10648, #10834). Foreground `heavy-run.sh pytest` of `test_det_dli.py` or a Java-probe file (`test_jcl_forged_dataflow_4891.py`)
   passes 600 s: run `-k` subsets or a bg-job (#10239, #10260). `test_det_dli.py` E2E tests skip silently without
-  `EQUIVALENCE_E2E=1` and the `equivalence_env.py --shell` environment (#10250).
+  `EQUIVALENCE_E2E=1` and the `equivalence_env.py --shell` environment (#10250). `bg-job.sh` has no `stop`: to stop a
+  job you started, signal its process group (`kill -TERM -- -<pid>`, the pid `start` recorded) (#12875).
+* In a fresh setup run `import_graph_accuracy.py --fetch-only` before `engine_ship_check.py --owed`, or the call-link
+  checks fail with `callgraph_refs: not fetched` (#12810).
 * Blanking text in Prism can join surrounding words into a fake declaration: compare function name/line sets before
   accepting a bless (#10531).
 * Killing a first `crucible_check.py` run while it builds `.crucible_venvs/` leaves `full_precision` without tiktoken, and
@@ -118,3 +120,11 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
   batched PR's state after it returns (#12577).
 * For a base-engine scan from your worktree use `env -C <base> python -m ...`: `python -m` puts the current directory
   ahead of `PYTHONPATH` (#12634).
+* `engine_ship_check.py` takes the golden lock itself: wrapped in `golden-lock.sh` it deadlocks on `WAIT golden.lock`
+  (#12690).
+* `sync-pins.sh` also waits silently on the golden lock: run inline ahead of `bg-job.sh start`, it looks like a hung gate
+  (#12735).
+* A golden group PR red on `rosetta-audit`: no member carried `rosetta:rebless-owed` (the group takes the label from its
+  members). Prefer re-planting with a form that both the old and the new engine count (#12776).
+* `rebless_batch.py` blesses with the selfscan venv, whose older tree-sitter pack moved `helion` and `room4doom` falsely:
+  recheck moved DOOM-rosetta goldens with a venv built from `ci/requirements` (#12794).

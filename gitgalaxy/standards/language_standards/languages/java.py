@@ -103,15 +103,22 @@ _JVM_TELEMETRY = (
 )
 # memory_alloc (#12170, ruling 2026-12-27): an array with a dimension, a sized collection or builder, NIO buffers, Arrays.copyOf, a manual
 # capacity request, a reflective array, a foreign-memory arena and Unsafe. `new Foo()` is no site.
+# #12208: the capacity factories (`HashMap.newHashMap(n)`) and `FileChannel.map`; the `SegmentAllocator` type word requests nothing.
 _JVM_COLLECTION = r"(?:ArrayList|LinkedList|HashMap|HashSet|LinkedHashMap|ArrayDeque|StringBuilder|StringBuffer|Vector|PriorityQueue|ConcurrentHashMap|ByteArrayOutputStream)"
+# Read by java, kotlin and groovy only: scala.py splices the constant above into its own rule.
+_JVM_MORE_COLLECTIONS = r"(?:LinkedHashSet|IdentityHashMap|WeakHashMap|ArrayBlockingQueue|LinkedBlockingQueue|LinkedBlockingDeque|PriorityBlockingQueue)"
 _JVM_MEMORY_ALLOC = (
-    r"\b(?:Arena\.ofConfined|Arena\.ofShared|Arena\.ofAuto|Arena\.global|SegmentAllocator|allocateFrom|ByteBuffer\.allocateDirect)\b"
+    r"\b(?:Arena\.ofConfined|Arena\.ofShared|Arena\.ofAuto|Arena\.global|allocateFrom|ByteBuffer\.allocateDirect)\b"
     r"|\b(?:Byte|Char|Short|Int|Long|Float|Double)Buffer\.allocate(?:Direct)?[ \t]*\("
     r"|\bArrays\.copyOf(?:Range)?[ \t]*\(|\bArray\.newInstance[ \t]*\(|\.[ \t]*(?:ensureCapacity|allocateMemory|reallocateMemory)[ \t]*\("
     r"|\b\w{0,30}[Aa]rena\.allocate\w{0,10}[ \t]*\("
-    r"|\bnew[ \t]+"
+    r"|\.[ \t]*new(?:HashMap|HashSet|LinkedHashMap|LinkedHashSet|WeakHashMap)[ \t]*\((?![ \t]*(?:0[ \t]*)?\))"
+    r"|\.[ \t]*map[ \t]*\(\s{0,40}(?:FileChannel\.)?MapMode\."
+    r"|\bnew[ \t]+(?:"
     + _JVM_COLLECTION
-    + r"(?:<[^<>\n]{0,60}>)?[ \t]*\("
+    + r"|"
+    + _JVM_MORE_COLLECTIONS
+    + r")(?:<[^<>\n]{0,60}>)?[ \t]*\("
     + SIZED_ARG
     + r"|\bnew[ \t]+[\w.]{1,60}(?:<[^<>\n]{0,40}>)?[ \t]*(?:\[[ \t]*(?!0[ \t]*\])[^\]\s][^\]\n]{0,60}\]){1,4}"
 )
@@ -594,7 +601,9 @@ DEFINITION: dict[str, Any] = {
             r"|\([A-Z][\w.]{0,80}<(?![ \t]*\?[ \t]*>)(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>(?:\[\])*\)\s*(?!->)(?=[A-Za-z_$(])"
             r"|(?<!\bif )(?<!\bif)(?<!\bwhile )\([A-Z](?:\[\])*\)\s*(?=[A-Za-z_$])"
             r"|\.orElseThrow\s*\(\s*\)|\.setAccessible\s*\(\s*true\b|@SafeVarargs\b|\.reinterpret\s*\("
-            r"|(?<![=!]=)(?<![=!]= )\bnull\b(?![ \t]*[=!]=)|return\s+null(?![ \t]*[=!]=)|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
+            r"|(?<![=!]=)(?<![=!]= )\bnull\b(?![ \t]*[=!]=)|return\s+null(?![ \t]*[=!]=)|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SneakyThrows|\.get\(\)"
+            # #10807: JDK, Android lint and SpotBugs suppressions, plain or qualified
+            r"|@(?:\w{1,60}\.){0,8}Suppress(?:Warnings|Lint|FBWarnings)\b"
             r"|" + _JVM_UNSAFE_CALLS
         ),
         # 8. danger (High-Risk Execution / System Calls)
@@ -859,6 +868,11 @@ DEFINITION: dict[str, Any] = {
             # 2026-12-28), which take no argument
             r"|\.(?:mapTo(?:Obj|Int|Long|Double)|flatMapTo(?:Int|Long|Double)|mapMulti|allMatch|forEachOrdered|takeWhile"
             r"|dropWhile)\(|\.(?:average|sum|summaryStatistics)\(\)"
+            # #12207: the other multi-maps, `forEachRemaining`, a `peek` with an argument, `min` / `max` by a
+            # comparator, a primitive stream's `min` / `max`, and `replaceAll` given a function (not a regex)
+            r"|\.(?:mapMultiTo(?:Int|Long|Double)|forEachRemaining)\(|\.peek\([ \t]*(?=[^)\s])"
+            r"|\.(?:min|max)\([ \t]*(?:Comparator\b|[\w.]{1,60}::)|\.(?:min|max)\(\)[ \t]*\.getAs(?:Int|Long|Double)\("
+            r"|\.replaceAll\([ \t]*(?:[\w.]{1,60}::|(?:\w{1,40}|\([^()\n]{0,60}\))[ \t]*->)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): `Math` / `StrictMath` members but the utilities (abs, round, rint, min, max,

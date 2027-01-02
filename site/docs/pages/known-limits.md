@@ -35,10 +35,11 @@ Copied-in code is skipped as well. The scan leaves out folders such as `vendor/`
 
 ## Secrets that can reach a report
 
-From v2.14.2, GitGalaxy writes `[REDACTED]` in place of the secrets it recognizes. No tool can recognize every password a person might write down, so treat this as a safety net. v2.14.3 recognizes many more: passwords in sentences and example commands, and those defined in an ignored `.env` or a settings file the scan does not read.
+From v2.14.2, GitGalaxy writes `[REDACTED]` in place of the secrets it recognizes. No tool can recognize every password a person might write down, so treat this as a safety net. v2.14.3 recognizes many more: passwords in sentences and example commands, and those defined in a settings file the scan leaves out, such as an `.ini`.
 
 We test this with made-up secrets. For v2.14.3, a separate AI agent that had not seen the rules wrote a set of 163, and we scored it once. In real scans, 9 of them could be read in some output, against 15 with v2.14.2. Most never reach an output in any version, so we also ran the rules over the full text of every file: 27 stayed readable, against 69. The set was made to be hard, so this is not the rate to expect in your code. These can still get through:
 
+- A password from a `.env` or similar file that is repeated in your code or comments in a form the scan does not recognize. A scan does not open those files unless you add `--read-env-files`, which lets it learn their passwords and hide the copies.
 - A plain word in a sentence, such as "the password is" followed by an ordinary English word. Hiding it would mean hiding ordinary words everywhere.
 - A password in a comment or a command with nothing near it that says what it is.
 - A password with nothing near it that says so, such as a bare value passed to a `CALL`, or an SQL `INSERT` that does not name its columns.
@@ -48,7 +49,7 @@ We test this with made-up secrets. For v2.14.3, a separate AI agent that had not
 - Lines `gitgalaxy logs search` prints or saves to a file. It shows the log as it is.
 - Personal data, such as a card number or a social security number in a comment.
 - A password that only another file defines, in the output of `change`, `evolution` and `check apis`. These commands look at one text at a time.
-- Reports and databases that v2.14.1 or earlier made. Delete them.
+- Reports and databases that v2.14.2 or earlier made. Delete them.
 
 **Hidden does not mean reported.** `check secrets` and `scan --fail-on-secrets` report fewer kinds of secret than the reports hide. A build can pass while a password is hidden in its report.
 

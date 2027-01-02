@@ -265,7 +265,7 @@ _JS_IPC = (
 # #12170: shared with typescript. `re.exec(` and `$.fork(` are methods, so a bare call or a child_process receiver is needed.
 _JS_RISK = (
     r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort|kill|dlopen|reallyExit)|execSync|new\s+Function|importScripts)\b"
-    r"|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|\.insertAdjacentHTML[ \t]*\(|(?:^|[;{}])[ \t]*debugger\b"
+    r"|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|\.(?:insertAdjacentHTML|createContextualFragment)[ \t]*\(|(?:^|[;{}])[ \t]*debugger\b"
     r"|(?<![\w$.])(?<!function )(?:exec|execFile|execFileSync|spawn|spawnSync)[ \t]*\(|(?:child_?[pP]rocess|\bcp)\.(?:exec|execFile|execFileSync|spawn|spawnSync|fork)[ \t]*\("
     r"|\bvm\.(?:runIn\w{1,20}|compileFunction)[ \t]*\(|\bnew[ \t]+vm\.(?:Script|SourceTextModule)\b"
     r"|\bWebAssembly\.(?:instantiate|compile)(?:Streaming)?[ \t]*\(|\bnew[ \t]+WebAssembly\.(?:Module|Instance)\b"
@@ -276,6 +276,8 @@ _JS_RISK = (
     r"|\b(?:rm|rmSync|rmdir|rmdirSync|rimraf|rimrafSync|emptyDir|emptyDirSync)[ \t]*\([ \t]*[\"'`]/[\"'`]"
     r"|(?<![\w$.])(?:Function|set(?:Timeout|Interval))[ \t]*\([ \t]*[\"'`]"
     r"|(?:[cC]hild|[pP]roc(?:ess)?)\d{0,3}\.kill[ \t]*\("
+    # #12189: a thread kill on a worker, by the receiver's name.
+    r"|[wW]orker\d{0,3}\??\.terminate[ \t]*\("
     r"|\b(?:Deno\.(?:exit|kill|run|dlopen)|Bun\.spawn(?:Sync)?)[ \t]*\(|\bnew[ \t]+Deno\.Command\b"
     # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
     r"|(?<![\w$])(?:rm|rmSync|rmdir|rmdirSync|remove|removeSync)[ \t]*\((?=[^()\s]|\s{1,80}[^()\s])"

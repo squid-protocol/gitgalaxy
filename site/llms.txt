@@ -64,12 +64,15 @@ The viewer needs JavaScript. The pages below are plain HTML.
 ## Blog: Apollo 11
 
 - [Apollo 11, read from its code](https://gitgalaxy.io/blog/apollo-11/): The two programs that flew to the Moon in 1969, and how their authors worked around a computer with 72 KB of program memory.
+- [Taking Apart the Software That Landed on the Moon](https://gitgalaxy.io/blog/apollo-11/blog/00-introduction.html): A teardown of the two programs that flew Apollo 11, read three ways.
 - [The Fourth Astronaut](https://gitgalaxy.io/blog/apollo-11/blog/06-the-fourth-astronaut.html): What the computer was, and how the crew talked to it.
 - [A Computer Inside the Computer](https://gitgalaxy.io/blog/apollo-11/blog/09-computer-inside.html): How they did vector math on a machine that couldn't.
 - [Travel tips! How to visit the Moon when your memory budget says no!](https://gitgalaxy.io/blog/apollo-11/blog/08-many-tenants.html): How everything that changed in flight fit into 4 KB.
 - [Every Bit Had a Price](https://gitgalaxy.io/blog/apollo-11/blog/15-every-bit-had-a-price.html): How they flew to the Moon without floating point.
 - [How Apollo 11's Computer Budgeted Its Time](https://gitgalaxy.io/blog/apollo-11/blog/16-math-against-the-clock.html): How a four-second calculation fit a two-second beat.
 - [Landing on the Moon during a Memory Flush](https://gitgalaxy.io/blog/apollo-11/blog/04-program-alarm.html): How the programmers planned for a computer that runs out of room, and how the plan held up when it happened five times during the landing.
+- [The People in the Code](https://gitgalaxy.io/blog/apollo-11/blog/10-the-people-in-the-code.html): The jokes, quotations, doubts and snark the programmers left in the code that had to work.
+- [Two Spacecraft, One Program](https://gitgalaxy.io/blog/apollo-11/blog/11-two-spacecraft-one-program.html): Apollo 11 flew two programs. About half of the code was the same.
 
 ## Blog: DOOM
 

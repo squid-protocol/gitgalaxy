@@ -955,7 +955,9 @@ def _plant_manifest_repo(repo):
 
 
 @pytest.mark.parametrize("census", ["git", "walk"])
-def test_real_scan_resolves_aliases_and_reads_every_manifest(census, tmp_path):
+@pytest.mark.parametrize("permitted", [False, True])
+def test_real_scan_resolves_aliases_and_reads_every_manifest(census, permitted, tmp_path):
+    """Every manifest is read, except `.pypirc`: it holds passwords, so a scan opens it only with `--read-env-files`."""
     repo = tmp_path / "repo"
     repo.mkdir()
     _plant_manifest_repo(repo)
@@ -967,7 +969,8 @@ def test_real_scan_resolves_aliases_and_reads_every_manifest(census, tmp_path):
             subprocess.run(cmd, cwd=repo, check=True, capture_output=True)
     run = subprocess.run(
         [sys.executable, "-m", "gitgalaxy.galaxyscope", str(repo), "--config", str(tmp_path / "cfg.yaml")]
-        + ["--output", str(tmp_path / "out" / "r.json")],
+        + ["--output", str(tmp_path / "out" / "r.json")]
+        + ["--read-env-files"] * permitted,
         capture_output=True,
         encoding="utf-8",
         env=env,
@@ -976,7 +979,8 @@ def test_real_scan_resolves_aliases_and_reads_every_manifest(census, tmp_path):
     log = run.stdout + run.stderr
     assert run.returncode == 0, log[-3000:]
     flagged = set(re.findall(r"\[MANIFEST \w+\] .*\(manifest dir: (.+?)\)", log))
-    assert flagged == {f"m{i}" for i in range(len(_FLAGGED_MANIFESTS))} | {"web"}
+    closed = set() if permitted else {f"m{sorted(_FLAGGED_MANIFESTS).index('.pypirc')}"}
+    assert flagged == ({f"m{i}" for i in range(len(_FLAGGED_MANIFESTS))} | {"web"}) - closed
     assert "Spoofed alias blocked: 'innocent' -> 'evil-pkg' in: web/src/app.js" in log
 
 

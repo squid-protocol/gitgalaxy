@@ -322,6 +322,13 @@ class Gen:
         self.copy_dirs: list = []
         self.engine: EngineCopies | None = None  # #4528: the estate's declared code pages
         self.lifted: dict[int, str] = {}  # id(item) -> "X" (a String of its length) | "BIN" (a long) -- B3
+        self.dto_classes = False  # proto `classes`: a DTO converts by its own readRecord / toRecord
+        self.records: list[L.Item] = []  # the program's 01 / 77 levels
+        self.trunc_opt = False  # TRUNC(OPT): a binary item stops on a value past its PICTURE
+        self.typed_initialize = False  # proto `carry`: INITIALIZE sets typed items by assignment
+        self.init_call = False  # proto `initcall`: a long INITIALIZE of a record is one call
+        self.init_methods: dict[tuple, str] = {}  # (the record's method name, its statements) -> the name given
+        self.area: L.Item | None = None  # proto `linkage`: DFHCOMMAREA, when its text items are typed fields
         self.violations: set[str] = set()  # lifted items used through their bytes: this translation is discarded
         # typed groups: a group holding lifted items keeps its bytes for whole-group uses -- packed from the typed
         # fields before one, unpacked into them after a write (gen.statement) -- instead of being a violation
@@ -1144,6 +1151,9 @@ class Gen:
     def int_expr(self, e) -> str:
         if isinstance(e, E.Lit) and isinstance(e.value, Decimal):
             return str(int(e.value))
+        lo = self.lift(e)
+        if lo and lo[0] == "BIN":
+            return f"(int) {lo[1]}"
         return f"{self.num(e)}.intValue()"
 
     def never_written(self, it: L.Item) -> bool:
@@ -1990,9 +2000,11 @@ class Gen:
             kept = abs(v) % (Decimal(10) ** whole)  # high-order digits beyond the PICTURE go
             kept = kept.quantize(Decimal(1).scaleb(-scale), rounding="ROUND_DOWN")  # so do low-order ones
             return not (v.is_signed() and kept == 0)
+        if isinstance(src, E.Ref) and self.eib_number(src):
+            return True  # CICS's EIB numbers are never negative, whether lifted or byte-backed
         ls = self.lift(src)
-        if ls is None:  # an item's bytes may be negative zero, or truncate to it; CICS's EIB numbers are never negative
-            return isinstance(src, E.Ref) and self.eib_number(src)
+        if ls is None:  # an item's bytes may be negative zero, or truncate to it
+            return False
         _kind, _name, s = ls
         if ls[0] == "BIN":  # a long holds what its bytes hold, past its PICTURE's digits
             return {2: 5, 4: 10, 8: 19}[s.size] <= whole and scale >= 0
@@ -2174,6 +2186,32 @@ class Gen:
 
     def eib(self, name: str) -> str:
         return self.field_expr(E.Ref(name, ["DFHEIBLK"]))
+
+    def eib_set_num(self, name: str, expr: str, *, trunc: bool = False) -> str:
+        """Write a numeric DFHEIBLK field: plain assignment when lifted (#12842), else Cobol.store."""
+        lt = self.lift(E.Ref(name, ["DFHEIBLK"]))
+        if lt and lt[0] == "BIN":
+            if trunc:
+                it = lt[2]
+                return f"{lt[1]} = Cobol.binary(BigDecimal.valueOf({expr}), {it.digits}, {_b(it.signed)}, false, CS);"
+            return f"{lt[1]} = {expr};"
+        if lt and lt[0] == "NUM":
+            return f"{lt[1]} = BigDecimal.valueOf({expr});"
+        return f"Cobol.store({self.eib(name)}, BigDecimal.valueOf({expr}), false, CS);"
+
+    def eib_set_text(self, name: str, expr: str) -> str:
+        """Write an alphanumeric DFHEIBLK field from a Java String: Cobol.fit when lifted (#12842), else Cobol.move."""
+        lt = self.lift(E.Ref(name, ["DFHEIBLK"]))
+        if lt and lt[0] == "X":
+            return f"{lt[1]} = Cobol.fit({expr}, {lt[2].size});"
+        return f"Cobol.move({expr}, {self.eib(name)}, CS);"
+
+    def eib_set_aid(self, src: str) -> str:
+        """Write EIBAID from a DFHAID constant Field: Cobol.text when lifted (#12842), else Cobol.move."""
+        lt = self.lift(E.Ref("EIBAID", ["DFHEIBLK"]))
+        if lt and lt[0] == "X":
+            return f"{lt[1]} = Cobol.text({src}, CS);"
+        return f"Cobol.move({src}, {self.eib('EIBAID')}, CS);"
 
     # ---- values -----------------------------------------------------------------------------------------------------
     def const(self, v: Decimal) -> str:
@@ -3349,11 +3387,16 @@ class Gen:
         if lo:
             return [self.move(E.Fig("SPACES" if lo[0] == "X" else "ZEROS"), ref)]
         it = self.resolve(ref)
+        plain = self.typed_initialize and replacing is None and self._initialize_apart(it, ref)
+        typed = self.lifted
+        if plain:
+            self.lifted = {}  # (the group's own bytes, for its untyped items: nothing to pack or unpack)
         self._init_bytes += 1  # walked to its elementary items below: a float among them is set to zero
         try:
             base = self.value_field(ref)
         finally:
             self._init_bytes -= 1
+            self.lifted = typed
         out = []
 
         def walk(x: L.Item, redef: bool, shift: str) -> None:
@@ -3377,6 +3420,9 @@ class Gen:
                     rel = x.offset - it.offset
                     out.append(f"Cobol.moveFigurative(Figurative.LOW_VALUES, Field.group({base}.storage(), "
                                f"{base}.offset() + {rel}, {x.size}), CS);")  # fmt: skip
+                return
+            if plain and id(x) in self.lifted:
+                out.append(self.move(E.Fig("SPACES" if self.lifted[id(x)] == "X" else "ZEROS"), E.Ref(x.name)))
                 return
             out.append(self._init_one(x, base, it, replacing=replacing))
 
@@ -3411,7 +3457,92 @@ class Gen:
                 out.append(self._init_one(leaf, base, it, extra=k * c.size, replacing=replacing))
 
         walk(it, False, "")
-        return [x for x in out if x]
+        out = [x for x in out if x]
+        # proto `initcall` (#12841): mark a long record's statements, for init_calls to move into a method
+        one_record = replacing is None and it.children and not ref.subscripts and ref.refmod is None
+        if self.init_call and one_record and not _occurs_chain(it) and len(out) >= INIT_CALL_LINES:
+            return [INIT_BEGIN + it.name, *out, INIT_END]
+        return out
+
+    def init_calls(self, lines: list[str]) -> list[str]:
+        """Each marked INITIALIZE segment of a finished statement as a call of a private method holding it. Run after
+        after_statement: the segment's `pack_` tokens are then field names, and the packs and unpacks it added stay
+        around the call. Equal statements share one method."""
+        out: list[str] = []
+        rest = iter(lines)
+        for ln in rest:
+            if not ln.lstrip().startswith(INIT_BEGIN):
+                out.append(ln)
+                continue
+            ind = ln[: len(ln) - len(ln.lstrip())]
+            record = ln.lstrip()[len(INIT_BEGIN) :]
+            body = []
+            for x in rest:
+                if x.lstrip() == INIT_END:
+                    break
+                body.append(x.removeprefix(ind))
+            out.append(f"{ind}{self.init_method(record, tuple(body))}();")
+        return out
+
+    def init_method(self, record: str, body: tuple[str, ...]) -> str:
+        words = camel(record)
+        base = "initialize" + words[:1].upper() + words[1:]
+        known = self.init_methods.get((base, body))
+        if known is None:
+            paras = {self.method(i) for i in range(len(self.p.proc.paragraphs))}
+            name, k = base, 1
+            while name in self.taken_names or name in METHODS_TAKEN or name in paras:
+                k += 1
+                name = f"{base}{k}"
+            self.taken_names.add(name)
+            known = self.init_methods[(base, body)] = name
+        return known
+
+    def init_method_lines(self) -> list[str]:
+        out = []
+        for (_base, body), name in self.init_methods.items():
+            out += [f"    private void {name}() {{", *(f"        {x}" for x in body), "    }", ""]
+        return out
+
+    def _initialize_apart(self, it: L.Item, ref: E.Ref) -> bool:
+        """Proto `carry` (#10900): whether INITIALIZE of the group `it` may set its typed items by assignment and only its
+        other items' bytes. Each is its own item's value either way; what rules it out is a typed item whose bytes another
+        view shares (a variant family, or a REDEFINES alias, whose uses are synced through the group), or a typed item of
+        another layout over the group's bytes: its value would be stale, and the next pack would write it back."""
+        inside = list(it.walk())
+        if self._typed_over(it):
+            return False
+        return (
+            bool(it.children)
+            and not ref.subscripts
+            and ref.refmod is None
+            and any(id(x) in self.lifted for x in inside)
+            and self._family_of(it) is None
+            and not any(id(x) in self.alias_of for x in inside)
+            and not {id(g) for g in self.alias_of.values()} & {id(x) for x in inside}
+        )
+
+    def _typed_over(self, it: L.Item) -> bool:
+        """Whether a typed item INITIALIZE of `it` does not set lies over `it`'s bytes: under a REDEFINES inside it, in a
+        layout beside it that redefines it (or that it redefines), or in an 01 level sharing its record's storage."""
+        rec = it.record or it
+        name = rec.name.upper()
+        for r in self.records:
+            if r is not rec and (r.redefines or "").upper() == name:
+                return True
+        if rec.redefines:
+            return True
+        own: set[int] = set()
+        todo = [it]
+        while todo:
+            x = todo.pop()
+            own.add(id(x))
+            todo += [c for c in x.children if not c.redefines]
+        lo, hi = it.offset, it.offset + it.size * it.occurs
+        return any(
+            id(x) in self.lifted and id(x) not in own and x.offset < hi and x.offset + x.size * x.occurs > lo
+            for x in rec.walk()
+        )
 
     def _init_one(self, x: L.Item, base: str, top: L.Item, extra: int = 0, replacing: dict | None = None) -> str:
         if replacing is not None and _replacing_category(x) not in replacing:
@@ -3507,6 +3638,8 @@ class Gen:
         notes = [f"{ind}// {c}".rstrip() for c in self.comments.for_statement(s.line, s.text)] if self.comments else []
         try:
             code = self.after_statement(s, self._statement(s, ind), ind)
+            if s.kind == "INITIALIZE":
+                code = self.init_calls(code)
             self.stats["translated"] += 1
             return notes + code
         except Untranslatable as e:
@@ -5810,6 +5943,10 @@ METHODS_TAKEN = {"initialState", "perform", "run", "runTask", "runBatch", "runPr
                  "stores", "heldKey", "caBack", "resetPerform", "enterPerform", "exitPerform", "fields0", "fields1", "fields2", "fields3"}  # fmt: skip
 
 
+# proto `initcall`: the fewest statements of an INITIALIZE worth a method, and the marks around them
+INIT_CALL_LINES = 5
+INIT_BEGIN = "\x00INITCALL:"
+INIT_END = "\x00INITDONE\x00"
 JSON_TABLE_LEAVES = 256  # #7524: the most items and table elements one JSON GENERATE statement is expanded to
 COMP5_BYTES = "COMP-5 is little-endian on the oracle, big-endian on z/OS: oracle_assumptions.md C7"
 FLOAT_BYTES = "IBM hexadecimal floating point on z/OS, IEEE on the oracle: oracle_assumptions.md C6"

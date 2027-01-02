@@ -767,7 +767,14 @@ DEFINITION: dict[str, Any] = {
             + r"]+\s+in\s+"
             # #12170: LINQ's aggregates (ruling 2026-12-28) and its other transforms, `List.ForEach` and `ConvertAll`
             r"|\.(?:Sum|Average|ConvertAll|ToDictionary|ToHashSet|ToLookup|TakeWhile|SkipWhile)\("
-            r"|(?<!Parallel)\.ForEach\(",
+            r"|(?<!Parallel)\.ForEach\("
+            # #12207: type filters and casts, `List<T>`'s predicate searches, keyed aggregates, the argument-less
+            # aggregates, and calls that are a transform only when given a lambda (`File.Exists(path)` is not)
+            r"|\.(?:OfType|Cast)<[^<>()\n]{1,60}(?:<[^<>()\n]{1,60}>)?>\(\)"
+            r"|\.(?:FindAll|FindIndex|FindLast|FindLastIndex|TrueForAll|MaxBy|MinBy|DistinctBy|CountBy|AggregateBy|GroupJoin)"
+            r"\((?![ \t]*\))|\.(?:Count|LongCount|Max|Min)\(\)"
+            r"|\.(?:First|FirstOrDefault|Last|LastOrDefault|Single|SingleOrDefault|Count|LongCount|Max|Min|Find|Exists)"
+            r"\([ \t]*(?:async[ \t]+)?(?:\w{1,40}|\([^()\n]{0,60}\))[ \t]*=>",
             re.M,
         ),
         # 22. scientific (Numerical / Compute Libraries)
@@ -898,14 +905,22 @@ DEFINITION: dict[str, Any] = {
             r"|(?m:^[ \t]{0,64}\*(?=[A-Za-z_]\w{0,128}(?:\+\+|--)?[ \t]{0,8}[-+*/|&^]?=(?!=)))"
         ),
         # 36. memory_alloc (Manual Memory Management)
+        # #12208: a pool's `Rent`, not the pool type; `ref struct` and `scoped ref` request nothing. Memory-mapped files, the
+        # string-to-native copies and an assigned `.Capacity`.
         "memory_alloc": re.compile(
-            r"\b(Marshal\.AllocHGlobal|GC\.AllocateArray|MemoryPool|ArrayPool<[^>]*>\.Shared\.Rent|ref\s+struct|scoped\s+ref)\b"
+            r"\b(?:Marshal\.AllocHGlobal|GC\.AllocateArray)\b"
+            r"|\b(?:ArrayPool|MemoryPool)<[^<>\n]{0,60}(?:<[^<>\n]{0,60}>)?[^<>\n]{0,20}>\.Shared\.Rent\b"
+            r"|\b\w{0,30}[Pp]ool\.Rent[ \t]*\("
+            r"|\bMemoryMappedFile\.Create(?:New|FromFile|OrOpen)\b"
+            r"|\bMarshal\.(?:StringTo(?:BSTR|(?:HGlobal|CoTaskMem)(?:Ansi|Auto|Uni|UTF8))"
+            r"|SecureStringTo(?:BSTR|(?:GlobalAlloc|CoTaskMem)(?:Ansi|Unicode)))\b"
+            r"|\.[ \t]*Capacity[ \t]*=(?![=>])(?![ \t]*0\b)"
             # #12170 (ruling 2026-12-27): an array with a dimension, a sized collection or builder, resizes, the native allocators
             # and the other GC array allocators. `new UserSession()` and `Activator.CreateInstance` are no sites.
             r"|\bnew[ \t]+[\w.]{1,60}(?:<[^<>\n]{0,40}>)?[ \t]*(?:\[[ \t]*(?!0[ \t]*\])[^\]\s][^\]\n]{0,60}\]){1,4}"
-            r"|\bnew[ \t]+(?:List|Dictionary|HashSet|Queue|Stack|StringBuilder|MemoryStream|ArrayList)(?:<[^<>\n]{0,60}>)?[ \t]*\("
+            r"|\bnew[ \t]+(?:List|Dictionary|HashSet|Queue|Stack|StringBuilder|MemoryStream|ArrayList|SortedList|PriorityQueue|ConcurrentDictionary)(?:<[^<>\n]{0,60}>)?[ \t]*\("
             + SIZED_ARG
-            + r"|\b(?:Array\.Resize|stackalloc|NativeMemory\.(?:Alloc|AllocZeroed|Realloc|AlignedAlloc)|Marshal\.(?:AllocCoTaskMem|ReAllocHGlobal)|Array\.CreateInstance"
+            + r"|\b(?:Array\.Resize|stackalloc|NativeMemory\.(?:Alloc|AllocZeroed|Realloc|AlignedAlloc|AlignedRealloc)|Marshal\.(?:AllocCoTaskMem|ReAllocHGlobal)|Array\.CreateInstance"
             r"|GC\.AllocateUninitializedArray)\b|\.[ \t]*EnsureCapacity[ \t]*\("
         ),
         # 37. inline_asm
@@ -1142,10 +1157,26 @@ DEFINITION: dict[str, Any] = {
             r"|\bMemoryMappedFile\.(?:CreateNew|CreateOrOpen|OpenExisting)[ \t]*\(|\[ComImport\b|\bType\.GetTypeFrom(?:ProgID|CLSID)[ \t]*\("
             r"|\b(?:JSRuntime|JS|_?[Jj]s(?:Runtime)?)\.Invoke(?:Void)?Async(?:<[^;()\n]{0,60}>)?[ \t]*\("
         ),
-        # system_config_mutation (#3084): contract-level absence. deferred, see
-        # 3084: the Microsoft.Win32.Registry/ServiceController surface is real,
-        # but crucible incidence is 0 files today.
-        "system_config_mutation": None,
+        # system_config_mutation (#12598): registry writes, machine or user environment variables, IIS configuration
+        # commits and service installation. `.SetValue` alone is also reflection's and arrays', so it counts only on a
+        # registry hive or a receiver named for a registry key. Not counted: a bare `key.SetValue` with no value type,
+        # `sc` / `reg` launched as processes, the P/Invoke
+        # service calls, process-scope environment variables and service start / stop.
+        "system_config_mutation": re.compile(
+            r"\bRegistry[ \t]*\.[ \t]*SetValue[ \t]*\("
+            r"|\bRegistry[ \t]*\.[ \t]*(?:LocalMachine|CurrentUser|ClassesRoot|Users|CurrentConfig)[ \t]*\??\.[ \t]*"
+            r"(?:SetValue|DeleteValue|SetAccessControl)[ \t]*\("
+            r"|\??\.[ \t]*(?:CreateSubKey|DeleteSubKey|DeleteSubKeyTree)[ \t]*\("
+            r"|(?<![\w.])(?:this\.)?_?(?:rk|subKey|subkey|reg(?:istry)?|\w{0,30}(?:[Rr]eg|[Rr]egistry|Sub)Key|reg(?:istry)?Key)"
+            r"[ \t]*[?!]?\.[ \t]*(?:SetValue|DeleteValue)[ \t]*\("
+            # a write chained on a subkey just opened, or one that names a registry value type on any receiver
+            r"|\.[ \t]*OpenSubKey[ \t]*\([^;]{0,200}?\)[ \t]*[?!]?\.[ \t]*(?:SetValue|DeleteValue)[ \t]*\("
+            r"|\.[ \t]*SetValue[ \t]*\((?=[^;]{0,300}?\bRegistryValueKind[ \t]*\.)"
+            r"|\bEnvironment[ \t]*\.[ \t]*SetEnvironmentVariable[ \t]*\("
+            r"(?=[^;]{0,300}?\bEnvironmentVariableTarget[ \t]*\.[ \t]*(?:Machine|User)\b)"
+            r"|\b\w{0,40}[Ss]erverManager[ \t]*\??\.[ \t]*CommitChanges[ \t]*\("
+            r"|\bManagedInstallerClass[ \t]*\.[ \t]*InstallHelper[ \t]*\("
+        ),
         # #3171 (see c.py, python.py): the mutator-call arm binds `[ \t]*\(`, not
         # `\s*\(`, so the rule is provably line-local (zero match movement on the
         # crucible + rosetta corpora); eligibility is re-proven at cache build.

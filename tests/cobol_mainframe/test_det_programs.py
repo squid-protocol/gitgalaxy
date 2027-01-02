@@ -2384,11 +2384,12 @@ def test_a_move_that_can_leave_negative_zero_keeps_the_item_bytes(tmp_path):
         assert decl in r.java, decl
 
 
-def test_typed_groups_sync_a_groups_bytes_around_its_whole_uses(tmp_path):
+def test_typed_groups_sync_a_groups_bytes_around_its_whole_uses(tmp_path, monkeypatch):
     """TGROUPS with groups synced: the items in SRCG and DSTG are typed although both groups are used whole. A
     typed number stays only where its group is never written whole (S-AMT, not D-AMT: bytes MOVEd into DSTG may be
     no number). A simple statement packs once, before itself -- INITIALIZE's own element moves must not be undone by
     a second pack -- and a write is followed by the unpack."""
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-carry,-lean")  # (#10900: what this checks is the emitter's own shape)
     pytest.importorskip("tree_sitter_language_pack")
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
@@ -2914,9 +2915,10 @@ def test_repeated_01_filler_groups_each_get_their_own_storage(tmp_path):
 
 
 @pytest.mark.parametrize("typed,groups", [(False, False), (True, False), (True, True)])
-def test_structured_digit_first_names_write_legal_java_identifiers(tmp_path, typed, groups):
+def test_structured_digit_first_names_write_legal_java_identifiers(tmp_path, typed, groups, monkeypatch):
     """#7375: a COBOL data item may start with a digit (zECS 50702-MESSAGE); structured style must prefix it, keep the
     prefixed name apart from a real item of that name, and still avoid reserved words."""
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-lean")  # (#10900: what this checks is the emitter's own shape)
     pytest.importorskip("tree_sitter_language_pack")
     from gitgalaxy.tools.cobol_to_java.det import program as P
 

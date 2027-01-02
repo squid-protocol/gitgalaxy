@@ -196,7 +196,9 @@ _C_ALLOC_CALLS = (
     r"|kmalloc_node|kzalloc_node|vmalloc_node|vzalloc_node|kvmalloc_array|kmemdup(?:_nul)?|kstrdup(?:_const)?|kstrndup"
     r"|kasprintf|devm_kasprintf|alloc_pages?|alloc_pages_node|__get_free_pages?|get_zeroed_page|alloc_percpu"
     r"|dma_alloc_coherent|dmam_alloc_coherent"
-    r"|devm_k[a-z]{0,20}alloc|kmem_cache_(?:alloc|zalloc))\s*\("
+    r"|devm_k[a-z]{0,20}alloc|kmem_cache_(?:alloc|zalloc)"
+    # #10807: jemalloc, plain or `je_`-prefixed (`nallocx` / `sallocx` only report a size)
+    r"|(?:je_)?(?:mallocx|rallocx|xallocx)|je_(?:malloc|calloc|realloc|aligned_alloc|posix_memalign))\s*\("
     r"|(?<!\.)(?<!->)\b(?:sbrk|brk)\s*\("
 )
 
@@ -204,7 +206,7 @@ _C_ALLOC_CALLS = (
 # A definition or prototype (`void foo_free(` / `foo_free(` at column 0) declares it, contract C1. Shared with C++.
 _C_RELEASE_CALLS = (
     r"(?:(?<![\w*][ \t])(?<![\w*][ \t]{2})|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t]))(?<!\*)\b(?:free|fclose|close|munmap|destroy|shutdown|remove|unlink|unlinkat|rmdir|closedir|pclose|dlclose"
-    r"|freeaddrinfo|freeifaddrs|globfree|regfree|va_end|closesocket|CloseHandle|(?:sem|mq|shm)_unlink"
+    r"|freeaddrinfo|freeifaddrs|globfree|regfree|va_end|(?:je_)?s?dallocx|closesocket|CloseHandle|(?:sem|mq|shm)_unlink"
     r"|kfree|vfree|iounmap|devm_kfree|kmem_cache_free|mutex_destroy|(?<=[^\n])(?<!\w::)\w{1,60}(?<!_is)(?<!_find)(?<!\bis)_(?:free|destroy|cleanup|close|unref|finalize|fini|deinit|teardown))\b\s*\("
 )
 
@@ -270,6 +272,25 @@ _C_SAFETY_CALLS = (
     r"|g_return(?:_val)?_if_fail|g_assert(?!_not_reached)\w{0,20}|(?:BUILD_)?BUG_ON|WARN_ON(?:_ONCE)?|IS_ERR(?:_OR_NULL)?"
     r"|isnan|isinf|isfinite)(?=[ \t]*\()"
     r"|\bmprotect[ \t]*\([^;()\n]{0,120}\bPROT_NONE\b"
+)
+
+# #12186: a project's own assertion, by the naming C projects share: `DEBUGASSERT(`, `WINPR_ASSERT(`, `GIT_ASSERT_ARG(`, `Assert(`,
+# `serverAssert(`, `ossl_assert(`, `av_assert0(`. The word must end the name or be followed by a `_suffix`, so `X_ASSERTING_CAST(` and
+# `SetAssertionHandler(` are not sites. A prefix-less `assert_x(` / `ASSERT_X(` and the framework prefixes are `test`'s. Driving a
+# hardware line (`reset_control_assert(`) checks nothing; `x_assert_not_reached(` and `x_assert_fail(` are the ending, not the check.
+_C_PROJECT_ASSERTS = (
+    # the two cheap tests come first: a name right before `(`, holding the word
+    r"\b(?=\w{5,100}+[ \t]*+\()(?=\w{0,60}?(?:ASSERT|[Aa]ssert))"
+    + _C_CALL_SITE
+    + r"(?!\w{0,60}(?:TEST_ASSERT|_assert_(?:cs|ss|line|pin|gpio|intx?|nmi)[ \t]*\())"
+    r"(?!(?:CU|TEST|UNITY|CPPUNIT|XCT|FUZZ|KUNIT|BOOST_TEST)_?\w{0,60}[ \t]*\(|(?:cr|ck|cl|clar|mu|munit|kunit|ztest|lok|ut|test)_|XCT|zassert)"
+    r"(?!\w{0,60}(?:reset|RESET|rst_|RST_|irq_|IRQ_|[Dd]e_?assert|DE_?ASSERT|[Uu]n_?assert|UN_?ASSERT))"
+    r"(?!\w{0,60}(?:ASSERT|[Aa]ssert)(?:ion)?_?(?:[Nn]ot_?[Rr]each|NOT_?REACH|[Ff]ail|FAIL|[Hh]andler|HANDLER|[Hh]ook|[Ee]nable|ENABLE|[Dd]isable|[Cc]ount|[Ll]evel|ONLY))"
+    r"(?:ASSERT|assert_(?:param|nc)|_?[A-Z]{2,8}[0-9]?_?Assert[A-Z]\w{0,40}|Assert(?:Macro|Arg|State)?|StaticAssert[A-Z]\w{0,40}"
+    r"|[A-Z_][A-Z0-9_]{0,50}?ASSERT(?:E|[0-9][A-Z]?)?(?:_\w{1,40})?"
+    r"|[a-z][A-Za-z0-9_]{0,50}?ASSERT"
+    r"|[A-Za-z][A-Za-z0-9_]{0,50}?_assert(?:f|[0-9])?(?:_\w{1,40})?|_?[A-Z][A-Za-z0-9_]{0,50}?_ASSERT(?:_\w{1,40})?"
+    r"|[A-Za-z]\w{0,50}?Assert(?:f|_\w{1,20}|With[A-Z]\w{0,20})?)(?=[ \t]*\()"
 )
 
 _C_CONCURRENCY_CALLS = (
@@ -534,7 +555,7 @@ DEFINITION: dict[str, Any] = {
             # #8010: size_t dropped -- a type name, invisible under contract C1 (docs/safety_rule_contract.md);
             # it also double-counted with `pointers`.
             r"\b(assert|static_assert|_Static_assert|snprintf|strncat|strncpy|calloc|nullptr|unreachable|ckd_add|ckd_sub|ckd_mul)\b"
-            r"|" + _C_SAFETY_CALLS
+            r"|" + _C_SAFETY_CALLS + r"|" + _C_PROJECT_ASSERTS
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Dangerous legacy functions and raw void manipulation.

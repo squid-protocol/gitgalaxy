@@ -19,7 +19,7 @@ MOCK_REGISTRY = {
 
 MOCK_CONFIG = {
     "SECRETS_EXACT": {"id_rsa", ".env"},
-    "SECRETS_EXTENSIONS": {".pem", ".key"},
+    "SECRETS_EXTENSIONS": {".pem", ".key", ".crt"},
     "MAX_FILE_SIZE_MB": 10,
     "MAX_FILE_SIZE_HARD_MB": 100,
     "MAX_LINE_LENGTH": 500,
@@ -48,7 +48,7 @@ def test_aperture_lead_shield(filter_engine, tmp_path):
     logic and are immediately shunted to dark matter/alert status.
     """
     # 1. Exposed Secret
-    secret_file = tmp_path / "private_key.pem"
+    secret_file = tmp_path / "private_key.crt"
     secret_file.write_text("-----BEGIN RSA PRIVATE KEY-----", encoding="utf-8")
 
     is_valid, _, reason = filter_engine.evaluate_path_integrity(secret_file)
@@ -634,7 +634,7 @@ def test_aperture_secrets_shunt_unaffected_by_removing_plaintext_duplication(tmp
         aperture_config=APERTURE_CONFIG,
     )
 
-    pem_file = tmp_path / "private_key.pem"
+    pem_file = tmp_path / "private_key.crt"
     pem_file.write_text("-----BEGIN RSA PRIVATE KEY-----", encoding="utf-8")
     is_valid, _, reason = real_engine.evaluate_path_integrity(pem_file)
     assert is_valid is False

@@ -9,9 +9,9 @@
 A scan does not open them unless the user passes `--read-env-files` (owner, 2027-01-01: reading them needs permission).
 The name alone decides, so nothing has to be read to find out.
 
-On the list: a file whose own tool keeps credentials in it and whose docs say to keep it out of git. Not on it: a file teams
-commit and review, such as a Kubernetes `secrets.yaml`, which `--fail-on-secrets` has to check; and a `.pem` or `.key`, which
-never becomes part of a scan (`SECRETS_EXTENSIONS`; only its first bytes are read, to tell a public key from a private one).
+On the list: a file whose own tool keeps credentials in it and whose docs say to keep it out of git, and a file that holds a
+private key. Not on it: a file teams commit and review, such as a Kubernetes `secrets.yaml`, which `--fail-on-secrets` has to
+check; and a `.crt`, `.cer` or `.pub`, which is the public half.
 """
 
 import re
@@ -21,6 +21,8 @@ READ_ENV_FILES = "READ_ENV_FILES"  # the key in APERTURE_CONFIG that `--read-env
 _PASSWORD_FILE = re.compile(
     r"(?:\A|[/\\])(?:\.env(?:rc)?(?:[._~-][^/\\]*)?|[^/\\]+\.env"
     r"|(?:\.netrc|_netrc|\.pgpass|pgpass\.conf|\.npmrc|\.pypirc|\.my\.cnf|\.htpasswd|\.git-credentials"
+    # private keys and key stores; a `.pem` can be a public certificate, but only its text tells
+    r"|[^/\\]+\.(?:pem|key|ovpn|p12|pfx|jks|keystore|kdbx)"
     # private SSH keys; `id_rsa.pub` is the public half
     r"|id_(?:rsa|dsa|(?:ecdsa|ed25519)(?:_sk)?)|[^/\\]+\.ppk"
     # Terraform: variable values, state (it holds every secret in plain text), the CLI's tokens
@@ -35,6 +37,14 @@ _PASSWORD_FILE = re.compile(
     r"(?:\.(?:bak|backup|old|orig|save)|~)*)\Z",
     re.I,
 )
+
+# Named like a key, but often public: a certificate, a repository's signing key, a VPN profile without a key in it.
+_MAY_BE_PUBLIC = frozenset({".pem", ".key", ".ovpn"})
+
+
+def may_be_public(extension: str) -> bool:
+    """A closed file with this extension is left out with a warning; any other key store is reported by its name alone."""
+    return extension.lower() in _MAY_BE_PUBLIC
 
 
 def is_password_file(name: str) -> bool:

@@ -11,6 +11,7 @@ import pytest
 from gitgalaxy.core.aperture import ApertureFilter
 from gitgalaxy.core.prism import Prism
 from gitgalaxy.recorders.sarif_recorder import SarifRecorder
+from gitgalaxy.security.password_files import READ_ENV_FILES
 from gitgalaxy.security.security_lens import SecurityLens
 from gitgalaxy.standards.gitgalaxy_config import APERTURE_CONFIG, LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -50,9 +51,9 @@ def test_comment_url_is_not_dead_code_but_commented_out_call_is(lens):
 @pytest.mark.parametrize(
     "comment",
     [
-        "// Ken Silverman's official web site: \"http://www.advsys.net/ken\"",
+        '// Ken Silverman\'s official web site: "http://www.advsys.net/ken"',
         "// Project page: 'http://example.org/page'",
-        "/* Home page: \"http://example.org/\" */ int x;",
+        '/* Home page: "http://example.org/" */ int x;',
     ],
 )
 def test_quoted_url_after_prose_is_not_dead_code(lens, comment):
@@ -61,7 +62,7 @@ def test_quoted_url_after_prose_is_not_dead_code(lens, comment):
 
 @pytest.mark.parametrize(
     "logic",
-    ['// url = "http://evil.example/x";', "// get('http://evil.example/x')", "// hosts = [\"http://evil.example\"]"],
+    ['// url = "http://evil.example/x";', "// get('http://evil.example/x')", '// hosts = ["http://evil.example"]'],
 )
 def test_commented_out_url_argument_is_still_dead_code(lens, logic):
     assert _scan(lens, f"int x;\n{logic}\n")["counts"]["dead_code"] == 1
@@ -169,6 +170,7 @@ def test_sarif_reports_the_real_column(tmp_path):
 def test_public_key_material_is_not_a_leaked_credential(tmp_path, name, text, leak):
     f = tmp_path / name
     f.write_text(text, encoding="utf-8")
-    eng = ApertureFilter(root_dir=tmp_path, language_definitions=LANGUAGE_DEFINITIONS, aperture_config=APERTURE_CONFIG)
+    opened = {**APERTURE_CONFIG, READ_ENV_FILES: True}  # a scan reads a `.pem` only with permission
+    eng = ApertureFilter(root_dir=tmp_path, language_definitions=LANGUAGE_DEFINITIONS, aperture_config=opened)
     _, _, reason = eng.evaluate_path_integrity(f)
     assert ("CRITICAL LEAK" in reason) is leak

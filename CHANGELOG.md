@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Security: a scan leaves private key files closed too.** `.pem`, `.key`, `.ovpn`, `.p12`, `.pfx`, `.jks`, `.keystore` and `.kdbx` files are not opened unless you add `--read-env-files`. In v2.14.4 a scan opened them to tell a private key from a public certificate. **This can let a build pass that used to fail:** `scan --fail-on-secrets` no longer fails on a private key in a `.pem`, `.key` or `.ovpn`, and prints a warning that names files it left closed. The other types still fail by their name. `gitgalaxy check secrets` still reads them all.
+
 ## v2.14.4 (2027-01-02)
 
 Fixes a mistake in v2.14.3 that hid some program names, keeps more credential files closed, and adds links between mainframe programs.

@@ -18,7 +18,7 @@ from typing import Any, TypedDict
 from gitgalaxy.core.dense_source import has_dense_definitions, is_dense_source
 from gitgalaxy.core.model_magic import MODEL_EXTENSIONS, sniff_model_format
 from gitgalaxy.core.source_text import _RDW_SAMPLE, decode_bytes, open_source, rdw_framing
-from gitgalaxy.security.password_files import READ_ENV_FILES, is_password_file
+from gitgalaxy.security.password_files import READ_ENV_FILES, is_password_file, may_be_public
 from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 
 RDW_READ = _RDW_SAMPLE + 1  # one byte past the sniff's sample, so a longer file reads as cut
@@ -896,10 +896,13 @@ class ApertureFilter:
         # a public key -- is published on purpose, not a leaked credential.
         secrets_exact = path_obj.name in self.config.get("SECRETS_EXACT", set())
         secrets_ext = ext.lower() in self.config.get("SECRETS_EXTENSIONS", set())
-        if secrets_exact or (secrets_ext and not _is_public_key_material(path_obj)):
+        # A password file is judged by its name alone unless the user gave permission to open it.
+        closed = is_password_file(normalized_path) and not self.config.get(READ_ENV_FILES)
+        public = may_be_public(ext) if closed else secrets_ext and _is_public_key_material(path_obj)
+        if secrets_exact or (secrets_ext and not public):
             reason = f"CRITICAL LEAK (Exposed Secret: '{path_obj.name}')"
             return False, size_bytes, reason
-        if is_password_file(normalized_path) and not self.config.get(READ_ENV_FILES):
+        if closed:
             return False, size_bytes, "Not opened (password file; --read-env-files reads it)"
 
         # --- Gate 1.2: Model Weight Shunt ---

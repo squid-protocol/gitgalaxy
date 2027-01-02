@@ -18,6 +18,7 @@ from gitgalaxy.core.aperture import ApertureFilter
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.security.long_lines import chunk_long_lines
 from gitgalaxy.security.mainframe_secrets import mainframe_secret_hits
+from gitgalaxy.security.password_files import READ_ENV_FILES
 from gitgalaxy.security.redaction import redact_loose
 from gitgalaxy.security.secret_text import EXTRA_SECRETS, has_url_password
 from gitgalaxy.security.security_lens import SecurityLens
@@ -76,6 +77,8 @@ def main():
     aperture_config = resolved_config.APERTURE_CONFIG
     if args.include_vendor:
         aperture_config = {**aperture_config, **vendor_included(aperture_config)}
+    # Running this check is the permission: finding secrets is its job. A public certificate in a `.pem` is cleared by its text.
+    aperture_config = {**aperture_config, READ_ENV_FILES: True}
 
     target_path = Path(args.target).resolve()
     if not target_path.exists():

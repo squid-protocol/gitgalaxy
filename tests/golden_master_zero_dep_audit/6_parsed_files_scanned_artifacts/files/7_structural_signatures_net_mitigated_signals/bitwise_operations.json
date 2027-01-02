@@ -1202,7 +1202,7 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
       "cpp/NVDA/__init__.py": 0,
-      "cpp/NVDA/braille.py": 8,
+      "cpp/NVDA/braille.py": 13,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
       "cpp/NVDA/core.py": 0,
@@ -3584,7 +3584,7 @@
       "python/cython/CodeGeneration.py": 0,
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
-      "python/cython/MemoryView.pyx": 79,
+      "python/cython/MemoryView.pyx": 80,
       "python/cython/Nodes.py": 2
     },
     "python/django_db_tests": {

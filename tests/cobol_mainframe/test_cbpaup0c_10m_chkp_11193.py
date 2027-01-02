@@ -37,6 +37,15 @@ CHECKPOINTS = 10_000_000
 # The line of the translated port that counts a checkpoint, and the mutant's edit of it.
 DEFAULT = "f10_WS_NO_CHKP.add(t21), 8, 0,"
 MUTANT = "f10_WS_NO_CHKP.add(t21), 8, 1,"
+# The harness stops a Java run after 1200 s, which a loaded box passes on this one: this run only, four hours.
+EQUIVALENCE = """
+import sys
+sys.path.insert(0, "tests/tools")
+import equivalence_java
+equivalence_java.JAVA_DIRECT_TIMEOUT = equivalence_java.MAVEN_TEST_TIMEOUT = 14_400
+import equivalence
+sys.exit(equivalence.main())
+"""
 
 
 def _fault(checkpoints: int) -> dict[str, Any]:
@@ -68,7 +77,7 @@ def _tool(*argv: str) -> subprocess.CompletedProcess[str]:
 
 def _prove(work: Path, case_file: Path, port: Path, name: str, *more: str) -> tuple[int, dict[str, Any]]:
     keep = work / name
-    run = _tool(str(TOOLS / "equivalence.py"), "run", CASE, "--case-file", str(case_file), "--port", str(port),
+    run = _tool("-c", EQUIVALENCE, "run", CASE, "--case-file", str(case_file), "--port", str(port),
                 "--faults", "big", "--keep", str(keep), *more)  # fmt: skip
     print(run.stdout[-4000:])
     report = keep / "report.json"

@@ -334,7 +334,7 @@
       "shell/freebsd-src/pkg-install.sh": 0
     },
     "shell/freebsd_sysbuild": {
-      "shell/freebsd_sysbuild/sysbuild.sh": 17
+      "shell/freebsd_sysbuild/sysbuild.sh": 18
     },
     "shell/illumos-gate": {
       "shell/illumos-gate/adbgen.sh": 2,

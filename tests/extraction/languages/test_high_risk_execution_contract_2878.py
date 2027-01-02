@@ -484,10 +484,17 @@ FORMS_12189 = {
             "         EXRL  R3,COMPARE",
             "DOIT     SVC   235",
             "         SVC   X'0D'",
+            "         SYNCH (15)",
+            "         SYNCHX (R15),RESTORE=YES",
+            "         EXCP  MYIOB",
+            "         SCHEDULE SRB=(R4),SCOPE=GLOBAL",
+            "         IEAMSCHD EPADDR=MYSRB",
         ],
         [
             "         EXTRN PAYCALC",
-            "         EXCP  MYIOB",
+            "EXCPVR   DS    0H",
+            "         SCHEDULE ,X",
+            "* EXCP MYIOB",
             "EXIT     DS    0H",
             "EX       DS    0H",
             "         LINK  (R15)",
@@ -507,6 +514,23 @@ FORMS_12189 = {
 for _lang in ("javascript", "typescript"):
     FORMS_12189[_lang][0].append("const frag = range.createContextualFragment(html);")
     FORMS_12189[_lang][1].append("if (range.createContextualFragment) {}")
+FORMS_12189["shell"] = (
+    ['source "$plugin_script"', ". $f", '. "${1}"', '[ -f "$f" ] && . "$f"', "eval source $v"],
+    ['source "$DIR/x.sh"', ". $DIR/x.sh", 'source "${v:-x}"', "ls . $x", 'source "$v'],
+)
+FORMS_12189["objective-c"] = (
+    [
+        "[jsContext evaluateScript:scriptText];",
+        "[[self web] evaluateJavaScript:js completionHandler:nil];",
+        "    stringByEvaluatingJavaScriptFromString:js];",
+        "[task launchAndReturnError:&launchError];",
+    ],
+    ["- (void)evaluateScript:(NSString *)s;", "- (void) evaluateScript:(NSString *)s;", "@selector(evaluateScript:)"],
+)
+FORMS_12189["zig"] = (
+    ["try std.fs.cwd().deleteTree(staging_dir);", "try dirs[i].deleteTree(p);"],
+    ["pub fn deleteTree(self: Dir, sub_path: []const u8) !void {"],
+)
 FORMS_12189["clist"] = (
     ["CANCEL &JOBNAME(&JOBID) PURGE", "CANCEL MYJOB", "IF &RC = 0 THEN CANCEL NIGHTJOB(JOB01234) NOPURGE"],
     ["CANCEL = 1", "CANCEL: +", "WRITE CANCEL THE JOB BY HAND", "SET &CANCEL = YES"],

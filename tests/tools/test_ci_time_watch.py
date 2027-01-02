@@ -383,3 +383,81 @@ def test_the_watch_runs_daily_reads_only_and_main_watch_carries_its_report():
 def test_the_suite_it_reads_test_times_from_is_the_smoke_workflow():
     text = (WORKFLOWS / "smoke-test.yml").read_text(encoding="utf-8")
     assert text.startswith(f"name: {tw.SUITE}\n") and "name: test-times-part-" in text
+
+
+# ---- a job the workflow file no longer declares
+
+
+def _declared(monkeypatch, tmp_path, body: str, ran: str) -> dict:
+    """measure() where every nightly and pull-request run lists `ran`, and the file on main declares the jobs `body`."""
+    monkeypatch.setattr(tw, "REPO_ROOT", tmp_path)
+    (tmp_path / FLOW).parent.mkdir(parents=True, exist_ok=True)
+    text = "name: W\non:\n  schedule:\n    - cron: '1 2 * * *'\n  pull_request:\n" + body
+    (tmp_path / FLOW).write_text(text, encoding="utf-8")
+
+    class Gh:
+        def workflows(self):
+            return [{"id": 1, "name": "W", "path": FLOW}]
+
+        def runs(self, workflow, event, count, days):
+            return [{"id": n} for n in range(count)]
+
+        def jobs(self, run):
+            return [job(ran, 30)]
+
+    return tw.measure(Gh())[0]["jobs"]
+
+
+SPLIT = (
+    "jobs:\n"
+    "  part:\n"
+    "    name: coverage map part ${{ matrix.group }}\n"
+    "    steps:\n"
+    "      - name: build the map\n"
+    "  map:\n"
+    "    name: merge the coverage map\n"
+)
+
+
+@pytest.mark.parametrize(
+    "ran",
+    [
+        "build the engine coverage map",  # split into parts (#12813), no run of the new jobs yet
+        "build the map",  # a step's name is not a job's
+        "part",  # the id of a job that has a name
+    ],
+)
+def test_a_job_the_workflow_file_no_longer_declares_is_not_measured(monkeypatch, tmp_path, ran):
+    assert _declared(monkeypatch, tmp_path, SPLIT, ran) == {}
+
+
+@pytest.mark.parametrize(
+    ("body", "ran"),
+    [
+        (SPLIT, "coverage map part 3"),
+        (SPLIT, "merge the coverage map"),
+        ("jobs:\n  build:\n    runs-on: x\n", "build"),
+        ("jobs:\n  build:  # why\n    strategy: {}\n", "build (ubuntu-latest, 3.11)"),
+        ("jobs:\n  call:\n    uses: ./.github/workflows/x.yml\n", "call / child job"),
+        ('jobs:\n  a:\n    name: "shard #1 (db2)"  # why\n', "shard #2 (db2)"),
+        ("jobs:\n  a:\n    name: compile # why\n", "compile (zecs)"),
+        ("jobs:\n  a:\n    name: ${{ matrix.title }}\n", "anything"),
+        ("jobs:\n  a:\n    name: >-\n      folded\n", "anything"),
+        ("env:\n  X: 1\njobs:\n# a comment\n  a:\n    name: kept\n", "kept"),
+        ("jobs:\n  a:\n    name: x\n  'quoted id':\n    name: y\n", "gone"),  # not all readable: keep all
+        ("jobs:\n    a:\n        name: x\n", "gone"),  # another indent: nothing read, keep all
+    ],
+)
+def test_a_declared_or_unreadable_job_is_still_measured(monkeypatch, tmp_path, body, ran):
+    assert _declared(monkeypatch, tmp_path, body, ran) == {f"W / {tw.kind(ran)}": 30}
+
+
+def test_every_job_of_this_repo_is_read_from_its_workflow_file():
+    yaml = pytest.importorskip("yaml")
+    for file in sorted(WORKFLOWS.glob("*.yml")):
+        doc = yaml.safe_load(file.read_text(encoding="utf-8"))
+        pattern = tw.job_names({"path": f".github/workflows/{file.name}"})
+        assert pattern, file.name
+        for job_id, spec in doc["jobs"].items():
+            shown = tw.EXPRESSION.sub("1", spec.get("name", job_id))
+            assert pattern.fullmatch(tw.kind(shown)), (file.name, job_id)

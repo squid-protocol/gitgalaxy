@@ -760,7 +760,7 @@ shape = "import:use+empty-list"
 status = "supported"
 expect = ["main.pl -> lib/Helper.pm"]
 [case.files]
-"main.pl" = "use Helper qw();\n"
+"main.pl" = "use Helper ();\n"
 "lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
 
 [[case]]
@@ -1063,7 +1063,7 @@ expect = ["lib/Child.pm:help -> lib/Helper.pm:help"]
 id = "CALL-PL-049"
 kind = "call"
 title = "a sub imported by name, when another package has a sub of that name"
-shape = "call:bare+in-sub"
+shape = "call:name+in-sub"
 status = "supported"
 expect = ["main.pl:run -> lib/Helper.pm:assist"]
 [case.files]
@@ -1075,7 +1075,7 @@ expect = ["main.pl:run -> lib/Helper.pm:assist"]
 id = "CALL-PL-050"
 kind = "call"
 title = "a sub imported by a list of quoted names"
-shape = "call:bare+in-sub"
+shape = "call:name+in-sub"
 status = "supported"
 expect = ["main.pl:run -> lib/Helper.pm:assist"]
 [case.files]
@@ -1087,7 +1087,7 @@ expect = ["main.pl:run -> lib/Helper.pm:assist"]
 id = "CALL-PL-051"
 kind = "call"
 title = "a sub imported by a method call of import"
-shape = "call:bare+in-sub"
+shape = "call:name+in-sub"
 status = "supported"
 expect = ["main.pl:run -> lib/Helper.pm:assist"]
 [case.files]
@@ -1099,7 +1099,7 @@ expect = ["main.pl:run -> lib/Helper.pm:assist"]
 id = "CALL-PL-052"
 kind = "call"
 title = "a sub a module exports unasked"
-shape = "call:bare+in-sub"
+shape = "call:name+in-sub"
 status = "supported"
 expect = ["main.pl:run -> lib/Helper.pm:assist"]
 [case.files]

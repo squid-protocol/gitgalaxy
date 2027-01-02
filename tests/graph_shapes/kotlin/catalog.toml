@@ -607,3 +607,41 @@ expect = ["app/Main.kt:<module> -> lib/Motor.kt:make", "lib/Motor.kt:make -> lib
 [case.files]
 "lib/Motor.kt" = "package lib\n\nopen class Motor {\n    fun run() {}\n}\n\nfun make(): Motor { return Motor() }\n"
 "app/Main.kt" = "package app\n\nimport lib.make\n\nclass App {\n    val motor by lazy { make() }\n}\n"
+
+[[case]]
+id = "CALL-KT-032"
+kind = "call"
+title = "a call on an interface-typed property or parameter takes the interface's method"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["S.kt:run -> Saver.kt:save", "S.kt:use -> Saver.kt:save"]
+[case.files]
+"S.kt" = "class App(private val s: Saver) {\n    fun run() {\n        s.save()\n    }\n}\n\nfun use(s: Saver?) {\n    s?.save()\n}\n"
+"Saver.kt" = "interface Saver {\n    fun save()\n}\n"
+"Order.kt" = "class Order {\n    fun save() {}\n}\n"
+
+[[case]]
+id = "CALL-KT-033"
+kind = "call"
+title = "an abstract method, and one inherited from a parent interface, take the call"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["S.kt:use -> Base.kt:save", "S.kt:use -> Saver.kt:flush"]
+[case.files]
+"S.kt" = "fun use(b: Base, c: Child) {\n    b.save()\n    c.flush()\n}\n"
+"Base.kt" = "abstract class Base {\n    abstract fun save()\n}\n"
+"Child.kt" = "interface Child : Saver\n"
+"Saver.kt" = "interface Saver {\n    fun flush()\n}\n"
+"Order.kt" = "class Order {\n    fun save() {}\n    fun flush() {}\n}\n"
+
+[[case]]
+id = "CALL-KT-034"
+kind = "call"
+title = "an interface method with a body is an ordinary target"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["S.kt:use -> Saver.kt:save"]
+[case.files]
+"S.kt" = "fun use(s: Saver) {\n    s.save()\n}\n"
+"Saver.kt" = "interface Saver {\n    fun save() {}\n}\n"
+"Order.kt" = "class Order {\n    fun save() {}\n}\n"

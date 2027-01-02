@@ -1768,7 +1768,6 @@
         "fcall:dockerfile/moby/builder/dockerfile/dispatchers_unix.go",
         "fcall:dockerfile/moby/builder/dockerfile/evaluator.go",
         "fcall:dockerfile/moby/builder/dockerfile/imagecontext.go",
-        "fcall:dockerfile/moby/builder/dockerfile/imageprobe.go",
         "fcall:dockerfile/moby/builder/dockerfile/internals.go"
       ],
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": [
@@ -1816,7 +1815,6 @@
         "fcall:dockerfile/moby/builder/dockerfile/copy_unix.go",
         "fcall:dockerfile/moby/builder/dockerfile/evaluator.go",
         "fcall:dockerfile/moby/builder/dockerfile/imagecontext.go",
-        "fcall:dockerfile/moby/builder/dockerfile/imageprobe.go",
         "fcall:dockerfile/moby/builder/dockerfile/mockbackend_test.go"
       ],
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": [
@@ -3219,11 +3217,17 @@
       ]
     },
     "kotlin/retrofit_kotlin": {
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": [
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt"
+      ],
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": [
         "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt",
         "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt",
         "import:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt",
         "import:zig/zig/Type.zig"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": [
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt"
       ],
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": [
         "import:zig/zig/Type.zig"
@@ -3265,11 +3269,13 @@
         "import:powershell/roslyn/Test.ps1"
       ],
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": [
+        "fcall:kotlin/okhttp/Call.kt",
         "fcall:kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt",
         "import:powershell/roslyn/Test.ps1",
         "import:zig/zig/Type.zig"
       ],
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": [
+        "fcall:kotlin/okhttp/Call.kt",
         "fcall:kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt"
       ],
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": [

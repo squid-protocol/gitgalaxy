@@ -150,3 +150,4 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2027-01-01 | `bitwise_ops` | first | claude-haiku-5-5 | 19/19 (100%) | - | 931c26b8bc | 62049bc356eeeb3990384d748099dcf2c913d3ed308cf4a8618fca786ca513de | 12817 |
 | 2027-01-01 | `comprehensions` | hidden | claude-opus | 50/50 (100%) | 45/50 (90%) | 5dafb20a51 | 5150714b86b0ba3f5ce3e85c67881a4925bc49a88652b81c13daa94c03c1de34 | 12827 |
 | 2027-01-01 | `safety` | hidden | gemini-4-neon-high | 6/10 (60%) | 5/10 (50%) | 78b79a31b8 | a697bb141044a0b511eb5af40ff426d8040c922da183325d4a4134da1b1cc5c4 | 12781 |
+| 2027-01-01 | `safety` | hidden | claude-sonnet | 17/30 (56%) | 3/30 (10%) | 5c054c5d34 | 4411cb4110e1c1cd3c430dedbd4c2f222925185d4ef54f65e49fd947b5d54798 | 12879 |

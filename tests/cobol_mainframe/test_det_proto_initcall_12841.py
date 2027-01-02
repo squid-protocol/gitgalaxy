@@ -130,3 +130,8 @@ def test_the_dispatch_style_never_builds_it(tmp_path: Path, monkeypatch: pytest.
     java = _translate(tmp_path, monkeypatch, _main("INITIALIZE REC-1.", "DISPLAY REC-1."), style="dispatch")
     assert "private void initialize" not in java
     assert "initcall" in P.STRUCTURED_ONLY
+
+
+def test_it_is_on_by_default_in_the_structured_style(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    java = _translate(tmp_path, monkeypatch, _main("INITIALIZE REC-1.", "DISPLAY REC-1."), switch="")
+    assert "initializeRec1();" in java

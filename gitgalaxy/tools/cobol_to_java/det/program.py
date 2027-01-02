@@ -35,8 +35,8 @@ from gitgalaxy.tools.cobol_to_java.det import init_calls as INIT_CALLS
 from gitgalaxy.tools.cobol_to_java.det import inline as INLINE
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import lean as LEAN
-from gitgalaxy.tools.cobol_to_java.det import plain_images as PLAIN_IMAGES
 from gitgalaxy.tools.cobol_to_java.det import link_readonly as LINKS
+from gitgalaxy.tools.cobol_to_java.det import plain_images as PLAIN_IMAGES
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import screen_digits as SCREEN
 from gitgalaxy.tools.cobol_to_java.det import stmt as S

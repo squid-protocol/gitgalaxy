@@ -9296,8 +9296,10 @@ class StructuralExtractor:
                 if self.primary_lang_id == "go" and match.group(0).endswith("interface"):
                     classes[-1]["is_interface"] = True  # #11127: a call on it runs an implementation's method
                     body = class_safe_stream[match.end() : end_idx]
-                    members = [s.strip() for s in re.split(r"[\n;]", body[body.find("{") + 1 : body.rfind("}")])]
-                    classes[-1]["interface_methods"] = [m[1] for s in members if (m := re.match(r"(\w+)[ \t]*\(", s))]
+                    iface_lines = [s.strip() for s in re.split(r"[\n;]", body[body.find("{") + 1 : body.rfind("}")])]
+                    classes[-1]["interface_methods"] = [
+                        m[1] for s in iface_lines if (m := re.match(r"(\w+)[ \t]*\(", s))
+                    ]
                     classes[-1]["interface_embeds"] = [
                         m[1] for s in members if (m := re.fullmatch(r"(?:\w+\.)?(\w+)", s))
                     ]

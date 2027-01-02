@@ -36,7 +36,10 @@ _QW_BODIES = (
     r"<([^<>]{0,2000})>",
     r"/([^/]{0,2000})/",
 )
-_LIST_ITEM = re.compile(rf"(?<!\w)qw\s{{0,8}}(?:{'|'.join(_QW_BODIES)})|'([^'\n]{{0,100}})'|\"([^\"\n]{{0,100}})\"")
+_QW = rf"(?<!\w)qw\s{{0,8}}(?:{'|'.join(_QW_BODIES)})"
+_SINGLE_QUOTED = r"'([^'\n]{0,100})'"
+_DOUBLE_QUOTED = r'"([^"\n]{0,100})"'
+_LIST_ITEM = re.compile("|".join((_QW, _SINGLE_QUOTED, _DOUBLE_QUOTED)))
 _BETWEEN_ITEMS = re.compile(r"[\s,()]*")
 # the names a module exports unasked (`@EXPORT`, never `@EXPORT_OK`)
 _EXPORTS = re.compile(r"^[ \t]{0,40}(?:our[ \t]{1,20}|push[ \t(]{1,20})?@EXPORT(?!\w)[ \t]{0,20}[=,]", re.M)

@@ -115,7 +115,7 @@
 <rect x="75.2" y="163.8" width="9.2" height="118.2" rx="2" fill="#3568c0"><title>call:name+no-parens: 53,408 uses in 47 repos (other-call-shape); Supported; CALL-PL-025</title></rect>
 <rect x="86.3" y="164.4" width="9.2" height="117.6" rx="2" fill="#3568c0"><title>call:name+multiline+no-parens: 50,763 uses in 28 repos (other-call-shape); Supported; CALL-PL-026</title></rect>
 <rect x="97.5" y="166.4" width="9.2" height="115.6" rx="2" fill="#3568c0"><title>call:amp: 42,026 uses in 15 repos (bare-name-call); Supported; CALL-PL-028</title></rect>
-<rect x="108.6" y="166.9" width="9.2" height="115.1" rx="2" fill="#3568c0"><title>call:name+in-sub: 40,175 uses in 38 repos (bare-name-call); Supported; CALL-PL-001</title></rect>
+<rect x="108.6" y="166.9" width="9.2" height="115.1" rx="2" fill="#3568c0"><title>call:name+in-sub: 40,175 uses in 38 repos (bare-name-call); Supported; CALL-PL-001, CALL-PL-049, CALL-PL-050, CALL-PL-051, CALL-PL-052</title></rect>
 <rect x="119.8" y="170.8" width="9.2" height="111.2" rx="2" fill="#3568c0"><title>call:method: 27,972 uses in 23 repos (receiver-qualified-call); Supported; CALL-PL-035</title></rect>
 <rect x="130.9" y="172.0" width="9.2" height="110.0" rx="2" fill="#3568c0"><title>call:name+in-sub+no-parens: 25,094 uses in 38 repos (other-call-shape); Supported; CALL-PL-002</title></rect>
 <rect x="142.1" y="174.1" width="9.2" height="107.9" rx="2" fill="#3568c0"><title>call:method+in-sub: 20,737 uses in 22 repos (receiver-qualified-call); Supported; CALL-PL-033, CALL-PL-041</title></rect>

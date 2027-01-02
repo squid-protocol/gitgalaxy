@@ -92,9 +92,14 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - `keyword_depth.py real` knows only the languages in its `EXTENSIONS`: leave one it lacks (`embedded_python`) out of
   `--langs`, or it raises `KeyError` once that rule has changed (#12442).
   The same holds for cobol, pli, jcl, rexx and clist: diff their old and new rules over the corpora by script (#12786).
+  `real` also needs `LANGUAGE_CRUCIBLE_PATH` exported (#12859).
 - A new rule for a family / language pair also needs a ledger entry (a `test_skip` cell needs a form inventory) and,
   where the language has a decoy suite, a decoy. `pr_gates --fast` misses both: run `tests/decoys` and
   `tests/tools/test_keyword_depth*.py` for a rule change (#12722).
+- `acs` in the language registry is Action Code Script (Doom), not IBM ACS: check the `target_version` in
+  `languages/<lang>.py` before writing a form inventory (#12922).
+- `agy-worker` takes `AGY_TIMEOUT` as a bare number of seconds: `600s` reaches agy as `600ss` and it exits 2
+  (#12922).
 - `add` imports every family in an answer file: cut a shared round's `cases.json` down to your family first (#12348).
 - For each case marked `xfail`: leave it as a known gap, or replace the mark with `expected: 0` and a `ruling` naming the owner.
 - Update the contract doc with each ruling, and the results table in the method page.

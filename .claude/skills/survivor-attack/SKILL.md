@@ -204,7 +204,13 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   instead of judging the mutant (#12588).
 - Before calling something a facade gap, check that the case's committed hand port calls `task.planned()` for that
   command (#12619).
+  Before L5 on a CICS screen program, check the port consumes planned SEND-MAP and RECEIVE-MAP faults
+  (#12825). A SEND-MAP fault scenario must take a path that sends a map (#12858).
+- A scenario's `aid` is the DFHAID name (`DFHENTER`): with `ENTER` the COBOL side sees no key (#12858).
+- A fixed case clock before October hides two-digit month mutants, such as a screen header's: give one scenario
+  its own `"clock"` (#12825, #12893).
 - `try --apply` rewrites the whole case.json: insert the scenario by hand to keep the diff small (#11777).
+  It appends every input given, not only the killer: pass only the killing input (#12893).
 - A scenario's `"device"` overrides the case-level one: `"3270"` makes RECEIVE return NORMAL, not the LUTYPE2 EOC, and can
   kill mutants the EOC path hides. A fault `resp` must be a name the harness knows (`ec.CICS_RESP`) (#11133).
 - HCDEED (`cruc-hc-deedit-uctranst`): a U-mode input on a terminal other than ZZZZ needs the `INQ-TERMINAL` 4 and
@@ -231,6 +237,10 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   DL/I and file faults on later calls do not reach that path (#12809).
 
 **Ledgers.**
+- `survivor_attack.py auto-state` writes into the tracked `det_mutation_survivors/` files: check `git diff --stat`
+  before `git commit -a` (#12906).
+- `mutation.py run --record` needs its own `--work` per case: the records of one directory are all read as one
+  case's runs (#12893).
 - `det_mutation.py state` adds verdicts and keeps stale ones for mutants that no longer survive: prune them (#11174).
 - Changing an equivalence case stales its record in `det_mutation_outside/`: re-run `det_mutation.py outside CASE MUTANT
   --test T --work DIR` (CBPAUP0C: ~31 min, 15 GB heap), or the kill stops counting (#12780).

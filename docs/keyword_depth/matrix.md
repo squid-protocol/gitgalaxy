@@ -20,7 +20,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 1 | [`branch`](families/branch.md) | #12183 | 63 | 0 | 7 | 0 | 1 | 55 | 0 | 0 | 273/296 |
 | 2 | [`cleanup`](families/cleanup.md) | #12188 | 62 | 0 | 9 | 0 | 0 | 53 | 0 | 0 | 230/267 |
 | 3 | [`io`](families/io.md) | #12184 | 62 | 0 | 8 | 0 | 0 | 54 | 0 | 0 | 47/47 (was 38) |
-| 4 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 7 | 0 | 0 | 55 | 0 | 0 | 6/10 (was 5) |
+| 4 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 7 | 0 | 0 | 55 | 0 | 0 | 23/40 (was 8) |
 | 5 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 0 | 11 | 0 | 0 | 50 | 0 | 0 | 344/426 |
 | 6 | [`debug_prints`](families/debug_prints.md) | #12193 | 61 | 0 | 12 | 0 | 0 | 49 | 0 | 0 | 267/308 |
 | 7 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 0 | 5 | 0 | 1 | 55 | 0 | 0 | 297/411 |

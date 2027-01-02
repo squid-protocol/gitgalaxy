@@ -24,6 +24,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | 2026-12-30 | hidden | gemini-4-neon-high | 42/50 (84%) | 30/50 (60%) | 12611 |
 | 2026-12-30 | hidden | gemini-4-neon-high | 47/57 (82%) | 27/57 (47%) | 12640 |
 | 2027-01-01 | hidden | gemini-4-neon-high | 6/10 (60%) | 5/10 (50%) | 12781 |
+| 2027-01-01 | hidden | claude-sonnet | 17/30 (56%) | 3/30 (10%) | 12879 |
 
 ## Cells
 
@@ -37,10 +38,10 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | agc_assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V4~ | 7/10 | 0/4 | 12 | 14 | 18 | 8 | 4 |
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V4 | 6/9 | 0/4 | 14 | 13 | 19 | 8 | 5 |
+| c | 1 | V4 | 6/9 | 0/4 | 32 | 31 | 39 | 24 | 9 |
 | clist | 2 | V4~ | 3/4 | 0/3 | 11 | 7 | 11 | 7 | 4 |
 | cobol | 2 | V4~ | 9/10 | 0/4 | 28 | 27 | 39 | 16 | 4 |
-| cpp | 1 | V4 | 9/10 | 1/4 | 14 | 14 | 20 | 8 | 3 |
+| cpp | 1 | V4 | 9/10 | 1/4 | 32 | 32 | 39 | 25 | 13 |
 | crystal | 3 | V4~ | 7/9 | 0/4 | 12 | 13 | 17 | 8 | 5 |
 | csharp | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
 | css | 3 | V4~ | 2/2 | 0/4 | 7 | 6 | 5 | 8 | 0 |
@@ -102,7 +103,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | absence | . | 1 | 1 | 1 | . | 2 | 1 | 2 | . | 3 | 1 | 2 |
 | annotation | . | . | 1 | . | 1 | . | . | . | . | . | 1 | . |
 | assert | 2 | 3 | . | . | . | . | 1 | 2 | . | . | . | 2 |
-| assertion | . | . | 2 | . | 2 | 1 | . | . | 2 | . | 3 | . |
+| assertion | 36 | 36 | 2 | . | 2 | 1 | . | . | 2 | . | 3 | . |
 | binding | . | . | . | . | . | . | . | . | . | . | . | 1 |
 | bounds | 2 | 2 | . | . | . | . | 1 | . | . | . | . | . |
 | bypass | . | 2 | 4 | 2 | 2 | 1 | 3 | 3 | 1 | 1 | 4 | 2 |
@@ -180,6 +181,42 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-safety-holdout-11` | holdout | cleanup | memory deallocation | left alone |
 | `c-safety-holdout-12` | holdout | concurrency | pthread_once initializer | left alone |
 | `c-safety-holdout-13` | holdout | string | safety words in string literal | left alone |
+| `c-safety-first-15` | first | assertion | kernel BUG_ON | counted |
+| `c-safety-first-16` | first | assertion | kernel WARN_ON in if | counted |
+| `c-safety-first-17` | first | assertion | FreeRTOS configASSERT | counted |
+| `c-safety-first-18` | first | assertion | PostgreSQL Assert | counted |
+| `c-safety-first-19` | first | assertion | GLib precondition return | counted |
+| `c-safety-first-20` | first | assertion | compile-time BUILD_BUG_ON | counted |
+| `c-safety-first-21` | first | assertion | STM32 assert_param | counted |
+| `c-safety-first-22` | first | assertion | libuv-style CHECK macro | missed |
+| `c-safety-first-23` | first | assertion | SDL_assert | counted |
+| `c-safety-first-24` | first | assertion | prefixed with message | counted |
+| `c-safety-first-25` | first | assertion | macro definition | left alone |
+| `c-safety-first-26` | first | assertion | prototype | left alone |
+| `c-safety-first-27` | first | assertion | installs handler | left alone |
+| `c-safety-first-28` | first | assertion | drives reset line | left alone |
+| `c-safety-first-29` | first | assertion | Unity test assertion | left alone |
+| `c-safety-first-30` | first | assertion | name in string | left alone |
+| `c-safety-first-31` | first | assertion | reads counter | left alone |
+| `c-safety-first-32` | first | assertion | unreachable report | left alone |
+| `c-safety-holdout-14` | holdout | assertion | SQLite testcase-free NEVER-style assert | missed |
+| `c-safety-holdout-15` | holdout | assertion | Redis serverAssert | counted |
+| `c-safety-holdout-16` | holdout | assertion | Redis serverAssertWithInfo | counted |
+| `c-safety-holdout-17` | holdout | assertion | FFmpeg av_assert0 | counted |
+| `c-safety-holdout-18` | holdout | assertion | Zephyr __ASSERT | counted |
+| `c-safety-holdout-19` | holdout | assertion | Linux lockdep | counted |
+| `c-safety-holdout-20` | holdout | assertion | nginx-like PANIC check | missed |
+| `c-safety-holdout-21` | holdout | assertion | compile-time suffix | counted |
+| `c-safety-holdout-22` | holdout | assertion | game engine mixed case | counted |
+| `c-safety-holdout-23` | holdout | assertion | firmware ESP_ERROR_CHECK | missed |
+| `c-safety-holdout-24` | holdout | assertion | function definition | left alone |
+| `c-safety-holdout-25` | holdout | assertion | drives chip select | left alone |
+| `c-safety-holdout-26` | holdout | assertion | cmocka | left alone |
+| `c-safety-holdout-27` | holdout | assertion | Check framework | left alone |
+| `c-safety-holdout-28` | holdout | assertion | reads setting | left alone |
+| `c-safety-holdout-29` | holdout | assertion | deasserts reset | left alone |
+| `c-safety-holdout-30` | holdout | assertion | name in comment | left alone |
+| `c-safety-holdout-31` | holdout | assertion | registers hook | left alone |
 
 ### cpp
 
@@ -213,6 +250,42 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-safety-holdout-12` | holdout | throw | throwing an exception | left alone |
 | `cpp-safety-holdout-13` | holdout | bypass | unchecked reinterpret_cast | left alone |
 | `cpp-safety-holdout-14` | holdout | test | GoogleTest expectation macro | left alone |
+| `cpp-safety-first-15` | first | assertion | Chromium CHECK | left alone (ruled: bare `CHECK(` is a test framework's (#12186 V4)) |
+| `cpp-safety-first-16` | first | assertion | Chromium DCHECK_EQ | counted |
+| `cpp-safety-first-17` | first | assertion | Unreal check | missed |
+| `cpp-safety-first-18` | first | assertion | Unreal checkf with message | missed |
+| `cpp-safety-first-19` | first | assertion | Unreal ensureMsgf | missed |
+| `cpp-safety-first-20` | first | assertion | Bitcoin-style Assume | missed |
+| `cpp-safety-first-21` | first | assertion | LLVM-style lower-case macro | counted |
+| `cpp-safety-first-22` | first | assertion | Boost BOOST_ASSERT_MSG | counted |
+| `cpp-safety-first-23` | first | assertion | compile-time mozilla | counted |
+| `cpp-safety-first-24` | first | assertion | release assert | counted |
+| `cpp-safety-first-25` | first | assertion | macro definition | left alone |
+| `cpp-safety-first-26` | first | assertion | GoogleTest | left alone |
+| `cpp-safety-first-27` | first | assertion | method on object | left alone |
+| `cpp-safety-first-28` | first | assertion | cast with assert in name | left alone |
+| `cpp-safety-first-29` | first | assertion | sets handler | left alone |
+| `cpp-safety-first-30` | first | assertion | name in comment | left alone |
+| `cpp-safety-first-31` | first | assertion | container insert | left alone |
+| `cpp-safety-first-32` | first | assertion | not reached report | left alone |
+| `cpp-safety-holdout-15` | holdout | assertion | glog CHECK_NOTNULL | counted |
+| `cpp-safety-holdout-16` | holdout | assertion | Abseil ABSL_RAW_CHECK | counted |
+| `cpp-safety-holdout-17` | holdout | assertion | V8 CHECK_LT | missed |
+| `cpp-safety-holdout-18` | holdout | assertion | PyTorch TORCH_CHECK | missed |
+| `cpp-safety-holdout-19` | holdout | assertion | TensorFlow OP_REQUIRES | missed |
+| `cpp-safety-holdout-20` | holdout | assertion | Godot ERR_FAIL_COND | missed |
+| `cpp-safety-holdout-21` | holdout | assertion | JUCE jassert | missed |
+| `cpp-safety-holdout-22` | holdout | assertion | WebKit RELEASE_ASSERT | counted |
+| `cpp-safety-holdout-23` | holdout | assertion | ClickHouse chassert | missed |
+| `cpp-safety-holdout-24` | holdout | assertion | Eigen eigen_assert | counted |
+| `cpp-safety-holdout-25` | holdout | assertion | prototype | left alone |
+| `cpp-safety-holdout-26` | holdout | assertion | Catch2 | left alone |
+| `cpp-safety-holdout-27` | holdout | assertion | macro definition | left alone |
+| `cpp-safety-holdout-28` | holdout | assertion | call on object | left alone |
+| `cpp-safety-holdout-29` | holdout | assertion | handler install | left alone |
+| `cpp-safety-holdout-30` | holdout | assertion | SAML assertion object | left alone |
+| `cpp-safety-holdout-31` | holdout | assertion | unreachable | left alone |
+| `cpp-safety-holdout-32` | holdout | assertion | flag toggle | left alone |
 
 ### csharp
 

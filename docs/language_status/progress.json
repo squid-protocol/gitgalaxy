@@ -1,5 +1,5 @@
 {
- "commit": "e4397f9af",
+ "commit": "deda289d6",
  "components": {
   "capabilities": {
    "groups": [
@@ -1148,11 +1148,11 @@
   },
   "mutation": {
    "adjusted_kill_pct": 86.8,
-   "adjusted_total": 4099,
-   "killed": 3558,
+   "adjusted_total": 4115,
+   "killed": 3573,
    "ports": 59,
-   "raw_kill_pct": 68.0,
-   "raw_total": 5230
+   "raw_kill_pct": 68.3,
+   "raw_total": 5232
   },
   "translator": {
    "of": 158,
@@ -1459,7 +1459,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2027-01-02T02:17:22Z",
+  "as_of": "2027-01-02T03:30:22Z",
   "core": {
    "closed": 315,
    "open": 58,

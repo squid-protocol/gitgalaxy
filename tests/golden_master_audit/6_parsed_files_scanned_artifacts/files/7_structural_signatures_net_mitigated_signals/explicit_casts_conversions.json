@@ -3235,39 +3235,39 @@
     },
     "perl/ack3_tests": {
       "perl/ack3_tests/LICENSE.md": 0,
-      "perl/ack3_tests/file-permission.t": 2
+      "perl/ack3_tests/file-permission.t": 0
     },
     "perl/bugzilla": {
-      "perl/bugzilla/Auth.pm": 0,
-      "perl/bugzilla/Bug.pm": 74,
-      "perl/bugzilla/CGI.pm": 4,
-      "perl/bugzilla/DB.pm": 2,
-      "perl/bugzilla/Requirements.pm": 1
+      "perl/bugzilla/Auth.pm": 1,
+      "perl/bugzilla/Bug.pm": 6,
+      "perl/bugzilla/CGI.pm": 1,
+      "perl/bugzilla/DB.pm": 0,
+      "perl/bugzilla/Requirements.pm": 2
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 114,
+      "perl/exiftool/ExifTool.pm": 36,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
-      "perl/exiftool/RandomAccess.pm": 4,
-      "perl/exiftool/exiftool": 50
+      "perl/exiftool/RandomAccess.pm": 2,
+      "perl/exiftool/exiftool": 17
     },
     "perl/mojo": {
-      "perl/mojo/IOLoop.pm": 4,
+      "perl/mojo/IOLoop.pm": 1,
       "perl/mojo/Makefile.PL": 0,
-      "perl/mojo/Promise.pm": 4,
-      "perl/mojo/Template.pm": 3,
-      "perl/mojo/WebSocket.pm": 7
+      "perl/mojo/Promise.pm": 1,
+      "perl/mojo/Template.pm": 2,
+      "perl/mojo/WebSocket.pm": 4
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 11,
-      "perl/spamassassin/Bayes.pm": 2,
+      "perl/spamassassin/AsyncLoop.pm": 6,
+      "perl/spamassassin/Bayes.pm": 1,
       "perl/spamassassin/HTML.pm": 12,
       "perl/spamassassin/Makefile.PL": 0,
-      "perl/spamassassin/Message.pm": 13,
-      "perl/spamassassin/Parser.pm": 2,
-      "perl/spamassassin/PerMsgStatus.pm": 25,
-      "perl/spamassassin/SpamAssassin.pm": 7
+      "perl/spamassassin/Message.pm": 3,
+      "perl/spamassassin/Parser.pm": 1,
+      "perl/spamassassin/PerMsgStatus.pm": 9,
+      "perl/spamassassin/SpamAssassin.pm": 1
     },
     "php": {
       "php/SOURCES.md": 0

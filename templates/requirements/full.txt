@@ -178,9 +178,9 @@ charset-normalizer==3.5.2 \
     --hash=sha256:fd1fbe0f116b6e55da77aca2c6ddcddcfac2186cbf78bdebf40fc156efca389d \
     --hash=sha256:fe9753dfee015c570d73df76f899f18444d41388bffcde097deba51c4fadbb9f
     # via requests
-gitgalaxy==2.14.3 \
-    --hash=sha256:86fe91f91b26bae4a7629a60acd7f6aa56600f0317a74b1b78f737d77f729289 \
-    --hash=sha256:d459326cbfac4bf8f4188dce4a36acf738f47cd9eb6432ebe3e3c7f76236b1f5
+gitgalaxy==2.14.4 \
+    --hash=sha256:4dc2d3034fccdd734d45036d890a78bcfe54368b8c900e9cc284fcfb04d929f7 \
+    --hash=sha256:922543c3b353182fb8785ddd2bd437106b326eeb5b34232f8a421fadd32595d7
     # via -r full.in
 idna==3.20 \
     --hash=sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44 \

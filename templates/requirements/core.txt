@@ -1,6 +1,6 @@
 # Hash-pinned install set for the shipped GitGalaxy CI surface (#4918). Do not edit by hand.
 # Regenerate: tests/tools/pin_shipped_requirements.sh  (source: core.in)
-gitgalaxy==2.14.3 \
-    --hash=sha256:86fe91f91b26bae4a7629a60acd7f6aa56600f0317a74b1b78f737d77f729289 \
-    --hash=sha256:d459326cbfac4bf8f4188dce4a36acf738f47cd9eb6432ebe3e3c7f76236b1f5
+gitgalaxy==2.14.4 \
+    --hash=sha256:4dc2d3034fccdd734d45036d890a78bcfe54368b8c900e9cc284fcfb04d929f7 \
+    --hash=sha256:922543c3b353182fb8785ddd2bd437106b326eeb5b34232f8a421fadd32595d7
     # via -r core.in

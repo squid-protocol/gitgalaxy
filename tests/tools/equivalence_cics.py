@@ -3511,7 +3511,10 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
         /** The scenario's program, entered through its facade. */
         void start(Object service) {
             if (linkedEntry || linkEntry) {
-                Method mb = rawArea || linkEntry ? facade(service, "handleLink", 2, true) : null;
+                // #11193: "link_entry" with "plain_entry" is a caller that passes the typed record and no bytes:
+                // handleLink(request), which no other scenario of a transaction program reaches
+                boolean byReference = linkEntry && plainEntry;
+                Method mb = !byReference && (rawArea || linkEntry) ? facade(service, "handleLink", 2, true) : null;
                 boolean rawBytes = commarea instanceof byte[] && scenario.linkAreaView() != null;
                 boolean typed = commarea != null && (linkEntry || scenario.linkAreaView() == null);
                 if (mb != null && (rawBytes || (typed && mb.getParameterTypes()[0].isInstance(commarea)))) {
@@ -3538,7 +3541,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
                     }
                     return;
                 }
-                if (linkEntry) {
+                if (linkEntry && !byReference) {
                     throw new FacadeRefused("\\"link_entry\\": " + program + " has no handleLink taking this COMMAREA and bytes");
                 }
                 Method m = method(service, "handleLink", 1);
@@ -5014,7 +5017,7 @@ def caller_commarea(case: dict[str, Any]) -> str:
 
 def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
     """#9630: `"plain_entry": true` enters the facade by handleTransaction(transid, request), the overload with no
-    byte[] beside the DTO; the default takes the byte-carrying one, so that overload's own run never showed. The request
+    byte[] beside the DTO (with "link_entry", handleLink(request), #11193); the default takes the byte-carrying one, so that overload's own run never showed. The request
     object is compared after the task (`caller_object_diff`). Refused by name where it could not carry the scenario's
     COMMAREA: a LINKed program, or bytes (commarea_hex, link_bytes)."""
     if sc.get("plain_entry") is None:
@@ -5033,14 +5036,16 @@ def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
 def link_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
     """#11415: `"link_entry": true` enters a case that is not `linked` by handleLink(request, byte[] area), as a LINK of
     that program would: the typed request and the bytes of the same COMMAREA (with "dto_entry", a null area). Only the facade side differs; the COBOL
-    run is the same task, so a run whose RETURN names a TRANSID or a COMMAREA is refused (`link_entry_refusal`)."""
+    run is the same task, so a run whose RETURN names a TRANSID or a COMMAREA is refused (`link_entry_refusal`).
+    #11193: with "plain_entry" as well, the entry is handleLink(request), the overload with no byte[]; the request
+    object is then compared after the task too (`caller_object_diff`)."""
     if sc.get("link_entry") is None:
         return False
     name = sc.get("name")
     if sc["link_entry"] is not True or case.get("linked") or not sc.get("commarea"):
         raise Unsupported(f'scenario {name}: "link_entry" is true, on a case that is not "linked" and a scenario with '
                           'a "commarea"', ["COMMAREA"])  # fmt: skip
-    for other in ("commarea_hex", "link_bytes", "plain_entry"):
+    for other in ("commarea_hex", "link_bytes"):
         if sc.get(other) is not None:
             raise Unsupported(f'scenario {name}: "link_entry" with "{other}": each is its own entry', ["COMMAREA"])
     return True

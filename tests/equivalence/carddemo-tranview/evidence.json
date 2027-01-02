@@ -25,8 +25,8 @@
    "paths": [
     "tests/equivalence/carddemo-tranview/**"
    ],
-   "files": 1,
-   "sha256": "8e4406857434168159a618038adef9a8f675c7926b95a6764bdd8e8e169e332b"
+   "files": 2,
+   "sha256": "2dd31742c2d59626ac3ce2222a894863296820857c2b46f5c7241b01d7b8b80e"
   },
   "harness": {
    "paths": [
@@ -205,12 +205,12 @@
    "path": "docs/language_status/cobolrt_rules.json",
    "sha256": "2354aba9a17db9ccebd2a285f4f52b756582f52698e56e32ca1c7b3f491be423"
   },
-  "digest": "3941bb82e74088fcb54d20c54c07f9090dbe8f2b8ec8e18059ddcc74d004bf53"
+  "digest": "b4aba9b2e088a6a5677ad203fa50594aa7ae639ae54da5c0512bb5e567d085db"
  },
  "proof": {
-  "at": "2027-01-02T06:25:46Z",
+  "at": "2027-01-02T06:48:19Z",
   "verdict": "proven",
-  "runs": 37,
+  "runs": 38,
   "fault_runs": 8,
   "environments": null,
   "outputs": {
@@ -533,6 +533,15 @@
      "RETURN",
      "SEND-MAP"
     ]
+   },
+   "stamped-selected": {
+    "equal": 3,
+    "records": 3,
+    "commands": [
+     "READ",
+     "RETURN",
+     "SEND-MAP"
+    ]
    }
   },
   "return_code_equal": null,
@@ -541,8 +550,8 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 37,
-   "passed": 37,
+   "runs": 38,
+   "passed": 38,
    "entry_points": [
     "handleLink (bytes)",
     "handleTransaction"
@@ -550,8 +559,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "02472c9f3bbba006ffcf01f9418ac873617e1805+uncommitted",
-  "inputs_digest": "3941bb82e74088fcb54d20c54c07f9090dbe8f2b8ec8e18059ddcc74d004bf53"
+  "harness_commit": "fd72c6e770c4bff03a51343e760f9bd9f650b2d9+uncommitted",
+  "inputs_digest": "b4aba9b2e088a6a5677ad203fa50594aa7ae639ae54da5c0512bb5e567d085db"
  },
  "coverage": {
   "paragraphs": {
@@ -575,7 +584,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "3941bb82e74088fcb54d20c54c07f9090dbe8f2b8ec8e18059ddcc74d004bf53"
+  "inputs_digest": "b4aba9b2e088a6a5677ad203fa50594aa7ae639ae54da5c0512bb5e567d085db"
  },
  "reach": {
   "entry_points": [

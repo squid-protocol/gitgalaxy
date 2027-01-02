@@ -3909,36 +3909,6 @@
    ]
   },
   {
-   "id": "269eee0207",
-   "op": "LIT",
-   "line": 822,
-   "before": "CicsTask task = region.linked(\"COADM01C\", request);",
-   "after": "CicsTask task = region.linked(\"XOADM01C\", request);",
-   "verdict": "harness-gap",
-   "reason": "The linked() program name is used when a deployed region dispatches by name; the proof's region runs the facade's own task whatever the name says.",
-   "tried": [
-    "atk-link-entry",
-    "atk-link-pf3",
-    "atk-null-aid",
-    "atk-pa1",
-    "atk-pen",
-    "atk-pf10",
-    "atk-pf13",
-    "atk-pf19",
-    "atk-pf21",
-    "atk-pf22",
-    "atk-pf4",
-    "atk-pf5",
-    "atk-pf9",
-    "atk-plain-entry",
-    "dto-enter",
-    "dto-first-entry",
-    "dto-pf3",
-    "october-header",
-    "one-digit-trailing-blank"
-   ]
-  },
-  {
    "id": "07ea433a6d",
    "op": "LIT",
    "line": 823,

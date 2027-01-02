@@ -4031,7 +4031,7 @@
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0,
-      "ruby/rails/Rakefile": 7,
+      "ruby/rails/Rakefile": 8,
       "ruby/rails/base.rb": 5,
       "ruby/rails/blob.rb": 0,
       "ruby/rails/generator.rb": 11,

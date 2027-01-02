@@ -14,7 +14,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 
 - Programs: 63; at E0 0, E1 5, E2 3, E3 55, E4 0; executed equivalent or above (E2+): 58/63 (92.1%).
 - Coverage over the programs with a record: paragraphs 589/591 (99.7%), branch outcomes 1741/1825 (95.4%); net of 83 reviewed infeasible and 0 undefined-by-IBM outcome(s): 1741/1744 (99.8%).
-- Mutation: 52 program(s) measured, killed 2867/4235 (67.7%) raw (adjusted for equivalent / unreachable survivors: 2867/3400 (84.3%)); survivors case_gap 388, harness_gap 144, equivalent 502, unreachable 333, untriaged 0; open survivors 532.
+- Mutation: 52 program(s) measured, killed 2882/4237 (68.0%) raw (adjusted for equivalent / unreachable survivors: 2882/3416 (84.4%)); survivors case_gap 389, harness_gap 144, equivalent 496, unreachable 325, untriaged 0; open survivors 533.
 - Holes (stub / ported_unproven methods): 3. Declared differences: 12.
 - Approved and current: 0. Stale records: 0 (stale mutation scores: 52).
 - Lines (PROCEDURE DIVISION code lines, copybooks not expanded; 57 of 63 programs measured): 11945 (15542 code lines in all); in programs at E2+ 10057/11945 (84.2%), E3+ 9852/11945 (82.5%), E4 0/11945 (0.0%); paragraph coverage weighted by lines 11913/11945 (99.7%).
@@ -23,7 +23,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 
 - Programs: 34; at E0 0, E1 4, E2 0, E3 30, E4 0; executed equivalent or above (E2+): 30/34 (88.2%).
 - Coverage over the programs with a record: paragraphs 477/478 (99.8%), branch outcomes 1512/1585 (95.4%); net of 74 reviewed infeasible and 0 undefined-by-IBM outcome(s): 1512/1512 (100.0%).
-- Mutation: 23 program(s) measured, killed 2048/2735 (74.9%) raw (adjusted for equivalent / unreachable survivors: 2048/2131 (96.1%)); survivors case_gap 75, harness_gap 7, equivalent 382, unreachable 222, untriaged 0; open survivors 82.
+- Mutation: 23 program(s) measured, killed 2063/2737 (75.4%) raw (adjusted for equivalent / unreachable survivors: 2063/2147 (96.1%)); survivors case_gap 76, harness_gap 7, equivalent 376, unreachable 214, untriaged 0; open survivors 83.
 - Holes (stub / ported_unproven methods): 3. Declared differences: 0.
 - Approved and current: 0. Stale records: 0 (stale mutation scores: 23).
 - Lines (PROCEDURE DIVISION code lines, copybooks not expanded; 28 of 34 programs measured): 9642 (12295 code lines in all); in programs at E2+ 8278/9642 (85.9%), E3+ 8278/9642 (85.9%), E4 0/9642 (0.0%); paragraph coverage weighted by lines 9631/9642 (99.9%).
@@ -31,11 +31,11 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 | program | case | lines | level | proof | oracle | coverage (para / branch) | mutation | differences | approval | what stops the next level |
 |---|---|---|---|---|---|---|---|---|---|---|
 | COACTVWC | carddemo-acctview | 485 | E1 | 44 runs / 8 fault | gnucobol-models | 32/32 / 61/69 (net 32/32 / 61/61) | 113/135, open 0 | 0 | - | 1 hole(s) in the port itself (stub or ported_unproven method) |
-| COADM01C | carddemo-adminmenu | 153 | E1 | 38 runs / 5 fault | gnucobol-models | 8/8 / 20/26 (net 8/8 / 20/20) | 63/95, open 0 | 0 | - | 1 hole(s) in the port itself (stub or ported_unproven method) |
+| COADM01C | carddemo-adminmenu | 153 | E1 | 47 runs / 9 fault | gnucobol-models | 8/8 / 20/26 (net 8/8 / 20/20) | 71/97, open 0 | 0 | - | 1 hole(s) in the port itself (stub or ported_unproven method) |
 | COBIL00C | carddemo-billpay | 363 | E3 | 37 runs / 13 fault | gnucobol-models | 16/16 / 46/48 (net 16/16 / 46/46) | 66/86, open 4 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (7470befa4) |
 | COCRDLIC | carddemo-cardlist | 849 | E3 | 62 runs / 9 fault | gnucobol-models | 36/36 / 147/149 (net 36/36 / 147/147) | 82/94, open 0 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (6d3d283347618d109842b3e8a7bd55709b974e45) |
 | COCRDSLC | carddemo-cardview | 442 | E3 | 30 runs / 3 fault | gnucobol-models | 30/30 / 69/75 (net 30/30 / 69/69) | 60/91, open 5 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (7470befa4) |
-| CBPAUP0C | carddemo-cbpaup0c | 180 | E3 | 24 runs / 23 fault | gnucobol-models | 15/16 / 39/40 (net 15/15 / 39/39) | - | 0 | - | no mutation score recorded |
+| CBPAUP0C | carddemo-cbpaup0c | 180 | E3 | 28 runs / 27 fault | gnucobol-models | 15/16 / 39/40 (net 15/15 / 39/39) | - | 0 | - | no mutation score recorded |
 | CBSTM03A | carddemo-cbstm03a | 566 | E3 | 25 runs / 24 fault | gnucobol-models | 25/25 / 44/46 (net 25/25 / 44/44) | - | 0 | - | no mutation score recorded |
 | COPAUA0C | carddemo-copaua0c | 607 | E3 | 44 runs / 9 fault | gnucobol-models | 41/41 / 66/71 (net 41/41 / 66/66) | - | 0 | - | no mutation score recorded |
 | COPAUS0C | carddemo-copaus0c | 665 | E3 | 48 runs / 12 fault | gnucobol-models | 20/20 / 90/93 (net 20/20 / 90/90) | - | 0 | - | no mutation score recorded |
@@ -43,7 +43,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 | CBTRN01C | carddemo-dailyval | 309 | E3 | 24 runs / 23 fault | gnucobol-models | 18/18 / 65/66 (net 18/18 / 65/65) | 63/96, open 8 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
 | CSUTLDTC | carddemo-dateutil | 51 | E3 | 1 runs / 0 fault | gnucobol-models | 2/2 / 8/10 (net 2/2 / 8/8) | 197/260, open 0 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (69e7af7e3d5c2bf9e7169fb5c14fb0360bdb9d7d) |
 | CBACT04C | carddemo-intcalc | 417 | E3 | 26 runs / 25 fault | gnucobol-models | 22/22 / 85/86 (net 22/22 / 85/85) | 70/86, open 7 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
-| COMEN01C | carddemo-menu | 178 | E3 | 20 runs / 3 fault | gnucobol-models | 7/7 / 29/33 (net 7/7 / 29/29) | 87/139, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (06a436358ecf784524e7d13291ed0ade1d586821) |
+| COMEN01C | carddemo-menu | 178 | E3 | 28 runs / 8 fault | gnucobol-models | 7/7 / 29/33 (net 7/7 / 29/29) | 89/139, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (734fd51b2ad58621081d502fce650b154bdac49a) |
 | CBTRN02C | carddemo-posttran | 478 | E3 | 35 runs / 34 fault | gnucobol-models | 26/26 / 95/96 (net 26/26 / 95/95) | 76/85, open 4 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
 | CBACT02C | carddemo-readcard | 90 | E3 | 7 runs / 6 fault | gnucobol-models | 5/5 / 21/22 (net 5/5 / 21/21) | 69/83, open 4 | 0 | - | mutation score stale: harness, oracle changed since it was judged (7470befa414a0c8dfd36f30e310267030a49af89) |
 | CBCUS01C | carddemo-readcust | 91 | E3 | 7 runs / 6 fault | gnucobol-models | 5/5 / 21/22 (net 5/5 / 21/21) | 63/74, open 7 | 0 | - | mutation score stale: harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
@@ -58,7 +58,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 | DFSORTST | carddemo-sort-tranrept | - | E3 | 2 runs / 1 fault | gnucobol-models | 3/3 / 2/2 | - | 0 | - | no mutation score recorded |
 | COTRN02C | carddemo-tranadd | 550 | E3 | 80 runs / 11 fault | gnucobol-models | 18/18 / 72/75 (net 18/18 / 72/72) | 70/91, open 3 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (51724c2b30114cad380308e36f6c99eb0b148bb0) |
 | COTRN00C | carddemo-tranlist | 479 | E3 | 40 runs / 6 fault | gnucobol-models | 16/16 / 96/101 (net 16/16 / 96/96) | 66/91, open 13 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (7470befa4) |
-| COTRN01C | carddemo-tranview | 187 | E3 | 29 runs / 4 fault | gnucobol-models | 9/9 / 23/24 (net 9/9 / 23/23) | 72/100, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (db918c3ed1773955f30eb2209e89871ea7b48d28) |
+| COTRN01C | carddemo-tranview | 187 | E3 | 38 runs / 8 fault | gnucobol-models | 9/9 / 23/24 (net 9/9 / 23/23) | 77/100, open 1 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (734fd51b2ad58621081d502fce650b154bdac49a) |
 | CBTRN03C | carddemo-trnrpt | 433 | E3 | 33 runs / 32 fault | gnucobol-models | 26/26 / 81/82 (net 26/26 / 81/81) | 68/86, open 11 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
 | COUSR01C | carddemo-useradd | 168 | E3 | 29 runs / 3 fault | gnucobol-models | 9/9 / 20/21 (net 9/9 / 20/20) | 63/98, open 1 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (2721b9fc4fcec5dba0ab9277037ede4d07a84860) |
 | COUSR03C | carddemo-userdel | 209 | E3 | 40 runs / 6 fault | gnucobol-models | 11/11 / 31/32 (net 11/11 / 31/31) | 67/87, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (2721b9fc4fcec5dba0ab9277037ede4d07a84860) |

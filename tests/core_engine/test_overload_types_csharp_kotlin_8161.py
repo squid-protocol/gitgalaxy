@@ -245,6 +245,7 @@ def test_kotlin_smart_cast_types_a_receiver_only_when_every_call_is_inside_it():
         "when (o) {\n is Motor, is Pump -> o.run()\n }",
         "if (o is Motor) { o.run() }\n xs.map { o -> o }",
         "if (o is Motor) { xs.map { o -> o.run() } }",
+        "if (o is Motor) {\n o = pump()\n o.run()\n }",
         "if (o is Motor) { xs.map { a, o: Pump -> o.run() } }",
     ):
         assert got(body) == "", body

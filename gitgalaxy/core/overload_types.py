@@ -1386,6 +1386,8 @@ def kotlin_smart_cast(text: str, name: str) -> str:
         return ""  # a unit this branchy is left to the declared type: each scope costs a scan of the text
     if len(re.findall(r"\b(?:va[lr]|for[ \t]{0,4}\()[ \t]{0,8}" + n + r"\b", text)) > 1:
         return ""
+    if re.search(r"[{;\n][ \t]{0,80}" + n + r"[ \t]{0,8}=(?!=)", text):
+        return ""  # reassigned: the cast may no longer hold
     param = re.compile(r"[\s(]{0,8}" + n + r"[ \t]{0,8}(?:[:)].*)?")
     for head in re.finditer(r"\{([^{}=]{0,200}?)->", text):
         if any(param.fullmatch(part.strip()) for part in head.group(1).split(",")):

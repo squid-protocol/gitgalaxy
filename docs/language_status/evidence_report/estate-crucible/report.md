@@ -6,7 +6,7 @@
 
 Translation measured by `cics_census.py survey` at translator commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status, recomputed now; coverage: det-sweep coverage ledger freshness recomputed now.
 
-> **Stale survey.** The translation survey ran at commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` and the translator changed since the survey ran: the translator in the tree has fingerprint `c648b0a48792`. The 62 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
+> **Stale survey.** The translation survey ran at commit `c297733c51ecc6dac10b92370c8ac2b2b8a4f83e` and the translator changed since the survey ran: the translator in the tree has fingerprint `8e91a668cac9`. The 62 programs at L1 and above are shown as their last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent refresh merged at most 7 days before the tag.
 
 ## How to read this report
 
@@ -525,7 +525,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/HKEP/cobol/HKEPADD.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `c297733c51ec` (translator, harness); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `c297733c51ec` (translator, harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepadd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -543,7 +543,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/HKEP/cobol/HKEPFIND.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `c297733c51ec` (translator, harness); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `c297733c51ec` (translator, harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepfind against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -561,7 +561,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/HKEP/cobol/HKEPUPD.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `c297733c51ec` (translator, harness); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `c297733c51ec` (translator, harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepupd against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
@@ -579,7 +579,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 ### estate/apps/HKEP/cobol/HKEPWALK.cbl -- L4*
 
-- **Stale level:** L4 is the last measurement, stale since `c297733c51ec` (translator, harness); not yet re-checked
+- **Stale level:** L4 is the last measurement, stale since `c297733c51ec` (translator, harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the batch runs of est-hkep-hkepwalk against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)

@@ -8504,7 +8504,8 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
-     "harness"
+     "harness",
+     "oracle"
     ],
     "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
@@ -8622,6 +8623,7 @@
        "scenarios_equal": 44,
        "stale_inputs": [
         "harness",
+        "oracle",
         "generator"
        ],
        "status_at_build": "stale",
@@ -8740,6 +8742,7 @@
       "scenarios_equal": 44,
       "stale_inputs": [
        "harness",
+       "oracle",
        "generator"
       ],
       "status_at_build": "stale",
@@ -8754,10 +8757,11 @@
     "accounted": 55,
     "chosen": 180,
     "current": true,
-    "det_port": "raw 69% (121/176 caught; 180 of 2556 mutants, seed 0, old rule); every survivor accounted for (55), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): 3152768062 (PA-RQ-MERCHANT-CATAGORY-CODE PIC X(04), no VALUE clause (CCPAURQY): the task's first request message cut after the amount, so the item is read before anything sets it) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 69% (121/176 caught; 180 of 2556 mutants, seed 0, old rule); every survivor accounted for (55), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29, 2026-12-31; not killed, not equivalent): 3152768062 (PA-RQ-MERCHANT-CATAGORY-CODE PIC X(04), no VALUE clause (CCPAURQY): the task's first request message cut after the amount, so the item is read before anything sets it) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
      "generator",
-     "harness"
+     "harness",
+     "oracle"
     ],
     "killed": 121,
     "l5": true,
@@ -9181,7 +9185,8 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "oracle"
    ],
    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
    "survey_stale": true,
@@ -9313,7 +9318,8 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
-     "harness"
+     "harness",
+     "oracle"
     ],
     "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
@@ -9455,6 +9461,7 @@
        "scenarios_equal": 48,
        "stale_inputs": [
         "harness",
+        "oracle",
         "generator"
        ],
        "status_at_build": "stale",
@@ -9608,6 +9615,7 @@
       "scenarios_equal": 48,
       "stale_inputs": [
        "harness",
+       "oracle",
        "generator"
       ],
       "status_at_build": "stale",
@@ -9622,10 +9630,11 @@
     "accounted": 46,
     "chosen": 160,
     "current": true,
-    "det_port": "raw 71% (111/157 caught; 160 of 3889 mutants, seed 0, old rule); every survivor accounted for (46) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 71% (111/157 caught; 160 of 3889 mutants, seed 0, old rule); every survivor accounted for (46) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
      "generator",
-     "harness"
+     "harness",
+     "oracle"
     ],
     "killed": 111,
     "l5": true,
@@ -10115,7 +10124,8 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "oracle"
    ],
    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
    "survey_stale": true,
@@ -10203,7 +10213,8 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
-     "harness"
+     "harness",
+     "oracle"
     ],
     "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
@@ -10314,6 +10325,7 @@
        "scenarios_equal": 42,
        "stale_inputs": [
         "harness",
+        "oracle",
         "generator"
        ],
        "status_at_build": "stale",
@@ -10425,6 +10437,7 @@
       "scenarios_equal": 42,
       "stale_inputs": [
        "harness",
+       "oracle",
        "generator"
       ],
       "status_at_build": "stale",
@@ -10928,7 +10941,8 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "oracle"
    ],
    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
    "survey_stale": true,
@@ -11103,6 +11117,7 @@
        "scenarios_equal": 42,
        "stale_inputs": [
         "harness",
+        "oracle",
         "generator"
        ],
        "status_at_build": "stale",
@@ -11562,7 +11577,8 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
-     "harness"
+     "harness",
+     "oracle"
     ],
     "stale_since": "6514c662b56dee53679c6854824786175d666dbc",
     "uncovered_branches": [],
@@ -11600,10 +11616,11 @@
     "accounted": 57,
     "chosen": 127,
     "current": true,
-    "det_port": "raw 52% (62/119 caught; 127 of 526 mutants, seed 2); every survivor accounted for (57) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 52% (62/119 caught; 127 of 526 mutants, seed 2); every survivor accounted for (57) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
      "generator",
-     "harness"
+     "harness",
+     "oracle"
     ],
     "killed": 62,
     "l5": true,
@@ -11782,7 +11799,8 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "oracle"
    ],
    "stale_since": "6514c662b56dee53679c6854824786175d666dbc",
    "survey_stale": true,
@@ -11839,7 +11857,8 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
-     "harness"
+     "harness",
+     "oracle"
     ],
     "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
@@ -11877,10 +11896,11 @@
     "accounted": 64,
     "chosen": 138,
     "current": true,
-    "det_port": "raw 51% (66/130 caught; 138 of 581 mutants, seed 2); every survivor accounted for (64) (recorded generator, harness, survivors differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 51% (66/130 caught; 138 of 581 mutants, seed 2); every survivor accounted for (64) (recorded generator, harness, oracle, survivors differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
      "generator",
      "harness",
+     "oracle",
      "survivors"
     ],
     "killed": 66,
@@ -12060,7 +12080,8 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "oracle"
    ],
    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
    "survey_stale": true,
@@ -12105,7 +12126,8 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
-     "harness"
+     "harness",
+     "oracle"
     ],
     "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
@@ -12143,10 +12165,11 @@
     "accounted": 57,
     "chosen": 110,
     "current": true,
-    "det_port": "raw 45% (46/103 caught; 110 of 515 mutants, seed 1); every survivor accounted for (57) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 45% (46/103 caught; 110 of 515 mutants, seed 1); every survivor accounted for (57) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
      "generator",
-     "harness"
+     "harness",
+     "oracle"
     ],
     "killed": 46,
     "l5": true,
@@ -12325,7 +12348,8 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "oracle"
    ],
    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
    "survey_stale": true,
@@ -23587,7 +23611,7 @@
      "covered": 23,
      "total": 23
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "RETURN-TO-PREV-SCREEN:199:true"
     ],
@@ -23609,8 +23633,10 @@
      "live": 9
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -23662,6 +23688,7 @@
        "scenarios": 31,
        "scenarios_equal": 31,
        "stale_inputs": [
+        "harness",
         "generator",
         "rules"
        ],
@@ -23771,6 +23798,7 @@
       "scenarios": 31,
       "scenarios_equal": 31,
       "stale_inputs": [
+       "harness",
        "generator",
        "rules"
       ],
@@ -24185,9 +24213,10 @@
    },
    "stale_inputs": [
     "translator",
+    "harness",
     "det_mutation:case"
    ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -25642,7 +25671,7 @@
      "covered": 39,
      "total": 39
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "6000-EXIT:paragraph",
      "6000-DELETE-AUTH-SUMMARY:340:true"
@@ -25678,8 +25707,11 @@
      "live": 15
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "b22da90a05f8cbaee1279bebc9639c3c14ef2041",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -25784,10 +25816,8 @@
        },
        "scenarios": 1,
        "scenarios_equal": 1,
-       "stale_inputs": [
-        "generator"
-       ],
-       "status_at_build": "stale",
+       "stale_inputs": [],
+       "status_at_build": "shown equal, unapproved",
        "verdict": "all equal"
       },
       "role": "program"
@@ -25892,10 +25922,8 @@
       },
       "scenarios": 1,
       "scenarios_equal": 1,
-      "stale_inputs": [
-       "generator"
-      ],
-      "status_at_build": "stale",
+      "stale_inputs": [],
+      "status_at_build": "shown equal, unapproved",
       "verdict": "all equal"
      },
      "role": "program"
@@ -25907,27 +25935,23 @@
     "accounted": 67,
     "chosen": 130,
     "current": true,
-    "det_port": "raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
-     "generator",
-     "harness",
-     "oracle"
+     "survivors"
     ],
     "killed": 54,
     "l5": false,
     "l6": false,
     "mutants": 627,
     "old_rule": false,
-    "orphaned_gaps": [
-     "261c8c2858"
-    ],
+    "orphaned_gaps": [],
     "score": 0.4426,
     "stale_inputs": [],
     "survived": 68,
     "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them); killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (54/122 caught; 130 of 627 mutants, seed 3); 1 of 68 survivors unaccounted; killed by a proof outside the case run: 3f6a87d7c4 (tests/cobol_mainframe/test_cbpaup0c_50m_11193.py) (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -26156,9 +26180,11 @@
     "total_rules": 5
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness",
+    "oracle"
    ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "stale_since": "b22da90a05f8cbaee1279bebc9639c3c14ef2041",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -27121,7 +27147,7 @@
      "covered": 20,
      "total": 20
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "PROCESS-ENTER-KEY:141:false",
      "BUILD-MENU-OPTIONS:241:OTHER",
@@ -27193,8 +27219,10 @@
      "live": 8
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -27250,6 +27278,7 @@
        "scenarios": 40,
        "scenarios_equal": 40,
        "stale_inputs": [
+        "harness",
         "generator",
         "rules"
        ],
@@ -27368,6 +27397,7 @@
       "scenarios": 40,
       "scenarios_equal": 40,
       "stale_inputs": [
+       "harness",
        "generator",
        "rules"
       ],
@@ -27813,9 +27843,10 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -27886,7 +27917,7 @@
      "covered": 29,
      "total": 29
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "PROCESS-ENTER-KEY:136:true",
      "PROCESS-ENTER-KEY:146:WHEN@169",
@@ -27938,8 +27969,10 @@
      "live": 7
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -27993,6 +28026,7 @@
        "scenarios": 22,
        "scenarios_equal": 22,
        "stale_inputs": [
+        "harness",
         "generator",
         "rules"
        ],
@@ -28096,6 +28130,7 @@
       "scenarios": 22,
       "scenarios_equal": 22,
       "stale_inputs": [
+       "harness",
        "generator",
        "rules"
       ],
@@ -28508,9 +28543,10 @@
     "refused": null
    },
    "stale_inputs": [
-    "translator"
+    "translator",
+    "harness"
    ],
-   "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
+   "stale_since": "cdaeeeee42e44308d41b8d1eb1792804c14e9989",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -29060,7 +29096,7 @@
   "levels_stale": 42,
   "levels_stale_survey": 42,
   "programs": 44,
-  "records_current": 2,
+  "records_current": 3,
   "refused_whole": 0,
   "source_unread": 0,
   "translated_whole": 42,
@@ -29070,7 +29106,7 @@
  "survey_translator": {
   "current": false,
   "fingerprint": "ed1b9de5dda71046386556318da7651bac69ae41d087c8296c49be5b2e95547b",
-  "now": "c648b0a48792f752a9bc7d2e931317fa8a0573eba553faf9ac5688b3ccc0cf9a",
+  "now": "8e91a668cac9f56b75cdea22dd647ffc8f63d51ab13f5714718d5f6dc828aae9",
   "why": "the translator changed since the survey ran"
  }
 }

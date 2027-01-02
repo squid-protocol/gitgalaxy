@@ -9166,7 +9166,8 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
-     "harness"
+     "harness",
+     "oracle"
     ],
     "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
@@ -9358,7 +9359,8 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "oracle"
    ],
    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
    "survey_stale": true,
@@ -9403,7 +9405,8 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
-     "harness"
+     "harness",
+     "oracle"
     ],
     "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
@@ -9595,7 +9598,8 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "oracle"
    ],
    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
    "survey_stale": true,
@@ -9640,7 +9644,8 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
-     "harness"
+     "harness",
+     "oracle"
     ],
     "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
@@ -9832,7 +9837,8 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "oracle"
    ],
    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
    "survey_stale": true,
@@ -9877,7 +9883,8 @@
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
     "stale_inputs": [
-     "harness"
+     "harness",
+     "oracle"
     ],
     "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
     "uncovered_branches": [],
@@ -10069,7 +10076,8 @@
    },
    "stale_inputs": [
     "translator",
-    "harness"
+    "harness",
+    "oracle"
    ],
    "stale_since": "c297733c51ecc6dac10b92370c8ac2b2b8a4f83e",
    "survey_stale": true,
@@ -19666,7 +19674,7 @@
  "survey_translator": {
   "current": false,
   "fingerprint": "ed1b9de5dda71046386556318da7651bac69ae41d087c8296c49be5b2e95547b",
-  "now": "c648b0a48792f752a9bc7d2e931317fa8a0573eba553faf9ac5688b3ccc0cf9a",
+  "now": "8e91a668cac9f56b75cdea22dd647ffc8f63d51ab13f5714718d5f6dc828aae9",
   "why": "the translator changed since the survey ran"
  }
 }

@@ -2530,6 +2530,9 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
             read["SQL"] = sqlout.read_bytes() if sqlout.is_file() else b""
     for name in (case.get("ims") or {}).get("compare", []):  # #4893: DetDli.leave's databases
         read[f"IMS {name}"] = equivalence_ims.read_output(area / "out" / "dli" / f"{name}.out")
+    chkp = area / "out" / "dli" / "chkp.log"  # #11193: each EXEC DLI CHKP's ID (DetDli.leave)
+    if chkp.is_file():
+        read["DLI CHKP"] = chkp.read_bytes()
     if (case.get("mq") or {}).get("mode") == "batch":  # #11412 (W11): BatchMq's exit dump
         f = area / "out" / "mq" / "mq.out"
         read["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""

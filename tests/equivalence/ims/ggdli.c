@@ -1848,7 +1848,21 @@ int GGDLIX(P dibstat, P verb, P pcbnum, P io, P seglen, P s1, P v1, P l1, P s2, 
 }
 
 /* EXEC DLI CHKP ID(area) in a BMP (#5857, the twin of DetDli.checkpoint): DIBSTAT blank, every database position
- * released (the next GN starts at the beginning). The ID is 8 bytes. ASSUMPTION (register I5, no IBM text cited). */
+ * released (the next GN starts at the beginning). The ID is 8 bytes; each performed checkpoint appends it, in hex, to
+ * chkp.log beside the databases (#11193; register I5). */
+static void record_chkp(P id) {
+    const char *dir = getenv("GGDLI_OUT");
+    if (!dir) dir = getenv("GGCICS_OUT");
+    if (!dir) return;
+    char path[4096];
+    snprintf(path, sizeof path, "%s/chkp.log", dir);
+    FILE *f = fopen(path, "a");
+    if (!f) refuse("a chkp.log that cannot be written");
+    for (int i = 0; i < 8; i++) fprintf(f, "%02X", ((const unsigned char *)id)[i]);
+    fputc('\n', f);
+    fclose(f);
+}
+
 int GGDLICHKP(P dibstat, P id, P idlen) {
     if (!bmp) refuse("an EXEC DLI CHKP outside a BMP entered by USING its I/O PCB");
     if (by_value(idlen) != 8) refuse("a CHKP ID that is not 8 bytes");
@@ -1867,6 +1881,7 @@ int GGDLICHKP(P dibstat, P id, P idlen) {
         p->holdstale = 0;
         p->prevknown = 0;
     }
+    record_chkp(id);
     set_dibstat(dibstat, "  ");
     return 0;
 }

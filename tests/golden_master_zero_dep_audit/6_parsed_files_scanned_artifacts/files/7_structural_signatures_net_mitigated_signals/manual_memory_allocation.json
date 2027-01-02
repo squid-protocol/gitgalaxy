@@ -4670,7 +4670,7 @@
       "swift/alamofire/Package.swift": 0,
       "swift/alamofire/ParameterEncoder.swift": 0,
       "swift/alamofire/Request.swift": 0,
-      "swift/alamofire/Response.swift": 0,
+      "swift/alamofire/Response.swift": 1,
       "swift/alamofire/Session.swift": 0
     },
     "swift/ghostty_macos": {
@@ -4704,7 +4704,7 @@
     },
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": 0,
-      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 0,
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 1,
       "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 0,
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 0,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 0,

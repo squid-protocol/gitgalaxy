@@ -2757,7 +2757,7 @@
         "sqrx_n_mul_mont_384@2475": "State Mutators"
       },
       "assembly/blst_generated_asm/sha256-portable-x86_64.s": {
-        "blst_sha256_bcopy@1733": "Compute Cores",
+        "blst_sha256_bcopy@1733": "Type Conversions",
         "blst_sha256_block_data_order@7": "Many-Argument Workhorses",
         "blst_sha256_emit@1693": "Parameter Forwarders",
         "blst_sha256_hcopy@1760": "Parameter Forwarders"
@@ -2784,7 +2784,7 @@
       },
       "assembly/bootos/os.asm": {
         ".empty@366": "Parameter Forwarders",
-        ".find@360": "Compute Cores",
+        ".find@360": "Type Conversions",
         ".load_vec@197": "State Mutators",
         ".loop@306": "Compute Cores",
         "del_command@269": "State Mutators",
@@ -2803,16 +2803,16 @@
         "load_file@326": "Parameter Forwarders",
         "next_entry@416": "Parameter Forwarders",
         "os10@522": "Interface Declarations",
-        "os11@235": "Compute Cores",
+        "os11@235": "Type Conversions",
         "os14@245": "Parameter Forwarders",
         "os15@610": "Interface Declarations",
         "os17@290": "Interface Declarations",
-        "os18@285": "Compute Cores",
+        "os18@285": "Type Conversions",
         "os19@578": "Parameter Forwarders",
         "os1@514": "Compute Cores",
         "os20@587": "Parameter Forwarders",
         "os22@270": "Compute Cores",
-        "os23@572": "Compute Cores",
+        "os23@572": "Type Conversions",
         "os2@518": "Compute Cores",
         "os3@543": "Parameter Forwarders",
         "os6@403": "Compute Cores",
@@ -2821,8 +2821,8 @@
         "output_string@558": "Compute Cores",
         "print_then_restart@207": "Interface Declarations",
         "read_dir@460": "Parameter Forwarders",
-        "restart@214": "Compute Cores",
-        "ret_cf@337": "Interface Declarations",
+        "restart@214": "Type Conversions",
+        "ret_cf@337": "Type Conversions",
         "save_file@352": "Parameter Forwarders",
         "shared_file@331": "Parameter Forwarders",
         "start@178": "Parameter Forwarders",
@@ -3790,11 +3790,11 @@
         "init_foo@5": "Interface Declarations"
       },
       "assembly/nasm_testsuite/aoutso.asm": {
-        ".getgot@56": "Interface Declarations",
+        ".getgot@56": "Type Conversions",
         "_lrotate@42": "Compute Cores"
       },
       "assembly/nasm_testsuite/aouttest.asm": {
-        "_lrotate@42": "Compute Cores"
+        "_lrotate@42": "Type Conversions"
       }
     },
     "assembly/os_tutorial_x86": {
@@ -3945,7 +3945,7 @@
         "EL0_Timer_Set@699": "Parameter Forwarders",
         "EnableFIQ@561": "Interface Declarations",
         "EnableInterrupts@537": "Interface Declarations",
-        "GET32@668": "Parameter Forwarders",
+        "GET32@668": "Type Conversions",
         "GPUaddrToARMaddr@753": "Parameter Forwarders",
         "PUT32@656": "Parameter Forwarders",
         "RPi_ARM_TO_GPU_Alias@1011": "State Mutators",
@@ -4064,7 +4064,7 @@
         "RPi_IO_Base_Addr@575": "State Mutators",
         "RPi_IrqFuncAddr@564": "State Mutators",
         "RPi_SmartStartVer@596": "State Mutators",
-        "StartSecondarySpin@243": "Parameter Forwarders",
+        "StartSecondarySpin@243": "Type Conversions",
         "VectorTable@358": "State Mutators",
         "_start@46": "Parameter Forwarders",
         "cpu0_exit_multicore_park@179": "Parameter Forwarders",
@@ -4196,7 +4196,7 @@
         "DisableInterrupts@552": "Interface Declarations",
         "EnableFIQ@564": "Interface Declarations",
         "EnableInterrupts@540": "Interface Declarations",
-        "GET32@674": "Parameter Forwarders",
+        "GET32@674": "Type Conversions",
         "GPUaddrToARMaddr@705": "Parameter Forwarders",
         "PUT32@662": "Parameter Forwarders",
         "RPi_ARM_TO_GPU_Alias@775": "State Mutators",
@@ -4208,7 +4208,7 @@
         "RPi_FiqFuncAddr@763": "State Mutators",
         "RPi_IO_Base_Addr@772": "State Mutators",
         "RPi_SmartStartVer@793": "State Mutators",
-        "StartSecondarySpin@246": "Parameter Forwarders",
+        "StartSecondarySpin@246": "Type Conversions",
         "VectorTable@506": "State Mutators",
         "_start@49": "Parameter Forwarders",
         "cpu0_exit_multicore_park@182": "Parameter Forwarders",
@@ -17729,7 +17729,7 @@
         "_areas@18276": "Branch-Dense Kernels",
         "_arithmetic_clause@3581": "State Mutators",
         "_as@18277": "Branch-Dense Kernels",
-        "_as_extname@6926": "State Mutators",
+        "_as_extname@6926": "Type Conversions",
         "_as_literal@3495": "State Mutators",
         "_assign_device_or_line_adv_file@4969": "State Mutators",
         "_at@18278": "Branch-Dense Kernels",
@@ -18272,9 +18272,9 @@
         "end_program@3373": "State Mutators",
         "end_program_list@3368": "State Mutators",
         "end_program_name@3487": "State Mutators",
-        "entry_body@12460": "Many-Argument Workhorses",
-        "entry_goto_body@12484": "State Mutators",
-        "entry_name@16918": "State Mutators",
+        "entry_body@12460": "Type Conversions",
+        "entry_goto_body@12484": "Type Conversions",
+        "entry_name@16918": "Type Conversions",
         "entry_name_list@16912": "State Mutators",
         "entry_statement@12443": "State Mutators",
         "eol@9508": "State Mutators",
@@ -18422,7 +18422,7 @@
         "inspect_tallying@13266": "State Mutators",
         "inspect_to@17289": "State Mutators",
         "integer@17651": "Branch-Dense Kernels",
-        "integer_label@16957": "State Mutators",
+        "integer_label@16957": "Type Conversions",
         "integer_list@4405": "State Mutators",
         "integer_or_zero@17710": "State Mutators",
         "integer_or_zero_or_ident@8016": "State Mutators",
@@ -18685,7 +18685,7 @@
         "screen_option@8700": "Many-Argument Workhorses",
         "screen_or_device_display@11808": "State Mutators",
         "search_at_end@14405": "State Mutators",
-        "search_body@14387": "State Mutators",
+        "search_body@14387": "Type Conversions",
         "search_statement@14378": "State Mutators",
         "search_varying@14400": "State Mutators",
         "search_when@14428": "State Mutators",
@@ -35502,9 +35502,9 @@
       },
       "livecode/livecode/accountsignuppasswordfieldbehaviorbuttonbehavior.livecodescript": {
         "backspaceKey@25": "Interface Declarations",
-        "bulletize@65": "Compute Cores",
+        "bulletize@65": "Type Conversions",
         "deleteKey@42": "Interface Declarations",
-        "keydown@2": "Compute Cores",
+        "keydown@2": "Type Conversions",
         "openField@59": "Interface Declarations"
       },
       "livecode/livecode/arithmetic-commands.livecodescript": {
@@ -35571,7 +35571,7 @@
         "stopLoading@23": "Interface Declarations"
       },
       "livecode/livecode/background-pattern-scroll.livecodescript": {
-        "TestBackgroundPatternScroll@19": "Many-Argument Workhorses"
+        "TestBackgroundPatternScroll@19": "Type Conversions"
       },
       "livecode/livecode/basic.livecodescript": {
         "TestBeginsWith@75": "Interface Declarations",
@@ -35585,7 +35585,7 @@
       },
       "livecode/livecode/bom.livecodescript": {
         "TestLoadBomScriptOnlyStackFile@24": "Interface Declarations",
-        "TestLoadBomScriptOnlyStackFromString@41": "Interface Declarations",
+        "TestLoadBomScriptOnlyStackFromString@41": "Type Conversions",
         "TestLoadNoBomScriptOnlyStackFromString@54": "Interface Declarations"
       },
       "livecode/livecode/builder_tool.livecodescript": {
@@ -35694,7 +35694,7 @@
         "TestSetup@19": "State Mutators"
       },
       "livecode/livecode/case-senstive-db-type.livecodescript": {
-        "TestOpenDBWithMixedCaseForType@33": "Interface Declarations",
+        "TestOpenDBWithMixedCaseForType@33": "Type Conversions",
         "TestSetup@21": "Interface Declarations",
         "TestTeardown@29": "State Mutators"
       },
@@ -35750,7 +35750,7 @@
         "TestEmptyInTheMiddle@30": "Interface Declarations"
       },
       "livecode/livecode/datetime.livecodescript": {
-        "Test2038Problem@31": "Compute Cores",
+        "Test2038Problem@31": "Type Conversions",
         "TestLongTime24Hours@20": "Type Conversions"
       },
       "livecode/livecode/db_getters.livecodescript": {
@@ -35861,15 +35861,15 @@
       },
       "livecode/livecode/filters.livecodescript": {
         "MessageDigest_Check@172": "Encapsulated Accessors",
-        "MessageDigest_ToString@164": "Encapsulated Accessors",
+        "MessageDigest_ToString@164": "Type Conversions",
         "TestFiltersBase64decode@19": "State Mutators",
         "TestFiltersBase64encode@24": "State Mutators",
         "TestFiltersCompress@125": "State Mutators",
-        "TestFiltersConversionTests2@86": "State Mutators",
-        "TestFiltersConversionTests@29": "State Mutators",
+        "TestFiltersConversionTests2@86": "Type Conversions",
+        "TestFiltersConversionTests@29": "Type Conversions",
         "TestFiltersFunctionality@132": "State Mutators",
-        "TestFiltersIsoToMac@139": "State Mutators",
-        "TestFiltersMacToIso@144": "State Mutators",
+        "TestFiltersIsoToMac@139": "Type Conversions",
+        "TestFiltersMacToIso@144": "Type Conversions",
         "TestFiltersMd5digest@149": "State Mutators",
         "TestFiltersMessageDigest@185": "State Mutators",
         "TestFiltersSha1digest@156": "State Mutators",
@@ -35908,7 +35908,7 @@
         "installEnsureFolder@679": "Defensive Guards",
         "installEnsureRecord@898": "Defensive Guards",
         "installEnsureRegistryKey@953": "Defensive Guards",
-        "installExtractManifest@554": "Encapsulated Accessors",
+        "installExtractManifest@554": "Type Conversions",
         "installInstrumentManifest@660": "Compute Cores",
         "installMakeExecutable@777": "Defensive Guards",
         "installMakeShortcut@795": "Many-Argument Workhorses",
@@ -36068,7 +36068,7 @@
       },
       "livecode/livecode/repeat.livecodescript": {
         "TestRepeatCount@31": "Interface Declarations",
-        "TestRepeatForEachByte@110": "Compute Cores",
+        "TestRepeatForEachByte@110": "Type Conversions",
         "TestRepeatForEachChar@130": "Many-Argument Workhorses",
         "TestRepeatForEachDelimitedChunk@208": "Many-Argument Workhorses",
         "TestRepeatForEachElementInArray@75": "Interface Declarations",
@@ -36092,7 +36092,7 @@
         "deployGetSDK@274": "Interface Declarations",
         "deployGetVersionsMap@284": "Interface Declarations",
         "deployInitialize@9": "Interface Declarations",
-        "deployIsAvailable@31": "Interface Declarations",
+        "deployIsAvailable@31": "Type Conversions",
         "deployIsValidJDK@195": "Compute Cores",
         "deployIsValidSDK@228": "Many-Argument Workhorses",
         "deployListTargets@20": "Interface Declarations",
@@ -36147,7 +36147,7 @@
         "deployGetSimulatorFamilies@588": "Compute Cores",
         "deployGetSimulatorVersions@574": "Interface Declarations",
         "deployInitialize@68": "Interface Declarations",
-        "deployIsAvailable@78": "Compute Cores",
+        "deployIsAvailable@78": "Type Conversions",
         "deployIsValidSDK@667": "Compute Cores",
         "deployListTargets@93": "Interface Declarations",
         "deploySanitizeSystemVersion@699": "Compute Cores",
@@ -36174,7 +36174,7 @@
         "__tabs@2142": "Encapsulated Accessors",
         "__updateParamsFromSyntaxLine@1355": "Encapsulated Accessors",
         "addToList@2767": "Encapsulated Accessors",
-        "escape@2391": "Encapsulated Accessors",
+        "escape@2391": "Type Conversions",
         "extensionsFromType@745": "Encapsulated Accessors",
         "formatSyntaxLine@1611": "Many-Argument Workhorses",
         "groupOrder@2838": "Encapsulated Accessors",
@@ -36294,7 +36294,7 @@
         "_proxyConfig_ExtractDomainFromNetExe@5034": "Defensive Guards",
         "_proxyConfig_InitializePacFile@5013": "Encapsulated Accessors",
         "_proxyConfig_LocatePACFileUsingWPAD@4834": "Many-Argument Workhorses",
-        "_proxyConfig_ProcessPACURL@4932": "Many-Argument Workhorses",
+        "_proxyConfig_ProcessPACURL@4932": "Type Conversions",
         "_proxyConfig_SetHTTPProxy@4658": "Encapsulated Accessors",
         "_proxyConfig_SetHTTPProxyManually@5074": "Many-Argument Workhorses",
         "_proxyConfig_SetHTTPProxyUsingWPADAndPAC@4736": "Many-Argument Workhorses",
@@ -36442,7 +36442,7 @@
         "ulWriteMoreP@3056": "Defensive Guards",
         "ulWriteOver@1887": "Parameter Forwarders",
         "ulWriteSome@1853": "Defensive Guards",
-        "ul_PrintKeys@4221": "Compute Cores",
+        "ul_PrintKeys@4221": "Type Conversions",
         "ul_TraceLocals@4204": "Compute Cores",
         "unloadExternalDriver@132": "Encapsulated Accessors",
         "unloadUrl@239": "Compute Cores"
@@ -36451,7 +36451,7 @@
         "ConvertArrayDimensionToXML@2062": "Many-Argument Workhorses",
         "ConvertArrayToXML@2012": "Many-Argument Workhorses",
         "ConvertXMLNodeToArray@2122": "Many-Argument Workhorses",
-        "ConvertXMLToArray@1952": "Compute Cores",
+        "ConvertXMLToArray@1952": "Many-Argument Workhorses",
         "ConvertXMLTreeToArray@1989": "Parameter Forwarders",
         "EncodeString@2167": "Type Conversions",
         "FindEndOfBlockIndex@1867": "Encapsulated Accessors",
@@ -64423,12 +64423,12 @@
         "commands@140": "State Mutators",
         "delete_command@176": "Compute Cores",
         "deleteall_command@195": "Compute Cores",
-        "dump_command@232": "State Mutators",
+        "dump_command@232": "Type Conversions",
         "enc_alg@329": "Many-Argument Workhorses",
         "esp_spec@300": "State Mutators",
         "extension@513": "Branch-Dense Kernels",
         "extension_spec@508": "State Mutators",
-        "flush_command@222": "State Mutators",
+        "flush_command@222": "Type Conversions",
         "get_command@207": "Compute Cores",
         "ipaddr@697": "Compute Cores",
         "ipaddropt@672": "Compute Cores",
@@ -64443,9 +64443,9 @@
         "spd_hwif@664": "State Mutators",
         "spdadd_command@559": "Compute Cores",
         "spddelete_command@601": "Compute Cores",
-        "spddump_command@639": "State Mutators",
-        "spdflush_command@649": "State Mutators",
-        "spi@272": "Compute Cores",
+        "spddump_command@639": "Type Conversions",
+        "spdflush_command@649": "Type Conversions",
+        "spi@272": "Type Conversions",
         "upper_misc_spec@775": "Compute Cores",
         "upper_spec@749": "Branch-Dense Kernels"
       },

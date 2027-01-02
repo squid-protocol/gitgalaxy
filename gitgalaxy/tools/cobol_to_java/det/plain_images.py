@@ -19,9 +19,8 @@ _IMAGE = re.compile(
     r"(?<![^\n])    private static final byte\[\] (IMAGE_\w+) = Base64\.getDecoder\(\)\.decode\(String\.join\(\"\",\s*"
     r"(\"[A-Za-z0-9+/=]*\"(?:,\s*\"[A-Za-z0-9+/=]*\")*)\)\);\n"
 )
+_REPEAT = ".repeat("
 _TAIL = ".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)"
-_PART = re.compile(r'"((?:\\[0-3][0-7]{2}|\\["\\]|[^"\\])*)"(?:\.repeat\((\d+)\))?')
-_ESCAPE = re.compile(r'\\(?:([0-3][0-7]{2})|(["\\]))')
 
 
 def _char(b: int) -> str:
@@ -51,14 +50,36 @@ def _parts(image: bytes) -> list[str]:
 
 
 def value(expression: str) -> bytes:
-    """The bytes a Java expression of this pass stands for."""
-    if m := re.fullmatch(r"new byte\[(\d+)\]", expression):
-        return bytes(int(m.group(1)))
-    return b"".join(
-        _ESCAPE.sub(lambda e: chr(int(e.group(1), 8)) if e.group(1) else e.group(2), m.group(1)).encode("latin-1")
-        * int(m.group(2) or 1)
-        for m in _PART.finditer(expression.removesuffix(_TAIL))
-    )
+    """The bytes a Java expression of this pass stands for, read one character at a time."""
+    if expression.startswith("new byte["):
+        return bytes(int(expression[len("new byte[") : -1]))
+    java = expression.removesuffix(_TAIL)
+    out = bytearray()
+    i = 0
+    while i < len(java):
+        if java[i] != '"':  # between two parts: a bracket, a plus, white space
+            i += 1
+            continue
+        part = bytearray()
+        i += 1
+        while java[i] != '"':
+            if java[i] != "\\":
+                part.append(ord(java[i]))
+                i += 1
+            elif java[i + 1] in "0123":
+                part.append(int(java[i + 1 : i + 4], 8))
+                i += 4
+            else:
+                part.append(ord(java[i + 1]))
+                i += 2
+        i += 1
+        times = 1
+        if java.startswith(_REPEAT, i):
+            end = java.index(")", i)
+            times = int(java[i + len(_REPEAT) : end])
+            i = end + 1
+        out += part * times
+    return bytes(out)
 
 
 def expression(image: bytes) -> str | None:

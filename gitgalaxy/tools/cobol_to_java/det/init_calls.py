@@ -14,25 +14,38 @@ from __future__ import annotations
 
 import re
 
+from gitgalaxy.tools.cobol_to_java.det.lean import _bare
+
 MIN_LINES = 3  # below this a call and its method say less than the lines do
 _ANCHOR = "    /** The PROCEDURE DIVISION: its paragraphs in order"
-_HEAD = re.compile(r"( {8,})// INITIALIZE (\S.*)")
+_MARK = "// INITIALIZE "
 _LEAVES = re.compile(r"(?:return|break|continue)\b")
-_STATEMENT = re.compile(r"(?:[A-Za-z_]\w*(?:\.\w+)* = |[A-Za-z_][\w.]*\()")
+_PATH = re.compile(r"[\w.]+")
+_MODIFIERS = frozenset({"private", "public", "protected", "static", "final"})
 _WORDS_NOT_NAMES = frozenset({"new", "true", "false", "null", "this", "byte", "int", "long"})
-_LITERAL = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 _NAME = re.compile(r"(?<![\w.$])[a-z_]\w*(?!\w)(?!\s*\()")
-_MEMBER = re.compile(
-    r"(?<![^\n]) {4}(?:(?:private|public|protected|static|final) )+[\w.<>\[\], ?]+? (\w+)(?: = [^\n]*|;[^\n]*)"
-)
 _COBOL_WORD = re.compile(r"[A-Z0-9][A-Z0-9-]*")
 _ENDS_TARGETS = frozenset({"REPLACING", "WITH", "FILLER", "ALL", "TO", "THEN", "DEFAULT"})
 
 
+def _members(java: str) -> set[str]:
+    """The fields the class declares: one line each, at its own level."""
+    found: set[str] = set()
+    for line in java.split("\n"):
+        words = line.split(" = ", 1)[0].split(";", 1)[0].split()
+        own = line[:4] == "    " and line[4:5] != " "
+        if own and len(words) > 2 and words[0] in _MODIFIERS and not any("(" in w for w in words):
+            found.add(words[-1])
+    return found
+
+
 def _movable(line: str, members: set[str]) -> bool:
-    if not line.endswith(";") or not _STATEMENT.match(line):
+    path = _PATH.match(line)
+    if not line.endswith(";") or path is None or line[0].isdigit() or line[0] == ".":
         return False
-    bare = _LITERAL.sub('""', line)
+    if not line.startswith((" = ", "("), path.end()):
+        return False
+    bare = _bare(line)
     if "->" in bare or "{" in bare or bare.count(";") != 1:
         return False
     return all(n in members or n in _WORDS_NOT_NAMES for n in _NAME.findall(bare))
@@ -63,7 +76,7 @@ def apply(java: str) -> tuple[str, int]:
     """The port with its INITIALIZE runs as calls, and how many statements became one."""
     if java.count(_ANCHOR) != 1:
         return java, 0
-    members = set(_MEMBER.findall(java))
+    members = _members(java)
     lines = java.split("\n")
     out: list[str] = []
     made: dict[tuple[str, ...], str] = {}
@@ -72,11 +85,12 @@ def apply(java: str) -> tuple[str, int]:
     i = 0
     while i < len(lines):
         out.append(lines[i])
-        head = _HEAD.fullmatch(lines[i])
+        text = lines[i].lstrip(" ")
+        ind = " " * (len(lines[i]) - len(text))
         i += 1
-        if head is None:
+        if len(ind) < 8 or not text.startswith(_MARK):
             continue
-        ind, cobol = head.group(1), head.group(2)
+        cobol = text[len(_MARK) :]
         run: list[str] = []
         j = i
         while j < len(lines) and lines[j].startswith(ind) and not lines[j][len(ind) :].startswith("//"):

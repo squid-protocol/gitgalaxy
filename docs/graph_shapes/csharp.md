@@ -6,22 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 124 | 3,555,897 | supported 89.2%, partly supported 2.8%, untested 8.0% |
+| calls | 124 | 3,555,897 | supported 92.0%, untested 8.0% |
 | imports | 5 | 218,721 | supported 100%, untested 0.0% |
 
 ![csharp](csharp.svg)
 
 ## Next in the priority order
 
-- calls: #11127: CALL-CS-025 (`call:other+in-method`) (1.4% of its calls, score 0.040)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:new+in-method+type-args`, `call:new+in-method+multiline` and 2 more) (10.7% of its calls, score 0.007)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:new+in-method+type-args`, `call:new+in-method+multiline` and 2 more) (10.7% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:using+alias+global`) (0.3% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:other+in-method` | 101,222 | 20 | Partly supported | CALL-CS-019, CALL-CS-020, CALL-CS-021, CALL-CS-022, CALL-CS-023, CALL-CS-025 |
 
 ## Most-written untested shapes (most repositories first)
 

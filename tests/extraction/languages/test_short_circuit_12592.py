@@ -1,4 +1,4 @@
-"""#12592: `short_circuit` rules for fsharp, hcl, ocaml and tcl, run through the real extractor."""
+"""#12592: `short_circuit` rules for fsharp, ocaml and tcl, run through the real extractor."""
 
 import sys
 from pathlib import Path
@@ -48,18 +48,6 @@ _CASES = {
             'let s = "a && b || c"',
             "// a && b\nlet x = 1",
             "(* a || b *)\nlet x = 1",
-        ],
-    ),
-    "hcl": (
-        [
-            "locals {\n  ok = var.a && var.b\n}",
-            "locals {\n  ok = var.a || var.b\n}",
-        ],
-        [
-            'locals {\n  s = "a && b || c"\n}',
-            "# a && b\nlocals {\n  x = 1\n}",
-            "// a || b\nlocals {\n  x = 1\n}",
-            "locals {\n  ok = !var.a\n}",
         ],
     ),
     "ocaml": (

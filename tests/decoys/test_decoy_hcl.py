@@ -1,7 +1,7 @@
 """SOP-002-v1 specification-grade decoy suite for HashiCorp HCL / Terraform (#8863).
 
 Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
-Covers all 35/35 code-stream keyword families defined in hcl.py through the
+Covers all 34/34 code-stream keyword families defined in hcl.py through the
 real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 
 HCL `//` and `/* ... */` comments (HCL 2.0 Native Syntax §Comments) are stripped
@@ -63,7 +63,6 @@ HCL_FAMILIES: dict[str, str] = {
     "safety": "validation {",
     "safety_bypasses": "prevent_destroy = false",
     "serialization_parsing": "raw = jsonencode(var.cfg)",
-    "short_circuit": "ok = var.a && var.b",  # #12592
     "state_mutation": "moved {",
     "system_config_mutation": 'resource "aws_ssm_parameter" "cfg" {}',
     "test": 'run "smoke" {',

@@ -12,6 +12,7 @@ short_circuit:
     abap: "AND, OR"
     batch: "&&, ||"
     glsl: "&&, ||"
+    hcl: "&&, ||"
     yacc: "&&, || in C actions"
   unchecked:
     clist: "AND, OR"

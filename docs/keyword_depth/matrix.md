@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1827 | 156 | 348 | 49 | 50 | 1217 | 7 | 0 |
+| all waves | 1826 | 155 | 348 | 49 | 50 | 1217 | 7 | 0 |
 | wave 1: core languages | 408 | 0 | 0 | 0 | 13 | 390 | 5 | 0 |
 | wave 2: CICS-estate languages | 174 | 2 | 10 | 1 | 5 | 156 | 0 | 0 |
-| wave 3: the rest | 1245 | 154 | 338 | 48 | 32 | 671 | 2 | 0 |
+| wave 3: the rest | 1244 | 153 | 338 | 48 | 32 | 671 | 2 | 0 |
 
 ## By family, in rank order
 
@@ -44,8 +44,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 25 | [`sync_locks`](families/sync_locks.md) | #12202 | 50 | 18 | 0 | 0 | 0 | 32 | 0 | 0 | 90/90 (was 30) |
 | 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 48 | 0 | 28 | 0 | 0 | 20 | 0 | 0 | 66/68 |
 | 27 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 0 | 30 | 0 | 0 | 17 | 0 | 0 | 50/50 (was 45) |
-| 28 | [`short_circuit`](families/short_circuit.md) | #12211 | 46 | 28 | 0 | 0 | 0 | 18 | 0 | 0 | 119/120 (was 114) |
-| 29 | [`regex_execution`](families/regex_execution.md) | #12210 | 45 | 28 | 0 | 0 | 0 | 17 | 0 | 0 | 141/143 (was 100) |
+| 28 | [`regex_execution`](families/regex_execution.md) | #12210 | 45 | 28 | 0 | 0 | 0 | 17 | 0 | 0 | 141/143 (was 100) |
+| 29 | [`short_circuit`](families/short_circuit.md) | #12211 | 45 | 27 | 0 | 0 | 0 | 18 | 0 | 0 | 119/120 (was 114) |
 | 30 | [`auth_middleware`](families/auth_middleware.md) | #12214 | 40 | 0 | 19 | 0 | 0 | 21 | 0 | 0 | 115/168 |
 | 31 | [`ssr_boundaries`](families/ssr_boundaries.md) | #12213 | 37 | 18 | 0 | 0 | 0 | 19 | 0 | 0 | 74/124 |
 | 32 | [`pointers`](families/pointers.md) | #12212 | 36 | 0 | 0 | 17 | 0 | 19 | 0 | 0 | 122/141 |
@@ -94,8 +94,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `sync_locks` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `memory_alloc` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `comprehensions` | V4~ | V4~ | V4 | V4~ | V4 | V4 | V4~ | V4~ | V4~ | V4 | V4 | - |
-| `short_circuit` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `regex_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
+| `short_circuit` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `auth_middleware` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `ssr_boundaries` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `pointers` | V4 | - | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |

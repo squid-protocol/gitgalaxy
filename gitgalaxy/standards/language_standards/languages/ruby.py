@@ -535,13 +535,13 @@ DEFINITION: dict[str, Any] = {
         # 24. import (Dependency Inclusions)
         "import": re.compile(
             # `load` as a command only: not a receiver call (`YAML.load`) nor an assignment (`load = 1`) (#9438)
-            r"(?:\bautoload\b|"
-            + _RB_KEYWORD_GUARD
-            + r"(?:require|require_relative|load)\b)(?![ \t]*=(?![=~>]))[^'\"]*['\"]"
-            # #10807: Gemfile / gemspec / Podfile declarations and Rails' `require_dependency`, as a statement
+            r"(?:\bautoload\b|" + _RB_KEYWORD_GUARD + r"(?:require|require_relative|load)\b)(?![ \t]*=(?![=~>]))"
+            # #10807: one statement (contract C2). The next line is read only after `(`, `,`, `+` or `\`.
+            r"(?:[^'\"\n;#(,+\\]|[(,+\\](?:[ \t\r]*+\n)?){0,300}+['\"]"
+            # #10807: Gemfile / gemspec / Podfile / podspec declarations and Rails' `require_dependency`, as a statement
             # with a literal name
             r"|(?:^|;)[ \t]*(?:(?:gem|pod|require_dependency)"
-            r"|(?:[a-z_]\w{0,60}\.)?add_(?:runtime_|development_)?dependency)"
+            r"|(?:[a-z_]\w{0,60}\.)?add_(?:runtime_|development_)?dependency|[a-z_]\w{0,60}\.dependency)"
             r"(?:[ \t]{1,20}|[ \t]{0,20}\([ \t]{0,20})(?:'[\w.+/-]{1,200}'|\"[\w.+/-]{1,200}\")",
             re.M,
         ),

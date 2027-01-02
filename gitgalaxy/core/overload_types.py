@@ -1330,6 +1330,122 @@ def element_receiver(text: str, name_start: int) -> str:
     return "" if word(i)[0] == "new" else f"{name}[]"
 
 
+_KT_CAST_TYPE = (
+    r"(?P<t>(?:[a-z]\w{0,63}\.){0,8}[A-Z]\w{0,127}(?:\.[A-Z]\w{0,127}){0,4})(?![\w.])(?:<[^;=(){}\n]{0,200}>)?"
+)
+
+
+_KT_CAST_CAP = 128
+# A string or char literal is one token, so a bracket, `;` or `else` written inside it is not code.
+_KT_TOKEN = re.compile(r""""(?:\\.|[^"\\\n])*+"?|'(?:\\.|[^'\\\n])*+'?|[(){}\[\];\n]|\belse\b""")
+
+
+def _kt_close(text: str, at: int) -> int:
+    """The index of the bracket closing `text[at]` (`(` or `{`); the text's end when it never closes."""
+    opener, depth = text[at], 0
+    for m in _KT_TOKEN.finditer(text, at):
+        if m.group() == opener:
+            depth += 1
+        elif m.group() == _OPEN[opener]:
+            depth -= 1
+            if not depth:
+                return m.start()
+    return len(text)
+
+
+def _kt_body(text: str, at: int) -> tuple[int, int]:
+    """The branch written from `at`: its `{..}` block, or the one statement on the line, which a `;`, an `else`
+    or the enclosing block's closer ends."""
+    while at < len(text) and text[at] in " \t\r\n":
+        at += 1
+    if text.startswith("{", at):
+        return at, _kt_close(text, at)
+    depth = 0
+    for m in _KT_TOKEN.finditer(text, at):
+        token = m.group()
+        if token in ("(", "[", "{"):
+            depth += 1
+        elif token in (")", "]", "}"):
+            if not depth:
+                return at, m.start()
+            depth -= 1
+        elif not depth and token in (";", "\n", "else"):
+            return at, m.start()
+    return at, len(text)
+
+
+def _kt_rest_of_block(text: str, at: int) -> int:
+    depth = 0
+    for m in _KT_TOKEN.finditer(text, at):
+        if m.group() == "{":
+            depth += 1
+        elif m.group() == "}":
+            if not depth:
+                return m.start()
+            depth -= 1
+    return len(text)
+
+
+def kotlin_smart_cast(text: str, name: str) -> str:
+    """#11127: the one class every `name.f(` of this unit sees `name` smart-cast to (`if (o is Motor) o.run()`, a
+    `when` branch, `if (o !is Motor) return`); "" when any call is outside such a scope, the casts disagree, or the
+    unit binds the name twice. Receivers are typed per unit, so one uncast call leaves the declared type alone."""
+    n = re.escape(name)
+    at = r"(?<![\w.])" + n
+    calls = [m.start() for m in re.finditer(at + r"[ \t]{0,8}(?:\?\.|!!\.|\.)[ \t]{0,8}\w{1,128}[ \t]{0,8}[({<]", text)]
+    if not calls or len(calls) > _KT_CAST_CAP or "is " not in text:
+        return ""
+    if len(re.findall(r"\b(?:if|when)[ \t]{0,8}\(", text)) > _KT_CAST_CAP:
+        return ""  # a unit this branchy is left to the declared type: each scope costs a scan of the text
+    if len(re.findall(r"\b(?:va[lr]|for[ \t]{0,4}\()[ \t]{0,8}" + n + r"\b", text)) > 1:
+        return ""
+    if re.search(r"[{;\n][ \t]{0,80}" + n + r"[ \t]{0,8}=(?!=)", text):
+        return ""  # reassigned: the cast may no longer hold
+    param = re.compile(r"[\s(]{0,8}" + n + r"[ \t]{0,8}(?:[:)].*)?")
+    for head in re.finditer(r"\{([^{}=]{0,200}?)->", text):
+        if any(param.fullmatch(part.strip()) for part in head.group(1).split(",")):
+            return ""  # a lambda parameter of the same name: another value
+    scopes: list[tuple[int, int, str]] = []
+    for m in re.finditer(r"\bif[ \t]{0,8}\(", text):
+        opened = m.end() - 1
+        closed = _kt_close(text[: opened + 400], opened)  # a longer condition is not read
+        cond = text[opened + 1 : closed]
+        if "||" in cond:
+            continue
+        cast = re.search(at + r"[ \t]{1,8}(?P<not>!?)is[ \t]{1,8}" + _KT_CAST_TYPE, cond)
+        if not cast:
+            continue
+        before = cond[: cast.start()]
+        if before.count("(") != before.count(")"):
+            continue  # `!(o is T)`, `check(o is T)`
+        start, end = _kt_body(text, closed + 1)
+        if not cast.group("not"):
+            scopes.append((opened + 1 + cast.end(), end, cast.group("t")))
+        elif (
+            cond.strip() == cast.group(0)
+            # `else if (o !is T) return` guards one path only
+            and text[max(0, m.start() - 80) : m.start()].rstrip(" \t\r")[-1:] in ("", "\n", "{", "}", ";")
+            and re.match(r"(?:return|throw|continue|break)\b", text[start : start + 80].lstrip(" \t\r\n{"))
+        ):
+            after = end + 1 if text.startswith("{", start) else end
+            scopes.append((end, _kt_rest_of_block(text, after), cast.group("t")))
+    for m in re.finditer(r"\bwhen[ \t]{0,8}\([ \t]{0,8}" + n + r"[ \t]{0,8}\)[ \t\r\n]{0,40}\{", text):
+        closed = _kt_close(text, m.end() - 1)
+        branch = re.compile(r"(?:^|[{;\n])[ \t]{0,80}is[ \t]{1,8}" + _KT_CAST_TYPE + r"[ \t]{0,8}->")
+        scopes.extend((*_kt_body(text, b.end()), b.group("t")) for b in branch.finditer(text, m.end() - 1, closed))
+    subjectless = r"(?:^|[{;\n])[ \t]{0,80}" + n + r"[ \t]{1,8}is[ \t]{1,8}" + _KT_CAST_TYPE + r"[ \t]{0,8}->"
+    scopes.extend((*_kt_body(text, b.end()), b.group("t")) for b in re.finditer(subjectless, text))
+    if len(scopes) > _KT_CAST_CAP:
+        return ""
+    seen = set()
+    for call in calls:
+        inside = [t for start, end, t in scopes if start <= call <= end]
+        if not inside:
+            return ""
+        seen.add(inside[-1])
+    return seen.pop() if len(seen) == 1 else ""
+
+
 def receiver_types(
     text: str,
     receivers: set[str],
@@ -1448,4 +1564,8 @@ def receiver_types(
                     typ = typ[:-2]
                 out[r] = "" if not typ or typ.endswith("[]") or typ in CS_PRIMITIVES else typ
                 break
+    if lang == "kotlin":
+        for r in receivers:
+            if re.fullmatch(_IDENT, r) and (cast := kotlin_smart_cast(text, r)):
+                out[r] = _qual_outer_inner(cast) or normalize(cast, lang)
     return out

@@ -65,6 +65,21 @@ def test_two_candidates_are_compared_on_their_full_scores():
     assert lens._tier_3_lexical_scan("x" * 500, ".zz") == ("high", 1.0)
 
 
+def test_a_folder_of_headers_is_fingerprinted_once_for_all_its_votes(tmp_path, monkeypatch):
+    """Gravity asks about C and C++, the proof-only vote about C and Objective-C: same files, same fingerprints."""
+    for name in "abc":
+        (tmp_path / f"{name}.h").write_text("@interface Probe\n@end\n" if name != "c" else HEADER)
+    lens = LanguageDetector(LANGUAGE_DEFINITIONS, LEXICAL_FAMILY_HEURISTICS)
+    real, read = lens._tier_2_fingerprint_check, []
+    monkeypatch.setattr(lens, "_tier_2_fingerprint_check", lambda text, ext: read.append(ext) or real(text, ext))
+    target = tmp_path / "c.h"
+
+    assert lens._resolve_by_sibling_content(target, ".h", ["c", "cpp"]) == (None, 0.0)
+    assert lens._resolve_by_sibling_content(target, ".h", ["c", "objective-c"], min_votes=2) == ("objective-c", 1.0)
+    assert lens._resolve_by_sibling_content(target, ".h", ["c", "objective-c"], min_votes=3) == (None, 0.0)
+    assert len(read) == 3
+
+
 def test_the_c_verbs_of_a_header_keep_their_lines():
     code = "/* a\n b */\nint f(void);\nstatic void g(void) {\n  sleep(1);\n  pthread_mutex_lock(&m);\n}\n"
     rows = temporal_verbs.extract_c_cpp_temporal_verbs(code)

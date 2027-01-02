@@ -645,6 +645,9 @@ class LanguageDetector:
         # independent of which sibling triggered it -- one census per directory,
         # deterministic, and O(files) instead of O(files^2) over a folder.
         self._sibling_vote_cache: dict[tuple[str, str, tuple[str, ...], int], tuple[str | None, float]] = {}
+        # #12860: what the siblings themselves resolved to, per (directory, extension). Two callers vote over one folder
+        # with different candidates, and each used to read and fingerprint every file in it.
+        self._sibling_lang_cache: dict[tuple[str, str], dict[str, int]] = {}
         # Bytes read per sibling for that vote. Internal discriminators anchor on
         # imports/headers near the top of a file, so a bounded sniff is enough
         # and keeps the extra reads cheap on mega-repos.
@@ -1495,31 +1498,8 @@ class LanguageDetector:
             return cached
 
         result: tuple[str | None, float] = (None, 0.0)
-        candidate_set = set(candidates)
-        try:
-            siblings = sorted(
-                (
-                    c
-                    for c in parent_dir.iterdir()
-                    if c.is_file() and c.suffix.lower() == ext and not is_password_file(c.name)
-                ),
-                key=lambda p: p.name,
-            )
-        except Exception as e:
-            self.logger.debug(f"Sibling-content census failed for '{file_path}': {e}")
-            self._sibling_vote_cache[cache_key] = result
-            return result
-
-        votes: dict[str, int] = {}
-        for sib in siblings:
-            try:
-                sample = read_source(sib, limit=self.SIBLING_SNIFF_BYTES).text  # #3813: no byte dropped
-            except OSError as e:
-                self.logger.debug(f"Sibling read failed for '{sib}': {e}")
-                continue
-            sib_lang, _kind = self._tier_2_fingerprint_check(sample, ext)
-            if sib_lang in candidate_set:
-                votes[sib_lang] = votes.get(sib_lang, 0) + 1
+        resolved = self._sibling_languages(parent_dir, ext)
+        votes = {lang: count for lang, count in resolved.items() if lang in candidates}
 
         total = sum(votes.values())
         if total:
@@ -1539,6 +1519,36 @@ class LanguageDetector:
 
         self._sibling_vote_cache[cache_key] = result
         return result
+
+    def _sibling_languages(self, parent_dir: Path, ext: str) -> dict[str, int]:
+        """How many of a folder's `ext` files their own content resolves to each language; read once per folder."""
+        key = (str(parent_dir), ext)
+        found = self._sibling_lang_cache.get(key)
+        if found is not None:
+            return found
+        found = self._sibling_lang_cache[key] = {}
+        try:
+            siblings = sorted(
+                (
+                    c
+                    for c in parent_dir.iterdir()
+                    if c.is_file() and c.suffix.lower() == ext and not is_password_file(c.name)
+                ),
+                key=lambda p: p.name,
+            )
+        except Exception as e:
+            self.logger.debug(f"Sibling-content census failed for '{parent_dir}': {e}")
+            return found
+        for sib in siblings:
+            try:
+                sample = read_source(sib, limit=self.SIBLING_SNIFF_BYTES).text  # #3813: no byte dropped
+            except OSError as e:
+                self.logger.debug(f"Sibling read failed for '{sib}': {e}")
+                continue
+            sib_lang, _kind = self._tier_2_fingerprint_check(sample, ext)
+            if sib_lang:
+                found[sib_lang] = found.get(sib_lang, 0) + 1
+        return found
 
     def _proof_only_sibling_vote(self, file_path: str | Path, ext: str) -> tuple[str, float] | None:
         """#5622: the proof-only language (``extensions_needing_discriminator``) that a strict content

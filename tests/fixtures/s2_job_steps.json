@@ -1081,6 +1081,28 @@
    }
   },
   "estate-crucible": {
+   "AIXARUN": {
+    "estate/apps/AIXA/jcl/AIXARUN.jcl": [
+     {
+      "programs": [
+       "AIXAKSD"
+      ],
+      "step": "KSD010"
+     },
+     {
+      "programs": [
+       "AIXARRD"
+      ],
+      "step": "RRD020"
+     },
+     {
+      "programs": [
+       "AIXAESD"
+      ],
+      "step": "ESD030"
+     }
+    ]
+   },
    "BDLDADD": {
     "estate/apps/BDLD/jcl/BDLDADD.jcl": [
      {

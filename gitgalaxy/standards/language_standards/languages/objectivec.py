@@ -836,8 +836,20 @@ DEFINITION: dict[str, Any] = {
             + r"$\[]|typeof\b"
             # conversion calls: c's, NSNumber boxing, text to number and back, dates, encodings, collections
             r"|(?=[abcmsw])" + _C_CONVERSION_GUARD + r"(?:" + _C_CONVERSIONS + r")[ \t]*\("
-            r"|\bnumberWith(?:Int|Integer|UnsignedInteger|UnsignedInt|Long|LongLong|UnsignedLongLong|Float|Double|Bool|Char|Short):|\b(?:dateFromString|numberFromString|stringFromNumber):"
-            r"|(?<=[\w\]])[ \t]+(?:intValue|integerValue|longLongValue|floatValue|doubleValue|boolValue|stringValue|allObjects)(?=[ \t]*\])"
+            r"|\bnumberWith(?:Int|Integer|UnsignedInteger|UnsignedInt|Long|LongLong|UnsignedLongLong|Float|Double|Bool|Char|Short|UnsignedChar|UnsignedShort|UnsignedLong):|\b(?:dateFromString|numberFromString|stringFromNumber):"
+            r"|(?<=[\w\]])[ \t]+(?:intValue|integerValue|longLongValue|floatValue|doubleValue|boolValue|stringValue|allObjects"
+            r"|longValue|charValue|shortValue|decimalValue|unsigned(?:Integer|Int|Long|LongLong|Char|Short)Value|mutableCopy)(?=[ \t]*\])"
+            # #12203: the same accessors in dot form, `description`, boxing of a value that is no literal, the runtime's
+            # name and geometry text functions, collections and values built from another
+            r"|(?<=[\w\]])(?<!\bself)\.(?:intValue|integerValue|longValue|longLongValue|floatValue|doubleValue|boolValue|unsigned(?:Integer|Int|LongLong)Value)"
+            r"\b(?![ \t]*(?:\(|=(?!=)))"
+            r"|(?<=[\w\]])(?<!\[super)[ \t]+description(?=[ \t]*\])"
+            r"|@\((?![ \t]*(?:YES|NO|true|false|[-\d'\"]))"
+            r"|\b(?:NSStringFrom(?:Class|Selector|Protocol|Range|CGRect|CGPoint|CGSize|Rect|Point|Size)|NS(?:Class|Selector|Protocol)FromString"
+            r"|CG(?:Rect|Point|Size)FromString)[ \t]*\("
+            r"|\b(?:setWithArray|orderedSetWithArray|arrayWithArray|dictionaryWithDictionary|URLWithString|fileURLWithPath"
+            r"|decimalNumberWithString|initWithUUIDString):"
+            r"|\bNS\w{0,20}(?:Array|Set|Dictionary)[ \t]+alloc\][ \t]*initWith(?:Array|Set|Dictionary):"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|"
             + _C_ENCODING_CALLS

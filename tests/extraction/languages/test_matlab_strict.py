@@ -752,3 +752,40 @@ end
 
     payload = "zeros" + (" " * 10000) + "("
     assert_redos_immune(calls_out, payload)
+
+
+# #12200: every documented bit call counts; logical operators, set calls and rotates do not.
+@pytest.mark.parametrize(
+    "src",
+    [
+        "m = bitand(a, b);",
+        "m = bitor(a, b);",
+        "m = bitxor(a, b);",
+        "m = bitcmp(a, 'uint8');",
+        "m = bitshift(a, -2);",
+        "m = bitsll(a, 2);",
+        "m = bitsrl(a, 2);",
+        "m = bitsra(a, 2);",
+        "m = bitset(a, 3);",
+        "m = bitget(a, 3);",
+    ],
+)
+def test_matlab_bitwise_ops_counts_bit_calls(src):
+    assert len(MATLAB_RULES["bitwise_ops"].findall(src)) == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "ok = a & b;",
+        "ok = a || b;",
+        "ok = ~a;",
+        "y = x ^ 2;",
+        "c = union(a, b);",
+        "m = bitrol(a, 2);",
+        "m = swapbytes(a);",
+        "bitsllx(a);",
+    ],
+)
+def test_matlab_bitwise_ops_ignores_non_bit_calls(src):
+    assert not MATLAB_RULES["bitwise_ops"].search(src)

@@ -3161,7 +3161,7 @@
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": "State Mutators-Led Files",
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": "Spiky Guard/Const-Heavy Files",
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": "Spiky Guard/Const-Heavy Files",
-      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "Spiky Guard/Const-Heavy Files",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "Closure-Heavy Files",
       "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": "State Mutators-Led Files",
       "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": "Spiky Guard/Const-Heavy Files"
     },

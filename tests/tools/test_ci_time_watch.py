@@ -119,6 +119,56 @@ def test_pull_request_runs_are_still_judged_by_their_median(monkeypatch, tmp_pat
     assert _by_run(monkeypatch, tmp_path, "pull_request", [5, 30, 31, 32, 33, 34, 35, 36, 37])["jobs"] == {"W / j": 33}
 
 
+def _nights(monkeypatch, tmp_path, nights: list[list[dict]], prs: list[dict] | None = None) -> dict:
+    """measure() on one workflow whose nightlies listed these jobs, newest first, and whose PR runs each list `prs`."""
+    monkeypatch.setattr(tw, "REPO_ROOT", tmp_path)
+
+    class Gh:
+        def workflows(self):
+            return [{"id": 1, "name": "W", "path": "dynamic/w"}]
+
+        def runs(self, workflow, event, count, days):
+            if event == "schedule":
+                return [{"id": n} for n in range(len(nights))]
+            return [{"id": 100}] if prs else []
+
+        def jobs(self, run):
+            return prs if run >= 100 else nights[run]
+
+    return tw.measure(Gh())[0]
+
+
+@pytest.mark.parametrize(
+    "latest",
+    [
+        [job("map part 1/2", 40), job("map part 2/2", 40), job("merge", 2)],  # renamed (#12823)
+        [job("other", 2)],  # removed
+    ],
+)
+def test_a_job_the_latest_night_no_longer_lists_is_not_judged_from_older_nights(monkeypatch, tmp_path, latest):
+    now = _nights(monkeypatch, tmp_path, [latest, [job("build", 80)], [job("build", 90)]])
+    assert "W / build" not in now["jobs"]
+    assert not [f for f in tw.findings(now, times()) if f["key"] == "W / build"]
+    assert "W / build" not in tw.updated(now, times())["jobs"]
+
+
+def test_a_job_skipped_on_the_latest_night_is_still_judged(monkeypatch, tmp_path):
+    older = [job("build", 80)]
+    now = _nights(monkeypatch, tmp_path, [[job("build", 0, conclusion="skipped")], older, older])
+    assert [f["key"] for f in tw.findings(now, times())] == ["W / build"]
+
+
+def test_a_new_job_on_the_latest_night_is_still_reported(monkeypatch, tmp_path):
+    now = _nights(monkeypatch, tmp_path, [[job("fresh", 20)], [job("build", 2)], [job("build", 2)]])
+    assert [(f["what"], f["key"]) for f in tw.findings(now, times())] == [("new job", "W / fresh")]
+
+
+def test_a_job_that_moved_from_the_nightly_to_pull_requests_is_judged_by_them(monkeypatch, tmp_path):
+    older = [job("build", 80)]
+    now = _nights(monkeypatch, tmp_path, [[job("other", 2)], older, older], prs=[job("build", 9)])
+    assert now["jobs"]["W / build"] == 9
+
+
 # ---- when it started
 
 

@@ -26409,7 +26409,7 @@
     "stale_inputs": [
      "harness"
     ],
-    "stale_since": "02472c9f3bbba006ffcf01f9418ac873617e1805",
+    "stale_since": "1acc54883aa19424daba4027ff9ef9e06979ff32",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -26417,7 +26417,7 @@
     "cases": [
      {
       "case": "carddemo-adminmenu",
-      "case_scenarios": 47,
+      "case_scenarios": 48,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -26451,19 +26451,19 @@
        },
        "db2": false,
        "facade": {
-        "passed": 47,
-        "runs": 47
+        "passed": 48,
+        "runs": 48
        },
        "fault_runs": 9,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
-       "records_compared": 118,
-       "records_equal": 118,
-       "runs": 47,
-       "scenarios": 47,
-       "scenarios_equal": 47,
+       "records_compared": 120,
+       "records_equal": 120,
+       "runs": 48,
+       "scenarios": 48,
+       "scenarios_equal": 48,
        "stale_inputs": [
         "harness"
        ],
@@ -26534,7 +26534,7 @@
     ],
     "chosen": {
      "case": "carddemo-adminmenu",
-     "case_scenarios": 47,
+     "case_scenarios": 48,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -26568,19 +26568,19 @@
       },
       "db2": false,
       "facade": {
-       "passed": 47,
-       "runs": 47
+       "passed": 48,
+       "runs": 48
       },
       "fault_runs": 9,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
-      "records_compared": 118,
-      "records_equal": 118,
-      "runs": 47,
-      "scenarios": 47,
-      "scenarios_equal": 47,
+      "records_compared": 120,
+      "records_equal": 120,
+      "runs": 48,
+      "scenarios": 48,
+      "scenarios_equal": 48,
       "stale_inputs": [
        "harness"
       ],
@@ -26595,10 +26595,11 @@
    "mutation": {
     "accounted": 57,
     "chosen": 151,
-    "current": true,
-    "det_port": "raw 61% (91/149 caught; 151 of 1444 mutants, seed 0); 1 of 58 survivors unaccounted, 2 stated claims refuted, 2 gap entries no run still measures (#11662: delete or re-triage them) (recorded harness differ from the tree; the port's bytes are checked by refresh)",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 61% (91/149 caught; 151 of 1444 mutants, seed 0); 1 of 58 survivors unaccounted, 2 stated claims refuted, 1 gap entries no run still measures (#11662: delete or re-triage them)",
     "drifted": [
-     "harness"
+     "harness",
+     "survivors"
     ],
     "killed": 91,
     "l5": false,
@@ -26606,16 +26607,17 @@
     "mutants": 1444,
     "old_rule": false,
     "orphaned_gaps": [
-     "269eee0207",
      "503ed41910"
     ],
     "score": 0.6107,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 58,
     "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 61% (91/149 caught; 151 of 1444 mutants, seed 0); 1 of 58 survivors unaccounted, 2 stated claims refuted, 2 gap entries no run still measures (#11662: delete or re-triage them) (recorded harness differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 61% (91/149 caught; 151 of 1444 mutants, seed 0); 1 of 58 survivors unaccounted, 2 stated claims refuted, 1 gap entries no run still measures (#11662: delete or re-triage them))"
    ],
    "options": {
     "assumed": 6,
@@ -27028,7 +27030,7 @@
     "translator",
     "harness"
    ],
-   "stale_since": "02472c9f3bbba006ffcf01f9418ac873617e1805",
+   "stale_since": "1acc54883aa19424daba4027ff9ef9e06979ff32",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -27154,7 +27156,7 @@
     "stale_inputs": [
      "harness"
     ],
-    "stale_since": "fd72c6e770c4bff03a51343e760f9bd9f650b2d9",
+    "stale_since": "1acc54883aa19424daba4027ff9ef9e06979ff32",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -27162,7 +27164,7 @@
     "cases": [
      {
       "case": "carddemo-menu",
-      "case_scenarios": 30,
+      "case_scenarios": 31,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -27194,19 +27196,19 @@
        },
        "db2": false,
        "facade": {
-        "passed": 28,
-        "runs": 28
+        "passed": 29,
+        "runs": 29
        },
        "fault_runs": 8,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
-       "records_compared": 63,
-       "records_equal": 63,
-       "runs": 28,
-       "scenarios": 28,
-       "scenarios_equal": 28,
+       "records_compared": 65,
+       "records_equal": 65,
+       "runs": 29,
+       "scenarios": 29,
+       "scenarios_equal": 29,
        "stale_inputs": [
         "harness"
        ],
@@ -27264,7 +27266,7 @@
     ],
     "chosen": {
      "case": "carddemo-menu",
-     "case_scenarios": 30,
+     "case_scenarios": 31,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -27296,19 +27298,19 @@
       },
       "db2": false,
       "facade": {
-       "passed": 28,
-       "runs": 28
+       "passed": 29,
+       "runs": 29
       },
       "fault_runs": 8,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
-      "records_compared": 63,
-      "records_equal": 63,
-      "runs": 28,
-      "scenarios": 28,
-      "scenarios_equal": 28,
+      "records_compared": 65,
+      "records_equal": 65,
+      "runs": 29,
+      "scenarios": 29,
+      "scenarios_equal": 29,
       "stale_inputs": [
        "harness"
       ],
@@ -27323,10 +27325,11 @@
    "mutation": {
     "accounted": 56,
     "chosen": 168,
-    "current": true,
-    "det_port": "raw 66% (110/166 caught; 168 of 1488 mutants, seed 0); 0 of 56 survivors unaccounted, 3 gap entries no run still measures (#11662: delete or re-triage them) (recorded harness differ from the tree; the port's bytes are checked by refresh)",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 66% (110/166 caught; 168 of 1488 mutants, seed 0); 0 of 56 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them)",
     "drifted": [
-     "harness"
+     "harness",
+     "survivors"
     ],
     "killed": 110,
     "l5": false,
@@ -27334,17 +27337,17 @@
     "mutants": 1488,
     "old_rule": false,
     "orphaned_gaps": [
-     "2d0276b52b",
-     "6f8ff1534e",
      "76ebc04a20"
     ],
     "score": 0.6627,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 56,
     "unaccounted": 0
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 66% (110/166 caught; 168 of 1488 mutants, seed 0); 0 of 56 survivors unaccounted, 3 gap entries no run still measures (#11662: delete or re-triage them) (recorded harness differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 66% (110/166 caught; 168 of 1488 mutants, seed 0); 0 of 56 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them))"
    ],
    "options": {
     "assumed": 6,
@@ -27724,7 +27727,7 @@
     "translator",
     "harness"
    ],
-   "stale_since": "fd72c6e770c4bff03a51343e760f9bd9f650b2d9",
+   "stale_since": "1acc54883aa19424daba4027ff9ef9e06979ff32",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],
@@ -27829,7 +27832,7 @@
     "stale_inputs": [
      "harness"
     ],
-    "stale_since": "fd72c6e770c4bff03a51343e760f9bd9f650b2d9",
+    "stale_since": "1acc54883aa19424daba4027ff9ef9e06979ff32",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -27837,7 +27840,7 @@
     "cases": [
      {
       "case": "carddemo-tranview",
-      "case_scenarios": 38,
+      "case_scenarios": 39,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -27867,19 +27870,19 @@
        },
        "db2": false,
        "facade": {
-        "passed": 38,
-        "runs": 38
+        "passed": 39,
+        "runs": 39
        },
        "fault_runs": 8,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+       "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
        "oracle_matches_pin": true,
-       "records_compared": 94,
-       "records_equal": 94,
-       "runs": 38,
-       "scenarios": 38,
-       "scenarios_equal": 38,
+       "records_compared": 96,
+       "records_equal": 96,
+       "runs": 39,
+       "scenarios": 39,
+       "scenarios_equal": 39,
        "stale_inputs": [
         "harness"
        ],
@@ -27945,7 +27948,7 @@
     ],
     "chosen": {
      "case": "carddemo-tranview",
-     "case_scenarios": 38,
+     "case_scenarios": 39,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -27975,19 +27978,19 @@
       },
       "db2": false,
       "facade": {
-       "passed": 38,
-       "runs": 38
+       "passed": 39,
+       "runs": 39
       },
       "fault_runs": 8,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+      "oracle_image": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
       "oracle_matches_pin": true,
-      "records_compared": 94,
-      "records_equal": 94,
-      "runs": 38,
-      "scenarios": 38,
-      "scenarios_equal": 38,
+      "records_compared": 96,
+      "records_equal": 96,
+      "runs": 39,
+      "scenarios": 39,
+      "scenarios_equal": 39,
       "stale_inputs": [
        "harness"
       ],
@@ -28002,10 +28005,11 @@
    "mutation": {
     "accounted": 46,
     "chosen": 145,
-    "current": true,
-    "det_port": "raw 68% (97/143 caught; 145 of 1630 mutants, seed 0); 0 of 46 survivors unaccounted, 3 gap entries no run still measures (#11662: delete or re-triage them) (recorded harness differ from the tree; the port's bytes are checked by refresh)",
+    "current": false,
+    "det_port": "stale (case moved), last measured: raw 68% (97/143 caught; 145 of 1630 mutants, seed 0); 0 of 46 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them)",
     "drifted": [
-     "harness"
+     "harness",
+     "survivors"
     ],
     "killed": 97,
     "l5": false,
@@ -28013,17 +28017,17 @@
     "mutants": 1630,
     "old_rule": false,
     "orphaned_gaps": [
-     "5b2b023a0e",
-     "bf27143ee1",
-     "d27a7a0f33"
+     "5b2b023a0e"
     ],
     "score": 0.6783,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case"
+    ],
     "survived": 46,
     "unaccounted": 0
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 68% (97/143 caught; 145 of 1630 mutants, seed 0); 0 of 46 survivors unaccounted, 3 gap entries no run still measures (#11662: delete or re-triage them) (recorded harness differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case moved), last measured: raw 68% (97/143 caught; 145 of 1630 mutants, seed 0); 0 of 46 survivors unaccounted, 1 gap entries no run still measures (#11662: delete or re-triage them))"
    ],
    "options": {
     "assumed": 6,
@@ -28405,7 +28409,7 @@
     "translator",
     "harness"
    ],
-   "stale_since": "fd72c6e770c4bff03a51343e760f9bd9f650b2d9",
+   "stale_since": "1acc54883aa19424daba4027ff9ef9e06979ff32",
    "survey_stale": true,
    "translation": {
     "gap_classes": [],

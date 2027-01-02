@@ -46,7 +46,7 @@ step-3 resolver tests:
    count rather than inventing one.
 5. **Scope is step 3's measured scope.** `debug_prints`/`panics_and_aborts`: short branchless
    function wrappers in every by-name language. `memory_alloc`: C/C++/Objective-C functions,
-   `#define` aliases and their closure. Outside that scope the count is 0 by construction, which
+   `#define` aliases (function-like, or a bare name: `#define curlx_malloc malloc`) and their closure. Outside that scope the count is 0 by construction, which
    means "not measured here", not "none". Allocator wrapping in other languages is the stated
    blind spot, not a measured absence.
 6. **It is recomputed every scan.** A delta scan re-resolves from the persisted

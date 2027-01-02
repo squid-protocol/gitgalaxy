@@ -353,11 +353,7 @@ def test_xmacro_header_not_excluded_by_packed_payload_guard(tmp_path: Path) -> N
     repo.mkdir()
     out.mkdir()
     (repo / "defs.h").write_text(
-        "#define XX(op, a, b, c) op\n"
-        "#define OP_A 1\n"
-        "#define OP_B 2\n"
-        "#define OP_C 3\n"
-        "#define OP_D 4\n",
+        "#define XX(op, a, b, c) op\n#define OP_A 1\n#define OP_B 2\n#define OP_C 3\n#define OP_D 4\n",
         encoding="utf-8",
     )
     lines = ["// X-macro opcode table"] + [f"XX(OP_{i % 4}, OP_A, OP_B, OP_C)" for i in range(60)]
@@ -436,3 +432,29 @@ def test_c_repo_macro_scopes_cycles_and_events() -> None:
     assert [nm for _, nm in uses] == ["LATE_M"]
     assert uses[0][0] > code.index("#define LATE_M")
     assert uses[0][0] < code.index("#undef LATE_M")
+
+
+def test_c_repo_macro_scopes_used_only_keeps_every_use() -> None:
+    """`used_only` drops names a file never mentions, and no macro use changes."""
+    files = [
+        ("cfg.h", "#define FROM_CFG 1\n#define call_cfg(x) x\n"),
+        ("a.h", '#include "b.h"\n#define FROM_A (FROM_B + FROM_CFG)\n'),
+        ("b.h", '#include "a.h"\n#define FROM_B 2\n#define UNUSED_B 1\n'),
+        ("x.c", '#include "cfg.h"\n#include "a.h"\nint f(void) { return call_cfg(FROM_A) + FRO\\\nM_B; }\n'),
+        ("cut.c", '#include "cfg.h"\n'),
+    ]
+    full = c_repo_macro_scopes(files)
+    small = c_repo_macro_scopes(files, used_only=True, partial={"cut.c"})
+    assert small["x.c"] == (frozenset({"call_cfg", "FROM_A", "FROM_B"}), frozenset({"FROM_A", "FROM_B"}))
+    assert "FROM_CFG" in small["a.h"][1], "a header sees what its includer included before it"
+    assert small["cut.c"] == full["cut.c"], "a file read only in part keeps every name"
+    for rel, text in files:
+        assert find_c_macro_uses(text, *small[rel]) == find_c_macro_uses(text, *full[rel])
+
+
+def test_c_repo_macro_scopes_used_only_is_not_files_times_macros() -> None:
+    """One shared header must not put its whole macro list in every file (over 24 GB on freebsd-src)."""
+    header = ("all.h", "".join(f"#define MACRO_{i} {i}\n" for i in range(500)))
+    sources = [(f"s{i}.c", f'#include "all.h"\nint v{i} = MACRO_{i};\n') for i in range(200)]
+    scopes = c_repo_macro_scopes([header, *sources], used_only=True)
+    assert sum(len(obj) for _, obj in scopes.values()) == 200

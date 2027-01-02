@@ -4133,14 +4133,19 @@ class Orchestrator:
         if not c_rels:
             return frozenset(), frozenset(), {}
 
+        partial: set[str] = set()  # read only up to the limit: names past it may still be used
+
         def items():
             for rel in c_rels:
+                path = self.root / self.disk_paths.get(rel, rel)
                 try:
-                    yield rel, read_source(self.root / self.disk_paths.get(rel, rel), limit=2_000_000).text
+                    if path.stat().st_size >= 2_000_000:
+                        partial.add(rel)
+                    yield rel, read_source(path, limit=2_000_000).text
                 except OSError:
                     continue
 
-        scopes = c_repo_macro_scopes(items())
+        scopes = c_repo_macro_scopes(items(), used_only=True, partial=partial)
         return frozenset(), frozenset(), scopes
 
     def _extract_features_parallel(self):

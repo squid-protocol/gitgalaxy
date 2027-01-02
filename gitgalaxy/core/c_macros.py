@@ -24,8 +24,7 @@ from __future__ import annotations
 import bisect
 import posixpath
 import re
-from collections import deque
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 
 C_MACRO_LANGS: frozenset[str] = frozenset({"c", "cpp"})
@@ -306,6 +305,8 @@ def _resolve_include_target(
 
 def c_repo_macro_scopes(
     files: Iterable[tuple[str, str]],
+    used_only: bool = False,
+    partial: Collection[str] = (),
 ) -> dict[str, tuple[frozenset[str], frozenset[str]]]:
     """Build per-file include-scoped `(call_macros, obj_macros)` across C/C++ repo files.
 
@@ -313,10 +314,17 @@ def c_repo_macro_scopes(
     Header files also inherit `#define`s from headers included *before* them in an includer
     and from the includer's own `#define`s (handling pre-included config headers and X-macro
     tables without leaking unrelated macros across the repository).
+
+    `used_only` keeps, per file, only the names its own text contains. A use is always an identifier of that text, so
+    `find_c_macro_uses` answers the same, and the table stays small: in full it is files x macros, over 24 GB on
+    freebsd-src. `partial` names the files whose text is cut short (read after `files` is consumed); they keep every name.
+
+    Reachable files are held as int bitmasks over the file list, never as one name set per file.
     """
     file_list: list[tuple[str, str]] = [(p.replace("\\", "/"), txt) for p, txt in files]
     if not file_list:
         return {}
+    keep_all = {p.replace("\\", "/") for p in partial}
 
     all_paths: set[str] = {p for p, _ in file_list}
     by_basename: dict[str, list[str]] = {}
@@ -343,63 +351,91 @@ def c_repo_macro_scopes(
         else:
             direct_includes[rel] = []
 
+    index = {rel: i for i, rel in enumerate(direct_includes)}
+    names = list(index)
+    inc_ids = [[index[t] for t in direct_includes[rel]] for rel in names]
+
     # For headers included after other headers (or after includer `#define`s, e.g. X-macro tables),
     # record those pre-included siblings/includers as additional context edges for header files only.
-    header_context: dict[str, list[str]] = {}
-    for rel, incs in direct_includes.items():
-        if not incs:
-            continue
-        prev: list[str] = []
-        for target in incs:
-            ext = posixpath.splitext(target)[1].lower()
-            if ext in _C_HEADER_SUFFIXES:
-                ctx = header_context.setdefault(target, [])
-                if own_call.get(rel) or own_obj.get(rel):
-                    ctx.append(rel)
-                if prev:
-                    ctx.extend(prev)
-            prev.append(target)
+    is_header = [posixpath.splitext(rel)[1].lower() in _C_HEADER_SUFFIXES for rel in names]
+    context = [0] * len(names)
+    for i, incs_i in enumerate(inc_ids):
+        prev = (1 << i) if own_call[names[i]] or own_obj[names[i]] else 0
+        for t in incs_i:
+            if is_header[t]:
+                context[t] |= prev
+            prev |= 1 << t
 
-    # Transitive closure of `#include`s (memoized per file via BFS; handles include cycles safely).
-    trans_cache: dict[str, tuple[set[str], set[str]]] = {}
+    # Transitive closure of `#include`s (memoized per file; handles include cycles safely). `start` is not its own member.
+    reach_cache: dict[int, int] = {}
 
-    def _reachable_from(start: str) -> tuple[set[str], set[str]]:
-        cached = trans_cache.get(start)
+    def _reachable_from(start: int) -> int:
+        cached = reach_cache.get(start)
         if cached is not None:
             return cached
-        visited: set[str] = {start}
-        queue: deque[str] = deque(direct_includes.get(start, ()))
-        calls: set[str] = set()
-        objs: set[str] = set()
-        while queue:
-            cur = queue.popleft()
-            if cur in visited:
-                continue
-            visited.add(cur)
-            calls.update(own_call.get(cur, ()))
-            objs.update(own_obj.get(cur, ()))
-            for nxt in direct_includes.get(cur, ()):
-                if nxt not in visited:
-                    queue.append(nxt)
-        res = (calls, objs)
-        trans_cache[start] = res
-        return res
+        seen = {start}
+        stack = list(inc_ids[start])
+        while stack:
+            cur = stack.pop()
+            if cur not in seen:
+                seen.add(cur)
+                stack.extend(inc_ids[cur])
+        seen.discard(start)
+        mask = _bitmask(seen, len(names))
+        reach_cache[start] = mask
+        return mask
 
+    def _in_scope(i: int) -> int:
+        mask = _reachable_from(i)
+        for h in _bits(context[i]):
+            mask |= (1 << h) | _reachable_from(h)
+        return mask
+
+    definers_call = _definers(names, own_call)
+    definers_obj = _definers(names, own_obj)
     scopes: dict[str, tuple[frozenset[str], frozenset[str]]] = {}
-    for rel, _ in file_list:
-        calls, objs = _reachable_from(rel)
-        h_ctx = header_context.get(rel)
-        if h_ctx:
-            calls = set(calls)
-            objs = set(objs)
-            for h in h_ctx:
-                calls.update(own_call.get(h, ()))
-                objs.update(own_obj.get(h, ()))
-                h_calls, h_objs = _reachable_from(h)
-                calls.update(h_calls)
-                objs.update(h_objs)
-        scopes[rel] = (frozenset(calls), frozenset(objs))
+    for rel, text in file_list:
+        mask = _in_scope(index[rel])
+        if not mask:
+            scopes[rel] = (frozenset(), frozenset())
+        elif used_only and rel not in keep_all:
+            tokens = set(_IDENT_RE.findall(text))
+            if "\\\n" in text:  # a name split by a line continuation
+                tokens.update(_IDENT_RE.findall(text.replace("\\\n", "")))
+            bits = mask.to_bytes(len(names) // 8 + 1, "little")
+            scopes[rel] = (
+                frozenset(t for t in tokens if any(bits[i >> 3] >> (i & 7) & 1 for i in definers_call.get(t, ()))),
+                frozenset(t for t in tokens if any(bits[i >> 3] >> (i & 7) & 1 for i in definers_obj.get(t, ()))),
+            )
+        else:
+            members = [names[i] for i in _bits(mask)]
+            scopes[rel] = (
+                frozenset().union(*(own_call[m] for m in members)),
+                frozenset().union(*(own_obj[m] for m in members)),
+            )
     return scopes
+
+
+def _bitmask(ids: Iterable[int], size: int) -> int:
+    """The int with the bits `ids` (each under `size`) set."""
+    buf = bytearray(size // 8 + 1)
+    for i in ids:
+        buf[i >> 3] |= 1 << (i & 7)
+    return int.from_bytes(buf, "little")
+
+
+def _bits(mask: int) -> list[int]:
+    """The positions of the set bits of `mask`, ascending."""
+    return [m.start() for m in re.finditer("1", bin(mask)[:1:-1])]
+
+
+def _definers(names: list[str], own: dict[str, frozenset[str]]) -> dict[str, list[int]]:
+    """`{macro name: the indexes of the files that define it}`."""
+    out: dict[str, list[int]] = {}
+    for i, rel in enumerate(names):
+        for name in own[rel]:
+            out.setdefault(name, []).append(i)
+    return out
 
 
 def find_c_macro_uses(

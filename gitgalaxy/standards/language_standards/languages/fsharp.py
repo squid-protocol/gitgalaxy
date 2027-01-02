@@ -152,6 +152,13 @@ DEFINITION: dict[str, Any] = {
         # branch: if/elif, match, guards, loops, and match ARMS (a leading `|` whose line carries the arrow;
         # a union case `| A of int` has none, so a type declaration is not counted as a decision).
         "branch": re.compile(r"\b(?:if|elif|match|when|for|while)\b|^[ \t]*\|(?![|\]}])[^\n]*->", re.M),
+        # #12592: `&&` / `||`, each a whole operator token (so not `&&&`, `|||`, `||>`, `<||` or `[||]`). Not the
+        # address-of `&&x` (see `safety_bypasses`), nor an operator passed as a value, `(&&)`.
+        "short_circuit": re.compile(
+            r"(?<![!%&*+\-./<=>?@^|~$:])"
+            r"(?:&&(?<![(=,;\[]&&)(?<![(=,;\[] &&)(?<!<-&&)(?<!<- &&)|(?<!\[)\|\||(?<=\[)\|\|(?!\]))"
+            r"(?![!%&*+\-./<=>?@^|~$:}])(?![ \t]{0,4}\))"
+        ),
         # args: group 1 is a parenthesised, comma-separated parameter list (`member x.Add(a, b)`,
         # `let f(a, b) =`), counted by commas; group 2 is a curried list (`let f a (b: int) =`,
         # `member _.Run x y =`), routed to the shared pattern-list counter (a parenthesised pattern is one).

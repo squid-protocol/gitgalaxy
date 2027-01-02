@@ -69,6 +69,12 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:if|match|when|while|for|function)\b|^[ \t]*\|(?![|\]}])[^\n]*->",
             re.M,
         ),
+        # #12592: `&&` / `||` as whole operator tokens (not `|||`, `||>` or `[||]`), and `or`, deprecated in OCaml 4
+        # but still in older code. An operator named as a value, `( && )` / `(or)`, evaluates nothing.
+        "short_circuit": re.compile(
+            r"(?<![!$%&*+\-./:<=>?@^|~])(?:&&|(?<!\[)\|\||(?<=\[)\|\|(?!\])|(?<![\w'`?])or(?![\w']))"
+            r"(?![!$%&*+\-./:<=>?@^|~}])(?![ \t]{0,4}\))"
+        ),
         # args: group 1 is the curried parameter list of a binding that takes at least one parameter.
         "args": re.compile(
             _BINDER + _VALUE + r"[ \t]+(" + _PARAM + r"(?:[ \t]+" + _PARAM + r")*)[ \t]*(?::[^=\n]{0,200})?=(?!=)",

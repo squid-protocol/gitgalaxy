@@ -13,6 +13,12 @@ paths:
 - A trailing `[ \t]*` before an optional `<...>` group goes inside the group, or the recheck finds quadratic
   backtracking (#12687).
 - `unknown: timeout` verdicts depend on box load: the same run gave 1 unknown, then 2 (#12674).
+- Inside a scanner loop, a backward scan or a `.match` pattern with a leading `\s*` fails the recheck or goes quadratic:
+  skip blanks with a helper and test with `assert_scales_linearly` (`tests/_timing.py`) (#12821).
+
+## Readings the detector makes itself
+- The module unit has no class context. Reading calls from a class body there must drop the names the class declares or
+  may inherit, or they bind to same-named free functions (#12862).
 
 ## What the rule sees
 - `prism.py` blanks `//*` JCL comment lines before rules run, so a JCL rule that follows continuation lines must allow

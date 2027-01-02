@@ -485901,6 +485901,25 @@
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Auth.fs": [
         {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "50.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 79,
+          "Function Name": "requiresAuthentication",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 76,
+          "Structural Impact": 4.4
+        },
+        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "8.3%",
           "Deadline Frontier Depth": null,
@@ -486051,25 +486070,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 32,
           "Structural Impact": 1.7
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 79,
-          "Function Name": "requiresAuthentication",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 76,
-          "Structural Impact": 1.6
         }
       ],
       "fsharp/giraffe_web/ComputationExpressions.fs": [
@@ -487815,6 +487815,101 @@
           "Structural Impact": 2.9
         },
         {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 43,
+          "Function Name": "is1xxStatusCode",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 43,
+          "Structural Impact": 2.9
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 50,
+          "Function Name": "is2xxStatusCode",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 50,
+          "Structural Impact": 2.9
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 57,
+          "Function Name": "is3xxStatusCode",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 57,
+          "Structural Impact": 2.9
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 64,
+          "Function Name": "is4xxStatusCode",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 64,
+          "Structural Impact": 2.9
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 71,
+          "Function Name": "is5xxStatusCode",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 71,
+          "Structural Impact": 2.9
+        },
+        {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
           "Deadline Frontier Depth": null,
@@ -487851,107 +487946,12 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 17,
           "Structural Impact": 1.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 43,
-          "Function Name": "is1xxStatusCode",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 43,
-          "Structural Impact": 1.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 50,
-          "Function Name": "is2xxStatusCode",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 50,
-          "Structural Impact": 1.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 57,
-          "Function Name": "is3xxStatusCode",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 57,
-          "Structural Impact": 1.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 64,
-          "Function Name": "is4xxStatusCode",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 64,
-          "Structural Impact": 1.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 71,
-          "Function Name": "is5xxStatusCode",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 71,
-          "Structural Impact": 1.5
         }
       ],
       "fsharp/giraffe_web/HttpContextExtensions.fs": [
         {
-          "Control Flow Branches": 9,
-          "Control Flow Ratio": "37.5%",
+          "Control Flow Branches": 13,
+          "Control Flow Ratio": "54.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 372,
@@ -487966,11 +487966,11 @@
           "Lines of Code (LOC)": 26,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 347,
-          "Structural Impact": 18.6
+          "Structural Impact": 25.5
         },
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "46.7%",
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "60.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 405,
@@ -487985,7 +487985,7 @@
           "Lines of Code (LOC)": 19,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 387,
-          "Structural Impact": 14.8
+          "Structural Impact": 18.3
         },
         {
           "Control Flow Branches": 6,
@@ -489706,8 +489706,8 @@
           "Structural Impact": 89.2
         },
         {
-          "Control Flow Branches": 21,
-          "Control Flow Ratio": "48.8%",
+          "Control Flow Branches": 22,
+          "Control Flow Ratio": "51.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 215,
@@ -489722,11 +489722,11 @@
           "Lines of Code (LOC)": 64,
           "Metaprogramming (Macros, Reflection, goto) Hits": 3,
           "Start Line": 152,
-          "Structural Impact": 34.3
+          "Structural Impact": 35.7
         },
         {
-          "Control Flow Branches": 13,
-          "Control Flow Ratio": "31.7%",
+          "Control Flow Branches": 15,
+          "Control Flow Ratio": "36.6%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 271,
@@ -489741,7 +489741,7 @@
           "Lines of Code (LOC)": 49,
           "Metaprogramming (Macros, Reflection, goto) Hits": 3,
           "Start Line": 223,
-          "Structural Impact": 16.4
+          "Structural Impact": 18.4
         },
         {
           "Control Flow Branches": 11,
@@ -489976,8 +489976,8 @@
       ],
       "fsharp/giraffe_web/Negotiation.fs": [
         {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "24.0%",
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "28.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 133,
@@ -489992,7 +489992,7 @@
           "Lines of Code (LOC)": 30,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 104,
-          "Structural Impact": 8.5
+          "Structural Impact": 9.5
         },
         {
           "Control Flow Branches": 0,
@@ -490054,8 +490054,8 @@
       ],
       "fsharp/giraffe_web/Preconditional.fs": [
         {
-          "Control Flow Branches": 12,
-          "Control Flow Ratio": "80.0%",
+          "Control Flow Branches": 13,
+          "Control Flow Ratio": "86.7%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 80,
@@ -490070,7 +490070,7 @@
           "Lines of Code (LOC)": 15,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 66,
-          "Structural Impact": 23.3
+          "Structural Impact": 25.0
         },
         {
           "Control Flow Branches": 14,
@@ -490092,8 +490092,8 @@
           "Structural Impact": 23.3
         },
         {
-          "Control Flow Branches": 9,
-          "Control Flow Ratio": "64.3%",
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "78.6%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 96,
@@ -490108,11 +490108,11 @@
           "Lines of Code (LOC)": 15,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 82,
-          "Structural Impact": 18.1
+          "Structural Impact": 21.5
         },
         {
-          "Control Flow Branches": 9,
-          "Control Flow Ratio": "75.0%",
+          "Control Flow Branches": 10,
+          "Control Flow Ratio": "83.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 45,
@@ -490127,7 +490127,7 @@
           "Lines of Code (LOC)": 12,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 34,
-          "Structural Impact": 17.9
+          "Structural Impact": 19.7
         },
         {
           "Control Flow Branches": 9,
@@ -490149,8 +490149,8 @@
           "Structural Impact": 14.7
         },
         {
-          "Control Flow Branches": 9,
-          "Control Flow Ratio": "52.9%",
+          "Control Flow Branches": 10,
+          "Control Flow Ratio": "58.8%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 64,
@@ -490165,7 +490165,7 @@
           "Lines of Code (LOC)": 18,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 47,
-          "Structural Impact": 10.9
+          "Structural Impact": 11.9
         },
         {
           "Control Flow Branches": 4,
@@ -490204,6 +490204,25 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 146,
           "Structural Impact": 7.4
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 32,
+          "Function Name": "IsHeadOrGetRequest",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 31,
+          "Structural Impact": 2.1
         },
         {
           "Control Flow Branches": 0,
@@ -490261,25 +490280,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 182,
           "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 32,
-          "Function Name": "IsHeadOrGetRequest",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 2,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 31,
-          "Structural Impact": 1.1
         }
       ],
       "fsharp/giraffe_web/RequestLimitation.fs": [
@@ -490881,6 +490881,25 @@
       ],
       "fsharp/giraffe_web/Streaming.fs": [
         {
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "26.5%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 101,
+          "Function Name": "validateRanges",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 39,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 63,
+          "Structural Impact": 19.3
+        },
+        {
           "Control Flow Branches": 15,
           "Control Flow Ratio": "41.7%",
           "Deadline Frontier Depth": null,
@@ -490898,25 +490917,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 205,
           "Structural Impact": 18.1
-        },
-        {
-          "Control Flow Branches": 8,
-          "Control Flow Ratio": "23.5%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 101,
-          "Function Name": "validateRanges",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 39,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 63,
-          "Structural Impact": 17.5
         },
         {
           "Control Flow Branches": 9,
@@ -490939,6 +490939,25 @@
         },
         {
           "Control Flow Branches": 5,
+          "Control Flow Ratio": "45.5%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 55,
+          "Function Name": "parseRange",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 17,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 39,
+          "Structural Impact": 9.3
+        },
+        {
+          "Control Flow Branches": 5,
           "Control Flow Ratio": "14.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
@@ -490955,25 +490974,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 141,
           "Structural Impact": 8.6
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "36.4%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 55,
-          "Function Name": "parseRange",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 17,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 39,
-          "Structural Impact": 7.9
         },
         {
           "Control Flow Branches": 3,
@@ -679546,6 +679546,44 @@
           "Structural Impact": 21.8
         },
         {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "20.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 234,
+          "Function Name": "dual_pivot_partition",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 5,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 33,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 202,
+          "Structural Impact": 16.3
+        },
+        {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "27.8%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 117,
+          "Function Name": "heapify",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 5,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 18,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 100,
+          "Structural Impact": 15.6
+        },
+        {
           "Control Flow Branches": 7,
           "Control Flow Ratio": "58.3%",
           "Deadline Frontier Depth": null,
@@ -679565,23 +679603,23 @@
           "Structural Impact": 14.5
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "16.0%",
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "25.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
-          "End Line": 234,
-          "Function Name": "dual_pivot_partition",
-          "Has Header Comment": 0,
+          "End Line": 231,
+          "Function Name": "loop",
+          "Has Header Comment": 1,
           "In Critical Section": 0,
-          "Input Parameters": 5,
+          "Input Parameters": 3,
           "Is Documented": 0,
           "Is Interruptible": 0,
           "Is Public": 0,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 33,
+          "Lines of Code (LOC)": 21,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 202,
-          "Structural Impact": 13.9
+          "Start Line": 211,
+          "Structural Impact": 13.1
         },
         {
           "Control Flow Branches": 6,
@@ -679698,25 +679736,6 @@
           "Structural Impact": 11.8
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "20.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 231,
-          "Function Name": "loop",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 3,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 21,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 211,
-          "Structural Impact": 11.1
-        },
-        {
           "Control Flow Branches": 5,
           "Control Flow Ratio": "33.3%",
           "Deadline Frontier Depth": null,
@@ -679755,25 +679774,6 @@
           "Structural Impact": 10.8
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "16.7%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 117,
-          "Function Name": "heapify",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 5,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 18,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 100,
-          "Structural Impact": 10.7
-        },
-        {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "36.4%",
           "Deadline Frontier Depth": null,
@@ -679810,6 +679810,25 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 560,
           "Structural Impact": 10.6
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "26.7%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 1025,
+          "Function Name": "cartesian_product",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1011,
+          "Structural Impact": 9.4
         },
         {
           "Control Flow Branches": 4,
@@ -679907,23 +679926,42 @@
           "Structural Impact": 7.9
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "20.0%",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "28.6%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
-          "End Line": 1025,
-          "Function Name": "cartesian_product",
+          "End Line": 84,
+          "Function Name": "insert_loop",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 5,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 78,
+          "Structural Impact": 7.7
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "23.1%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 614,
+          "Function Name": "find_mapi",
           "Has Header Comment": 0,
           "In Critical Section": 0,
           "Input Parameters": 2,
           "Is Documented": 0,
           "Is Interruptible": 0,
-          "Is Public": 1,
+          "Is Public": 0,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 15,
+          "Lines of Code (LOC)": 13,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1011,
-          "Structural Impact": 7.7
+          "Start Line": 602,
+          "Structural Impact": 7.6
         },
         {
           "Control Flow Branches": 4,
@@ -679980,6 +680018,82 @@
           "Lines of Code (LOC)": 26,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 150,
+          "Structural Impact": 7.3
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "42.9%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 376,
+          "Function Name": "for_all",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 370,
+          "Structural Impact": 7.3
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "37.5%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 386,
+          "Function Name": "for_alli",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 379,
+          "Structural Impact": 7.3
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "42.9%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 411,
+          "Function Name": "exists",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 405,
+          "Structural Impact": 7.3
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "42.9%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 420,
+          "Function Name": "existsi",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 414,
           "Structural Impact": 7.3
         },
         {
@@ -680078,6 +680192,44 @@
           "Structural Impact": 7.1
         },
         {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "33.3%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 700,
+          "Function Name": "exists2_exn",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 695,
+          "Structural Impact": 6.3
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "33.3%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 708,
+          "Function Name": "for_all2_exn",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 703,
+          "Structural Impact": 6.3
+        },
+        {
           "Control Flow Branches": 3,
           "Control Flow Ratio": "60.0%",
           "Deadline Frontier Depth": null,
@@ -680114,25 +680266,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1039,
           "Structural Impact": 5.9
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "15.4%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 614,
-          "Function Name": "find_mapi",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 13,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 602,
-          "Structural Impact": 5.8
         },
         {
           "Control Flow Branches": 2,
@@ -680174,25 +680307,6 @@
         },
         {
           "Control Flow Branches": 2,
-          "Control Flow Ratio": "25.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 386,
-          "Function Name": "for_alli",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 8,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 379,
-          "Structural Impact": 5.6
-        },
-        {
-          "Control Flow Branches": 2,
           "Control Flow Ratio": "22.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
@@ -680212,11 +680326,11 @@
         },
         {
           "Control Flow Branches": 2,
-          "Control Flow Ratio": "28.6%",
+          "Control Flow Ratio": "50.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
-          "End Line": 376,
-          "Function Name": "for_all",
+          "End Line": 305,
+          "Function Name": "get_opt",
           "Has Header Comment": 0,
           "In Critical Section": 0,
           "Input Parameters": 2,
@@ -680224,37 +680338,18 @@
           "Is Interruptible": 0,
           "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 7,
+          "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 370,
-          "Structural Impact": 5.5
+          "Start Line": 302,
+          "Structural Impact": 5.4
         },
         {
           "Control Flow Branches": 2,
-          "Control Flow Ratio": "28.6%",
+          "Control Flow Ratio": "100.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
-          "End Line": 411,
-          "Function Name": "exists",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 7,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 405,
-          "Structural Impact": 5.5
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "28.6%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 420,
-          "Function Name": "existsi",
+          "End Line": 309,
+          "Function Name": "get_or_null",
           "Has Header Comment": 0,
           "In Critical Section": 0,
           "Input Parameters": 2,
@@ -680262,29 +680357,10 @@
           "Is Interruptible": 0,
           "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 7,
+          "Lines of Code (LOC)": 2,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 414,
-          "Structural Impact": 5.5
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "14.3%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 84,
-          "Function Name": "insert_loop",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 5,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 7,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 78,
-          "Structural Impact": 5.2
+          "Start Line": 308,
+          "Structural Impact": 5.3
         },
         {
           "Control Flow Branches": 1,
@@ -680477,41 +680553,60 @@
           "Structural Impact": 4.5
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "16.7%",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "50.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
-          "End Line": 700,
-          "Function Name": "exists2_exn",
-          "Has Header Comment": 0,
+          "End Line": 226,
+          "Function Name": "scan_backwards",
+          "Has Header Comment": 1,
           "In Critical Section": 0,
-          "Input Parameters": 3,
+          "Input Parameters": 1,
           "Is Documented": 0,
           "Is Interruptible": 0,
-          "Is Public": 1,
+          "Is Public": 0,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
+          "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 695,
+          "Start Line": 223,
+          "Structural Impact": 4.4
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "100.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 698,
+          "Function Name": "loop",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 697,
           "Structural Impact": 4.3
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "16.7%",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "100.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
-          "End Line": 708,
-          "Function Name": "for_all2_exn",
+          "End Line": 706,
+          "Function Name": "loop",
           "Has Header Comment": 0,
           "In Critical Section": 0,
-          "Input Parameters": 3,
+          "Input Parameters": 1,
           "Is Documented": 0,
           "Is Interruptible": 0,
-          "Is Public": 1,
+          "Is Public": 0,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
+          "Lines of Code (LOC)": 2,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 703,
+          "Start Line": 705,
           "Structural Impact": 4.3
         },
         {
@@ -680630,25 +680725,6 @@
         },
         {
           "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 305,
-          "Function Name": "get_opt",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 302,
-          "Structural Impact": 3.7
-        },
-        {
-          "Control Flow Branches": 1,
           "Control Flow Ratio": "20.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
@@ -680721,25 +680797,6 @@
           "Lines of Code (LOC)": 2,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 151,
-          "Structural Impact": 3.6
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "50.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 309,
-          "Function Name": "get_or_null",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 2,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 308,
           "Structural Impact": 3.6
         },
         {
@@ -680912,63 +680969,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1002,
           "Structural Impact": 3.1
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 226,
-          "Function Name": "scan_backwards",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 223,
-          "Structural Impact": 3.0
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "50.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 698,
-          "Function Name": "loop",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 2,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 697,
-          "Structural Impact": 2.9
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "50.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 706,
-          "Function Name": "loop",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 2,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 705,
-          "Structural Impact": 2.9
         },
         {
           "Control Flow Branches": 0,
@@ -682019,6 +682019,44 @@
           "Structural Impact": 4.3
         },
         {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "60.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 133,
+          "Function Name": "sub",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 129,
+          "Structural Impact": 4.2
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "60.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 164,
+          "Function Name": "fill",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 160,
+          "Structural Impact": 4.2
+        },
+        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "25.0%",
           "Deadline Frontier Depth": null,
@@ -682190,44 +682228,6 @@
           "Structural Impact": 2.3
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "20.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 133,
-          "Function Name": "sub",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 5,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 129,
-          "Structural Impact": 2.2
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "20.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 164,
-          "Function Name": "fill",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 5,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 160,
-          "Structural Impact": 2.2
-        },
-        {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
           "Deadline Frontier Depth": null,
@@ -682387,6 +682387,25 @@
           "Structural Impact": 15.3
         },
         {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "100.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 487,
+          "Function Name": "exists",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 482,
+          "Structural Impact": 12.4
+        },
+        {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "12.1%",
           "Deadline Frontier Depth": null,
@@ -682480,25 +682499,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 490,
           "Structural Impact": 9.1
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "66.7%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 487,
-          "Function Name": "exists",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 482,
-          "Structural Impact": 9.0
         },
         {
           "Control Flow Branches": 5,
@@ -683055,8 +683055,27 @@
       "ocaml/janestreet_base/avltree.mli": [],
       "ocaml/janestreet_base/backtrace.ml": [
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "50.0%",
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "30.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 22,
+          "Function Name": "string_contains_pair",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 13,
+          "Structural Impact": 8.5
+        },
+        {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "62.5%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 59,
@@ -683071,7 +683090,45 @@
           "Lines of Code (LOC)": 8,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 52,
-          "Structural Impact": 5.4
+          "Structural Impact": 6.4
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "50.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 20,
+          "Function Name": "string_contains_pair_starting_at",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 15,
+          "Structural Impact": 6.0
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 10,
+          "Function Name": "string_starts_with",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 3.6
         },
         {
           "Control Flow Branches": 1,
@@ -683116,25 +683173,6 @@
           "Control Flow Ratio": "0.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
-          "End Line": 22,
-          "Function Name": "string_contains_pair",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 3,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 10,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 13,
-          "Structural Impact": 2.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
           "End Line": 67,
           "Function Name": "with_recording",
           "Has Header Comment": 1,
@@ -683148,44 +683186,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 64,
           "Structural Impact": 1.9
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 10,
-          "Function Name": "string_starts_with",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 2,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 9,
-          "Structural Impact": 1.8
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 20,
-          "Function Name": "string_contains_pair_starting_at",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 15,
-          "Structural Impact": 1.7
         },
         {
           "Control Flow Branches": 0,
@@ -683811,6 +683811,25 @@
           "Structural Impact": 4.5
         },
         {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 39,
+          "Function Name": "between",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 39,
+          "Structural Impact": 4.0
+        },
+        {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
           "Deadline Frontier Depth": null,
@@ -683828,25 +683847,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 42,
           "Structural Impact": 2.1
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 39,
-          "Function Name": "between",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 3,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 39,
-          "Structural Impact": 2.0
         },
         {
           "Control Flow Branches": 0,
@@ -946797,8 +946797,8 @@
     "tcl/macports_port_api": {
       "tcl/macports_port_api/fetch_common.tcl": [
         {
-          "Control Flow Branches": 16,
-          "Control Flow Ratio": "27.1%",
+          "Control Flow Branches": 17,
+          "Control Flow Ratio": "28.8%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 228,
@@ -946813,11 +946813,11 @@
           "Lines of Code (LOC)": 67,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 162,
-          "Structural Impact": 32.8
+          "Structural Impact": 34.5
         },
         {
-          "Control Flow Branches": 11,
-          "Control Flow Ratio": "29.7%",
+          "Control Flow Branches": 13,
+          "Control Flow Ratio": "35.1%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 155,
@@ -946832,7 +946832,7 @@
           "Lines of Code (LOC)": 52,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 104,
-          "Structural Impact": 29.4
+          "Structural Impact": 33.9
         },
         {
           "Control Flow Branches": 5,
@@ -946854,8 +946854,8 @@
           "Structural Impact": 11.5
         },
         {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "20.0%",
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "24.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 73,
@@ -946870,7 +946870,26 @@
           "Lines of Code (LOC)": 25,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 49,
-          "Structural Impact": 9.7
+          "Structural Impact": 11.1
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "25.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 100,
+          "Function Name": "portfetch::separate_tag",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 87,
+          "Structural Impact": 6.4
         },
         {
           "Control Flow Branches": 3,
@@ -946890,25 +946909,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 254,
           "Structural Impact": 5.0
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "16.7%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 100,
-          "Function Name": "portfetch::separate_tag",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 14,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 87,
-          "Structural Impact": 4.9
         },
         {
           "Control Flow Branches": 1,
@@ -946992,6 +946992,25 @@
       "tcl/macports_port_api/portactivate.tcl": [
         {
           "Control Flow Branches": 4,
+          "Control Flow Ratio": "23.5%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 108,
+          "Function Name": "portactivate::activate_finish",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 24,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 85,
+          "Structural Impact": 8.3
+        },
+        {
+          "Control Flow Branches": 4,
           "Control Flow Ratio": "20.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
@@ -947011,26 +947030,7 @@
         },
         {
           "Control Flow Branches": 3,
-          "Control Flow Ratio": "17.6%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 108,
-          "Function Name": "portactivate::activate_finish",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 24,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 85,
-          "Structural Impact": 6.9
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "16.7%",
+          "Control Flow Ratio": "50.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 59,
@@ -947045,7 +947045,7 @@
           "Lines of Code (LOC)": 7,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 53,
-          "Structural Impact": 3.2
+          "Structural Impact": 6.0
         }
       ],
       "tcl/macports_port_api/portbuild.tcl": [
@@ -947069,27 +947069,8 @@
           "Structural Impact": 19.4
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "13.8%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 173,
-          "Function Name": "portbuild::build_getjobs",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 32,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 142,
-          "Structural Impact": 8.7
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "13.3%",
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "53.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 202,
@@ -947104,11 +947085,49 @@
           "Lines of Code (LOC)": 16,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 187,
-          "Structural Impact": 5.0
+          "Structural Impact": 13.5
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "20.0%",
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "17.2%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 173,
+          "Function Name": "portbuild::build_getjobs",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 32,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 142,
+          "Structural Impact": 10.1
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "44.4%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 185,
+          "Function Name": "portbuild::build_getargs",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 175,
+          "Structural Impact": 7.6
+        },
+        {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "33.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 85,
@@ -947123,7 +947142,7 @@
           "Lines of Code (LOC)": 15,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 71,
-          "Structural Impact": 4.8
+          "Structural Impact": 6.8
         },
         {
           "Control Flow Branches": 1,
@@ -947143,25 +947162,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 215,
           "Structural Impact": 3.5
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "11.1%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 185,
-          "Function Name": "portbuild::build_getargs",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 11,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 175,
-          "Structural Impact": 3.4
         },
         {
           "Control Flow Branches": 1,
@@ -947185,8 +947185,8 @@
       ],
       "tcl/macports_port_api/portbump.tcl": [
         {
-          "Control Flow Branches": 27,
-          "Control Flow Ratio": "20.3%",
+          "Control Flow Branches": 30,
+          "Control Flow Ratio": "22.6%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 377,
@@ -947201,11 +947201,11 @@
           "Lines of Code (LOC)": 189,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 189,
-          "Structural Impact": 49.0
+          "Structural Impact": 53.3
         },
         {
-          "Control Flow Branches": 13,
-          "Control Flow Ratio": "24.5%",
+          "Control Flow Branches": 14,
+          "Control Flow Ratio": "26.4%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 157,
@@ -947220,7 +947220,7 @@
           "Lines of Code (LOC)": 61,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 97,
-          "Structural Impact": 34.4
+          "Structural Impact": 36.6
         },
         {
           "Control Flow Branches": 4,
@@ -947282,8 +947282,8 @@
       ],
       "tcl/macports_port_api/portchecksum.tcl": [
         {
-          "Control Flow Branches": 23,
-          "Control Flow Ratio": "24.2%",
+          "Control Flow Branches": 28,
+          "Control Flow Ratio": "29.5%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 394,
@@ -947298,11 +947298,11 @@
           "Lines of Code (LOC)": 150,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 245,
-          "Structural Impact": 41.4
+          "Structural Impact": 48.5
         },
         {
-          "Control Flow Branches": 8,
-          "Control Flow Ratio": "17.4%",
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "23.9%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 184,
@@ -947317,7 +947317,7 @@
           "Lines of Code (LOC)": 73,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 112,
-          "Structural Impact": 16.4
+          "Structural Impact": 20.6
         },
         {
           "Control Flow Branches": 1,
@@ -947455,8 +947455,8 @@
       ],
       "tcl/macports_port_api/portclean.tcl": [
         {
-          "Control Flow Branches": 20,
-          "Control Flow Ratio": "26.7%",
+          "Control Flow Branches": 23,
+          "Control Flow Ratio": "30.7%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 175,
@@ -947471,49 +947471,11 @@
           "Lines of Code (LOC)": 82,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 94,
-          "Structural Impact": 33.8
+          "Structural Impact": 38.0
         },
         {
-          "Control Flow Branches": 11,
-          "Control Flow Ratio": "27.5%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 296,
-          "Function Name": "portclean::clean_archive",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 53,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 244,
-          "Structural Impact": 19.6
-        },
-        {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "14.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 226,
-          "Function Name": "portclean::clean_work",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 50,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 177,
-          "Structural Impact": 12.4
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "15.4%",
+          "Control Flow Branches": 21,
+          "Control Flow Ratio": "80.8%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 88,
@@ -947528,7 +947490,45 @@
           "Lines of Code (LOC)": 28,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 61,
-          "Structural Impact": 8.5
+          "Structural Impact": 32.5
+        },
+        {
+          "Control Flow Branches": 13,
+          "Control Flow Ratio": "32.5%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 296,
+          "Function Name": "portclean::clean_archive",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 53,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 244,
+          "Structural Impact": 22.4
+        },
+        {
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "18.6%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 226,
+          "Function Name": "portclean::clean_work",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 50,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 177,
+          "Structural Impact": 15.2
         },
         {
           "Control Flow Branches": 3,
@@ -947550,8 +947550,8 @@
           "Structural Impact": 6.5
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "14.3%",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "28.6%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 59,
@@ -947566,7 +947566,7 @@
           "Lines of Code (LOC)": 9,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 51,
-          "Structural Impact": 3.3
+          "Structural Impact": 4.7
         }
       ],
       "tcl/macports_port_api/portdeactivate.tcl": [
@@ -947590,8 +947590,8 @@
           "Structural Impact": 7.9
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "16.7%",
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "50.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 56,
@@ -947606,7 +947606,7 @@
           "Lines of Code (LOC)": 7,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 50,
-          "Structural Impact": 3.2
+          "Structural Impact": 6.0
         }
       ],
       "tcl/macports_port_api/portdepends.tcl": [
@@ -947651,8 +947651,8 @@
       ],
       "tcl/macports_port_api/portdestroot.tcl": [
         {
-          "Control Flow Branches": 69,
-          "Control Flow Ratio": "26.2%",
+          "Control Flow Branches": 81,
+          "Control Flow Ratio": "30.8%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 453,
@@ -947667,11 +947667,11 @@
           "Lines of Code (LOC)": 309,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 145,
-          "Structural Impact": 114.4
+          "Structural Impact": 131.4
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "12.5%",
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "18.8%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 126,
@@ -947686,7 +947686,26 @@
           "Lines of Code (LOC)": 44,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 83,
-          "Structural Impact": 9.3
+          "Structural Impact": 12.1
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "44.4%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 81,
+          "Function Name": "portdestroot::destroot_getargs",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 71,
+          "Structural Impact": 7.6
         },
         {
           "Control Flow Branches": 2,
@@ -947706,31 +947725,12 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 128,
           "Structural Impact": 5.0
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "11.1%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 81,
-          "Function Name": "portdestroot::destroot_getargs",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 11,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 71,
-          "Structural Impact": 3.4
         }
       ],
       "tcl/macports_port_api/portdistcheck.tcl": [
         {
-          "Control Flow Branches": 18,
-          "Control Flow Ratio": "22.2%",
+          "Control Flow Branches": 20,
+          "Control Flow Ratio": "24.7%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 142,
@@ -947745,13 +947745,13 @@
           "Lines of Code (LOC)": 90,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 53,
-          "Structural Impact": 31.4
+          "Structural Impact": 34.2
         }
       ],
       "tcl/macports_port_api/portdistfiles.tcl": [
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "22.6%",
+          "Control Flow Branches": 12,
+          "Control Flow Ratio": "38.7%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 101,
@@ -947766,7 +947766,7 @@
           "Lines of Code (LOC)": 48,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 54,
-          "Structural Impact": 13.7
+          "Structural Impact": 20.8
         },
         {
           "Control Flow Branches": 0,
@@ -947790,8 +947790,8 @@
       ],
       "tcl/macports_port_api/portextract.tcl": [
         {
-          "Control Flow Branches": 12,
-          "Control Flow Ratio": "28.6%",
+          "Control Flow Branches": 14,
+          "Control Flow Ratio": "33.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 277,
@@ -947806,7 +947806,7 @@
           "Lines of Code (LOC)": 54,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 224,
-          "Structural Impact": 21.1
+          "Structural Impact": 23.9
         },
         {
           "Control Flow Branches": 10,
@@ -947828,6 +947828,25 @@
           "Structural Impact": 12.3
         },
         {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "36.4%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 170,
+          "Function Name": "portextract::set_extract_type",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 158,
+          "Structural Impact": 10.7
+        },
+        {
           "Control Flow Branches": 8,
           "Control Flow Ratio": "36.4%",
           "Deadline Frontier Depth": null,
@@ -947847,27 +947866,8 @@
           "Structural Impact": 10.1
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "27.3%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 170,
-          "Function Name": "portextract::set_extract_type",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 3,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 13,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 158,
-          "Structural Impact": 8.7
-        },
-        {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "35.3%",
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "41.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 188,
@@ -947882,7 +947882,7 @@
           "Lines of Code (LOC)": 17,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 172,
-          "Structural Impact": 7.8
+          "Structural Impact": 8.8
         },
         {
           "Control Flow Branches": 5,
@@ -947963,8 +947963,8 @@
       ],
       "tcl/macports_port_api/portfetch.tcl": [
         {
-          "Control Flow Branches": 36,
-          "Control Flow Ratio": "26.7%",
+          "Control Flow Branches": 37,
+          "Control Flow Ratio": "27.4%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 598,
@@ -947979,11 +947979,11 @@
           "Lines of Code (LOC)": 148,
           "Metaprogramming (Macros, Reflection, goto) Hits": 2,
           "Start Line": 451,
-          "Structural Impact": 71.5
+          "Structural Impact": 73.2
         },
         {
-          "Control Flow Branches": 8,
-          "Control Flow Ratio": "21.1%",
+          "Control Flow Branches": 10,
+          "Control Flow Ratio": "26.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 329,
@@ -947998,11 +947998,11 @@
           "Lines of Code (LOC)": 43,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 287,
-          "Structural Impact": 14.9
+          "Structural Impact": 17.7
         },
         {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "17.2%",
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "20.7%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 156,
@@ -948017,7 +948017,45 @@
           "Lines of Code (LOC)": 30,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 127,
-          "Structural Impact": 13.5
+          "Structural Impact": 15.5
+        },
+        {
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "44.4%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 354,
+          "Function Name": "portfetch::svn_proxy_args",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 336,
+          "Structural Impact": 13.7
+        },
+        {
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "26.9%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 283,
+          "Function Name": "portfetch::bzrfetch",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 37,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 247,
+          "Structural Impact": 13.2
         },
         {
           "Control Flow Branches": 7,
@@ -948037,25 +948075,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 357,
           "Structural Impact": 13.1
-        },
-        {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "23.1%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 283,
-          "Function Name": "portfetch::bzrfetch",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 37,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 247,
-          "Structural Impact": 11.7
         },
         {
           "Control Flow Branches": 6,
@@ -948134,25 +948153,6 @@
           "Structural Impact": 9.4
         },
         {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "27.8%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 354,
-          "Function Name": "portfetch::svn_proxy_args",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 19,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 336,
-          "Structural Impact": 9.4
-        },
-        {
           "Control Flow Branches": 3,
           "Control Flow Ratio": "17.6%",
           "Deadline Frontier Depth": null,
@@ -948191,6 +948191,63 @@
           "Structural Impact": 6.6
         },
         {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "20.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 761,
+          "Function Name": "portfetch::fetch_main",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 743,
+          "Structural Impact": 6.6
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "21.4%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 244,
+          "Function Name": "portfetch::checkfiles",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 16,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 229,
+          "Structural Impact": 6.5
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "37.5%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 166,
+          "Function Name": "portfetch::find_git_path",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 158,
+          "Structural Impact": 6.1
+        },
+        {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "25.0%",
           "Deadline Frontier Depth": null,
@@ -948211,25 +948268,6 @@
         },
         {
           "Control Flow Branches": 2,
-          "Control Flow Ratio": "13.3%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 761,
-          "Function Name": "portfetch::fetch_main",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 19,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 743,
-          "Structural Impact": 5.2
-        },
-        {
-          "Control Flow Branches": 2,
           "Control Flow Ratio": "18.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
@@ -948246,25 +948284,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 724,
           "Structural Impact": 4.9
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "25.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 166,
-          "Function Name": "portfetch::find_git_path",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 9,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 158,
-          "Structural Impact": 4.7
         },
         {
           "Control Flow Branches": 2,
@@ -948303,25 +948322,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 612,
           "Structural Impact": 4.7
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "7.1%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 244,
-          "Function Name": "portfetch::checkfiles",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 16,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 229,
-          "Structural Impact": 3.6
         },
         {
           "Control Flow Branches": 2,
@@ -948421,8 +948421,8 @@
       ],
       "tcl/macports_port_api/portinstall.tcl": [
         {
-          "Control Flow Branches": 29,
-          "Control Flow Ratio": "21.0%",
+          "Control Flow Branches": 30,
+          "Control Flow Ratio": "21.7%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 283,
@@ -948437,7 +948437,7 @@
           "Lines of Code (LOC)": 172,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 112,
-          "Structural Impact": 60.6
+          "Structural Impact": 62.3
         },
         {
           "Control Flow Branches": 18,
@@ -948459,8 +948459,8 @@
           "Structural Impact": 32.4
         },
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "21.2%",
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "24.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 92,
@@ -948475,11 +948475,11 @@
           "Lines of Code (LOC)": 36,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 57,
-          "Structural Impact": 13.1
+          "Structural Impact": 14.5
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "11.1%",
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "33.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 110,
@@ -948494,13 +948494,13 @@
           "Lines of Code (LOC)": 17,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 94,
-          "Structural Impact": 3.7
+          "Structural Impact": 6.5
         }
       ],
       "tcl/macports_port_api/portlint.tcl": [
         {
-          "Control Flow Branches": 141,
-          "Control Flow Ratio": "26.8%",
+          "Control Flow Branches": 167,
+          "Control Flow Ratio": "31.7%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 927,
@@ -948515,11 +948515,11 @@
           "Lines of Code (LOC)": 640,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 288,
-          "Structural Impact": 232.8
+          "Structural Impact": 269.6
         },
         {
-          "Control Flow Branches": 12,
-          "Control Flow Ratio": "16.4%",
+          "Control Flow Branches": 15,
+          "Control Flow Ratio": "20.5%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 249,
@@ -948534,7 +948534,7 @@
           "Lines of Code (LOC)": 93,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 157,
-          "Structural Impact": 23.0
+          "Structural Impact": 27.3
         },
         {
           "Control Flow Branches": 11,
@@ -948556,8 +948556,8 @@
           "Structural Impact": 18.5
         },
         {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "28.6%",
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "33.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 148,
@@ -948572,11 +948572,11 @@
           "Lines of Code (LOC)": 24,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 125,
-          "Structural Impact": 11.1
+          "Structural Impact": 12.5
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "16.7%",
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "33.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 281,
@@ -948591,7 +948591,7 @@
           "Lines of Code (LOC)": 24,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 258,
-          "Structural Impact": 6.9
+          "Structural Impact": 11.1
         },
         {
           "Control Flow Branches": 0,
@@ -948615,8 +948615,8 @@
       ],
       "tcl/macports_port_api/portlivecheck.tcl": [
         {
-          "Control Flow Branches": 68,
-          "Control Flow Ratio": "27.8%",
+          "Control Flow Branches": 74,
+          "Control Flow Ratio": "30.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 359,
@@ -948631,7 +948631,7 @@
           "Lines of Code (LOC)": 279,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 81,
-          "Structural Impact": 111.5
+          "Structural Impact": 120.0
         },
         {
           "Control Flow Branches": 2,
@@ -948693,8 +948693,8 @@
       ],
       "tcl/macports_port_api/portload.tcl": [
         {
-          "Control Flow Branches": 14,
-          "Control Flow Ratio": "32.6%",
+          "Control Flow Branches": 18,
+          "Control Flow Ratio": "41.9%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 92,
@@ -948709,7 +948709,7 @@
           "Lines of Code (LOC)": 44,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 49,
-          "Structural Impact": 23.4
+          "Structural Impact": 29.1
         }
       ],
       "tcl/macports_port_api/portmain.tcl": [
@@ -948733,8 +948733,8 @@
           "Structural Impact": 24.9
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "20.0%",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "40.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 69,
@@ -948749,7 +948749,7 @@
           "Lines of Code (LOC)": 5,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 65,
-          "Structural Impact": 4.2
+          "Structural Impact": 6.2
         },
         {
           "Control Flow Branches": 1,
@@ -948952,8 +948952,8 @@
       ],
       "tcl/macports_registry/portimage.tcl": [
         {
-          "Control Flow Branches": 33,
-          "Control Flow Ratio": "17.1%",
+          "Control Flow Branches": 40,
+          "Control Flow Ratio": "20.7%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 967,
@@ -948968,30 +948968,11 @@
           "Lines of Code (LOC)": 285,
           "Metaprogramming (Macros, Reflection, goto) Hits": 3,
           "Start Line": 683,
-          "Structural Impact": 73.1
+          "Structural Impact": 85.3
         },
         {
-          "Control Flow Branches": 39,
-          "Control Flow Ratio": "25.5%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 595,
-          "Function Name": "extract_archive_to_imagedir",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 166,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 430,
-          "Structural Impact": 64.9
-        },
-        {
-          "Control Flow Branches": 19,
-          "Control Flow Ratio": "27.5%",
+          "Control Flow Branches": 25,
+          "Control Flow Ratio": "36.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 257,
@@ -949006,11 +948987,30 @@
           "Lines of Code (LOC)": 96,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 162,
-          "Structural Impact": 53.8
+          "Structural Impact": 68.5
         },
         {
-          "Control Flow Branches": 14,
-          "Control Flow Ratio": "27.5%",
+          "Control Flow Branches": 40,
+          "Control Flow Ratio": "26.1%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 595,
+          "Function Name": "extract_archive_to_imagedir",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 166,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 430,
+          "Structural Impact": 66.3
+        },
+        {
+          "Control Flow Branches": 16,
+          "Control Flow Ratio": "31.4%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 393,
@@ -949025,11 +949025,11 @@
           "Lines of Code (LOC)": 63,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 331,
-          "Structural Impact": 36.7
+          "Structural Impact": 41.2
         },
         {
-          "Control Flow Branches": 12,
-          "Control Flow Ratio": "22.2%",
+          "Control Flow Branches": 14,
+          "Control Flow Ratio": "25.9%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 150,
@@ -949044,7 +949044,7 @@
           "Lines of Code (LOC)": 73,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 78,
-          "Structural Impact": 35.5
+          "Structural Impact": 40.4
         },
         {
           "Control Flow Branches": 12,
@@ -949066,27 +949066,8 @@
           "Structural Impact": 34.8
         },
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "14.6%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 1080,
-          "Function Name": "_deactivate_contents",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 4,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 87,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 994,
-          "Structural Impact": 22.2
-        },
-        {
-          "Control Flow Branches": 12,
-          "Control Flow Ratio": "19.7%",
+          "Control Flow Branches": 16,
+          "Control Flow Ratio": "26.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 1150,
@@ -949101,11 +949082,30 @@
           "Lines of Code (LOC)": 68,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1083,
-          "Structural Impact": 21.8
+          "Structural Impact": 27.4
         },
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "15.2%",
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "18.8%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 1080,
+          "Function Name": "_deactivate_contents",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 4,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 87,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 994,
+          "Structural Impact": 26.7
+        },
+        {
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "17.4%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 680,
@@ -949120,7 +949120,7 @@
           "Lines of Code (LOC)": 47,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 634,
-          "Structural Impact": 13.7
+          "Structural Impact": 15.1
         },
         {
           "Control Flow Branches": 4,
@@ -949161,6 +949161,25 @@
           "Structural Impact": 11.8
         },
         {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "20.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 624,
+          "Function Name": "_extract_progress",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 28,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 597,
+          "Structural Impact": 8.5
+        },
+        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "25.0%",
           "Deadline Frontier Depth": null,
@@ -949199,25 +949218,6 @@
           "Structural Impact": 6.4
         },
         {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "10.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 624,
-          "Function Name": "_extract_progress",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 28,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 597,
-          "Structural Impact": 5.6
-        },
-        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "16.7%",
           "Deadline Frontier Depth": null,
@@ -949239,8 +949239,8 @@
       ],
       "tcl/macports_registry/portuninstall.tcl": [
         {
-          "Control Flow Branches": 66,
-          "Control Flow Ratio": "29.3%",
+          "Control Flow Branches": 81,
+          "Control Flow Ratio": "36.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 414,
@@ -949255,11 +949255,11 @@
           "Lines of Code (LOC)": 282,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 133,
-          "Structural Impact": 178.2
+          "Structural Impact": 215.0
         },
         {
-          "Control Flow Branches": 16,
-          "Control Flow Ratio": "30.2%",
+          "Control Flow Branches": 17,
+          "Control Flow Ratio": "32.1%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 105,
@@ -949274,7 +949274,7 @@
           "Lines of Code (LOC)": 62,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 44,
-          "Structural Impact": 32.5
+          "Structural Impact": 34.3
         },
         {
           "Control Flow Branches": 3,
@@ -949317,8 +949317,8 @@
       ],
       "tcl/macports_registry/receipt_flat.tcl": [
         {
-          "Control Flow Branches": 21,
-          "Control Flow Ratio": "29.2%",
+          "Control Flow Branches": 22,
+          "Control Flow Ratio": "30.6%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 207,
@@ -949333,11 +949333,11 @@
           "Lines of Code (LOC)": 105,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 103,
-          "Structural Impact": 59.1
+          "Structural Impact": 61.6
         },
         {
-          "Control Flow Branches": 15,
-          "Control Flow Ratio": "23.1%",
+          "Control Flow Branches": 16,
+          "Control Flow Ratio": "24.6%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 528,
@@ -949352,7 +949352,7 @@
           "Lines of Code (LOC)": 82,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 447,
-          "Structural Impact": 31.8
+          "Structural Impact": 33.5
         },
         {
           "Control Flow Branches": 7,
@@ -949374,8 +949374,8 @@
           "Structural Impact": 25.1
         },
         {
-          "Control Flow Branches": 11,
-          "Control Flow Ratio": "27.5%",
+          "Control Flow Branches": 12,
+          "Control Flow Ratio": "30.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 594,
@@ -949390,7 +949390,26 @@
           "Lines of Code (LOC)": 59,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 536,
-          "Structural Impact": 19.9
+          "Structural Impact": 21.3
+        },
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "26.1%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 341,
+          "Function Name": "write_entry",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 5,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 31,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 311,
+          "Structural Impact": 18.7
         },
         {
           "Control Flow Branches": 6,
@@ -949412,27 +949431,8 @@
           "Structural Impact": 17.3
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "17.4%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 341,
-          "Function Name": "write_entry",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 5,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 31,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
-          "Start Line": 311,
-          "Structural Impact": 13.8
-        },
-        {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "28.6%",
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "33.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 98,
@@ -949447,11 +949447,11 @@
           "Lines of Code (LOC)": 27,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 72,
-          "Structural Impact": 13.5
+          "Structural Impact": 15.2
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "23.1%",
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "30.8%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 780,
@@ -949466,11 +949466,11 @@
           "Lines of Code (LOC)": 13,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 768,
-          "Structural Impact": 9.6
+          "Structural Impact": 11.8
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "23.1%",
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "30.8%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 795,
@@ -949485,7 +949485,26 @@
           "Lines of Code (LOC)": 13,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 783,
-          "Structural Impact": 9.6
+          "Structural Impact": 11.8
+        },
+        {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "27.8%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 765,
+          "Function Name": "open_dep_map",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 21,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 745,
+          "Structural Impact": 9.5
         },
         {
           "Control Flow Branches": 4,
@@ -949505,25 +949524,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 630,
           "Structural Impact": 8.3
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "22.2%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 765,
-          "Function Name": "open_dep_map",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 21,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 745,
-          "Structural Impact": 8.1
         },
         {
           "Control Flow Branches": 3,
@@ -949581,6 +949581,25 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 344,
           "Structural Impact": 7.4
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "20.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 861,
+          "Function Name": "write_dep_map",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 23,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 839,
+          "Structural Impact": 6.8
         },
         {
           "Control Flow Branches": 3,
@@ -949676,25 +949695,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 797,
           "Structural Impact": 4.4
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "6.7%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 861,
-          "Function Name": "write_dep_map",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 23,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
-          "Start Line": 839,
-          "Structural Impact": 4.0
         },
         {
           "Control Flow Branches": 1,
@@ -949814,7 +949814,26 @@
       "tcl/macports_registry/receipt_sqlite.tcl": [
         {
           "Control Flow Branches": 10,
-          "Control Flow Ratio": "24.4%",
+          "Control Flow Ratio": "47.6%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 265,
+          "Function Name": "installed",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 30,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 236,
+          "Structural Impact": 20.6
+        },
+        {
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "26.8%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 432,
@@ -949829,7 +949848,7 @@
           "Lines of Code (LOC)": 43,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 390,
-          "Structural Impact": 17.7
+          "Structural Impact": 19.1
         },
         {
           "Control Flow Branches": 6,
@@ -949870,23 +949889,23 @@
           "Structural Impact": 16.9
         },
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "33.3%",
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "45.5%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
-          "End Line": 265,
-          "Function Name": "installed",
+          "End Line": 173,
+          "Function Name": "port_registered",
           "Has Header Comment": 1,
           "In Critical Section": 0,
-          "Input Parameters": 2,
+          "Input Parameters": 1,
           "Is Documented": 1,
           "Is Interruptible": 0,
-          "Is Public": 0,
+          "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 30,
+          "Lines of Code (LOC)": 16,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 236,
-          "Structural Impact": 15.4
+          "Start Line": 158,
+          "Structural Impact": 9.3
         },
         {
           "Control Flow Branches": 3,
@@ -949908,23 +949927,23 @@
           "Structural Impact": 8.7
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "27.3%",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "33.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
-          "End Line": 173,
-          "Function Name": "port_registered",
+          "End Line": 109,
+          "Function Name": "entry_exists",
           "Has Header Comment": 1,
           "In Critical Section": 0,
-          "Input Parameters": 1,
+          "Input Parameters": 4,
           "Is Documented": 1,
           "Is Interruptible": 0,
           "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 16,
+          "Lines of Code (LOC)": 9,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 158,
-          "Structural Impact": 6.5
+          "Start Line": 101,
+          "Structural Impact": 7.2
         },
         {
           "Control Flow Branches": 3,
@@ -949984,27 +950003,8 @@
           "Structural Impact": 5.7
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "16.7%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 109,
-          "Function Name": "entry_exists",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 4,
-          "Is Documented": 1,
-          "Is Interruptible": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 9,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 101,
-          "Structural Impact": 4.9
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "16.7%",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "33.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 125,
@@ -950019,7 +950019,7 @@
           "Lines of Code (LOC)": 9,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 117,
-          "Structural Impact": 3.3
+          "Structural Impact": 4.7
         },
         {
           "Control Flow Branches": 0,
@@ -950710,8 +950710,8 @@
       ],
       "tcl/macports_registry/registry_util.tcl": [
         {
-          "Control Flow Branches": 14,
-          "Control Flow Ratio": "31.8%",
+          "Control Flow Branches": 16,
+          "Control Flow Ratio": "36.4%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 123,
@@ -950726,11 +950726,11 @@
           "Lines of Code (LOC)": 56,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 68,
-          "Structural Impact": 32.8
+          "Structural Impact": 36.8
         },
         {
-          "Control Flow Branches": 12,
-          "Control Flow Ratio": "25.0%",
+          "Control Flow Branches": 14,
+          "Control Flow Ratio": "29.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 175,
@@ -950745,7 +950745,7 @@
           "Lines of Code (LOC)": 49,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 127,
-          "Structural Impact": 28.4
+          "Structural Impact": 32.5
         },
         {
           "Control Flow Branches": 1,
@@ -950811,8 +950811,8 @@
       "tcl/sqlite/README.md": [],
       "tcl/sqlite/malloc_common.tcl": [
         {
-          "Control Flow Branches": 22,
-          "Control Flow Ratio": "25.0%",
+          "Control Flow Branches": 25,
+          "Control Flow Ratio": "28.4%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 537,
@@ -950827,7 +950827,7 @@
           "Lines of Code (LOC)": 122,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 416,
-          "Structural Impact": 45.9
+          "Structural Impact": 51.1
         },
         {
           "Control Flow Branches": 13,
@@ -950849,8 +950849,8 @@
           "Structural Impact": 30.2
         },
         {
-          "Control Flow Branches": 8,
-          "Control Flow Ratio": "16.7%",
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "22.9%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 629,
@@ -950865,7 +950865,26 @@
           "Lines of Code (LOC)": 57,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 573,
-          "Structural Impact": 23.0
+          "Structural Impact": 29.7
+        },
+        {
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "17.1%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 390,
+          "Function Name": "do_one_faultsim_test",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 65,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 326,
+          "Structural Impact": 17.1
         },
         {
           "Control Flow Branches": 7,
@@ -950887,23 +950906,23 @@
           "Structural Impact": 15.7
         },
         {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "12.2%",
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "37.5%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
-          "End Line": 390,
-          "Function Name": "do_one_faultsim_test",
+          "End Line": 298,
+          "Function Name": "faultsim_test_result_int",
           "Has Header Comment": 1,
           "In Critical Section": 0,
-          "Input Parameters": 2,
+          "Input Parameters": 1,
           "Is Documented": 0,
-          "Is Interruptible": 1,
+          "Is Interruptible": 0,
           "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 65,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 8,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 326,
-          "Structural Impact": 13.6
+          "Start Line": 291,
+          "Structural Impact": 6.1
         },
         {
           "Control Flow Branches": 1,
@@ -950923,25 +950942,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 348,
           "Structural Impact": 3.3
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "12.5%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 298,
-          "Function Name": "faultsim_test_result_int",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 8,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 291,
-          "Structural Impact": 3.2
         },
         {
           "Control Flow Branches": 1,
@@ -951517,8 +951517,8 @@
       "tcl/sqlite/speedtest.tcl": [],
       "tcl/sqlite/tester.tcl": [
         {
-          "Control Flow Branches": 249,
-          "Control Flow Ratio": "17.9%",
+          "Control Flow Branches": 309,
+          "Control Flow Ratio": "22.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 2626,
@@ -951533,11 +951533,11 @@
           "Lines of Code (LOC)": 1924,
           "Metaprogramming (Macros, Reflection, goto) Hits": 5,
           "Start Line": 703,
-          "Structural Impact": 596.2
+          "Structural Impact": 716.2
         },
         {
-          "Control Flow Branches": 217,
-          "Control Flow Ratio": "17.4%",
+          "Control Flow Branches": 272,
+          "Control Flow Ratio": "21.8%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 2626,
@@ -951552,11 +951552,11 @@
           "Lines of Code (LOC)": 1739,
           "Metaprogramming (Macros, Reflection, goto) Hits": 5,
           "Start Line": 888,
-          "Structural Impact": 395.2
+          "Structural Impact": 473.0
         },
         {
-          "Control Flow Branches": 22,
-          "Control Flow Ratio": "17.3%",
+          "Control Flow Branches": 39,
+          "Control Flow Ratio": "30.7%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 2119,
@@ -951571,30 +951571,11 @@
           "Lines of Code (LOC)": 193,
           "Metaprogramming (Macros, Reflection, goto) Hits": 2,
           "Start Line": 1927,
-          "Structural Impact": 49.5
+          "Structural Impact": 78.9
         },
         {
-          "Control Flow Branches": 27,
-          "Control Flow Ratio": "22.3%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 1382,
-          "Function Name": "finalize_testing",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 127,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 2,
-          "Start Line": 1256,
-          "Structural Impact": 34.4
-        },
-        {
-          "Control Flow Branches": 15,
-          "Control Flow Ratio": "19.7%",
+          "Control Flow Branches": 25,
+          "Control Flow Ratio": "32.9%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 1573,
@@ -951609,11 +951590,11 @@
           "Lines of Code (LOC)": 94,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1480,
-          "Structural Impact": 32.4
+          "Structural Impact": 49.7
         },
         {
-          "Control Flow Branches": 18,
-          "Control Flow Ratio": "26.9%",
+          "Control Flow Branches": 27,
+          "Control Flow Ratio": "40.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 1840,
@@ -951628,11 +951609,11 @@
           "Lines of Code (LOC)": 89,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1752,
-          "Structural Impact": 31.3
+          "Structural Impact": 44.0
         },
         {
-          "Control Flow Branches": 14,
-          "Control Flow Ratio": "28.6%",
+          "Control Flow Branches": 21,
+          "Control Flow Ratio": "42.9%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 1157,
@@ -951647,7 +951628,26 @@
           "Lines of Code (LOC)": 55,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1103,
-          "Structural Impact": 28.7
+          "Structural Impact": 40.9
+        },
+        {
+          "Control Flow Branches": 30,
+          "Control Flow Ratio": "24.8%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 1382,
+          "Function Name": "finalize_testing",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 127,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 2,
+          "Start Line": 1256,
+          "Structural Impact": 37.4
         },
         {
           "Control Flow Branches": 10,
@@ -951726,6 +951726,25 @@
           "Structural Impact": 14.4
         },
         {
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "36.4%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 143,
+          "Function Name": "sqlite3",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 28,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 116,
+          "Structural Impact": 14.1
+        },
+        {
           "Control Flow Branches": 7,
           "Control Flow Ratio": "30.4%",
           "Deadline Frontier Depth": null,
@@ -951783,6 +951802,44 @@
           "Structural Impact": 12.2
         },
         {
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "38.9%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 1714,
+          "Function Name": "fix_ifcapable_expr",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 18,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1697,
+          "Structural Impact": 12.2
+        },
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "22.2%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 2438,
+          "Function Name": "slave_test_file",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 47,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2392,
+          "Structural Impact": 12.2
+        },
+        {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "26.7%",
           "Deadline Frontier Depth": null,
@@ -951799,6 +951856,44 @@
           "Lines of Code (LOC)": 18,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 916,
+          "Structural Impact": 12.1
+        },
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "17.6%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 1888,
+          "Function Name": "crash_on_write",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 45,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1844,
+          "Structural Impact": 12.1
+        },
+        {
+          "Control Flow Branches": 10,
+          "Control Flow Ratio": "47.6%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 2586,
+          "Function Name": "test_cli_invocation",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 21,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2566,
           "Structural Impact": 12.1
         },
         {
@@ -951840,84 +951935,8 @@
           "Structural Impact": 11.5
         },
         {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "27.3%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 143,
-          "Function Name": "sqlite3",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 28,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 116,
-          "Structural Impact": 11.3
-        },
-        {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "18.5%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 2438,
-          "Function Name": "slave_test_file",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 47,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2392,
-          "Structural Impact": 10.8
-        },
-        {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "14.7%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 1888,
-          "Function Name": "crash_on_write",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 45,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1844,
-          "Structural Impact": 10.7
-        },
-        {
           "Control Flow Branches": 8,
-          "Control Flow Ratio": "38.1%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 2586,
-          "Function Name": "test_cli_invocation",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 21,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2566,
-          "Structural Impact": 10.1
-        },
-        {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "21.9%",
+          "Control Flow Ratio": "25.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 1415,
@@ -951932,7 +951951,7 @@
           "Lines of Code (LOC)": 32,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1384,
-          "Structural Impact": 9.6
+          "Structural Impact": 10.6
         },
         {
           "Control Flow Branches": 3,
@@ -951973,6 +951992,25 @@
           "Structural Impact": 9.3
         },
         {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "45.5%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 685,
+          "Function Name": "puts_override",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 1,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 674,
+          "Structural Impact": 9.1
+        },
+        {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "18.2%",
           "Deadline Frontier Depth": null,
@@ -951990,25 +952028,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2254,
           "Structural Impact": 8.2
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "22.2%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 1714,
-          "Function Name": "fix_ifcapable_expr",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 18,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1697,
-          "Structural Impact": 8.0
         },
         {
           "Control Flow Branches": 3,
@@ -952106,25 +952125,6 @@
           "Structural Impact": 7.0
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "27.3%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 685,
-          "Function Name": "puts_override",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 1,
-          "Lines of Code (LOC)": 12,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 674,
-          "Structural Impact": 6.3
-        },
-        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "9.1%",
           "Deadline Frontier Depth": null,
@@ -952142,6 +952142,25 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 849,
           "Structural Impact": 6.3
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "40.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 819,
+          "Function Name": "do_test_with_ansi_output",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 815,
+          "Structural Impact": 6.2
         },
         {
           "Control Flow Branches": 4,
@@ -952281,6 +952300,25 @@
           "Control Flow Ratio": "25.0%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
+          "End Line": 905,
+          "Function Name": "fix_testname",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Interruptible": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 898,
+          "Structural Impact": 4.6
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "25.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
           "End Line": 2536,
           "Function Name": "test_binary_name",
           "Has Header Comment": 0,
@@ -952313,25 +952351,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 593,
           "Structural Impact": 4.3
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "20.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 819,
-          "Function Name": "do_test_with_ansi_output",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 3,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 5,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 815,
-          "Structural Impact": 4.2
         },
         {
           "Control Flow Branches": 1,
@@ -952560,25 +952579,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1628,
           "Structural Impact": 3.3
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "12.5%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 905,
-          "Function Name": "fix_testname",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Interruptible": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 8,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 898,
-          "Structural Impact": 3.2
         },
         {
           "Control Flow Branches": 1,
@@ -953590,8 +953590,8 @@
       ],
       "tcl/sqlite/testrunner.tcl": [
         {
-          "Control Flow Branches": 17,
-          "Control Flow Ratio": "25.0%",
+          "Control Flow Branches": 24,
+          "Control Flow Ratio": "35.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 1359,
@@ -953606,11 +953606,11 @@
           "Lines of Code (LOC)": 80,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1280,
-          "Structural Impact": 35.2
+          "Structural Impact": 47.3
         },
         {
-          "Control Flow Branches": 13,
-          "Control Flow Ratio": "26.5%",
+          "Control Flow Branches": 16,
+          "Control Flow Ratio": "32.7%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 1218,
@@ -953625,11 +953625,11 @@
           "Lines of Code (LOC)": 59,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1160,
-          "Structural Impact": 34.3
+          "Structural Impact": 41.0
         },
         {
-          "Control Flow Branches": 15,
-          "Control Flow Ratio": "17.0%",
+          "Control Flow Branches": 17,
+          "Control Flow Ratio": "19.3%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 688,
@@ -953644,11 +953644,11 @@
           "Lines of Code (LOC)": 101,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 588,
-          "Structural Impact": 32.8
+          "Structural Impact": 36.2
         },
         {
-          "Control Flow Branches": 18,
-          "Control Flow Ratio": "18.2%",
+          "Control Flow Branches": 20,
+          "Control Flow Ratio": "20.2%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 1540,
@@ -953663,11 +953663,11 @@
           "Lines of Code (LOC)": 115,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1426,
-          "Structural Impact": 32.6
+          "Structural Impact": 35.4
         },
         {
-          "Control Flow Branches": 8,
-          "Control Flow Ratio": "18.6%",
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "20.9%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
           "End Line": 1649,
@@ -953682,7 +953682,7 @@
           "Lines of Code (LOC)": 55,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1595,
-          "Structural Impact": 20.8
+          "Structural Impact": 22.8
         },
         {
           "Control Flow Branches": 11,
@@ -953702,6 +953702,44 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1655,
           "Structural Impact": 20.3
+        },
+        {
+          "Control Flow Branches": 14,
+          "Control Flow Ratio": "26.9%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 1780,
+          "Function Name": "progress_report",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 56,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1725,
+          "Structural Impact": 17.8
+        },
+        {
+          "Control Flow Branches": 14,
+          "Control Flow Ratio": "29.2%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 78,
+          "Function Name": "find_interpreter",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 48,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 31,
+          "Structural Impact": 17.4
         },
         {
           "Control Flow Branches": 6,
@@ -953778,44 +953816,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1127,
           "Structural Impact": 15.0
-        },
-        {
-          "Control Flow Branches": 11,
-          "Control Flow Ratio": "21.2%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 1780,
-          "Function Name": "progress_report",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 56,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1725,
-          "Structural Impact": 14.8
-        },
-        {
-          "Control Flow Branches": 11,
-          "Control Flow Ratio": "22.9%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 78,
-          "Function Name": "find_interpreter",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 48,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 31,
-          "Structural Impact": 14.4
         },
         {
           "Control Flow Branches": 7,
@@ -953913,6 +953913,25 @@
           "Structural Impact": 7.0
         },
         {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "35.7%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 224,
+          "Function Name": "default_njob",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 211,
+          "Structural Impact": 6.7
+        },
+        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "16.7%",
           "Deadline Frontier Depth": null,
@@ -954008,25 +954027,6 @@
           "Structural Impact": 6.1
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "28.6%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 224,
-          "Function Name": "default_njob",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 14,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 211,
-          "Structural Impact": 5.7
-        },
-        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "5.0%",
           "Deadline Frontier Depth": null,
@@ -954047,6 +954047,44 @@
         },
         {
           "Control Flow Branches": 3,
+          "Control Flow Ratio": "20.0%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 442,
+          "Function Name": "finish_test",
+          "Has Header Comment": 0,
+          "In Critical Section": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 22,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 421,
+          "Structural Impact": 5.1
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "18.8%",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
+          "End Line": 1880,
+          "Function Name": "handle_retest",
+          "Has Header Comment": 1,
+          "In Critical Section": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Interruptible": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 16,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1865,
+          "Structural Impact": 4.8
+        },
+        {
+          "Control Flow Branches": 3,
           "Control Flow Ratio": "21.4%",
           "Deadline Frontier Depth": null,
           "Deadline Status": null,
@@ -954063,25 +954101,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 1411,
           "Structural Impact": 4.7
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "12.5%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 1880,
-          "Function Name": "handle_retest",
-          "Has Header Comment": 1,
-          "In Critical Section": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 16,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1865,
-          "Structural Impact": 3.8
         },
         {
           "Control Flow Branches": 2,
@@ -954139,25 +954158,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 972,
           "Structural Impact": 3.2
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "6.7%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
-          "End Line": 442,
-          "Function Name": "finish_test",
-          "Has Header Comment": 0,
-          "In Critical Section": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Interruptible": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 22,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 421,
-          "Structural Impact": 3.1
         },
         {
           "Control Flow Branches": 1,

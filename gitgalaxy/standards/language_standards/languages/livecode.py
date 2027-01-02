@@ -518,7 +518,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # 40. explicit_casts (Explicit Type Casting): English-style type checking.
         "explicit_casts": re.compile(
-            r"\bis\s+(?:not\s+)?a\b|\bis\s+strictly\b"
+            r"\bis\s+(?:not\s+)?(?:a\b|an[ \t]+(?:integer|array)\b)|\bis\s+strictly\b"
+            # #12203: character, byte, code point and base conversions, called or as `the X of`
+            r"|\b(?:numToChar|charToNum|numToByte|byteToNum|numToCodepoint|codepointToNum|numToNativeChar|nativeCharToNum"
+            r"|baseConvert)[ \t]*\("
+            r"|\bthe[ \t]+(?:numToChar|charToNum|numToByte|byteToNum|numToCodepoint|codepointToNum|numToNativeChar"
+            r"|nativeCharToNum)[ \t]+of\b"
+            # #12203: the `convert <date> to <form>` command
+            r"|(?:(?<![^\n])|\bthen\b|\belse\b)[ \t]*convert\b[^\n]{1,120}?[ \t]to[ \t]+"
+            r"(?:(?:long|short|abbr|abbrev|abbreviated|internet|system|english)[ \t]+){0,3}(?:seconds|date|time|dateItems)\b"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|\b(?:textEncode|textDecode|uniEncode|uniDecode)[ \t]*\(",
             re.I,

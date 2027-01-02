@@ -69039,8 +69039,7 @@
   "group": "raise",
   "form": "NSException raise call",
   "expected": 1,
-  "code": "NSException(name: .internalInconsistencyException, reason: \"Corrupted cache index\").raise()",
-  "xfail": true
+  "code": "NSException(name: .internalInconsistencyException, reason: \"Corrupted cache index\").raise()"
  },
  {
   "id": "swift-panics_and_aborts-holdout-06",
